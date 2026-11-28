@@ -2683,7 +2683,6 @@ function pickPhoto(it) {
             commemorations: j.commemorations || [],
             saints: ((j.saints_posts_i18n && j.saints_posts_i18n.sq) || j.saints_posts || []).map((p) => ({ title: p.title, link: p.permalink, img: p.image })),
             epistle: parseReading(j.epistle), gospel: parseReading(j.gospel),
-            geron: j.gerontikon ? { section: j.gerontikon.section, text: j.gerontikon.text } : null,
           };
           data = JSON.parse(ortho(JSON.stringify(data)));
           store.set("today", data);
@@ -2728,26 +2727,34 @@ function pickPhoto(it) {
     };
     requestAnimationFrame(step);
   })();
-  // faqja e Kishës i ngjit tregimit në fund etiketat e temës: «… - thoshte ava Amonai. inati · ava Amonai · lutja»
-  function geronClean(x) {
-    return String(x || "").replace(/([.!?…»”"])\s+[^.!?…«»“”"]{1,60}(?:\s·\s[^.!?…«»“”"]{1,60})+\s*$/u, "$1").trim();
+  // ---------- Historia e ditës: një tregim nga libri ynë «Jerondikon» (paragrafët deri te emri i atit) ----------
+  let geronList = null;
+  async function geronStories() {
+    if (geronList) return geronList;
+    const B = await load("jerontikoni").catch(() => null), out = [];
+    ((B && B.sections) || []).forEach((S, si) => {
+      if (/Parathën|Shtojc/i.test(S.title || "")) return;
+      (S.items || []).forEach((it, ii) => {
+        let cur = [];
+        (it.blocks || []).forEach((b) => {
+          if (b.t === "p") cur.push(b.x);
+          else if (b.t === "saints") { if (cur.length) out.push({ si, ii, p: cur, by: b.x, section: S.title || "", title: it.title || S.title || "" }); cur = []; }
+        });
+      });
+    });
+    if (out.length) geronList = out;
+    return out;
   }
-  // gjen tregimin te Jerondikoni ynë: ati (blloku «saints» pas tij) dhe kapitulli ku ndodhet
-  async function geronFind(text) {
-    const B = await load("jerontikoni").catch(() => null), n = (s) => String(s || "").replace(/\s+/g, " ").trim().toLowerCase();
-    const key = n(geronClean(text)).slice(0, 70);
-    if (!B || !key) return null;
-    for (let si = 0; si < (B.sections || []).length; si++) {
-      const S = B.sections[si];
-      for (let ii = 0; ii < (S.items || []).length; ii++) {
-        const bl = S.items[ii].blocks || [];
-        const bi = bl.findIndex((b) => b.t === "p" && n(b.x).startsWith(key));
-        if (bi < 0) continue;
-        const by = bl.slice(bi + 1).find((b) => b.t === "saints" || b.t === "p");
-        return { si, ii, title: S.items[ii].title || S.title, by: by && by.t === "saints" ? by.x : "" };
-      }
-    }
-    return null;
+  // i njëjti tregim gjithë ditën, një tjetër nesër
+  async function geronToday(d) {
+    const L = await geronStories(), x = d || new Date();
+    if (!L.length) return null;
+    return L[Math.floor(Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()) / 864e5) % L.length];
+  }
+  async function geronCard(host) {
+    const g = await geronToday().catch(() => null);
+    if (!g || !host.isConnected) return;
+    host.outerHTML = `<a class="today-geron" href="#/dita/jerontikon">${icon("quote")}<span><b>Historia e ditës</b><small>${esc(shortText(g.p.join(" "), 90))}</small></span></a>`;
   }
   function todayCardHtml(t) {
     if (!t) return "";
@@ -2784,7 +2791,7 @@ function pickPhoto(it) {
           <a class="saint-chip"${clone ? ' data-clone aria-hidden="true" tabindex="-1"' : ""} href="#/lajm/shenjt/${encodeURIComponent((s.link.split("ods_saint=")[1] || "").split("&")[0])}">
             ${s.img ? `<span class="saint-img" style="background-image:url('${esc(s.img)}')"></span>` : ""}<span>${esc(s.title)}</span></a>`).join("");
           return `<div class="today-saints${t.saints.length > 1 ? " auto" : ""}">${chips(false)}${t.saints.length > 1 ? chips(true) : ""}</div>`; })() : ""}
-        ${t.geron ? `<a class="today-geron" href="#/dita/jerontikon">${icon("quote")}<span><b>Historia e ditës</b><small>${esc(shortText(geronClean(t.geron.text), 90))}</small></span></a>` : ""}
+        <i class="geron-slot" hidden></i>${(setTimeout(() => $$(".geron-slot[hidden]").forEach((h) => geronCard(h)), 0), "")}
       </section>`;
   }
 
@@ -2854,6 +2861,19 @@ function pickPhoto(it) {
   }
 
   async function viewDay(which) {
+    if (which === "jerontikon") {
+      setNav("lexo");
+      const g = await geronToday().catch(() => null);
+      if (!g) { mainPane.innerHTML = `<div class="empty">${icon("quote")}<h3>Jerondikoni nuk u hap</h3><p>Provo sërish pas pak.</p></div>`; setMode("read"); return; }
+      mainPane.innerHTML = `<header class="page-head"><a class="back-btn" href="#/lexo" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">Jerondikon</h2></header>
+        <article class="reader"><p class="eyebrow">Historia e ditës · ${esc(g.section)}</p>
+        <div class="verses">${g.p.map((x, i) => `<p class="verse para" data-i="${i}" tabindex="0" role="button">${esc(x)}</p>`).join("")}</div>
+        <p class="geron-by">${esc(g.by)}</p>
+        <a class="btn geron-ch" href="#/jerontikoni/${g.si}/${g.ii}">${icon("book")}<span>Lexo gjithë kapitullin «${esc(g.title)}»</span></a></article>`;
+      $$(".verse", mainPane).forEach((el) => el.addEventListener("click", () => VerseSheet.open({ kind: "eterit", id: `geron:${g.si}:${g.ii}:${dkey(new Date())}:${el.dataset.i}`, text: shortText(g.p[+el.dataset.i], 260), ref: `Jerondikon · ${g.by}`, link: "#/dita/jerontikon" }, el)));
+      enter(mainPane); setMode("read"); mainPane.scrollTop = 0;
+      return;
+    }
     const lx = which === "apostulli" || which === "ungjilli" ? await tipikonReadings(new Date()) : null;
     const list = lx ? (which === "apostulli" ? lx.apostle : await dayGospels(new Date(), lx.gospel)) : [];
     const t = Today.data || (list.some((r) => r.item) ? null : await Today.load());
@@ -2864,7 +2884,6 @@ function pickPhoto(it) {
       const word = which === "apostulli" ? "Apostulli" : "Ungjilli";
       mainPane.innerHTML = `<header class="page-head"><a class="back-btn" href="#/lexo" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${esc(lx.title || "")}</h2></header>
         <article class="reader"><h2 class="reading-title">${word} i ditës</h2>
-        <button type="button" class="ra-go" data-listen="${which}">${icon("play")}<span>Dëgjo ${word.toLowerCase()}n</span></button>
         ${list.map((r, k) => `<section class="lx-read" data-k="${k}">
           <p class="eyebrow">${esc(capFirst(word.toLowerCase() + " " + r.desc))}</p>
           <p class="super ref-exact">${esc(r.ref)}</p>
@@ -2886,25 +2905,13 @@ function pickPhoto(it) {
       return;
     }
     if (!t) { mainPane.innerHTML = `<div class="empty">${icon("calendar")}<h3>Pa internet</h3><p>Leximet e ditës shfaqen kur ka internet.</p></div>`; setMode("read"); return; }
-    if (which === "jerontikon" && t.geron) {
-      mainPane.innerHTML = `<header class="page-head"><a class="back-btn" href="#/lexo" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">Jerondikon</h2></header>
-        <article class="reader"><p class="eyebrow">Historia e ditës · ${esc(t.geron.section || "")}</p>
-        <div class="verses"><p class="verse para" data-i="0" tabindex="0" role="button">${esc(geronClean(t.geron.text))}</p></div>
-        <div id="geronMore"></div></article>`;
-      $(".verse", mainPane).addEventListener("click", (e) => VerseSheet.open({ kind: "eterit", id: "geron:" + t.key, text: shortText(geronClean(t.geron.text), 260), ref: "Jerondikon", link: "#/dita/jerontikon" }, e.currentTarget));
-      geronFind(t.geron.text).then((g) => {
-        const slot = $("#geronMore", mainPane);
-        if (!g || !slot) return;
-        slot.innerHTML = `${g.by ? `<p class="geron-by">${esc(g.by)}</p>` : ""}<a class="btn geron-ch" href="#/jerontikoni/${g.si}/${g.ii}">${icon("book")}<span>Lexo gjithë kapitullin «${esc(g.title)}»</span></a>`;
-      });
-    } else {
+    {
       const rd = which === "apostulli" ? t.epistle : t.gospel;
       const label = which === "apostulli" ? "Apostulli i ditës" : "Ungjilli i ditës";
       if (!rd) return;
       const disp = Today.niceDisplay(rd);
       mainPane.innerHTML = `<header class="page-head"><a class="back-btn" href="#/lexo" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${esc(t.date || "")}</h2></header>
         <article class="reader"><h2 class="reading-title">${label}</h2><p class="super ref-exact">${esc(disp)}</p>
-        <button type="button" class="ra-go" data-listen="${which}">${icon("play")}<span>Dëgjo ${which === "apostulli" ? "apostullin" : "ungjillin"}</span></button>
         <div class="verses" lang="sq">${rd.verses.map((v, i) => `<p class="verse" data-i="${i}" data-cv="${v.c}:${v.v}" tabindex="0" role="button"><sup>${v.v}</sup>${esc(v.t)}</p>`).join("")}</div></article>`;
       $$(".verse", mainPane).forEach((el) => el.addEventListener("click", () => {
         const v = rd.verses[+el.dataset.i];
@@ -3804,8 +3811,449 @@ function pickPhoto(it) {
   }
   const pgaErr = (e) => e && e.message === "auth" ? "Çelësi s'pranohet. Kontrollo që ka leje «Contents: Read and write» për depon live." : e && e.message === "conflict" ? "Skedari ndryshoi ndërkohë. Provo sërish." : "Nuk u publikua. Kontrollo internetin.";
 
+
+  // ================= Përmbajtja e autorit: libra e materiale nga Word + «Redakto kudo», live për të gjithë =================
+  // Gjithçka ruhet te depoja live (data/autori/…) me të njëjtin çelës si Programi; të tjerët e lexojnë nga GitHub Pages.
+  const AU_DIR = "data/autori/", AU_IDX = AU_DIR + "index.json", AU_ND = AU_DIR + "ndryshime.json";
+  const AU_FUSHA = [["veprat", "Veprat e Etërve", "#/veprat"], ["biblioteka", "Biblioteka e Kishës", "#/biblioteka"], ["lexo", "Lexo", "#/lexo"], ["sherbesat", "Shërbesat", "#/sherbesat"],
+    ["lutjet", "Këndi i Lutjes", "#/kendi-lutjes"], ["kisha", "Kisha", "#/kisha"], ["shpirti", "Shpirti", "#/shpirti"]];
+  const AU_LLOJI = [["liber", "Libra", "Libër"], ["material", "Materiale", "Material"], ["njoftim", "Njoftime", "Njoftim"]];
+  const AU_VIEW = { veprat: "veprat", biblioteka: "biblioteka", lexo: "lexo", sot: "lexo", sherbesat: "sherbesat", "kendi-lutjes": "lutjet", "kisha-lutjet": "lutjet", kisha: "kisha", shpirti: "shpirti" };
+  const auLs = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* plot */ } return null; };
+  let auIdx = auLs("fsa.idx"), auNd = auLs("fsa.nd"), auSyncAt = 0, auEdit = false, auPreview = null, auDoc = null;
+  const auItems = () => (auIdx && Array.isArray(auIdx.items) ? auIdx.items : []).filter((a) => a && /^[a-z0-9]+$/.test(a.id || ""));
+  const auNdItems = () => (auNd && Array.isArray(auNd.items) ? auNd.items : []).filter((a) => a && a.k && a.op);
+  const auNewer = (a, b) => !b || !b.updated || (a && a.updated && a.updated >= b.updated);
+  function auSetIdx(j) { if (!j || !Array.isArray(j.items)) return; auIdx = j; auLs("fsa.idx", j); }
+  function auSetNd(j) { if (!j || !Array.isArray(j.items)) return; auNd = j; auLs("fsa.nd", j); auApply(); }
+  async function auFetch(path, ms) {
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms || 8000);
+    try {
+      const r = await fetch(`${LIVE_BASE}${path}?t=${Date.now()}`, { cache: "no-store", signal: ctl.signal });
+      if (r.status === 404) return { items: [], _none: true };
+      return r.ok ? await r.json() : null;
+    } catch (e) { return null; } finally { clearTimeout(tm); }
+  }
+  // lexon listën dhe ndryshimet (një herë në 3 minuta); kopja më e re fiton (GitHub Pages vonohet ~1 minutë pas publikimit)
+  async function auSync(force) {
+    if (!force && Date.now() - auSyncAt < 180e3) return;
+    auSyncAt = Date.now();
+    const [i, n] = await Promise.all([auFetch(AU_IDX), auFetch(AU_ND)]);
+    let ch = false;
+    if (i && Array.isArray(i.items) && (i._none ? !auIdx || !auIdx.updated : auNewer(i, auIdx)) && JSON.stringify(i.items) !== JSON.stringify(auItems())) { auSetIdx(i); ch = true; }
+    if (n && Array.isArray(n.items) && (n._none ? !auNd || !auNd.updated : auNewer(n, auNd)) && JSON.stringify(n.items) !== JSON.stringify(auNdItems())) { auSetNd(n); ch = true; }
+    if (ch) auAfterRoute();
+  }
+  // --- GitHub (vetëm autori) ---
+  const ghUrl = (path) => `https://api.github.com/repos/${PGA_REPO}/contents/${path}`;
+  async function ghGet(path) {
+    const r = await fetch(ghUrl(path) + "?ref=main&t=" + Date.now(), { headers: pgaHdr(), cache: "no-store" });
+    if (r.status === 404) return { sha: null, text: null };
+    if (r.status === 401 || r.status === 403) throw new Error("auth");
+    if (!r.ok) throw new Error("http " + r.status);
+    const j = await r.json();
+    return { sha: j.sha, text: j.content ? unb64u(j.content) : null };
+  }
+  async function ghPut(path, text, msg, sha) {
+    const body = { message: msg, content: b64u(text), branch: "main" };
+    if (sha) body.sha = sha;
+    const r = await fetch(ghUrl(path), { method: "PUT", headers: Object.assign({ "Content-Type": "application/json" }, pgaHdr()), body: JSON.stringify(body) });
+    if (r.ok) return true;
+    if (r.status === 401 || r.status === 403) throw new Error("auth");
+    if (r.status === 409 || r.status === 422) throw new Error("conflict");
+    throw new Error("http " + r.status);
+  }
+  async function ghDel(path, sha, msg) {
+    const r = await fetch(ghUrl(path), { method: "DELETE", headers: Object.assign({ "Content-Type": "application/json" }, pgaHdr()), body: JSON.stringify({ message: msg, sha, branch: "main" }) });
+    if (r.ok || r.status === 404) return true;
+    if (r.status === 401 || r.status === 403) throw new Error("auth");
+    throw new Error("http " + r.status);
+  }
+  // lexon skedarin e fundit, e ndryshon dhe e shkruan; po ndryshoi ndërkohë, provon sërish
+  async function ghJson(path, change, msg) {
+    for (let k = 0; k < 3; k++) {
+      const { sha, text } = await ghGet(path);
+      let doc = null; try { doc = JSON.parse(text || "null"); } catch (e) { /* */ }
+      const out = { updated: new Date().toISOString(), items: change(doc && Array.isArray(doc.items) ? doc.items.slice() : []) };
+      try { await ghPut(path, JSON.stringify(out, null, 1) + "\n", msg, sha); return out; }
+      catch (e) { if (e.message !== "conflict") throw e; }
+    }
+    throw new Error("conflict");
+  }
+  // --- librat: lexohen një herë, pastaj hapen edhe pa internet ---
+  async function auBook(id) {
+    const key = "au-" + id;
+    if (data[key]) return data[key];
+    let b = auLs("fsa.b." + id);
+    if (!b || !Array.isArray(b.sections)) {
+      b = await auFetch(`${AU_DIR}${id}.json`, 15000);
+      if (b && Array.isArray(b.sections)) { try { const t = JSON.stringify(b); if (t.length < 1.5e6) localStorage.setItem("fsa.b." + id, t); } catch (e) { /* plot */ } }
+    }
+    if (!b || !Array.isArray(b.sections)) return null;
+    data[key] = b;
+    return b;
+  }
+  const auBack = (f) => (AU_FUSHA.find((x) => x[0] === f) || AU_FUSHA[0])[2];
+  async function viewAuBook(view, si, ii) {
+    const id = view.slice(3), meta0 = auItems().find((a) => a.id === id);
+    const b = id === "preview" ? auPreview : await auBook(id);
+    const back = id === "preview" ? "#/autori-permbajtja" : auBack((b && b.fusha) || (meta0 && meta0.fusha));
+    if (!b) {
+      listPane.innerHTML = `<header class="page-head"><a class="back-btn" href="${back}" aria-label="Kthehu">${icon("back")}</a><h1>${esc((meta0 && meta0.title) || "Libri")}</h1></header>
+        <div class="empty">${icon("book")}<h3>${navigator.onLine ? "Po vjen" : "Pa internet"}</h3><p>${navigator.onLine ? "Libri sapo u publikua: hapet pas rreth një minute." : "Libri hapet me internet herën e parë; pastaj lexohet edhe pa internet."}</p></div>`;
+      enter(listPane); mainPane.innerHTML = emptyMain(); setMode("list"); return;
+    }
+    data[view] = b;
+    BOOKS[view] = { file: view, title: b.title || "Libri", icon: "book", pending: "", back };
+    const single = b.sections.length === 1 && b.sections[0].items.length === 1;
+    if (single && si == null) { si = "0"; ii = "0"; }
+    await viewBook(view, si, ii);
+    if (single) { const bb = $(".back-btn", mainPane); if (bb) bb.setAttribute("href", back); }
+    const h = $(".page-head h1", listPane);
+    if (h && (b.author || b.desc)) h.insertAdjacentHTML("afterend", `<p class="au-by">${esc([b.author, b.desc].filter(Boolean).join(" · "))}</p>`);
+  }
+  // paragrafët e Word-it: theksimet (b/i/u), qendra/djathtas, citimet dhe listat
+  function auParaHtml(b, at) {
+    const inner = (b.r || [[b.x, ""]]).map(([t, f]) => {
+      let h = esc(t).replace(/\n/g, "<br>");
+      if (/u/.test(f)) h = `<u>${h}</u>`; if (/i/.test(f)) h = `<em>${h}</em>`; if (/b/.test(f)) h = `<strong>${h}</strong>`;
+      return h;
+    }).join("");
+    const cls = "verse para au-p" + (b.al === "c" ? " au-c" : b.al === "r" ? " au-r" : "") + (b.li ? " au-li" : "");
+    return b.q ? `<blockquote class="au-q"><p class="${cls}" ${at}>${inner}</p></blockquote>` : `<p class="${cls}" ${at}>${inner}</p>`;
+  }
+  // --- seksionet «Libra / Materiale / Njoftime» te faqet kryesore ---
+  function auHubSection(f) {
+    $$(".au-from", listPane).forEach((x) => x.remove());
+    const L = auItems().filter((a) => a.fusha === f).sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
+    if (!L.length || !listPane.textContent.trim()) return;
+    const sec = document.createElement("section");
+    sec.className = "au-from";
+    sec.innerHTML = AU_LLOJI.map(([k, t]) => {
+      const G = L.filter((a) => (a.lloji || "liber") === k);
+      return G.length ? `<h2 class="hub-h">${esc(t)}</h2><nav class="kl-list">${G.map((a) => `<a class="kl-i" href="#/au-${a.id}">${icon(k === "njoftim" ? "bell" : "book")}<span>${esc(a.title)}${a.author || a.desc ? `<small class="au-sub">${esc([a.author, a.desc].filter(Boolean).join(" · "))}</small>` : ""}</span><i>›</i></a>`).join("")}</nav>` : "";
+    }).join("");
+    const head = $(".page-head", listPane);
+    if (head && f !== "shpirti" && f !== "veprat") { let at = head; while (at.nextElementSibling && at.nextElementSibling.matches(".sec-intro, .pg-intro")) at = at.nextElementSibling; at.after(sec); }
+    else listPane.appendChild(sec);
+  }
+  function auAfterRoute() {
+    try {
+      const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean);
+      const f = AU_VIEW[parts[0] || ""];
+      if (f && parts.length <= 1) auHubSection(f);
+      auApply();
+      auSync();
+    } catch (e) { console.warn("[autori]", e); }
+  }
+
+  // ================= «Redakto kudo»: fshih, ndrysho ose shto tekst; fshih foto e artikuj =================
+  const AU_SEL = "img, [data-ic], .icv-img, p, h1, h2, h3, h4, blockquote, li, figure, article, a[href], .tile, .ftile";
+  const AU_OUT = "article, figure, li, a[href], .tile, .ftile, [class*='card'], [class*='-item']";
+  const AU_ALL = "img, [data-ic], .icv-img, [style*='background-image'], " + AU_SEL + ", " + AU_OUT;
+  const auAll = () => $$(AU_ALL).filter((e) => !e.closest(".au-editbar, .sheet, .au-add"));
+  // i njëjti tekst del shpesh disa herë në faqe («Amin.», «Kyrie eleison»): ndryshimi i faqes vlen vetëm për atë vend
+  const auNth = (el, k) => auAll().filter((e) => auKey(e) === k).indexOf(el);
+  const auRoute = () => location.hash.replace(/^#\/?/, "").replace(/\/+$/, "") || "kreu";
+  const auNorm = (t) => String(t || "").replace(/\s+/g, " ").trim().slice(0, 400);
+  const auHash = (t) => { let h = 0x811c9dc5; for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193); } return (h >>> 0).toString(16).padStart(8, "0"); };
+  const auFileOf = (f) => { const m = /(img\/apostujt\/[^?#"')]+)/.exec(f || ""); return m ? m[1] : ""; };
+  const auKc = new WeakMap();
+  function auKey(el) {
+    if (el.dataset.auOrig) return el.dataset.auOrig;
+    const raw = el.textContent || "", c = auKc.get(el);
+    if (c && c.raw === raw) return c.k;
+    let k = "";
+    const f = auFileOf(el.dataset.auFile || el.dataset.ic || (el.tagName === "IMG" ? el.getAttribute("src") : ""));
+    if (f) k = "f:" + f;
+    else {
+      const bg = /url\(["']?([^"')]+)/.exec(el.style.backgroundImage || ""), u = el.tagName === "IMG" ? el.currentSrc || el.src : bg ? bg[1] : "";
+      if (u && !/^(blob|data):/.test(u)) k = "i:" + auHash(u.replace(/[?#].*$/, ""));
+      else if (!u || raw.trim()) {
+        const t = auNorm(raw);
+        if (t) k = (el.matches("a[href]") ? "a:" + auHash(el.getAttribute("href") + "|" + t) : "t:" + auHash(t));
+      }
+    }
+    auKc.set(el, { raw, k });
+    return k;
+  }
+  const auBox = (el) => !!el.querySelector("p, h1, h2, h3, h4, li, blockquote, article, figure");
+  // etiketat e folësit («Prifti», «Kori», «Stihi») mbeten kur ndryshohet teksti
+  const AU_LBL = ".who, .vlab";
+  const auOwnText = (el) => { const vl = el.querySelectorAll(".vl"); let t = vl.length ? [...vl].map((v) => (v.innerText || v.textContent || "").trim()).join("\n") : el.innerText || el.textContent || ""; el.querySelectorAll(AU_LBL).forEach((l) => { const x = (l.innerText || l.textContent || "").trim(); const i = x ? t.indexOf(x) : -1; if (i >= 0) t = t.slice(0, i) + t.slice(i + x.length); }); return t.replace(/[ \t]+\n/g, "\n").trim(); };
+  const auIsPic = (el) => el.tagName === "IMG" || el.matches("[data-ic], .icv-img") || /url\(/.test(el.style.backgroundImage || "");
+  // tekst «gjethe»: pa elementë të tjerë brenda përveç theksimeve
+  const auLeaf = (el) => !auIsPic(el) && el.textContent.trim() && ![...el.querySelectorAll("*")].some((c) => !/^(B|I|EM|STRONG|U|SPAN|BR|SMALL|SUP|SUB|MARK)$/.test(c.tagName) || c.querySelector("img, svg"));
+  function auTarget(n) {
+    if (!n || !n.closest || n.closest(".au-editbar, .sheet, .nav-btn, #musicDisc, .back-btn, .page-head .icon-btn, input, textarea, select")) return null;
+    const el = n.closest(AU_SEL) || (n.style && /url\(/.test(n.style.backgroundImage || "") ? n : null);
+    if (!el || el === document.body || !auKey(el)) return null;
+    if (n.closest("button") && !auIsPic(el)) return null;   // butonat jo; fotot brenda tyre (ikonat) po
+    if (auBox(el) && (el.textContent || "").length > 3000) return null;   // gjithë faqja/shërbesa: jo
+    return el;
+  }
+  function auOuter(el) {
+    const o = el.parentElement && el.parentElement.closest(AU_OUT);
+    if (!o || o === listPane || o === mainPane || o.matches(".sheet-card") || (o.textContent || "").length > 6000) return null;
+    return auKey(o) ? o : null;
+  }
+  // zbatimi: mbi faqen që shihet dhe mbi çdo gjë që shtohet më pas (rrjedha e Kreut, lajmet që vijnë…)
+  let auMo = null, auMoT = 0, auBusy = false;
+  function auApply() {
+    if (auBusy) return;
+    const route = auRoute(), R = auNdItems().filter((a) => a.r === "*" || a.r === route);
+    $$("[data-au-hid]").forEach((el) => { el.style.removeProperty("display"); el.classList.remove("au-hid-ed"); delete el.dataset.auHid; });
+    if (!R.length) return;
+    if (!auMo) { auMo = new MutationObserver(() => { clearTimeout(auMoT); auMoT = setTimeout(auApply, 80); }); auMo.observe(document.body, { childList: true, subtree: true }); }
+    auBusy = true;
+    try {
+      const want = new Map(); R.forEach((a) => { if (!want.has(a.k)) want.set(a.k, []); want.get(a.k).push(a); });
+      const seen = new Map();
+      auAll().forEach((el) => {
+        const key = auKey(el), L = want.get(key); if (!L) return;
+        const nth = seen.get(key) || 0; seen.set(key, nth + 1);
+        L.forEach((a) => {
+          if (a.n != null && a.r !== "*" && a.n !== nth) return;
+          if (a.op === "fshi") { el.dataset.auHid = "1"; if (auEdit) el.classList.add("au-hid-ed"); else el.style.setProperty("display", "none", "important"); }
+          else if (a.op === "tekst" && el.dataset.auDone !== a.id && auLeaf(el)) { const keep = [...el.querySelectorAll(AU_LBL)]; el.dataset.auOrig = auKey(el); el.textContent = a.x; if (keep.length) el.prepend(...keep); el.classList.add("au-ed"); el.dataset.auDone = a.id; }
+          else if (a.op === "shto") {
+            let n = el.nextElementSibling; while (n && n.classList.contains("au-add") && n.dataset.auFor !== a.id) n = n.nextElementSibling;
+            if (!n || n.dataset.auFor !== a.id) { const p = document.createElement("p"); p.className = "au-add"; p.dataset.auFor = a.id; p.textContent = a.x; let at = el; while (at.nextElementSibling && at.nextElementSibling.classList.contains("au-add")) at = at.nextElementSibling; at.after(p); }
+          }
+        });
+      });
+    } finally { auBusy = false; }
+  }
+  const auHidFile = (f) => auNdItems().some((a) => a.op === "fshi" && a.k === "f:" + auFileOf(f));
+  async function auNdChange(change, msg) {
+    if (!pgaTok()) { toast("Vendos së pari çelësin e publikimit (Paneli i autorit → Programi)"); return false; }
+    toast("Po publikoj…");
+    try { const out = await ghJson(AU_ND, change, msg); auSetNd(out); haptic([15, 30, 15]); toast("U publikua ✓ · del te të gjithë pas ~1 minute"); return true; }
+    catch (e) { toast(pgaErr(e)); return false; }
+  }
+  function auEditSet(on) {
+    auEdit = !!on && authorOK();
+    try { sessionStorage.setItem("fsa.edit", auEdit ? "1" : ""); } catch (e) { /* */ }
+    document.body.classList.toggle("au-editing", auEdit);
+    let bar = $(".au-editbar");
+    if (auEdit && !bar) {
+      bar = document.createElement("div"); bar.className = "au-editbar";
+      bar.innerHTML = `<span>✎ <b>Redakto kudo</b><small> · mbaj gishtin mbi një tekst, foto ose artikull</small></span><button type="button">Mbaro</button>`;
+      document.body.appendChild(bar);
+      $("button", bar).onclick = () => { auEditSet(false); toast("Redaktimi u mbyll"); };
+    } else if (!auEdit && bar) bar.remove();
+    auApply();
+  }
+  function auSheet(el) {
+    if ($(".au-sheet")) return;
+    const k = auKey(el), outer = auOuter(el), ko = outer ? auKey(outer) : "", route = auRoute(), pic = auIsPic(el), leaf = auLeaf(el);
+    const nE = auNth(el, k), nO = outer ? auNth(outer, ko) : -1;
+    const mine = auNdItems().filter((a) => (a.r === "*" || a.r === route) && ((a.k === k && (a.n == null || a.r === "*" || a.n === nE)) || (ko && a.k === ko && (a.n == null || a.r === "*" || a.n === nO))));
+    const what = pic ? "këtë foto" : auBox(el) ? "këtë artikull" : "këtë tekst";
+    const lbl = pic ? (el.dataset.ic || el.dataset.auFile ? "Ikonë" : "Foto") : shortText(auNorm(auBox(el) ? el.textContent : auOwnText(el)), 90);
+    const sh = document.createElement("div");
+    sh.className = "sheet update-sheet au-sheet";
+    sh.innerHTML = `<div class="sheet-card update-card" role="dialog" aria-modal="true">
+        <h2>Redakto</h2><p class="upd-notes au-what">${esc(lbl)}</p>
+        <div class="au-acts">
+          ${/^f:/.test(k) ? "" : `<button class="btn" data-a="fshi">${icon("close")}<span>Fshihe ${what} këtu</span></button>`}
+          <button class="btn" data-a="fshikudo">${icon("close")}<span>Fshihe ${what} kudo</span></button>
+          ${outer ? `<button class="btn" data-a="ofshi">${icon("close")}<span>Fshihe gjithë artikullin</span></button>` : ""}
+          ${leaf ? `<button class="btn" data-a="tekst">${icon("pen")}<span>Ndrysho tekstin</span></button>` : ""}
+          ${pic ? "" : `<button class="btn" data-a="shto">${icon("plus")}<span>Shto tekst pas këtij</span></button>`}
+          ${mine.length ? `<button class="btn" data-a="rikthe">${icon("refresh")}<span>Rikthe origjinalin (${mine.length})</span></button>` : ""}
+        </div>
+        <form class="au-txf" hidden><textarea rows="6"></textarea><button class="btn primary" type="submit">${icon("send")}<span>Ruaj dhe publiko</span></button></form>
+        <button class="btn upd-later" type="button">Anulo</button></div>`;
+    document.body.appendChild(sh);
+    requestAnimationFrame(() => sh.classList.add("open"));
+    const close = () => { sh.classList.remove("open"); setTimeout(() => sh.remove(), 300); };
+    $(".upd-later", sh).onclick = close;
+    sh.addEventListener("click", (e) => { if (e.target === sh) close(); });
+    const rule = (key, op, rr, x) => { const n = rr === "*" ? -1 : auNth(key === ko ? outer : el, key); return Object.assign({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), r: rr, k: key, op, at: new Date().toISOString(), s: lbl.slice(0, 80) }, n >= 0 ? { n } : {}, x != null ? { x } : {}); };
+    const pub = async (a, msg) => { close(); await auNdChange((L) => L.filter((b) => !(b.k === a.k && b.r === a.r && b.op === a.op && b.n === a.n && a.op !== "shto")).concat([a]), msg); };
+    let mode = "";
+    const f = $(".au-txf", sh), ta = $("textarea", f);
+    $$("[data-a]", sh).forEach((b) => (b.onclick = async () => {
+      const act = b.dataset.a;
+      if (act === "fshi") pub(rule(k, "fshi", route), `Redakto: fshih · ${route}`);
+      else if (act === "fshikudo") pub(rule(k, "fshi", "*"), "Redakto: fshih kudo");
+      else if (act === "ofshi") pub(rule(ko, "fshi", route), `Redakto: fshih artikullin · ${route}`);
+      else if (act === "tekst" || act === "shto") { mode = act; f.hidden = false; $(".au-acts", sh).hidden = true; ta.value = act === "tekst" ? auOwnText(el) : ""; ta.placeholder = act === "shto" ? "Teksti që shtohet pas këtij…" : ""; setTimeout(() => ta.focus(), 50); }
+      else if (act === "rikthe") {
+        close();
+        const ids = new Set(mine.map((a) => a.id));
+        if (await auNdChange((L) => L.filter((a) => !ids.has(a.id)), `Redakto: rikthe · ${route}`)) route_();
+      }
+    }));
+    f.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const x = ta.value.replace(/\r/g, "").replace(/[ \t]+\n/g, "\n").trim();
+      if (!x) { toast("Shkruaj tekstin"); return; }
+      pub(rule(k, mode, route, x.slice(0, 8000)), `Redakto: ${mode === "tekst" ? "ndrysho tekstin" : "shto tekst"} · ${route}`);
+    });
+  }
+  const route_ = () => route();
+  // mbajtja e gishtit (550 ms) ose klik i djathtë hap redaktimin; klikimi pas tij nuk hap lidhjen
+  (() => {
+    let t = null, sx = 0, sy = 0, swallow = 0;
+    const cancel = () => { clearTimeout(t); t = null; };
+    document.addEventListener("pointerdown", (e) => {
+      if (!auEdit || e.button > 0) return;
+      const el = auTarget(e.target); if (!el) return;
+      sx = e.clientX; sy = e.clientY; cancel();
+      t = setTimeout(() => { t = null; swallow = Date.now(); haptic(25); auSheet(el); }, 550);
+    }, true);
+    document.addEventListener("pointermove", (e) => { if (t && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) cancel(); }, true);
+    document.addEventListener("pointerup", cancel, true);
+    document.addEventListener("pointercancel", cancel, true);
+    document.addEventListener("click", (e) => { if (swallow && Date.now() - swallow < 900 && !e.target.closest(".au-sheet")) { e.preventDefault(); e.stopPropagation(); } swallow = 0; }, true);
+    document.addEventListener("contextmenu", (e) => {
+      if (!auEdit) return;
+      const el = auTarget(e.target); if (!el) return;
+      e.preventDefault(); cancel(); if (!$(".au-sheet")) { swallow = Date.now(); auSheet(el); }
+    }, true);
+  })();
+  function auCss() {
+    if ($("#au-css")) return;
+    const st = document.createElement("style"); st.id = "au-css";
+    st.textContent = `.au-from{margin:10px 0 18px}.au-from .hub-h{margin:16px 0 4px}.au-sub{display:block;font:400 13px/1.35 system-ui,sans-serif;color:var(--muted,#7a6f60);margin-top:2px}.au-from .kl-i span{flex:1;min-width:0}
+.au-by{margin:-4px 16px 10px;color:var(--muted,#7a6f60);font-size:14px}
+.verses .au-c{text-align:center}.verses .au-r{text-align:right}.verses .au-li{padding-left:1.3em;text-indent:-1em}.verses .au-li::before{content:"•";display:inline-block;width:1em;text-indent:0;color:var(--accent)}
+.au-q{margin:12px 0;padding:4px 0 4px 16px;border-left:3px solid var(--gold,#c9a24a)}.au-q p{font-style:italic}
+.au-ed,.au-add{white-space:pre-line}.au-add{margin:.6em 0}
+.au-editbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:9990;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:7px 7px 7px 14px;border-radius:999px;background:rgba(22,20,28,.88);color:#fff;font:500 13px/1.3 system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.32);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.au-editbar small{font-size:inherit;opacity:.85}@media (max-width:560px){.au-editbar small{display:none}}
+.au-editbar button{flex:none;border:0;border-radius:999px;padding:7px 14px;background:#f3e3b5;color:#1d1608;font:600 13px system-ui,sans-serif}
+body.au-editing{-webkit-touch-callout:none}body.au-editing #app *:not(input):not(textarea){-webkit-user-select:none;user-select:none}
+body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset:2px}body.au-editing .au-ed,body.au-editing .au-add{outline:1px dashed var(--gold,#c9a24a);outline-offset:3px}
+.au-acts{display:grid;gap:8px;margin:12px 0 4px}.au-acts .btn{justify-content:flex-start}.au-what{max-height:4.5em;overflow:hidden}
+.au-txf{display:grid;gap:10px;margin-top:10px}.au-txf textarea,.auc-paste textarea{width:100%;box-sizing:border-box;min-height:140px;padding:10px 12px;border-radius:14px;border:1px solid rgba(201,162,74,.45);background:var(--card,#fffaf0);color:var(--ink);font:16px/1.45 "EB Garamond",Georgia,serif}
+.auc-stat{margin:4px 0 0;font-size:14px}.auc-warn{color:#b9770e;font-size:13px;margin:2px 0}.auc-list li span{flex:1;min-width:0}.auc-list li small{display:block;color:var(--muted,#7a6f60)}.auc-list .icon-btn{flex:none}
+.auc-paste summary{cursor:pointer;color:var(--accent);margin:4px 0}`;
+    document.head.appendChild(st);
+  }
+  setTimeout(() => {
+    auCss();
+    try { if (sessionStorage.getItem("fsa.edit") === "1" && authorOK()) auEditSet(true); } catch (e) { /* */ }
+    auSync(true);
+  }, 0);
+
+  // ---------- Paneli: «Shto libra dhe materiale» ----------
+  async function auWord() {
+    if (window.FSWord) return window.FSWord;
+    await new Promise((res, rej) => { const sc = document.createElement("script"); sc.src = "js/word.js?v=" + APP_VERSION; sc.onload = res; sc.onerror = rej; document.head.appendChild(sc); });
+    return window.FSWord;
+  }
+  const auFName = (f) => (AU_FUSHA.find((x) => x[0] === f) || ["", f || ""])[1];
+  async function viewAuthorContent() {
+    if (!authorOK() || !(authorOpen || auEdit)) { navReplace("#/autori"); return; }
+    auCss();
+    const head = `<header class="page-head"><a class="back-btn" href="#/autori" aria-label="Kthehu">${icon("back")}</a><h1>Libra dhe materiale</h1></header>`;
+    listPane.innerHTML = head + `<div class="pg-load"><div class="spinner"></div></div>`;
+    enter(listPane); setMode("list"); mainPane.innerHTML = emptyMain();
+    const tok = !!pgaTok();
+    if (tok) {
+      try { const [g, n] = await Promise.all([ghGet(AU_IDX), ghGet(AU_ND)]); auSetIdx(JSON.parse(g.text || '{"items":[]}')); auSetNd(JSON.parse(n.text || '{"items":[]}')); } catch (e) { /* mbetet kopja */ }
+    } else await auSync(true);
+    if (auRoute() !== "autori-permbajtja") return;
+    const items = auItems().slice().sort((a, b) => String(b.at || "").localeCompare(String(a.at || ""))), nd = auNdItems().slice().reverse();
+    const when = (x) => { const d = new Date(x); return isNaN(d) ? "" : d.toLocaleDateString("sq-AL"); };
+    const opN = { fshi: "Fshehur", tekst: "Tekst i ndryshuar", shto: "Tekst i shtuar" };
+    listPane.innerHTML = head + `
+      <p class="pg-intro">Hidh një skedar <b>Word (.docx)</b> ose ngjit tekstin. Faqoset vetë: titujt bëhen kapituj, ruhen paragrafët, theksimet, citimet dhe listat. Del <b>te të gjithë</b> pas rreth një minute, pa përditësim aplikacioni.</p>
+      ${tok ? "" : `<section class="au-card glass"><p>Për të publikuar duhet çelësi i publikimit (i njëjti si te Programi).</p><a class="btn primary" href="#/autori-programi">${icon("gear")}<span>Vendos çelësin</span></a></section>`}
+      <form class="au-card glass pga-form" id="aucF">
+        <label>Ku del<select id="aucFu">${AU_FUSHA.map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join("")}</select></label>
+        <label>Lloji<select id="aucLl">${AU_LLOJI.map(([k, , t1]) => `<option value="${k}">${esc(t1)}</option>`).join("")}</select></label>
+        <label>Skedari (.docx ose .txt)<input type="file" id="aucFile" accept=".docx,.txt,.md,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"></label>
+        <details class="auc-paste"><summary>ose ngjit tekstin këtu</summary><textarea id="aucTx" rows="7" placeholder="# Kapitulli i parë&#10;Paragrafi…&#10;&#10;# Kapitulli i dytë&#10;…"></textarea></details>
+        <label>Titulli<input id="aucTi" maxlength="120"></label>
+        <label>Autori (opsional)<input id="aucAu" maxlength="90"></label>
+        <label>Përshkrimi i shkurtër (opsional)<input id="aucDe" maxlength="160"></label>
+        <div class="auc-stat" hidden></div>
+        <div class="row au-row"><button class="btn" type="button" id="aucPv" disabled>${icon("book")}<span>Shiko si del</span></button>
+          <button class="btn primary" type="submit" disabled>${icon("send")}<span>Publiko</span></button></div>
+      </form>
+      <h2 class="hub-h">Të publikuarat</h2>
+      ${items.length ? `<ul class="rr-list auc-list">${items.map((a) => `<li class="glass"><span class="rr-dot au-dot"></span><span><b>${esc(a.title)}</b><small>${esc(auFName(a.fusha))} · ${a.n || 1} kapituj · ${esc(when(a.at))}</small></span>
+          <a class="icon-btn small" href="#/au-${a.id}" aria-label="Shiko">${icon("book")}</a>${tok ? `<button class="icon-btn small" type="button" data-aucdel="${a.id}" aria-label="Fshi">${icon("close")}</button>` : ""}</li>`).join("")}</ul>` : `<p class="muted">Ende asnjë libër ose material.</p>`}
+      <h2 class="hub-h">Redakto kudo</h2>
+      <section class="au-card glass"><p>Fshih artikuj, foto e ikona, ndrysho ose shto tekste <b>në çdo faqe</b> (edhe te Shërbesat e ditës): ndize, shko te faqja dhe mbaj gishtin mbi atë që do të ndryshosh.</p>
+        <button class="btn primary" type="button" id="aucEd">${icon("pen")}<span>${auEdit ? "Redaktimi është i ndezur" : "Ndize redaktimin"}</span></button></section>
+      ${nd.length ? `<ul class="rr-list auc-list">${nd.map((a) => `<li class="glass"><span class="rr-dot au-dot"></span><span><b>${esc(opN[a.op] || a.op)}${a.r === "*" ? " · kudo" : ""}</b><small>${esc(a.s || "")}${a.x ? " → " + esc(shortText(a.x, 60)) : ""}</small><small>${a.r === "*" ? "" : `<a href="#/${esc(a.r)}">#/${esc(a.r)}</a> · `}${esc(when(a.at))}</small></span>
+          ${tok ? `<button class="icon-btn small" type="button" data-audel="${esc(a.id)}" aria-label="Rikthe">${icon("refresh")}</button>` : ""}</li>`).join("")}</ul>` : ""}`;
+    const F = $("#aucF"), st = $(".auc-stat", F), pv = $("#aucPv"), sb = $("button[type=submit]", F), ti = $("#aucTi");
+    const show = (doc, err) => {
+      auDoc = doc || null;
+      st.hidden = !doc && !err;
+      st.innerHTML = err ? `<p class="auc-warn">${esc(err)}</p>` : doc ? `<p>✓ ${doc.stats.items} kapituj · ${doc.stats.blocks} paragrafë${doc.stats.sections > 1 ? ` · ${doc.stats.sections} pjesë` : ""}</p>${(doc.warn || []).map((w) => `<p class="auc-warn">${esc(w)}</p>`).join("")}` : "";
+      if (doc && doc.title && !ti.value.trim()) ti.value = doc.title;
+      pv.disabled = !doc; sb.disabled = !doc || !tok;
+    };
+    $("#aucFile").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0]; if (!file) return;
+      st.hidden = false; st.innerHTML = `<p>Po lexoj «${esc(file.name)}»…</p>`;
+      try { const W = await auWord(); show(await W.parse(file)); $("#aucTx").value = ""; }
+      catch (err) { show(null, (err && err.message) || "Skedari nuk u lexua"); }
+    });
+    let tt = 0;
+    $("#aucTx").addEventListener("input", () => {
+      clearTimeout(tt);
+      tt = setTimeout(async () => {
+        const v = $("#aucTx").value; if (!v.trim()) { show(null); return; }
+        try { const W = await auWord(); show(W.parseText(v, "")); } catch (err) { show(null, (err && err.message) || "Teksti nuk u lexua"); }
+      }, 350);
+    });
+    const book = () => {
+      const title = ti.value.trim() || (auDoc && auDoc.title) || "";
+      // teksti i ngjitur pa tituj: pjesa dhe kapitulli marrin titullin e librit
+      const sections = auDoc.sections.map((S) => ({ title: S.title || title, items: S.items.map((it) => Object.assign({}, it, { title: it.title || S.title || title })) }));
+      const b = { title, fusha: $("#aucFu").value, lloji: $("#aucLl").value, sections };
+      const au = $("#aucAu").value.trim(), de = $("#aucDe").value.trim();
+      if (au) b.author = au; if (de) b.desc = de;
+      return b;
+    };
+    pv.onclick = () => { if (!auDoc) return; auPreview = book(); delete data["au-preview"]; location.hash = "#/au-preview"; };
+    let busy = false;
+    F.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (busy || !auDoc || !pgaTok()) return;
+      const b = book();
+      if (!b.title) { toast("Shkruaj titullin"); ti.focus(); return; }
+      busy = true; sb.disabled = true; toast("Po publikoj…");
+      try {
+        const id = Date.now().toString(36);
+        b.at = new Date().toISOString();
+        await ghPut(`${AU_DIR}${id}.json`, JSON.stringify(b), `Autori: ${b.title}`, null);
+        const n = b.sections.reduce((x, S) => x + S.items.length, 0);
+        const ent = Object.assign({ id, fusha: b.fusha, lloji: b.lloji, title: b.title, at: b.at, n }, b.author ? { author: b.author } : {}, b.desc ? { desc: b.desc } : {});
+        auSetIdx(await ghJson(AU_IDX, (L) => L.filter((x) => x.id !== id).concat([ent]), `Autori: shto «${b.title}»`));
+        data["au-" + id] = b; try { const t = JSON.stringify(b); if (t.length < 1.5e6) localStorage.setItem("fsa.b." + id, t); } catch (err) { /* */ }
+        haptic([15, 30, 15]); toast(`U publikua ✓ · del te «${auFName(b.fusha)}» pas ~1 minute`);
+        auDoc = null; viewAuthorContent();
+      } catch (err) { toast(pgaErr(err)); sb.disabled = false; } finally { busy = false; }
+    });
+    $("#aucEd").onclick = () => { auEditSet(true); toast("✎ Redaktimi u ndez · mbaj gishtin mbi çdo gjë që do të ndryshosh"); location.hash = "#/"; };
+    $$("[data-aucdel]", listPane).forEach((bt) => bt.addEventListener("click", async () => {
+      const id = bt.dataset.aucdel, a = auItems().find((x) => x.id === id);
+      if (!confirm(`Ta fshish «${a ? a.title : id}» për të gjithë?`)) return;
+      toast("Po fshij…");
+      try {
+        auSetIdx(await ghJson(AU_IDX, (L) => L.filter((x) => x.id !== id), `Autori: fshi «${a ? a.title : id}»`));
+        const g = await ghGet(`${AU_DIR}${id}.json`); if (g.sha) await ghDel(`${AU_DIR}${id}.json`, g.sha, `Autori: fshi skedarin ${id}`);
+        delete data["au-" + id]; try { localStorage.removeItem("fsa.b." + id); } catch (err) { /* */ }
+        toast("U fshi ✓"); viewAuthorContent();
+      } catch (err) { toast(pgaErr(err)); }
+    }));
+    $$("[data-audel]", listPane).forEach((bt) => bt.addEventListener("click", async () => {
+      const id = bt.dataset.audel;
+      if (await auNdChange((L) => L.filter((x) => x.id !== id), "Redakto: rikthe")) viewAuthorContent();
+    }));
+  }
+
   async function viewAuthorProgram() {
-    if (!authorOK() || !authorOpen) { navReplace("#/autori"); return; }
+    if (!authorOK() || !(authorOpen || auEdit)) { navReplace("#/autori"); return; }
     const head = `<header class="page-head"><a class="back-btn" href="#/autori" aria-label="Kthehu">${icon("back")}</a><h1>Ndrysho Programin</h1></header>`;
     listPane.innerHTML = head + `<div class="pg-load"><div class="spinner"></div></div>`;
     enter(listPane); setMode("list"); mainPane.innerHTML = emptyMain();
@@ -3918,7 +4366,9 @@ function pickPhoto(it) {
     const ung = [S("sun", "Mëngjesorja", "", `#/sherbesa-dites/${ds}/men`)];
     // Ungjillëzimi: Liturgji çdo të shtunë dhe të diel, në ditët me kryq (†) dhe gjatë Sarandarit
     if (f.liturgy || f.saranta || wd === 0 || wd === 6) ung.push(S("candle", "Liturgjia Hyjnore", [wd === 0 ? "E diel" : wd === 6 ? "E shtunë" : f.liturgy && f.fromCal ? "Ditë me kryq (†) në Kalendarin e Kishës" : f.liturgy ? "E kremte" : "", sar ? `Sarandari i Krishtlindjes · dita ${sar} nga 40` : ""].filter(Boolean).join(" · "), `#/sherbesa-dites/${ds}/lit`));
-    ung.push(S("candle", vName, "", `#/sherbesa-dites/${ds}/mbr`));
+    // edhe Ungjillëzimi, njësoj si Katedralja: të premten mbrëma, kur Mbrëmësorja është e përditshme, Paraklisi i Vogël
+    if (wd === 5 && v === "daily") ung.push(S("heart", "Paraklisi i Vogël i Hyjlindëses", "Në vend të Mbrëmësores së përditshme", "#/kendi-lutjes/paraklisi-vogel"));
+    else ung.push(S("candle", vName, wd === 5 && v === "great" ? "Tipikoja s'ka Mbrëmësore të përditshme: Mbrëmësorja e Madhe" : "", `#/sherbesa-dites/${ds}/mbr`));
     return pgaApply([
       { k: "kat", name: "Katedralja «Ngjallja e Krishtit»", city: "Tiranë", rx: /Ngjallja e Krishtit/i, s: cat },
       { k: "ung", name: "Kisha «Ungjillëzimi i Hyjlindëses»", city: "Tiranë", rx: /Ungjillëzimi/i, s: ung },
@@ -3940,7 +4390,7 @@ function pickPhoto(it) {
     }).join("");
     return `<section class="pgr" aria-label="Shërbesat e çdo dite">
       <h2 class="pgr-h">Shërbesat e çdo dite · Tiranë</h2>
-      ${authorOK() && authorOpen ? `<a class="btn sm pgr-edit" href="#/autori-programi">${icon("pen")}<span>Ndrysho programin</span></a>` : ""}
+      ${authorOK() && (authorOpen || auEdit) ? `<a class="btn sm pgr-edit" href="#/autori-programi">${icon("pen")}<span>Ndrysho programin</span></a>` : ""}
       <div class="pgr-days" role="tablist">${chips}</div>
       <p class="pgr-date">${VK_WD[d.getDay()]}, ${d.getDate()} ${MUAJ[d.getMonth()]}${(() => { const ft = Fast.info(d).feast, n = typeof ft === "string" ? ft : ft && (ft.name || ft.t); return n ? ` · ${esc(n)}` : ""; })()}</p>
       <div class="pgr-grid">${churches}</div>
@@ -4445,7 +4895,7 @@ function pickPhoto(it) {
   };
   async function monthIcons(mm) {
     const groups = {};
-    (await loadDayMonth(mm)).forEach((im) => { const k = keyOfIcon(im); if (k) (groups[k] = groups[k] || []).push(im); });
+    (await loadDayMonth(mm)).filter((im) => !auHidFile(im.file)).forEach((im) => { const k = keyOfIcon(im); if (k) (groups[k] = groups[k] || []).push(im); });
     // brenda ditës: rendi hierarkik (Krishti → Hyjlindësja → festat → Pagëzori → apostujt → hierarkët → dëshmorët →
     // murgjit → të tjerët), pastaj kronologjik (sipas orës së postimit në emrin e skedarit)
     const RANK = [/krisht|zot(it)?\b|shpëtimtar|pantokrator|ngjallj|lindja e krishtit|shpërfytyrim|pagëzimi i zotit|kryqi/i, /hyjlindës|virgjër|shën mari|zonja/i,
@@ -4481,12 +4931,11 @@ function pickPhoto(it) {
     el.className = "icv";
     el.innerHTML = `<div class="icv-bg"></div><div class="icv-card"><div class="icv-img"></div><span class="icv-spin"></span></div>
       <div class="icv-top"><span class="icv-date"></span><button class="icv-x" aria-label="Mbyll">${icon("close")}</button></div>
-      <p class="icv-cap"></p><div class="icv-bar"></div><p class="icv-hint">Prek për ikonën tjetër</p>`;
+      <div class="icv-bar"></div><p class="icv-hint">Prek për ikonën tjetër</p>`;
     document.body.appendChild(el);
     const show = async (dir) => {
       const it = seq[i];
       $(".icv-date", el).textContent = fmtDay(dayKey) + (dayKey === today ? " · sot" : "") + (seq.length > 1 ? ` · ${i + 1}/${seq.length}` : "");
-      const c = $(".icv-cap", el); c.textContent = it.pershkrimi || ""; c.hidden = !it.pershkrimi;
       $(".icv-bar", el).innerHTML = seq.length <= 40 ? seq.map((_, k) => `<i class="${k < i ? "done" : k === i ? "on" : ""}"></i>`).join("") : `<b>${i + 1} / ${seq.length}</b>`;
       el.classList.add("loading");
       let u;
@@ -4495,6 +4944,7 @@ function pickPhoto(it) {
       const card = $(".icv-card", el);
       card.classList.remove("in", "next"); void card.offsetWidth; card.classList.add(dir ? "next" : "in");
       $(".icv-img", el).style.backgroundImage = u ? `url('${u}')` : "";
+      $(".icv-img", el).dataset.auFile = it.file || "";
       $(".icv-bg", el).style.backgroundImage = u ? `url('${u}')` : "";
       el.classList.remove("loading");
       const prev = cur; cur = u;
@@ -11424,6 +11874,8 @@ function pickPhoto(it) {
         <button class="btn" id="auUpd">${icon("refresh")}<span>Kontrollo përditësimin</span></button>
         <button class="btn" id="auCache">${icon("close")}<span>Pastro cache-t</span></button>
         <a class="btn primary" href="#/autori-programi">${icon("calendar")}<span>Ndrysho Programin e Kishës</span></a>
+        <a class="btn primary" href="#/autori-permbajtja">${icon("book")}<span>Shto libra dhe materiale</span></a>
+        <button class="btn primary" id="auEditGo">${icon("pen")}<span>${auEdit ? "Redakto kudo (i ndezur)" : "Redakto kudo"}</span></button>
         <button class="btn" id="auOut">${icon("back")}<span>Dil nga ky telefon</span></button>
       </div>`;
     done();
@@ -11454,9 +11906,10 @@ function pickPhoto(it) {
       } catch (err) { toast("Kopja nuk u lexua"); }
     });
     $("#auUpd").addEventListener("click", () => { toast("Po kontrolloj…"); checkAppUpdate(); });
+    $("#auEditGo").addEventListener("click", () => { auEditSet(true); toast("✎ Redaktimi u ndez · mbaj gishtin mbi çdo gjë që do të ndryshosh"); location.hash = "#/"; });
     $("#auOut").addEventListener("click", () => {
       if (!confirm("Të dalësh nga mënyra e autorit në këtë telefon? Hiqet edhe çelësi i publikimit të Programit.")) return;
-      store.set("author.dev", false); store.set("author", false); authorOpen = false;
+      store.set("author.dev", false); store.set("author", false); authorOpen = false; auEditSet(false);
       try { localStorage.removeItem(PGA_TOK); } catch (e) { /* */ }
       haptic(20); toast("Dole nga mënyra e autorit"); location.hash = "#/shpirti";
     });
@@ -11632,6 +12085,73 @@ function pickPhoto(it) {
     const men = n ? +n[1] : 0;
     return { res, resSlots, men, menSlots: b ? +b[1] : men, who: tipWho(rest) };
   }
+  // ---------- Zbritësoret (katavasitë) e vitit, nga libri «Zbritësoret e Vitit» (Kremtorja) ----------
+  // Cilat psalen: ato që përmend Tipikoja e ditës; kur ajo s'thotë gjë, sipas pasqyrës së periudhave të librit.
+  const zbN = (t) => String(t || "").toLowerCase().replace(/ë/g, "e").replace(/ç/g, "c").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z]/g, "");
+  function zbDate(d) {
+    const md = (d.getMonth() + 1) * 100 + d.getDate();
+    if (md === 325) return "jagojen3";
+    if (md === 801 || (md >= 806 && md <= 813) || (md >= 824 && md <= 921)) return "kryqi";
+    if ((md >= 727 && md <= 731) || (md >= 802 && md <= 805)) return "shperf";
+    if (md >= 815 && md <= 823) return "fjetja";
+    if (md >= 1108 && md <= 1120) return "jagojen2";
+    if (md >= 1121 && md <= 1224) return "kr-a";
+    if (md === 1225 || md === 1226) return "kr-ab";
+    if (md >= 1227) return "kr-b";
+    if (md <= 106) return "th-ab";
+    if (md <= 114) return "th-b";
+    if (md <= 209) return "ipapandia";
+    if (md >= 922 && md <= 1107) return "jagojen1";
+    if (md >= 210 && md <= 726) {
+      // nga 10 shkurti deri te Triodi dhe nga e Diela e Gjithë Shenjtorëve: Triodi dhe Pentikostari kanë zbritësoret e tyre
+      const pd = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12) - Fast.pascha(d.getFullYear())) / 864e5);
+      return pd >= -70 && pd < 56 ? "" : "jagojen1";
+    }
+    return "";   // 14 gusht: pasqyra s'e përmend
+  }
+  async function zbForDay(d, tx) {
+    const Z = await load("zbritesoret"); if (!Z || !Z.sections) return null;
+    const item = (id) => { for (const S of Z.sections) { const it = S.items.find((x) => x.id === id); if (it) return it; } return null; };
+    const seg = tipSeg(tx || "", /ZBRITËSORET/, /MADHËSHTIM|“\s*Le t/), q = zbN((tipQ(seg)[0] || "").slice(0, 40));
+    const dy = /ZBRITËSORET\s+dyshe|Zbritësoret\s+dyshe/i.test(tx || ""), vA = /vetëm\s+Zbritësoret\s+e\s+para/i.test(tx || ""), vB = /Zbritësoret\s+e\s+dyta/i.test(tx || "");
+    let id = "";
+    if (q) {
+      const g = zbDate(d);
+      if (/kryq/.test(q)) id = "kryqi";
+      else if (/^jagojen/.test(q)) id = /^jagojen/.test(g) ? g : "jagojen1";
+      else if (/^jakrishti/.test(q)) id = dy ? "kr-ab" : "kr-a";
+      else if (/^popull/.test(q)) id = dy ? "kr-ab" : "kr-b";
+      else if (/^eteri|ethau/.test(q)) id = "th-ab";
+      else if (/^shko/.test(q) && /detin/.test(q)) id = "th-b";
+      else if (/^fundin/.test(q)) id = "ipapandia";
+      else if (/izrael/.test(q)) id = "shperf";
+      else if (/^ilavderuar/.test(q)) id = "fjetja";
+      else return null;   // zbritësoret e Triodit / Pentikostarit: Tipikoja i jep vetë
+    } else id = zbDate(d);
+    let only = "";
+    if (id === "th-ab" && !dy) { if (vB) id = "th-b"; else if (vA || q) only = "A"; }
+    if (id === "kr-ab" && !dy) { if (vA) id = "kr-a"; else if (vB) id = "kr-b"; }
+    const it = id && item(id); if (!it) return null;
+    const bl = it.blocks.filter((b) => b.t !== "rubric" && (!only || !b.z || b.z === only));
+    const k9 = bl.findIndex((b) => b.t === "h" && /^Kënga IX$/.test(b.x));
+    const tone = (it.blocks.find((b) => b.t === "rubric" && /^Ting/.test(b.x)) || {}).x || "";
+    return { id, title: it.title, tone, top: k9 < 0 ? bl : bl.slice(0, k9), ix: k9 < 0 ? [] : bl.slice(k9) };
+  }
+  // pjesa IX: kur Tipikoja e emërton («Zbritësorja IX: “Asnjë gjuhë…”»), vetëm ajo (A ose B)
+  function zbHtml(zb, part, q9) {
+    let bl = part === "ix" ? zb.ix : zb.top;
+    if (part === "ix" && q9) {
+      const k = zbN(q9).slice(0, 14), hit = k.length > 6 && bl.find((b) => b.z && zbN(b.x).startsWith(k));
+      if (hit) bl = bl.filter((b) => !b.z || b.z === hit.z);
+    }
+    if (!bl.length) return "";
+    const lbl = part === "ix" ? "Zbritësorja IX" : "Zbritësoret · Kënga I–VIII";
+    return `<details class="okto zb-box" open><summary>${icon("music")} ${esc(lbl)} <small>${esc(zb.tone ? zb.tone + " · " : "")}Zbritësoret e vitit</small></summary>
+      ${part === "top" ? `<p class="okto-sub">${esc(zb.title)}</p>` : ""}
+      ${bl.map((b) => b.t === "h" ? `<p class="okto-sub">${esc(b.x)}</p>` : b.t === "verse" ? `<p class="okto-p"><i>${esc(b.x)}</i></p>` : `<p class="okto-p">${versify(b.x)}</p>`).join("")}
+      <p class="okto-p"><a href="#/zbritesoret">${icon("book")} Zbritësoret e vitit</a></p></details>`;
+  }
+
   async function composeSunday(kind, sun, tone, T, kd) {
     const sh = await load("sherbesa");
     const find = (title) => { for (const s of sh.sections) { const it = s.items.find((x) => x.title === title); if (it) return it; } return null; };
@@ -11733,10 +12253,10 @@ function pickPhoto(it) {
       const thCl = tipSeg(tx, /THIRRA/, /“\s*Lavdi/).replace(/^THIRRA[^”]*”\s*/, "");
       const C = tipCount(thCl) || { res: 7, resSlots: 7, men: 3, menSlots: 3, who: "shenjtorit të ditës" };
       C.menSlots = Math.max(0, Math.min(C.menSlots, 10 - C.resSlots));
-      const total = [4, 6, 8, 10].find((x) => x >= C.resSlots + C.menSlots) || 10;
+      const total = 10;   // të dielën vargëzimet nisin gjithmonë nga «Nxirr shpirtin tim prej burgut…»
       const thSec = T.sections.find((x) => x.k === "thirrtoret");
       const st = thSec ? thSec.blocks.filter((b) => b.t === "p").slice(0, C.res).map((b) => b.x) : [];
-      const slots = st.length ? Array(Math.max(0, C.resSlots - st.length)).fill(st[0]).concat(st) : [];   // “i pari 2 herë”
+      const slots = fillSt(st, 10 - C.menSlots);   // “i pari 2 herë”: ngjallësoret mbushin vendet që s'i merr Mujori
       const men = [];   // vargëzimet e Mujorit: të parat përsëriten kur «bëhen» më shumë
       for (let i = 0; i < C.men; i++) { men.push(`Vargëzimi ${i + 1} i ${C.who}`); if (men.length < C.menSlots && i < C.menSlots - C.men) men.push(`Vargëzimi ${i + 1} i ${C.who} (edhe një herë)`); }
       while (men.length < C.menSlots) men.push(`Vargëzim i ${C.who}`);
@@ -11817,9 +12337,9 @@ function pickPhoto(it) {
       const kH = !kCl || /tingullit/i.test(kCl) || !kWho ? okto("shkurtorja") + okto("shtepia") : "";
       const sx = await sxDay(sun.getMonth() + 1, sun.getDate());
       const sxHtml = sx ? box(`Sinaksari · ${sun.getDate()} ${MUAJ_G[sun.getMonth()]}`, "Nga Sinaksari", sx.blocks.filter((b) => ["intro", "li", "end"].includes(b.t)).map((b) => ({ t: "p", x: b.x }))) : "";
-      const zCl = tipSeg(tx, /ZBRITËSORET/, /“\s*Le t/), zq = tipQ(zCl)[0];
+      const zCl = tipSeg(tx, /ZBRITËSORET/, /“\s*Le t/), zq = tipQ(zCl)[0], zbS = await zbForDay(sun, tx).catch(() => null);
       ins.push([(b) => b.t === "rubric" && /lexohet shkurtorja dhe shtëpia/.test(b.x),
-        noteH(kCl) + kH + (kWho ? menH(`Shkurtorja dhe Shtëpia e ${kWho}`, "") : "") + sxHtml + (zq ? menH("Zbritësoret · katavasitë", zq) : ""), "after"]);
+        noteH(kCl) + kH + (kWho ? menH(`Shkurtorja dhe Shtëpia e ${kWho}`, "") : "") + sxHtml + (zbS ? zbHtml(zbS, "top") : zq ? menH("Zbritësoret · katavasitë", zq) : ""), "after"]);
       // Ungjilli mëngjesor sipas numrit në kalendar (ose në Tipikojë)
       const tum = /UNGJILLI mëngjesor ngjallësor ([IVX]+)/.exec(tx);
       const umR = kd && kd.um ? kd.um : tum ? tum[1] : "", um = umR ? ROMAN[umR] : 0;
@@ -11833,7 +12353,8 @@ function pickPhoto(it) {
       }
       // Madhështimet: kënga IX e zbritësoreve sipas Tipikosë
       const mgCl = tipSeg(tx, /MADHËSHTIMET/, /“\s*I shenjtë është Zoti/), mg9 = /Zbritësorja IX\s*:?\s*(“[^”]+”)?/.exec(mgCl);
-      if (mgCl) ins.push([(b) => b.t === "rubric" && /psal këngën e IX-të të zbritësoreve/.test(b.x), noteH(mgCl) + (mg9 && mg9[1] ? menH("Zbritësorja IX", tipQ(mg9[1])[0]) : ""), "after"]);
+      const q9S = mg9 && mg9[1] ? tipQ(mg9[1])[0] : "", ix9S = zbS ? zbHtml(zbS, "ix", q9S) : "";
+      if (mgCl || ix9S) ins.push([(b) => b.t === "rubric" && /psal këngën e IX-të të zbritësoreve/.test(b.x), noteH(mgCl) + (ix9S || (q9S ? menH("Zbritësorja IX", q9S) : "")), "after"]);
       // Lavdërimet: aq vargëzime ngjallësore sa thotë Tipikoja, pastaj ato të Mujorit
       // vargëzimi pas vargut të vet (si te “O Zot thirra”): numërohen nga fundi, ngjallësoret para atyre të Mujorit
       const lvCl = tipSeg(tx, /LAVDËRIMET/, /DHOKSOLOGJI/), LC = tipCount(lvCl) || { res: 8, resSlots: 8, men: 0, menSlots: 0, who: "" };
@@ -11843,7 +12364,7 @@ function pickPhoto(it) {
         if (v0 >= 0 && v1 > v0) {
           const verses = B.slice(v0 + 1, v1).filter((b) => b.t === "p").map((b) => b.x);
           const lst = okP("lavderimet").slice(0, LC.res);
-          const res = lst.length ? Array(Math.max(0, LC.resSlots - lst.length)).fill(lst[0]).concat(lst) : [];
+          const res = fillSt(lst, verses.length - Math.min(LC.menSlots, verses.length));   // nga vargu i parë: «… gjithë oshënarët e tij»
           const men = [];
           for (let i = 0; i < LC.men; i++) { men.push(`Vargëzimi ${i + 1} i ${LC.who}`); if (men.length < LC.menSlots && i < LC.menSlots - LC.men) men.push(`Vargëzimi ${i + 1} i ${LC.who} (edhe një herë)`); }
           men.length = Math.min(men.length, LC.menSlots);
@@ -11872,6 +12393,7 @@ function pickPhoto(it) {
           lvMen ? menH(`Lavdia e ${tipWho(gL.lavdi)}`, tipQ(gL.lavdi)[0]) : box(`Lavdia mëngjesore ${umR}`, lv.tone + " · Tetëtingullshi", [{ t: "p", x: lv.x }]), "after"]);
       }
     }
+    if (kind === "mbr") B = vespProk(B);
     // ndërthur
     const segs = []; let cur = [];
     const used = new Set();
@@ -11916,6 +12438,31 @@ function pickPhoto(it) {
   }
   const WHO_RE = /(së kremtes|shën\s+\p{Lu}\p{L}+|shenjt\p{L}*|ungjillorit|apostull\p{L}*|profet\p{L}*|dëshmor\p{L}*|kryeengjëjve|engjëjve|Kryqit)/u;
   const whoOf = (x) => { const m = WHO_RE.exec(x || ""); return m ? m[1] : ""; };
+  // Mbrëmësorja: paravargu del drejtpërdrejt (pa «Të shtunën në mbrëmje»), pas çdo vargu përsëritet paravargu;
+  // «Urtësi, le të vëmë re» i takon leximeve, jo këtu pas paravargut
+  function vespProk(B) {
+    B = B.filter((b) => !(b.t === "role" && /^(Urtësi, le të vëmë re|Le të vëmë re, urtësi)/.test(b.x || "")));
+    const a = B.findIndex((b) => b.t === "h" && /^Paravargjet e gjithë javës/.test(b.x));
+    if (a < 0) return B;
+    let e = B.findIndex((b, i) => i > a && (b.t === "rubric" || b.t === "html" || (b.t === "h" && /^Paravargje të mëdhenj/.test(b.x))));
+    if (e < 0) e = B.length;
+    let txt = "", tone = "";
+    for (let i = a + 1; i < e; i++) {
+      const b = B[i];
+      if (b.t === "p" && /^Të \S+ në mbrëmje/.test(b.x)) { const m = /(Ting\..*)$/.exec(b.x); if (m) tone = m[1].trim(); continue; }
+      if (b.t === "h" && /^Ting\./.test(b.x)) { tone = b.x; continue; }
+      if (b.t === "p") txt += (txt ? " " : "") + b.x;
+    }
+    const pts = txt.split(/\s*Varg\s*:\s*/).map((x) => x.trim()).filter(Boolean);
+    if (!pts.length) return B;
+    const P = pts[0], pH = `<p class="verse para prok-p">${esc(P)}</p>`;
+    const html = `<h3 class="blk-h">Paravargu${tone ? ` <small>${esc(tone.replace(/\bTërt\.(?=\s)/g, "Tërth."))}</small>` : ""}</h3>${pH}`
+      + pts.slice(1).map((v) => `<p class="verse para thv"><span class="vl"><b class="vlab">Varg:</b> ${esc(v)}</span></p>${pH}`).join("");
+    B.splice(a, e - a, { t: "html", html });
+    return B;
+  }
+  // vargëzimet mbushin të gjitha vendet: të parët psalen dy herë (si «që bëhen…» e Tipikosë)
+  const fillSt = (st, n) => { if (!st.length || n <= st.length) return st.slice(0, Math.max(0, n)); const ex = n - st.length; return st.flatMap((x, i) => (i < ex ? [x, x] : [x])).slice(0, n); };
   const WD_NAME = ["", "hën", "mart", "mërkur", "enjt", "premt", "shtun"];
   const WD_FULL = ["e diel", "e hënë", "e martë", "e mërkurë", "e enjte", "e premte", "e shtunë"];
   // ---------- Shërbesat e ditëve të javës sipas Tipikosë (e diela formohet nga composeSunday) ----------
@@ -12078,7 +12625,8 @@ function pickPhoto(it) {
       const sx = await sxDay(d.getMonth() + 1, d.getDate());
       const sxHtml = sx ? `<details class="okto" open><summary>${icon("music")} Sinaksari · ${d.getDate()} ${MUAJ_G[d.getMonth()]} <small>Nga Sinaksari</small></summary>${sx.blocks.filter((b) => ["intro", "li", "end"].includes(b.t)).map((b) => `<p class="okto-p">${versify(b.x)}</p>`).join("")}</details>` : "";
       const zq = tipQ(tipSeg(tx, /ZBRITËSORET/, /MADHËSHTIM|“\s*Le t/))[0];
-      const kH = (kWho ? menH(`Shkurtorja dhe Shtëpia e ${kWho}`, "") : ""), zH = zq ? menH("Zbritësoret · katavasitë", zq) : "";
+      const zbD = await zbForDay(d, tx).catch(() => null);
+      const kH = (kWho ? menH(`Shkurtorja dhe Shtëpia e ${kWho}`, "") : ""), zH = zbD ? zbHtml(zbD, "top") : zq ? menH("Zbritësoret · katavasitë", zq) : "";
       if (base.title === "Mëngjesorja e Përditshme") {
         const a = B.findIndex((b) => b.t === "h" && /^Shkurtoret e përditshme/.test(b.x)), e = a < 0 ? -1 : B.findIndex((b, i) => i > a && b.t === "h");
         if (e > a) {
@@ -12089,12 +12637,14 @@ function pickPhoto(it) {
           B.splice(a + 1, e - a - 1, ...out);
         }
         if (kH) putAt((b) => b.t === "rubric" && /^Pastaj lexohet shkurtorja e ditës/.test(b.x), kH);
-        putAt((b) => b.t === "h" && /^Sinaksari i ditës/.test(b.x), sxHtml + zH);
+        putAt((b) => b.t === "h" && /^Sinaksari i ditës/.test(b.x), sxHtml + (zbD ? "" : zH));
+        if (zbD) putAt((b) => /^Në vazhdim psalen zbritësoret deri tek kënga e VIII/.test(b.x), zH);
         dayGroups(/^Dhe kori psal dërgimsoret e përditshme/);
       } else putAt((b) => b.t === "rubric" && /^Pastaj lexohet shkurtorja, shtëpia dhe sinaksari/.test(b.x), kH + sxHtml + zH);
       // madhështimet (kënga IX)
       const mg = tipSeg(tx, /MADHËSHTIMET/, /“\s*I shenjtë është Zoti|DËRGIMSOR/).replace(/^MADHËSHTIMET:?\s*/, "");
-      if (mg) putAt((b) => b.t === "rubric" && /psal këngën e IX-të/.test(b.x), tipH(mg, ""));
+      const q9D = (/Zbritësorja IX\s*:?\s*(“[^”]+”)/.exec(mg) || [])[1], ix9D = zbD ? zbHtml(zbD, "ix", q9D ? tipQ(q9D)[0] : "") : "";
+      if (mg || ix9D) putAt((b) => /psal këngën e IX-të/.test(b.x), (mg ? tipH(mg, "") : "") + ix9D);
       // dërgimsorja
       const dg = tipSeg(tx, /DËRGIMSOR/, /LAVDËRIMET/).replace(/^DËRGIMSOR\S*\s*/, "Dërgimsorja ");
       if (dg) putAt((b) => b.t === "rubric" && /^Dhe (?:më pas )?kori psal dërgims/.test(b.x), tipH(dg, "Dërgimsorja"));
@@ -12112,6 +12662,7 @@ function pickPhoto(it) {
         if (tn > lv) { B.splice(tn + 1, 0, { t: "html", html: tipH(gL.tani, gL.joint ? "Lavdia" : "Hyjlindësorja") }); if (!gL.joint) B.splice(lv + 1, 0, { t: "html", html: tipH(gL.lavdi, "Lavdia") }); }
       }
     }
+    if (kind === "mbr") B = vespProk(B);
     const segs = []; let cur = [];
     B.forEach((b) => { if (b.t === "html") { segs.push(cur, b.html); cur = []; } else cur.push(b); });
     segs.push(cur);
@@ -12750,7 +13301,7 @@ function pickPhoto(it) {
      me rrugëdalje, jo ekran bosh. Gabimet ruhen te «err.log» (shihen te mënyra e autorit). */
   let _healing = false;
   async function route() {
-    try { return await routeRaw(); }
+    try { const res = await routeRaw(); auAfterRoute(); return res; }
     catch (e) {
       try { const l = store.get("err.log", []); l.unshift({ at: Date.now(), h: location.hash, m: String((e && e.message) || e).slice(0, 200) }); store.set("err.log", l.slice(0, 30)); } catch (_) { /* */ }
       console.warn("[vetë-riparim]", location.hash, e);
@@ -12791,13 +13342,13 @@ function pickPhoto(it) {
       app.dataset.view = "read";
       listPane.onclick = null; mainPane.onclick = null;
       const navOf = { pelqyerat: "pelqyerat", shenime: "pelqyerat", kisha: "kisha", lajm: "kisha", postim: "kisha", seksion: "kisha", arkiv: "kisha", lajme: "kisha", gazeta: "lexo", mitropolite: "lexo", fanari: "lexo", vatikani: "lexo", gazetat: "lexo", shkolla: "kisha", shpirti: "shpirti", lutja: "shpirti", fjala: "shpirti", emri: "shpirti",
-        noli: "lexo", perleshoret: "lexo", diptiket: "shpirti", viti: "shpirti", pashkalia: "shpirti", mbrojtesi: "shpirti", urime: "shpirti", kuiz: "shpirti", komboskini: "shpirti", rrefimi: "shpirti", autori: "shpirti", "autori-programi": "shpirti", kanuni: "shpirti", kathizma: "shpirti", shqyrtimi: "shpirti", frymemarrja: "shpirti", edjela: "shpirti", ikona: "shpirti", numerimi: "shpirti", sfida: "shpirti", kungimi: "shpirti", mjekesia: "shpirti", lindja: "shpirti", lavdi: "shpirti", kalendari: "shpirti", cilesimet: "shpirti", transmetime: "kisha", programi: "kisha", kinema: "lexo" };
+        noli: "lexo", perleshoret: "lexo", diptiket: "shpirti", viti: "shpirti", pashkalia: "shpirti", mbrojtesi: "shpirti", urime: "shpirti", kuiz: "shpirti", komboskini: "shpirti", rrefimi: "shpirti", autori: "shpirti", "autori-programi": "shpirti", "autori-permbajtja": "shpirti", kanuni: "shpirti", kathizma: "shpirti", shqyrtimi: "shpirti", frymemarrja: "shpirti", edjela: "shpirti", ikona: "shpirti", numerimi: "shpirti", sfida: "shpirti", kungimi: "shpirti", mjekesia: "shpirti", lindja: "shpirti", lavdi: "shpirti", kalendari: "shpirti", cilesimet: "shpirti", transmetime: "kisha", programi: "kisha", kinema: "lexo" };
     if (view === "kisha") document.querySelector('.nav-btn[data-go="kisha"]')?.classList.remove("has-new");
     if (view !== "lajm" && view !== "seksion") mainPane.classList.remove("art-open");
     if (view !== "lajme" && view !== "gazeta" && view !== "mitropolite" && view !== "fanari" && view !== "kishat" && view !== "vatikani" && view !== "shkolla") NewsImg.stop();
     if (view !== "lutja") { clearInterval(candleTimer); Smoke.stop(); }
     if (view !== "rrefimi") Confess.lock();
-    if (view !== "autori") authorOpen = false;   // paneli i autorit mbyllet kur del
+    if (!/^(autori|au-preview$)/.test(view)) authorOpen = false;   // paneli i autorit mbyllet kur del
     if (view !== "ikona" && view !== "lexo") freeIcons();   // ikonat e parë fshihen nga memoria   // Rrëfimi mbyllet sapo del nga faqja
       setNav(navOf[view] || "lexo"); document.body.classList.remove("bible-full");
       if (view === "leximet" || view === "psun") { viewGroupHub("leximet"); return; }
@@ -12819,7 +13370,9 @@ function pickPhoto(it) {
       else if (view === "lutja") await viewPrayer();
       else if (view === "komboskini") viewRope();
       else if (view === "autori") viewAuthor();
+      else if (view === "veprat") viewVeprat();
       else if (view === "autori-programi") await viewAuthorProgram();
+      else if (view === "autori-permbajtja") await viewAuthorContent();
       else if (view === "kanuni") await viewRule(parts[1]);
       else if (view === "kathizma") await viewKathisma(parts[1]);
       else if ((view === "rrefimi" || view === "shqyrtimi") && unbaptized()) viewLocked(view);
@@ -12888,6 +13441,7 @@ function pickPhoto(it) {
         navReplace(m == null ? "#/kalendari" : `#/kalendari/${m + 1}/${d || 1}`);
         return;
       }
+      else if (/^au-[a-z0-9]+$/.test(view)) await viewAuBook(view, parts[1], parts[2]);
       else if (BOOKS[view]) await viewBook(view, parts[1], parts[2]);
       else location.hash = "#/";
     } catch (err) {
@@ -13135,6 +13689,7 @@ function pickPhoto(it) {
       ["sherbesa-dites", "candle", "Shërbesat e ditës", "Mbrëmësorja · Mëngjesorja · Liturgjia sipas Tipikosë"],
       ["mujoret", "book", "Mujoret", "Shërbesat e shenjtorëve dhe të festave, ditë për ditë"],
       ["perleshoret", "music", "Përlëshoret e ditës", "Çfarë psalet pas Hyrjes në Liturgji, sipas Tipikosë"],
+      ["zbritesoret", "music", "Zbritësoret e vitit", "Sipas Kremtores së plotë dhe periudhave liturgjike"],
       ["noli", "scroll", "Biblioteka e Nolit", "Botimet liturgjike të Imzot Fan S. Nolit · 1908–1959"],
       ["pasdarka", "candle", "Pasdarka", "E Vogël dhe e Madhe · me ose pa prift"],
       ["akathisti/0/0", "candle", "Himni Akathist", "Përshëndetjet e Hyjlindëses"],
@@ -13154,6 +13709,13 @@ function pickPhoto(it) {
     store.set("scr.jump", { ch: ch || 1, v: v || "" });
     location.hash = "#/lajm/kisha/" + b[1];
     return true;
+  }
+  // ---------- Veprat e Etërve: librat tanë (Shën Maksim Pohuesi…); autori shton të tjera nga paneli ----------
+  const VEPRAT = [["Shën Maksim Pohuesi", [["maksim-mistagogjia", "Mistagogjia"], ["maksim-dashuria", "Kapituj mbi dashurinë"], ["maksim-fjala-asketike", "Fjala asketike"], ["maksim-teologjia", "Kapituj mbi teologjinë"]]]];
+  function viewVeprat() {
+    listPane.innerHTML = `<header class="page-head"><a class="back-btn" href="#/lexo" aria-label="Kthehu">${icon("back")}</a><h1>Veprat e Etërve</h1></header>
+      ${VEPRAT.map(([who, ls]) => `<h2 class="hub-h">${esc(who)}</h2><nav class="kl-list">${ls.map(([k, t]) => `<a class="kl-i" href="#/${k}">${icon("book")}<span>${esc(t)}</span><i>›</i></a>`).join("")}</nav>`).join("")}`;
+    enter(listPane); mainPane.innerHTML = emptyMain(); setMode("list");
   }
   // «Libraria e Kishës» u shkri me Bibliotekën: lidhjet e vjetra hapin Bibliotekën e Kishës
   async function viewLibraria() { navReplace("#/biblioteka"); }
@@ -13241,7 +13803,7 @@ function pickPhoto(it) {
       ["kanonet", "scroll", "Kanonet e Kishës", "Apostujt · Sinodet · Pidalioni"],
       ["biblioteka", "book", "Biblioteka e Kishës", "Shkrimi · Besimi · Predikime · Tekste liturgjike · Librat e shërbesave"],
       ["sherbesat", "candle", "Shërbesat", "Live · Mbrëmësorja · Mëngjesorja · e Diela · Pasdarka · Akathisti · Kungimi"],
-      ["jerontikoni", "quote", "Jerondikon", "Fjalët e Etërve të Shkretëtirës"],
+      ["veprat", "book", "Veprat e Etërve", "Shën Maksim Pohuesi · Mistagogjia · Kapituj mbi dashurinë · Fjala asketike"],
       ["eterit", "quote", "Thesari i Etërve", "836 fjalë · sipas temave · kërkim"],
     ];
     listPane.innerHTML = `
@@ -13468,11 +14030,12 @@ function pickPhoto(it) {
   /* ---------- UNGJILLI / APOSTULLI / DHIATA E VJETËR ---------- */
   const BOOKS = {
     // Veprat e Shën Maksim Pohuesit
-    "maksim-mistagogjia": { file: "maksim-mistagogjia", title: "Mistagogjia", icon: "book", pending: "Kontrollo skedarët e librit te dosja data." },
-    "maksim-dashuria": { file: "maksim-dashuria", title: "Kapituj mbi dashurinë", icon: "book", pending: "Kontrollo skedarët e librit te dosja data." },
-    "maksim-fjala-asketike": { file: "maksim-fjala-asketike", title: "Fjala asketike", icon: "book", pending: "Kontrollo skedarët e librit te dosja data." },
-    "maksim-teologjia": { file: "maksim-teologjia", title: "Kapituj mbi teologjinë", icon: "book", pending: "Kontrollo skedarët e librit te dosja data." },
+    "maksim-mistagogjia": { file: "maksim-mistagogjia", back: "#/veprat", title: "Mistagogjia", icon: "book", pending: "Kontrollo skedarët e librit te dosja data." },
+    "maksim-dashuria": { file: "maksim-dashuria", back: "#/veprat", title: "Kapituj mbi dashurinë", icon: "book", pending: "Kontrollo skedarët e librit te dosja data." },
+    "maksim-fjala-asketike": { file: "maksim-fjala-asketike", back: "#/veprat", title: "Fjala asketike", icon: "book", pending: "Kontrollo skedarët e librit te dosja data." },
+    "maksim-teologjia": { file: "maksim-teologjia", back: "#/veprat", title: "Kapituj mbi teologjinë", icon: "book", pending: "Kontrollo skedarët e librit te dosja data." },
     ungjilli: { file: "ungjilli", title: "Ungjilli", icon: "book", pending: "" },
+    zbritesoret: { file: "zbritesoret", back: "#/sherbesat", title: "Zbritësoret e vitit", icon: "music", pending: "Kontrollo skedarët e librit te dosja data." },
     apostulli: { file: "apostulli", title: "Apostulli", icon: "letter", pending: "" },
     dhiata: { file: "dhiata-vjeter", title: "Dhiata e Vjetër", icon: "scroll", pending: "Dhiata e Vjetër do shtohet së shpejti." },
     tipikoja: { file: "tipikoja", title: "Tipikoja 2026", icon: "calendar", pending: "" },
@@ -13573,6 +14136,7 @@ function pickPhoto(it) {
       .replace(/\b(D|d)hjaku ose prifti\b/g, (m, a) => (a === "D" ? "Dhjaku" : "dhjaku"))
       .replace(/\bPrelati ose Prifti\b/g, "Prifti").replace(/\bprelati ose prifti\b/g, "prifti");
     const parts = blocks.map((b, i) => {
+      if (b.t === "ap") return auParaHtml(b, `data-i="${i}" tabindex="0" role="button"`);   // tekstet e autorit, ashtu siç janë
       if (b.pr && !priest) return "";          // vetëm kur ka prift
       if (b.np && priest) return "";           // vetëm kur nuk ka prift
       if (!priest && b.t === "rubric" && /prift|dhjak|prelat/i.test(b.x)) return "";   // pa prift: pa shënimet për klerikët
@@ -13669,7 +14233,7 @@ function pickPhoto(it) {
     const meta = BOOKS[key];
     const book = await load(meta.file);
     if (!book) {
-      listPane.innerHTML = `<header class="page-head"><a class="back-btn" href="${key.startsWith('maksim-') ? '#/biblioteka' : '#/lexo'}" aria-label="Kthehu">${icon("back")}</a><h1>${meta.title}</h1></header>
+      listPane.innerHTML = `<header class="page-head"><a class="back-btn" href="${meta.back || (key.startsWith('maksim-') ? '#/biblioteka' : '#/lexo')}" aria-label="Kthehu">${icon("back")}</a><h1>${meta.title}</h1></header>
         <div class="empty">${icon(meta.icon)}<h3>Së shpejti</h3><p>${esc(meta.pending)}</p></div>`;
       enter(listPane);
       mainPane.innerHTML = emptyMain();
@@ -13681,7 +14245,7 @@ function pickPhoto(it) {
       const f = Fast.info(new Date(2026, a, parseInt(it.title, 10) || 1));
       return `<span class="tp-marks">${f.level && f.level.cls !== "free" ? `<i class="lg lv-${f.level.cls}" title="${esc(f.level.name)}"></i>` : ""}${litDay(f, it) ? `<i class="cal-x${f.great ? " great" : ""}">✝</i>` : ""}</span>`;
     };
-    listPane.innerHTML = `<header class="page-head"><a class="back-btn" href="${key.startsWith('maksim-') ? '#/biblioteka' : '#/lexo'}" aria-label="Kthehu">${icon("back")}</a><h1>${esc(meta.title)}</h1></header>
+    listPane.innerHTML = `<header class="page-head"><a class="back-btn" href="${meta.back || (key.startsWith('maksim-') ? '#/biblioteka' : '#/lexo')}" aria-label="Kthehu">${icon("back")}</a><h1>${esc(meta.title)}</h1></header>
       ${key === "tipikoja" ? `<div id="calSlot"></div>` : ""}
       ${book.sections.map((s, a) => `<details class="kath"${String(a) === si ? " open" : ""}><summary>${esc(s.title)}</summary><ul class="list">
         ${s.items.map((it, b) => `<li><a class="list-item" href="#/${key}/${a}/${b}"${String(a) === si && String(b) === ii ? ' aria-current="true"' : ""}>
@@ -13873,7 +14437,7 @@ function pickPhoto(it) {
     if (k < 0) body = `<p class="empty">${esc(tp.title || "Tipikoja")} nuk e ka këtë datë.</p>`;
     else {
       const [si, ii, it] = all[k];
-      const vb = tpDayBlocks(tp, si, ii), heads = vb.map((b, i) => [b, i]).filter(([b]) => b.t === "h" && !/^Urata/.test(b.x));
+      const vb = tpDayBlocks(tp, si, ii), heads = vb.map((b, i) => [b, i]).filter(([b]) => b.t === "h" && !/^Urata\b/.test(b.x));
       body = `<nav class="tpk-nav">${nav(all[k - 1], "‹ Dita e mëparshme", "prev")}${nav(all[k + 1], "Dita tjetër ›", "next")}</nav>
         <article class="reader tp-reader tpk-day">${tpHero(si, it, heads, si === today[0] && ii === today[1])}${mjDayHtml(mjDoc, si + 1, parseInt(it.title, 10))}<div class="verses" lang="sq">${blocksHtml("tipikoja", vb, { priest: true })}</div></article>
         <nav class="tpk-nav">${nav(all[k - 1], "‹ Dita e mëparshme", "prev")}${nav(all[k + 1], "Dita tjetër ›", "next")}</nav>`;
@@ -14065,7 +14629,7 @@ function pickPhoto(it) {
   }, { passive: true });
 
   /* ---------- Përditësimet private të APK-së ---------- */
-  const APP_VERSION = "3.5.9";
+  const APP_VERSION = "3.5.12";
   const UPDATE_BASE = "https://nelo1231.github.io/fjala-e-shenjte-live";   // GitHub Pages; APK-ja te GitHub Releases
   async function checkAppUpdate() {
     try {

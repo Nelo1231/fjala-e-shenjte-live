@@ -1,0 +1,85 @@
+/* =====================================================================
+   Fjala e Shenjtë — shtresa e rafinimit (v3.5.11)
+   Vetëm paraqitje: asnjë funksion, tekst, e dhënë apo preferencë nuk preket.
+   Ngarkohet pas app.css dhe glass.css; nuk e rishkruan dizajnin, vetëm
+   lëmon detajet: tipografinë, rreshtimet, përzgjedhjen, fokusin,
+   shiritat e lëvizjes dhe kompozimin në ekrane të gjera.
+   ===================================================================== */
+
+/* ---------- 1. Tipografia: shkronja të lidhura, rreshta të ekuilibruar ---------- */
+body { font-kerning: normal; font-variant-ligatures: common-ligatures; }
+/* titujt ndahen në rreshta të barabartë; paragrafët pa fjalë të vetme në fund */
+:where(h1, h2, h3, h4) { text-wrap: balance; }
+:where(p, li, blockquote, figcaption, dd) { text-wrap: pretty; }
+
+/* ---------- 2. Përzgjedhja e tekstit: ar i butë, si fleta e ndriçuar ---------- */
+::selection { background: rgba(201, 162, 74, .32); color: inherit; }
+@supports (background: color-mix(in srgb, red 50%, transparent)) {
+  ::selection { background: color-mix(in srgb, var(--gold) 34%, transparent); }
+}
+
+/* ---------- 3. Shiritat e lëvizjes: të hollë dhe të qetë (vetëm me maus) ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .pane, .sheet, .reader { scrollbar-width: thin; scrollbar-color: rgba(181, 138, 46, .45) transparent; }
+}
+
+/* ---------- 4. Banerat e Lexo ---------- */
+/* Ikona e ditës: tufa e ikonave nuk prek më titullin */
+.ib-stack { margin-inline-end: 10px; }
+.ib-txt { position: relative; z-index: 1; }
+/* Kalendari / Gazetat: titulli hyn i plotë edhe në telefonat e ngushtë */
+.pb { gap: 10px; }
+.pb-t b { font-size: clamp(12.5px, 3.45vw, 15px); letter-spacing: .035em; white-space: nowrap; }
+/* «E re» si vulë mbi gazetë, jo mbi titull */
+.pb .pb-new { top: 7px; left: 7px; right: auto; z-index: 2; }
+
+/* ---------- 5. Kompozimi: pllaka e fundit tek zë gjithë rreshtin ---------- */
+@media (max-width: 639px) {
+  .feat-tiles.hub > .ftile:last-child:nth-child(odd) { grid-column: 1 / -1; }
+}
+
+/* ---------- 6. Ekrane të gjera: lista në qendër, me gjerësi leximi ---------- */
+@media (min-width: 900px) {
+  .app:not(.flex-mode)[data-mode="list"] .pane-list {
+    padding-inline: max(calc(var(--safe-l) + 16px), calc((100% - 880px) / 2));
+  }
+}
+
+/* =====================================================================
+   Kalimi i dytë (3.5.12): detaje të harmonizuara faqe pas faqeje
+   ===================================================================== */
+
+/* ---------- 7. Kisha: «Mitropolitë» me të njëjtin titull si kartat fqinje ---------- */
+:root[data-theme] .mtf-tx b, .mtf-tx b { font: 700 16px/1.6 var(--font-cap); letter-spacing: .04em; color: var(--ink) !important; }
+.mtf-tx small { opacity: 1; color: var(--ink-2); }
+
+/* ---------- 8. Paravargu i Mbrëmësores: refreni dallohet, vargjet pa boshllëqe ---------- */
+.blk-h small { font-size: .78em; letter-spacing: .08em; opacity: .85; margin-inline-start: .2em; white-space: nowrap; }
+.verse.para.prok-p { text-indent: 0; text-align: start; font-style: italic; }
+.verse.para.thv { text-indent: 0; text-align: start; }
+
+/* ---------- 9. Fleta e kalendarit dhe vula «E re» në temat e errëta ---------- */
+/* ngjyra kryesore e paletave të errëta është e çelët: mbi letrën e bardhë errësohet që të lexohet */
+:root[data-theme="dark"][data-palette] .pb-mon { background: linear-gradient(color-mix(in srgb, var(--accent) 72%, #000), color-mix(in srgb, var(--accent) 52%, #000)); }
+:root[data-theme="dark"][data-palette] .pb-wd { color: color-mix(in srgb, var(--accent) 55%, #000); }
+:root[data-theme="dark"][data-palette] .pb-new { background: color-mix(in srgb, var(--accent) 60%, #000); box-shadow: 0 0 0 1px rgba(241, 204, 114, .55), 0 2px 6px rgba(0, 0, 0, .4); }
+
+/* ---------- 10. Listat e librave (Veprat e Etërve, Këndi i lutjes): prekje e butë ---------- */
+.kl-i { min-height: 52px; -webkit-tap-highlight-color: transparent;
+  transition: transform var(--d-press, .12s) var(--ease-out, ease-out), box-shadow .25s var(--ease-out, ease-out), background-color .25s var(--ease-out, ease-out); }
+.kl-i:active { transform: scale(.985); }
+.kl-i i { transition: transform .25s var(--ease-out, ease-out); }
+@media (hover: hover) and (pointer: fine) {
+  .kl-i:hover { box-shadow: 0 0 0 1px rgba(201, 162, 74, .6) inset, 0 8px 20px -12px rgba(60, 20, 10, .35); }
+  .kl-i:hover i { transform: translateX(2px); }
+}
+
+/* ---------- 11. Paneli i autorit (stilet vijnë nga #au-css; :root u jep përparësi) ---------- */
+:root .au-sub, :root .au-editbar, :root .au-editbar button { font-family: var(--font-ui); }
+:root .au-q { padding-block: 8px; border-radius: 0 12px 12px 0; background: linear-gradient(90deg, rgba(201, 162, 74, .09), transparent 75%); }
+:root :is(.au-txf, .auc-paste) textarea { transition: border-color .2s, box-shadow .2s; }
+:root :is(.au-txf, .auc-paste) textarea:focus-visible { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201, 162, 74, .22); }
+
+/* ---------- 12. Fushat e formave: kursori dhe kutitë në ngjyrën e temës ---------- */
+:where(input, textarea) { caret-color: var(--accent); }
+:root:not([data-palette]) { accent-color: var(--accent); }   /* paletat kanë të tyren (--sig) */

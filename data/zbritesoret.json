@@ -1,0 +1,1303 @@
+{
+ "title": "Zbritësoret e Vitit",
+ "sub": "Sipas Kremtores së plotë dhe periudhave liturgjike",
+ "src": "Kremtorja",
+ "updated": "2026-11-28T20:58:44Z",
+ "sections": [
+  {
+   "title": "Pasqyra e periudhave të vitit liturgjik",
+   "items": [
+    {
+     "id": "pasqyra",
+     "title": "Pasqyra e periudhave të zbritësoreve",
+     "blocks": [
+      {
+       "t": "p",
+       "x": "Renditja kalendarike sipas vitit kishtar (1 Shtator – 31 Gusht), me shënimet e sakta për variantet A, B dhe A+B:"
+      },
+      {
+       "t": "h",
+       "x": "24 Gusht – 21 Shtator (dhe 1 Gusht; 6–13 Gusht)"
+      },
+      {
+       "t": "p",
+       "x": "Zbritësoret e Kryqit · Ting. Tërth. IV Stavron haraksas. · Të plota (I–IX)"
+      },
+      {
+       "t": "h",
+       "x": "22 Shtator – 7 Nëntor"
+      },
+      {
+       "t": "p",
+       "x": "«Ja gojën e çel tani» (Varianti I) · Ting. IV Anikso to stoma mu. · I zakonshëm (I–IX)"
+      },
+      {
+       "t": "h",
+       "x": "8 Nëntor – 20 Nëntor"
+      },
+      {
+       "t": "p",
+       "x": "«Ja gojën e çel tani» (Varianti II) · Ting. IV Anikso to stoma mu. · Hyrja në Tempull (I–IX)"
+      },
+      {
+       "t": "h",
+       "x": "21 Nëntor – 24 Dhjetor"
+      },
+      {
+       "t": "p",
+       "x": "Zbritësoret e Krishtlindjes · Ting. I · Vetëm A (Ja Krishti lind)"
+      },
+      {
+       "t": "h",
+       "x": "25 – 26 Dhjetor"
+      },
+      {
+       "t": "p",
+       "x": "Zbritësoret e Krishtlindjes · Ting. I · Dyshe A + B (të dyja bashkë)"
+      },
+      {
+       "t": "h",
+       "x": "27 – 31 Dhjetor"
+      },
+      {
+       "t": "p",
+       "x": "Zbritësoret e Krishtlindjes · Ting. I · Vetëm B (Populli shpëtoi)"
+      },
+      {
+       "t": "h",
+       "x": "1 – 6 Janar"
+      },
+      {
+       "t": "p",
+       "x": "Zbritësoret e Theofanisë · Ting. II · Dyshe A + B (Vithu + Stivi)"
+      },
+      {
+       "t": "h",
+       "x": "7 – 14 Janar"
+      },
+      {
+       "t": "p",
+       "x": "Zbritësoret e Theofanisë · Ting. II · Vetëm B (Stivi thalasis)"
+      },
+      {
+       "t": "h",
+       "x": "15 Janar – 9 Shkurt"
+      },
+      {
+       "t": "p",
+       "x": "Paraqitja e Zotit (Ipapandia) · Ting. III Kherson avisotokon. · Të plota (I–IX)"
+      },
+      {
+       "t": "h",
+       "x": "10 Shkurt – Triodhi & pas Pentikostarit – 26 Korrik"
+      },
+      {
+       "t": "p",
+       "x": "«Ja gojën e çel tani» (Varianti I) · Ting. IV Anikso to stoma mu. · I zakonshëm (I–IX)"
+      },
+      {
+       "t": "h",
+       "x": "25 Mars"
+      },
+      {
+       "t": "p",
+       "x": "«Ja gojën e çel tani» (Varianti III) · Ting. IV Anikso to stoma mu. · Ungjillëzimi (I–IX)"
+      },
+      {
+       "t": "h",
+       "x": "27–31 Korrik & 2–5 Gusht"
+      },
+      {
+       "t": "p",
+       "x": "Zbritësoret e Shpërfytyrimit · Ting. II Khori Israil. · Të plota (I–IX)"
+      },
+      {
+       "t": "h",
+       "x": "15 – 23 Gusht"
+      },
+      {
+       "t": "p",
+       "x": "Fjetja e Hyjlindëses · Ting. I Pepoikilmeni. · Të plota (I–IX)"
+      },
+      {
+       "t": "p",
+       "x": "Shënim për 4 variantet e «Ja gojën e çel tani»: Në librin e Kremtores gjenden 3 variantet e vitit kalendarik (Varianti I i zakonshëm, Varianti II i Hyrjes në Tempull 8–20 Nëntor dhe Varianti III i Ungjillëzimit 25 Mars). Varianti i 4-t (i Himnit Akathist / i Kreshmës së Madhe) i përket librit të Triodhit dhe në këngët I–IX ndjek të njëjtin tekst me Variantin I të zakonshëm."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Zbritësoret e Kryqit (1 Gusht; 6–13 Gusht; 24 Gusht – 21 Shtator)",
+   "items": [
+    {
+     "id": "kryqi",
+     "title": "Zbritësoret e Kryqit (1 Gusht; 6–13 Gusht; 24 Gusht – 21 Shtator)",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "Psalen më 1 Gusht, nga 6 deri më 13 Gusht, dhe nga 24 Gusht deri më 21 Shtator."
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. Tërth. IV · Stavron haraksas."
+      },
+      {
+       "t": "h",
+       "x": "Kënga I"
+      },
+      {
+       "t": "p",
+       "x": "Një kryq vijosi me shkop Moisi profeti, dhe Det' i kuq u ça më dysh, dhe Izraeli shkoi përtej. Pastaj prapë e bashkoi me një tjetër shkop dhe kryq përsipër valëve, dhe forcat edhe qerret Faraonit ja mbyti. Pra, Krishtit i këndojmë si Perëndi dhe Zot, me brohori dhe gaz."
+      },
+      {
+       "t": "h",
+       "x": "Kënga III"
+      },
+      {
+       "t": "p",
+       "x": "Shkopi njëherë si një simbol i misterit na u shfaq, se filizat na treguan priftërinë. Edhe për Kishën beronjë, ja ku mbiu edhe lulëzoi Kryqi tani, për forcë dhe për siguri."
+      },
+      {
+       "t": "h",
+       "x": "Kënga IV"
+      },
+      {
+       "t": "p",
+       "x": "Kam dëgjuar, o Zoti Krisht, si e rregullove këtë mister të madh, e kuptova veprimin tënd dhe të lavdërova, Perëndia im."
+      },
+      {
+       "t": "h",
+       "x": "Kënga V"
+      },
+      {
+       "t": "p",
+       "x": "O dru i lumur triherë, përmbi të cilin u nde mbret' i lartë Zoti Krisht. Se prej teje u rrëzua djalli, gjarpër i gënjyer tmerrësisht prej Zotit të mbërthyer mbi kryq, që u fal shpirtrave përdëllim dhe paqe si gjithnjë."
+      },
+      {
+       "t": "h",
+       "x": "Kënga VI"
+      },
+      {
+       "t": "p",
+       "x": "Në barkun e bishës së detit, profeti shën Jona duart i zgjeroj në formë kryqi, dhe pësimin e Krishtit paratregonte qartësisht. Pra, i triditshmi jasht' u hodh dhe lajmin e përmbinatyrshëm e paralajmëroj, të Jisujt të mbërthyer përmbi kryq për ne, që na e ndriti krijesën me ngritjen prej varreve."
+      },
+      {
+       "t": "h",
+       "x": "Kënga VII"
+      },
+      {
+       "t": "p",
+       "x": "Urdhër të çmendur dha tirani besëlig, e tundi popullin, botën e tmerroi me blasfemi dhe paudhësi. Po të tre djemtë nuk i tronditi dot tërbimi i egër, as furra me zjarr, dhe kur i fryu era vesëprurëse këndonin brenda mu në zjarr: I përhimnuar je Perëndi dhe Zot i madh, për jetë i bekuar."
+      },
+      {
+       "t": "h",
+       "x": "Kënga VIII"
+      },
+      {
+       "t": "verse",
+       "x": "Himnojmë, bekojmë dhe i falemi Zotit."
+      },
+      {
+       "t": "p",
+       "x": "E bekoni djem, a si Trinia nga numri, Atin q'ellor, të vetmin Zot. Himnoni Fjalën që mbi dhé na zbriti dhe e bëri vesë zjarrin e furrave, dhe e lartësoni Shpirtin e Tërëshenjtë, që u dhuroi që të gjithëve jetën."
+      },
+      {
+       "t": "h",
+       "x": "Kënga IX"
+      },
+      {
+       "t": "p",
+       "x": "O Hyjlindëse, Parajsë mistike je, se palërim lulëzove Zotin Krisht, që mbolli përmbi dhé jetëprurësin Kryq, që i falemi me besë. Se ky po lartësohet, dhe me anën e tij ty të madhështojmë sot."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "«Ja gojën e çel tani» — Varianti I: I Zakonshëm",
+   "items": [
+    {
+     "id": "jagojen1",
+     "title": "«Ja gojën e çel tani» — Varianti I: I Zakonshëm",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "Psalen nga 22 Shtator deri më 7 Nëntor; nga 10 Shkurt deri në fillim të Triodhit; dhe nga e Diela e Gjithë Shenjtorëve deri më 26 Korrik."
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. IV · Anikso to stoma mu."
+      },
+      {
+       "t": "h",
+       "x": "Kënga I"
+      },
+      {
+       "t": "p",
+       "x": "Ja gojën e çel tani, i frymëzuar prej Shpirtit t’Shenjt’, dhe këngë do t’i këndoj, Nënës së madhe mbi fron, dhe do ta kremtoj, me valle buzëqeshur, me zë do t’i shpall kudo, gjithë çudit’ e saj."
+      },
+      {
+       "t": "h",
+       "x": "Kënga III"
+      },
+      {
+       "t": "p",
+       "x": "O Zonjë dhe Nën’ e Perëndisë, burim i pasosur jetësor, ti siguroi gjith’ ata, që të këndojnë plot me zell, dhe lart në q’ell ku mbretëron, kurorëzoji me çdo lavdi."
+      },
+      {
+       "t": "h",
+       "x": "Kënga IV"
+      },
+      {
+       "t": "p",
+       "x": "Të pagjurmësuarin plan perëndor, që po mishërohet i larti Zot prej Virgjëreshës, Abakumi si Profet, e pa dhe tha me zë të madh: Zot i fuqishëm lavdi më Ty."
+      },
+      {
+       "t": "h",
+       "x": "Kënga V"
+      },
+      {
+       "t": "p",
+       "x": "Të gjith’ i habite ti, me një çudi dhe një lavdi, ti o Virgjëresh’ e pamartuar, Zotin e jetës që mbretëron lart në q’ell, si një Bir’ e mbajte në pëqi dhe shpëtim që lartazi, u dhurove besnikëve."
+      },
+      {
+       "t": "h",
+       "x": "Kënga VI"
+      },
+      {
+       "t": "p",
+       "x": "Këtë të kremte e lusim sot, për Zonjën edhe Nënën Hyjlindëse, gjithë hyjmendësit, eni trokisni pra duartë, dhe lavdëroni Zotin që lindi prej asaj."
+      },
+      {
+       "t": "h",
+       "x": "Kënga VII"
+      },
+      {
+       "t": "p",
+       "x": "Nuk u faleshin, krijesave hyjmendësit, po Krijetarit lart, dhe kërcënimin me zjarr, e shkelën me trimëri, psalnin me brohori: Zot lavdi më ty, o Perëndi i Etërve, ti je vetëm i bekuar."
+      },
+      {
+       "t": "h",
+       "x": "Kënga VIII"
+      },
+      {
+       "t": "verse",
+       "x": "Himnojmë, bekojmë dhe i falemi Zotit."
+      },
+      {
+       "t": "p",
+       "x": "Djemtë e dënuar për t’u djegur, prej zjarrit i ka shpëtuar lindj’ e Zotit Krisht, si simbol në lashtësi, edhe si veprim tani, dhe tërë botën po e mbledh për këng’ e lavdërim: Himnojeni ju veprat e Zotit, dhe e lartësoni përherë dhe përjetë."
+      },
+      {
+       "t": "h",
+       "x": "Kënga IX"
+      },
+      {
+       "t": "p",
+       "x": "Gjithë njerëzit, kërceni me ngazëllim tek drit’ e Shpirtit Shenjt’, eni lavdërojeni, ëngjëjt e q’ellit eni kremtojeni, këtë të shenjtë panair të Kryezonjës Mari, dhe thërrisni: Ti je më e lumura, Virgjëresh’ e kulluar Hyjlindëse."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "«Ja gojën e çel tani» — Varianti II: Hyrja në Tempull (8–20 Nëntor)",
+   "items": [
+    {
+     "id": "jagojen2",
+     "title": "«Ja gojën e çel tani» — Varianti II: Hyrja në Tempull (8–20 Nëntor)",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "Psalen nga 8 Nëntor deri më 20 Nëntor (në prag të Hyrjes së Hyjlindëses Mari në Tempull; ndryshojnë Kënga I, III, V dhe IX)."
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. IV · Anikso to stoma mu."
+      },
+      {
+       "t": "h",
+       "x": "Kënga I"
+      },
+      {
+       "t": "p",
+       "x": "Ja gojën e çel tani, i frymëzuar prej Shpirtit t’Shenjt’, dhe këngë do t’i këndoj, Nënës së madhe mbi fron, dhe do ta kremtoj, me valle buzëqeshur, me zë do t’i shpall kudo, hyrjen e saj të shenjt’."
+      },
+      {
+       "t": "h",
+       "x": "Kënga III"
+      },
+      {
+       "t": "p",
+       "x": "O Zonjë dhe Nën’ e Perëndisë, burim i pasosur jetësor, ti siguroi gjith’ ata, që të këndojnë plot me zell, në hyrjen tënde plot nderim, kurorëzoji me çdo lavdi."
+      },
+      {
+       "t": "h",
+       "x": "Kënga IV"
+      },
+      {
+       "t": "p",
+       "x": "Të pagjurmësuarin plan perëndor, që po mishërohet i larti Zot prej Virgjëreshës, Abakumi si Profet, e pa dhe tha me zë të madh: Zot i fuqishëm lavdi më Ty."
+      },
+      {
+       "t": "h",
+       "x": "Kënga V"
+      },
+      {
+       "t": "p",
+       "x": "Të gjith’ i habite ti, me hyrjen tënde plot nderim, ti o Virgjëresh’ e pamartuar, hyre në tempullin e të lartit Zot, si një tempull gjithë pastërti dhe shpëtim që lartazi, u dhurove besnikëve."
+      },
+      {
+       "t": "h",
+       "x": "Kënga VI"
+      },
+      {
+       "t": "p",
+       "x": "Këtë të kremte e lusim sot, për Zonjën edhe Nënën Hyjlindëse, gjithë hyjmendësit, eni trokisni pra duartë, dhe lavdëroni Zotin që lindi prej asaj."
+      },
+      {
+       "t": "h",
+       "x": "Kënga VII"
+      },
+      {
+       "t": "p",
+       "x": "Nuk u faleshin, krijesave hyjmendësit, po Krijetarit lart, dhe kërcënimin me zjarr, e shkelën me trimëri, psalnin me brohori: Zot lavdi më ty, o Perëndi i Etërve, ti je vetëm i bekuar."
+      },
+      {
+       "t": "h",
+       "x": "Kënga VIII"
+      },
+      {
+       "t": "verse",
+       "x": "Himnojmë, bekojmë dhe i falemi Zotit."
+      },
+      {
+       "t": "p",
+       "x": "Djemtë e dënuar për t’u djegur, prej zjarrit i ka shpëtuar lindj’ e Zotit Krisht, si simbol në lashtësi, edhe si veprim tani, dhe tërë botën po e mbledh për këng’ e lavdërim: Himnojeni ju veprat e Zotit, dhe e lartësoni përherë dhe përjetë."
+      },
+      {
+       "t": "h",
+       "x": "Kënga IX"
+      },
+      {
+       "t": "p",
+       "x": "Gjithë njerëzit, kërceni me ngazëllim tek drit’ e Shpirtit Shenjt’, eni lavdërojeni, ëngjëjt e q’ellit eni kremtojeni, hyrjen e hirshme plot nderim të Kryezonjës Mari, dhe thërrisni: Ti je më e lumura, Virgjëresh’ e kulluar Hyjlindëse."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Zbritësoret e Krishtlindjes — A, A+B dhe B (21 Nëntor – 31 Dhjetor)",
+   "items": [
+    {
+     "id": "kr-a",
+     "title": "Vetëm Kënga A (21 Nëntor – 24 Dhjetor)",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "Rregulli i periudhës: Nga 21 Nëntor deri më 24 Dhjetor psalet vetëm A; më 25–26 Dhjetor psalen dyshe A + B bashkë; nga 27 deri më 31 Dhjetor psalet vetëm B."
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. I"
+      },
+      {
+       "t": "h",
+       "x": "Kënga I"
+      },
+      {
+       "t": "p",
+       "x": "Ja Krishti lind, lavdërojeni! Ja Krishti i qiellit vjen, dilni priteni! Ja Krishti mbi dhenë, ngrihuni! Zotit pra i këndoni lart e mbi dhe, dhe me ngazëllime, përhimnojeni me mall, popuj, dhe me lavdi."
+      },
+      {
+       "t": "h",
+       "x": "Kënga III"
+      },
+      {
+       "t": "p",
+       "x": "Përpara nga jetët, lart në qiell, ti ke lindur prej Atit si Bir, edhe tani prej Virgjëreshës, si një foshnjë u shfaqe, o Krisht Perëndi, të falemi: Ti që na ngrite përpjetë me nder, o Zot i Shenjtë je."
+      },
+      {
+       "t": "h",
+       "x": "Kënga IV"
+      },
+      {
+       "t": "p",
+       "x": "Shkop nga rrënja e Jeseut je, dhe lule prej asaj, o Krisht, ke lulëzuar prej Hyjlindëses, prej mali hije plot dhe të dendur me lisa, dhe u mishërove prej Marisë, dhe linde o Perëndi: Zoti i fuqishëm, lavdi më ty."
+      },
+      {
+       "t": "h",
+       "x": "Kënga V"
+      },
+      {
+       "t": "p",
+       "x": "O Zoti i paqes, o Atë me hir, për shpëtimin e njerëzve Engjëllin, që paqen perëndore sjell, dërgove përmbi dhe; sot pra të udhëhequr me dritë Perëndie, që menatë ngrihemi dhe lavdërojmë njeridashësin."
+      },
+      {
+       "t": "h",
+       "x": "Kënga VI"
+      },
+      {
+       "t": "p",
+       "x": "Si Profeti Shën Jona, pasi u gëlltit në det prej peshkut të madh, doli dhe nuk u nga, gjithashtu tani edhe Fjala e qiellit, Jisuj Shpëtimtar, shkoi nga gjiri i Virgjëreshës dhe Hyjlindëses, se u mishërua pa pësim, edhe Nënën e la të pacënuar."
+      },
+      {
+       "t": "h",
+       "x": "Kënga VII"
+      },
+      {
+       "t": "p",
+       "x": "Tre djemtë që u rritën besëmirë, trimërisht përbuzën urdhrin e shtypësit, nga furra dhe zjarri nuk u trembën aspak, po në flakë dhe në prush, me këngë faleshin: O Perëndi atëror, je i bekuar."
+      },
+      {
+       "t": "h",
+       "x": "Kënga VIII"
+      },
+      {
+       "t": "verse",
+       "x": "Himnojmë, bekojmë dhe i falemi Zotit."
+      },
+      {
+       "t": "p",
+       "x": "Furra vesëplotë na tregoi një shembull të çudisë që shkeli natyrën, se ajo s’i dogji tre djemtë që priti; ashtu dhe zjarri i qiellit s’e ngau Virgjëreshën aspak. Pra le ta himnojmë e le t'i falemi: E bekoni të gjithë Zotin me zë të madh, dhe e lartësoni përmbi të gjitha jetët."
+      },
+      {
+       "t": "h",
+       "x": "Kënga IX"
+      },
+      {
+       "t": "verse",
+       "x": "O shpirt, madhështoje Marinë e nderuar, dhe të lavdëruar mbi forcat engjëllore."
+      },
+      {
+       "t": "p",
+       "x": "Mister të çuditshëm shikoj dhe s’e marr dot vesh: se si në qiell një shpellë ndrit; fron Kerubik u shfaq Virgjëresha; dhe grazhdi i vogël e nxuri atë që bota nuk e nxë, Krishtin Perëndi; e madhështojmë pra me këngë sot."
+      }
+     ]
+    },
+    {
+     "id": "kr-ab",
+     "title": "Zbritësoret Dyshe A + B (25 – 26 Dhjetor)",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "Në ditën e Krishtlindjes (25 Dhjetor) dhe më 26 Dhjetor psalen të dy kanonet bashkë (A + B) pas çdo kënge."
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. I"
+      },
+      {
+       "t": "h",
+       "x": "Kënga I"
+      },
+      {
+       "t": "p",
+       "x": "Ja Krishti lind, lavdërojeni! Ja Krisht i q’ellit vjen, dilni priteni! Ja Krishti mbi dhenë, ngrihuni! Zotit pra i këndoni lart e mbi dhe, dhe me ngazëllime, përhimnojeni me mall, popuj, dhe me lavdi.",
+       "z": "A"
+      },
+      {
+       "t": "p",
+       "x": "Populli shpëtoi mrekullisht prej Zotit, kur thau detin plot me fuqi qëmoti. Tani që u lind prej Virgjëreshës Mari, rrugën për në q’ell e bëri me të lehtë, Perëndi-Njeriu, për lavdëruesit.",
+       "z": "B"
+      },
+      {
+       "t": "h",
+       "x": "Kënga III"
+      },
+      {
+       "t": "p",
+       "x": "Përpara nga jetët, lart në q’ell, ti ke lindur prej Atit si Bir, edhe tani prej Virgjëreshës, si një foshnjë u shfaqe, o Krisht Perëndi, të falemi: Ti që na ngrite përpjetë me nder, o Zot i Shenjtë je.",
+       "z": "A"
+      },
+      {
+       "t": "p",
+       "x": "O Mirëbërës, himnet tona pranoji, përul çdo armik që veten lart po e mban. Ngriji përmbi mëkatin ata që po të psalin ty, q’ i sheh të gjitha, o i lumur, edhe në themel të besës mbështeti fort.",
+       "z": "B"
+      },
+      {
+       "t": "h",
+       "x": "Kënga IV"
+      },
+      {
+       "t": "p",
+       "x": "Shkop nga rrënja e Jeseut je, dhe lule prej asaj, o Krisht, ke lulëzuar prej Hyjlindëses, prej mali hije plot dhe të dendur me lisa, dhe u mishërove prej Marisë, dhe linde o Perëndi: Zoti i fuqishëm, lavdi më ty.",
+       "z": "A"
+      },
+      {
+       "t": "p",
+       "x": "Duke kënduar fort profet Abakumi u denjësua, pasi pa, të lëçiste ripërtëritjen për tërë njerëzimin, Fjalën që po lind nga mal’ i Virgjëreshës, edhe si dikur t’i rilindë gjith’ popujt.",
+       "z": "B"
+      },
+      {
+       "t": "h",
+       "x": "Kënga V"
+      },
+      {
+       "t": "p",
+       "x": "O Zoti i paqes, o Atë me hir, për shpëtimin e njerëzve Engjëllin, që paqen perëndore sjell, dërgove përmbi dhe; sot pra të udhëhequr me dritë Perëndie, që menatë ngrihemi dhe lavdërojmë njeridashësin.",
+       "z": "A"
+      },
+      {
+       "t": "p",
+       "x": "Eja, o Krisht, që të na falësh prapë ndjesën, ne që të këndojmë himne që menatë, se nga mëkati jemi të errësuar, po drejt virtytit na drejto, o Mirëbërës, që lart kur të ngjitemi, lavdi të gjejmë.",
+       "z": "B"
+      },
+      {
+       "t": "h",
+       "x": "Kënga VI"
+      },
+      {
+       "t": "p",
+       "x": "Si Profeti shën Jona, pasi u gëlltit në det prej peshkut të madh, doli dhe nuk u nga, gjithashtu tani edhe Fjala e q’ellit, Jisuj Shpëtimtar, shkoi nga gjir’ i Virgjëreshës dhe Hyjlindëses, se u mishërua pa pësim, edhe Nënën e la të pacënëshme.",
+       "z": "A"
+      },
+      {
+       "t": "p",
+       "x": "Shën Jonai brenda thellësive të detit, ty Zot, tu lut furtunën ta pushoje, dhe un’ që kam plagë nga sulmet e armikut, të lutem: eja, Krisht, shkatërroje të keqen, shpejt pa më kapur plogështia e tmerrshme.",
+       "z": "B"
+      },
+      {
+       "t": "h",
+       "x": "Kënga VII"
+      },
+      {
+       "t": "p",
+       "x": "Tre djemtë që u rritën besëmirë, trimërisht përbuzën urdhërin e shtypësit, nga furra dhe zjarri nuk u tremb’n aspak, po në flakë dhe në prush, me këngë faleshin: O Perëndi Atëror, je i bekuar.",
+       "z": "A"
+      },
+      {
+       "t": "p",
+       "x": "Të tre djemtë, nga dashuria për Zotin, urdhrin e tiranit të pabes’ përbuzën. Se brenda zjarrit ty po të lavdëronin, Mbretin përmbi mbret, me himne duke thënë: Ti je i bekuar, o Zot, përjetë.",
+       "z": "B"
+      },
+      {
+       "t": "h",
+       "x": "Kënga VIII"
+      },
+      {
+       "t": "p",
+       "x": "Furra vesëplotë na tregoj një shembull të çudisë që shkeli natyrën, se ajo s’i dogji tre djemtë që priti; ashtu dhe zjarri i qiellit s’e ngau Virgjëreshën aspak. Pra le ta himnojmë e le t'i falemi: E bekoni të gjithë Zotin me zë të madh, dhe e lartësoni përherë dhe përjetë.",
+       "z": "A"
+      },
+      {
+       "t": "verse",
+       "x": "Himnojmë, bekojmë dhe i falemi Zotit."
+      },
+      {
+       "t": "p",
+       "x": "Në mes të flakës djemtë s’digjeshin fare, mitrën e Marisë e parafiguronin, që e virgjër do të jet’ edhe pas lindjes. Nga hir’ i Zotit që bën mrekullitë, prandaj gjith’ popujt himne po të thurin.",
+       "z": "B"
+      },
+      {
+       "t": "h",
+       "x": "Kënga IX"
+      },
+      {
+       "t": "verse",
+       "x": "O shpirt, madhështoje Marinë e nderuar, dhe të lavdëruar mbi forcat engjëllore.",
+       "z": "A"
+      },
+      {
+       "t": "p",
+       "x": "Mister të çuditshëm shikoj dhe s’e marr dot vesh: se si n’q’ell një shpellë ndrit fron, Kerubik u shfaq Virgjëresha; dhe grazhdi i vogël e nxuri atë që bota nuk e nxë, Krishtin Perëndi; e madhështojmë pra me këngë sot.",
+       "z": "A"
+      },
+      {
+       "t": "verse",
+       "x": "O shpirt, madhështoje atë që na shpërbleu të gjithëve prej mallkimit.",
+       "z": "B"
+      },
+      {
+       "t": "p",
+       "x": "Heshjta është sot më e lehtë dhe pa frikë, kemi mall për ty, por është shum’ e rëndë, t’ endim lavdërime për ty o Virgjëreshë; dhurona ndriçim sipas dëshirës sonë; falna dhe fuqi ti, o Nëna e Zotit.",
+       "z": "B"
+      }
+     ]
+    },
+    {
+     "id": "kr-b",
+     "title": "Vetëm Kënga B (27 – 31 Dhjetor)",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "Nga 27 Dhjetor (Shën Stefani) deri më 31 Dhjetor (mbyllja e së kremtes) psalet vetëm Kënga B."
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. I"
+      },
+      {
+       "t": "h",
+       "x": "Kënga I"
+      },
+      {
+       "t": "p",
+       "x": "Populli shpëtoi mrekullisht prej Zotit, kur thau detin plot me fuqi qëmoti. Tani që u lind prej Virgjëreshës Mari, rrugën për në q’ell e bëri me të lehtë, Perëndi-Njeriu, për lavdëruesit.",
+       "z": "B"
+      },
+      {
+       "t": "h",
+       "x": "Kënga III"
+      },
+      {
+       "t": "p",
+       "x": "O Mirëbërës, himnet tona pranoji, përul çdo armik që veten lart po e mban. Ngriji përmbi mëkatin ata që po të psalin ty, q’ i sheh të gjitha, o i lumur, edhe në themel të besës mbështeti fort.",
+       "z": "B"
+      },
+      {
+       "t": "h",
+       "x": "Kënga IV"
+      },
+      {
+       "t": "p",
+       "x": "Duke kënduar fort profet Abakumi u denjësua, pasi pa, të lëçiste ripërtëritjen për tërë njerëzimin, Fjalën që po lind nga mal’ i Virgjëreshës, edhe si dikur t’i rilindë gjith’ popujt.",
+       "z": "B"
+      },
+      {
+       "t": "h",
+       "x": "Kënga V"
+      },
+      {
+       "t": "p",
+       "x": "Eja, o Krisht, që të na falësh prapë ndjesën, ne që të këndojmë himne që menatë, se nga mëkati jemi të errësuar, po drejt virtytit na drejto, o Mirëbërës, që lart kur të ngjitemi, lavdi të gjejmë.",
+       "z": "B"
+      },
+      {
+       "t": "h",
+       "x": "Kënga VI"
+      },
+      {
+       "t": "p",
+       "x": "Shën Jonai brenda thellësive të detit, ty Zot, tu lut furtunën ta pushoje, dhe un’ që kam plagë nga sulmet e armikut, të lutem: eja, Krisht, shkatërroje të keqen, shpejt pa më kapur plogështia e tmerrshme.",
+       "z": "B"
+      },
+      {
+       "t": "h",
+       "x": "Kënga VII"
+      },
+      {
+       "t": "p",
+       "x": "Të tre djemtë, nga dashuria për Zotin, urdhrin e tiranit të pabes’ përbuzën. Se brenda zjarrit ty po të lavdëronin, Mbretin përmbi mbret, me himne duke thënë: Ti je i bekuar, o Zot, përjetë.",
+       "z": "B"
+      },
+      {
+       "t": "h",
+       "x": "Kënga VIII"
+      },
+      {
+       "t": "verse",
+       "x": "Himnojmë, bekojmë dhe i falemi Zotit."
+      },
+      {
+       "t": "p",
+       "x": "Në mes të flakës djemtë s’digjeshin fare, mitrën e Marisë e parafiguronin, që e virgjër do të jet’ edhe pas lindjes. Nga hir’ i Zotit që bën mrekullitë, prandaj gjith’ popujt himne po të thurin.",
+       "z": "B"
+      },
+      {
+       "t": "h",
+       "x": "Kënga IX"
+      },
+      {
+       "t": "verse",
+       "x": "O shpirt, madhështoje atë që na shpërbleu të gjithëve prej mallkimit.",
+       "z": "B"
+      },
+      {
+       "t": "p",
+       "x": "Heshjta është sot më e lehtë dhe pa frikë, kemi mall për ty, por është shum’ e rëndë, t’ endim lavdërime për ty o Virgjëreshë; dhurona ndriçim sipas dëshirës sonë; falna dhe fuqi ti, o Nëna e Zotit.",
+       "z": "B"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Zbritësoret e Theofanisë — A+B dhe B (1–14 Janar)",
+   "items": [
+    {
+     "id": "th-ab",
+     "title": "Zbritësoret Dyshe A + B (1 – 6 Janar)",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "Rregulli i periudhës: Nga 1 Janar (Rrethprerja e Zotit) deri më 6 Janar (Shfaqja e Zotit) psalen dyshe A + B bashkë; nga 7 deri më 14 Janar psalet vetëm B (Stivi thalasis)."
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II · Vithu anekalipse (A) dhe Stivi thalasis (B)."
+      },
+      {
+       "t": "h",
+       "x": "Kënga I"
+      },
+      {
+       "t": "p",
+       "x": "E tëri e thau fare detin, dhe në tok' të that' ata i shpuri, dhe me valët i përmbyti kundërshtarët, Zot i Madh, i fuqishm' i luftëve, nder dhe lavdi më ty.",
+       "z": "A"
+      },
+      {
+       "t": "p",
+       "x": "Shkoi nëpër detin Izraeli në këmbë, edhe në bregun arriti i palagur. Po kalor'sinë armike Egjiptjane, Zoti e përmbyti në një varr prej valësh, me çudi dhe tmerr, me të djathtën e fortë.",
+       "z": "B"
+      },
+      {
+       "t": "h",
+       "x": "Kënga III"
+      },
+      {
+       "t": "p",
+       "x": "Ai që u jep fuqi besnikëve dhe mbretërve, dhe ballin e tyre lartëson, ka lindur prej Hyjlindëses, dhe vjen për pagëzim tani, pra ejani dhe thirrini: Si ty o Shenjt' s'ka tjetër, Perëndia yn', dhe asnjë të drejtë nuk ka si ty o Zot.",
+       "z": "A"
+      },
+      {
+       "t": "p",
+       "x": "Ne që çliruam nga leqet e armikut, dhe nga thonj luanësh t'egër të tërbuar, le ta çelim gojën edhe le të këndojmë, fjalë melodie, këngë lavdërimi. Se na dha shpëtim Zoti i pakursyer.",
+       "z": "B"
+      },
+      {
+       "t": "h",
+       "x": "Kënga IV"
+      },
+      {
+       "t": "p",
+       "x": "Dëgjoj zërin tënd o Zot Joan Pagëzori, që po thërret në shkretëtirë, sepse gjëmove përmbi ujërat e shumta, dhe e deklarove Birin tënd, pra me Shpirtin Shenjt' frymëzohet plotësisht dhe të thërret, o urtësi e Perëndisë, o Zoti Krisht.",
+       "z": "A"
+      },
+      {
+       "t": "p",
+       "x": "Me plotë qetësi prej një zëri të shenjtë, këndon Profeti për lindjen njerëzore. Dhe i frymëzuar po leçit me bujë, Fjalën e panisshme që u mishërua, dhe dërrmoj përdhe fuqinë e armiqve.",
+       "z": "B"
+      },
+      {
+       "t": "h",
+       "x": "Kënga V"
+      },
+      {
+       "t": "p",
+       "x": "Kryetari i jetës Jisui, vjen ta lajë fajin e Adamit të parëgatuar; ndonëse ishte Perëndi, dhe ndonëse s'kishte nevojë për pagëzim, pagëzohet në Jordan për mëkatet tona; kështu me ne pajtohet, dhe na fali paqen që kapërcen gjithë mendjen ton'.",
+       "z": "A"
+      },
+      {
+       "t": "p",
+       "x": "Shpirt' i Shenjtë na lau prej çdo helmi, të armikut t'errët edhe të pabesë, dhe na ka drejtuar n'udhën e vërtetë, që na shpie në dëfrim të paafruar. Q'e fitojn' ata që ka pajtuar Zoti.",
+       "z": "B"
+      },
+      {
+       "t": "h",
+       "x": "Kënga VI"
+      },
+      {
+       "t": "p",
+       "x": "Lajmëtar i Fjalës, kandil i dritës që na sjell agimin, del përpara diellit në shkretëtirë edhe i fton të gjithë të pendohen dhe të pagëzohen, se ja ku vjen Zoti Jisu, që të shpëtojë botën prej mëkateve.",
+       "z": "A"
+      },
+      {
+       "t": "p",
+       "x": "Bir të përmallshëm, me zë të mallëngjyer, Ati prej q’ellit e deklaroi Jisuin: Ky, tha, ësht' Biri i bashkëpanishëm, që shkëlqen si diell përmbi njerëzinë, Fjal' e Perëndisë që u mishërua.",
+       "z": "B"
+      },
+      {
+       "t": "h",
+       "x": "Kënga VII"
+      },
+      {
+       "t": "p",
+       "x": "Djemtë m'u në zjarr, një herë prej vese vërshëllenjëse, çuditërisht në mes të furrës të pangarë i ruajti, me ndihmën e hyjshme të Engjëllit. Pra, në mes të flakës të vesuarit përhimnonin me zë të madh: Zot i Forcave, o Perëndi i Etërve lart në q'ell, je i bekuar.",
+       "z": "A"
+      },
+      {
+       "t": "p",
+       "x": "Në mes të lumit i përvëloi dragonjtë, Ai që Tre Djemtë i shpëtoi prej furrës. Duke shuar zjarrin me vesën prej q'ellit. Dhe kështu mëkatet edhe njollat tona, i lau Shpirt’ i Shenjt' me valët e Jordanit.",
+       "z": "B"
+      },
+      {
+       "t": "h",
+       "x": "Kënga VIII"
+      },
+      {
+       "t": "verse",
+       "x": "Himnojmë, bekojmë dhe i falemi Zotit."
+      },
+      {
+       "t": "p",
+       "x": "Çudi që nuk ka tregim, na shfaqi furra e Babilonës me vesën e q'ellit; se kështu dhe lum' i Jordanit, e priti zjarrin q'ellor të Krishtit, dhe e pagëzoj krijuesin e krijesës; pra e bekojmë të gjith' dhe e lavdërojmë përherë dhe përjetë.",
+       "z": "A"
+      },
+      {
+       "t": "p",
+       "x": "Tër' krijesa sot çlirohet dhe po gëzon, se bij të dritës bëhemi ne, bijt' e natës, vetëm po hidhërohet djall' i errësirës; pra, le ta bekojmë Shpëtimtarin e njerëzve, gjithë popujt bashk' që ishim të mjeruar.",
+       "z": "B"
+      },
+      {
+       "t": "h",
+       "x": "Kënga IX"
+      },
+      {
+       "t": "verse",
+       "x": "O shpirt, madhështoje Zonjën e nderuar mbi forcat engjëllore."
+      },
+      {
+       "t": "p",
+       "x": "Asnjë gjuhë në botë s’të këndon dot pas vlerës, dhe turbullohet mendja e gjith’ engjëjve për ty o Virgjëreshë, po na prit me mirësi pas besës që ne kemi, se ti e di fort mirë që kemi mall për ty, dhe të madhështojmë përherë, mbrojtje e besnikëve.",
+       "z": "A"
+      },
+      {
+       "t": "p",
+       "x": "O çudi pa fund e lindjes përmbi mendjen, nus’ e ndritëshme dhe Nën’ e lavdëruar, me të cilën morëm shpëtim të plotë, pra për mirëbërjen të duartrokasim, dhe me kengë plot, përhirimi të blatojmë.",
+       "z": "B"
+      }
+     ]
+    },
+    {
+     "id": "th-b",
+     "title": "Vetëm Kënga B (7 – 14 Janar)",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "Ting. II · Stivi thalasis."
+      },
+      {
+       "t": "h",
+       "x": "Kënga I"
+      },
+      {
+       "t": "p",
+       "x": "Shkoi nëpër detin Izraeli në këmbë, edhe në bregun arriti i palagur. Po kalor'sinë armike Egjiptjane, Zoti e përmbyti në një varr prej valësh, me çudi dhe tmerr, me të djathtën e fortë.",
+       "z": "B"
+      },
+      {
+       "t": "h",
+       "x": "Kënga III"
+      },
+      {
+       "t": "p",
+       "x": "Ne që çliruam nga leqet e armikut, dhe nga thonj luanësh t'egër të tërbuar, le ta çelim gojën edhe le të këndojmë, fjalë melodie, këngë lavdërimi. Se na dha shpëtim Zoti i pakursyer.",
+       "z": "B"
+      },
+      {
+       "t": "h",
+       "x": "Kënga IV"
+      },
+      {
+       "t": "p",
+       "x": "Me plotë qetësi prej një zëri të shenjtë, këndon Profeti për lindjen njerëzore. Dhe i frymëzuar po leçit me bujë, Fjalën e panisshme që u mishërua, dhe dërrmoj përdhe fuqinë e armiqve.",
+       "z": "B"
+      },
+      {
+       "t": "h",
+       "x": "Kënga V"
+      },
+      {
+       "t": "p",
+       "x": "Shpirt' i Shenjtë na lau prej çdo helmi, të armikut t'errët edhe të pabesë, dhe na ka drejtuar n'udhën e vërtetë, që na shpie në dëfrim të paafruar. Q'e fitojn' ata që ka pajtuar Zoti.",
+       "z": "B"
+      },
+      {
+       "t": "h",
+       "x": "Kënga VI"
+      },
+      {
+       "t": "p",
+       "x": "Bir të përmallshëm, me zë të mallëngjyer, Ati prej q’ellit e deklaroi Jisuin: Ky, tha, ësht' Biri i bashkëpanishëm, që shkëlqen si diell përmbi njerëzinë, Fjal' e Perëndisë që u mishërua.",
+       "z": "B"
+      },
+      {
+       "t": "h",
+       "x": "Kënga VII"
+      },
+      {
+       "t": "p",
+       "x": "Në mes të lumit i përvëloi dragonjtë, Ai që Tre Djemtë i shpëtoi prej furrës. Duke shuar zjarrin me vesën prej q'ellit. Dhe kështu mëkatet edhe njollat tona, i lau Shpirt’ i Shenjt' me valët e Jordanit.",
+       "z": "B"
+      },
+      {
+       "t": "h",
+       "x": "Kënga VIII"
+      },
+      {
+       "t": "verse",
+       "x": "Himnojmë, bekojmë dhe i falemi Zotit."
+      },
+      {
+       "t": "p",
+       "x": "Tër' krijesa sot çlirohet dhe po gëzon, se bij të dritës bëhemi ne, bijt' e natës, vetëm po hidhërohet djall' i errësirës; pra, le ta bekojmë Shpëtimtarin e njerëzve, gjithë popujt bashk' që ishim të mjeruar.",
+       "z": "B"
+      },
+      {
+       "t": "h",
+       "x": "Kënga IX"
+      },
+      {
+       "t": "p",
+       "x": "O çudi pa fund e lindjes përmbi mendjen, nus’ e ndritëshme dhe Nën’ e lavdëruar, me të cilën morëm shpëtim të plotë, pra për mirëbërjen të duartrokasim, dhe me kengë plot, përhirimi të blatojmë.",
+       "z": "B"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Zbritësoret e Paraqitjes së Zotit / Ipapandia (15 Janar – 9 Shkurt)",
+   "items": [
+    {
+     "id": "ipapandia",
+     "title": "Zbritësoret e Paraqitjes së Zotit / Ipapandia (15 Janar – 9 Shkurt)",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "Psalen nga 15 Janar deri më 9 Shkurt (përfshirë Paraqitjen e Zotit më 2 Shkurt dhe mbylljen e së kremtes)."
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. III · Kherson avisotokon."
+      },
+      {
+       "t": "h",
+       "x": "Kënga I"
+      },
+      {
+       "t": "p",
+       "x": "Fundin edhe burimin e avushave, dielli një her' e pa, se si mur u bënë valët, edhe shkoi Izraeli, me këmbë nëpër mes të detit, përtej me këng' e brohori: Le ta këndojmë Zotin, të lavdëruar me lavdi."
+      },
+      {
+       "t": "h",
+       "x": "Kënga III"
+      },
+      {
+       "t": "p",
+       "x": "O Zot Jisu Krisht që mbron besnikët shpresëplotë, forcoje dhe mbroje Kishën e bekuar, që ndërtove me vuajtje dhe me gjakun tënd."
+      },
+      {
+       "t": "h",
+       "x": "Kënga IV"
+      },
+      {
+       "t": "p",
+       "x": "Mbulove plot me virtyte qiellin, Zoti Krisht, kur linde ti prej Nënës sate të panjollshme dhe arkës së shenjtërimit Tënd. Në kishën tënde plot lavdi hyre si foshnjë dhe i mbajtur në pëqi, dhe u mbushën të gjitha me lavdi dhe brohori."
+      },
+      {
+       "t": "h",
+       "x": "Kënga V"
+      },
+      {
+       "t": "p",
+       "x": "Të pa shën Isaia simbolikisht mbi fron të lartë, si Perëndi të pasuar nga plot engjëj me lavdi, dhe thoshte i mjeri me tmerr: \"Ja, e pashë Perëndinë si njeri, Zotin Shpëtimtarin, që na ndrit dhe na paqëson.\""
+      },
+      {
+       "t": "h",
+       "x": "Kënga VI"
+      },
+      {
+       "t": "p",
+       "x": "Kur Simeoni të mori në krahët dhe pa shpëtimin për popullin, o Krisht, ty të thirri: \"Ti je Perëndi prej Perëndie.\""
+      },
+      {
+       "t": "h",
+       "x": "Kënga VII"
+      },
+      {
+       "t": "p",
+       "x": "Ty që hodhe vesën përmbi zjarr për të tre djemtë, Shpëtimtar, dhe banove te e virgjëra Hyjlindëse, Perëndi edhe Fjalë, besërisht të këndojmë se i bekuar je Ti, o Perëndi i Etërve."
+      },
+      {
+       "t": "h",
+       "x": "Kënga VIII"
+      },
+      {
+       "t": "verse",
+       "x": "Himnojmë, bekojmë dhe i falemi Zotit."
+      },
+      {
+       "t": "p",
+       "x": "Në flak' e në zjarr të bashkuar ishin të tre djemtë të bekuar, të pangarë m'u në mes të furrës të vesuar, të këndonin me lavdi: \"E bekoni Zotin të gjithë me këngë dhe përjetë.\""
+      },
+      {
+       "t": "h",
+       "x": "Kënga IX"
+      },
+      {
+       "t": "verse",
+       "x": "O Hyjlindëse Mari, shpres' e të krishterëve, mbrona, ruajna, se ti streha jon' e vetme je."
+      },
+      {
+       "t": "p",
+       "x": "Në ligjin dhe shkrimet haptazi shohim shembull të Zotit Krisht. Çdo djal' i parëlindur kish' prej Zotit hir edhe bekim. Dhe ne pra, Fjalën që lindi si Bir i parë në q'ell dhe djal' i parë përmbi dhé, me këndime e madhështojmë sot."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "«Ja gojën e çel tani» — Varianti III: Ungjillëzimi (25 Mars)",
+   "items": [
+    {
+     "id": "jagojen3",
+     "title": "«Ja gojën e çel tani» — Varianti III: Ungjillëzimi (25 Mars)",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "Psalen më 25 Mars (Ungjillëzimi i Hyjlindëses Mari — Vangjelizmoi)."
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. IV · Anikso to stoma mu."
+      },
+      {
+       "t": "h",
+       "x": "Kënga I"
+      },
+      {
+       "t": "p",
+       "x": "Ja gojën e çel tani i frymëzuar prej Shpirtit Shenjt' dhe këngë do t'i këndoj Nënës së madhe mbi fron dhe do ta kremtoj me valle buzëqeshur me zë do të shpall kudo zënien e saj të shenjt'."
+      },
+      {
+       "t": "h",
+       "x": "Kënga III"
+      },
+      {
+       "t": "p",
+       "x": "O Zonjë dhe Nën' e Perëndisë burim i pasosur jetësor ti siguroji gjith' ata që të këndojnë plot me zell në zënien tënde plot nderim kurorëzoi me çdo lavdi."
+      },
+      {
+       "t": "h",
+       "x": "Kënga IV"
+      },
+      {
+       "t": "p",
+       "x": "Ti që rri midis lavdisë përmbi fronin e hyjëshëm nga një re e lehtë erdhe o Jisu i përjetshëm dhe na shpëtove me dorën jetëdhënëse të thërresim pra, nder dhe lavdi gjithënjë mbi ty."
+      },
+      {
+       "t": "h",
+       "x": "Kënga V"
+      },
+      {
+       "t": "p",
+       "x": "Të gjith' i habite ti me një çudi dhe një lavdi ti o Virgjëresh' e pamartuar Zotin e jetës që mbretëron lart në q'ell si një bir e mbajte në pëqi dhe shpëtim që lartazi u dhurove besnikëve."
+      },
+      {
+       "t": "h",
+       "x": "Kënga VI"
+      },
+      {
+       "t": "p",
+       "x": "Profet' i shenjtë Jona në balenën e deteve e tregoi varrimin tënd dhe thërriste me zë të madh më shpëto prej prishjes o Jisu Shpëtimtar i besnikëve."
+      },
+      {
+       "t": "h",
+       "x": "Kënga VII"
+      },
+      {
+       "t": "p",
+       "x": "Nuk u faleshin krijesave hyjmendësit po Krijetarit lart dhe kërcënimin me zjarr e shkelën me trimëri psalnin me brohori Zot lavdi më ty o Perëndi i etërve ti je vetëm i bekuar."
+      },
+      {
+       "t": "h",
+       "x": "Kënga VIII"
+      },
+      {
+       "t": "verse",
+       "x": "Himnojmë, bekojmë dhe i falemi Zotit."
+      },
+      {
+       "t": "p",
+       "x": "Vajzë dëgjo Virgjëreshë me nam se engjëlli shën Gabriel të sjell një lajm të gëzuar prej Zotit t'madh gatitu për Perëndinë Zotin Jisu se prej teje Jetëdhënësi po lind si një njeri mbi dhé pra të thërres me gëzim Që të gjitha veprat e Zotit Jisunë bekojeni."
+      },
+      {
+       "t": "h",
+       "x": "Kënga IX"
+      },
+      {
+       "t": "verse",
+       "x": "Ungjillëzo gëzim të madh, o tokë, dhe ju u qiej, himnoni lavdinë e Perëndisë."
+      },
+      {
+       "t": "p",
+       "x": "Si një arkë mistike me shpirt, një dorë e pabesë zduhet ta prekë, vetëm buzë prej besnikësh duhet të thërresin me zë engjëllor, me gaz dhe papushim, dhe me brohori le të thonë: Je m’e lartë se të gjitha pa fjal’ Virgjëresh’ Mari."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Zbritësoret e Shpërfytyrimit — Khori Israil (27–31 Korrik; 2–5 Gusht)",
+   "items": [
+    {
+     "id": "shperf",
+     "title": "Zbritësoret e Shpërfytyrimit — Khori Israil (27–31 Korrik; 2–5 Gusht)",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "Psalen nga 27 deri më 31 Korrik dhe nga 2 deri më 5 Gusht (më 1 Gusht psalen Zbritësoret e Kryqit)."
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II · Khori Israil."
+      },
+      {
+       "t": "h",
+       "x": "Kënga I"
+      },
+      {
+       "t": "p",
+       "x": "I shenjt’ Izrael shkoj detin e kuq, si në tok’ të thatë me këmbë të palagura, dhe kur panë armiqtë nëpër det të mbytur dhe nga valët të rrethuar, pra me gaz këndonte populli, o Perëndi o Zot i madh nder dhe lavdi më ty."
+      },
+      {
+       "t": "h",
+       "x": "Kënga III"
+      },
+      {
+       "t": "p",
+       "x": "Harku i të fortëve u shthur, edhe u forcua fuqia e të pafuqishmëve, dhe prandaj pra u sigurua zemra përmbi Zotin lart."
+      },
+      {
+       "t": "h",
+       "x": "Kënga IV"
+      },
+      {
+       "t": "p",
+       "x": "Kam dëgjuar planin tënd për të shpëtuar njerëzit o Krisht Perëndi, linde mbi dhe prej Virgjëreshës, që ta na shfaqësh dritën e Ungjillit tënd, Zoti i fuqishëm lavdi më ty."
+      },
+      {
+       "t": "h",
+       "x": "Kënga V"
+      },
+      {
+       "t": "p",
+       "x": "O Zot i madh që ndriçove errësirën e vjetër, në dritë veprat të lavdërojnë o Krisht, dhe me dritën tënde udhët tona tek e drejta drejtonaji."
+      },
+      {
+       "t": "h",
+       "x": "Kënga VI"
+      },
+      {
+       "t": "p",
+       "x": "Nëpër hidhërime i thirra Zotit lart në q’ell dhe m’a priti lutjen, Perëndia i shpëtimit tim."
+      },
+      {
+       "t": "h",
+       "x": "Kënga VII"
+      },
+      {
+       "t": "p",
+       "x": "Në Babilonë në zjarr, djemtë Abramianë, e shkelën flakën përvëluese dhe këndonin besërisht, o Perëndi dhe Zot je i bekuar."
+      },
+      {
+       "t": "h",
+       "x": "Kënga VIII"
+      },
+      {
+       "t": "verse",
+       "x": "Himnojmë, bekojmë dhe i falemi Zotit."
+      },
+      {
+       "t": "p",
+       "x": "Tre drejmtë në Babilonë, me zellin qiellor të përdjegur, tiranin s’e përfillën aspak e shkelën zjarrin burrërisht, edhe të vesuar prej q’ellit, të këndonin me zë të madh, Zotin që të gjitha krijesat e Zotit bekojeni."
+      },
+      {
+       "t": "h",
+       "x": "Kënga IX"
+      },
+      {
+       "t": "p",
+       "x": "Pas lindjes qëndrove Virgjëreshë dhe një Perëndi prej teje lindi, i mishëruar mbi dhenë, na u shfaq edhe me njerëz u shoqërua, pra të madhërojmë, të gjithë o Hyjlindëse."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Zbritësoret e Fjetjes së Hyjlindëses (15–23 Gusht)",
+   "items": [
+    {
+     "id": "fjetja",
+     "title": "Zbritësoret e Fjetjes së Hyjlindëses (15–23 Gusht)",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "Psalen nga 15 Gusht deri më 23 Gusht (Fjetja e Hyjlindëses Mari dhe mbyllja e së kremtes)."
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. I · Pepoikilmeni."
+      },
+      {
+       "t": "h",
+       "x": "Kënga I"
+      },
+      {
+       "t": "p",
+       "x": "I lavdëruar dhe i stolisur, plot me shkëlqim kujtimi yt, o Zonj’ Hyjlindëse, mblidhe çdo besnik këtu me ty në krye Mariam që për nder të Birit tënd, me valle dhe me timpane, si dhe këngë të thurim për të, sepse fitoi lavdi dhe nder."
+      },
+      {
+       "t": "h",
+       "x": "Kënga III"
+      },
+      {
+       "t": "p",
+       "x": "Ti je o Zoti Krisht, urtësi dhe forcë hyjnore, dhe mban gjithçka që kjo botë ka, ndaj mbështete Kishën ton' të patronditur ti o Perëndi, se ti je i vetmi Shenjt', që prehesh në mes të gjith' shenjtorëve."
+      },
+      {
+       "t": "h",
+       "x": "Kënga IV"
+      },
+      {
+       "t": "p",
+       "x": "Fjalët edhe enigmat e profetëve, e shpallën mishërimin tënd, prej Virgjëreshës o Krisht, si drit' vetëtime, përpara të gjithë kombeve, dhe do të thërresë me ngazëllim humnera, Lavdi forcës që ke mik i njerëzve"
+      },
+      {
+       "t": "h",
+       "x": "Kënga V"
+      },
+      {
+       "t": "p",
+       "x": "Virtytet e tua q'ellore, do t'i tregojë nëpër botë o Zoti Krisht, se prej lavdisë së amëshuar shndrite ti, si një shkëlqim i një qënshëm përjetësisht, u trupëzove virgjërisht, dhe si diell linde ti, për gjith' ata që ishin në terr të zi."
+      },
+      {
+       "t": "h",
+       "x": "Kënga VI"
+      },
+      {
+       "t": "p",
+       "x": "Kur Jonai u gëlltit, në det nga balena dikur, dhe tri ditë qëndroi brenda saj mrekullisht, varrimin tënd na paratregoi Zoti Krisht; dhe prandaj pasi shpëtoi pa dëmtim ty o Zot thërriste, Lavdërime si therore do të të sjell o Zot."
+      },
+      {
+       "t": "h",
+       "x": "Kënga VII"
+      },
+      {
+       "t": "p",
+       "x": "Zjarrit ball' i bëri burrërisht, mall' i hyjshëm i të tre djemave, dhe tirani u përqesh, me një vesë prej q'ellit, dhe kur djemtë me këndim si dhe me lirë këndonin këngë në mes të flakëve, o Zot që je shumë i lavdëruar, nga të gjithë Etërit, si edhe i bekuar."
+      },
+      {
+       "t": "h",
+       "x": "Kënga VIII"
+      },
+      {
+       "t": "verse",
+       "x": "Himnojmë, bekojmë dhe i falemi Zotit."
+      },
+      {
+       "t": "p",
+       "x": "Flakë vesuese për Djemtë, dhe për besëligjtë djegëse, u’a shfaqi engjëlli nga lart, prej Zotit fuqimadh, dhe Virgjëreshën e bëri burim kryesor të jetës, që zhduku vdekjen tërësisht, përsa i thurin melodi, se vetëm Krijuesin himnojmë ne që u çliruam, dhe e lartësojmë përherë dhe përjetë."
+      },
+      {
+       "t": "h",
+       "x": "Kënga IX"
+      },
+      {
+       "t": "verse",
+       "x": "Gjithë gjeneratat, po të lumërojn', ty Hyjlindësen e vetme."
+      },
+      {
+       "t": "p",
+       "x": "U mundën gjithë ligjet e natyrës, tek ty Mari Hyjlindëse se një lindje virgjërore, dhe një vdekje me jetë po na tregon, o Virgjëreshë pas lindjes edhe e gjallë pas vdekjes, Ti e shpëto trashëgimin tënd o Zonj' Hyjlindëse."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -151,7 +151,7 @@
   // Paravargjet e javës (Apostulli · «Paravargjet e Apostullit»)
   const TONES = [/tingulli i\b/, /tingulli ii\b/, /tingulli iii\b/, /tingulli iv\b/, /terthor i te parit|terthor i\b/, /terthor i te dytit|terthor ii\b/, /rende/, /terthor i te katertit|terthor iv\b/];
   function toneOf(text) {
-    const t = norm(text).match(/tingulli\s+(terthor\s+(?:i te \w+|iv|iii|ii|i)|rende|iv|iii|ii|i)\b/);
+    const t = norm(text).replace(/\bting\.\s*/g, "tingulli ").replace(/\btert(?:h)?\.\s*/g, "terthor ").match(/tingulli\s+(terthor\s+(?:i te \w+|iv|iii|ii|i)|rende|iv|iii|ii|i)\b/);
     if (!t) return -1;
     const w = t[1];
     if (/terthor/.test(w)) return /katert|iv/.test(w) ? 7 : /dyt|ii/.test(w) ? 5 : 4;
@@ -181,6 +181,63 @@
     return it && it.v.length ? it.v.slice() : null;
   }
 
+  // Të shtunat: libri «Paravargjet e Apostullit» nuk ka të shtunën; merret nga vetë libri i Apostullit
+  const SAT_SPEC = [
+    [/shtun\w* (?:para|perpara) (?:theofanis|epifanis)/, /shtunen perpara epifanis/],
+    [/shtun\w* pas (?:theofanis|epifanis)/, /shtunen pas epifanis/],
+    [/shtun\w* (?:para|perpara) lartesimit/, /shtunen perpara lartesimit/],
+    [/shtun\w* pas lartesimit/, /shtunen pas lartesimit/],
+    [/shtun\w* (?:para|perpara) (?:krishtlindjes|lindjes)/, /shtunen perpara lindjes/],
+    [/shtun\w* pas (?:krishtlindjes|lindjes)/, /shtunen pas lindjes/],
+    [/shtun\w* (?:se |e )?ndritshme/, /shtuna e thomait/],
+  ];
+  // vetëm rreshtat e paravargut: pa tituj me shkronja të mëdha («E SHTUNA E JAVËS…») dhe pa udhëzime («Në data e këtij muaji…»)
+  const goodPre = (pre) => {
+    let L = (pre || []).map((p) => String(p || "").trim()).filter((p) => p && !/^[A-ZËÇ\s.]{8,}$/.test(p) && !/^paravargu i dites\.?$/.test(norm(p)));
+    const k = L.findIndex((p) => /^Paravarg/i.test(p));
+    if (k > 0) L = L.slice(k);                       // pa udhëzimin para tij («Në data e këtij muaji…»)
+    L = L.filter((p) => !/^Në data /.test(p));
+    return L.length ? L : null;
+  };
+  function preOf(ap, test) {
+    for (const s of ap.sections || []) for (const it of s.items || []) if (test(norm(it.title), norm(s.title)) && goodPre(it.pre)) return goodPre(it.pre);
+    return null;
+  }
+  function saturdayPre(ap, desc, date, item) {
+    const d = norm(desc), it = norm(item && item.title || "");
+    // e shtuna e Shpirtrave (të fjeturit): «Shpirtrat e tyre kanë për t'u prehur në të mira»
+    if (/shpirtrave|te fjetur/.test(d) || /fjetur/.test(it))
+      return preOf(ap, (t, st) => /^e shtuna e javes se tridhjete e peste$/.test(t) && /periudha e peste/.test(st));
+    // e shtuna pas Lindjes së Krishtit (26–31 dhjetor)
+    if (date.getMonth() === 11 && date.getDate() >= 26) { const p = preOf(ap, (t) => /shtunen pas lindjes/.test(t)); if (p) return p; }
+    for (const [dr, tr] of SAT_SPEC) if (dr.test(d)) { const p = preOf(ap, (t) => tr.test(t)); if (p) return p; break; }
+    // e shtuna e zakonshme: Psalmi 31 «Gëzohuni më Zotin dhe ngazëllohuni, o të drejtë»
+    return preOf(ap, (t, st) => /shtunen pas epifanis/.test(t) && /janar/.test(st));
+  }
+  // leximi i të shtunës/të dielës së veçantë kur referenca e Tipikosë ka gabim shkrimi («11:2426», «3:134:5»)
+  const SPEC_TEXT = [
+    [/shtun\w* (?:para|perpara) (?:theofanis|epifanis)/, /shtunen perpara epifanis/],
+    [/shtun\w* (?:se |e )?ndritshme/, /shtuna e thomait/],
+    [/diel\w* (?:i|e pare) (?:te |e )?kreshm/, /dielen e pare te kreshm/],
+  ];
+  // leximi i shenjtit/të kremtes: libri e ka te muaji («Kujtimi i …», «Shih leximin e: …») me paravargun e vet
+  const STOP = new Set("i e te se dhe per nga ne me tone tij saj tyre kujtimi shenjtit shenjte shenjtit shenjtorit".split(" "));
+  function feastPre(ap, items, hit, date, title) {
+    const sec = (ap.sections || []).find((x) => norm(x.title) === "muaji " + MONTHS[date.getMonth()]);
+    if (!sec || !hit) return null;
+    const words = new Set(norm(title).replace(/[^a-z0-9 ]/g, " ").split(" ").filter((w) => w.length > 3 && !STOP.has(w)));
+    let best = null, bs = 0;
+    for (const it of sec.items || []) {
+      const pre = goodPre(it.pre);
+      if (!pre || !/^shih leximin/i.test(it.ref || "")) continue;
+      const x = items.find((y) => y.it === it), tgt = x ? follow(items, x) : null;
+      if (!tgt || tgt.it.ref !== hit.it.ref) continue;
+      const sc = norm(it.title).replace(/[^a-z0-9 ]/g, " ").split(" ").filter((w) => words.has(w)).length;
+      if (sc > bs) { bs = sc; best = pre; }
+    }
+    return bs > 0 ? best : null;
+  }
+
   function entryOf(tp, date) {
     if (!tp || !tp.sections || (tp.year && +tp.year !== date.getFullYear()) || (!tp.year && date.getFullYear() !== 2026)) return null;
     const sec = tp.sections[date.getMonth()];
@@ -207,11 +264,20 @@
       const desc = m[2].trim();
       if (/m[eë]ngjesor/i.test(desc)) continue;
       const ref = parseRef(m[3], isG);
-      const hit = find(index(isG ? ug : ap), ref, desc + " " + m[3], day, isG);
+      let hit = find(index(isG ? ug : ap), ref, desc + " " + m[3], day, isG);
+      if (!hit && !isG) { const nd = norm(desc), sp = SPEC_TEXT.find(([dr]) => dr.test(nd)); if (sp) hit = index(ap).find((x) => sp[1].test(x.t) && !/^shih/i.test(x.it.ref || "")) || null; }
       const r = { desc, ref: ref ? ref.raw : m[3].trim(), book: (ref && ref.book) || (hit && hit.book) || "", item: hit ? hit.it : null, section: hit ? hit.s : "" };
       if (!isG) {
-        r.pre = hit && hit.it.pre && hit.it.pre.some((p) => p.trim()) ? hit.it.pre.filter((p) => p.trim()) : null;
-        if (!r.pre && out.apostle.length === 0) r.pre = weekProkeimenon(ap, date.getDay(), tone);
+        // paravargu: i vetë leximit (të kremtet, shenjtorët); pa të, i ditës së javës
+        const nd = norm(desc), wd = date.getDay();
+        r.pre = goodPre(hit && hit.it.pre);
+        // leximi i një dite tjetër të javës (i njëjti tekst): paravargu i saj s'vlen për sot
+        const hw = hit ? weekday(hit.t) : -1;
+        if (r.pre && hw >= 0 && hw !== wd && !/shenjt|kremt|hyjlind|apostu|profet|martir|kryq/.test(nd)) r.pre = null;
+        // shenjti/e kremtja e ditës: paravargu i saj nga muaji
+        if (/shenjt|kremt|apostu|hyjlind|profet|martir/.test(nd)) r.pre = feastPre(ap, index(ap), hit, date, e.title + " " + blocks.slice(0, 3).map((b) => b.x).join(" ")) || r.pre;
+        if (wd === 6 && out.apostle.length === 0 && (SAT_SPEC.some(([dr]) => dr.test(nd)) || /shpirtrave/.test(nd))) r.pre = saturdayPre(ap, desc, date, hit && hit.it) || r.pre;
+        if (!r.pre && out.apostle.length === 0) r.pre = wd === 6 ? saturdayPre(ap, desc, date, hit && hit.it) : weekProkeimenon(ap, wd, tone);
       }
       (isG ? out.gospel : out.apostle).push(r);
     }
