@@ -12109,11 +12109,32 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     }
     return "";   // 14 gusht: pasqyra s'e përmend
   }
+  // shënimet e Tipikosë për disa ditë: «Nga dt. 2 deri në dt. 5, në Mëngjesore psalen vetëm Zbritësoret e para…»
+  const ZB_MUAJ = ["janar", "shkurt", "mars", "prill", "maj", "qershor", "korrik", "gusht", "shtator", "tetor", "nëntor", "dhjetor"];
+  const zbNotes = {};
+  async function zbNote(d) {
+    const m = d.getMonth();
+    if (!zbNotes[m]) {
+      const T = await load("tipikoja").catch(() => null), L = [];
+      ((T && T.sections) || []).forEach((S) => (S.items || []).forEach((it) => {
+        if (!new RegExp(`^\\d+\\s+${ZB_MUAJ[m]}\\b`, "i").test(it.title || "")) return;
+        const tx = (it.blocks || []).map((b) => b.x || "").join(" ");
+        for (const mm of tx.matchAll(/Nga dt\.\s*(\d+)\s*deri në dt\.\s*(\d+),\s*në Mëngjesore psalen (vetëm Zbritësoret e para|Zbritësoret e dyta|Zbritësoret dyshe)/gi))
+          L.push({ a: +mm[1], b: +mm[2], k: /para/i.test(mm[3]) ? "A" : /dyta/i.test(mm[3]) ? "B" : "AB" });
+      }));
+      zbNotes[m] = L;
+    }
+    const n = zbNotes[m].find((x) => d.getDate() >= x.a && d.getDate() <= x.b);
+    return n ? n.k : "";
+  }
   async function zbForDay(d, tx) {
     const Z = await load("zbritesoret"); if (!Z || !Z.sections) return null;
     const item = (id) => { for (const S of Z.sections) { const it = S.items.find((x) => x.id === id); if (it) return it; } return null; };
     const seg = tipSeg(tx || "", /ZBRITËSORET/, /MADHËSHTIM|“\s*Le t/), q = zbN((tipQ(seg)[0] || "").slice(0, 40));
-    const dy = /ZBRITËSORET\s+dyshe|Zbritësoret\s+dyshe/i.test(tx || ""), vA = /vetëm\s+Zbritësoret\s+e\s+para/i.test(tx || ""), vB = /Zbritësoret\s+e\s+dyta/i.test(tx || "");
+    // «dyshe / e para / e dyta» mund të jenë edhe te shënimet e ditës, jashtë pjesës së Mëngjesores
+    let all = tx || ""; try { const TD = tipDay(d); if (TD) all += " " + Object.values(TD).filter((x) => typeof x === "string").join(" "); } catch (e) { /* */ }
+    const own = (t) => String(t || "").replace(/Nga dt\.\s*\d+\s*deri në dt\.\s*\d+[^:.]*:/gi, "");   // shënimet për ditë të tjera: te zbNote
+    const dy = /ZBRITËSORET\s+dyshe|psalen\s+Zbritësoret\s+dyshe/i.test(own(all)), vA = /psalen\s+vetëm\s+Zbritësoret\s+e\s+para/i.test(own(tx)), vB = /ZBRITËSORET\s+e\s+dyta/.test(own(tx));
     let id = "";
     if (q) {
       const g = zbDate(d);
@@ -12129,13 +12150,17 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       else return null;   // zbritësoret e Triodit / Pentikostarit: Tipikoja i jep vetë
     } else id = zbDate(d);
     let only = "";
-    if (id === "th-ab" && !dy) { if (vB) id = "th-b"; else if (vA || q) only = "A"; }
-    if (id === "kr-ab" && !dy) { if (vA) id = "kr-a"; else if (vB) id = "kr-b"; }
+    const nk = dy ? "AB" : vA ? "A" : vB ? "B" : await zbNote(d);
+    if (nk === "AB") { if (id === "th-b") id = "th-ab"; if (id === "kr-a" || id === "kr-b") id = "kr-ab"; }
+    if (id === "th-ab" && nk !== "AB") { if (nk === "B") id = "th-b"; else if (nk === "A" || q) only = "A"; }
+    if (id === "kr-ab" && nk !== "AB") { if (nk === "A") id = "kr-a"; else if (nk === "B") id = "kr-b"; }
     const it = id && item(id); if (!it) return null;
     const bl = it.blocks.filter((b) => b.t !== "rubric" && (!only || !b.z || b.z === only));
     const k9 = bl.findIndex((b) => b.t === "h" && /^Kënga IX$/.test(b.x));
     const tone = (it.blocks.find((b) => b.t === "rubric" && /^Ting/.test(b.x)) || {}).x || "";
-    return { id, title: it.title, tone, top: k9 < 0 ? bl : bl.slice(0, k9), ix: k9 < 0 ? [] : bl.slice(k9) };
+    const first = (bl.find((b) => b.t === "p") || {}).x || "";
+    const title = only ? `Zbritësoret e para: «${first.split(/[,.;]/)[0]}…»` : it.title;
+    return { id, title, tone, top: k9 < 0 ? bl : bl.slice(0, k9), ix: k9 < 0 ? [] : bl.slice(k9) };
   }
   // pjesa IX: kur Tipikoja e emërton («Zbritësorja IX: “Asnjë gjuhë…”»), vetëm ajo (A ose B)
   function zbHtml(zb, part, q9) {
@@ -12352,7 +12377,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
              : `<p class="okto-miss">Ungjilli Mëngjesor ${esc(umR)}: teksti nuk është ende në aplikacion.</p>`, "after"]);
       }
       // Madhështimet: kënga IX e zbritësoreve sipas Tipikosë
-      const mgCl = tipSeg(tx, /MADHËSHTIMET/, /“\s*I shenjtë është Zoti/), mg9 = /Zbritësorja IX\s*:?\s*(“[^”]+”)?/.exec(mgCl);
+      const mgCl = tipSeg(tx, /MADHËSHTIMET/, /“\s*I shenjtë është Zoti/), mg9 = /Zbritësor(?:ja|et) IX\s*:?\s*(“[^”]+”)?/.exec(mgCl);
       const q9S = mg9 && mg9[1] ? tipQ(mg9[1])[0] : "", ix9S = zbS ? zbHtml(zbS, "ix", q9S) : "";
       if (mgCl || ix9S) ins.push([(b) => b.t === "rubric" && /psal këngën e IX-të të zbritësoreve/.test(b.x), noteH(mgCl) + (ix9S || (q9S ? menH("Zbritësorja IX", q9S) : "")), "after"]);
       // Lavdërimet: aq vargëzime ngjallësore sa thotë Tipikoja, pastaj ato të Mujorit
@@ -12643,7 +12668,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       } else putAt((b) => b.t === "rubric" && /^Pastaj lexohet shkurtorja, shtëpia dhe sinaksari/.test(b.x), kH + sxHtml + zH);
       // madhështimet (kënga IX)
       const mg = tipSeg(tx, /MADHËSHTIMET/, /“\s*I shenjtë është Zoti|DËRGIMSOR/).replace(/^MADHËSHTIMET:?\s*/, "");
-      const q9D = (/Zbritësorja IX\s*:?\s*(“[^”]+”)/.exec(mg) || [])[1], ix9D = zbD ? zbHtml(zbD, "ix", q9D ? tipQ(q9D)[0] : "") : "";
+      const q9D = (/Zbritësor(?:ja|et) IX\s*:?\s*(“[^”]+”)/.exec(mg) || [])[1], ix9D = zbD ? zbHtml(zbD, "ix", q9D ? tipQ(q9D)[0] : "") : "";
       if (mg || ix9D) putAt((b) => /psal këngën e IX-të/.test(b.x), (mg ? tipH(mg, "") : "") + ix9D);
       // dërgimsorja
       const dg = tipSeg(tx, /DËRGIMSOR/, /LAVDËRIMET/).replace(/^DËRGIMSOR\S*\s*/, "Dërgimsorja ");

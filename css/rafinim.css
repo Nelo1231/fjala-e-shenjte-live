@@ -55,8 +55,8 @@ body { font-kerning: normal; font-variant-ligatures: common-ligatures; }
 
 /* ---------- 8. Paravargu i Mbrëmësores: refreni dallohet, vargjet pa boshllëqe ---------- */
 .blk-h small { font-size: .78em; letter-spacing: .08em; opacity: .85; margin-inline-start: .2em; white-space: nowrap; }
-.verse.para.prok-p { text-indent: 0; text-align: start; font-style: italic; }
-.verse.para.thv { text-indent: 0; text-align: start; }
+.verse.para.prok-p { margin-inline: 0; text-indent: 0; text-align: start; font-style: italic; }
+.verse.para.thv, .verse.para.thv .vl { text-indent: 0; text-align: start; }
 
 /* ---------- 9. Fleta e kalendarit dhe vula «E re» në temat e errëta ---------- */
 /* ngjyra kryesore e paletave të errëta është e çelët: mbi letrën e bardhë errësohet që të lexohet */
@@ -83,3 +83,21 @@ body { font-kerning: normal; font-variant-ligatures: common-ligatures; }
 /* ---------- 12. Fushat e formave: kursori dhe kutitë në ngjyrën e temës ---------- */
 :where(input, textarea) { caret-color: var(--accent); }
 :root:not([data-palette]) { accent-color: var(--accent); }   /* paletat kanë të tyren (--sig) */
+
+/* ---------- 13. Baneri «Mos humb asgjë» në temat e errëta: ari errësohet nën tekstin e çelët ---------- */
+:root[data-theme="dark"] .wn-card { background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 46%, #000), color-mix(in srgb, var(--accent) 30%, #0b0806)); }
+
+/* ---------- 14. «Sot në Kishë»: drita e ngjyrës ruan tonin, por mbetet nën tekstin e bardhë ---------- */
+/* te paletat me ar ose lejla (Ari bizantin, Kreshma, Kafe) drita 72% e çelte kartën aq sa teksti humbiste */
+:root[data-theme] .today-card, :root[data-theme][data-palette] .today-card {
+  background:
+    radial-gradient(60% 70% at 0% 0%, color-mix(in srgb, color-mix(in srgb, var(--gt) 55%, #000) 72%, transparent) 0%, transparent 70%),
+    radial-gradient(55% 60% at 100% 100%, color-mix(in srgb, color-mix(in srgb, var(--gt2) 70%, #000) 42%, transparent) 0%, transparent 72%),
+    radial-gradient(30% 28% at 88% 6%, rgba(255, 255, 255, .1), transparent 70%),
+    linear-gradient(160deg, color-mix(in srgb, var(--gt) 30%, #0a0c16) 0%, #08090f 100%) !important;
+}
+/* panelet prej xhami brenda saj: pak hije poshtë xhamit, që teksti i bardhë të mos humbasë mbi dritë */
+:root[data-theme] .today-card :is(.fast-card, .today-read, .tc-quote, .today-svc, .tc-date, .today-geron) {
+  background: linear-gradient(145deg, rgba(255, 255, 255, .08), rgba(10, 8, 6, .36)) padding-box,
+    linear-gradient(145deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .06) 45%, color-mix(in srgb, var(--gt2) 60%, transparent)) border-box !important;
+}
