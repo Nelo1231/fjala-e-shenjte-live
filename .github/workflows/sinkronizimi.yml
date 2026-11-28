@@ -22,6 +22,10 @@ on:
         description: 'Përdor Apify-n edhe jashtë orarit (1 = po)'
         required: false
         default: '0'
+      roja:
+        description: 'E nis Roja (1 = po)'
+        required: false
+        default: '0'
 
 permissions:
   contents: write
@@ -39,6 +43,8 @@ jobs:
 
       - name: Radha (a ka ardhur koha?)
         id: radha
+        env:
+          FS_ROJA: ${{ github.event.inputs.roja }}
         run: |
           python3 - <<'PY'
           import datetime, json, os
@@ -47,7 +53,8 @@ jobs:
           try:
               t = json.load(open("cloud/gjendja_sinkronizimi.json", encoding="utf-8")).get("kontrolli", "")
               age = (datetime.datetime.now(datetime.timezone.utc) - datetime.datetime.fromisoformat(t.replace("Z", "+00:00"))).total_seconds() / 60
-              skip = ev == "schedule" and age < 45
+              roja = os.environ.get("FS_ROJA") == "1"
+              skip = (ev == "schedule" and age < 45) or (roja and age < 20)
               print(f"Sinkronizimi i fundit: {age:.0f} min më parë")
           except Exception as e:
               print("Pa gjendje të mëparshme:", e)

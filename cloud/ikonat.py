@@ -150,9 +150,6 @@ def fetch(state, captions):
                     say(f"  + {f}")
                 except Exception as e:
                     say(f"  ! {f}: {e.__class__.__name__}")
-                cap = (it.get("caption") or "").strip()
-                if cap:
-                    captions["img/apostujt/" + f] = cap[:2000]
             state[prof] = max(state.get(prof, ""), iso)
     return n
 
@@ -164,6 +161,11 @@ def reconcile(captions):
     for m in range(1, 13):
         p = os.path.join(DATA, f"imazhet_{m:02d}.json")
         months[m] = json.load(open(p, encoding="utf-8")) if os.path.exists(p) else {"month": m, "images": []}
+    # tekstet e postimeve (historitë në anglisht) nuk shfaqen: hiqen edhe nga ikonat e vjetra
+    for m, d in months.items():
+        for im in d.get("images", []):
+            if im.pop("pershkrimi", None) is not None:
+                changed.add(m)
     have = {im.get("file") for d in months.values() for im in d.get("images", [])}
     for f in sorted(os.listdir(DST)) if os.path.isdir(DST) else []:
         if not (f.startswith("ig_") and f.endswith(".webp")):
@@ -176,8 +178,6 @@ def reconcile(captions):
         im = {"file": rel, "cat": "apostujt", "date": day.strftime("%m-%d"), "dita": day.isoformat(), "sinaksari": True,
               "shenjtori": saint, "title": saint or "Ikona e ditës", "kalendari": calendar_note(day.month, day.day),
               "author": "", "license": "", "source": ""}
-        if captions.get(rel):
-            im["pershkrimi"] = captions[rel]
         months[day.month]["images"].append(im)
         changed.add(day.month)
     for m in changed:
@@ -198,7 +198,7 @@ def main():
         age = (datetime.datetime.now(datetime.timezone.utc) - last).total_seconds() / 3600
     except ValueError:
         age = 99
-    if os.environ.get("GITHUB_EVENT_NAME") == "schedule" and age < 5:
+    if (os.environ.get("GITHUB_EVENT_NAME") == "schedule" or os.environ.get("FS_ROJA") == "1") and age < 5:
         say(f"Kontrolli i fundit {age:.1f} orë më parë; Apify-ja pushon deri në 5 orë.")
         m = reconcile(captions)
         say(f"Ikonat: 0 foto të reja · {m} muaj të përditësuar")

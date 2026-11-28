@@ -128,8 +128,6 @@ def pull_cloud():
         rel = "img/apostujt/" + f
         if rel not in have:
             im = {"file": rel}
-            if caps.get(rel):
-                im["pershkrimi"] = caps[rel]
             imgs.append(im)
         n += 1
         log(f"  < {f}")
@@ -349,9 +347,8 @@ def link_synaxarion():
             by_file[rel] = im
         want = {"cat": "apostujt", "date": mmdd, "dita": full_date_of(os.path.join(DST, f)), "sinaksari": True,
                 "shenjtori": saint, "title": saint or im.get("title") or "Ikona e ditës"}
-        capf = os.path.join(DST, os.path.splitext(f)[0] + ".txt")
-        if os.path.exists(capf):
-            want["pershkrimi"] = open(capf, encoding="utf-8", errors="replace").read().strip()[:2000]
+        if im.pop("pershkrimi", None) is not None:   # tekstet e postimeve nuk shfaqen te Ikona e ditës
+            changed += 1
         if note:
             want["kalendari"] = note
         for k, v in want.items():
