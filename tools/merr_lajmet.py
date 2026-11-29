@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 r"""Lajme Orthodhokse + Zyrtarët e Kishave: mbledh lajme nga burime shqip (UGO.al, KOASH)
 dhe ndërkombëtare (2-3 linqe për kishë), pa dublikime, dhe ruan zyrtarët/primatët te data\zyrtaret_kishave.json (+ .js)."""
-import datetime, email.utils, hashlib, html, json, os, re, sys, unicodedata, urllib.request
+import datetime, email.utils, hashlib, html, json, os, re, sys, time, unicodedata, urllib.request
 import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -171,6 +171,9 @@ SOURCES = [
      "url": "https://orthodoxalbania.org/2026/wp-json/wp/v2/posts?per_page=100&_embed=wp:featuredmedia&_fields=id,date,link,title,excerpt,content,_links,_embedded"},
     {"id": "koash_rss", "name": "KOASH · RSS", "home": "https://orthodoxalbania.org/2026/", "grp": "koash", "lang": "sq", "kind": "rss",
      "url": "https://orthodoxalbania.org/2026/feed/", "per": 30},
+
+    {"id": "koash_kisha", "name": "KOASH", "home": "https://orthodox-news.pages.dev/", "grp": "koash", "lang": "sq", "kind": "pages",
+     "url": "https://orthodox-news.pages.dev", "per": 30},
 
     # UGO.al për Kishat e tjera & Bota
     {"id": "ugo_bota", "name": "UGO.al · Bota Orthodhokse", "home": "https://ugo.al/al/", "grp": "ugo", "lang": "sq", "kind": "rss", "url": "https://ugo.al/al/category/bota/feed/", "per": 40},
@@ -618,6 +621,60 @@ def from_wp(src):
         fallback = dict(src, kind="rss", url="https://orthodoxalbania.org/2026/feed/")
         return from_rss(fallback)
 
+# ---------- Faqe pa RSS: merren vetëm materialet e Kishës (hierarkia, shërbesat, Sinodi, famullitë),
+# jo shkrimet personale / reflektimet; burimi shfaqet si «KOASH», jo me emrin e faqes ----------
+KISHA_RX = re.compile(r"Mitropolit|Kryepiskop|Imzot|Hirësi|Fortlumturi|Sinod|KOASh|Kisha Orthodhokse|Kishës Orthodhokse|Patriark|"
+                      r"Liturgji|hirotoni|ofiq|delegacion|agripni|famulli|kremtim|Katedral|shërbes", re.I)
+PERSONAL_RX = re.compile(r"/kategoria/jeta-shpirterore/")
+
+
+def _meta(s, k):
+    m = re.search(r'<meta[^>]+(?:property|name)="%s"[^>]+content="([^"]*)"' % re.escape(k), s)
+    return html.unescape(m.group(1)).strip() if m else ""
+
+
+def from_pages(src):
+    base = src["url"].rstrip("/")
+    limit = int(src.get("per") or PER)
+    links, personal = [], set()
+    for lp in ("/lajme/", "/kategoria/kisha-ne-shqiperi/", "/kategoria/ortodoksia-ne-bote/"):
+        try:
+            for u in re.findall(r'href="(/lajme/20\d\d-\d\d-\d\d-[a-z0-9-]+/)"', get(base + lp)):
+                if u not in links:
+                    links.append(u)
+        except Exception:
+            pass
+    try:
+        personal = set(re.findall(r'href="(/lajme/20\d\d-\d\d-\d\d-[a-z0-9-]+/)"', get(base + "/kategoria/jeta-shpirterore/")))
+    except Exception:
+        pass
+    links = sorted((u for u in links if u not in personal), reverse=True)[:limit]
+    out = []
+    for u in links:
+        try:
+            s = get(base + u)
+        except Exception:
+            continue
+        title = clean_text(_meta(s, "og:title"))
+        m = re.search(r'<div class="prose"[^>]*>(.*?)</div>\s*(?:<div class="share|<footer|</article>)', s, re.S) or re.search(r"<article[^>]*>(.*?)</article>", s, re.S)
+        body = m.group(1) if m else ""
+        txt = full_text(body)
+        if not title or not KISHA_RX.search(title + " " + txt[:1500]):
+            continue
+        d = re.match(r"/lajme/(\d{4}-\d\d-\d\d)-", u).group(1)
+        pub = _meta(s, "article:published_time") or (d + "T12:00:00+01:00")
+        img = _meta(s, "og:image")
+        out.append({
+            "id": hashlib.md5((src["id"] + "|" + u).encode("utf-8")).hexdigest()[:12],
+            "src_id": src["id"], "src": src["name"], "grp": src.get("grp", "koash"), "lang": "sq",
+            "title": title, "summary": shorten(clean_text(_meta(s, "og:description") or txt)),
+            "date": parse_date(pub), "link": base + u, "img": img,
+            "imgs": photos(body, img), "text": txt,
+        })
+        time.sleep(0.3)
+    return out
+
+
 # ---------- Përmbledhja (1/3) dhe përkthimi automatik anglisht → shqip ----------
 # Përmbledhja është nxjerrëse: zgjidhen fjalitë më përfaqësuese të vetë shkrimit, fjalë për fjalë, në radhën e tyre
 # (asgjë e shpikur), derisa të arrihet rreth një e treta e gjatësisë. Fjalia e parë mbetet gjithmonë.
@@ -795,7 +852,7 @@ def main():
     successes = 0
     for src in SOURCES:
         try:
-            items = from_wp(src) if src.get("kind") == "wp" else from_rss(src)
+            items = from_wp(src) if src.get("kind") == "wp" else from_pages(src) if src.get("kind") == "pages" else from_rss(src)
             if src.get("lang") == "sq":   # versionet anglisht/greqisht të faqeve shqip nuk hyjnë në gazeta
                 items = [x for x in items if not re.search(r"/(en|el|fr|it|de|es|ro|sr|bg|ar|ko|ru)/20\d\d/", x.get("link") or "")]
             all_items.extend(items)

@@ -19,9 +19,9 @@
   <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Cinzel:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Cinzel:wght@500;700&display=swap" rel="stylesheet"></noscript>
   <script>/* tema e zgjedhur, para vizatimit të parë (pa ndezje) */try{var t=JSON.parse(localStorage.getItem("fs.theme")||'"auto"'),r=document.documentElement;if(t==="light")r.dataset.theme="light";else if(t==="dark"||t==="blu"){r.dataset.theme="dark";if(t==="blu")r.dataset.palette="blu";}}catch(e){}</script>
-  <link rel="stylesheet" href="css/app.css?v=3.5.14">
-  <link rel="stylesheet" href="css/glass.css?v=3.5.14">
-  <link rel="stylesheet" href="css/rafinim.css?v=3.5.14">
+  <link rel="stylesheet" href="css/app.css?v=3.6.0">
+  <link rel="stylesheet" href="css/glass.css?v=3.6.0">
+  <link rel="stylesheet" href="css/rafinim.css?v=3.6.0">
 </head>
 <body>
   <!-- Ekrani hyrës (2–3 sekonda) -->
@@ -48,11 +48,12 @@
 
     <nav class="nav" aria-label="Navigimi">
       <div class="nav-brand" aria-hidden="true"><svg viewBox="-14 -14 348 448"><use href="#i-cross"/></svg></div>
-      <button class="nav-btn" data-go="lexo"><svg><use href="#i-book"/></svg><span>Lexo</span></button>
-      <button class="nav-btn" data-go="shpirti"><svg><use href="#i-candle"/></svg><span>Shpirti</span></button>
-      <button class="nav-btn" data-go="kreu" aria-current="page"><svg><use href="#i-home"/></svg><span>Kreu</span></button>
-      <button class="nav-btn" data-go="kisha"><svg><use href="#i-church"/></svg><span>Kisha</span></button>
-      <button class="nav-btn" data-go="pelqyerat"><svg><use href="#i-heart"/></svg><span>Të miat</span></button>
+      <span class="nav-ind" aria-hidden="true"></span>
+      <button class="nav-btn" data-go="lexo"><svg><use href="#n-lexo"/></svg><span>Lexo</span></button>
+      <button class="nav-btn" data-go="shpirti"><svg><use href="#n-shpirti"/></svg><span>Shpirti</span></button>
+      <button class="nav-btn" data-go="kreu" aria-current="page"><svg><use href="#n-kreu"/></svg><span>Kreu</span></button>
+      <button class="nav-btn" data-go="kisha"><svg><use href="#n-kisha"/></svg><span>Kisha</span></button>
+      <button class="nav-btn" data-go="pelqyerat"><svg><use href="#n-miat"/></svg><span>Të miat</span></button>
     </nav>
   </div>
 
@@ -179,10 +180,15 @@
       <symbol id="i-bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></symbol>
       <symbol id="i-compass" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" stroke-linejoin="round"/></g></symbol>
       <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+      <symbol id="n-lexo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.6C9.2 4.9 6.2 4.6 3 5.4V19c3.2-.8 6.2-.5 9 1.2 2.8-1.7 5.8-2 9-1.2V5.4c-3.2-.8-6.2-.5-9 1.2z" fill="currentColor" fill-opacity=".12"/><path d="M12 6.6v13.6M16.6 8.3v5.2M14.9 10h3.4"/><path d="M6 8.4c1.5-.2 2.9 0 4 .5M6 11.4c1.5-.2 2.9 0 4 .5M6 14.4c1.5-.2 2.9 0 4 .5" stroke-width="1.2" opacity=".7"/></g></symbol>
+      <symbol id="n-shpirti" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.6c2.1 2.2 2.5 4.1 1.1 5.5a1.6 1.6 0 0 1-2.2 0C9.5 6.7 9.9 4.8 12 2.6z" fill="currentColor" fill-opacity=".85"/><rect x="9.4" y="10.2" width="5.2" height="10.3" rx="1.3" fill="currentColor" fill-opacity=".14"/><path d="M14.6 12.4c-.9 0-.9 1.7-1.8 1.7M6.5 21h11"/><path d="M6.6 5.2l1.1.9M17.4 5.2l-1.1.9M5.6 8.7h1.3M17.1 8.7h1.3" stroke-width="1.2" opacity=".65"/></g></symbol>
+      <symbol id="n-kreu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 10.8 12 4.3l8.2 6.5V20a1 1 0 0 1-1 1h-4.6v-4.4a2.6 2.6 0 0 0-5.2 0V21H4.8a1 1 0 0 1-1-1z" fill="currentColor" fill-opacity=".12"/><path d="M12 .9v2.4M10.9 1.9h2.2" stroke-width="1.3"/><circle cx="12" cy="10.6" r="1.3" fill="currentColor" fill-opacity=".5"/></g></symbol>
+      <symbol id="n-kisha" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1.4v3.1M10.6 2.6h2.8" stroke-width="1.3"/><path d="M12 4.6c-2.3 1.6-3.3 3-3.3 4.4h6.6c0-1.4-1-2.8-3.3-4.4z" fill="currentColor" fill-opacity=".3"/><path d="M9.3 9h5.4v3H9.3z"/><path d="M4.8 21v-7.4L9.3 12h5.4l4.5 1.6V21z" fill="currentColor" fill-opacity=".1"/><path d="M3.5 21h17M10.4 21v-3a1.6 1.6 0 0 1 3.2 0v3M7.3 15.5v2M16.7 15.5v2"/></g></symbol>
+      <symbol id="n-miat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.2s-7.6-4.6-9.1-9.3C1.9 7.6 4.2 4.5 7.4 4.5c2 0 3.6 1.1 4.6 2.7 1-1.6 2.6-2.7 4.6-2.7 3.2 0 5.5 3.1 4.5 6.4-1.5 4.7-9.1 9.3-9.1 9.3z" fill="currentColor" fill-opacity=".14"/><path d="M12 9.3v5.6M10 11.2h4" stroke-width="1.4"/></g></symbol>
       <symbol id="i-home" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
       <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
       <symbol id="i-music" viewBox="0 0 24 24"><path fill="currentColor" d="M2.6 16.4c4.6-1.3 10-2.1 17.3-2.3.9 0 1.6.5 1.6 1.2 0 .8-.7 1.3-1.6 1.3-6.6-.1-11.7.4-16.9 1.4-.9.2-1.4-1.3-.4-1.6z"/><path fill="currentColor" d="M9.2 11.6c.7-2 2-3.6 3.4-4.6.5-.3 1 .2.8.7-.6 1.6-1.6 3.1-3 4.3-.6.5-1.4.2-1.2-.4zM14.6 11.2c.7-2 2-3.6 3.4-4.6.5-.3 1 .2.8.7-.6 1.6-1.6 3.1-3 4.3-.6.5-1.4.2-1.2-.4z"/></symbol>
-      <symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2.5h6M12 2.5V5"/></g></symbol><symbol id="i-lock" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3M12 14.5v2.5"/></g></symbol><symbol id="i-sunrise" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17a5 5 0 0 1 10 0M3 17h18M5 21h14M12 3v5M9.5 5.5 12 3l2.5 2.5M4.6 10.6l1.4 1.4M19.4 10.6 18 12"/></g></symbol><symbol id="i-dove" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13c3 0 5-1 6.5-3.5C11 7 13 5.5 16 5.5c1.5 0 2.5.6 3 1.5l2 .5-2 1.2c0 4.8-3.6 8.8-9 8.8H6l-3 2 1.5-3.5"/><path d="M9.5 9.5 7 5"/></g></symbol><symbol id="i-moon" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></g></symbol><symbol id="i-sun" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></symbol>
       <symbol id="i-lyre" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M7 3c-2 2-2 6 0 9s1 7-1 9h12c-2-2-3-6-1-9s2-7 0-9"/><path d="M6 6h12M10 6v15M14 6v15"/></g></symbol>
       <symbol id="i-book" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 4h12a3 3 0 0 1 3 3v13H7a3 3 0 0 1-3-3z"/><path d="M4 17a3 3 0 0 1 3-3h12M11.5 6.5v5M9.5 8.5h4"/></g></symbol>
       <symbol id="i-letter" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 11h8M8 14h8M8 17h5"/></g></symbol>
@@ -227,12 +233,12 @@
     </defs>
   </svg>
 
-  <script defer src="js/cross.js?v=3.5.14"></script>
-  <script defer src="js/share.js?v=3.5.14"></script>
-  <script defer src="js/music.js?v=3.5.14"></script>
-  <script defer src="js/radio.js?v=3.5.14"></script>
-  <script defer src="js/lexime.js?v=3.5.14"></script>
-  <script defer src="js/app.js?v=3.5.14"></script>
+  <script defer src="js/cross.js?v=3.6.0"></script>
+  <script defer src="js/share.js?v=3.6.0"></script>
+  <script defer src="js/music.js?v=3.6.0"></script>
+  <script defer src="js/radio.js?v=3.6.0"></script>
+  <script defer src="js/lexime.js?v=3.6.0"></script>
+  <script defer src="js/app.js?v=3.6.0"></script>
 </body>
 </html>
 

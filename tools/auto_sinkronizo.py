@@ -473,10 +473,10 @@ def fetch_flipbooks():
 
 
 def fetch_mujoret():
-    """Mujoret (shërbesat e shenjtorëve dhe të festave, tekste të Kishës) → data/mujoret.json; çdo 6 orë"""
+    """Mujoret (shërbesat e shenjtorëve dhe të festave, tekste të Kishës) → data/mujoret.json; çdo 2 orë (shërbesat e reja dalin shpesh)"""
     stamp = os.path.join(ROOT, "data", ".mujoret_kontrolli")
     try:
-        if time.time() - os.path.getmtime(stamp) < 6 * 3600 - 300:
+        if time.time() - os.path.getmtime(stamp) < 2 * 3600 - 300:
             return log("Mujoret: të freskëta")
     except OSError:
         pass

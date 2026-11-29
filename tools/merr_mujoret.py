@@ -113,7 +113,7 @@ def service(path):
     elif re.search(r"psaltik", note, re.I):
         src = PSALT
     else:
-        return "pa-burim"
+        src = ""   # tekst liturgjik i Kishës edhe pa librin e shënuar
     title = clean((re.search(r"<h1[^>]*>(.*?)</h1>", s, re.S) or [None, ""])[1])
     saint = clean((re.search(r'class="lit-head__saint">(.*?)</p>', s, re.S) or [None, ""])[1])
     p = Blocks()
