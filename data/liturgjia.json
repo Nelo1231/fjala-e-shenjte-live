@@ -1,0 +1,5835 @@
+{
+ "title": "Liturgjia Hyjnore",
+ "sub": "Andifonet, Përlëshoret, Hyrtoret, Shkurtoret, Tipikat dhe këngët në vend të «Të meriton»",
+ "sections": [
+  {
+   "title": "Andifonet e përditshme dhe të së dielës",
+   "items": [
+    {
+     "id": "andif-andifoni-i-pare-dhe-i-dyte",
+     "title": "Andifoni i Parë dhe i Dytë",
+     "k": "andif-dita",
+     "blocks": [
+      {
+       "t": "h",
+       "x": "Andifoni i Parë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Është mirë të lavdërojmë Zotin dhe t’i psalim emrit tënd, o i Lartë. (Ps. 91:1)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni:"
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Të shpallim në mëngjes përdëllimin tënd edhe të vërtetën tënde gjatë natës. (Ps. 91:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Se më gëzove, o Zot, me punët e tua, dhe do të ngazëllohem me punët e duarve të tua. (Ps. 91:6)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: E do të jenë të lumtur për të treguar se i drejtë është Zoti, Perëndia ynë, dhe se tek ai nuk ka padrejtësi. (Ps. 91:16)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Dytë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Zoti mbretëroi, u vesh me hijeshi. Zoti u vesh dhe u ngjesh me fuqi. (Ps. 92:1)"
+      },
+      {
+       "t": "h",
+       "x": "Të dielë"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, që u ngjalle së vdekurësh, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "h",
+       "x": "Të hënë deri të shtunë"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, o i çuditshëm ndër shenjtorët, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Dhe e forcoi botën, e cila nuk do të lëkundet. (Ps. 92:1)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Të mrekullueshme janë valët e detit, i çuditshëm është Zoti në më të lartat. (Ps. 92:4)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Shtëpisë sate i ka hije shenjtërimi, o Zot, për gjithë jetën. (Ps. 92:5)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "O i Vetëmlindur Bir dhe Fjal’ e Perëndisë, që je i pavdekshëm dhe dënjove për shpëtimin tonë të trupëzohesh prej Hyjlindëses së Shenjtë dhe gjithmonë Virgjërës Mari, duke u bërë njeri pandryshuar; që u kryqëzove, o Krisht Perëndi, dhe shkele vdekjen me vdekje; që je një prej Trinisë së Shenjtë dhe lavdërohesh bashkë me Atin dhe me Shpirtin e Shenjtë, shpëtona."
+      }
+     ]
+    },
+    {
+     "id": "andif-andifoni-i-trete-perleshoret-ngjallesore",
+     "title": "Andifoni i Tretë — Përlëshoret ngjallësore",
+     "k": "andif-dita-3",
+     "blocks": [
+      {
+       "t": "verse",
+       "x": "Vargu I: Ejani të ngazëllohemi në Zotin, të brohorasim për Perëndinë, shpëtimtarin tonë. (Ps. 94:1)"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Të nxitojmë t’i dalim përpara fytyrës së tij me falënderime dhe të brohorasim për të me psalme. (Ps. 94:2)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Se Zoti është Perëndi i madh edhe Mbret i madh përmbi gjithë dheun. (Ps. 94:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. I"
+      },
+      {
+       "t": "p",
+       "x": "Guri kur u vulos prej Judenjve dhe ushtarët ruanin trupin tënd të pacënuar, u ngjalle pas tri ditësh, Shpëtimtar, duke i dhuruar botës jetën. Prandaj fuqit’ e qiejve të thërrisnin, Jetëdhënës: Lavdi Ngjalljes sate, o Krisht, lavdi Mbretërisë sate, lavdi ekonomisë sate, i vetëm Njeridashës."
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "p",
+       "x": "Kur zbrite te vdekja, ti o Jeta e pavdekshme, atëherë hadhin e vrave me shkëlqimin e Hyjnisë; dhe kur ngrite të vdekurit nga fundet e dheut, gjithë fuqitë qiellore të thërrisnin: Jetëdhënës, Krisht Perëndia ynë, lavdimë ty."
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. III"
+      },
+      {
+       "t": "p",
+       "x": "Le të dëfrejnë qielloret, le të ngazëllohen të dheshmet, se rrëfeu fuqi me krahun e tij Zoti; shkeli vdekjen me vdekje, u bë i parëlindur i të vdekurve; prej barkut të hadhit neve na çliroi dhe i fali botës përdëllimin e madh."
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. IV"
+      },
+      {
+       "t": "p",
+       "x": "Lëçitjen gazmore të Ngjalljes kur mësuan prej engjëllit nxënëset e Zotit dhe hodhën dënimin prindëror, duke u mburrur u thoshin Apostujve: u kusarua vdekja, u ngrit Krishti Perëndi dhe i dhuroi botës përdëllimin e madh."
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. Tërth. I"
+      },
+      {
+       "t": "p",
+       "x": "Fjalën e panisëshme bashkë me Atin e me Shpirtin e Shenjtë, që lindi prej Virgjëreshës për shpëtimin tonë, le ta përhimnojmë, o besnikë, e le t’i falemi, se dënjoi të ngjitet trupërisht mbi Kryq dhe të durojë vdekje dhe të ngjallë të vdekurit me Ngjalljen e tij të lavdëruar."
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. Tërth. II"
+      },
+      {
+       "t": "p",
+       "x": "Fuqitë engjëllore erdhën mbi varrin tënd dhe ata që ruanin u bënë si të vdekur; dhe qëndronte Maria në varr duke kërkuar trupin tënd të pacënuar. E plaçkite hadhin pa u ngarë prej tij, takove Virgjëreshën duke dhuruar jetë. O Zot, që u ngjalle së vdekurësh, lavdimë ty."
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. i Rëndë"
+      },
+      {
+       "t": "p",
+       "x": "Dërrmove vdekjen me Kryqin tënd, i çele kusarit Parajsën, e ndryshove vajtimin e miroprurëseve dhe Apostujve të tu u urdhërove të lëçitin se u ngjalle, o Krisht Perëndi, dhe i fale botës përdëllimin e madh."
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. Tërth. IV"
+      },
+      {
+       "t": "p",
+       "x": "Që lartazi zbrite, o i Zemërdhembshur, varrim dënjove të triditshëm, që të na çlirosh neve prej pësimeve; o Zot, Jeta dhe Ngjallja jonë, lavdimë ty."
+      }
+     ]
+    },
+    {
+     "id": "andif-hyrtorja-dhe-shkurtorja",
+     "title": "Hyrtorja dhe Shkurtorja",
+     "k": "andif-dita-hyrtorja",
+     "blocks": [
+      {
+       "t": "h",
+       "x": "Hyrtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "h",
+       "x": "Të dielë"
+      },
+      {
+       "t": "p",
+       "x": "Ejani t’i falemi dhe t’i biem ndër këmbë Krishtit. Shpëtona, o i Bir i Perëndisë, që u ngjalle së vdekurësh, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "h",
+       "x": "Të hënë deri të shtunë"
+      },
+      {
+       "t": "p",
+       "x": "Ejani t’i falemi dhe t’i biem ndër këmbë Krishtit. Shpëtona, o i Bir i Perëndisë, o i çuditshëm ndër shenjtorët, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "h",
+       "x": "Shkurtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "rubric",
+       "x": "Psalet pas mbylljes së Ipapandisë deri në fillim të Triodit. Të dielën e 5-të të Kreshmës së Madhe nëse ka kaluar e kremtja e Ungjillëzimit. Nga e Hëna pas të Dielës së Gjithë Shenjtorëve deri në 26 Korrik, përveç dt. 2 dhe 25 Korrik. Nga data 22 Shtator deri në 7 Nëntor."
+      },
+      {
+       "t": "p",
+       "x": "Mbrojtje e paturpëruar e të krishterëve, ndërmjetim i pandërprerë ndaj Krijuesit, dëgjo zërat e lutjeve të mëkatarëve dhe arri si e mirë për të na ndihmuar ne që të thërresim me besë; nxito që të ndërmjetosh dhe shpejto në lutje, o Hyjlindëse, që mbron përherë ata që të nderojnë."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Andifonet e të kremteve zotërore, hyjlindësore dhe të disa shenjtorëve kremtues",
+   "items": [
+    {
+     "id": "andif-indikti-fillimi-i-vitit-kishtar",
+     "title": "Indikti (Fillimi i Vitit Kishtar)",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "1 Shtator"
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Parë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Lum njeriu që nuk eci sipas këshillës së të pabesëve dhe nuk qëndroi në udhën e mëkatarëve, dhe nuk ndenji në fronin e keqbërësve. (Ps. 1:1)"
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Por dëshira e tij është në ligjin e Zotit, edhe e sjell ndër mend ligjin e tij ditë e natë. (Ps. 1:2)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Edhe do të jetë porsi druri i mbjellë pranë derdhjeve të ujërave, që do ta japë frytin e tij në kohën e vet. (Ps. 1:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Se Zoti e njeh udhën e të drejtëve, dhe udha e të pabesëve do të humbasë. (Ps. 1:6)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Dytë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: O Zot, te ti shpresova, mos u turpërofsha përjetë. (Ps. 30:2)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, o i çuditshëm ndër shenjtorët, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Sa të mëdha janë mirësitë e tua, o Zot, që i ruajte për ata që të kanë frikë. (Ps. 30:20)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Doni Zotin, gjithë oshënarët e tij, se Zoti kërkon të vërtetën. (Ps. 30:24)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Bëhuni burra dhe le të forcohet zemra juaj, gjithë ju që shpresoni te Zoti. (Ps. 30:25)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "O i Vetëmlindur Bir dhe Fjal’ e Perëndisë, që je i pavdekshëm dhe dënjove për shpëtimin tonë të trupëzohesh prej Hyjlindëses së Shenjtë dhe gjithmonë Virgjërës Mari, duke u bërë njeri pandryshuar; që u kryqëzove, o Krisht Perëndi, dhe shkele vdekjen me vdekje; që je një prej Trinisë së Shenjtë dhe lavdërohesh bashkë me Atin dhe me Shpirtin e Shenjtë, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Tretë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Ty, o Perëndi, të ka hije himni në Sion, edhe ty do të jepet uratë në Jerusalem. (Ps. 64:1)"
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja"
+      },
+      {
+       "t": "p",
+       "x": "O Krijues i çdo krijese, ti që i vendose nën pushtetin tënd kohërat dhe vitet, bekoje kurorën e Vitit të mirësisë sate, o Zot, duke i ruajtur në paqe mbretërit dhe qytetin tënd, me ndërmjetimet e Hyjlindëses, dhe shpëtona."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Ti e viziton dheun edhe e vadite, e shtove që ta bësh të pasur. (Ps. 64:10)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Ujiti vijat e dheut, shumoi frytet e tij, me pikat e tij do të ngazëllohet dhe do të lulëzojë. (Ps. 64:11)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "h",
+       "x": "Hyrtorja: “Ejani t’i falemi...” (shih Andifonet e Përditshme dhe të së Dielës)."
+      },
+      {
+       "t": "h",
+       "x": "Shkurtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. IV"
+      },
+      {
+       "t": "p",
+       "x": "O ipsothís en to Stavró."
+      },
+      {
+       "t": "p",
+       "x": "Ti, o Krijuesi dhe Zoti i jetës, që je përtej çdo qenieje njerëzore, bekoje këtë vit të ri si dhe i shpëto gjithë ata që t’adhurojnë sot ty, të vetmin si Kryezot; se mëshirë ke pafund edhe je zemërdhembshur. Pra të thërresim ty, o Shpëtimtar: Jepna dhe falna një vit të begatë."
+      }
+     ],
+     "d": [
+      "09-01"
+     ]
+    },
+    {
+     "id": "andif-lindja-e-hyjlindeses-mari",
+     "title": "Lindja e Hyjlindëses Mari",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "8 Shtator"
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Parë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Kujto, o Zot, Davidin dhe gjithë mirësinë e tij. (Ps. 131:1)"
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Ja tek dëgjuam për atë në Efratha, e gjetëm atë në fushat e pyllit. (Ps. 131:6)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Fjalë të lavdërueshme u folën për ty, o qytet i Perëndisë. (Ps. 86:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Perëndia është në mes të tij dhe nuk do të tundet; Perëndia do ta ndihmojë herët në mëngjes. (Ps. 45:6)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Dytë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Zoti iu betua Davidit për të vërtetën, edhe nuk do ta prishë. (Ps. 131:11a)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, o i çuditshëm ndër shenjtorët, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Prej frytit të barkut tënd do të vë mbi fronin tënd. (Ps. 131:11b)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Atje do të bëj të lindë biri i Davidit, bëra gati kandilin për të vajosurin tim. (Ps. 131:17)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Se Zoti zgjodhi Sionin, e pëlqeu ta ketë banesë të tij. (Ps. 131:13)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "O i Vetëmlindur Bir dhe Fjal’ e Perëndisë, që je i pavdekshëm dhe dënjove për shpëtimin tonë të trupëzohesh prej Hyjlindëses së Shenjtë dhe gjithmonë Virgjërës Mari, duke u bërë njeri pandryshuar; që u kryqëzove, o Krisht Perëndi, dhe shkele vdekjen me vdekje; që je një prej Trinisë së Shenjtë dhe lavdërohesh bashkë me Atin dhe me Shpirtin e Shenjtë, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Tretë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. IV"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Ky është prehja ime në jetë të jetës, këtu do të rri se e pëlqeva atë. (Ps. 131:14)"
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja"
+      },
+      {
+       "t": "p",
+       "x": "Lindja jote, o Hyjlindëse, i lajmëroi tërë botës gëzimin, se prej teje lindi Dielli i drejtësisë, Krishti Perëndia ynë, që duke prishur mallkimin na dha bekimin dhe duke shfuqizuar vdekjen na dhuroi jetën e amshuar."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Vërshimet e lumit do të gëzojnë qytetin e Perëndisë, e shenjtëroi tendën e tij i Larti. (Ps. 45:5)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: I shenjtë është tempulli yt, i mrekullueshëm në drejtësi. (Ps. 64:5)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "h",
+       "x": "Hyrtorja: “Ejani t’i falemi...” (shih Andifonet e Përditshme dhe të së Dielës)."
+      },
+      {
+       "t": "h",
+       "x": "Shkurtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. IV"
+      },
+      {
+       "t": "rubric",
+       "x": "Psalet nga data 24 Gusht deri në 12 Shtator, përveç dt. 31 Gusht, 1 dhe 7 Shtator."
+      },
+      {
+       "t": "p",
+       "x": "Joakimi dhe Ana prej përqeshjes së pafëmijësisë, dhe Adami dhe Eva u çliruan prej prishjes së vdekjes me lindjen tënde të shenjtë, o e pacënuar; të kremton dhe populli yt se u shpërblye nga barr’ e fajeve, duke thirrur: Beronja lind Hyjlindësen dhe ushqenjësen e jetës sonë."
+      }
+     ],
+     "d": [
+      "09-08"
+     ]
+    },
+    {
+     "id": "andif-perurimi-i-kishes-se-ngjalljes",
+     "title": "Përurimi i Kishës së Ngjalljes",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "13 Shtator"
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Parë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Sa të dashura janë tendat e tua, o Zot i fuqive! Shpirti im ka mall dhe tretet në oborret e Zotit. (Ps. 83:1-2)"
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Se më mirë një ditë në oborret e tua, se sa një mijë gjetiu. (Ps. 83:11a)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Do të pëlqeja më tepër të rri në shtëpinë e Perëndisë tim se të banoj në tendë mëkatarësh. (Ps. 83:11b)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: O Zot, o Perëndi i fuqive, lum njeriu që shpreson te ti. (Ps. 83:13)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Dytë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Gjykomë, o Zot, se unë në paligësinë time eca dhe te Zoti shpresova, nuk do të lëkundem. (Ps. 25:1)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, o i çuditshëm ndër shenjtorët, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Do t’i laj duart e mia bashkë me të pafajshmit, edhe do të qarkoj altarin tënd, o Zot. (Ps. 25:6a)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Që të dëgjoj zërin e lavdërimit tënd, edhe të tregoj gjithë mrekullitë e tua. (Ps. 25:6b)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: O Zot, desha hijeshinë e shtëpisë sate edhe vendin e tendës së lavdisë sate. (Ps. 25:7)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "O i Vetëmlindur Bir dhe Fjal’ e Perëndisë, që je i pavdekshëm dhe dënjove për shpëtimin tonë të trupëzohesh prej Hyjlindëses së Shenjtë dhe gjithmonë Virgjërës Mari, duke u bërë njeri pandryshuar; që u kryqëzove, o Krisht Perëndi, dhe shkele vdekjen me vdekje; që je një prej Trinisë së Shenjtë dhe lavdërohesh bashkë me Atin dhe me Shpirtin e Shenjtë, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Tretë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. IV"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Ty, o Perëndi, të ka hije himni në Sion, edhe ty do të jepet uratë në Jerusalem. (Ps. 64:1)"
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja"
+      },
+      {
+       "t": "p",
+       "x": "Me atë shkëlqim që ndrite qiellin lart, me atë lavdi dhe dritë këtu zbukuroje sot kishën tënde të shenjtë, o Kryezot; forcoje përherë në jetët e jetës dhe lutjet tona prit që t’i drejtojmë me besë, me ndërmjetimet e Hyjlindëses, ti o Jeta dhe Ngjallja e të gjithëve."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Lum ai që zgjodhe dhe e more, do të banojë në oborret e tua. (Ps. 64:4)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Do të nginjemi me të mirat e shtëpisë sate, i shenjtë është tempulli yt, i mrekullueshëm në drejtësi. (Ps. 64:5)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "h",
+       "x": "Hyrtorja: “Ejani t’i falemi...” (shih Andifonet e Përditshme dhe të së Dielës)."
+      },
+      {
+       "t": "h",
+       "x": "Shkurtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. IV"
+      },
+      {
+       "t": "p",
+       "x": "Epefanis símeron."
+      },
+      {
+       "t": "p",
+       "x": "U shfaq kisha plotësisht si qiell i ndritshëm dhe ndriçon çdo besimtar dhe sa qëndrojnë brenda saj po të thërresin me zë të madh: O Zot, forcoje dhe ruaje këtë shtëpi."
+      }
+     ],
+     "d": [
+      "09-13"
+     ]
+    },
+    {
+     "id": "andif-lartesimi-i-kryqit-te-nderuar",
+     "title": "Lartësimi i Kryqit të Nderuar",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "14 Shtator"
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Parë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: O Perëndi, Perëndia im, hidhi sytë tek unë, përse më braktise? (Ps. 21:2)"
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Sepse qen të shumtë më qarkuan, mbledhja e atyre që bënin dredhi më rrethoi. (Ps. 21:17)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Shpuan duart dhe këmbët e mia, numëruan gjithë eshtrat e mia. (Ps. 21:17-18)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Ndanë petkat e mia në mes tyre edhe hodhën short për rrobën time. (Ps. 21:19)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Dytë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Përse, o Perëndi, na hodhe tej deri në fund? Përse zemërimi yt u ndez kundër dhenve të grigjës sate? (Ps. 73:1)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, që u kryqëzove trupërisht, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Kujto mbledhjen tënde, të cilën e fitove që prej fillimit. (Ps. 73:2)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Të cilën e shpëtove, që të jetë shkopi i trashëgimisë sate, ky mali Sion, në të cilin ti ndenje. (Ps. 73:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Se Perëndia është mbreti ynë që përpara jetëve, ai punoi shpëtimin në mes të dheut. (Ps. 73:12)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "O i Vetëmlindur Bir dhe Fjal’ e Perëndisë, që je i pavdekshëm dhe dënjove për shpëtimin tonë të trupëzohesh prej Hyjlindëses së Shenjtë dhe gjithmonë Virgjërës Mari, duke u bërë njeri pandryshuar; që u kryqëzove, o Krisht Perëndi, dhe shkele vdekjen me vdekje; që je një prej Trinisë së Shenjtë dhe lavdërohesh bashkë me Atin dhe me Shpirtin e Shenjtë, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Tretë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. I"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Zoti mbretëroi, le të zemërohen popujt; ai që rri ulur mbi Kerubimet, le të tundet dheu. (Ps. 98:1)"
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja"
+      },
+      {
+       "t": "p",
+       "x": "O Zot, shpëtoje popullin tënd dhe bekoje trashëgimin tënd, dhuroju shpresëtarëve fitore mbi barbarët dhe ruaje shtetin tënd me anën e Kryqit tënd."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Zoti në Sion është i madh dhe më i larti mbi gjithë popujt. (Ps. 98:2)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Le të lavdërojnë emrin tënd të madh, se i shenjtë dhe i frikshëm është ai. (Ps. 98:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "h",
+       "x": "Hyrtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu: Lartësoni Zotin, Perëndinë tonë, edhe faljuni nënkëmbëzës së këmbëve të tij, se është i shenjtë. (Ps. 98:6)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, që u kryqëzove trupërisht, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "h",
+       "x": "Shkurtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. IV"
+      },
+      {
+       "t": "p",
+       "x": "O ipsothís en to Stavró."
+      },
+      {
+       "t": "rubric",
+       "x": "Psalet nga data 14 Shtator deri në 21 Shtator dhe në 1 Gusht."
+      },
+      {
+       "t": "p",
+       "x": "Ti që u ngjite lart mbi kryq me dëshirë, shtetit të ri të themeluar prej teje dhuroji kurdoherë hir, o Krisht Perëndi; jepi forcë dhe gëzim popullit dhe shtetit tonë, fali fitore dhe triumf në çdo luftë mbi armiqtë; të paçim ne gjithmonë bashkëluftëtar, armë për paqe, trofe që nuk mposhtet dot."
+      }
+     ],
+     "d": [
+      "09-14"
+     ]
+    },
+    {
+     "id": "andif-ngjizja-e-pararendesit-dhe-pagezorit-joan",
+     "title": "Ngjizja e Pararendësit dhe Pagëzorit Joan",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "23 Shtator"
+      },
+      {
+       "t": "p",
+       "x": "Andifonet e së dielës (shih Kapitullin 1)."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Tretë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. IV"
+      },
+      {
+       "t": "p",
+       "x": "Tahí prokatálave."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Bekuar qoftë Zoti, Perëndia i Izraelit, se e shpengoi popullin e tij. (Lk. 1:68)"
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja"
+      },
+      {
+       "t": "p",
+       "x": "Beronjë që s’kishe bir, dëfre, gëzohu tani, se zure në gjirin tënd profetin tonë Joan, kandilin e diellit; ky ka për të ndriçuar botën tonë të verbër. Valleloz Zaharia duke thirrur me bujë: Profet’ i Krishtit afrohet, priteni me gëzim."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Ai ngriti për ne bririn e shpëtimit në shtëpinë e Davidit, të birit të tij. (Lk. 1:69)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Dhe ti, foshnjë, do të quhesh profet i më të Lartit, sepse do të ecësh përpara Zotit për të përgatitur udhët e tij. (Lk. 1:76)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "h",
+       "x": "Hyrtorja: “Ejani t’i falemi...” (shih Andifonet e Përditshme dhe të së Dielës)."
+      }
+     ],
+     "d": [
+      "09-23"
+     ]
+    },
+    {
+     "id": "andif-anargjendet-kozma-dhe-damian",
+     "title": "Anargjendët Kozma dhe Damian",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "1 Nëntor"
+      },
+      {
+       "t": "p",
+       "x": "Dy andifonet e para janë si në Andifonet e Përditshme dhe të së Dielës."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Tretë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. Tërth. IV"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Ja, sa gjë e mirë dhe e pëlqyer është të banojnë vëllezërit së bashku. (Ps. 132:1)"
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja"
+      },
+      {
+       "t": "p",
+       "x": "O Anargjendë të shenjtë Kozma dhe Damian, vizitoni sëmundjet tona; falas morët, falas jepni."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Porsi vesë e Hermonit, që zbret mbi malet e Sionit. (Ps. 132:3a)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Se atje premtoi Zoti bekimin, jetën, deri në jetë të jetëve. (Ps. 132:3b)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "h",
+       "x": "Hyrtorja: “Ejani t’i falemi...” (shih Andifonet e Përditshme dhe të së Dielës)."
+      }
+     ],
+     "d": [
+      "11-01"
+     ]
+    },
+    {
+     "id": "andif-hyrja-e-hyjlindeses-ne-tempull",
+     "title": "Hyrja e Hyjlindëses në Tempull",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "21 Nëntor"
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Parë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: I madh është Zoti edhe fort i lavdëruar në qytetin e Perëndisë tonë, në malin e tij të shenjtë. (Ps. 47:2)"
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Fjalë të lavdërueshme u folën për ty, o qytet i Perëndisë. (Ps. 86:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Perëndia në fortesat e tij njihet, kur e mbron atë. (Ps. 47:4)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Sikundër dëgjuam, kështu edhe pamë në qytetin e Zotit të fuqive, në qytetin e Perëndisë tonë. (Ps. 47:9)"
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Dytë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Vërshimet e lumit do të gëzojnë qytetin e Perëndisë, e shenjtëroi tendën e tij i Larti. (Ps. 45:5)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, o i çuditshëm ndër shenjtorët, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Lavdërim e bukuri është përpara tij, shenjtëri e madhështi është në shenjtëroren e tij. (Ps. 95:6)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Kjo është derë e Zotit, të drejtët do të hyjnë në të. (Ps. 117:20)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: I shenjtë është tempulli yt, i mrekullueshëm në drejtësi. (Ps. 64:5)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "O i Vetëmlindur Bir dhe Fjal’ e Perëndisë, që je i pavdekshëm dhe dënjove për shpëtimin tonë të trupëzohesh prej Hyjlindëses së Shenjtë dhe gjithmonë Virgjërës Mari, duke u bërë njeri pandryshuar; që u kryqëzove, o Krisht Perëndi, dhe shkele vdekjen me vdekje; që je një prej Trinisë së Shenjtë dhe lavdërohesh bashkë me Atin dhe me Shpirtin e Shenjtë, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Tretë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. IV"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Tërë lavdia e bijës së mbretit ndodhet brenda saj, me thekë ari e mbështjellë, e zbukuruar. (Ps. 44:14)"
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja"
+      },
+      {
+       "t": "p",
+       "x": "Sot është nisja e mirëdashjes së Perëndisë dhe paralëçitja e shpëtimit të njerëzve; në tempullin e Perëndisë Virgjëresha madhërisht tregohet dhe Krishtin u paralajmëron të gjithëve. Asaj edhe ne le t’i thërresim me zë të madh: Gëzohu, o përmbushja e Ekonomisë së Krijuesit."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Pas saj, mbretit do t’i sjellin virgjëresha, të afërmet e saj do t’i sjellin te ti. (Ps. 44:15)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Me gëzim dhe me ngazëllim do t’i sjellin te ti, do të hyjnë në tempullin e mbretit. (Ps. 44:16)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "h",
+       "x": "Hyrtorja: “Ejani t’i falemi...” (shih Andifonet e Përditshme dhe të së Dielës)."
+      },
+      {
+       "t": "h",
+       "x": "Shkurtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. IV"
+      },
+      {
+       "t": "p",
+       "x": "O ipsothís en to Stavró."
+      },
+      {
+       "t": "rubric",
+       "x": "Psalet nga data 8 Nëntor deri në 25 Nëntor (Përveç datës 20 Nëntor)."
+      },
+      {
+       "t": "p",
+       "x": "I përmbipaqmi tempull i Shpëtimtarit, e përmbishenjta nusërore e virgjër dhe ark’ e art’ e ndritshme, thesar’ i Zotit Krisht, sot po sillet me lavdi në shtëpin’ e Perëndisë dhe hirin brenda po na sjell plot me Frymën e Shenjtë; pra e himnojnë engjëjt me brohori: Kjo këtu është banesa e qiellshme."
+      }
+     ],
+     "d": [
+      "11-21"
+     ]
+    },
+    {
+     "id": "andif-krishtlindja",
+     "title": "Krishtlindja",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "25 Dhjetor"
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Parë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Do të të lavdëroj ty, o Zot, me gjithë zemrën time, në kuvendin e të drejtëve dhe në mbledhje. (Ps. 110:1)"
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Të mëdha janë punët e Zotit dhe të bëra me mjeshtëri në të gjitha vullnetet e tij. (Ps. 110:2)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Vepra e tij është lavdërim e madhështi edhe drejtësia e tij mbetet në jetë të jetës. (Ps. 110:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: I dërgoi çlirim popullit të tij, e urdhëroi dhiatën e tij për gjithë jetën; i shenjtë dhe i frikshëm është emri i tij. (Ps. 110:9)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Dytë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Lum ai njeri që e ka frikë Zotin dhe i dëshiron fort porositë e tij. (Ps. 111:1)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, që linde prej Virgjëreshës, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Fara e tij do të jetë e fortë në dhé; brezi i të drejtëve do të bekohet. (Ps. 111:2)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Lavdi e pasuri do të ketë në shtëpinë e tij edhe drejtësia e tij do të mbetet në jetë të jetës. (Ps. 111:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Dërgoi dritë në errësirë për të drejtët; është përdëllyes, i dhembshur dhe i drejtë. (Ps. 111:4)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "O i Vetëmlindur Bir dhe Fjal’ e Perëndisë, që je i pavdekshëm dhe dënjove për shpëtimin tonë të trupëzohesh prej Hyjlindëses së Shenjtë dhe gjithmonë Virgjërës Mari, duke u bërë njeri pandryshuar; që u kryqëzove, o Krisht Perëndi, dhe shkele vdekjen me vdekje; që je një prej Trinisë së Shenjtë dhe lavdërohesh bashkë me Atin dhe me Shpirtin e Shenjtë, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Tretë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. IV"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: I tha Zoti Zotit tim: Rri në të djathtën time, derisa t’i vë armiqtë e tu në nënkëmbëzën e këmbëve të tua. (Ps. 109:1)"
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja"
+      },
+      {
+       "t": "p",
+       "x": "Lindja jote, o Krisht Perëndia ynë, i lindi botës dritën e dijes së hyjëshme; se ata që adhuronin çdo yll në qiell, si sot prej yllit po mësoheshin që të t’adhurojnë ty, Diellin e drejtësisë, dhe të të njohin si lindjen që lartazi; o Zot, lavdimë ty."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Zoti do të të dërgojë shkop fuqie prej Sionit, dhe sundo në mes të armiqve të tu. (Ps. 109:2)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Pushteti yt do të jetë me ty në ditën e fuqisë sate, në shkëlqimin e shenjtorëve të tu. (Ps. 109:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "h",
+       "x": "Hyrtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu: Prej barkut tim të linda, para yllit të mëngjesit. Zoti u betua edhe nuk do të pendohet; ti je prift në jetë të jetëve sipas rendit të Melkisedekut. (Ps. 109:3-4)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, që linde prej Virgjëreshës, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "h",
+       "x": "Shkurtorja e Parakremtes së Krishtlindjes"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. III"
+      },
+      {
+       "t": "rubric",
+       "x": "I Parthenos símeron."
+      },
+      {
+       "t": "rubric",
+       "x": "Psalet nga data 26 Nëntor deri në 24 Dhjetor (Përveç datës 9 Dhjetor)."
+      },
+      {
+       "t": "p",
+       "x": "Virgjëresha sot po vjen në Bethlehem për të lindur Fjalën e përjetshme brenda në shpellën së fshehti; vallëzo, e tërë bota, duke dëgjuar; lavdëro bashkë me engjëjt e me barinjtë Perëndin’ e amëshuar, që desh të shfaqet si djal’ i ri përmbi dhé."
+      },
+      {
+       "t": "h",
+       "x": "Shkurtorja e Krishtlindjes"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. III"
+      },
+      {
+       "t": "rubric",
+       "x": "I Parthenos símeron."
+      },
+      {
+       "t": "rubric",
+       "x": "Psalet nga data 25 deri në 31 Dhjetor."
+      },
+      {
+       "t": "p",
+       "x": "Virgjëresha lindi sot të përmbiqënëshmen Fjalë edhe dheu i blaton të paafruarit shpellën; engjëjt lart bashkë me barinjtë po lavdërojnë, Magët pra bashkë me yllin po udhëtojnë, se për ne ka lindur Krishti si djalë foshnjë, i parajetëshmi Zot."
+      }
+     ],
+     "d": [
+      "12-25"
+     ]
+    },
+    {
+     "id": "andif-rrethprerja-e-zotit-shen-vasili-i-madh",
+     "title": "Rrethprerja e Zotit – Shën Vasili i Madh",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "1 Janar"
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Parë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Brohorisni për Perëndinë, gjithë dheu. Këndojini emrit të tij. (Ps. 65:1-2)"
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Bëni të njohura ndër kombe veprat e tij; tregoni gjithë punët e tij të mrekullueshme. (Ps. 104:1-2)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Thuajini Perëndisë: Sa të frikshme janë veprat e tua! (Ps. 65:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Gjithë dheu le të falet e të të psalë ty; le t’i psalin, pra, emrit tënd, o i Shumëlartë. (Ps. 65:4)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Dytë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Le të gëzohen qiejt edhe le të ngazëllohet dheu, le të tundet deti edhe plotësia e tij. (Ps. 95:11)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, që u rrethpreve mishërisht, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Këndojini Zotit këngë të re, këndojini Zotit gjithë dheu. (Ps. 95:1)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Prej Sionit është hijeshia e bukurisë së tij. (Ps. 49:2)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Perëndia ynë është në qiell dhe mbi dhé, bëri çdo gjë që deshi. (Ps. 113:11)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "O i Vetëmlindur Bir dhe Fjal’ e Perëndisë, që je i pavdekshëm dhe dënjove për shpëtimin tonë të trupëzohesh prej Hyjlindëses së Shenjtë dhe gjithmonë Virgjërës Mari, duke u bërë njeri pandryshuar; që u kryqëzove, o Krisht Perëndi, dhe shkele vdekjen me vdekje; që je një prej Trinisë së Shenjtë dhe lavdërohesh bashkë me Atin dhe me Shpirtin e Shenjtë, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Tretë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. I"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Përdëllimeve të tua, o Zot, do t’u këndoj përjetë, të vërtetën tënde do ta shpall brez pas brezi me gojën time. (Ps. 88:2)"
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja"
+      },
+      {
+       "t": "p",
+       "x": "Fytyrë njerëzore more pa u ndryshuar mbi natyrën e perëndishme, o Zot i zemërdhembshur, dhe ligjin e përmbushe plotësisht, rrethprerjen kur durove trupërisht, dhe na preve me gërshërë përfundërisht pësimet e errësirës. Lavdi mirësisë sate, o Krisht, lavdi dhembshurisë sate, lavdi bashkëzbritjes sate së patreguar, o Fjalë."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Qiejt do të lavdërojnë çuditë e tua, o Zot, edhe të vërtetën tënde në mbledhje të shenjtorëve. (Ps. 88:6)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Deshe drejtësinë dhe pate mëri paudhësinë; prandaj Perëndia, Perëndia yt, të leu me vaj ngazëllimi shumë më tepër sesa shokët e tu. (Ps. 44:8)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "h",
+       "x": "Hyrtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "p",
+       "x": "Ejani t’i falemi dhe t’i biem ndër këmbë Krishtit. Shpëtona, o i Bir i Perëndisë, që u rrethpreve mishërisht, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "h",
+       "x": "Shkurtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. III"
+      },
+      {
+       "t": "rubric",
+       "x": "I Parthenos símeron."
+      },
+      {
+       "t": "p",
+       "x": "Zoti i të gjithave duroi për ne rrethprerjen dhe mëkatin njerëzor po e rrethpret si mirësor; i fal botës së tërë shpëtim për jetën. Pra në qiell sot po gëzohet dhe ngazëllohet Kryeprift’ i Krijetarit dhe yll’ i Krishtit, Vasil, ti o shenjt i madh."
+      },
+      {
+       "t": "h",
+       "x": "Madhështimi i Shën Vasilit të Madh"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "p",
+       "x": "Sipas tipikosë së Kishës së Madhe të Krishtit në Konstandinopojë, pas “Më parë kujto, o Zot...” thuhet ky madhërim i shenjtit:"
+      },
+      {
+       "t": "p",
+       "x": "Hyjfolësin e Krishtit, dishepullin e Zotit, yllin e ndritshëm, Vasilin e madh nga vendi i Qesarisë së Kapadhokëve, të gjithë le ta nderojmë."
+      }
+     ],
+     "d": [
+      "01-01"
+     ]
+    },
+    {
+     "id": "andif-theofania",
+     "title": "Theofania",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "6 Janar"
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Parë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Kur doli Izraeli nga Egjipti, shtëpia e Jakovit nga populli barbar, Judea u bë shenjtërore për të, Izraeli pushtet i tij. (Ps. 113:1-2)"
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Deti pa dhe iku, Jordani u kthye prapa. (Ps. 113:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Ç’pate ti, o det, që ike? Edhe ti, Jordan, që u ktheve prapa? (Ps. 113:5)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Dheu u drodh prej fytyrës së Zotit, prej fytyrës së Perëndisë së Jakovit. (Ps. 113:7)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Dytë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Desha Zotin, se ai e dëgjon zërin e lutjes sime. (Ps. 114:1)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, që u pagëzove prej Joanit në Jordan, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Se e uli veshin e tij mbi mua, prandaj do ta thërras tërë ditët e jetës sime. (Ps. 114:2)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Më pushtuan dhimbjet e vdekjes, rreziqet e hadhit më gjetën. (Ps. 114:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Zoti është përdëllyes dhe i drejtë dhe Perëndia ynë përdëllen. (Ps. 114:5)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "O i Vetëmlindur Bir dhe Fjal’ e Perëndisë, që je i pavdekshëm dhe dënjove për shpëtimin tonë të trupëzohesh prej Hyjlindëses së Shenjtë dhe gjithmonë Virgjërës Mari, duke u bërë njeri pandryshuar; që u kryqëzove, o Krisht Perëndi, dhe shkele vdekjen me vdekje; që je një prej Trinisë së Shenjtë dhe lavdërohesh bashkë me Atin dhe me Shpirtin e Shenjtë, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Tretë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. I"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Lavdëroni Zotin se është i mirë, se përdëllimi i tij është përjetë. (Ps. 117:1)"
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja"
+      },
+      {
+       "t": "p",
+       "x": "Në Jordan kur pagëzoheshe, o Zot, falja e Trinisë u shfaq; se zër’ i prindit të dëshmonte, Bir të tij të dashur duke të quajtur, dhe Shpirti në formë pëllumbi e siguronte vërtetësin’ e Fjalës; o Krisht Perëndi, që u fanese dhe ndriçove botën, lavdimë ty."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Le të thotë shtëpia e Izraelit, se është i mirë, se përdëllimi i tij është përjetë. (Ps. 117:2)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Le të thonë të gjithë ata që kanë frikë Zotin se është i mirë, se përdëllimi i tij është përjetë. (Ps. 117:4)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "h",
+       "x": "Hyrtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu: I bekuar është ai që vjen në emrin e Zotit. Perëndia është Zoti dhe u shfaq ndër ne. (Ps. 117:26-27)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, që u pagëzove prej Joanit në Jordan, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "h",
+       "x": "Shkurtorja e Parakremtes së Theofanisë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. IV"
+      },
+      {
+       "t": "p",
+       "x": "Epefanis símeron."
+      },
+      {
+       "t": "rubric",
+       "x": "Psalet nga data 2 deri në 5 Janar."
+      },
+      {
+       "t": "p",
+       "x": "Në Jordan afrohet sot Mbreti i qiellit, Shpëtimtari Zoti Krisht, dhe shën Joanit i thërret: Mos u trondit, po më pagëzo; vij për shpëtimin e gjindjes së njerëzve."
+      },
+      {
+       "t": "h",
+       "x": "Shkurtorja e Theofanisë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. IV"
+      },
+      {
+       "t": "p",
+       "x": "Epefanis símeron."
+      },
+      {
+       "t": "rubric",
+       "x": "Psalet nga data 6 deri në 14 Janar."
+      },
+      {
+       "t": "p",
+       "x": "Ti u shfaqe me lavdi në tërë botën edhe drita jote sot na u shënua me çudi; pra të himnojmë plot me kuptim: Erdhe, u duke, o drit’ e paafrueshme."
+      }
+     ],
+     "d": [
+      "01-06"
+     ]
+    },
+    {
+     "id": "andif-paraqitja-e-zotit-krisht-ne-tempull",
+     "title": "Paraqitja e Zotit Krisht në Tempull",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "2 Shkurt"
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Parë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Zemra ime nxori fjalë të mirë, unë do t’i them mbretit veprat e mia. (Ps. 44:2a)"
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Gjuha ime është si kallam shkruesi që shkruan shpejt. (Ps. 44:2b)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Ti je më i bukuri nga bijtë e njerëzve, u derdh hir në buzët e tua. (Ps. 44:3a)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Ndaj dhe Perëndia të bekoi përjetë. (Ps. 44:3b)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Dytë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Ngjishe shpatën në ijën tënde, o i fuqishëm, me bukurinë dhe me hijeshinë tënde. (Ps. 44:4)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, që të mbajti Simeoni i drejtë në pëqi, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Shtrije harkun tënd dhe bëj përpara, edhe mbretëro për të vërtetën, për butësinë edhe për drejtësinë. (Ps. 44:5)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Shigjetat e tua janë të mprehta, o i fortë, popuj do të bien poshtë teje, në zemër të armiqve të mbretit. (Ps. 44:6)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Froni yt, o Perëndi, është në jetë të jetëve, shkop drejtësie është shkopi i mbretërisë sate. (Ps. 44:7)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "O i Vetëmlindur Bir dhe Fjal’ e Perëndisë, që je i pavdekshëm dhe dënjove për shpëtimin tonë të trupëzohesh prej Hyjlindëses së Shenjtë dhe gjithmonë Virgjërës Mari, duke u bërë njeri pandryshuar; që u kryqëzove, o Krisht Perëndi, dhe shkele vdekjen me vdekje; që je një prej Trinisë së Shenjtë dhe lavdërohesh bashkë me Atin dhe me Shpirtin e Shenjtë, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Tretë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. I"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Dëgjo, o bijë, edhe shiko, edhe ule veshin tënd, edhe harroje popullin tënd, edhe shtëpinë e atit tënd. (Ps. 44:11)"
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja"
+      },
+      {
+       "t": "p",
+       "x": "Gëzohu, o Hyjlindëse Virgjëreshë hirplotë, se prej teje lindi Krishti Perëndia ynë, dielli i drejtësisë, që ndriçon ata që ndodhen n’errësirë; gëzohu dhe ti, o plak i drejtë, që prite në pëqi çlirimtarin e shpirtrave tanë, që na fal ngjalljen."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Përpara fytyrës sate do të bëjnë litani të pasurit e popullit. (Ps. 44:13)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Do ta kujtoj emrin tënd brez pas brezi. (Ps. 44:18)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "h",
+       "x": "Hyrtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu: Zoti e bëri të njohur shpëtimin e tij, përpara kombeve e tregoi drejtësinë e tij. (Ps. 97:2)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, që të mbajti Simeoni i drejtë në pëqi, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "h",
+       "x": "Shkurtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. I"
+      },
+      {
+       "t": "rubric",
+       "x": "Psalet nga data 15 Janar deri në 9 Shkurt (Përveç datës 1 Shkurt)."
+      },
+      {
+       "t": "p",
+       "x": "Ti që e shenjtërove mitrën virgjërore me lindjen tënde dhe bekove duart e Simeonit siç i kishte hije, arri edhe tani dhe na shpëto ti, o Krisht Perëndi; dhuroji paqe shtetit në luftra dhe forcoji mbretërit që deshe, o i vetmi njeridashës."
+      }
+     ],
+     "d": [
+      "02-02"
+     ]
+    },
+    {
+     "id": "andif-ungjillezimi-i-hyjlindeses-mari",
+     "title": "Ungjillëzimi i Hyjlindëses Mari",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "25 Mars"
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Parë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: O Perëndi, jepi gjykimin tënd mbretit edhe drejtësinë tënde birit të mbretit. (Ps. 71:1)"
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Malet do t’i sjellin paqe popullit tënd dhe kodrat drejtësi. (Ps. 71:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Jepni çdo ditë lajmin e mirë të shpëtimit të tij. (Ps. 95:2)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Zoti iu betua Davidit për të vërtetën, edhe nuk do ta prishë. (Ps. 131:11)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Dytë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Do të zbresë si vesa mbi lesh të tjerrë, edhe porsi pikat e shiut që ujisin dheun. (Ps. 71:6)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir’ i Perëndisë, që u mishërove për ne, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: E shenjtëroi tendën e tij i Larti. (Ps. 45:5)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Perëndia do të vijë faqeza, Perëndia ynë do të vijë dhe nuk do të heshtë. (Ps. 49:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Në ditët e tij do të lulëzojë drejtësia edhe shumë paqe, gjersa të mos jetë më hëna. (Ps. 71:7)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "O i Vetëmlindur Bir dhe Fjal’ e Perëndisë, që je i pavdekshëm dhe dënjove për shpëtimin tonë të trupëzohesh prej Hyjlindëses së Shenjtë dhe gjithmonë Virgjërës Mari, duke u bërë njeri pandryshuar; që u kryqëzove, o Krisht Perëndi, dhe shkele vdekjen me vdekje; që je një prej Trinisë së Shenjtë dhe lavdërohesh bashkë me Atin dhe me Shpirtin e Shenjtë, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Tretë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. IV"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Emri i tij qoftë i bekuar në jetë. (Ps. 71:17)"
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja"
+      },
+      {
+       "t": "p",
+       "x": "Sot është nisja e shpëtimit tonë edhe shfaqja e misterit të qëmotshëm: i Bir’ i Perëndisë bëhet i bir’ i Virgjëreshës dhe Gabrieli ungjillëzon këtë gëzim. Prandaj le t’i thërresim Hyjlindëses: Gëzohu, o Hirplotë, Zoti është me ty."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Qoftë i bekuar Zoti, Perëndia i Izraelit, i vetmi që bën çudira. (Ps. 71:18)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: I bekuar qoftë emri i lavdisë së tij, përjetë e në jetë të jetës. (Ps. 71:19)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "h",
+       "x": "Hyrtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu: Jepni çdo ditë lajmin e mirë të shpëtimit të tij. (Ps. 95:2)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir’ i Perëndisë, që u mishërove për ne, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "h",
+       "x": "Shkurtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. Tërth. IV"
+      },
+      {
+       "t": "p",
+       "x": "Ti ipermaho."
+      },
+      {
+       "t": "rubric",
+       "x": "Psalet në 25 Mars dhe në të 4 Dielat e para të Kreshmës së Madhe (dhe të Dielën e 5-të të Kreshmës së Madhe nëse nuk është mbyllur e kremtja e Ungjillëzimit dhe të Shtunën e Akathistit)."
+      },
+      {
+       "t": "p",
+       "x": "Përlufteshës gjenerale këngët mundëse si përhirim që e shpëtove prej tmerreve, qyteti yt po të përshkruan, o Virgjëreshë; po sikurse ke fuqi të paluftueshme, prej çfarëdo rreziku shpëtomë, se po të thërres: Gëzohu, o nuse e panusëruar."
+      }
+     ],
+     "d": [
+      "03-25"
+     ]
+    },
+    {
+     "id": "andif-lindja-e-pararendesit-dhe-pagezorit-joan",
+     "title": "Lindja e Pararendësit dhe Pagëzorit Joan",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "24 Qershor"
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Parë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Lum ai njeri që e ka frikë Zotin dhe i dëshiron fort porositë e tij. (Ps. 111:1)"
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Fara e tij do të jetë e fortë në dhé; brezi i të drejtëve do të bekohet. (Ps. 111:2)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Dërgoi dritë në errësirë për të drejtët; është përdëllyes, i dhembshur dhe i drejtë. (Ps. 111:4)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: I mirë është njeriu që bën përdëllim e jep hua; do ta peshojë fjalën e tij në gjykim. (Ps. 111:5)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Dytë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Bekuar qoftë Zoti, Perëndia i Izraelit, se e shpengoi popullin e tij. (Lk. 1:68)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, o i çuditshëm ndër shenjtorët, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Ai ngriti për ne bririn e shpëtimit në shtëpinë e Davidit, birit të tij. (Lk. 1:69)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Shpëtim nga armiqtë tanë dhe nga dora e të gjithë atyre që na urrejnë. (Lk. 1:71)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Për të treguar mëshirë për etërit tanë dhe për t’u kujtuar për besëlidhjen e tij të shenjtë. (Lk. 1:72)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "O i Vetëmlindur Bir dhe Fjal’ e Perëndisë, që je i pavdekshëm dhe dënjove për shpëtimin tonë të trupëzohesh prej Hyjlindëses së Shenjtë dhe gjithmonë Virgjërës Mari, duke u bërë njeri pandryshuar; që u kryqëzove, o Krisht Perëndi, dhe shkele vdekjen me vdekje; që je një prej Trinisë së Shenjtë dhe lavdërohesh bashkë me Atin dhe me Shpirtin e Shenjtë, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Tretë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. IV"
+      },
+      {
+       "t": "p",
+       "x": "Tahí prokatálave."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Dhe ti, foshnjë, do të quhesh profet i më të Lartit, sepse do të ecësh përpara Zotit për të përgatitur udhët e tij. (Lk. 1:76)"
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja"
+      },
+      {
+       "t": "p",
+       "x": "Profet edhe pagëzor i Zotit tonë Jisu, sikundër të meriton s’të lavdërojmë dot ne që po të kremtojmë sot; linde prej një beronje dhe një ati të pagojë, që të dy i gëzove e i shpëtove prej zisë, dhe shpalle ardhjen e Zotit Krisht, ti Pararendësi."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Për t’i dhënë popullit të tij njohjen e shpëtimit me anë të faljes së mëkateve, falë zemrës së mëshirshme të Perëndisë sonë. (Lk. 1:77-78)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Me të cilën do të na vijë së larti agimi, që shndrit mbi ata që rrinë në errësirë e në hijen e vdekjes dhe për të drejtuar hapat tanë në udhën e paqes. (Lk. 1:78-79)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "h",
+       "x": "Hyrtorja: “Ejani t’i falemi...” (shih Kapitullin 1)."
+      },
+      {
+       "t": "h",
+       "x": "Shkurtorja: “Mbrojtje e paturpëruar...” (shih Kapitullin 1)."
+      }
+     ],
+     "d": [
+      "06-24"
+     ]
+    },
+    {
+     "id": "andif-profeti-i-shenjte-e-i-lavderuar-ilia-thesbiti",
+     "title": "Profeti i shenjtë e i lavdëruar Ilia Thesbiti",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "20 Korrik"
+      },
+      {
+       "t": "p",
+       "x": "Dy andifonet e para janë si në Andifonet e Përditshme dhe të së Dielës."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Tretë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. IV"
+      },
+      {
+       "t": "p",
+       "x": "Tahí prokatálave."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Ngazëllohuni në Zotin, o të drejtë; të drejtëve u ka hije lavdërimi. (Ps. 32:1)"
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja"
+      },
+      {
+       "t": "p",
+       "x": "O engjëll, o shën Eli i lavdëruar profet, ti je Pararendësi për ardhjen e Zotit Krisht; u shfaqe me trup mbi dhé, prej qiellit i dërgove Eliseut dhuratën dhe largove sëmundjet dhe spastrove leprozët, dhe na dhuron shërime dhe ndjesën e mëkateve."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Lavdërojeni Zotin me kitarë, psalini atij me psaltir dhjetëkordësh. (Ps. 32:2)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Këndojini atij një këngë të re, psalini mirë atij me brohori. (Ps. 32:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "h",
+       "x": "Hyrtorja: “Ejani t’i falemi...” (shih Kapitullin 1)."
+      }
+     ],
+     "d": [
+      "07-20"
+     ]
+    },
+    {
+     "id": "andif-metamorfoza",
+     "title": "Metamorfoza",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "6 Gusht"
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Parë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: I madh është Zoti edhe fort i lavdëruar në qytetin e Perëndisë tonë, në malin e tij të shenjtë. (Ps. 47:2)"
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Ti që forcon malet në fuqinë tënde, ti je ngjeshur me fuqi. (Ps. 64:7)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Je veshur me lavdi e me madhështi. Ti që hedh përmbi vete dritën porsi rrobë. (Ps. 103:1-2)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Malet le të ngazëllohen, se Zoti do të vijë për të gjykuar dheun. (Ps. 97:8-9)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Dytë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Themelet e Tij janë në malet e shenjta. (Ps. 86:1)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, që u shndërrove në malin Thavor, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Zoti i do portat e Sionit më tepër se të gjitha tendat e Jakovit. (Ps. 86:2)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Fjalë të lavdërueshme u folën për ty, o qytet i Perëndisë. (Ps. 86:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Nënë Sion, do të thotë njeriu, dhe njerí lindi atje, edhe vetë i Larti e themeloi atë. (Ps. 86:5)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "O i Vetëmlindur Bir dhe Fjal’ e Perëndisë, që je i pavdekshëm dhe dënjove për shpëtimin tonë të trupëzohesh prej Hyjlindëses së Shenjtë dhe gjithmonë Virgjërës Mari, duke u bërë njeri pandryshuar; që u kryqëzove, o Krisht Perëndi, dhe shkele vdekjen me vdekje; që je një prej Trinisë së Shenjtë dhe lavdërohesh bashkë me Atin dhe me Shpirtin e Shenjtë, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Tretë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. i Rëndë"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Përdëllimeve të tua, o Zot, do t’ju këndoj përjetë, të vërtetën tënde do ta shpall brez pas brezi me gojën time. (Ps. 88:2)"
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja"
+      },
+      {
+       "t": "p",
+       "x": "U shndërrove përmbi mal, ti o Krisht Perëndi, dhe u tregove nxënësve të tu lavdinë tënde sa mundnin; ndriçona dhe neve mëkatarëve me dritën tënde të përjetshme, me lutjet e Hyjlindëses, Dritëdhënës, lavdimë ty."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Qiejt do të lavdërojnë çuditë e tua, o Zot, edhe të vërtetën tënde në mbledhje të shenjtorëve. (Ps. 88:6)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Qiejt janë të tutë edhe dheu është yti; botën dhe plotësinë e saj ti i themelove. (Ps. 88:12)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "h",
+       "x": "Hyrtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu: Tabori dhe Hermoni do të ngazëllohen në emrin tënd. (Ps. 88:13)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, që u shndërrove në malin Thavor, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "h",
+       "x": "Shkurtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. i Rëndë"
+      },
+      {
+       "t": "rubric",
+       "x": "Psalet nga data 27 Korrik deri në 13 Gusht (Jo në datën 1 dhe 5 Gusht)."
+      },
+      {
+       "t": "p",
+       "x": "U shndërrove te mali dhe nxënësit e tu panë lavdinë tënde sa mundnin, o Krisht Perëndi, që kur të të shikojnë të kryqëzohesh, ta kuptojnë pësimin si vullnetar dhe t’i lëçitin botës se ti je me të vërtetë shkëlqimi i Atit."
+      }
+     ],
+     "d": [
+      "08-06"
+     ]
+    },
+    {
+     "id": "andif-fjetja-e-hyjlindeses",
+     "title": "Fjetja e Hyjlindëses",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "15 Gusht"
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Parë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Brohorisni për Perëndinë gjithë dheu. Punoni për Zotin me gëzim; ejani përpara Tij me ngazëllim. (Ps. 99:1-2)"
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Lavdërojeni atë; himnojeni emrin e tij. (Ps. 99:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Sikundër dëgjuam, kështu edhe pamë në qytetin e Zotit të fuqive, në qytetin e Perëndisë tonë. (Ps. 47:9)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: U lind në paqe vendi i tij, edhe banesa e tij është në Sion. (Ps. 75:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Dytë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Zoti i do dyert e Sionit më tepër se të gjitha tendat e Jakovit. (Ps. 86:2)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, o i çuditshëm ndër shenjtorët, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Fjalë të lavdërueshme u folën për ty, o qytet i Perëndisë. (Ps. 86:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Perëndia e themeloi atë përjetë. (Ps. 47:9)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Vërshimet e lumit do të gëzojnë qytetin e Perëndisë, e shenjtëroi tendën e tij i Larti. (Ps. 45:5)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "O i Vetëmlindur Bir dhe Fjal’ e Perëndisë, që je i pavdekshëm dhe dënjove për shpëtimin tonë të trupëzohesh prej Hyjlindëses së Shenjtë dhe gjithmonë Virgjërës Mari, duke u bërë njeri pandryshuar; që u kryqëzove, o Krisht Perëndi, dhe shkele vdekjen me vdekje; që je një prej Trinisë së Shenjtë dhe lavdërohesh bashkë me Atin dhe me Shpirtin e Shenjtë, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Tretë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. I"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Zemra ime është gati, o Perëndi, është gati zemra ime; do të të këndoj e do të të psal në lavdinë time. (Ps. 107:2)"
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja"
+      },
+      {
+       "t": "p",
+       "x": "Në lindjen tënde virgjërinë e ruajte, në fjetjen tënde nuk e braktise botën, o Virgjëreshë; në jetën e qiellit shkon, Jetën si linde këtu mbi dhé, dhe i shpëton ti gjithnjë prej vdekjes shpirtrat tanë, o Hyjlindëse."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Si t’ia shpërblej Zotit për të mirat që më bëri. (Ps. 115:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Kupë shpëtimi do të marr dhe emrin e Zotit do të thërres. (Ps. 115:4)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "h",
+       "x": "Hyrtorja: “Ejani t’i falemi...” (shih Kapitullin 1)."
+      },
+      {
+       "t": "h",
+       "x": "Shkurtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "rubric",
+       "x": "Psalet nga data 15 deri 23 Gusht."
+      },
+      {
+       "t": "p",
+       "x": "Hyjlindësen e pafjetur për ndërmjetime dhe shpresën e pazhvendosur në mbrojtje, varri dhe vdekja nuk e mundën; se si nënë të Jetës të shpuri tek jeta ai që banoi në gjitë virgjër për gjithmonë."
+      }
+     ],
+     "d": [
+      "08-15"
+     ]
+    },
+    {
+     "id": "andif-prerja-e-kokes-se-pararendesit-dhe-pagezorit-joan",
+     "title": "Prerja e kokës së Pararendësit dhe Pagëzorit Joan",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "29 Gusht"
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Parë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Vëri veshin faljes sime, o Perëndi, edhe mos e shpërfill lutjen time. (Ps. 54:2)"
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Ja ku ika larg, u arratisa dhe gjeta strehë në shkretëtirë. (Ps. 54:8)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: U bëra si pelikani i shkretëtirës, u bëra si korbi që rri mbi rrënoja. (Ps. 101:7)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: E përulja shpirtin tim me agjërim; edhe të falurit tim do të kthehet në gjirin tim. (Ps. 34:13)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Dytë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Fytyra ime të kërkoi ty, fytyrën tënde, o Zot, do të kërkoj. (Ps. 26:8)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, o i çuditshëm ndër shenjtorët, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Shpirti im ka etje për ty, gjithashtu dhe trupi im si në dhé të shkretë, të pakalueshëm dhe pa ujë. (Ps. 62:2)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Për fjalët e buzëve të tua unë eca në udhë të vështira. (Ps. 16:4)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Nuk e fsheha drejtësinë tënde në zemrën time, lëçita të vërtetën tënde dhe shpëtimin tënd. (Ps. 39:11)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "O i Vetëmlindur Bir dhe Fjal’ e Perëndisë, që je i pavdekshëm dhe dënjove për shpëtimin tonë të trupëzohesh prej Hyjlindëses së Shenjtë dhe gjithmonë Virgjërës Mari, duke u bërë njeri pandryshuar; që u kryqëzove, o Krisht Perëndi, dhe shkele vdekjen me vdekje; që je një prej Trinisë së Shenjtë dhe lavdërohesh bashkë me Atin dhe me Shpirtin e Shenjtë, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Tretë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: U thashë të paudhëve: Mos punoni paudhësinë, edhe mëkatarëve: Mos e lartësoni bririn tuaj. (Ps. 74:5)"
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja"
+      },
+      {
+       "t": "p",
+       "x": "I drejti kujtohet kudo me këngë, po ty t’arrin dëshmia e Krishtit, o Pararendës dhe Pagëzor; se vërtet u tregove më i nderuari i profetëve, se u vlerësove për nderin të pagëzosh të paralajmëruarin; prandaj pra u mundove për të vërtetën dhe me gëzim lëçite në mes të Hadhit se Krishti si njeri u shfaq mbi dhé, i cili ngre mëkatin e botës dhe na fal gjithnjë mëshirën e madhe."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Lëçita drejtësi në mbledhje të madhe; ja nuk do t’i mbyll buzët e mia, o Zot, ti e di. (Ps. 39:10)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Edhe gjuha ime do të lëçitë drejtësinë tënde, gjithë ditën lavdërimin tënd. (Ps. 34:28)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "h",
+       "x": "Hyrtorja: “Ejani t’i falemi...” (shih Kapitullin 1)."
+      }
+     ],
+     "d": [
+      "08-29"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Periudha e Triodit",
+   "items": [
+    {
+     "id": "andif-te-dielen-e-tagrambledhesit-dhe-fariseut",
+     "title": "Të Dielën e Tagrambledhësit dhe Fariseut",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "p",
+       "x": "Andifonet e së dielës (shih Kapitullin 1)."
+      },
+      {
+       "t": "h",
+       "x": "Shkurtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. IV"
+      },
+      {
+       "t": "p",
+       "x": "Epefanis símeron."
+      },
+      {
+       "t": "p",
+       "x": "Le ta shmangim mburrjen sot të fariseut dhe le të përulemi si Tagrambledhësi me lot; le të thërresim me zë të madh: Zot, kij mëshirë për ne që pendohemi."
+      }
+     ]
+    },
+    {
+     "id": "andif-te-dielen-e-djalit-plangprishes",
+     "title": "Të Dielën e Djalit Plangprishës",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "p",
+       "x": "Andifonet e së dielës (shih Kapitullin 1)."
+      },
+      {
+       "t": "h",
+       "x": "Shkurtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. III"
+      },
+      {
+       "t": "rubric",
+       "x": "I Parthenos símeron."
+      },
+      {
+       "t": "p",
+       "x": "Nga pallati atëror me marrëzi u largova dhe harxhova rrugëve çdo pasuri që më fale; pra thërres porsi Plangprishësi i përlotur: Bëra faj përpara teje, o At’ i dhembshur! Pritmë mua të penduar edhe pranomë me rrogë si shërbëtor."
+      }
+     ]
+    },
+    {
+     "id": "andif-te-dielen-e-te-lidhurit-te-mishit-gjykimi-i-fundit",
+     "title": "Të Dielën e të Lidhurit të Mishit (Gjykimi i Fundit)",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "p",
+       "x": "Andifonet e së dielës (shih Kapitullin 1)."
+      },
+      {
+       "t": "h",
+       "x": "Shkurtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. I"
+      },
+      {
+       "t": "p",
+       "x": "Kur të vish me lavdi mbi tokë, o Perëndi, dhe të dridhet gjithësia, dhe një lumë prej zjarri të rrjedhë përpara fronit tënd, dhe librat të hapen faqeza dhe të fshehtat të dalin në dritë, nxirmë atëherë prej zjarrit të pashuar dhe denjësomë të qëndroj në të djathtën tënde, o gjykatës i drejtë."
+      }
+     ]
+    },
+    {
+     "id": "andif-e-diela-e-pare-e-kreshmes-se-madhe-triumfi-i-orthodhoksise",
+     "title": "E Diela e Parë e Kreshmës së Madhe — Triumfi i Orthodhoksisë",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "h",
+       "x": "Andifoni i Parë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Zoti mbretëroi, u vesh me hijeshi; Zoti u vesh dhe u ngjesh me fuqi. (Ps. 92:2)"
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Dhe e forcoi botën, e cila nuk do të lëkundet. (Ps. 92:2)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Kush mund të rrëfejë veprat e fuqishme të Zotit? Kush mund të tregojë gjithë lavdërimet e tij? (Ps. 105:2)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Le ta thonë kështu ata që janë çliruar prej Zotit, të cilët i shpëtoi prej dorës së armikut. (Ps. 106:2)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Dytë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Le ta lavdërojnë Zotin për përdëllimet e tij edhe për mrekullitë e tij ndër bijtë e njerëzve. (Ps. 106:8)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, që u ngjalle së vdekurësh, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Edhe le ta lartësojnë në mbledhjen e popullit, edhe në kuvendin e pleqve le ta lavdërojnë. (Ps. 106:32)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Ja sytë e Zotit janë mbi ata që ia kanë frikën, dhe mbi ata që shpresojnë në përdëllimin e tij. (Ps. 32:18)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Që të dëgjojë psherëtimën e të munduarve, që të çlirojë bijtë e atyre që janë të dënuar me vdekje. (Ps. 101:21)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "O i Vetëmlindur Bir dhe Fjal’ e Perëndisë, që je i pavdekshëm dhe dënjove për shpëtimin tonë të trupëzohesh prej Hyjlindëses së Shenjtë dhe gjithmonë Virgjërës Mari, duke u bërë njeri pandryshuar; që u kryqëzove, o Krisht Perëndi, dhe shkele vdekjen me vdekje; që je një prej Trinisë së Shenjtë dhe lavdërohesh bashkë me Atin dhe me Shpirtin e Shenjtë, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Tretë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Le ta lavdërojnë atë qiejt dhe dheu, deti dhe gjithë sa lëvizin në të. (Ps. 68:35)"
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja"
+      },
+      {
+       "t": "p",
+       "x": "Ikonën e bekuar po e nderojmë besërisht, ndjesë po të lypim për fajet tona edhe mëkatet tona, o Krisht Perëndi, se deshe dhe dënjove të mbërthehesh mbi kryq ti trupërisht dhe nga zgjedha e djallit na shpëtove dhe na dhe liri; pra po të thërresim me përhirim: Me gaz i mbushe që të gjitha, Shpëtimtar Jisu, se ti ke ardhur për shpëtimin e botës."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Kjo është dita që bëri Zoti, le të ngazëllohemi dhe le të dëfrejmë në të. (Ps. 117:24)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: O Zot, Perëndia im, do të të lavdëroj në jetë të jetëve. (Ps. 29:13)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "h",
+       "x": "Hyrtorja: “Ejani t’i falemi...” (shih Kapitullin 1)."
+      },
+      {
+       "t": "h",
+       "x": "Shkurtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. Tërth. IV"
+      },
+      {
+       "t": "p",
+       "x": "Ti ipermaho."
+      },
+      {
+       "t": "rubric",
+       "x": "Psalet në 25 Mars dhe në të 4 Dielat e para të Kreshmës së Madhe (dhe të Dielën e 5-të të Kreshmës së Madhe nëse nuk është mbyllur e kremtja e Ungjillëzimit dhe të Shtunën e Akathistit)."
+      },
+      {
+       "t": "p",
+       "x": "Përlufteshës gjenerale këngët mundëse si përhirim që e shpëtove prej tmerreve, qyteti yt po të përshkruan, o Virgjëreshë; po sikurse ke fuqi të paluftueshme, prej çfarëdo rreziku shpëtomë, se po të thërres: Gëzohu, o nuse e panusëruar."
+      }
+     ]
+    },
+    {
+     "id": "andif-e-diela-e-ii-e-kreshmes-shen-grigor-pallamai",
+     "title": "E Diela e II e Kreshmës — Shën Grigor Pallamai",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "p",
+       "x": "Dy andifonet e para janë si në Andifonet e së Dielës (shih Kapitullin 1)."
+      },
+      {
+       "t": "p",
+       "x": "Vargjet e andifonit të tretë si ato të kategorisë së hierarkëve (shih Kapitullin 5)."
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja e Shën Grigor Pallamait"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. Tërth. IV"
+      },
+      {
+       "t": "p",
+       "x": "O Ndriçues orthodhoks, o mbështetës dhe mësues i kishës së Zotit Krisht, o bukuri e murgjërve, o përluftar i pamundur i theollogëve, mrekullibërës shën Grigor, për Thesalonikun je mburrja ti, hirin lëçit kudo; pra lutu për të gjithë ne, të shpëtohen shpirtrat tanë."
+      },
+      {
+       "t": "h",
+       "x": "Shkurtorja: “Përlufteshës...” (shih të Dielën e Parë të Kreshmës)."
+      }
+     ]
+    },
+    {
+     "id": "andif-e-diela-e-iii-e-kreshmes-falja-e-kryqit",
+     "title": "E Diela e III e Kreshmës — Falja e Kryqit",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "h",
+       "x": "Andifoni i Parë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: U shënua mbi ne drita e fytyrës sate, o Zot. (Ps. 4:7)"
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: U dhe shenjë atyre që të kanë frikë, që të shpëtojnë prej harkut të armikut. (Ps. 59:6)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: U ngjite lart, robërove robërinë, more dhuratë nga njerëzit. (Ps. 67:19)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: U dhe trashëgim atyre që ia kanë frikën emrit tënd. (Ps. 60:6)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Dytë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Gjithë anët e dheut panë shpëtimin e Perëndisë tonë. (Ps. 97:3)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, që u ngjalle së vdekurësh, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Do të hyjmë në tendat e tij, do të falemi në vendin ku ndenjën këmbët e tij. (Ps. 131:7)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Se Perëndia është mbreti ynë që përpara jetëve, ai punoi shpëtimin në mes të dheut. (Ps. 73:12)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Çlirohuni dhe mësoni se unë jam Perëndia; do të lartësohem ndër kombet, do të lartësohem mbi dhé. (Ps. 45:11)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "O i Vetëmlindur Bir dhe Fjal’ e Perëndisë, që je i pavdekshëm dhe dënjove për shpëtimin tonë të trupëzohesh prej Hyjlindëses së Shenjtë dhe gjithmonë Virgjërës Mari, duke u bërë njeri pandryshuar; që u kryqëzove, o Krisht Perëndi, dhe shkele vdekjen me vdekje; që je një prej Trinisë së Shenjtë dhe lavdërohesh bashkë me Atin dhe me Shpirtin e Shenjtë, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Tretë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. I"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Lartësoni Zotin, Perëndinë tonë, edhe faljuni nënkëmbëzës së këmbëve të tij, se është i shenjtë. (Ps. 98:5)"
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja"
+      },
+      {
+       "t": "p",
+       "x": "O Zot, shpëtoje popullin tënd dhe bekoje trashëgimin tënd, dhuroju shpresëtarëve fitore mbi barbarët dhe ruaje shtetin tënd me anën e Kryqit tënd."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: O Perëndi, shpëtoje popullin tënd dhe bekoje trashëgimin tënd. (Ps. 27:9a)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Kulloti ata, edhe lartësoji përjetë. (Ps. 27:9b)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "h",
+       "x": "Hyrtorja: “Ejani t’i falemi...” (shih Kapitullin 1)."
+      },
+      {
+       "t": "h",
+       "x": "Shkurtorja: “Përlufteshës...” (shih të Dielën e Parë të Kreshmës)."
+      }
+     ]
+    },
+    {
+     "id": "andif-te-dielen-e-iv-dhe-te-v-te-kreshmes-se-madhe",
+     "title": "Të Dielën e IV dhe të V të Kreshmës së Madhe",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "p",
+       "x": "Psalim Andifonet e së dielës (shih Kapitullin 1)."
+      },
+      {
+       "t": "h",
+       "x": "Hyrtorja: “Ejani t’i falemi...” (shih Kapitullin 1)."
+      },
+      {
+       "t": "p",
+       "x": "Shkurtorja: “Përlufteshës...” (nëse është mbyllur e kremtja e Ungjillëzimit, atëherë psalim"
+      },
+      {
+       "t": "p",
+       "x": "“Mbrojtje e paturpëruar...”, shih Kapitullin 1)."
+      }
+     ]
+    },
+    {
+     "id": "andif-ngjallja-e-llazarit",
+     "title": "Ngjallja e Llazarit",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "p",
+       "x": "Psalim Andifonet e përditshme."
+      },
+      {
+       "t": "p",
+       "x": "Tek Andifoni i dytë themi “që u ngjalle së vdekurësh...”."
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja: “Vërtetove Ngjalljen...” (shih të Dielën e Dafinave)."
+      },
+      {
+       "t": "h",
+       "x": "Hyrtorja: “Ejani t’i falemi...” (shih Kapitullin 1)."
+      },
+      {
+       "t": "h",
+       "x": "Shkurtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "p",
+       "x": "Krishti, gëzimi i të gjithëve, drita, jeta dhe Ngjallja e botës, u shfaq përmbi dhé sipas mirësisë së tij dhe u bë shëmbëllimi i Ngjalljes, duke u dhënë të gjithëve ndjesën e mëkateve."
+      }
+     ]
+    },
+    {
+     "id": "andif-e-diela-e-dafinave",
+     "title": "E Diela e Dafinave",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "h",
+       "x": "Andifoni i Parë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Desha Zotin, se ai e dëgjon zërin e lutjes sime. (Ps. 114:1)"
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Më pushtuan dhimbjet e vdekjes, rreziqet e hadhit më gjetën. (Ps. 114:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Hidhërim dhe dhimbje pata dhe emrin e Zotit thirra. (Ps. 114:3-4)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Do t’i pëlqej Zotit në dhé të të gjallëve. (Ps. 114:9)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Dytë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Besova, prandaj thashë: Unë u përula fort. (Ps. 115:1)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, që ndenje mbi një kafshë të përulur, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Si t’ia shpërblej Zotit për gjithë të mirat që më bëri? (Ps. 115:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Kupë shpëtimi do të marr dhe emrin e Zotit do të thërres. (Ps. 115:4)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Lutjet e mia do t’ia drejtoj Zotit, para gjithë popullit të tij. (Ps. 115:5)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "O i Vetëmlindur Bir dhe Fjal’ e Perëndisë, që je i pavdekshëm dhe dënjove për shpëtimin tonë të trupëzohesh prej Hyjlindëses së Shenjtë dhe gjithmonë Virgjërës Mari, duke u bërë njeri pandryshuar; që u kryqëzove, o Krisht Perëndi, dhe shkele vdekjen me vdekje; që je një prej Trinisë së Shenjtë dhe lavdërohesh bashkë me Atin dhe me Shpirtin e Shenjtë, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Tretë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. I"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Lavdëroni Zotin se është i mirë, se përdëllimi i tij është përjetë. (Ps. 117:1)"
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja"
+      },
+      {
+       "t": "p",
+       "x": "Vërtetove Ngjalljen e përbashkët përpara pësimit tënd, e ngrite Llazarin prej së vdekurësh, o Krisht Perëndi. Prandaj dhe ne porsi djemtë, duke mbajtur shenja fitoreje, ty po të thërresim, mundësit të vdekjes: Hosana në më të lartat! I bekuar është Ai që vjen në emrin e Zotit."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Le të thotë shtëpia e Izraelit, se është i mirë, se përdëllimi i tij është përjetë. (Ps. 117:2)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Le të thonë të gjithë ata që druajnë Zotin se është i mirë, se përdëllimi i tij është përjetë. (Ps. 117:4)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "h",
+       "x": "Hyrtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu: I bekuar është ai që vjen në emër të Zotit! Perëndia është Zoti dhe u shfaq ndër ne! (Ps. 117:26-27)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, që ndenje mbi një kafshë të përulur, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "h",
+       "x": "Shkurtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. Tërth. II"
+      },
+      {
+       "t": "p",
+       "x": "Në qiell i ulur mbi fron, në tokë mbi një pulisht, o Krisht Perëndi, pranove lavdërime prej engjëjve dhe himne prej djemve, kur të thërrisnin: I bekuar je ti që vjen për të rithirrur Adamin."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Periudha e Pesëdhjetores",
+   "items": [
+    {
+     "id": "andif-pashka",
+     "title": "Pashka",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "p",
+       "x": "Psalen nga e diela e Pashkës deri në mbylljen e saj"
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Parë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Brohoritni për Perëndinë gjithë dheu. (Ps. 65:1)"
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Këndojini emrit të tij; jepini lavdi lavdërimit të tij. (Ps. 65:2)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Thuajini Perëndisë: Sa të frikshme janë veprat e tua. (Ps. 65:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Gjithë dheu le të falet e të të psalë ty; le t’i psalin, pra, emrit tënd, o i Shumëlartë. (Ps. 65:4)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Dytë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Perëndia pastë dhembshuri për ne dhe na bekoftë, shfaqtë fytyrën e tij mbi ne dhe na mëshiroftë. (Ps. 66:2)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, që u ngjalle së vdekurësh, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Që të njihet udha jote përmbi dhé, shpëtimi yt në të gjitha kombet. (Ps. 66:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Le të të lavdërojnë popujt, o Perëndi, le të të lavdërojnë gjithë kombet. (Ps. 66:4)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Na bekoftë Perëndia, Perëndia ynë; na bekoftë Perëndia, edhe le ta kenë frikë gjithë anët e dheut. (Ps. 66:8)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "O i Vetëmlindur Bir dhe Fjal’ e Perëndisë, që je i pavdekshëm dhe dënjove për shpëtimin tonë të trupëzohesh prej Hyjlindëses së Shenjtë dhe gjithmonë Virgjërës Mari, duke u bërë njeri pandryshuar; që u kryqëzove, o Krisht Perëndi, dhe shkele vdekjen me vdekje; që je një prej Trinisë së Shenjtë dhe lavdërohesh bashkë me Atin dhe me Shpirtin e Shenjtë, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Tretë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. Tërth. I"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Le të ngjallet Perëndia, dhe le të shpërndahen armiqtë e tij dhe le të ikin prej fytyrës së tij, ata që e kanë mëri. (Ps. 67:2)"
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja"
+      },
+      {
+       "t": "p",
+       "x": "Krishti u ngjall së vdekurësh, me vdekje vdekjen shkeli edhe të varrosurve jetën u fali."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Siç zhduket tymi le të zhduken; siç shkrin qiriu përpara zjarrit. (Ps. 67:3)"
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja (greqisht)"
+      },
+      {
+       "t": "p",
+       "x": "Hristos anesti ek nekron, thanato thanaton patisas, ke tis en ti mnimasi zoin harisamenos."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Ashtu do të humbasin mëkatarët prej pamjes së Perëndisë, dhe të drejtët do të dëfrejnë. (Ps. 67:3-4)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Krishti u ngjall...”."
+      },
+      {
+       "t": "h",
+       "x": "Hyrtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu: Në mbledhje bekoni Perëndinë, Zotin prej burimeve të Izraelit. (Ps. 67:27)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, që u ngjalle së vdekurësh, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "h",
+       "x": "Shkurtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. Tërth. IV"
+      },
+      {
+       "t": "rubric",
+       "x": "Psalet nga e Diela e Pashkës deri në mbylljen e saj (Përveç ditëve kremtuese të së Dielës së Thomait dhe të Gjysëmpendikostisë)."
+      },
+      {
+       "t": "p",
+       "x": "Megjithëse zbrite në varr, o i pavdekshëm, po rrëzove fuqinë e hadhit dhe u ngjalle si fitimtar, o Krisht Perëndi, duke u thënë grave miroprurëse: Gëzohuni! Dhe Apostujve të tu u dhurove paqen, ti që u fal ngjalljen të rënëve."
+      }
+     ]
+    },
+    {
+     "id": "andif-ngjitja-e-zotit-ne-qiej",
+     "title": "Ngjitja e Zotit në Qiej",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "h",
+       "x": "Andifoni i Parë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Zemra ime nxori fjalë të mirë, unë do t’i them mbretit veprat e mia. (Ps. 44:1)"
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Ti je më i bukuri nga bijtë e njerëzve, u derdh hir në buzët e tua. (Ps. 44:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Froni yt, o Perëndi, është në jetë të jetëve, shkop drejtësie është shkopi i mbretërisë sate. (Ps. 44:7)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Deshe drejtësinë dhe pate mëri paudhësinë; prandaj Perëndia, Perëndia yt, të leu me vaj ngazëllimi shumë më tepër sesa shokët e tu. (Ps. 44:8)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Dytë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Perëndia ynë është strehë dhe fuqi, ndihmë në shtrëngimet e mëdha që na gjetën. (Ps. 45:1)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, që u ngjite në qiejt me lavdi, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Zoti i fuqive është bashkë me ne, përkrahësi ynë është Perëndia i Jakovit. (Ps. 45:8)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Ejani shikoni veprat e Zotit, shenja të mëdha vuri përmbi dhé. (Ps. 45:9)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Çlirohuni dhe mësoni se unë jam Perëndia; do të lartësohem ndër kombet, do të lartësohem mbi dhé. (Ps. 45:11)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "O i Vetëmlindur Bir dhe Fjal’ e Perëndisë, që je i pavdekshëm dhe dënjove për shpëtimin tonë të trupëzohesh prej Hyjlindëses së Shenjtë dhe gjithmonë Virgjërës Mari, duke u bërë njeri pandryshuar; që u kryqëzove, o Krisht Perëndi, dhe shkele vdekjen me vdekje; që je një prej Trinisë së Shenjtë dhe lavdërohesh bashkë me Atin dhe me Shpirtin e Shenjtë, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Tretë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. IV"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Gjithë kombet, trokisni duart, brohorisni për Zotin me zë ngazëllimi. (Ps. 46:2)"
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja"
+      },
+      {
+       "t": "p",
+       "x": "U ngjite me lavdi, o Krisht Perëndia ynë, dhe gëzove me premtimin e Shpirtit të shenjtë dishepujt, të cilët u siguruan me bekimin që ti je i Bir’ i Perëndisë, Çliruesi i botës."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Se Zoti është i lartë, i frikshëm, mbret i madh mbi gjithë dheun. (Ps. 46:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Perëndia mbretëroi përmbi kombet, Perëndia rri në fronin e tij të shenjtë. (Ps. 46:9)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "h",
+       "x": "Hyrtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu: Perëndia u ngjit me brohori, Zoti me zë trumbete. (Ps. 46:6)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, që u ngjite në qiejt me lavdi, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "h",
+       "x": "Shkurtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. Tërth. II"
+      },
+      {
+       "t": "rubric",
+       "x": "Psalet nga dita e së kremtes deri në mbylljen e saj."
+      },
+      {
+       "t": "p",
+       "x": "Pasi e përmbushe planin për ne mbi tokë dhe si bashkove të dheshmet me qielloret, u ngjite me lavdi, o Krisht Perëndia ynë, pa u ndarë prej gjëkundi, po duke mbetur afër dhe duke u thirrur atyre që të donin: Unë jam me ju dhe asnjë kundër jush."
+      }
+     ]
+    },
+    {
+     "id": "andif-te-shtunen-e-shpirtrave",
+     "title": "Të Shtunën e Shpirtrave",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "p",
+       "x": "Andifonet e së dielës (shih Kapitullin 1)."
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. Tërth. IV"
+      },
+      {
+       "t": "p",
+       "x": "Ti që i rregullon të gjitha me njeridashje dhe urtësi dhe u dhuron të gjithëve sipas nevojës, o Krijues i vetëm, prehi shpirtrat e shërbëtorëve të tu, o Zot, se tek ti e kemi tërë shpresën, o Bërës dhe gatues dhe Perëndia ynë."
+      },
+      {
+       "t": "h",
+       "x": "Shkurtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. Tërth. IV"
+      },
+      {
+       "t": "p",
+       "x": "Bashkë me shenjtorët prehi, o Krisht, shpirtrat e shërbëtorëve të tu, atje ku nuk ka as dhimbje, as psherëtimë, as hidhërim, por vetëm jetë të pasosur."
+      }
+     ]
+    },
+    {
+     "id": "andif-pendikostia",
+     "title": "Pendikostia",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "h",
+       "x": "Andifoni i Parë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Qiejt tregojnë lavdinë e Perëndisë dhe kupa e qiellit shpall veprën e duarve të tij. (Ps. 18:2)"
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Dita ditës i flet fjalë edhe nata natës i dëften dijen. (Ps. 18:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Nuk janë ligjërata, as fjalë, zëri i tyre nuk dëgjohet. (Ps. 18:4)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Mbi gjithë dheun doli zëri i tyre edhe në skajet e botës fjalët e tyre. (Ps. 18:5)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Dytë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Të dëgjoftë Zoti në ditë hidhërimi, të mbrojttë emri i Perëndisë së Jakovit. (Ps. 19:2)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o Ngushëllimtar i mirë, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Të dërgoftë ndihmë prej shenjtërores edhe prej Sionit të ndihmoftë. (Ps. 19:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Kujtoftë gjithë sakrificat e tua edhe e gjettë të majme theroren tënde me djegie të plotë. (Ps. 19:4)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Zoti të dhëntë atë që zemra jote dëshiron dhe të plotësoftë çdo qëllim. (Ps. 19:5)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "O i Vetëmlindur Bir dhe Fjal’ e Perëndisë, që je i pavdekshëm dhe dënjove për shpëtimin tonë të trupëzohesh prej Hyjlindëses së Shenjtë dhe gjithmonë Virgjërës Mari, duke u bërë njeri pandryshuar; që u kryqëzove, o Krisht Perëndi, dhe shkele vdekjen me vdekje; që je një prej Trinisë së Shenjtë dhe lavdërohesh bashkë me Atin dhe me Shpirtin e Shenjtë, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Tretë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. Tërth. IV"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: O Zot, me fuqinë tënde do të gëzohet mbreti; edhe në shpëtimin tënd do të ngazëllohet fort. (Ps. 20:2)"
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja"
+      },
+      {
+       "t": "p",
+       "x": "I bekuar je, o Krisht Perëndia ynë, që i tregove peshkatarët të gjithëurtë duke u dërguar Shpirtin e shenjtë, dhe me anën e tyre e rrjetove tërë botën; njeridashës, lavdimë ty."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Dëshirën e zemrës ia dhe atij edhe lutjen e buzëve atij nuk ia shtere. (Ps. 20:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Sepse e arrite atë me bekim mirësie; vure mbi kryet e tij kurorë me gurë të çmuar. (Ps. 20:4)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "h",
+       "x": "Hyrtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu: Lartësohu, o Zot, në fuqinë tënde; do të këndojmë e do të psalim për fuqitë e tua. (Ps. 20:14)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o Ngushëllimtar i mirë, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "h",
+       "x": "Shkurtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. Tërth. IV"
+      },
+      {
+       "t": "rubric",
+       "x": "Psalet ditën e së kremtes deri në mbylljen e saj."
+      },
+      {
+       "t": "p",
+       "x": "Kur zbriti dhe përzieu gjuhët, i shpërndau kombet i Larti; dhe kur shpërndau gjuhët e zjarrit, i thirri të gjithë në bashkim; dhe me një zë po lavdërojmë Shpirtin e Tërëshenjtë."
+      }
+     ]
+    },
+    {
+     "id": "andif-e-diela-e-te-gjithe-shenjtoreve",
+     "title": "E Diela e të Gjithë Shenjtorëve",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "p",
+       "x": "Andifonet e së dielës (shih Kapitullin 1)."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Tretë — Përlëshorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. IV"
+      },
+      {
+       "t": "p",
+       "x": "Kisha jote e stolisur si me një pëlhurë të purpurt me gjakun e dëshmorëve të tu që u derdh në tërë botën, përmes të cilëve ty të thërret, o Krisht Perëndi: Kij mëshirë për popullin tënd, dhuroji paqe shtetit tënd dhe shpirtrave tanë përdëllimin e madh."
+      },
+      {
+       "t": "h",
+       "x": "Shkurtorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. Tërth. IV"
+      },
+      {
+       "t": "p",
+       "x": "Si frutat e para të natyrës, bota të blaton ty, o Zot, Bujkut të krijesës, Dëshmorët Hyjmbajtës; me ndërmjetimet e të cilëve dhe me anë të Hyjlindëses, ruaje në paqe të thellë Kishën tënde, o Mëshirëplotë."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Andifonet e shenjtorëve sipas kategorisë së tyre",
+   "items": [
+    {
+     "id": "andif-fuqite-qiellore",
+     "title": "Fuqitë Qiellore",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "h",
+       "x": "Andifoni i Parë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Beko Zotin, o shpirti im, edhe ti, o zemra ime, emrin e tij të shenjtë. (Ps. 102:1)"
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Bekoni Zotin, gjithë ju engjëjt e tij, të fortë nga fuqia që zbatoni porositë e tij duke dëgjuar zërin e fjalëve të tij. (Ps. 102:20)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Bekoni Zotin, gjithë ju fuqitë e tij, ju shërbyesit e tij që zbatoni dëshirën e tij. (Ps. 102:21)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Bekoni Zotin, gjithë ju veprat e tij, në çdo vend të sundimit të tij; beko Zotin, o shpirti im. (Ps. 102:22)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Dytë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Lavdërojeni Zotin prej qiejve, lavdërojeni atë në më të lartat. (Ps. 148:1)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, o i çuditshëm ndër shenjtorët, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Lavdërojeni atë, gjithë engjëjt e tij; lavdërojeni atë, gjithë fuqitë e tij. (Ps. 148:2)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Engjëlli i Zotit do të rreshtohet përqark atyre që ia kanë frikën dhe do t’i shpëtojë. (Ps. 33:8)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Se do të urdhërojë engjëjt e tij për ty, që të të ruajnë në gjithë udhët e tua. (Ps. 90:11)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "O i Vetëmlindur Bir dhe Fjal’ e Perëndisë, që je i pavdekshëm dhe dënjove për shpëtimin tonë të trupëzohesh prej Hyjlindëses së Shenjtë dhe gjithmonë Virgjërës Mari, duke u bërë njeri pandryshuar; që u kryqëzove, o Krisht Perëndi, dhe shkele vdekjen me vdekje; që je një prej Trinisë së Shenjtë dhe lavdërohesh bashkë me Atin dhe me Shpirtin e Shenjtë, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Tretë"
+      },
+      {
+       "t": "p",
+       "x": "Tingulli i përlëshores."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: I bekuar je Ti që shqyrton humnerat dhe që rri mbi Kerubimet. I përhimnuar dhe i përmbilartësuar je përjetë. (Dan. 3:54)"
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. IV"
+      },
+      {
+       "t": "p",
+       "x": "O ipsothís en to Stavró."
+      },
+      {
+       "t": "p",
+       "x": "O gjeneral i gjithë ushtrive të qiellit, ne shërbëtorët e pavyer dëgjona dhe mbrona ti gjithnjë dhe ndërmjeto papushim; hapi krahët mbi të gjithë ne dhe mbulona me dritë ne që po të lutemi dhe thërresim me besë: O Mihail, shpëtona me nxitim prej çdo rreziku, si prijës i engjëjve."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: I bekuar je Ti që rri mbi fronin e lavdisë së Mbretërisë sate. I përhimnuar dhe i përmbilartësuar je përjetë. (Dan. 3:55)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: O engjëj të Zotit dhe çdo fuqi e Zotit, bekoni Zotin. Himnojeni dhe përmbilartësojeni përjetë."
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      }
+     ],
+     "cat": "fuqite"
+    },
+    {
+     "id": "andif-ne-te-kremtet-e-apostujve",
+     "title": "Në të Kremtet e Apostujve",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "h",
+       "x": "Andifoni i Parë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Qiejt tregojnë lavdinë e Perëndisë dhe kupa e qiellit shpall veprën e duarve të tij. (Ps. 18:2)"
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Qiejt rrëfyen drejtësinë e tij, edhe gjithë popujt panë lavdinë e tij. (Ps. 96:7)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Në vend të etërve të tu lindën bijtë e tu, do t’i caktosh ata të parë në të gjithë dheun. (Ps. 44:17)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Mbi gjithë dheun doli zëri i tyre edhe në skajet e botës fjalët e tyre. (Ps. 18:5)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Dytë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Jepini Zotit, o shtëpi të kombeve, jepini Zotit lavdi edhe nder. (Ps. 95:7)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, o i çuditshëm ndër shenjtorët, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Dëfteni ndër kombe lavdinë e tij, në gjithë popujt çuditë e tij. (Ps. 95:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Thoni ndër kombe se Zoti mbretëroi dhe i dha fuqi botës e cila nuk do të lëkundet. (Ps. 95:10)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Se Zoti është i madh dhe fort i lavdëruar, është i frikshëm përmbi gjithë perënditë. (Ps. 95:4)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "O i Vetëmlindur Bir dhe Fjal’ e Perëndisë, që je i pavdekshëm dhe dënjove për shpëtimin tonë të trupëzohesh prej Hyjlindëses së Shenjtë dhe gjithmonë Virgjërës Mari, duke u bërë njeri pandryshuar; që u kryqëzove, o Krisht Perëndi, dhe shkele vdekjen me vdekje; që je një prej Trinisë së Shenjtë dhe lavdërohesh bashkë me Atin dhe me Shpirtin e Shenjtë, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Tretë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. III"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Qiejt do të lavdërojnë çuditë e tua, o Zot, edhe të vërtetën tënde në mbledhje të shenjtorëve. (Ps. 88:6)"
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja"
+      },
+      {
+       "t": "p",
+       "x": "[Qesar], Apostull i shenjtë, lutju Perëndisë mëshirëplotë t’u falë shpirtrave tanë ndjesën e mëkateve."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Se kush është në re që mund të barazohet me Zotin? Cili në mes të bijve të Perëndisë mund t’i shëmbëllejë Zotit? (Ps. 88:7)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Perëndia është i lavdëruar në mbledhje shenjtorësh, i madh dhe i frikshëm mbi të gjithë ata që janë rreth tij. (Ps. 88:8)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "h",
+       "x": "Hyrtorja: “Ejani t’i falemi...” (shih Kapitullin 1)."
+      }
+     ],
+     "cat": "apostujt"
+    },
+    {
+     "id": "andif-per-te-kremtet-e-deshmoreve-burra-dhe-gra",
+     "title": "Për të Kremtet e Dëshmorëve (burra dhe gra)",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "h",
+       "x": "Andifoni i Parë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Perëndia është streha dhe fuqia, ndihmë në shtrëngimet e mëdha që na gjetën. (Ps. 45:2)"
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Na dhe porsi dele për t’u ngrënë edhe nëpër kombe na shpërndave. (Ps. 43:23)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Thirrën të drejtët dhe Zoti i dëgjoi, dhe i çliroi ata nga të gjitha hidhërimet e tyre. (Ps. 33:18)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Gëzohuni në Zotin edhe ngazëllohuni, o të drejtë, edhe mburruni gjithë ju zemërdrejtët. (Ps. 31:11)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Dytë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Ejani dhe dëgjoni, dhe kam për t’ju treguar, gjithë juve që keni frikë Perëndinë, sa ai ka bërë për shpirtin tim. (Ps. 65:16)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, o i çuditshëm ndër shenjtorët, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Me durim e prita Zotin, edhe më vuri re, edhe dëgjoi lutjen time. (Ps. 39:2)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: I vuri këmbët e mia mbi gur, edhe i drejtoi hapat e mi. (Ps. 39:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Zoti bëri mrekulli në shenjtorët që janë në tokën e tij, tek ata janë gjithë vullnetet e tij. (Ps. 15:3)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "O i Vetëmlindur Bir dhe Fjal’ e Perëndisë, që je i pavdekshëm dhe dënjove për shpëtimin tonë të trupëzohesh prej Hyjlindëses së Shenjtë dhe gjithmonë Virgjërës Mari, duke u bërë njeri pandryshuar; që u kryqëzove, o Krisht Perëndi, dhe shkele vdekjen me vdekje; që je një prej Trinisë së Shenjtë dhe lavdërohesh bashkë me Atin dhe me Shpirtin e Shenjtë, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Tretë"
+      },
+      {
+       "t": "p",
+       "x": "Tingulli i përlëshores."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Sepse ti na provove, o Perëndi, na hodhe në zjarr siç hidhet në zjarr argjendi. (Ps. 65:10)"
+      },
+      {
+       "t": "p",
+       "x": "Për Dëshmor burrë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. IV"
+      },
+      {
+       "t": "p",
+       "x": "Tahí prokatálave."
+      },
+      {
+       "t": "p",
+       "x": "Dëshmori yt, o Zot, në ndeshjen e tij fitoi kurorën e mosprishjes prej teje, Perëndisë sonë; se duke pasur fuqinë tënde i mposhti tiranët dhe theu ambicjet e pafuqishme të demonëve; me lutjet e tij, o Krisht Perëndi, shpëto shpirtrat tanë."
+      },
+      {
+       "t": "p",
+       "x": "Për Dëshmore grua"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. IV"
+      },
+      {
+       "t": "p",
+       "x": "Kateplagji Josif."
+      },
+      {
+       "t": "p",
+       "x": "Shqerra jote, o Jisu, me zë të madh po të thërret: Dhëndër, ty të dëshiroj dhe nat’ e ditë të kërkoj, dhe kryqëzohem dhe varrosem tok me pagëzimin, edhe vuaj tok me ty, që të gëzohem tok me ty, edhe vdes për emrin tënd që tok me ty të rroj në qiell; por si një fli të shenjtë pritmë mua që për ty sakrifikohem. Dëgjona lutjet edhe shpëtoi shpirtrat tanë prej vdekjes."
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja e Shën Stefanit"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. IV"
+      },
+      {
+       "t": "p",
+       "x": "Tahí prokatálave."
+      },
+      {
+       "t": "p",
+       "x": "Kurorë prej mbreti ke mbi kokë, o shën Stefan, për vojtjet e tmerrshme për Zotin tonë Jisu, i par’ i dëshmorëve; se ti i kallzove marrëzit’ e judenjve dhe e pe Shpëtimtarin në të djathtën e Atit; atje pra ndërmjeto ti gjithnjë të shpëtohen shpirtrat tanë."
+      },
+      {
+       "t": "h",
+       "x": "Përlëshorja e Shën Theodhor Tironit"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "p",
+       "x": "Çudira të mëdha bes’ e fortë po mbaron: në furrë dhe nëpër zjarr si nëpër ujëra të flladitura gëzohej dëshmori i shenjtë Theodhor’ i madh; u dogj në zjarr si hollokost, si buk’ e bekuar për Zotin në qiell u shpu, dhe ai po të lutet, o Krisht Perëndi, të shpëtohen shpirtrat tanë."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Na shtive në kurth, na vure hidhërime mbi zverkun tonë. (Ps. 65:11)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Shkuam nëpër zjarr e nëpër ujë, po ti na nxore në vend ngushëllimi. (Ps. 65:12)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      }
+     ],
+     "cat": "deshmoret"
+    },
+    {
+     "id": "andif-te-kremtet-e-hierarkeve",
+     "title": "Të Kremtet e Hierarkëve",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "h",
+       "x": "Andifoni i Parë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Dëgjoni këto, të gjitha kombet, mbani vesh, gjithë ju që banoni dheun. (Ps. 48:1)"
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Goja ime do të flasë dituri dhe mendimi i zemrës sime do të dëftejë urtësi. (Ps. 48:4)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Ejani, o bij, dëgjomëni, frikën e Zotit do t’ju mësoj. (Ps. 33:12)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Fillimi i diturisë është frika e Zotit, u jep urtësi të mirë atyre që e zbatojnë atë. (Ps. 110:10)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Dytë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Do të të lavdëroj në mbledhje të madhe, në mes të popullit të shumtë do të të himnoj. (Ps. 34:18)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, o i çuditshëm ndër shenjtorët, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: U mbushtë goja ime me lavdërimin tënd, që të himnoj lavdinë tënde, gjithë ditën madhështinë tënde. (Ps. 70:8)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Do t’i laj duart e mia bashkë me të pafajshmit, edhe do të qarkoj altarin tënd, o Zot. (Ps. 25:6)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: O Zot, e desha hijeshinë e shtëpisë tënde, dhe vendin e tendës së lavdisë sate. (Ps. 25:4)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "O i Vetëmlindur Bir dhe Fjal’ e Perëndisë, që je i pavdekshëm dhe dënjove për shpëtimin tonë të trupëzohesh prej Hyjlindëses së Shenjtë dhe gjithmonë Virgjërës Mari, duke u bërë njeri pandryshuar; që u kryqëzove, o Krisht Perëndi, dhe shkele vdekjen me vdekje; që je një prej Trinisë së Shenjtë dhe lavdërohesh bashkë me Atin dhe me Shpirtin e Shenjtë, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Tretë"
+      },
+      {
+       "t": "p",
+       "x": "Tingulli i përlëshores."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: E nderuar është para Zotit vdekja e oshënarëve të tij. (Ps. 115:6)"
+      },
+      {
+       "t": "p",
+       "x": "Për Peshkopët"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. IV"
+      },
+      {
+       "t": "p",
+       "x": "Kanonas Pisteos."
+      },
+      {
+       "t": "p",
+       "x": "Kanun i besës dhe ikon’ e butësisë, mësonjës i përkorës ndrite përpara besnikëve me të vërtetën e punëve; prandaj i fitove me përulësinë të lartat, me varfërinë të pasurat. At’ i lavdëruar, peshkop [Nikollë], lutju Zotit Krisht Perëndi të shpëtohen shpirtrat tanë."
+      },
+      {
+       "t": "p",
+       "x": "Për shumë Peshkopë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. IV"
+      },
+      {
+       "t": "p",
+       "x": "O Perëndi i Etërve, që na sillesh si gjithnjë me mirësi edhe butësi, mos e kurse përdëllimin tënd për ne; me lutjet e Etërve tanë, qeverise jetën tonë me paqe."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Lum ai njeri që e ka frikë Zotin dhe i dëshiron fort porositë e tij. (Ps. 111:1)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Priftërinjtë e tu le të vishen me drejtësi dhe oshënarët e tu le të ngazëllohen. (Ps. 131:9)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "h",
+       "x": "Hyrtorja: “Ejani t’i falemi...” (shih Kapitullin 1)."
+      }
+     ],
+     "cat": "hierarket"
+    },
+    {
+     "id": "andif-ne-te-kremtet-e-oshenareve-burra-dhe-gra",
+     "title": "Në të Kremtet e Oshënarëve (burra dhe gra)",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "h",
+       "x": "Andifoni i Parë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Lum ai njeri që e ka frikë Zotin dhe i dëshiron fort porositë e tij. (Ps. 111:1)"
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Dritë bëri të lindë mbi të drejtin edhe për zemërdrejtët gëzim. (Ps. 96:11)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Doni Zotin, gjithë oshënarët e tij, se Zoti kërkon të vërtetën, edhe ua shpaguan me tepri kryelartëve. (Ps. 30:24)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Se Zoti do gjyqin edhe nuk do t’i braktisë oshënarët e tij. (Ps. 36:28)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Me ndërmjetimet...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "Me ndërmjetimet e Hyjlindëses, Shpëtimtar, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Dytë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Gëzohuni, o të drejtë, në Zotin edhe lavdëroni kujtimin e shenjtërisë së tij. (Ps. 96:12)"
+      },
+      {
+       "t": "p",
+       "x": "Shpëtona, o i Bir i Perëndisë, o i çuditshëm ndër shenjtorët, ne që të psalim: Aliluia."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: Zoti i njeh rrugët e të panjollëve, edhe trashëgimi i tyre do të jetë për gjithë jetën. (Ps. 36:18)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Zoti i ruan shpirtrat e shenjtorëve të tij, prej dorës së të ligjve do t’i shpëtojë ata. (Ps. 96:10)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu IV: Gjithë veprat e tua, o Zot, do të të lavdërojnë, edhe oshënarët e tu do të të bekojnë. (Ps. 144:10)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: “Shpëtona...”."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "O i Vetëmlindur Bir dhe Fjal’ e Perëndisë, që je i pavdekshëm dhe dënjove për shpëtimin tonë të trupëzohesh prej Hyjlindëses së Shenjtë dhe gjithmonë Virgjërës Mari, duke u bërë njeri pandryshuar; që u kryqëzove, o Krisht Perëndi, dhe shkele vdekjen me vdekje; që je një prej Trinisë së Shenjtë dhe lavdërohesh bashkë me Atin dhe me Shpirtin e Shenjtë, shpëtona."
+      },
+      {
+       "t": "h",
+       "x": "Andifoni i Tretë"
+      },
+      {
+       "t": "p",
+       "x": "Tingulli i përlëshores."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu I: Oshënarët do të mburren me lavdi, dhe do të ngazëllohen mbi shtretërit e tyre. (Ps. 149:5)"
+      },
+      {
+       "t": "p",
+       "x": "Për Oshënar burrë"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. Tërth. IV"
+      },
+      {
+       "t": "p",
+       "x": "Tes ton dhakrion su."
+      },
+      {
+       "t": "p",
+       "x": "Me lot të derdhur si rrëke shkretëtirën e that’ e vadite e përlërim, dhe me vajtim dhe psherëtim gjer njëqind herë pemë mblodhe për çdo mundim; u shfaqe pra si yll dhe e ndriçove botën me çdo çudi, [Joan] i shenjtë, atë dhe oshënar; lutju Zotit Krisht Perëndi të shpëtohen shpirtrat tanë."
+      },
+      {
+       "t": "p",
+       "x": "Për Oshënar burrë (tjetër)"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. Tërth. IV"
+      },
+      {
+       "t": "p",
+       "x": "En si Pater Akrivos."
+      },
+      {
+       "t": "p",
+       "x": "Ti, o atë, pikërisht u tregove si ikonë e Zotit; e more pra kryqin tënd dhe pasove ti Zotin Krisht dhe vepra shfaqe për mësim, që të shkujdesemi për trup se shkon me nxitim dhe të kujdesemi për shpirt se është i pavdekshëm; pra shpirti yt po gëzohet tok me engjëjt lart, [Avram], at’ i shenjtë, lavdimë ty."
+      },
+      {
+       "t": "p",
+       "x": "Për grua Oshënare"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. Tërth. IV"
+      },
+      {
+       "t": "p",
+       "x": "En si Miter Akrivos."
+      },
+      {
+       "t": "p",
+       "x": "Ti, o nënë, pikërisht u tregove si ikonë e Zotit; e more pra kryqin tënd dhe pasove pra Zotin Krisht dhe vepra shfaqe për mësim, që të shkujdesemi për trup se shkon me nxitim dhe të kujdesemi për shpirt se është i pavdekshëm; pra shpirti yt po gëzohet tok me engjëjt lart, [Mari], nën’ e shenjtë, lavdimë ty."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu II: E nderuar është para Zotit vdekja e oshënarëve të tij. (Ps. 115:6)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "verse",
+       "x": "Vargu III: Ky është brezi i atyre që kërkojnë Zotin, që kërkojnë fytyrën e Perëndisë së Jakovit. (Ps. 23:6)"
+      },
+      {
+       "t": "rubric",
+       "x": "Refreni: Përlëshorja."
+      },
+      {
+       "t": "h",
+       "x": "Hyrtorja: “Ejani t’i falemi...” (shih Kapitullin 1)."
+      }
+     ],
+     "cat": "oshenaret"
+    }
+   ]
+  },
+  {
+   "title": "Tipikat",
+   "items": [
+    {
+     "id": "andif-qendrimi-i-pare-i-tipikave-psalmi-102",
+     "title": "Qëndrimi i Parë i Tipikave (Psalmi 102)",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "Ting. Tërth. IV"
+      },
+      {
+       "t": "p",
+       "x": "Amin. Beko Zotin, o shpirti im. I bekuar je, o Zot. Beko Zotin, o shpirti im, dhe ti, o zemra ime, emrin e tij të shenjtë."
+      },
+      {
+       "t": "p",
+       "x": "Beko Zotin, o shpirti im, dhe mos i harro tërë mirësitë e tij."
+      },
+      {
+       "t": "p",
+       "x": "Atë që fal gjithë paudhësitë e tua, atë që shëron gjithë sëmundjet e tua."
+      },
+      {
+       "t": "p",
+       "x": "Atë që shpëton jetën tënde prej prishjes, atë që të kurorëzon me mëshirë dhe dhembshuri."
+      },
+      {
+       "t": "p",
+       "x": "Atë që ta mbush dëshirën tënde me të mira, atë që përtërit të ritë e tu si të shqiponjës."
+      },
+      {
+       "t": "p",
+       "x": "Zoti tregon mëshirë dhe u jep të drejtë atyre që u bëhet padrejtësi."
+      },
+      {
+       "t": "p",
+       "x": "Ia bëri të njohura udhët e tij Moisiut, dëshirat e tij bijve të Izraelit."
+      },
+      {
+       "t": "p",
+       "x": "Zoti është i dhembshur dhe përdëllyes, zemërgjerë e mëshirëplotë; nuk zemërohet për gjithmonë, as mban mëri përjetë."
+      },
+      {
+       "t": "p",
+       "x": "Nuk veproi sipas paudhësive tona, as na e shpërbleu sipas mëkateve tona."
+      },
+      {
+       "t": "p",
+       "x": "Sa e madhe është lartësia e qiellit nga dheu, aq e madhe është mëshira që tregon Zoti për ata që ia kanë frikën."
+      },
+      {
+       "t": "p",
+       "x": "Sa larg është lindja nga perëndimi, aq i largoi prej nesh paudhësitë tona."
+      },
+      {
+       "t": "p",
+       "x": "Sikurse Atit i dhimbsen të bijtë, ashtu dhe Zotit i dhimbsen ata që ia kanë frikën; se ai e di se jemi krijuar dhe sjell ndër mend se jemi baltë."
+      },
+      {
+       "t": "p",
+       "x": "Ditët e njeriut janë si bari; lulëzon porsi lulja e fushës."
+      },
+      {
+       "t": "p",
+       "x": "Se fryn era mbi të dhe s’është më, dhe nuk dihet më se ku e ka pasur vendin."
+      },
+      {
+       "t": "p",
+       "x": "Po mëshira e Zotit jetë pas jete është mbi ata që ia kanë frikën."
+      },
+      {
+       "t": "p",
+       "x": "Dhe drejtësia e tij mbi bijtë e bijve, që ruajnë dhjatën e tij dhe që mbajnë ndër mend porositë e tij për t’i zbatuar."
+      },
+      {
+       "t": "p",
+       "x": "Zoti e vendosi fronin e tij në qiell dhe mbretëria e tij zotëron mbi të gjithë."
+      },
+      {
+       "t": "p",
+       "x": "Bekoni Zotin, gjithë ju engjëjt e tij, të fortë nga fuqia që zbatoni porositë e tij duke dëgjuar zërin e fjalëve të tij."
+      },
+      {
+       "t": "p",
+       "x": "Bekoni Zotin, gjithë ju fuqitë e tij, ju shërbyesit e tij që zbatoni dëshirën e tij."
+      },
+      {
+       "t": "p",
+       "x": "Bekoni Zotin, gjithë ju veprat e tij, në çdo vend të sundimit të tij. Beko Zotin, o shpirti im."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë."
+      },
+      {
+       "t": "p",
+       "x": "Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "Beko Zotin, o shpirti im, dhe ti, o zemra ime, emrin e tij të shenjtë; i bekuar je, o Zot."
+      }
+     ]
+    },
+    {
+     "id": "andif-qendrimi-i-dyte-i-tipikave-varianti-i-pare-psalmi-145",
+     "title": "Qëndrimi i Dytë i Tipikave — Varianti i Parë (Psalmi 145)",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "Ting. IV"
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë."
+      },
+      {
+       "t": "p",
+       "x": "Lavdëro Zotin, o shpirti im, do të lavdëroj Zotin derisa të rroj, do t’i psal Perëndisë tim derisa të jem gjallë."
+      },
+      {
+       "t": "p",
+       "x": "Te prijësit mos shpresoni, as në bij njerëzish, nga të cilët nuk vjen shpëtim."
+      },
+      {
+       "t": "p",
+       "x": "Atij shpirti i del dhe kthehet në dhé të vet."
+      },
+      {
+       "t": "p",
+       "x": "Atë ditë do të humbin gjithë mendimet e tij."
+      },
+      {
+       "t": "p",
+       "x": "Lum ai që ka për ndihmës të vet Perëndinë e Jakovit dhe shpresa e të cilit është tek Zoti Perëndia i tij."
+      },
+      {
+       "t": "p",
+       "x": "Që bëri qiellin dhe tokën, detin dhe gjithë sa janë në to."
+      },
+      {
+       "t": "p",
+       "x": "Që në jetë të jetëve ruan të vërtetën, që drejtësi u bën atyre që u është bërë padrejtësi, që të uriturve u jep ushqim."
+      },
+      {
+       "t": "p",
+       "x": "Zoti liron robërit, Zoti u hap sytë të verbërve, Zoti ngre të rënët, Zoti do të drejtët, Zoti ruan prozelitët."
+      },
+      {
+       "t": "p",
+       "x": "Do të mbrojë jetimin dhe vejushën dhe do të zhdukë udhën e mëkatarëve."
+      },
+      {
+       "t": "p",
+       "x": "Zoti do të mbretërojë përjetë, Perëndia yt, o Sion, brez pas brezi."
+      },
+      {
+       "t": "p",
+       "x": "Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "O i Vetëmlindur Bir dhe Fjal’ e Perëndisë, që je i pavdekshëm dhe dënjove për shpëtimin tonë të trupëzohesh prej Hyjlindëses së Shenjtë dhe gjithmonë Virgjërës Mari, duke u bërë njeri pandryshuar; që u kryqëzove, o Krisht Perëndi, dhe shkele vdekjen me vdekje; që je një prej Trinisë së Shenjtë dhe lavdërohesh bashkë me Atin dhe me Shpirtin e Shenjtë, shpëtona."
+      }
+     ]
+    },
+    {
+     "id": "andif-qendrimi-i-dyte-i-tipikave-varianti-i-dyte-psalmi-145",
+     "title": "Qëndrimi i Dytë i Tipikave — Varianti i Dytë (Psalmi 145)",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "p",
+       "x": "Varianti i dytë — bazuar tek kompozimi i Petro Lambadharit."
+      },
+      {
+       "t": "p",
+       "x": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë."
+      },
+      {
+       "t": "p",
+       "x": "Lavdëro Zotin, o shpirti im, do të lavdëroj Zotin derisa të rroj, do t’i psal Perëndisë tim derisa të jem gjallë."
+      },
+      {
+       "t": "p",
+       "x": "Te prijësit mos shpresoni, as në bij njerëzish, nga të cilët nuk vjen shpëtim."
+      },
+      {
+       "t": "p",
+       "x": "Atij shpirti i del dhe kthehet në dhé të vet."
+      },
+      {
+       "t": "p",
+       "x": "Atë ditë do të humbasin gjithë mendimet e tij."
+      },
+      {
+       "t": "p",
+       "x": "Lum ai njeri që ka për ndihmës të vet Perëndinë e Jakovit dhe shpresa e të cilit është tek Zoti Perëndia i tij."
+      },
+      {
+       "t": "p",
+       "x": "Që bëri qiellin dhe tokën, detin dhe gjithë sa janë në to."
+      },
+      {
+       "t": "p",
+       "x": "Që përjetë ruan të vërtetën, që drejtësi u bën atyre që u është bërë padrejtësi, që të uriturve u jep ushqim."
+      },
+      {
+       "t": "p",
+       "x": "Zoti liron robërit, Zoti u hap sytë të verbërve, Zoti ngre të rënët, Zoti do të drejtët, Zoti ruan prozelitët."
+      },
+      {
+       "t": "p",
+       "x": "Do të mbrojë jetimin dhe vejushën dhe do të zhdukë udhën e mëkatarëve."
+      },
+      {
+       "t": "p",
+       "x": "Zoti mbretëron përjetë, Perëndia yt, o Sion, brez pas brezi."
+      },
+      {
+       "t": "p",
+       "x": "Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+       "t": "p",
+       "x": "O i Vetëmlindur Bir dhe Fjal’ e Perëndisë, që je i pavdekshëm dhe dënjove për shpëtimin tonë të trupëzohesh prej Hyjlindëses së Shenjtë dhe gjithmonë Virgjërës Mari, duke u bërë njeri pandryshuar; që u kryqëzove, o Krisht Perëndi, dhe shkele vdekjen me vdekje; që je një prej Trinisë së Shenjtë dhe lavdërohesh bashkë me Atin dhe me Shpirtin e Shenjtë, shpëtona."
+      }
+     ]
+    },
+    {
+     "id": "andif-qendrimi-i-trete-i-tipikave-lumerimet",
+     "title": "Qëndrimi i Tretë i Tipikave — Lumërimet",
+     "k": "andif",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "Ting. Tërth. I"
+      },
+      {
+       "t": "p",
+       "x": "Kompozuar nga Theodhor Peci."
+      },
+      {
+       "t": "p",
+       "x": "Në mbretërinë tënde kujtona, o Zot, kur të vish në mbretërinë tënde."
+      },
+      {
+       "t": "p",
+       "x": "Lum të varfërit në shpirt, sepse e tyre është mbretëria e qiejve."
+      },
+      {
+       "t": "p",
+       "x": "Lum ata që vajtojnë, sepse ata do të ngushëllohen."
+      },
+      {
+       "t": "p",
+       "x": "Lum ata që janë të butë, sepse ata do të trashëgojnë dhenë."
+      },
+      {
+       "t": "p",
+       "x": "Lum ata që kanë uri e etje për drejtësi, sepse ata do të ngopen."
+      },
+      {
+       "t": "p",
+       "x": "Lum ata që janë përdëllimtarë, sepse ata do të përdëllehen."
+      },
+      {
+       "t": "p",
+       "x": "Lum ata që kanë zemër të pastër, sepse ata do të shohin Perëndinë."
+      },
+      {
+       "t": "p",
+       "x": "Lum ata që bëjnë paqe, sepse ata do të quhen bij Perëndie."
+      },
+      {
+       "t": "p",
+       "x": "Lum ata që ndiqen për punë drejtësie, sepse e tyre është mbretëria e qiejve."
+      },
+      {
+       "t": "p",
+       "x": "Të lumur jeni ju kur t’ju poshtërojnë e përndjekin e të thonë kundër jush çdo lloj fjale të keqe me gënjeshtra për shkakun tim."
+      },
+      {
+       "t": "p",
+       "x": "Gëzohuni e ngazëllohuni, sepse paga juaj është e shumtë në qiej."
+      },
+      {
+       "t": "p",
+       "x": "Kujtona, o Zot, kur të vish në mbretërinë tënde."
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Në vend të «Të meriton» — të kremtet e palëvizshme",
+   "items": [
+    {
+     "id": "meriton-lindja-e-hyjlindeses",
+     "title": "Lindja e Hyjlindëses",
+     "k": "meriton",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "8 Shtator"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. Tërth. IV"
+      },
+      {
+       "t": "p",
+       "x": "E huaj është virgjëria për të gjithë nënat, e huaj është dhe lindja për gjithë virgjëreshat. Por ti që linde Zotin, të dyja bashkë i provove; prandaj të gjithë fiset përmbi dhé të madhështojnë papushim."
+      }
+     ],
+     "d": [
+      "09-08"
+     ]
+    },
+    {
+     "id": "meriton-lartesimi-i-kryqit-te-nderuar",
+     "title": "Lartësimi i Kryqit të Nderuar",
+     "k": "meriton",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "14 Shtator"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. Tërth. IV"
+      },
+      {
+       "t": "p",
+       "x": "O Hyjlindëse, Parajsë mistike je, se pa lërim lulëzove Zotin Krisht, që mbolli përmbi dhé jetëprurësin Kryq, që po lusim me besë, se ky po lartësohet, dhe me anën e tij të madhështojmë sot."
+      }
+     ],
+     "d": [
+      "09-14"
+     ]
+    },
+    {
+     "id": "meriton-mbyllja-e-lartesimit-te-kryqit-te-nderuar",
+     "title": "Mbyllja e Lartësimit të Kryqit të Nderuar",
+     "k": "meriton",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "21 Shtator"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. Tërth. IV"
+      },
+      {
+       "t": "p",
+       "x": "Mallkim i vjetër i stërgjyshit, që rrodhi dikur nga helmi i gjarpërit, u shkatërrua me kryqin e Zotit Krisht; bekimi erdhi prapë për njeriun me Marin’ Hyjlindësen, që na lindi Jisuin çliruesin; të gjitha pra fuqitë e lavdërojnë në qiellin."
+      }
+     ],
+     "d": [
+      "09-21"
+     ]
+    },
+    {
+     "id": "meriton-hyrja-e-se-tereshenjtes-ne-tempull",
+     "title": "Hyrja e së Tërëshenjtës në Tempull",
+     "k": "meriton",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "21 Nëntor"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. IV"
+      },
+      {
+       "t": "h",
+       "x": "Madhështimi"
+      },
+      {
+       "t": "p",
+       "x": "Engjëjt lart kur panë Virgjëreshën në tempull po çuditeshin, si hyri brenda n’altarin, në të Shenjtat e Shenjtërores."
+      },
+      {
+       "t": "h",
+       "x": "Kënga IX"
+      },
+      {
+       "t": "p",
+       "x": "Je si arkë mistike me shpirt, që dorë e pabesë s’duhet ta prekë; vetëm buzë prej besnikësh duhet të thërresin me zë engjëllor, me gaz dhe me brohori le të thonë: Ti je më e lartë se të gjithë, pa fjalë, Virgjëreshë Mari."
+      }
+     ],
+     "d": [
+      "11-21"
+     ]
+    },
+    {
+     "id": "meriton-krishtlindja",
+     "title": "Krishtlindja",
+     "k": "meriton",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "25 Dhjetor"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. I"
+      },
+      {
+       "t": "h",
+       "x": "Madhështimi"
+      },
+      {
+       "t": "p",
+       "x": "O shpirt, madhështoje Marinë e nderuar dhe të lavdëruar mbi forcat engjëllore."
+      },
+      {
+       "t": "h",
+       "x": "Kënga IX"
+      },
+      {
+       "t": "p",
+       "x": "Mister të çuditshëm shikoj dhe se marr dot vesh sesi n’qiell një shpellë ndrit, fron Kerubik u shfaq Virgjëresha dhe grazhdi i vogël e nxuri Atë që bota nuk e nxë, Krishtin Perëndi; e madhështojmë pra me këngë sot."
+      }
+     ],
+     "d": [
+      "12-25"
+     ]
+    },
+    {
+     "id": "meriton-ne-26-dhe-31-dhjetor",
+     "title": "Në 26 dhe 31 Dhjetor",
+     "k": "meriton",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "26 dhe 31 Dhjetor"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. I"
+      },
+      {
+       "t": "h",
+       "x": "Madhështimi"
+      },
+      {
+       "t": "p",
+       "x": "Magët dhe barinjtë erdhën ta adhurojnë Krishtin që na lindi në Bethlehem në shpellë."
+      },
+      {
+       "t": "h",
+       "x": "Kënga IX"
+      },
+      {
+       "t": "p",
+       "x": "Heshtja është sot më e lehtë dhe e pafrikë; kemi mall për ty, por është shum’ e rëndë t’endim lavdërime për ty, o Virgjëreshë; dhurona ndriçim sipas dëshirës sonë, falna dhe fuqi ti, o Nëna e Zotit."
+      }
+     ],
+     "d": [
+      "12-26",
+      "12-31"
+     ]
+    },
+    {
+     "id": "meriton-theofania",
+     "title": "Theofania",
+     "k": "meriton",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "6 Janar"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "h",
+       "x": "Madhështimi"
+      },
+      {
+       "t": "p",
+       "x": "O shpirt, madhështoje Zonjën e nderuar dhe të lavdëruar mbi forcat engjëllore."
+      },
+      {
+       "t": "h",
+       "x": "Kënga IX"
+      },
+      {
+       "t": "p",
+       "x": "Asnjë gjuhë në botë s’të këndon dot pas vlerës dhe turbullohet mendja e gjithë engjëjve për ty, o Virgjëreshë; po na prit me mirë sipas besës që ne kemi, se ti e di fort mirë që kemi mall për ty, dhe të madhështojmë përherë, mbrojtje e besnikëve."
+      }
+     ],
+     "d": [
+      "01-06"
+     ]
+    },
+    {
+     "id": "meriton-shen-joan-pagezori",
+     "title": "Shën Joan Pagëzori",
+     "k": "meriton",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "7 Janar"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. II"
+      },
+      {
+       "t": "h",
+       "x": "Madhështimi"
+      },
+      {
+       "t": "p",
+       "x": "O shpirt, madhështoje atë që na shpëtoi të gjithë prej mallkimit."
+      },
+      {
+       "t": "h",
+       "x": "Kënga IX"
+      },
+      {
+       "t": "p",
+       "x": "O çudi pafund e lindjes përmbi mendjen, nus’ e ndritshme edhe Nën’ e lavdëruar, me të cilën morëm ne shpëtim të plotë; pra për mirëbërjen të duartrokasim dhe këndime përhirimi të blatojmë."
+      }
+     ],
+     "d": [
+      "01-07"
+     ]
+    },
+    {
+     "id": "meriton-paraqitja-e-zotit-krisht-ne-tempull-ipapandia",
+     "title": "Paraqitja e Zotit Krisht në Tempull (Ipapandia)",
+     "k": "meriton",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "2 Shkurt"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. III"
+      },
+      {
+       "t": "h",
+       "x": "Madhështimi"
+      },
+      {
+       "t": "p",
+       "x": "O Hyjlindëse Mari, shpres’ e të krishterëve, mbrona, ruajna, se ti streha jon’ e vetme je."
+      },
+      {
+       "t": "h",
+       "x": "Kënga IX"
+      },
+      {
+       "t": "p",
+       "x": "Në ligjin dhe shkrimet haptazi i shohim shembull të Zotit Krisht: çdo djal’ i parëlindur kish prej Zotit hir edhe bekim; dhe ne pra Fjalën që lindi si Bir i parë në qiell dhe djal’ i parë përmbi dhé, me këndime e madhështojmë sot."
+      }
+     ],
+     "d": [
+      "02-02"
+     ]
+    },
+    {
+     "id": "meriton-ungjillezimi-i-hyjlindeses",
+     "title": "Ungjillëzimi i Hyjlindëses",
+     "k": "meriton",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "25 Mars"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. IV"
+      },
+      {
+       "t": "h",
+       "x": "Madhështimi"
+      },
+      {
+       "t": "p",
+       "x": "Ungjillëzoni gaz të madh mbi dhenë, këndoni lart në qiell lavdin’ e Zotit."
+      },
+      {
+       "t": "h",
+       "x": "Kënga IX"
+      },
+      {
+       "t": "p",
+       "x": "Je si arkë mistike me shpirt, që dorë e pabesë s’duhet ta prekë; vetëm buzë prej besnikësh duhet të thërresin me zë engjëllor, me gaz dhe me brohori le të thonë: Ti je më e lartë se të gjithë, pa fjalë, Virgjëreshë Mari."
+      }
+     ],
+     "d": [
+      "03-25"
+     ]
+    },
+    {
+     "id": "meriton-metamorfoza",
+     "title": "Metamorfoza",
+     "k": "meriton",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "6 Gusht"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. Tërth. IV"
+      },
+      {
+       "t": "p",
+       "x": "Të padëgjuarat u dëgjuan, se pa atë lindi i Bir’ i Virgjëreshës dhe dëshmohet nga qielli me lavdi prej Atit, si Perëndi dhe si njeri; gjithë ai për gjithë jetët."
+      }
+     ],
+     "d": [
+      "08-06"
+     ]
+    },
+    {
+     "id": "meriton-fjetja-e-hyjlindeses",
+     "title": "Fjetja e Hyjlindëses",
+     "k": "meriton",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "15 Gusht"
+      },
+      {
+       "t": "rubric",
+       "x": "Ting. I"
+      },
+      {
+       "t": "h",
+       "x": "Madhështimi"
+      },
+      {
+       "t": "p",
+       "x": "Gjithë brezat po lumërojnë Hyjlindësen e vetme."
+      },
+      {
+       "t": "h",
+       "x": "Kënga IX"
+      },
+      {
+       "t": "p",
+       "x": "Si u mundën gjith’ ligjet e natyrës prej teje, o Hyjlindëse, se një lindje virgjërore dhe një vdekje me jetë po na tregon; o Virgjëreshë pas lindjes edhe e gjallë pas vdekjes, Ti e shpëto trashëgimin tënd, o Hyjlindëse."
+      }
+     ],
+     "d": [
+      "08-15"
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Në vend të «Të meriton» — të kremtet e lëvizshme",
+   "items": [
+    {
+     "id": "meriton-e-shtuna-e-lazarit",
+     "title": "E Shtuna e Lazarit",
+     "k": "meriton",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "Ting. Tërth. IV"
+      },
+      {
+       "t": "p",
+       "x": "Le ta lavdërojmë Zonjën Mari, Nënën Virgjëreshë që ka mbajtur në gji të saj zjarrin e pashuar dhe mbeti e padjegur; me këngë papushim le ta nderojmë sot."
+      }
+     ]
+    },
+    {
+     "id": "meriton-e-diela-e-dafinave",
+     "title": "E Diela e Dafinave",
+     "k": "meriton",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "Ting. IV"
+      },
+      {
+       "t": "p",
+       "x": "Perëndia është Zoti dhe u shfaq ndër ne; pra mblidhuni me nxitim ta madhështojmë Jisuin sot, dhe me gëzim dhe me brohori, me palma dhe degë duke thirrur me zë të madh: I bekuar është ai që vjen në emrin e Zotit, Shpëtimtari ynë."
+      }
+     ]
+    },
+    {
+     "id": "meriton-ngjallja",
+     "title": "Ngjallja",
+     "k": "meriton",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "Ting. I"
+      },
+      {
+       "t": "rubric",
+       "x": "Psalet të dielën e Pashkës, gjithë Javën e Ndritshme dhe të dielat e Miroprurëseve, të të Verbërit dhe në mbylljen e Pashkës."
+      },
+      {
+       "t": "h",
+       "x": "Madhështimi"
+      },
+      {
+       "t": "p",
+       "x": "Një engjëll i thërriste Hirplotës papushuar: Gëzohu, Virgjëreshë, dhe prapë të them: Gëzohu! Se Biri yt nga varri u ngjall të tretën ditë."
+      },
+      {
+       "t": "h",
+       "x": "Kënga IX"
+      },
+      {
+       "t": "p",
+       "x": "Ndriçohu, ndriçohu, o Jerusalem i ri, se lavdia e Zotit përmbi ty ka lindur sot; valle kërce edhe gëzohu, Sion! Ti, o Mari, Nën’ e Perëndisë, dëfre për Ngjalljen e Birit tënd."
+      }
+     ]
+    },
+    {
+     "id": "meriton-e-diela-e-thomait",
+     "title": "E Diela e Thomait",
+     "k": "meriton",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "Ting. I"
+      },
+      {
+       "t": "p",
+       "x": "Ty, lambadhën e shkëlqyer që na linde Zotin Krisht, ty lavdin’ qiellore dhe më të lartën nga të gjitha krijesat, të madhështojmë plot me mall."
+      }
+     ]
+    },
+    {
+     "id": "meriton-e-diela-e-te-paralizuarit",
+     "title": "E Diela e të Paralizuarit",
+     "k": "meriton",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "Ting. I"
+      },
+      {
+       "t": "h",
+       "x": "Madhështimi"
+      },
+      {
+       "t": "p",
+       "x": "Një engjëll i thërriste Hirplotës papushuar: Gëzohu, Virgjëreshë, dhe prapë të them: Gëzohu! Se Biri yt nga varri u ngjall të tretën ditë."
+      },
+      {
+       "t": "h",
+       "x": "Kënga IX"
+      },
+      {
+       "t": "p",
+       "x": "Njëzëri, e Virgjër, të lumërojmë me besim: Der’ e Zotit, gëzohu, o qytet i shpirtëror! Me anën tënde ndriçoi sot Drita e Ngjalljes së Zotit tonë; prandaj gëzohu për Birin tënd."
+      },
+      {
+       "t": "rubric",
+       "x": "Në ditën e Gjysëmpendikostisë psalim himnin “E huaj është virgjëria...” (shih Lindja e Hyjlindëses)."
+      }
+     ]
+    },
+    {
+     "id": "meriton-te-dielen-e-samaritanes",
+     "title": "Të Dielën e Samaritanes",
+     "k": "meriton",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "Ting. I"
+      },
+      {
+       "t": "h",
+       "x": "Madhështimi"
+      },
+      {
+       "t": "p",
+       "x": "Një engjëll i thërriste Hirplotës papushuar: Gëzohu, Virgjëreshë, dhe prapë të them: Gëzohu! Se Biri yt nga varri u ngjall të tretën ditë."
+      },
+      {
+       "t": "h",
+       "x": "Kënga IX"
+      },
+      {
+       "t": "p",
+       "x": "Dëfre, ngazëllohu, Dera e Dritës plot hyjni, se Jisui që perëndoi në varr lindi përsëri; shndriti më shumë se Dielli dhe për çdo besnik sot na ndriçoi, o Zonjë e shumëhirshme."
+      }
+     ]
+    },
+    {
+     "id": "meriton-ngjitja-e-zotit",
+     "title": "Ngjitja e Zotit",
+     "k": "meriton",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "Ting. Tërth. I"
+      },
+      {
+       "t": "p",
+       "x": "Ty që linde Shpëtimtarin Jisu mrekullisht, ty që na linde në kohë Perëndin’ e pakohëshëm, me një zë ne besnikët të madhështojmë sot."
+      }
+     ]
+    },
+    {
+     "id": "meriton-pendikostia",
+     "title": "Pendikostia",
+     "k": "meriton",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "Ting. i Rëndë"
+      },
+      {
+       "t": "p",
+       "x": "Ty që na linde Shpëtimtarin virgjërisht, që mishërove dhe rrite Fjalën çuditërisht, Zonjë Hyjlindëse dhe Nënë Virgjëreshë, o en’ e të panxënit, o streh’ e krijetarit të pakulmë, të madhërojmë sot."
+      }
+     ]
+    },
+    {
+     "id": "meriton-e-shpirtit-te-shenjte",
+     "title": "E Shpirtit të Shenjtë",
+     "k": "meriton",
+     "blocks": [
+      {
+       "t": "rubric",
+       "x": "Ting. IV"
+      },
+      {
+       "t": "p",
+       "x": "O Hyjlindëse Virgjëreshë dhe Nënë, gjuha më e mprehtë dhe oratorike nuk mund të të këndojë sipas vlerës, dhe turbullohet mendja për lindjen tënde; pra me një zë të gjithë të lavdërojmë sot."
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

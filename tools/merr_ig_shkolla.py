@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 r"""Postimet e Facebook-ut të Shkollës së Artit Psaltik (shkollaeartitpsaltik.al), me Apify."""
-import datetime, hashlib, io, json, os, time, urllib.request
+import datetime, hashlib, io, json, os, time, urllib.parse, urllib.request
 
 FB_URL = "https://www.facebook.com/shkollaeartitpsaltik.al"
 APIFY_TOKEN = __import__("os").environ.get("APIFY_TOKEN", "")
@@ -92,6 +92,27 @@ def _extract_imgs(it):
     return urls
 
 
+YT_RX = __import__("re").compile(r"(?:youtube\.com/(?:watch\?(?:.*&)?v=|shorts/|live/|embed/)|youtu\.be/)([A-Za-z0-9_-]{11})")
+
+
+def _yt_id(it):
+    """Postimi që ndan një video YouTube: id-ja e videos (nga lidhja e ndarë, media ose teksti)."""
+    bag = [it.get("link"), it.get("text"), json.dumps(it.get("media") or [], ensure_ascii=False)]
+    for b in bag:
+        m = YT_RX.search(urllib.parse.unquote(str(b or "")))
+        if m:
+            return m.group(1)
+    return ""
+
+
+def _shared_link(it):
+    """Postim që është vetëm pamja e një lidhjeje (jo foto e vërtetë e shkollës)."""
+    for m in (it.get("media") or []):
+        if isinstance(m, dict) and not (m.get("photo_image") or "photo" in str(m.get("__typename", "")).lower()):
+            return True
+    return bool(it.get("link")) and not any(isinstance(m, dict) and m.get("photo_image") for m in (it.get("media") or []))
+
+
 def fetch(known_links=(), oldest_known="", newest="", known_ids=()):
     os.makedirs(IMG, exist_ok=True)
     limit = 20 if not known_links else 8
@@ -119,11 +140,16 @@ def fetch(known_links=(), oldest_known="", newest="", known_ids=()):
         if "fb_" + pid in ids:
             continue
         ids.add("fb_" + pid)
-        urls = _extract_imgs(it)
+        yt = _yt_id(it)
+        if not yt and not (it.get("text") or "").strip() and _shared_link(it):
+            continue                                          # vetëm pamja e një lidhjeje, pa tekst: s'është postim i vërtetë
+        urls = [f"https://i.ytimg.com/vi/{yt}/maxresdefault.jpg", f"https://i.ytimg.com/vi/{yt}/mqdefault.jpg"] if yt else _extract_imgs(it)
         imgs = []
         for k, u in enumerate(urls[:20]):
             try:
                 imgs.append(_save(u, f"img/shkolla/fb_{pid}_{k}.webp"))
+                if yt:
+                    break                                     # kopertina e videos (pa shirita të zinj)
             except Exception:
                 pass
 
@@ -140,7 +166,8 @@ def fetch(known_links=(), oldest_known="", newest="", known_ids=()):
             "link": link,
             "img": imgs[0] if imgs else "",
             "imgs": imgs,
-            "video": is_video,
+            "video": is_video or bool(yt),
+            **({"yt": yt} if yt else {}),
             "src": "Facebook · Shkolla"
         })
 
