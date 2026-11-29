@@ -21,6 +21,7 @@ ROOT = os.path.abspath(sys.argv[sys.argv.index("--dosja") + 1]) if "--dosja" in 
 DST = os.path.join(ROOT, "img", "apostujt")
 DATA = os.path.join(ROOT, "data")
 STATE = os.path.join(ROOT, "cloud", "gjendja_ikonat.json")
+BLOCK = os.path.join(ROOT, "cloud", "ikonat_hequra.json")   # ikona të hequra me dorë: nuk rikthehen
 PROFILES = ["_saintsoforthodoxy"]
 TOKEN = os.environ.get("APIFY_TOKEN", "").strip()
 UA = {"User-Agent": "Mozilla/5.0 (FjalaEShenjte; GitHub Actions)"}
@@ -111,6 +112,18 @@ def to_webp(raw, dst):
     os.replace(tmp, dst)
 
 
+def blocked():
+    try:
+        return set(json.load(open(BLOCK, encoding="utf-8")).get("hequra", []))
+    except (OSError, ValueError):
+        return set()
+
+
+def is_video(x):
+    """Reels/video: kopertina e tyre është kuadër videoje, shpesh me tekst anglisht sipër, jo ikonë."""
+    return x.get("type") == "Video" or bool(x.get("isVideo")) or x.get("productType") in ("clips", "igtv")
+
+
 def get(url, data=None, timeout=60):
     req = urllib.request.Request(url, data=data, headers=dict(UA, **({"Content-Type": "application/json"} if data else {})), method="POST" if data else "GET")
     with urllib.request.urlopen(req, timeout=timeout) as r:
@@ -137,7 +150,15 @@ def fetch(state, captions):
             iso = ts.isoformat()
             if last and iso <= last:
                 continue
-            imgs = it.get("images") or ([it["displayUrl"]] if it.get("displayUrl") else [])
+            if is_video(it):
+                say(f"  - video (reel), anashkalohet: {iso}")
+                state[prof] = max(state.get(prof, ""), iso)
+                continue
+            kids = it.get("childPosts") or []
+            if kids:
+                imgs = [c.get("displayUrl") for c in kids if c.get("displayUrl") and not is_video(c)]
+            else:
+                imgs = it.get("images") or ([it["displayUrl"]] if it.get("displayUrl") else [])
             stamp = ts.strftime("%Y-%m-%d_%H-%M-%S_UTC")
             for i, u in enumerate(imgs, 1):
                 f = f"ig_{stamp}{'_' + str(i) if len(imgs) > 1 else ''}.webp"
@@ -166,6 +187,17 @@ def reconcile(captions):
         for im in d.get("images", []):
             if im.pop("pershkrimi", None) is not None:
                 changed.add(m)
+    # ikonat e hequra me dorë: fshihen nga dosja dhe nga lista, që të mos dalin më
+    bl = blocked()
+    for m, d in months.items():
+        n0 = len(d.get("images", []))
+        d["images"] = [im for im in d.get("images", []) if os.path.basename(im.get("file") or "") not in bl]
+        if len(d["images"]) != n0:
+            changed.add(m)
+    for f in bl:
+        if os.path.exists(os.path.join(DST, f)):
+            os.remove(os.path.join(DST, f))
+            say(f"  x {f} (e hequr)")
     have = {im.get("file") for d in months.values() for im in d.get("images", [])}
     for f in sorted(os.listdir(DST)) if os.path.isdir(DST) else []:
         if not (f.startswith("ig_") and f.endswith(".webp")):

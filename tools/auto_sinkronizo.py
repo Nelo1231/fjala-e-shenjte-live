@@ -99,6 +99,14 @@ def cloud_recent(hours=8):
     return None
 
 
+def ikonat_hequra():
+    """Ikona të hequra me dorë (cloud/ikonat_hequra.json): nuk tërhiqen e nuk publikohen më."""
+    try:
+        return set(json.load(open(os.path.join(ROOT, "cloud", "ikonat_hequra.json"), encoding="utf-8")).get("hequra", []))
+    except (OSError, ValueError):
+        return set()
+
+
 def pull_cloud():
     """Tërheq nga GitHub ikonat që i mori vetë GitHub Actions dhe i fut te img\\apostujt + data\\imazhet.json."""
     if not os.path.isdir(os.path.join(LIVE, ".git")):
@@ -121,8 +129,9 @@ def pull_cloud():
     have = {i.get("file") for i in imgs}
     n = 0
     os.makedirs(DST, exist_ok=True)
+    bl = ikonat_hequra()
     for f in sorted(os.listdir(src)):
-        if not (f.startswith("ig_") and f.endswith(".webp")) or os.path.exists(os.path.join(DST, f)):
+        if not (f.startswith("ig_") and f.endswith(".webp")) or os.path.exists(os.path.join(DST, f)) or f in bl:
             continue
         shutil.copy2(os.path.join(src, f), os.path.join(DST, f))
         rel = "img/apostujt/" + f
@@ -332,6 +341,10 @@ def link_synaxarion():
     imgs = d.setdefault("images", [])
     by_file = {i.get("file"): i for i in imgs}
     changed = 0
+    for f in ikonat_hequra():   # fshihen nga dosja; lista pastrohet më poshtë (skedari s'ekziston më)
+        if os.path.exists(os.path.join(DST, f)):
+            os.remove(os.path.join(DST, f))
+            log(f"  x {f} (e hequr)")
     for f in sorted(os.listdir(DST)):
         if not (f.startswith("ig_") and f.lower().endswith(".webp")):
             continue

@@ -3463,13 +3463,10 @@ h1, h2, h3, h4 { text-wrap: balance; }
 @keyframes btnSheen { 0%, 55% { left: -70%; } 85%, 100% { left: 140%; } }
 
 /* =====================================================================
-   v3.5 — ANIMACIONE: hyrja e kartave dhe pllakave një nga një, dritat e kartave që lëvizin, medaljonet që marrin frymë
+   v3.5 — ANIMACIONE: hyrja e kartave dhe pllakave një nga një (pa animacione të pafundme mbi hije e sfonde)
    ===================================================================== */
 @keyframes v35Rise { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
 @keyframes v35Pop { 0% { opacity: 0; transform: scale(.82) rotateX(18deg); } 70% { opacity: 1; transform: scale(1.03); } 100% { transform: none; } }
-@keyframes v35Glow { 0%, 100% { background-position: 0% 0%, 100% 100%, 88% 6%, 0 0; } 50% { background-position: 12% 8%, 86% 90%, 80% 12%, 0 0; } }
-@keyframes v35Breath { 0%, 100% { box-shadow: inset 0 -3px 6px rgba(0, 0, 0, .35), inset 0 2px 3px rgba(255, 255, 255, .45), 0 0 0 4px color-mix(in srgb, var(--gt) 14%, transparent), 0 8px 16px -6px color-mix(in srgb, var(--gt) 80%, transparent); }
-  50% { box-shadow: inset 0 -3px 6px rgba(0, 0, 0, .35), inset 0 2px 3px rgba(255, 255, 255, .45), 0 0 0 7px color-mix(in srgb, var(--gt) 8%, transparent), 0 10px 22px -6px color-mix(in srgb, var(--gt) 95%, transparent); } }
 @media (prefers-reduced-motion: no-preference) {
   .pane.enter :is(.tile, .site-link, .ftile, .list-item, .news-card, .card, .set-link, .lj-card, .th-dot) { animation: v35Rise .55s cubic-bezier(.2, .9, .3, 1) both; }
   .pane.enter :is(.tile, .site-link, .ftile, .th-dot):nth-child(1) { animation-delay: .02s; } .pane.enter :is(.tile, .site-link, .ftile, .th-dot):nth-child(2) { animation-delay: .06s; }
@@ -3477,9 +3474,6 @@ h1, h2, h3, h4 { text-wrap: balance; }
   .pane.enter :is(.tile, .site-link, .ftile, .th-dot):nth-child(5) { animation-delay: .18s; } .pane.enter :is(.tile, .site-link, .ftile, .th-dot):nth-child(6) { animation-delay: .22s; }
   .pane.enter :is(.tile, .site-link, .ftile, .th-dot):nth-child(n+7) { animation-delay: .26s; }
   .fp-k { animation: v35Pop .6s cubic-bezier(.2, .9, .3, 1) both; } .fp-k:nth-child(2) { animation-delay: .08s; } .fp-k:nth-child(3) { animation-delay: .16s; }
-  :root[data-theme] :is(.today-card, .sp-hero, .kal-banner, .qz-card, .sun-hero, .game-cta) { background-size: 150% 150%, 150% 150%, 120% 120%, 100% 100% !important; animation: v35Glow 12s ease-in-out infinite; }
-  :root[data-theme] :is(.tile, .site-link) > svg { animation: v35Breath 4.5s ease-in-out infinite; }
-  :root[data-theme] :is(.tile, .site-link):nth-child(2n) > svg { animation-delay: -1.5s; } :root[data-theme] :is(.tile, .site-link):nth-child(3n) > svg { animation-delay: -3s; }
 }
 /* banerat e Lexo (Ikona e ditës, Kalendari, Gazetat): i njëjti xham i errët me ngjyrat e temës */
 :root[data-theme] :is(.pb, .icon-banner), :root[data-theme][data-palette] :is(.pb, .icon-banner) {
@@ -4169,13 +4163,6 @@ html.eco .vr-sel { transition: none; }
 .noli-tx[hidden], .fb-host[hidden] { display: none; }
 
 /* ---------- Përlëshoret e ditës ---------- */
-.per-slot[hidden] { display: none !important; }
-.per-today { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 10px; padding: 11px 13px; border-radius: 16px; text-decoration: none; color: #fff4d6; background: linear-gradient(135deg, rgba(226, 189, 98, .14), rgba(255, 255, 255, .05)); border: 1px solid rgba(226, 189, 98, .32); position: relative; z-index: 1; }
-.per-today svg { width: 22px; height: 22px; color: #e2bd62; flex: none; margin-top: 2px; }
-.per-today span { display: flex; flex-direction: column; min-width: 0; gap: 2px; }
-.per-today b { font-family: var(--font-cap); font-weight: 500; letter-spacing: .04em; font-size: 14px; }
-.per-today small { font-size: 12px; opacity: .8; }
-.per-today em { font-size: 13px; line-height: 1.4; opacity: .92; font-family: var(--font-read, Georgia, serif); }
 .per-wrap { padding: 0 16px 28px; max-width: 760px; margin: 0 auto; }
 .per-nav { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; margin: 4px 0 12px; }
 .per-nav .per-fwd svg { transform: scaleX(-1); }

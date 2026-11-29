@@ -1112,9 +1112,9 @@ html.paused *, html.paused *::before, html.paused *::after,
 @keyframes sheetFade { from { background: rgba(20, 8, 4, 0); -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); } }
 /* hyrja e faqeve: nga turbull në të qartë */
 .enter > * { animation: riseBlur .42s var(--ease-out) both; }
-@keyframes riseBlur { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes riseBlur { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }   /* vetëm opacity + transform: lëvizje e butë, pa turbullim (i rëndë në telefon) */
 .pane-main.enter > .reader, .pane-main.enter > .page-head { animation: slideBlur .42s var(--ease-out) both; }
-@keyframes slideBlur { from { opacity: 0; transform: translateX(22px); filter: blur(5px); } to { opacity: 1; transform: none; filter: none; } }
+@keyframes slideBlur { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
 /* tekstet e gjata nuk dalin jashtë kartave */
 .card blockquote, .lbl, .sub, .news-body h3, .today-title, .fast-row, .cl-for, .name-why, .dc-text q { overflow-wrap: anywhere; }
 .list-item .lbl { min-width: 0; }
@@ -1642,18 +1642,15 @@ body { line-height: 1.6; font-feature-settings: "kern", "liga", "onum"; }
 .ftile, .kal-banner, .bap-invite, .nameday, .streak, .ch-hero, .gr-card, .kg-hero, .sun-hero, .soul-ask, .cd-hero, .name-hero, .qz-card, .bap-hero { filter: saturate(.86); }
 .ftile strong { text-shadow: 0 1px 2px rgba(0,0,0,.25); }
 
-/* blur më i lehtë dhe më i shpejtë (më pak lodhje dhe bateri) */
-@keyframes riseBlur { from { opacity: 0; transform: translateY(10px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
-@keyframes slideBlur { from { opacity: 0; transform: translateX(16px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
 .sheet, .composer { -webkit-backdrop-filter: blur(8px) !important; backdrop-filter: blur(8px) !important; }
 
 /* shtypja: një animacion i vetëm, i butë e premium, për çdo element që preket */
 button, a, .btn, .chip, .tile, .ftile, .list-item, .ptile, .nav-btn, .medal, .cal-c, .seg-a, .seg button, .rail-btn, .today-read, .saint-chip, .news-card, .kal-banner, .scroll-roll, .urata-btn, .okto summary {
   -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .btn, .chip, .tile, .ftile, .list-item, .ptile, .nav-btn, .medal, .cal-c, .seg-a, .seg button, .rail-btn, .today-read, .saint-chip, .news-card, .kal-banner, .icon-btn, .back-btn, .urata-btn, .round-btn {
-  transition: transform var(--d-pop) var(--spring), filter .2s ease, background-color .25s ease, box-shadow .25s ease, color .2s ease; }
+  transition: transform var(--d-pop) var(--spring), opacity .2s ease, background-color .25s ease, box-shadow .25s ease, color .2s ease; }
 :is(.btn, .chip, .tile, .ftile, .list-item, .ptile, .nav-btn, .medal, .cal-c, .seg-a, .seg button, .rail-btn, .today-read, .saint-chip, .news-card, .kal-banner, .icon-btn, .back-btn, .urata-btn, .round-btn):active {
-  transform: scale(.955); filter: brightness(.95); transition-duration: .08s; }
+  transform: scale(.955); opacity: .9; transition-duration: .08s; }
 .nav-btn[aria-current="page"] svg { animation: navPop .35s var(--spring); }
 @keyframes navPop { 40% { transform: scale(1.18) translateY(-2px); } }
 @media (hover: hover) { :is(.ftile, .tile, .news-card, .list-item):hover { filter: brightness(1.03); } }

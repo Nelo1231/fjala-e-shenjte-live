@@ -101,3 +101,43 @@ body { font-kerning: normal; font-variant-ligatures: common-ligatures; }
   background: linear-gradient(145deg, rgba(255, 255, 255, .08), rgba(10, 8, 6, .36)) padding-box,
     linear-gradient(145deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .06) 45%, color-mix(in srgb, var(--gt2) 60%, transparent)) border-box !important;
 }
+
+/* ---------- 15. «Librat liturgjikë»: raft me libra; prekja hap pjesët e librit ---------- */
+.fb-vols { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); margin: 4px 0 18px; }
+.fb-vol { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; perspective: 600px; -webkit-tap-highlight-color: transparent; font: inherit; }
+.fb-vol .fb-cover b { margin-top: auto; font-size: 12.5px; -webkit-line-clamp: 3; }
+.fb-vol .fb-cover small { display: block; margin-top: 4px; font: 500 10.5px/1.2 var(--font-ui); letter-spacing: .04em; color: rgba(255, 244, 214, .72); text-align: center; }
+.fb-vol:hover .fb-cover, .fb-vol[aria-expanded="true"] .fb-cover { transform: rotateY(-14deg); }
+.fb-vol[aria-expanded="true"] .fb-cover { outline: 2px solid var(--gold); outline-offset: 3px; }
+.fb-vol:active .fb-cover { scale: .97; }
+.fb-sec:not([hidden]) { animation: fbOpen .42s var(--ease-out, ease-out) both; }
+@keyframes fbOpen { from { opacity: 0; transform: translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .fb-sec:not([hidden]) { animation: none; } }
+.fb-vol-link { text-decoration: none; color: inherit; }
+
+/* ---------- 16. «Veprat e Etërve»: çdo Atë me kartën e vet; mësimet me numrin romak ---------- */
+.vp-auth { margin: 6px 0 22px; }
+.vp-h { display: flex; align-items: center; gap: 12px; margin: 14px 2px 10px; padding: 12px 14px; border-radius: 16px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent 80%);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 38%, transparent); }
+.vp-h > i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font-style: normal; font-size: 18px;
+  color: #f6e2a8; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 80%, #fff), color-mix(in srgb, var(--accent) 70%, #000)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 55%, transparent); }
+.vp-h span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.vp-h b { font: 700 16px/1.25 var(--font-cap); letter-spacing: .04em; color: var(--ink); }
+.vp-h small { font: 500 12px/1.2 var(--font-ui); letter-spacing: .03em; color: var(--ink-2); }
+.kl-i.vp-n > em { flex: none; min-width: 38px; text-align: center; font: 700 12.5px/1 var(--font-cap); font-style: normal; letter-spacing: .06em; color: var(--accent);
+  padding: 6px 4px; border-radius: 9px; background: color-mix(in srgb, var(--gold) 14%, transparent); }
+
+/* ---------- 17. Leximet e apostujve: pasazhi i saktë hapet me një prekje ---------- */
+.lx-open { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 14px; }
+.lx-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 14px; font: 600 13.5px/1.2 var(--font-ui); }
+.lx-btn svg { width: 18px; height: 18px; }
+
+/* ---------- 18. Lëvizja e butë: vetëm opacity + transform, dhe pak elemente njëherësh ---------- */
+/* hyrja një nga një vetëm për 12 të parat; listat e gjata (Psaltiri, librat) shfaqen menjëherë, pa qindra animacione */
+@media (prefers-reduced-motion: no-preference) {
+  .pane.enter :is(.tile, .site-link, .ftile, .news-card, .card, .set-link, .lj-card, .th-dot):nth-child(n+13),
+  .pane.enter li:nth-child(n+13) > .list-item, .pane.enter .kl-i:nth-child(n+13), .pane.enter .fb-book:nth-child(n+13) { animation: none; }
+}
+/* shtypja: shkallëzim i shpejtë pa filter (filtri rivizaton gjithë elementin në çdo kuadër) */
+:root[data-theme] :is(.tile, .site-link, .ftile):active { filter: none; }
