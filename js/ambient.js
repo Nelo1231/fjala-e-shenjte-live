@@ -246,7 +246,21 @@
   }
 
   FX.ambient = {
-    arrive(view) { if (view === "feed") { feedMix(); return; } scanContrib(); },
+    arrive(view) {
+      if (view === "feed") { feedMix(); return; }
+      // lutja dhe leximi i shenjtë: atmosferë e qetë, pa ngjyra që lëvizin
+      if (R.classList.contains("fx-calm")) { if (io) io.disconnect(); contrib.forEach((f) => f.to(null, null, null, null, 0)); animate(); return; }
+      scanContrib();
+    },
+    // karta që po bëhet faqe: ngjyrat e saj përhapen nga vendi i saj në gjithë ekranin
+    async focus(url, r) {
+      if (!colorsOn() || !url) return;
+      const p = await palette(url); if (!p) return;
+      const L = lim(), f = contrib[2];
+      if (r) { f.x.set((r.left + r.width / 2) / innerWidth); f.y.set((r.top + r.height / 2) / innerHeight); f.r.set(0.2); }
+      f.to(0.5, 0.42, 0.9, fit(fromHex(p.d), L.L - 0.04, L.C * 1.35), L.a);
+      animate();
+    },
     refresh: retheme,
     get fields() { return { fields, contrib }; },
   };

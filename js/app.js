@@ -16119,7 +16119,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   })();
 
   /* ---------- Nisja ---------- */
-  setTimeout(() => {
+  if (window.FX && FX.active && FX.cover) FX.cover.own($("#splash"));
+  else setTimeout(() => {
     const sp = $("#splash");
     sp.classList.add("hide");
     setTimeout(() => sp.remove(), 800);
