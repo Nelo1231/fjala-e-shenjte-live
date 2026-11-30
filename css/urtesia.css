@@ -22,24 +22,29 @@
   }
 }
 
-/* — pika — */
-.urt-dot { position: fixed; left: 0; top: 0; z-index: 88; width: var(--s, 52px); height: var(--s, 52px); padding: 0; border: 0; border-radius: 50%;
-  background: none; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; transition: transform .9s cubic-bezier(.22, 1.2, .36, 1); }
+/* — pika e anës: një lente drite e ngjitur pas buzës së ekranit; zona e prekjes 40px, pjesa e dukshme 20px (ose fije 6px) — */
+.urt-dot { position: fixed; left: 0; top: 0; z-index: 88; width: 40px; height: var(--h, 64px); padding: 0; border: 0; background: none; cursor: pointer;
+  touch-action: none; -webkit-tap-highlight-color: transparent; transition: transform .9s cubic-bezier(.22, 1.2, .36, 1); }
 .urt-dot.drag { transition: none; }
-.urt-dot .urt-core { position: absolute; inset: 0; border-radius: 50%; background: var(--urt-mat);
-  box-shadow: 0 6px 22px -6px var(--urt-glow), 0 0 0 1px color-mix(in srgb, var(--urt-acc) 22%, transparent) inset, 0 -6px 14px -8px rgba(255, 255, 255, .9) inset;
-  transform: scale(1, var(--stretch, 1)); transition: transform .5s cubic-bezier(.3, 1.6, .4, 1), border-radius .6s; }
-.urt-dot .urt-ring { position: absolute; inset: 26%; border-radius: 50%; border: 1.6px solid color-mix(in srgb, var(--urt-acc) 75%, transparent);
-  box-shadow: 0 0 10px var(--urt-glow); }
-.urt-dot.press .urt-core { transform: scale(1.08, .92); border-radius: 46% 54% 50% 50% / 56% 56% 44% 44%; }
-.urt-dot.open .urt-ring { inset: 30%; border-width: 1.2px; }
+.urt-dot .urt-core { position: absolute; top: 0; bottom: 0; right: 0; width: 20px; border-radius: 999px 0 0 999px; background: var(--urt-mat);
+  box-shadow: -4px 0 18px -6px var(--urt-glow), 0 0 0 1px color-mix(in srgb, var(--urt-acc) 24%, transparent) inset, 6px 0 10px -6px rgba(255, 255, 255, .9) inset;
+  transition: width .6s cubic-bezier(.3, 1.5, .4, 1), border-radius .6s, box-shadow .6s; }
+.urt-dot[data-edge="l"] .urt-core { right: auto; left: 0; border-radius: 0 999px 999px 0; box-shadow: 4px 0 18px -6px var(--urt-glow), 0 0 0 1px color-mix(in srgb, var(--urt-acc) 24%, transparent) inset, -6px 0 10px -6px rgba(255, 255, 255, .9) inset; }
+.urt-dot .urt-ring { position: absolute; top: 30%; bottom: 30%; right: 8px; width: 3px; border-radius: 3px;
+  background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--urt-acc) 85%, #fff), transparent); box-shadow: 0 0 8px var(--urt-glow); transition: right .6s, opacity .4s; }
+.urt-dot[data-edge="l"] .urt-ring { right: auto; left: 8px; }
+.urt-dot.slim .urt-core { width: 6px; }
+.urt-dot.slim .urt-ring { right: 1.5px; } .urt-dot.slim[data-edge="l"] .urt-ring { left: 1.5px; }
+.urt-dot.press .urt-core, .urt-dot:hover .urt-core { width: 28px; }
+.urt-dot.press .urt-ring, .urt-dot:hover .urt-ring { right: 12px; } .urt-dot[data-edge="l"].press .urt-ring, .urt-dot[data-edge="l"]:hover .urt-ring { left: 12px; }
+.urt-dot:focus-visible { outline: none; } .urt-dot:focus-visible .urt-core { box-shadow: 0 0 0 2px var(--urt-acc); }
 /* gjendjet e vërteta (vetëm kur po ndodh diçka) */
 .urt-dot[data-st="retrieving"] .urt-ring, .urt-dot[data-st="understanding"] .urt-ring { animation: urtBreath 1.6s ease-in-out infinite; }
-.urt-dot[data-st="responding"] .urt-core, .urt-dot[data-st="executing"] .urt-core { animation: urtFlow 2.4s ease-in-out infinite; }
-.urt-dot[data-st="success"] .urt-ring { border-color: color-mix(in srgb, #3c9a6a 70%, var(--urt-acc)); }
-.urt-dot[data-st="error"] .urt-ring { border-color: #c0563f; }
-@keyframes urtBreath { 50% { inset: 20%; } }
-@keyframes urtFlow { 0%, 100% { border-radius: 50%; } 33% { border-radius: 56% 44% 52% 48% / 46% 54% 46% 54%; } 66% { border-radius: 46% 54% 44% 56% / 54% 46% 54% 46%; } }
+.urt-dot[data-st="responding"] .urt-ring, .urt-dot[data-st="executing"] .urt-ring { animation: urtFlow 1.8s ease-in-out infinite; }
+.urt-dot[data-st="success"] .urt-ring { background: linear-gradient(180deg, transparent, #3c9a6a, transparent); }
+.urt-dot[data-st="error"] .urt-ring { background: linear-gradient(180deg, transparent, #c0563f, transparent); }
+@keyframes urtBreath { 50% { top: 20%; bottom: 20%; } }
+@keyframes urtFlow { 0%, 100% { top: 30%; bottom: 30%; } 50% { top: 14%; bottom: 46%; } }
 
 /* — sipërfaqja: shtresë e plotë e prerë nga forma e lëngut (pikë → qafë → sipërfaqe) — */
 .urt-layer { position: fixed; inset: 0; z-index: 87; background: var(--urt-mat); color: var(--urt-ink); }

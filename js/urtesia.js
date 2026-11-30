@@ -115,13 +115,13 @@
       if (!t.length) return [];
       return Reg.items.filter((x) => !kinds || kinds.includes(x.kind)).map((x) => {
         const hay = x.n + " " + N(x.desc || "") + " " + N(x.book || "");
-        let s = 0; t.forEach((w) => { const st = w.slice(0, Math.max(4, w.length - 2)); if (x.n.includes(st)) s += 2; else if (hay.includes(st)) s += 1; });
+        let s = 0; t.forEach((w) => { const st = w.slice(0, Math.max(4, Math.ceil(w.length * 0.62))); if (x.n.includes(st)) s += 2; else if (hay.includes(st)) s += 1; });
         if (x.n === N(q)) s += 4;
         return { x, s: s / t.length };
       }).filter((o) => o.s >= 0.75).sort((a, b) => b.s - a.s || a.x.title.length - b.x.title.length).slice(0, 6);
     },
   };
-  const STOPW = new Set(N("një nje për per me më mua te të ne në nga dhe ose që qe se si ku cili cila çfarë cfare libri librin faqen faqja hap hape më hap gjej kërko kerko lexoj dua tregomë tregome mund ma ta i e a").split(" "));
+  const STOPW = new Set(N("një nje për per me më mua te të ne në nga dhe ose që qe se si ku cili cila çfarë cfare libri librin faqen faqja hap hape më hap gjej kërko kerko lexoj dua tregomë tregome mund ma ta i e a shumë shume dikë dike është eshte kam ke kemi jam jemi ishte duhet mirë mire keq sot nesër neser kur pse").split(" "));
 
   /* ------------------------------------------------------------------ kuptimi lokal i kërkesave (pa model, pa internet) */
   const VERB_OPEN = /\b(hap|hape|me hap|ma hap|shko|cho|coj|dua te lexoj|dua te shoh|shfaq)\b/;
@@ -207,11 +207,12 @@
       try { d = await A().day(off); } catch (e) { return { parts: ["Nuk arrita t'i marr të dhënat e kalendarit."] }; }
       const w = off === -1 ? "Dje" : off >= 0 ? DAYWORD[off].charAt(0).toUpperCase() + DAYWORD[off].slice(1) : "";
       const bits = [];
+      const mem = (d.kal || d.title || d.memory || "").replace(/\.\s*$/, "");
       if (d.feast) bits.push(`${w} kremtojmë: ${d.feast}.`);
-      if (d.memory && d.memory !== d.feast) bits.push(`${d.feast ? "Kujtojmë edhe" : w + " kujtojmë"}: ${d.memory}.`);
+      if (mem && mem !== d.feast) bits.push(`${d.feast ? "Kujtojmë edhe" : w + " kujtojmë"}: ${mem}.`);
       if (d.fast) bits.push(`Kreshma e ditës: ${d.fast}${d.period ? " · " + d.period : ""}.`);
-      if (!off && /\b(ungjill|lexim)/.test(n) && d.gospel) bits.push(`Ungjilli: ${d.gospel}.`);
-      if (!off && /\b(apostull|lexim)/.test(n) && d.apostle) bits.push(`Apostulli: ${d.apostle}.`);
+      if (/\b(ungjill|lexim)/.test(n) && (d.kalEv || d.gospel)) bits.push(`Ungjilli: ${d.kalEv || d.gospel}.`);
+      if (/\b(apostull|lexim)/.test(n) && (d.kalAp || d.apostle)) bits.push(`Apostulli: ${d.kalAp || d.apostle}.`);
       if (!bits.length) bits.push("Nuk gjeta të dhëna për këtë ditë në kalendar.");
       out.parts.push(bits.join(" "));
       out.acts.push({ t: "Hap kalendarin", go: d.calendar });
@@ -245,13 +246,13 @@
         if (/\blutj/.test(s)) kinds = ["lutje", "shërbesë", "faqe"];
         else if (/\bsherbes/.test(s)) kinds = ["shërbesë", "lutje", "faqe"];
         const hits = Reg.search(q.replace(/\b(lutje|lutjen|shërbesën|sherbesen)\b/gi, (w) => (kinds ? "" : w)).trim() || q, kinds);
-        if (!hits.length) { say(`Nuk gjeta në aplikacion diçka për «${q}».`); continue; }
+        if (!hits.length) { found = null; if (conv) conv.lastFound = null; say(`Nuk gjeta në aplikacion diçka për «${q}».`); continue; }
         found = hits[0].x; if (conv) conv.lastFound = found;
         const clear = hits.length === 1 || hits[0].s - hits[1].s >= 0.5;
         if (VERB_OPEN.test(s) && clear) { const ok = await verifyGo(found.route); say(ok ? `Po hap «${found.title}».` : `Nuk arrita ta hap «${found.title}».`); }
         else if (/\bku (eshte|e gjej|gjendet)\b/.test(s)) {
           const el = [...D.querySelectorAll(`a[href="${CSS.escape(found.route)}"]`)].find((a) => a.offsetParent);
-          say(`«${found.title}»${found.group ? " e ke te Lexo → " + found.group : ""}.`); if (el) UI.guide(el);
+          say(el ? `«${found.title}» e ke këtu në ekran; po ta tregoj.` : found.group ? `«${found.title}» e gjen te Lexo, në grupin «${found.group}».` : `«${found.title}» mund ta hapësh nga këtu:`); if (el) UI.guide(el);
           out.acts.push({ t: "Hape", go: found.route });
         } else {
           if (clear && steps.length > 1) say(`Gjeta «${found.title}»${found.book ? " (" + found.book + ")" : ""}.`);
@@ -314,9 +315,11 @@
   /* ------------------------------------------------------------------ ndërfaqja: pika e gjallë dhe formimi i lëngshëm */
   const UI = {};
   let dot, layer, panel, body, input, conv = null, open = false, state = "dormant";
-  const dotSize = () => (innerWidth < 380 ? 46 : 52);
+  // forma: pikë drite e ngjitur pas anës së ekranit (jo rreth tjetër pranë diskut të muzikës)
+  const TB = () => ({ bw: 40, h: innerWidth < 380 ? 58 : 64, cw: 20 });
   const springs = { u: 0, v: 0, target: 0 };
-  let P = null, Dp = { x: 0, y: 0 }, raf = 0, lastT = 0;
+  let P = null, Dp = { x: 0, y: 0, edge: "r", slim: false }, raf = 0, lastT = 0;
+  const coreR = () => { const t = TB(), w = Dp.slim ? 6 : t.cw; return { x: Dp.edge === "l" ? Dp.x : Dp.x + t.bw - w, y: Dp.y, w, h: t.h }; };
 
   function setState(s) { state = s; if (dot) dot.dataset.st = s; if (layer) layer.dataset.st = s; }
 
@@ -339,35 +342,56 @@
     bindDot(); bindPanel();
   }
 
-  /* — vendi: aty ku nuk mbulon ikona, tekst, butona, diskun e muzikës, radion, navigimin, tastierën — */
-  const AVOID = "a, button, input, textarea, select, [role=button], img, svg, p, h1, h2, h3, h4, li, blockquote, .verse, .reel-text, .reel-rail, .reel-ref, #musicDisc, #radioPill, .nav, .ic-img, .ib-stack, .door, .qk, .tile, video, canvas, iframe, label";
-  function free(x, y, s) {
-    const pts = [[0.5, 0.5], [0.1, 0.1], [0.9, 0.1], [0.1, 0.9], [0.9, 0.9], [0.5, 0], [0.5, 1], [0, 0.5], [1, 0.5]];
-    for (const [a, b] of pts) {
-      const px = x + a * s, py = y + b * s;
-      if (px < 0 || py < 0 || px > innerWidth || py > innerHeight) return false;
-      const els = D.elementsFromPoint(px, py).filter((e) => e !== dot && !dot.contains(e) && !layer.contains(e));
-      if (els[0] && els[0].closest(AVOID)) return false;
+  /* — vendi: matet gjeometria e vërtetë e diskut të muzikës, radios, butonave të Kreut, navigimit, kërkimit dhe paneleve;
+       pastaj kontrollohet që nën të të mos ketë tekst, ikona apo kontrolle. Kur s'ka vend të plotë, mbetet vetëm një fije drite. — */
+  const PROT = "#musicDisc, #radioPill, .reel-rail, .rail-btn, .nav, .back-btn, .pf-find, .sheet:not([hidden]), #musicSheet:not([hidden]), .toast, .urt-bub, .fx-cl-head, .page-head";
+  const CONTENT = "a, button, input, textarea, select, [role=button], img, svg, p, h1, h2, h3, h4, li, blockquote, .verse, .reel-text, .reel-ref, .ic-img, .ib-stack, .door, .qk, .tile, video, canvas, iframe, label";
+  function protRects() {
+    const out = [];
+    D.querySelectorAll(PROT).forEach((e) => {
+      if (e.hidden || dot.contains(e) || layer.contains(e)) return;
+      const r = e.getBoundingClientRect(); if (!r.width || !r.height) return;
+      const cs = getComputedStyle(e); if (cs.visibility === "hidden" || cs.display === "none" || +cs.opacity === 0) return;
+      out.push(r);
+    });
+    return out;
+  }
+  const hitR = (c, R, m) => R.some((r) => c.x < r.right + m && c.x + c.w > r.left - m && c.y < r.bottom + m && c.y + c.h > r.top - m);
+  function contentFree(c) {
+    for (const fx of [0.2, 0.5, 0.85]) for (const fy of [0.05, 0.3, 0.5, 0.7, 0.95]) {
+      const px = clamp(c.x + fx * c.w, 1, innerWidth - 1), py = c.y + fy * c.h;
+      const els = D.elementsFromPoint(px, py).filter((e) => !dot.contains(e) && !layer.contains(e));
+      if (els[0] && els[0].closest(CONTENT)) return false;
     }
     return true;
   }
   function place(force) {
     if (!dot || open) return;
-    const s = dotSize(), nav = $(".nav"), nb = nav && nav.offsetParent ? nav.getBoundingClientRect() : null;
-    const vv = window.visualViewport, H = vv ? vv.height : innerHeight;
-    const bottom = Math.min(nb && nb.top > innerHeight * 0.5 ? nb.top : H, H) - 14;
-    const sideNav = nb && nb.top < innerHeight * 0.5 && nb.width < 140 ? nb.right : 0;
-    const pin = ls.get(K("pos"), null);
-    const cands = [];
-    if (pin) cands.push([pin.x * innerWidth, pin.y * innerHeight]);
-    for (let k = 0; k < 9; k++) { const y = bottom - s - k * (s + 18); cands.push([innerWidth - s - 14, y], [Math.max(14, sideNav + 14), y]); }
-    let pick = cands.find(([x, y]) => y > 60 && free(clamp(x, 6, innerWidth - s - 6), y, s));
-    if (!pick) pick = [innerWidth - s - 14, bottom - s - 2 * (s + 18)];
-    const x = clamp(pick[0], 6, innerWidth - s - 6), y = clamp(pick[1], 60, H - s - 8);
-    if (!force && Math.hypot(x - Dp.x, y - Dp.y) < 2) return;
-    Dp = { x, y };
-    dot.style.setProperty("--s", s + "px");
+    const t = TB(), vv = window.visualViewport, H = vv ? vv.height : innerHeight, W = innerWidth;
+    const R = protRects(), pin = ls.get(K("pos"), null);
+    const fr = [0.55, 0.47, 0.63, 0.39, 0.71, 0.31, 0.79];
+    const edges = pin && pin.edge ? [pin.edge, pin.edge === "l" ? "r" : "l"] : ["r", "l"];
+    const cand = [];
+    edges.forEach((e, i) => { if (!i && pin && pin.y != null) cand.push([e, pin.y * H]); fr.forEach((f) => cand.push([e, f * H - t.h / 2])); });
+    const rectOf = (e, y, slim) => { const w = slim ? 6 : t.cw; return { x: e === "l" ? 0 : W - w, y, w, h: t.h }; };
+    let pick = null;
+    const reading = CALM.test(route()) && !pin;   // në lutje e lexim: vetëm fije drite, që të mos afrohet te teksti
+    if (!reading) for (const [e, y] of cand) { if (y < 56 || y + t.h > H - 8) continue; const c = rectOf(e, y, false); if (!hitR(c, R, 12) && contentFree(c)) { pick = [e, y, false]; break; } }
+    if (!pick) for (const [e, y] of cand) { if (y < 56 || y + t.h > H - 8) continue; if (!hitR(rectOf(e, y, true), R, 10)) { pick = [e, y, true]; break; } }
+    if (!pick) pick = ["r", 0.55 * H - t.h / 2, true];
+    const [edge, y, slim] = pick, x = edge === "l" ? 0 : W - t.bw;
+    if (!force && edge === Dp.edge && slim === Dp.slim && Math.abs(y - Dp.y) < 2 && Math.abs(x - Dp.x) < 2) return;
+    Dp = { x, y, edge, slim };
+    dot.dataset.edge = edge; dot.classList.toggle("slim", slim);
+    dot.style.setProperty("--h", t.h + "px");
     dot.style.transform = `translate3d(${f1(x)}px, ${f1(y)}px, 0)`;
+  }
+
+  // rikontroll i lehtë: lëviz vetëm kur vendi zihet (p.sh. hapet një panel, del disku) ose kur fija mund të bëhet pikë e plotë
+  function recheck() {
+    if (!dot || open || dot.hidden || D.hidden) return;
+    const c = coreR(), R = protRects();
+    if (Dp.slim || hitR(c, R, 8) || (!Dp.slim && !contentFree(c))) place();
   }
 
   function bindDot() {
@@ -376,11 +400,11 @@
     dot.addEventListener("pointermove", (e) => {
       if (!st) return; const dx = e.clientX - st.x, dy = e.clientY - st.y;
       if (!st.drag && Math.hypot(dx, dy) > 7) { st.drag = true; dot.classList.add("drag"); }
-      if (st.drag) { Dp = { x: clamp(st.ox + dx, 4, innerWidth - dotSize() - 4), y: clamp(st.oy + dy, 50, innerHeight - dotSize() - 4) }; dot.style.transform = `translate3d(${f1(Dp.x)}px, ${f1(Dp.y)}px, 0)`; }
+      if (st.drag) { Dp = Object.assign({}, Dp, { x: clamp(st.ox + dx, 0, innerWidth - TB().bw), y: clamp(st.oy + dy, 56, innerHeight - TB().h - 8) }); dot.style.transform = `translate3d(${f1(Dp.x)}px, ${f1(Dp.y)}px, 0)`; }
     });
     const up = () => {
       if (!st) return; dot.classList.remove("press", "drag");
-      if (st.drag) ls.set(K("pos"), { x: Dp.x / innerWidth, y: Dp.y / innerHeight });
+      if (st.drag) { ls.set(K("pos"), { edge: Dp.x + TB().bw / 2 < innerWidth / 2 ? "l" : "r", y: Dp.y / innerHeight }); place(true); }
       else if (open) UI.close(); else UI.open();
       st = null;
     };
@@ -404,14 +428,12 @@
   function circlePath(cx, cy, r) { return rrPath(cx - r, cy - r, 2 * r, 2 * r, r); }
 
   function targetRect() {
-    const vv = window.visualViewport, H = vv ? vv.height : innerHeight, W = innerWidth, s = dotSize();
-    const w = Math.min(440, W - 20), above = Dp.y > H * 0.42;
-    const cx = Dp.x + s / 2;
-    const x = clamp(cx - w / 2, 10, W - w - 10);
+    const vv = window.visualViewport, H = vv ? vv.height : innerHeight, W = innerWidth, c = coreR();
+    const w = Math.min(440, W - 20), roomUp = c.y - 14 - 54, roomDown = H - (c.y + c.h + 14) - 12, above = roomUp >= roomDown;
+    const x = clamp(c.x + c.w / 2 - w / 2, 10, W - w - 10);
     const content = panel ? $(".urt-hd", panel).offsetHeight + body.scrollHeight + ($(".urt-in", panel).hidden ? 0 : $(".urt-in", panel).offsetHeight) + 22 : 300;
-    const maxH = above ? Dp.y - 18 - 54 : H - (Dp.y + s + 18) - 12;
-    const h = clamp(content, 190, Math.min(maxH, 640));
-    const y = above ? Dp.y - 18 - h : Dp.y + s + 18;
+    const h = clamp(content, 190, Math.min(above ? roomUp : roomDown, 640));
+    const y = above ? c.y - 14 - h : c.y + c.h + 14;
     return { x, y, w, h, above };
   }
   function frame(t) {
@@ -427,28 +449,28 @@
   }
   const kick = () => { if (!raf) raf = requestAnimationFrame(frame); };
   function draw() {
-    const u = springs.u, s = dotSize(), r0 = s / 2, cx = Dp.x + r0, cy = Dp.y + r0;
+    const u = springs.u, c = coreR();
     const T = P || targetRect(); P = T;
     const up = T.above, edgeNear = up ? T.y + T.h : T.y;
-    // buza e afërt lind pranë pikës; gjerësia vjen e para, lartësia pas (si lëng që derdhet)
+    const cx = c.x + c.w / 2;
+    // pika e anës fryhet, nxjerr një kapsulë që derdhet lart/poshtë; gjerësia vjen e para, lartësia pas
     const gw = sm(0.0, 0.55, u), gh = sm(0.12, 0.92, u);
-    const startW = s * 1.15, startH = s * 0.72;
+    const startW = 54, startH = 34;
     const w = lerp(startW, T.w, gw), h = Math.max(8, lerp(startH, T.h, gh));
-    const x = lerp(cx - startW / 2, T.x, gw);
-    const near = lerp(up ? cy - r0 - 4 : cy + r0 + 4, edgeNear, sm(0, 0.5, u));
+    const x = lerp(clamp(cx - startW / 2, 4, innerWidth - startW - 4), T.x, gw);
+    const near = lerp(up ? c.y - 6 : c.y + c.h + 6, edgeNear, sm(0, 0.5, u));
     const y = up ? near - h : near;
     const rad = lerp(startH / 2, 26, sm(0.2, 0.7, u));
-    // qafa: e trashë në fillim, hollohet dhe këputet rreth u≈0.8
-    const nk = 1 - sm(0.5, 0.82, u);
+    const nk = 1 - sm(0.5, 0.82, u);   // qafa hollohet dhe këputet rreth u≈0.8
     let path = rrPath(x, y, w, h, rad);
     if (nk > 0.02) {
-      const ya = up ? cy - r0 * 0.6 : cy + r0 * 0.6, yb = up ? y + h - rad * 0.3 : y + rad * 0.3;
-      path += neckPath(clamp(cx, x + rad, x + w - rad), ya, s * 0.62 * nk + 2, yb, Math.min(w * 0.5, s * 1.3) * (0.4 + 0.6 * nk));
-      path += circlePath(cx, cy, r0 * (1 + 0.08 * nk));
+      const bul = 10 * nk, bw = c.w + bul, bx = Dp.edge === "l" ? c.x : c.x - bul;
+      const ya = up ? c.y + 8 : c.y + c.h - 8, yb = up ? y + h - rad * 0.3 : y + rad * 0.3;
+      path += neckPath(clamp(bx + bw / 2, x + rad, x + w - rad), ya, bw * 0.8 * nk + 2, yb, Math.min(w * 0.5, 70) * (0.4 + 0.6 * nk));
+      path += rrPath(bx, c.y - 4 * nk, bw, c.h + 8 * nk, bw / 2);
     }
     layer.style.clipPath = layer.style.webkitClipPath = `path('${path}')`;
     panel.style.cssText = `left:${f1(T.x)}px;top:${f1(T.y)}px;width:${f1(T.w)}px;height:${f1(T.h)}px;filter:${u < 0.97 ? `blur(${f1(6 * (1 - sm(0.45, 0.97, u)))}px)` : "none"}`;
-    dot.style.setProperty("--stretch", f1(1 + 0.12 * Math.sin(Math.PI * clamp(u, 0, 1)) * (up ? -1 : 1)));
   }
   let ro = null;
   UI.open = (seed) => {
@@ -648,8 +670,9 @@
   function bubble(text) {
     if (!dot || open) return;
     const b = D.createElement("button"); b.type = "button"; b.className = "urt-bub"; b.textContent = text;
-    const s = dotSize(), above = Dp.y > innerHeight * 0.4, w = Math.min(300, innerWidth - 24);
-    b.style.cssText = `left:${clamp(Dp.x + s / 2 - w + 30, 12, innerWidth - w - 12)}px;${above ? `bottom:${innerHeight - Dp.y + 10}px` : `top:${Dp.y + s + 10}px`};width:${w}px;--ox:${f1(Dp.x + s / 2 - clamp(Dp.x + s / 2 - w + 30, 12, innerWidth - w - 12))}px`;
+    const c = coreR(), above = c.y > innerHeight * 0.4, w = Math.min(300, innerWidth - 24), cx = c.x + c.w / 2;
+    const left = clamp(cx - w / 2, 12, innerWidth - w - 12);
+    b.style.cssText = `left:${left}px;${above ? `bottom:${innerHeight - c.y + 10}px` : `top:${c.y + c.h + 10}px`};width:${w}px;--ox:${f1(cx - left)}px`;
     b.dataset.side = above ? "up" : "down";
     D.body.appendChild(b); setState("greeting");
     requestAnimationFrame(() => b.classList.add("in"));
@@ -687,6 +710,9 @@
     const pr = A().profile(); pid = pr.id; pname = pr.name || "";
     build(); applyShow(); Reg.build();
     A().onProfile(setProfile);
+    // kur ndizet/fiket muzika ose radioja, vendi rimatet (disku dhe radioja nuk mbulohen kurrë)
+    try { window.Music && Music.onChange(() => setTimeout(() => place(), 350)); } catch (e) { /* */ }
+    try { window.Radio && Radio.onChange(() => setTimeout(() => place(), 350)); } catch (e) { /* */ }
     addEventListener("hashchange", onRoute);
     addEventListener("resize", () => { if (open) { P = targetRect(); draw(); } else place(true); });
     if (window.visualViewport) visualViewport.addEventListener("resize", () => { if (open) { P = targetRect(); draw(); } });
@@ -694,6 +720,7 @@
     onRoute();
     setTimeout(proactive, 4500);
     setInterval(proactive, 5 * 60e3);
+    setInterval(recheck, 3000);
   }
   window.Urtesia = { open: () => UI.open(), close: () => UI.close(), send: (t) => { UI.open(); return send(t); }, get state() { return state; } };
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", () => setTimeout(start, 1200)); else setTimeout(start, 1200);

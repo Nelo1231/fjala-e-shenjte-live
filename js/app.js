@@ -14193,12 +14193,17 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       const dt = new Date(); dt.setHours(12, 0, 0, 0); dt.setDate(dt.getDate() + (off | 0));
       let f = {}; try { f = Fast.info(dt) || {}; } catch (e) { /* */ }
       const sx = await sxDay(dt.getMonth() + 1, dt.getDate()).catch(() => null);
-      const o = { date: dt.toISOString().slice(0, 10), weekday: dt.toLocaleDateString("sq-AL", { weekday: "long" }), feast: f.feast || "",
+      await load("kalendari").catch(() => null);
+      let kd = null; try { kd = calDay(dt); } catch (e) { /* */ }
+      const o = { kal: (kd && kd.x) || "", kalAp: (kd && kd.ap) || "", kalEv: (kd && kd.ev) || "", date: dt.toISOString().slice(0, 10), weekday: dt.toLocaleDateString("sq-AL", { weekday: "long" }), feast: f.feast || "",
         memory: sx ? capFirst(sxTitleOf(sx)) : "", fast: f.level ? (f.level.k === "free" ? "Pa kreshmë" : f.level.name) : "", period: f.period || "",
         calendar: `#/kalendari/${dt.getMonth() + 1}/${dt.getDate()}` };
       if (!(off | 0)) {
         const t = Today.data || await Promise.race([Today.load().catch(() => null), new Promise((r) => setTimeout(() => r(null), 2500))]);
-        if (t) { o.apostle = t.epistle ? Today.niceDisplay(t.epistle) : ""; o.gospel = t.gospel ? Today.niceDisplay(t.gospel) : ""; o.apostleRoute = "#/dita/apostulli"; o.gospelRoute = "#/dita/ungjilli"; }
+        const MO = ["janar", "shkurt", "mars", "prill", "maj", "qershor", "korrik", "gusht", "shtator", "tetor", "nëntor", "dhjetor"];
+        const dm = t && /(\d{1,2})\s+(\p{L}+)\s+(\d{4})/u.exec(String(t.date || ""));
+        const same = !dm || (+dm[1] === dt.getDate() && MO.indexOf(dm[2].toLowerCase()) === dt.getMonth() && +dm[3] === dt.getFullYear());
+        if (t && same) { o.title = t.title || ""; o.apostle = t.epistle ? Today.niceDisplay(t.epistle) : ""; o.gospel = t.gospel ? Today.niceDisplay(t.gospel) : ""; o.apostleRoute = "#/dita/apostulli"; o.gospelRoute = "#/dita/ungjilli"; }
       }
       return o;
     };
