@@ -464,3 +464,80 @@ a, button, [role="button"], [role="radio"], [role="tab"], summary, label, .tile,
   .pf-bar { bottom: calc(var(--safe-b, 0px) + 76px) !important; }
   .pf-chips { bottom: calc(var(--safe-b, 0px) + 128px) !important; }
 }
+
+/* ===================== Dyert: një komponent i vetëm, premium, kudo (Lexo · Shpirti · Shërbesat · qendrat) ===================== */
+.doors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 16px 20px; }
+@media (min-width: 640px) { .doors { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.door { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; min-height: 132px; padding: 14px 14px 13px;
+  border-radius: 22px; text-decoration: none; color: #f7efdf;
+  background: radial-gradient(130% 100% at 0% 0%, rgba(222, 178, 92, .20), transparent 58%), linear-gradient(162deg, #521b25 0%, #2e1016 58%, #1d0a0f 100%);
+  border: 1px solid rgba(233, 198, 124, .26);
+  box-shadow: inset 0 1px 0 rgba(255, 236, 200, .14), 0 12px 26px -14px rgba(48, 12, 14, .7);
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1), box-shadow .18s; }
+.door::after { content: ""; position: absolute; inset: auto -20% -60% 30%; height: 90%; z-index: -1; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(233, 190, 100, .13), transparent); }
+.door:active { transform: scale(.97); }
+@media (hover: hover) { .door:hover { transform: translateY(-2px); box-shadow: inset 0 1px 0 rgba(255, 236, 200, .16), 0 0 0 1px rgba(233, 198, 124, .5), 0 16px 30px -14px rgba(48, 12, 14, .75); } }
+.door .dm { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-style: normal; color: #f1cc72;
+  background: radial-gradient(circle at 35% 28%, rgba(255, 232, 176, .24), rgba(0, 0, 0, .28) 75%);
+  border: 1px solid rgba(241, 204, 114, .6); box-shadow: 0 0 0 4px rgba(241, 204, 114, .07), 0 0 14px rgba(241, 204, 114, .18); }
+.door .dm svg { width: 21px; height: 21px; color: inherit; fill: none; }
+.door .dm .pt-ico { width: 22px; height: 22px; }
+.door .dm-n { font: 600 16px/1 var(--font-cap); color: #f1cc72; font-style: normal; }
+.door b { display: block; margin-top: auto; padding-top: 14px; font: 500 15px/1.22 var(--font-cap); letter-spacing: .035em; color: #fbf3e2;
+  overflow-wrap: normal; word-break: keep-all; hyphens: manual; text-shadow: 0 1px 2px rgba(0, 0, 0, .3); }
+.door small { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 4px;
+  font-size: 12px; line-height: 1.32; color: rgba(247, 236, 214, .72); }
+/* numri tek: dera e fundit zë gjithë rreshtin, si rresht i shtrirë */
+@media (max-width: 639px) {
+  .doors > .door:last-child:nth-child(odd) { grid-column: 1 / -1; min-height: 0; display: grid; grid-template-columns: 42px minmax(0, 1fr); column-gap: 13px; align-items: center; }
+  .doors > .door:last-child:nth-child(odd) .dm { grid-row: 1 / 3; }
+  .doors > .door:last-child:nth-child(odd) b { padding-top: 0; align-self: end; }
+  .doors > .door:last-child:nth-child(odd) small { align-self: start; }
+  .doors > .door:last-child:nth-child(odd):not(:has(small)) b { grid-row: 1 / 3; align-self: center; }
+}
+.door.locked { filter: grayscale(.55) brightness(.85); }
+.door[hidden] { display: none !important; }
+.sp-compact .doors { margin-left: 12px; margin-right: 12px; }
+
+/* shiriti i familjes: faqet motra, të dukshme sipër, pa u fshehur */
+.fam-bar { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 2px 16px 12px; padding: 2px 0; -webkit-mask: linear-gradient(90deg, #000 92%, transparent); mask: linear-gradient(90deg, #000 92%, transparent); }
+.fam-bar::-webkit-scrollbar { display: none; }
+.fam-bar a { flex: none; padding: 7px 14px; border-radius: 999px; text-decoration: none; font: 500 12.5px/1 var(--font-cap); letter-spacing: .04em;
+  color: var(--accent, #7a2430); border: 1px solid color-mix(in srgb, var(--accent, #7a2430) 30%, transparent); background: color-mix(in srgb, var(--accent, #7a2430) 6%, transparent); }
+.fam-bar a[aria-current] { color: #fbf3e2; border-color: rgba(233, 198, 124, .5); background: linear-gradient(162deg, #521b25, #2e1016); box-shadow: 0 4px 12px -6px rgba(48, 12, 14, .7); }
+.svc-hub .hub-h:first-child { margin-top: 6px; }
+
+/* ===================== «Sot» te Lexo: hyrjet e ditës në stilin e dyerve ===================== */
+.qks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 16px 16px; }
+@media (min-width: 640px) { .qks { grid-template-columns: repeat(4, minmax(0, 1fr)); } .qks .qk-wide { grid-column: 1 / -1; } }
+.qk { position: relative; overflow: hidden; display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 11px; align-items: center; min-height: 66px; padding: 11px 12px;
+  border-radius: 18px; text-decoration: none; color: #f7efdf;
+  background: radial-gradient(130% 110% at 0% 0%, rgba(222, 178, 92, .18), transparent 58%), linear-gradient(162deg, #521b25 0%, #2e1016 60%, #1d0a0f 100%);
+  border: 1px solid rgba(233, 198, 124, .26); box-shadow: inset 0 1px 0 rgba(255, 236, 200, .14), 0 10px 22px -14px rgba(48, 12, 14, .7);
+  transition: transform .18s cubic-bezier(.2, .8, .2, 1); }
+.qk:active { transform: scale(.97); }
+.qk .dm { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-style: normal; color: #f1cc72;
+  background: radial-gradient(circle at 35% 28%, rgba(255, 232, 176, .24), rgba(0, 0, 0, .28) 75%);
+  border: 1px solid rgba(241, 204, 114, .6); box-shadow: 0 0 0 4px rgba(241, 204, 114, .07); }
+.qk .dm svg { width: 20px; height: 20px; }
+.qk .dm .qk-sym { width: 26px; height: 26px; color: var(--jr-a, #f1cc72); }
+.qk .dm-n { font: 600 16px/1 var(--font-cap); color: #f1cc72; font-style: normal; }
+.qk > span { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.qk b { font: 500 13.5px/1.2 var(--font-cap); letter-spacing: .035em; color: #fbf3e2; }
+.qk small { font-size: 11.5px; line-height: 1.3; color: rgba(247, 236, 214, .72); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.qk-wide { grid-column: 1 / -1; min-height: 74px; grid-template-columns: 50px minmax(0, 1fr); }
+.qk-wide .dm { width: 50px; height: 50px; }
+.qk-wide b { font-size: 15px; }
+.qk-day { display: flex; flex-direction: column; align-items: center; font: 600 19px/1 var(--font-cap); color: #f1cc72; font-style: normal; }
+.qk-day small { font-size: 8.5px; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 2px; color: rgba(241, 204, 114, .85); }
+.qk.feast .dm { border-color: #f1cc72; box-shadow: 0 0 0 4px rgba(241, 204, 114, .14), 0 0 16px rgba(241, 204, 114, .35); }
+.qk-new { position: absolute; top: 8px; right: 9px; padding: 3px 7px; border-radius: 999px; font: 700 9px/1 system-ui, sans-serif; letter-spacing: .08em; color: #2a0f14; background: linear-gradient(145deg, #f6e7bd, #d9b45e); }
+.qk.fresh .dm { animation: qkPulse 2.4s ease-in-out infinite; }
+@keyframes qkPulse { 50% { box-shadow: 0 0 0 6px rgba(241, 204, 114, .16), 0 0 18px rgba(241, 204, 114, .4); } }
+@media (prefers-reduced-motion: reduce) { .qk.fresh .dm { animation: none; } }
+.qk-new { top: auto; right: auto; bottom: 7px; left: 14px; padding: 2px 6px; font-size: 8.5px; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); }
+
+/* Biblioteka e Nolit: teksti i shtypur dhe skanimi origjinal brenda të njëjtit libër */
+.noli-sh { margin: 12px 4px 6px; font: 500 11.5px/1 var(--font-cap); letter-spacing: .12em; text-transform: uppercase; color: var(--accent, #7a2430); opacity: .85; }
+.noli-sh:first-of-type { margin-top: 8px; }

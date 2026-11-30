@@ -124,12 +124,16 @@ def service(path):
     return {"t": title, "s": saint, "src": src, "b": blocks}
 
 
+# shërbesa jo zyrtare: nuk futen kurrë (kërkesë e autorit)
+HIQ = {"11-09-sherbesa-e-shen-nektarit"}
+
+
 def main():
     try:
         prev = json.load(open(OUT, encoding="utf-8"))
     except Exception:
         prev = {"items": []}
-    have = {x["id"]: x for x in prev.get("items", [])}
+    have = {x["id"]: x for x in prev.get("items", []) if x.get("id") not in HIQ}
     links = set()
     for mo in MONTHS:
         try:
@@ -147,6 +151,8 @@ def main():
     for path in sorted(links):
         y, mm, dd, slug = re.match(r"/troparet/(\d{4})-(\d\d)-(\d\d)-(.+)/", path).groups()
         sid = f"{mm}-{dd}-{slug}"
+        if sid in HIQ or "nektar" in slug:
+            continue
         try:
             sv = service(path)
         except Exception:
