@@ -130,6 +130,12 @@
     return ["ikonat_shqiptare", "hapesira", "shkretetira", "hyjlindesja", "pyjet", "deti", "gruri", "kishat_shqiperi", "malet", "hardhia", "delet", "shiu", "hena",
       "zogjte", "kishat", "rruga_qumeshtit", "bimet", "kishat_bota", "yjet", "kafshet", "krishti", "toka", "agimi", "apostujt"].includes(m[1]);
   }
+  // Mediat «online»: këto dosje NUK futen në APK (tools/build_apk.sh e lexon këtë rresht). Merren nga faqja live kur hapen
+  // për herë të parë dhe ruhen në telefon; «keep» mbeten në APK që Kreu dhe kartat të kenë ikona edhe pa internet.
+  const MEDIA_ONLINE = {"dirs": ["ikonat_shqiptare", "shkolla", "mitropolite"], "keep": ["img/ikonat_shqiptare/5335.webp", "img/ikonat_shqiptare/3679.webp", "img/ikonat_shqiptare/1787.webp", "img/ikonat_shqiptare/4213.webp", "img/ikonat_shqiptare/4478.webp", "img/ikonat_shqiptare/1055.webp", "img/ikonat_shqiptare/1102.webp", "img/ikonat_shqiptare/1278.webp", "img/ikonat_shqiptare/1303.webp", "img/ikonat_shqiptare/1378.webp", "img/ikonat_shqiptare/1442.webp", "img/ikonat_shqiptare/1615.webp", "img/ikonat_shqiptare/1643.webp", "img/ikonat_shqiptare/1766.webp", "img/ikonat_shqiptare/1775.webp", "img/ikonat_shqiptare/1895.webp", "img/ikonat_shqiptare/1929.webp", "img/ikonat_shqiptare/2142.webp", "img/ikonat_shqiptare/321.webp", "img/ikonat_shqiptare/3678.webp", "img/ikonat_shqiptare/3684.webp", "img/ikonat_shqiptare/3815.webp", "img/ikonat_shqiptare/4023.webp", "img/ikonat_shqiptare/4178.webp", "img/ikonat_shqiptare/4197.webp", "img/ikonat_shqiptare/4357.webp", "img/ikonat_shqiptare/5010.webp", "img/ikonat_shqiptare/5161.webp", "img/ikonat_shqiptare/5334.webp", "img/ikonat_shqiptare/5670.webp", "img/ikonat_shqiptare/5766.webp", "img/ikonat_shqiptare/5826.webp", "img/ikonat_shqiptare/5839.webp", "img/ikonat_shqiptare/5870.webp", "img/ikonat_shqiptare/6161.webp", "img/ikonat_shqiptare/6164.webp", "img/ikonat_shqiptare/6167.webp", "img/ikonat_shqiptare/6521.webp", "img/ikonat_shqiptare/6720.webp", "img/ikonat_shqiptare/6782.webp", "img/ikonat_shqiptare/6795.webp", "img/ikonat_shqiptare/6903.webp", "img/ikonat_shqiptare/7168.webp", "img/ikonat_shqiptare/7191.webp", "img/ikonat_shqiptare/7561.webp", "img/shkolla/logo.webp"]};
+  const mediaKeep = new Set(MEDIA_ONLINE.keep);
+  const onlineOnly = (f) => { const m = String(f || "").match(/img\/([^/]+)\//); return !!m && MEDIA_ONLINE.dirs.includes(m[1]) && !mediaKeep.has(String(f).replace(/^.*?(img\/)/, "$1")); };
+  const photoFailed = new Set();
   function isDayIcon(im) { return !!(im && (im.sinaksari || im.date || /img\/apostujt\/ig_/.test(im.file || ""))); }
   const store = {
     get(k, d) { try { const v = localStorage.getItem("fs." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -513,8 +519,16 @@
       const check = (bg) => {
         if (bg.dataset.wchk) return; bg.dataset.wchk = 1;
         const m = (bg.style.backgroundImage || "").match(/url\(["']?([^"')]+)/);
-        if (!m || !ICON_RX.test(m[1])) return;
+        if (!m) return;
         const im = new Image();
+        im.onerror = () => {
+          photoFailed.add(m[1].replace(/^.*?(img\/)/, "$1"));
+          const nf = pickPhoto({}), reel = bg.closest(".reel");
+          if (!nf || !reel) return;
+          reel.querySelectorAll(".reel-bg, .reel-fill").forEach((x) => { x.style.backgroundImage = `url('${nf}')`; delete x.dataset.wchk; });
+          const b = reel.querySelector(".reel-bg"); if (b) { b.classList.toggle("icon", ICON_RX.test(nf)); check(b); }
+        };
+        if (!ICON_RX.test(m[1])) { im.onload = null; im.src = m[1]; return; }
         im.onload = () => {
           if (im.naturalWidth / im.naturalHeight <= 1.15) return;
           const file = m[1].replace(/^.*?(img\/)/, "$1");
@@ -586,10 +600,13 @@ function pickPhoto(it) {
       }
       // të përziera nga TË GJITHA dosjet e img/: çdo kartë merr një kategori tjetër me radhë të rastësishme,
       // dhe asnjë foto nuk përsëritet derisa të jenë shfaqur të gjitha
-      const all = Object.keys(photos).filter((c) => c !== "nota" && photos[c].length);
+      const all = Object.keys(photos).filter((c) => c !== "nota" && photos[c].some((f) => !photoFailed.has(f) && !(navigator.onLine === false && onlineOnly(f))));
       if (!all.length) return null;
       const wide = new Set(store.get("photos.wide", []));
-      const fresh = (c) => photos[c].filter((f) => !usedPhotos.has(f) && !wide.has(f));
+      // pa internet: vetëm fotot që janë në telefon
+      const off = navigator.onLine === false;
+      const ok = (f) => !photoFailed.has(f) && !(off && onlineOnly(f));
+      const fresh = (c) => photos[c].filter((f) => !usedPhotos.has(f) && !wide.has(f) && ok(f));
       let cands = all.filter((c) => fresh(c).length);
       if (!cands.length) { usedPhotos.clear(); cands = all; }   // u shfaqën të gjitha → kuvertë e re
       // mos e përsërit kategorinë e kartave të fundit (sa të jetë e mundur)
@@ -599,8 +616,8 @@ function pickPhoto(it) {
       const c = cands[rand(cands.length)];
       recent.push(c);
       if (recent.length > Math.min(8, all.length - 1)) recent.shift();
-      const opts = fresh(c).filter((f) => f !== lastPhoto);
-      const f = (opts.length ? opts : photos[c])[rand((opts.length ? opts : photos[c]).length)];
+      const opts = fresh(c).filter((f) => f !== lastPhoto), pool = opts.length ? opts : photos[c].filter(ok).length ? photos[c].filter(ok) : photos[c];
+      const f = pool[rand(pool.length)];
       markUsed(f);
       it.photoCat = c; lastPhoto = f;
       return f;
@@ -3948,7 +3965,8 @@ function pickPhoto(it) {
   const AU_LLOJI = [["liber", "Libra", "Libër"], ["material", "Materiale", "Material"], ["njoftim", "Njoftime", "Njoftim"]];
   const AU_VIEW = { veprat: "veprat", biblioteka: "biblioteka", lexo: "lexo", sot: "lexo", sherbesat: "sherbesat", "kendi-lutjes": "lutjet", "kisha-lutjet": "lutjet", kisha: "kisha", shpirti: "shpirti" };
   const auLs = (k, v) => { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || "null"); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* plot */ } return null; };
-  let auIdx = auLs("fsa.idx"), auNd = auLs("fsa.nd"), auSyncAt = 0, auEdit = false, auPreview = null, auDoc = null;
+  let auIdx = auLs("fsa.idx"), auNd = auLs("fsa.nd"), auSyncAt = 0, auEdit = false, auTap = false, auPreview = null, auDoc = null;
+  const auImgNow = {};   // fotot e sapo ngarkuara: shihen menjëherë te autori, para se GitHub Pages t'i shpërndajë
   const auItems = () => (auIdx && Array.isArray(auIdx.items) ? auIdx.items : []).filter((a) => a && /^[a-z0-9]+$/.test(a.id || ""));
   const auNdItems = () => (auNd && Array.isArray(auNd.items) ? auNd.items : []).filter((a) => a && a.k && a.op);
   const auNewer = (a, b) => !b || !b.updated || (a && a.updated && a.updated >= b.updated);
@@ -3964,7 +3982,7 @@ function pickPhoto(it) {
   }
   // lexon listën dhe ndryshimet (një herë në 3 minuta); kopja më e re fiton (GitHub Pages vonohet ~1 minutë pas publikimit)
   async function auSync(force) {
-    if (!force && Date.now() - auSyncAt < 180e3) return;
+    if (!force && Date.now() - auSyncAt < 60e3) return;
     auSyncAt = Date.now();
     const [i, n] = await Promise.all([auFetch(AU_IDX), auFetch(AU_ND)]);
     let ch = false;
@@ -3983,7 +4001,7 @@ function pickPhoto(it) {
     return { sha: j.sha, text: j.content ? unb64u(j.content) : null };
   }
   async function ghPut(path, text, msg, sha) {
-    const body = { message: msg, content: b64u(text), branch: "main" };
+    const body = { message: msg, content: path.endsWith(".webp") ? text : b64u(text), branch: "main" };
     if (sha) body.sha = sha;
     const r = await fetch(ghUrl(path), { method: "PUT", headers: Object.assign({ "Content-Type": "application/json" }, pgaHdr()), body: JSON.stringify(body) });
     if (r.ok) return true;
@@ -4076,7 +4094,7 @@ function pickPhoto(it) {
   }
 
   // ================= «Redakto kudo»: fshih, ndrysho ose shto tekst; fshih foto e artikuj =================
-  const AU_SEL = "img, [data-ic], .icv-img, p, h1, h2, h3, h4, blockquote, li, figure, article, a[href], .tile, .ftile";
+  const AU_SEL = "img, [data-ic], .icv-img, p, h1, h2, h3, h4, h5, blockquote, li, figure, article, a[href], .tile, .ftile, strong, b, small, q, cite, figcaption, em, td, th, dt, dd, span";
   const AU_OUT = "article, figure, li, a[href], .tile, .ftile, [class*='card'], [class*='-item']";
   const AU_ALL = "img, [data-ic], .icv-img, [style*='background-image'], " + AU_SEL + ", " + AU_OUT;
   const auAll = () => $$(AU_ALL).filter((e) => !e.closest(".au-editbar, .sheet, .au-add"));
@@ -4142,7 +4160,13 @@ function pickPhoto(it) {
         const nth = seen.get(key) || 0; seen.set(key, nth + 1);
         L.forEach((a) => {
           if (a.n != null && a.r !== "*" && a.n !== nth) return;
-          if (a.op === "fshi") { el.dataset.auHid = "1"; if (auEdit) el.classList.add("au-hid-ed"); else el.style.setProperty("display", "none", "important"); }
+          if (a.op === "fshi") { el.dataset.auHid = "1"; if (auTap) el.classList.add("au-hid-ed"); else el.style.setProperty("display", "none", "important"); }
+          else if (a.op === "foto" && el.dataset.auDone !== a.id && auIsPic(el)) {
+            const u = auImgNow[a.x] || LIVE_BASE + a.x;
+            el.dataset.auOrig = auKey(el);
+            if (el.tagName === "IMG") { el.removeAttribute("srcset"); el.src = u; } else el.style.backgroundImage = `url('${u}')`;
+            el.classList.add("au-ed"); el.dataset.auDone = a.id;
+          }
           else if (a.op === "tekst" && el.dataset.auDone !== a.id && auLeaf(el)) { const keep = [...el.querySelectorAll(AU_LBL)]; el.dataset.auOrig = auKey(el); el.textContent = a.x; if (keep.length) el.prepend(...keep); el.classList.add("au-ed"); el.dataset.auDone = a.id; }
           else if (a.op === "shto") {
             let n = el.nextElementSibling; while (n && n.classList.contains("au-add") && n.dataset.auFor !== a.id) n = n.nextElementSibling;
@@ -4159,17 +4183,28 @@ function pickPhoto(it) {
     try { const out = await ghJson(AU_ND, change, msg); auSetNd(out); haptic([15, 30, 15]); toast("U publikua ✓ · del te të gjithë pas ~1 minute"); return true; }
     catch (e) { toast(pgaErr(e)); return false; }
   }
+  // Admini: redaktimi është gjithmonë aktiv (mbaj gishtin mbi çdo gjë). Butoni ✎ ndez «prek për të redaktuar»:
+  // një prekje mbi tekst, foto, ikonë, film ose artikull hap menjëherë menunë; çdo ndryshim publikohet live.
   function auEditSet(on) {
     auEdit = !!on && authorOK();
-    try { sessionStorage.setItem("fsa.edit", auEdit ? "1" : ""); } catch (e) { /* */ }
+    if (!auEdit) auTap = false;
     document.body.classList.toggle("au-editing", auEdit);
+    document.body.classList.toggle("au-tapping", auTap);
     let bar = $(".au-editbar");
-    if (auEdit && !bar) {
+    if (auTap && !bar) {
       bar = document.createElement("div"); bar.className = "au-editbar";
-      bar.innerHTML = `<span>✎ <b>Redakto kudo</b><small> · mbaj gishtin mbi një tekst, foto ose artikull</small></span><button type="button">Mbaro</button>`;
       document.body.appendChild(bar);
-      $("button", bar).onclick = () => { auEditSet(false); toast("Redaktimi u mbyll"); };
-    } else if (!auEdit && bar) bar.remove();
+      bar.addEventListener("click", (e) => {
+        const b = e.target.closest("button"); if (!b) return;
+        haptic(10);
+        if (b.dataset.au === "tap") { auTap = !auTap; auEditSet(true); toast(auTap ? "Prek çdo gjë për ta redaktuar" : "Redaktimi me prekje u mbyll"); }
+        else if (b.dataset.au === "panel") location.hash = "#/autori";
+      });
+    } else if (!auTap && bar) bar.remove();
+    if (bar && auTap) {
+      bar.classList.add("on");
+      bar.innerHTML = `<span>✎ <b>Prek për të redaktuar</b><small> · çdo ndryshim del live</small></span><button type="button" data-au="tap">Mbaro</button>`;
+    }
     auApply();
   }
   function auSheet(el) {
@@ -4184,10 +4219,11 @@ function pickPhoto(it) {
     sh.innerHTML = `<div class="sheet-card update-card" role="dialog" aria-modal="true">
         <h2>Redakto</h2><p class="upd-notes au-what">${esc(lbl)}</p>
         <div class="au-acts">
+          ${pic ? `<button class="btn" data-a="foto">${icon("image")}<span>Ndrysho ${el.dataset.ic || el.dataset.auFile ? "ikonën" : "foton"}</span></button>` : ""}
+          ${leaf ? `<button class="btn" data-a="tekst">${icon("pen")}<span>Ndrysho tekstin</span></button>` : ""}
           ${/^f:/.test(k) ? "" : `<button class="btn" data-a="fshi">${icon("close")}<span>Fshihe ${what} këtu</span></button>`}
           <button class="btn" data-a="fshikudo">${icon("close")}<span>Fshihe ${what} kudo</span></button>
           ${outer ? `<button class="btn" data-a="ofshi">${icon("close")}<span>Fshihe gjithë artikullin</span></button>` : ""}
-          ${leaf ? `<button class="btn" data-a="tekst">${icon("pen")}<span>Ndrysho tekstin</span></button>` : ""}
           ${pic ? "" : `<button class="btn" data-a="shto">${icon("plus")}<span>Shto tekst pas këtij</span></button>`}
           ${mine.length ? `<button class="btn" data-a="rikthe">${icon("refresh")}<span>Rikthe origjinalin (${mine.length})</span></button>` : ""}
         </div>
@@ -4207,6 +4243,22 @@ function pickPhoto(it) {
       if (act === "fshi") pub(rule(k, "fshi", route), `Redakto: fshih · ${route}`);
       else if (act === "fshikudo") pub(rule(k, "fshi", "*"), "Redakto: fshih kudo");
       else if (act === "ofshi") pub(rule(ko, "fshi", route), `Redakto: fshih artikullin · ${route}`);
+      else if (act === "foto") {
+        const inp = document.createElement("input"); inp.type = "file"; inp.accept = "image/*";
+        inp.onchange = async () => {
+          const file = inp.files && inp.files[0]; if (!file) return;
+          close();
+          if (!pgaTok()) { toast("Vendos së pari çelësin e publikimit (Paneli i autorit → Programi)"); return; }
+          toast("Po ngarkoj foton…");
+          try {
+            const blob = await auShrink(file), id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6), path = `${AU_DIR}foto/${id}.webp`;
+            await ghPut(path, await auB64(blob), `Redakto: foto e re · ${route}`);
+            auImgNow[path] = URL.createObjectURL(blob);
+            pub(rule(k, "foto", route, path), `Redakto: ndrysho foton · ${route}`);
+          } catch (e) { toast(pgaErr(e)); }
+        };
+        inp.click();
+      }
       else if (act === "tekst" || act === "shto") { mode = act; f.hidden = false; $(".au-acts", sh).hidden = true; ta.value = act === "tekst" ? auOwnText(el) : ""; ta.placeholder = act === "shto" ? "Teksti që shtohet pas këtij…" : ""; setTimeout(() => ta.focus(), 50); }
       else if (act === "rikthe") {
         close();
@@ -4222,6 +4274,14 @@ function pickPhoto(it) {
     });
   }
   const route_ = () => route();
+  async function auShrink(file) {
+    const url = URL.createObjectURL(file), im = new Image(); im.src = url; await im.decode();
+    const sc = Math.min(1, 1400 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement("canvas");
+    cv.width = Math.round(im.naturalWidth * sc); cv.height = Math.round(im.naturalHeight * sc);
+    cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+    return await new Promise((res) => cv.toBlob((b) => res(b), "image/webp", 0.86));
+  }
+  const auB64 = (blob) => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1]); fr.onerror = rej; fr.readAsDataURL(blob); });
   // mbajtja e gishtit (550 ms) ose klik i djathtë hap redaktimin; klikimi pas tij nuk hap lidhjen
   (() => {
     let t = null, sx = 0, sy = 0, swallow = 0;
@@ -4235,7 +4295,11 @@ function pickPhoto(it) {
     document.addEventListener("pointermove", (e) => { if (t && Math.hypot(e.clientX - sx, e.clientY - sy) > 10) cancel(); }, true);
     document.addEventListener("pointerup", cancel, true);
     document.addEventListener("pointercancel", cancel, true);
-    document.addEventListener("click", (e) => { if (swallow && Date.now() - swallow < 900 && !e.target.closest(".au-sheet")) { e.preventDefault(); e.stopPropagation(); } swallow = 0; }, true);
+    document.addEventListener("click", (e) => {
+      if (swallow && Date.now() - swallow < 900 && !e.target.closest(".au-sheet")) { e.preventDefault(); e.stopPropagation(); swallow = 0; return; }
+      swallow = 0;
+      if (auTap && !$(".au-sheet")) { const el = auTarget(e.target); if (el) { e.preventDefault(); e.stopPropagation(); cancel(); haptic(12); auSheet(el); } }
+    }, true);
     document.addEventListener("contextmenu", (e) => {
       if (!auEdit) return;
       const el = auTarget(e.target); if (!el) return;
@@ -4253,6 +4317,8 @@ function pickPhoto(it) {
 .au-editbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:9990;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:7px 7px 7px 14px;border-radius:999px;background:rgba(22,20,28,.88);color:#fff;font:500 13px/1.3 system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.32);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .au-editbar small{font-size:inherit;opacity:.85}@media (max-width:560px){.au-editbar small{display:none}}
 .au-editbar button{flex:none;border:0;border-radius:999px;padding:7px 14px;background:#f3e3b5;color:#1d1608;font:600 13px system-ui,sans-serif}
+.au-editbar:not(.on){left:auto;right:14px;transform:none;padding:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+.au-editbar .au-fab{width:44px;height:44px;padding:0;border-radius:50%;font-size:20px;line-height:44px;background:linear-gradient(145deg,#f6e7bd,#d9b45e);box-shadow:0 6px 18px rgba(0,0,0,.3)}
 body.au-editing{-webkit-touch-callout:none}body.au-editing #app *:not(input):not(textarea){-webkit-user-select:none;user-select:none}
 body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset:2px}body.au-editing .au-ed,body.au-editing .au-add{outline:1px dashed var(--gold,#c9a24a);outline-offset:3px}
 .au-acts{display:grid;gap:8px;margin:12px 0 4px}.au-acts .btn{justify-content:flex-start}.au-what{max-height:4.5em;overflow:hidden}
@@ -4263,7 +4329,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   }
   setTimeout(() => {
     auCss();
-    try { if (sessionStorage.getItem("fsa.edit") === "1" && authorOK()) auEditSet(true); } catch (e) { /* */ }
+    if (authorOK()) auEditSet(true);
     auSync(true);
   }, 0);
 
@@ -4362,7 +4428,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         auDoc = null; viewAuthorContent();
       } catch (err) { toast(pgaErr(err)); sb.disabled = false; } finally { busy = false; }
     });
-    $("#aucEd").onclick = () => { auEditSet(true); toast("✎ Redaktimi u ndez · mbaj gishtin mbi çdo gjë që do të ndryshosh"); location.hash = "#/"; };
+    $("#aucEd").onclick = () => { auTap = true; auEditSet(true); toast("✎ Prek çdo gjë për ta redaktuar · çdo ndryshim del live"); location.hash = "#/"; };
     $$("[data-aucdel]", listPane).forEach((bt) => bt.addEventListener("click", async () => {
       const id = bt.dataset.aucdel, a = auItems().find((x) => x.id === id);
       if (!confirm(`Ta fshish «${a ? a.title : id}» për të gjithë?`)) return;
@@ -8681,6 +8747,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         <details class="set-fold"><summary><span class="sf-ic">${icon("gear")}</span><span class="sf-t"><b>Mënyra e lehtë</b><small class="eco-now">${esc(ECO_TXT[store.get("eco.mode", "auto")] || ECO_TXT.auto)}</small></span><i class="sf-arr">›</i></summary>
           <p class="set-note">Pa turbullimet e xhamit, pa hijet e rënda dhe pa lëvizjet që përsëriten: faqet hapen më shpejt dhe bateria zgjat. Përmbajtja mbetet e njëjtë.</p>
           <div class="seg eco-seg" role="radiogroup" aria-label="Mënyra e lehtë">${Object.entries(ECO_TXT).map(([k, t]) => `<button type="button" role="radio" data-eco="${k}" aria-checked="${store.get("eco.mode", "auto") === k}">${esc(t.split(" · ")[0])}</button>`).join("")}</div></details></section>
+      ${authorOK() ? `<section class="set-sec glass"><h2 class="set-h">${icon("pen")}Redaktimi</h2>
+        <button class="set-link" type="button" id="setAuTap">${icon("pen")}<span>Prek për të redaktuar<small>tekste, foto, ikona, filma · çdo ndryshim del live</small></span><i>›</i></button></section>` : ""}
       <section class="set-sec glass"><h2 class="set-h">${icon("pen")}Të dhënat e mia</h2>
         <form id="setMe" class="set-form">
           <label>Emri<input id="setName" value="${esc(store.get("me.name", ""))}" autocomplete="given-name"></label>
@@ -8693,6 +8761,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         <a class="set-link" href="#/njoftimet">${icon("bell")}<span>Të gjitha njoftimet · zgjidh cilat do</span><i>›</i></a></section>
       <p class="set-ver">Fjala e Shenjtë · v${esc(APP_VERSION)}</p>`;
     enter(listPane); mainPane.innerHTML = emptyMain(); setMode("list");
+    $("#setAuTap", listPane)?.addEventListener("click", () => { haptic(10); auTap = true; auEditSet(true); toast("✎ Prek çdo gjë për ta redaktuar · çdo ndryshim del live"); if (navPrev != null) history.back(); else location.hash = "#/lexo"; });
     { let taps = 0, tt = 0; const sv = $(".set-ver", listPane);
       if (sv) sv.addEventListener("click", () => { clearTimeout(tt); tt = setTimeout(() => (taps = 0), 1500);
         if (++taps < 5) return; taps = 0;
@@ -9945,9 +10014,18 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   const KN_NEW = 14 * 864e5;
   const knAge = (d) => (d ? Date.now() - Date.parse(d) : Infinity);
   let knItems = [];
+  // filmat e autorit: publikohen live (data/autori/kinema.json) dhe dalin te të gjithë pa pritur sinkronizimin e laptopit
+  const KN_AU = AU_DIR + "kinema.json";
+  let knAu = auLs("fsa.kn");
+  async function knAuSync(force) {
+    if (!force && knAu && Date.now() - (knAu._at || 0) < 60e3) return;
+    const j = await auFetch(KN_AU, 6000);
+    if (j && Array.isArray(j.items) && (!knAu || !knAu.updated || !j.updated || j.updated >= knAu.updated || j._none)) { knAu = Object.assign(j, { _at: Date.now() }); auLs("fsa.kn", knAu); }
+  }
   async function knLoad(force) {
-    const doc = (await liveJson("kinema", force, true)) || { items: [] };
-    const map = new Map((doc.items || []).filter((x) => x && x.id && x.titulli).map((x) => [x.id, x]));
+    const [doc] = await Promise.all([liveJson("kinema", force, true), knAuSync(force).catch(() => {})]);
+    const map = new Map(((doc || {}).items || []).filter((x) => x && x.id && x.titulli).map((x) => [x.id, x]));
+    ((knAu && knAu.items) || []).forEach((x) => { if (!x || !x.id) return; if (x._fshi) map.delete(x.id); else if (x.titulli) map.set(x.id, x); });
     if (authorOK()) store.get("kinema.local", []).forEach((x) => map.set(x.id, Object.assign({ _local: true }, x)));
     map.forEach((x) => { if (KN_CAT_OLD[x.kategoria]) x.kategoria = KN_CAT_OLD[x.kategoria]; });
     knSuperbook(map.get("superlibri"));
@@ -10021,6 +10099,45 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     return out.slice(0, 10);
   }
   const KN_KINDS = [["", "Të gjitha"], ["film", "Filma"], ["seri", "Seriale"], ["sq", "Në shqip"], ["huaj", "Të huaja"]];
+  const KN_SHORT = { "Seriale & Filma të Fundit": "Të fundit", "Jetë Shenjtorësh & Kinema Orthodhokse": "Shenjtorë", "Histori e Kishës, Martirë & Dramë Shpirtërore": "Histori e Kishës",
+    "Dokumentarë Orthodhoksë & Trashëgimi": "Dokumentarë", "Animacion për Fëmijë": "Për fëmijë" };
+  const KN_XMAS = /krishtlindj|lindja e krishtit|christmas|nativity|grazhd/i;
+  // hero: disa tituj që ndërrohen çdo ditë (të rinj, në shqip, të stinës, të tjerë), jo gjithmonë i njëjti
+  function knHeroPicks(live) {
+    const day = Math.floor(Date.now() / 864e5), out = [];
+    const add = (x) => { if (x && !out.includes(x)) out.push(x); };
+    const pick = (arr, k) => (arr.length ? arr[(day * 7 + k) % arr.length] : null);
+    const xm = new Date(), xmas = (xm.getMonth() === 10 && xm.getDate() >= 15) || xm.getMonth() === 11 || (xm.getMonth() === 0 && xm.getDate() <= 14);
+    live.filter((x) => knBadge(x)).slice(0, 2).forEach(add);
+    if (xmas) add(pick(live.filter((x) => KN_XMAS.test(x.titulli + " " + (x.titulliOrigjinal || ""))), 0));
+    add(pick(live.filter(knSq), 1));
+    add(pick(live.filter((x) => x.kategoria === "Dhiata e Re"), 2));
+    add(pick(live.filter((x) => x.kategoria === "Jetë Shenjtorësh & Kinema Orthodhokse"), 3));
+    add(pick(live.filter((x) => x.kategoria === "Animacion për Fëmijë"), 4));
+    for (let k = 5; out.length < 6 && k < 40; k++) add(pick(live, k));
+    return out.filter((x) => x.posteri).slice(0, 6);
+  }
+  function knHeroSlide(x) {
+    const b = knBadge(x), n = x.tipi === "seri" ? knEps(x).length : 0;
+    const meta = [x.viti, n ? n + " episode" : x.kohezgjatja ? x.kohezgjatja + " min" : "", knSq(x) ? "Shqip" : ""].filter(Boolean).join(" · ");
+    return `<a class="kn-hero kn-slide" href="#/kinema/t/${encodeURIComponent(x.id)}">${knImg(x, ' decoding="async"')}
+      <span class="kn-hero-tx">${b ? `<i class="kn-badge ${b[0]}">${b[1]}</i>` : ""}<small>${esc(KN_SHORT[x.kategoria] || x.kategoria || "")}</small><b>${esc(x.titulli)}</b>
+      ${meta ? `<em class="kn-meta">${esc(meta)}</em>` : ""}<span class="btn primary">${icon("play")}<span>Shiko</span></span></span></a>`;
+  }
+  function knHeroRun() {
+    const hs = $("#knHs"), dots = $$("#knDots i");
+    if (!hs || dots.length < 2) return;
+    let i = 0, hold = 0;
+    const set = (k) => { i = k; dots.forEach((d, j) => d.classList.toggle("on", j === k)); };
+    hs.addEventListener("scroll", () => { cancelAnimationFrame(hs._r); hs._r = requestAnimationFrame(() => set(Math.round(hs.scrollLeft / Math.max(1, hs.clientWidth)))); }, { passive: true });
+    hs.addEventListener("pointerdown", () => { hold = Date.now(); }, { passive: true });
+    const t = setInterval(() => {
+      if (!hs.isConnected) return clearInterval(t);
+      if (document.hidden || Date.now() - hold < 9000) return;
+      const r = hs.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+      hs.scrollTo({ left: ((i + 1) % dots.length) * hs.clientWidth, behavior: "smooth" });
+    }, 6500);
+  }
   const knKindOk = (k) => (x) => !k || (k === "film" ? x.tipi !== "seri" : k === "seri" ? x.tipi === "seri" : k === "sq" ? knSq(x) : !knSq(x));
   async function viewKinema(sub, arg) {
     if (sub === "t" && arg) return viewKinemaTitle(decodeURIComponent(arg));
@@ -10043,8 +10160,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       const q = nrmQ($("#knQ").value), items = knItems.filter((x) => !q || nrmQ([x.titulli, x.titulliOrigjinal, x.pershkrimi, ...knEps(x).map((e) => e.titulli)].join(" ")).includes(q));
       const live = items.filter((x) => x.statusi !== "së shpejti");
       const cats = KN_CATS.filter((c) => knItems.some((x) => x.kategoria === c));
-      $("#knCats").innerHTML = `<div class="kn-kinds">${KN_KINDS.map(([k, t]) => `<button class="kn-cat" data-kind="${k}" aria-pressed="${kind === k && (k || !cat)}">${t}</button>`).join("")}</div>`
-        + (cats.length ? `<div class="kn-themes">${cats.map((c) => `<button class="kn-cat kn-th" data-cat="${esc(c)}" aria-pressed="${cat === c}">${esc(c)}</button>`).join("")}</div>` : "");
+      $("#knCats").innerHTML = `<div class="kn-kinds kn-one">${KN_KINDS.map(([k, t]) => `<button class="kn-cat" data-kind="${k}" aria-pressed="${kind === k && (k || !cat)}">${t}</button>`).join("")}`
+        + (cats.length ? `<i class="kn-sep" aria-hidden="true"></i>${cats.map((c) => `<button class="kn-cat kn-th" data-cat="${esc(c)}" aria-pressed="${cat === c}" title="${esc(c)}">${esc(KN_SHORT[c] || c)}</button>`).join("")}` : "") + `</div>`;
       const unseen = knUnseen(); $(".kn-dot").hidden = !unseen.length;
       if (!knItems.length) { $("#knBody").innerHTML = `<div class="empty">${icon("film")}<h3>Kinemaja po përgatitet</h3><p>Filmat dhe seritë e para shfaqen këtu sapo të shtohen.</p></div>`; return; }
       const none = `<p class="muted" style="text-align:center;padding:24px 0">Asgjë nuk u gjet.</p>`;
@@ -10059,21 +10176,24 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
           : KN_CATS.map((c) => sec(c, pool.filter((x) => x.kategoria === c))).join("") + sec("Të tjera", pool.filter((x) => !KN_CATS.includes(x.kategoria)));
         return;
       }
-      const feat = items.find((x) => x.statusi !== "së shpejti" && knBadge(x)) || items.find((x) => x.statusi !== "së shpejti");
+      const heroes = knHeroPicks(live);
       const res = knResume(), prem = items.filter((x) => x.statusi === "së shpejti" && x.premiera).sort((a, b) => String(a.premiera).localeCompare(String(b.premiera)));
       const row = (t, arr, link) => arr.length ? `<section class="kn-row"><h2 class="hub-h">${esc(t)}${link ? `<a class="kn-more" href="${link}">Të gjitha ›</a>` : ""}</h2><div class="kn-strip">${arr.join("")}</div></section>` : "";
       const strip = (arr) => knSort(arr).map((x) => knPoster(x));
+      const kids = "Animacion për Fëmijë", xm = new Date(), xmas = (xm.getMonth() === 10 && xm.getDate() >= 15) || xm.getMonth() === 11 || (xm.getMonth() === 0 && xm.getDate() <= 14);
       $("#knBody").innerHTML =
-        (feat ? `<a class="kn-hero" href="#/kinema/t/${encodeURIComponent(feat.id)}">${knImg(feat)}
-          <span class="kn-hero-tx">${knBadge(feat) ? `<i class="kn-badge ${knBadge(feat)[0]}">${knBadge(feat)[1]}</i>` : ""}<small>${esc(feat.kategoria || "")}</small><b>${esc(feat.titulli)}</b>
-          <span class="btn primary">${icon("play")}<span>Shiko</span></span></span></a>` : "")
+        (heroes.length ? `<section class="kn-hero2"><div class="kn-hs" id="knHs">${heroes.map(knHeroSlide).join("")}</div>
+          ${heroes.length > 1 ? `<div class="kn-dots" id="knDots">${heroes.map((_, j) => `<i class="${j ? "" : "on"}"></i>`).join("")}</div>` : ""}</section>` : "")
         + row("Vazhdo shikimin", res.map((r) => knPoster(r.x, "res")))
+        + (xmas ? row("Krishtlindja", strip(live.filter((x) => KN_XMAS.test(x.titulli + " " + (x.titulliOrigjinal || ""))))) : "")
         + row("Të rejat", live.filter((x) => knBadge(x)).slice(0, 20).map((x) => knPoster(x)))
         + (prem.length ? `<section class="kn-row"><h2 class="hub-h">Premierat</h2><ul class="kn-prem">${prem.map((x) => knPremLi(x)).join("")}</ul></section>` : "")
         + row("Në shqip", strip(live.filter(knSq)), "#/kinema/l/sq")
+        + row("Për fëmijë", strip(live.filter((x) => x.kategoria === kids)), `#/kinema/k/${encodeURIComponent(kids)}`)
         + row("Seriale", strip(live.filter((x) => x.tipi === "seri")), "#/kinema/l/seri")
         + row("Filma", strip(live.filter((x) => x.tipi !== "seri")), "#/kinema/l/film")
-        + KN_CATS.map((c) => row(c, strip(live.filter((x) => x.kategoria === c)), `#/kinema/k/${encodeURIComponent(c)}`)).join("");
+        + KN_CATS.filter((c) => c !== kids).map((c) => row(c, strip(live.filter((x) => x.kategoria === c)), `#/kinema/k/${encodeURIComponent(c)}`)).join("");
+      knHeroRun();
     };
     listPane.onclick = (e) => {
       const kb = e.target.closest("[data-kind]"); if (kb) { haptic(6); kind = kb.dataset.kind; if (!kind) cat = ""; remember(); draw(); listPane.scrollTo?.({ top: 0 }); return; }
@@ -10170,7 +10290,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const gj = x.titraShqipUrl ? x.gjuha || "" : String(x.gjuha || "").replace(/\s*·\s*titra shqip/i, "");
     const nSrv = knSrcs(x).length, nSeas = seasons.filter((s) => s > 0).length;
     listPane.innerHTML = `
-      <header class="page-head"><a class="back-btn" href="#/kinema" aria-label="Kthehu">${icon("back")}</a><h1>Kinemaja</h1>${x._local && authorOK() ? `<button class="icon-btn" id="knEditT" aria-label="Ndrysho">${icon("pen")}</button>` : ""}</header>
+      <header class="page-head"><a class="back-btn" href="#/kinema" aria-label="Kthehu">${icon("back")}</a><h1>Kinemaja</h1>${authorOK() ? `<button class="icon-btn" id="knEditT" aria-label="Ndrysho">${icon("pen")}</button>` : ""}</header>
       <section class="kn-det">
         <div class="kn-det-bg"${x.posteri ? ` style="background-image:url('${esc(x.posteri)}')"` : ""}></div>
         <div class="kn-det-pos">${x.posteri ? knImg(x) : `<span class="kn-ph">${esc(x.titulli)}</span>`}</div>
@@ -10212,7 +10332,17 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       const ic = ev.target.closest("[data-ics]"); if (ic) knIcs(ic.dataset.ics);
     };
   }
-  // paneli i autorit: shto / ndrysho filma dhe seri; eksport si data/kinema_autori.json (sinkronizimi i publikon)
+  // publikimi live i një titulli (ose i fshirjes së tij): lexon skedarin e fundit, e ndryshon dhe e shkruan
+  async function knPublish(item, msg) {
+    if (!pgaTok()) { toast("U ruajt te ti. Për ta publikuar vendos çelësin (Paneli i autorit → Programi)"); return false; }
+    toast("Po publikoj…");
+    try {
+      const out = await ghJson(KN_AU, (L) => [item, ...L.filter((y) => y && y.id !== item.id)], msg);
+      knAu = Object.assign(out, { _at: Date.now() }); auLs("fsa.kn", knAu);
+      haptic([15, 30, 15]); toast("U publikua ✓ · del te të gjithë pas ~1 minute"); return true;
+    } catch (e) { toast(pgaErr(e)); return false; }
+  }
+  // paneli i autorit: shto / ndrysho / fshi filma dhe seri — publikohen live me një klik
   function knEdit(x) {
     if (!authorOK()) return;
     $(".kn-ed")?.remove();
@@ -10236,22 +10366,19 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         <label>Posteri<input name="posteri" type="url" value="${esc(v.posteri || "")}" placeholder="https://…/poster.jpg"></label>
         <label>Përshkrimi<textarea name="pershkrimi" rows="3" maxlength="1200">${esc(v.pershkrimi || "")}</textarea></label>
         <label>Episodet (një për rresht: sezoni | titulli | lidhja | min | titrat | data)<textarea name="episodet" rows="4" placeholder="1 | Episodi i parë | https://… | 45 |  | 2026-12-01">${esc(epTxt)}</textarea></label>
-        <div class="kn-ed-acts"><button class="btn primary" type="submit">${icon("check")}<span>Ruaj</span></button>${x ? `<button class="btn" type="button" id="knDel">${icon("close")}<span>Fshi</span></button>` : ""}<button class="btn" type="button" id="knExp">${icon("download")}<span>Eksporto katalogun</span></button><button class="btn" type="button" data-x>Mbyll</button></div>
-        <p class="set-note">Titujt ruhen në telefon dhe shfaqen menjëherë te ti. «Eksporto katalogun» krijon <b>kinema_autori.json</b>: vendose te dosja <b>data</b> e projektit dhe sinkronizimi e publikon për të gjithë.</p>
+        <div class="kn-ed-acts"><button class="btn primary" type="submit">${icon("send")}<span>Ruaj dhe publiko</span></button>${x ? `<button class="btn" type="button" id="knDel">${icon("close")}<span>Fshi</span></button>` : ""}<button class="btn" type="button" data-x>Mbyll</button></div>
+        <p class="set-note">«Ruaj dhe publiko» e nxjerr titullin live: te ti menjëherë, te të gjithë pas rreth një minute.</p>
       </form></div>`;
     document.body.appendChild(el);
     requestAnimationFrame(() => el.classList.add("open"));
     const close = () => { el.classList.remove("open"); setTimeout(() => el.remove(), 250); };
     el.addEventListener("click", (e) => { if (e.target === el || e.target.closest("[data-x]")) close(); });
     const all = () => store.get("kinema.local", []);
-    $("#knExp", el).addEventListener("click", () => {
-      const text = JSON.stringify({ updated: new Date().toISOString(), items: all() }, null, 2);
-      if (android && android.saveBackup) { android.saveBackup(text, "kinema_autori.json"); toast("U ruajt te Download"); } else Share.download(new Blob([text], { type: "application/json" }), "kinema_autori.json");
-    });
-    $("#knDel", el)?.addEventListener("click", () => {
-      if (!confirm("Ta fshish këtë titull nga katalogu yt?")) return;
-      store.set("kinema.local", all().filter((y) => y.id !== x.id)); close(); location.hash = "#/kinema";
-      knLoad().then(() => { if (location.hash === "#/kinema") viewKinema(); });
+    $("#knDel", el)?.addEventListener("click", async () => {
+      if (!confirm("Ta fshish këtë titull nga Kinemaja për të gjithë?")) return;
+      store.set("kinema.local", all().filter((y) => y.id !== x.id)); close();
+      await knPublish({ id: x.id, _fshi: true, at: new Date().toISOString() }, `Kinemaja: fshi «${x.titulli}»`);
+      location.hash = "#/kinema"; knLoad().then(() => { if (location.hash === "#/kinema") viewKinema(); });
     });
     $("#knForm", el).addEventListener("submit", (e) => {
       e.preventDefault();
@@ -10271,8 +10398,11 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       };
       if (!item.titulli) return;
       store.set("kinema.local", [item, ...all().filter((y) => y.id !== item.id)]);
-      haptic(14); toast("✓ U ruajt në Kinema"); close();
-      knLoad().then(() => { location.hash = "#/kinema/t/" + encodeURIComponent(item.id); });
+      haptic(14); close();
+      knPublish(item, `Kinemaja: ${x ? "ndrysho" : "shto"} «${item.titulli}»`).then((ok) => {
+        if (ok) store.set("kinema.local", all().filter((y) => y.id !== item.id));   // u publikua: nuk mbetet kopje vetëm në telefon
+        knLoad().then(() => { location.hash = "#/kinema/t/" + encodeURIComponent(item.id); });
+      });
     });
   }
 
@@ -12095,7 +12225,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       store.set("author.fail", { n: 0, until: 0 });
       store.set("author", true); store.set("author.dev", true); authorOpen = true;
       haptic([30, 60, 30, 60, 160], true); goldBurst(); close();
-      toast("✦ Mirë se erdhe, autor Emanuel!");
+      toast("✦ Mirë se erdhe, autor Emanuel!"); auEditSet(true);
       if (then) then();
     });
   }
@@ -12191,7 +12321,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       } catch (err) { toast("Kopja nuk u lexua"); }
     });
     $("#auUpd").addEventListener("click", () => { toast("Po kontrolloj…"); checkAppUpdate(); });
-    $("#auEditGo").addEventListener("click", () => { auEditSet(true); toast("✎ Redaktimi u ndez · mbaj gishtin mbi çdo gjë që do të ndryshosh"); location.hash = "#/"; });
+    $("#auEditGo").addEventListener("click", () => { auTap = true; auEditSet(true); toast("✎ Prek çdo gjë për ta redaktuar · çdo ndryshim del live"); location.hash = "#/"; });
     $("#auOut").addEventListener("click", () => {
       if (!confirm("Të dalësh nga mënyra e autorit në këtë telefon? Hiqet edhe çelësi i publikimit të Programit.")) return;
       store.set("author.dev", false); store.set("author", false); authorOpen = false; auEditSet(false);
@@ -14022,7 +14152,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const nav = document.querySelector(".nav");
     if (!nav) return;
     // shtypja: valë drite nga ikona
-    $$(".nav-btn[data-go]").forEach((btn) => btn.addEventListener("pointerdown", () => { btn.classList.remove("press"); void btn.offsetWidth; btn.classList.add("press"); }));
+    $$(".nav-btn[data-go]").forEach((btn) => btn.addEventListener("pointerdown", () => { btn.classList.remove("press"); void btn.offsetWidth; btn.classList.add("press"); }, { passive: true }));
     nav.addEventListener("animationend", (e) => { if (e.animationName === "navRing") { const nb = e.target.closest(".nav-btn"); if (nb) nb.classList.remove("press"); } });
     if (window.ResizeObserver) new ResizeObserver(() => navInd(true)).observe(nav);
     addEventListener("resize", () => navInd(true));
@@ -14034,6 +14164,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     haptic(8);
     const t = go === "kreu" ? "#/" : "#/" + go, cur = navNorm(location.hash);
     if (cur === t) return;
+    setNav(go);   // medaljoni lëviz menjëherë; faqja ndërtohet në kuadrin pasues
     if (t === "#/" && navPrev != null && navNorm(navPrev) === "#/") history.back();   // Kreu: një hap mbrapa, jo hap i ri
     else if (NAV_TOP.has(cur) && cur !== "#/") navReplace(t);                          // nga një skedë te tjetra: pa grumbulluar histori
     else location.hash = t;
@@ -14192,11 +14323,13 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       mainPane.innerHTML = `<div class="empty"><h3>Diçka shkoi keq</h3><p>${esc(err.message)}</p></div>`;
     }
   }
+  // telefon / tablet: kalimet mes faqeve bëhen vetëm me hyrjen e lehtë të faqes (pa fotografim të ekranit)
+  const TOUCH = !!(window.android || matchMedia("(pointer: coarse)").matches);
   window.addEventListener("hashchange", async () => {
     $$(".sheet").forEach((s) => (s.hidden = true));
     $("#musicDisc").classList.remove("big");
     const run = async () => { await route(); restoreScroll(); };
-    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("eco");
+    const calm = TOUCH || matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("eco");
     if (document.startViewTransition && !calm) {
       let p;
       const vt = document.startViewTransition(() => Promise.race([(p = run()), new Promise((r) => setTimeout(r, 320))]));

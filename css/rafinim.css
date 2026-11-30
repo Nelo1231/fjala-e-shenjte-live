@@ -414,3 +414,53 @@ img { object-position: 50% 0% !important; }
   .today-card .py-gt b { font-size: clamp(12px, 3.7vw, 15px) !important; letter-spacing: 0 !important; overflow: visible; text-overflow: clip; }
 }
 @media (max-width: 560px) { .fk-grid > .fk-t:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 3px); } }
+
+/* ---------- Shpejtësia: faqja hyn menjëherë, një herë, pa pritje ---------- */
+.enter > * { animation: fsIn .2s cubic-bezier(.2, .8, .2, 1) both !important; animation-delay: 0s !important; }
+.pane-main.enter > .reader, .pane-main.enter > .page-head, .pane-main.art-open.enter > .article { animation: fsIn .2s cubic-bezier(.2, .8, .2, 1) both !important; animation-delay: 0s !important; }
+.pane.enter :is(.tile, .site-link, .ftile, .list-item, .news-card, .card, .set-link, .lj-card, .th-dot, .kl-i, .fb-book) { animation: none !important; }
+.greet { animation: none !important; }
+@keyframes fsIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+/* prekja: pa vonesën e zmadhimit me dy prekje, pa ndriçimin gri të sistemit */
+a, button, [role="button"], [role="radio"], [role="tab"], summary, label, .tile, .chip, .rail-btn, .nav-btn { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+/* pjesët poshtë ekranit nuk vizatohen derisa t'u afrohesh */
+.pane .tiles { content-visibility: auto; contain-intrinsic-size: auto 600px; }
+@media (prefers-reduced-motion: reduce) { .enter > *, .pane-main.enter > * { animation: none !important; } }
+/* shtypja e njëjtë kudo: përgjigje e menjëhershme, e lehtë */
+:is(.tile, .chip, .btn, .list-item, .news-card, .pyt-c, .ur-ico button, .rail-btn, .set-link, .site-link) { transition-property: transform, scale, translate, box-shadow, background-color, opacity; }
+:is(.tile, .chip, .btn, .list-item, .news-card, .pyt-c, .ur-ico button, .set-link, .site-link):active { scale: .97; transition-duration: .08s !important; }
+
+/* ---------- Kinemaja: pamje platforme filmash ---------- */
+.kn-one { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 4px; }
+.kn-one::-webkit-scrollbar { display: none; }
+.kn-one .kn-cat { flex: none; white-space: nowrap; }
+.kn-sep { flex: none; width: 1px; margin: 6px 2px; background: var(--line); }
+.kn-hero2 { position: relative; margin: 4px 0 18px; }
+.kn-hs { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 20px; box-shadow: 0 14px 30px -18px #000a; }
+.kn-hs::-webkit-scrollbar { display: none; }
+.kn-hs > .kn-slide { scroll-snap-align: start; scroll-snap-stop: always; border-radius: 0; max-height: none; aspect-ratio: 16 / 10; }
+.kn-slide .kn-hero-tx { padding: 18px 16px 16px; gap: 5px; }
+.kn-slide .kn-hero-tx b { font-size: clamp(20px, 5.4vw, 30px); text-shadow: 0 2px 10px #000a; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.kn-meta { font-style: normal; font-size: 12.5px; opacity: .85; letter-spacing: .02em; }
+.kn-slide .btn.primary { margin-top: 6px; padding: 9px 18px; }
+.kn-dots { position: absolute; right: 14px; bottom: 14px; display: flex; gap: 5px; z-index: 2; pointer-events: none; }
+.kn-dots i { width: 6px; height: 6px; border-radius: 3px; background: #fff6; transition: width .25s, background .25s; }
+.kn-dots i.on { width: 18px; background: #f4d58a; }
+.kn-strip { grid-auto-columns: 168px !important; gap: 10px !important; }
+.kn-strip .kn-pos { border-radius: 12px; box-shadow: 0 6px 14px -8px #0008; }
+.kn-strip .kn-t b { font-size: 13.5px; line-height: 1.2; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.kn-strip .kn-t small { font-size: 11.5px; }
+.kn-row { margin-bottom: 6px; }
+@media (min-width: 760px) {
+  .kn-hs > .kn-slide { aspect-ratio: 21 / 9; }
+  .kn-strip { grid-auto-columns: 200px !important; }
+}
+@media (prefers-reduced-motion: reduce) { .kn-dots i { transition: none; } }
+.kn-slide img { transform: scale(1.12); }   /* fotot e YouTube (hqdefault) kanë shirita të zinj sipër e poshtë */
+/* lupa e kërkimit: poshtë, menjëherë mbi butonin «Lexo» të shiritit (telefon) */
+@media (max-width: 639px) {
+  .pf-find { bottom: calc(var(--safe-b, 0px) + 78px) !important; left: 20px !important; }
+  .pf-top { bottom: calc(var(--safe-b, 0px) + 130px) !important; left: 20px !important; }
+  .pf-bar { bottom: calc(var(--safe-b, 0px) + 76px) !important; }
+  .pf-chips { bottom: calc(var(--safe-b, 0px) + 128px) !important; }
+}
