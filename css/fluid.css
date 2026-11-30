@@ -1,0 +1,219 @@
+/* Fjala e Shenjtë · Fluid — tokenat semantikë, materialet dhe gjendjet.
+   Gjithçka vepron vetëm nën html.fx. Stilet e vjetra mbeten të paprekura dhe kthehen vetë kur çelësi fiket.
+   Rregulli i parë: përmbajtja nuk deformohet. Imazhet ruajnë raportin, teksti nuk pritet dhe nuk ndahet gabim. */
+
+@property --fxm { syntax: "<percentage>"; inherits: false; initial-value: 140%; }
+
+:root {
+  --fx-solid: #fffdf8;            /* Luminous Solid: fildish i ndriçuar */
+  --fx-solid-2: #fff6ef;
+  --fx-glass: rgba(255, 249, 245, .66); /* Atmospheric Glass */
+  --fx-rim: rgba(255, 255, 255, .95);   /* konturi transparent */
+  --fx-line: rgba(232, 120, 80, .38);
+  --fx-ink: #2b1a17;
+  --fx-ink-2: #75584d;
+  --fx-coral: #ff6b35; --fx-orange: #ff8e53; --fx-peach: #f5c5af; --fx-cream: #fff9f5; --fx-ivory: #fffdf8; --fx-lav: #d9cff4;
+  --fx-med-1: #ffb48c; --fx-med-2: #ff7a45; --fx-med-ink: #fff;
+  --fx-shadow: rgba(120, 50, 20, .16);
+  --fx-shadow-2: rgba(120, 50, 20, .08);
+  --fx-tint: #f5c5af;
+  --fx-read: #fffdf9;             /* Reading Material: i qetë, i qëndrueshëm */
+  --fx-r-lg: 30px; --fx-r-md: 24px; --fx-r-sm: 18px;
+  --fx-ease: cubic-bezier(.22, .8, .2, 1);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --fx-solid: #241917; --fx-solid-2: #2c1f1c; --fx-glass: rgba(40, 28, 25, .62); --fx-rim: rgba(255, 220, 200, .26); --fx-line: rgba(255, 160, 120, .34);
+    --fx-ink: #f8ede6; --fx-ink-2: #c9b2a7; --fx-med-1: #7a3a22; --fx-med-2: #4a1d14; --fx-med-ink: #ffd9b8;
+    --fx-shadow: rgba(0, 0, 0, .55); --fx-shadow-2: rgba(0, 0, 0, .3); --fx-read: #1f1614; --fx-tint: #5a2a1c;
+  }
+}
+:root[data-theme="dark"] {
+  --fx-solid: #241917; --fx-solid-2: #2c1f1c; --fx-glass: rgba(40, 28, 25, .62); --fx-rim: rgba(255, 220, 200, .26); --fx-line: rgba(255, 160, 120, .34);
+  --fx-ink: #f8ede6; --fx-ink-2: #c9b2a7; --fx-med-1: #7a3a22; --fx-med-2: #4a1d14; --fx-med-ink: #ffd9b8;
+  --fx-shadow: rgba(0, 0, 0, .55); --fx-shadow-2: rgba(0, 0, 0, .3); --fx-read: #1f1614; --fx-tint: #5a2a1c;
+}
+
+/* ---------- Skena ---------- */
+#fxScene, .fx-grain, #fxBoot { display: none; }
+html.fx #fxScene { display: block; position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; z-index: 0; pointer-events: none; image-rendering: auto; }
+/* kokërr e imët kundër brezave të gradientit */
+html.fx .fx-grain { display: block; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .045; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>"); }
+html.fx body { background: transparent !important; }
+html.fx .app { position: relative; z-index: 1; background: transparent !important; }
+html.fx .pane, html.fx .pane-list, html.fx .pane-main { background: transparent !important; }
+html.fx .splash { display: none !important; }
+
+/* hapja: unaza e ndriçuar që në frame-in e parë */
+html.fx #fxBoot { display: block; position: fixed; inset: 0; z-index: 200; pointer-events: none; }
+#fxBoot .fx-boot-veil { position: absolute; inset: 0; background: inherit; }
+#fxBoot svg { position: absolute; left: 50%; top: 46%; width: 112px; height: 112px; transform: translate(-50%, -50%); overflow: visible; }
+#fxBoot path { fill: url(#fxBootG); filter: drop-shadow(0 10px 30px rgba(255, 120, 70, .35)); }
+
+/* ---------- Lëkura (shtresa dekorative, kurrë mbi përmbajtjen) ---------- */
+.fx-skin { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: -1; }
+.fx-skin .fx-mat { fill: var(--fx-solid); }
+.fx-skin .fx-rim, .fx-xfer .fx-rim { stroke: var(--fx-line); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+.fx-skin .fx-fills { filter: drop-shadow(0 14px 26px var(--fx-shadow)) drop-shadow(0 2px 4px var(--fx-shadow-2)); }
+html[data-fxq="0"] .fx-skin .fx-fills, html[data-fxq="1"] .fx-skin .fx-fills { filter: none; }
+.fx-xfer { position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 30; pointer-events: none; overflow: visible; }
+.fx-xfer .fx-mat { fill: var(--fx-solid); filter: drop-shadow(0 20px 40px var(--fx-shadow)); }
+
+/* ---------- Materiali i kartave: kontur transparent → rrjedhje me drejtim → përmbajtja ---------- */
+html.fx :is(.door, .qk, .kn-cta) {
+  background: linear-gradient(var(--fxd, 180deg), var(--fx-solid) calc(var(--fxm) - 30%), color-mix(in srgb, var(--fx-solid) 0%, transparent) var(--fxm)) !important;
+  border: 1px solid var(--fx-rim) !important;
+  box-shadow: 0 18px 36px -24px var(--fx-shadow), 0 2px 8px -4px var(--fx-shadow-2) !important;
+  color: var(--fx-ink) !important; text-shadow: none !important;
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  transition: --fxm var(--fx-t, .62s) var(--fx-ease), box-shadow .5s var(--fx-ease), transform .5s var(--fx-ease), opacity .3s;
+}
+html.fx :is(.door, .qk, .kn-cta)::before, html.fx :is(.door, .qk, .kn-cta)::after { display: none !important; }
+html.fx .fx-pre { --fxm: -35%; box-shadow: none !important; transition: none !important; }
+html.fx .fx-pre > *:not(.fx-skin) { opacity: 0; transform: translate3d(0, 5px, 0); }
+html.fx :is(.door, .qk, .kn-cta, .fx-hd) > *:not(.fx-skin) { transition: opacity .34s var(--fx-ease) .16s, transform .42s var(--fx-ease) .16s; }
+html.fx .fx-hold { visibility: hidden; }
+html.fx .card, html.fx .set-sec, html.fx .today-card, html.fx .news-card, html.fx .note-card, html.fx .list-item, html.fx .gzc, html.fx .tile, html.fx .site-link, html.fx .fast-card, html.fx .hub-card {
+  transition: --fxm var(--fx-t, .62s) var(--fx-ease), opacity .4s var(--fx-ease);
+}
+html.fx :is(.card, .set-sec, .today-card, .news-card, .note-card, .tile, .gzc, .site-link, .fast-card, .hub-card).fx-pre { opacity: 0; }
+/* animacionet e vjetra të hyrjes zëvendësohen nga shfaqja me drejtim */
+html.fx .pane.enter > *, html.fx .pane.enter > .doors > *, html.fx .pane.enter > .qks > * { animation: none !important; }
+
+/* tipografia: pa ndarje të gabuara, pa prerje */
+html.fx :is(.door, .qk, .fx-hd, .fx-sub, .kn-cta) :is(b, small, span) { hyphens: manual; -webkit-hyphens: manual; overflow-wrap: normal; word-break: normal; }
+html.fx :is(.door, .fx-hd) b { text-wrap: balance; }
+html.fx :is(.door, .fx-hd, .qk) small { text-wrap: pretty; }
+
+/* ---------- Dyert: gjendjet kompakt · e gjerë · e zgjeruar ---------- */
+html.fx .doors { gap: 12px; grid-auto-flow: row; align-items: stretch; }
+html.fx .door { position: relative; isolation: isolate; overflow: visible !important; border-radius: var(--fx-r-lg) !important; min-height: 0 !important; padding: 16px 16px 15px !important; text-decoration: none; }
+html.fx .door .dm, html.fx .qk .dm, html.fx .fx-hd .dm {
+  background: radial-gradient(120% 120% at 30% 20%, var(--fx-med-1), var(--fx-med-2)) !important; border: 0 !important;
+  color: var(--fx-med-ink) !important; box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--fx-med-2) 70%, transparent), inset 0 1px 0 rgba(255, 255, 255, .35) !important;
+}
+html.fx .door b, html.fx .fx-hd b { color: var(--fx-ink) !important; font: 500 15.5px/1.25 var(--font-cap) !important; letter-spacing: .03em; padding-top: 12px; text-shadow: none !important; }
+html.fx .door small, html.fx .fx-hd small { color: var(--fx-ink-2) !important; display: block !important; -webkit-line-clamp: unset !important; overflow: visible !important; font-size: 13px; line-height: 1.38; margin-top: 4px; }
+html.fx .doors > .door.fx-c { display: flex; flex-direction: column; }
+html.fx .doors > .door.fx-w { display: grid !important; grid-template-columns: 46px minmax(0, 1fr); column-gap: 14px; align-items: center; }
+html.fx .doors > .door.fx-w .dm { grid-row: 1 / 3; }
+html.fx .doors > .door.fx-w b { padding-top: 0; align-self: end; }
+html.fx .doors > .door.fx-w small { align-self: start; }
+html.fx .doors > .door.fx-w:not(:has(small)) b { grid-row: 1 / 3; align-self: center; }
+html.fx .doors > .door.fx-stack { display: flex !important; flex-direction: column; }
+/* rregulli i vjetër «e fundit tek» nuk vendos më */
+html.fx .doors > .door:last-child:nth-child(odd):not(.fx-w):not(.fx-h) { grid-column: auto; display: flex; }
+
+/* dera e zgjeruar: koka + sythat; sfondi vizatohet nga lëkura (një material i vetëm, i lidhur) */
+html.fx .door.fx-h { display: block !important; padding: 0 !important; background: none !important; border: 0 !important; box-shadow: none !important; }
+html.fx .fx-hd { position: relative; z-index: 1; display: grid; grid-template-columns: 50px minmax(0, 1fr); column-gap: 14px; align-items: center; padding: 18px 64px 16px 18px; color: var(--fx-ink); text-decoration: none; border-radius: var(--fx-r-lg); min-height: 86px; }
+html.fx .fx-hd .dm { grid-row: 1 / 3; width: 50px !important; height: 50px !important; }
+html.fx .fx-hd b { padding-top: 0; align-self: end; font-size: 17px !important; }
+html.fx .fx-hd small { align-self: start; }
+html.fx .fx-tog { position: absolute; z-index: 2; top: 18px; right: 14px; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; color: var(--fx-ink-2);
+  background: var(--fx-glass); border: 1px solid var(--fx-rim); transition: transform .5s var(--fx-ease), background .3s; }
+html.fx .fx-tog svg { width: 20px; height: 20px; }
+html.fx .fx-tog[aria-expanded="true"] { transform: rotate(180deg); }
+html.fx .fx-subs { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 14px 10px; padding: 12px 6px 6px; }
+html.fx .fx-sub { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; max-width: 100%; padding: 8px 16px 8px 9px; border-radius: 22px; color: var(--fx-ink); text-decoration: none; font: 500 13.5px/1.25 var(--font-cap); letter-spacing: .02em; will-change: opacity, transform; }
+html.fx .fx-sub i { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: color-mix(in srgb, var(--fx-med-1) 30%, transparent); color: var(--fx-med-2); }
+html.fx[data-theme="dark"] .fx-sub i { color: var(--fx-med-ink); }
+html.fx .fx-sub i svg { width: 16px; height: 16px; }
+html.fx .fx-sub span { min-width: 0; }
+html.fx .fx-sub:focus-visible, html.fx .fx-hd:focus-visible, html.fx .fx-tog:focus-visible { outline: 2px solid var(--fx-coral); outline-offset: 2px; }
+
+/* ---------- Rreshti «Sot» ---------- */
+html.fx .qks { gap: 12px; }
+html.fx .qk { border-radius: var(--fx-r-md) !important; min-height: 70px; }
+html.fx .qk b { color: var(--fx-ink) !important; text-shadow: none !important; }
+html.fx .qk small { color: var(--fx-ink-2) !important; -webkit-line-clamp: unset !important; display: block !important; overflow: visible !important; }
+html.fx .qk .dm-n, html.fx .qk .qk-day, html.fx .door .dm-n { color: var(--fx-med-ink) !important; }
+html.fx .qk-day small { color: color-mix(in srgb, var(--fx-med-ink) 85%, transparent) !important; }
+/* Kalendari: medaljoni i datës ulet mbi buzë dhe karta formon fole konkave rreth tij */
+html.fx .qk-wide.fx-nest { background: none !important; border: 0 !important; box-shadow: none !important; overflow: visible !important; isolation: isolate;
+  padding: 34px 16px 14px 92px !important; display: block !important; min-height: 0; margin-top: 4px; }
+html.fx .qk-wide.fx-nest .dm { position: absolute; left: 20px; top: 0; width: 56px !important; height: 56px !important; z-index: 1; }
+html.fx .qk-wide.fx-nest > span { position: relative; z-index: 1; }
+html.fx .qk-wide.fx-nest b { font-size: 16px !important; }
+
+/* ---------- Kartat me ikonë: Deep Glass me ngjyrat e ikonës (arti mbetet i paprekur) ---------- */
+html.fx :is(.icon-banner, .today-card) { border-radius: var(--fx-r-lg) !important; border: 1px solid rgba(255, 226, 205, .16) !important;
+  box-shadow: 0 24px 44px -26px var(--fx-shadow), inset 0 1px 0 rgba(255, 240, 225, .12) !important; }
+html.fx :is(.icon-banner, .today-card).fx-tinted {
+  background: radial-gradient(90% 90% at 12% 8%, color-mix(in oklab, var(--cp1) 62%, transparent), transparent 70%),
+              radial-gradient(70% 80% at 100% 100%, color-mix(in oklab, var(--cp2) 46%, transparent), transparent 70%),
+              linear-gradient(160deg, color-mix(in oklab, var(--cpd) 82%, #2a1712), color-mix(in oklab, var(--cpd) 92%, #0c0605)) !important;
+  transition: background .9s var(--fx-ease); }
+
+/* ---------- Kinema ---------- */
+html.fx .kn-cta small { white-space: normal !important; text-overflow: clip !important; overflow: visible !important; }
+html.fx .kn-cta-ic { background: radial-gradient(120% 120% at 30% 20%, var(--fx-med-1), var(--fx-med-2)) !important; color: var(--fx-med-ink) !important; border: 0 !important; box-shadow: 0 8px 18px -8px color-mix(in srgb, var(--fx-med-2) 70%, transparent) !important; }
+html.fx .kn-cta { border-radius: var(--fx-r-md) !important; }
+html.fx .kn-cta b { color: var(--fx-ink) !important; }
+html.fx .kn-cta small { color: var(--fx-ink-2) !important; }
+
+/* ---------- Seksionet e tjera: i njëjti material (çdo faqe e trashëgon) ---------- */
+html.fx :is(.card, .today-card, .set-sec, .note-card, .news-card, .fast-card, .list-item, .gzc, .site-link, .tile, .hub-card, .my-nd, .kal-banner) {
+  border-radius: var(--fx-r-md);
+}
+html.fx .page-head h1 { color: var(--fx-ink); }
+html.fx .hub-h { color: var(--fx-ink-2); letter-spacing: .14em; }
+html.fx .greet { color: var(--fx-ink-2); }
+
+/* lexuesi: material i qetë dhe i qëndrueshëm, pa lëvizje gjatë leximit */
+html.fx .reader, html.fx .article, html.fx .ar-doc { background: color-mix(in srgb, var(--fx-read) 94%, transparent); border-radius: var(--fx-r-lg); }
+
+/* ---------- Panelet e lëngshme ---------- */
+html.fx .sheet { isolation: isolate; }
+html.fx .sheet > .fx-sheet-skin, html.fx .fx-ghost > .fx-sheet-skin { position: fixed; inset: 0; width: 100vw; height: 100dvh; z-index: 0; }
+html.fx .fx-sheet-skin .fx-sheetmat { fill: var(--fx-solid); }
+html.fx .sheet .sheet-card.fx-liquid, html.fx .fx-ghost .sheet-card {
+  position: relative; z-index: 1; animation: none !important; background: transparent !important; box-shadow: none !important;
+  border-color: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+}
+html.fx .sheet-card.fx-liquid > *, html.fx .fx-ghost .sheet-card > * { opacity: var(--fx-c, 1); transform: translate3d(0, calc((1 - var(--fx-c, 1)) * 10px), 0); }
+html.fx .fx-ghost { position: fixed; inset: 0; z-index: 49; pointer-events: none; }
+
+/* ---------- Navigimi: kapsula e lëngshme ---------- */
+html.fx .nav { position: relative; }
+html.fx .nav .nav-ind { display: none !important; }
+html.fx .fx-navcap { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; border-radius: 999px; opacity: 0; transition: opacity .3s;
+  background: linear-gradient(120deg, color-mix(in srgb, var(--fx-lav) 70%, transparent), color-mix(in srgb, var(--fx-peach) 80%, transparent) 55%, color-mix(in srgb, var(--fx-orange) 55%, transparent));
+  box-shadow: inset 0 0 0 1px var(--fx-rim), 0 6px 18px -8px color-mix(in srgb, var(--fx-coral) 55%, transparent); }
+html.fx .nav-btn { position: relative; z-index: 1; }
+html.fx .nav-btn[aria-current="page"] { color: var(--fx-ink) !important; }
+:root[data-theme="dark"].fx .fx-navcap { background: linear-gradient(120deg, rgba(120, 100, 190, .45), rgba(255, 142, 83, .35)); }
+html.fx .nav { background: linear-gradient(180deg, color-mix(in srgb, var(--fx-tint) 10%, var(--fx-glass)), var(--fx-glass)) !important; }
+
+/* ---------- Kreu ---------- */
+/* ikonat e shenjta: gjithmonë të plota (contain), hapësira përreth mbushet me atmosferën e tyre */
+html.fx .reel .reel-bg.icon, html.fx .reel.active .reel-bg.icon, html.fx .reel:not(.active) .reel-bg.icon { background-size: contain !important; background-position: 50% 42% !important; animation: none !important; transform: none !important; }
+html.fx .reel:has(.reel-bg.icon) { background: radial-gradient(90% 60% at 50% 38%, var(--p1, #3a2018), transparent 70%), radial-gradient(120% 80% at 50% 100%, var(--p2, #24130f), transparent 70%), var(--pd, #120a08); }
+html.fx .reel.fx-pal .reel-shade { background: linear-gradient(transparent, color-mix(in srgb, var(--pd, #000) 72%, transparent)) !important; }
+html.fx .reel.photo.fx-pal .reel-shade { background: linear-gradient(color-mix(in srgb, var(--pd, #000) 40%, transparent), color-mix(in srgb, var(--pd, #000) 48%, transparent) 35%, color-mix(in srgb, var(--pd, #000) 62%, transparent) 70%, color-mix(in srgb, var(--pd, #000) 80%, transparent)) !important; }
+html.fx .rail-btn > svg { border-radius: 50%; }
+html.fx .reel .rail-btn { --b: color-mix(in srgb, var(--fx-k1, #ffb48c) 36%, rgba(20, 12, 10, .28)); }
+html.fx .reel .rail-btn svg { background: var(--b); box-shadow: inset 0 0 0 1px rgba(255, 240, 230, .28), 0 8px 20px -10px var(--fx-kd, #000); padding: 9px; width: 42px; height: 42px; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+html.fx .app[data-view="feed"] .nav { background: linear-gradient(180deg, color-mix(in srgb, var(--fx-kd, #120a08) 60%, transparent), color-mix(in srgb, var(--fx-kd, #120a08) 86%, transparent)) !important; color: #fff6ec; transition: background .9s var(--fx-ease); }
+html.fx .app[data-view="feed"] .fx-navcap { background: linear-gradient(120deg, color-mix(in srgb, var(--fx-k2, #d9cff4) 70%, transparent), color-mix(in srgb, var(--fx-k1, #f5c5af) 80%, transparent)); }
+html.fx .app[data-view="feed"] .nav-btn { color: rgba(255, 246, 236, .78) !important; }
+html.fx .app[data-view="feed"] .nav-btn[aria-current="page"] { color: #fffaf5 !important; }
+
+/* ---------- Cilësimet ---------- */
+.fx-set .fx-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 2px; min-height: 52px; border-bottom: 1px solid color-mix(in srgb, currentColor 10%, transparent); }
+.fx-set .fx-row span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fx-set .fx-row small { opacity: .72; font-size: 13px; }
+.fx-set .fx-q { flex-wrap: wrap; }
+.fx-set .fx-sw { appearance: none; -webkit-appearance: none; flex: none; width: 50px; height: 30px; border-radius: 999px; background: color-mix(in srgb, currentColor 18%, transparent); position: relative; cursor: pointer; transition: background .3s; }
+.fx-set .fx-sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, .25); transition: transform .35s cubic-bezier(.22, .8, .2, 1); }
+.fx-set .fx-sw:checked { background: linear-gradient(120deg, #ff8e53, #ff6b35); }
+.fx-set .fx-sw:checked::after { transform: translateX(20px); }
+.fx-set .fx-sw:focus-visible { outline: 2px solid #ff6b35; outline-offset: 2px; }
+.fx-set .fx-acts { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 12px; }
+
+/* ---------- Lëvizje të reduktuara ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html.fx :is(.door, .qk, .kn-cta), html.fx :is(.door, .qk, .kn-cta) > * { transition-duration: .01s !important; transition-delay: 0s !important; }
+}
+html.fx-reduce :is(.door, .qk, .kn-cta), html.fx-reduce :is(.door, .qk, .kn-cta) > * { transition-duration: .01s !important; transition-delay: 0s !important; }

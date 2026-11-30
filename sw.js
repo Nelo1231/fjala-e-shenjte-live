@@ -1,7 +1,7 @@
 ﻿/* Punon pa internet: ruan aplikacionin dhe tekstet në telefon. */
-const VERSION = "fs-v172";
+const VERSION = "fs-v173";
 const SHELL = [
-  "./", "index.html", "css/app.css", "css/glass.css", "css/rafinim.css", "js/app.js", "js/lexime.js", "js/word.js", "js/share.js", "js/music.js",
+  "./", "index.html", "css/app.css", "css/glass.css", "css/rafinim.css", "css/fluid.css", "js/fluid.js", "js/ambient.js", "js/learn.js", "js/app.js", "js/lexime.js", "js/word.js", "js/share.js", "js/music.js",
   "data/psaltiri.js", "data/kuizi.js", "data/eterit.js", "data/ungjilli.js", "data/apostulli.js", "data/profecite.js", "data/flipbooks.js", "data/tipikoja.js", "data/sherbesa.js", "data/imazhet.js", "data/jerontikoni.js", "data/himnet.js", "data/pasdarka.js", "data/perleshoret.js", "data/zbritesoret.js", "data/liturgjia.js", "js/cross.js", "js/radio.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
 ];
