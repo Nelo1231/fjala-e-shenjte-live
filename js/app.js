@@ -662,7 +662,7 @@ function pickPhoto(it) {
         </div>
         <div class="reel-rail">
           <button class="rail-btn${on ? " on" : ""}" data-act="like" aria-pressed="${on}" aria-label="Pëlqej">${icon(on ? "heart-fill" : "heart")}<span>Pëlqej</span></button>
-          <a class="rail-btn" data-act="read" href="${it.link}" aria-label="Lexo të plotë">${icon("book")}<span>Lexo</span></a>
+          ${it.kind === "ungjilli" || it.kind === "psaltiri" ? `<a class="rail-btn" data-act="read" href="${it.link}" aria-label="Lexo të plotë">${icon("book")}<span>Lexo</span></a>` : ""}
           <button class="rail-btn" data-act="share" aria-label="Ndaj">${icon("send")}<span>Ndaj</span></button>
         </div>
         <div class="burst" aria-hidden="true">${icon("heart-fill")}</div>
@@ -2283,7 +2283,6 @@ function pickPhoto(it) {
       <header class="fk-h">
         <span class="fk-dot"></span>
         <div><b>${esc(lv ? lv.name : "Nuk ka kreshmë")}</b>${f.period ? `<small>${esc(f.period)}</small>` : ""}</div>
-        ${k !== "free" && k !== "total" ? `<span class="fk-n">${yes.length}<small>/${all.length}</small></span>` : ""}
       </header>
       ${f.note ? `<p class="fk-note">${esc(f.note)}</p>` : ""}
       ${sum ? `<p class="fk-sum">${esc(sum)}</p>` : ""}
@@ -2814,8 +2813,8 @@ function pickPhoto(it) {
           return fastCardHtml(f, { liturgy: litDay(f, null), tip: tip && f.level && tip === f.level.name ? "" : tip }); })()}
         <div class="today-reads">
           ${(() => { const lx = tipikonRefs(new Date()), ar = lx && lx.apostle.length ? lx.apostle.map((r) => r.ref).join(" · ") : "", gr = lx && lx.gospel.length ? lx.gospel.map((r) => r.ref).join(" · ") : "";
-            return `${ar || (ep && ep.verses.length) ? `<a class="today-read" href="#/dita/apostulli">${icon("letter")}<span><b>Apostulli</b><small>${esc(ar || Today.niceDisplay(ep))}</small></span></a>` : ""}
-          ${gr || (gs && gs.verses.length) ? `<a class="today-read" href="#/dita/ungjilli">${icon("book")}<span><b>Ungjilli</b><small>${esc(gr || Today.niceDisplay(gs))}</small></span></a>` : ""}`; })()}
+            return `${ar || (ep && ep.verses.length) ? `<a class="today-read" href="#/dita/apostulli">${icon("letter")}<span><b>Apostulli</b><small>${esc(ar || Today.niceDisplay(ep)).replace(/-/g, "&#8209;")}</small></span></a>` : ""}
+          ${gr || (gs && gs.verses.length) ? `<a class="today-read" href="#/dita/ungjilli">${icon("book")}<span><b>Ungjilli</b><small>${esc(gr || Today.niceDisplay(gs)).replace(/-/g, "&#8209;")}</small></span></a>` : ""}`; })()}
           <a class="today-read" href="#/sinaksari/sot">${icon("calendar")}<span><b>Sinaksari</b><small>Shenjtorët e sotëm</small></span></a>
         </div>
         ${(() => { const d0 = new Date(), d1 = new Date(); d1.setDate(d1.getDate() + 1);
@@ -3561,42 +3560,107 @@ function pickPhoto(it) {
     im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="480" height="480">${s.innerHTML.replace(/currentColor/g, color)}</svg>`);
     return im;
   }
+  // ikona e festës (nga ikonat e ditës) dhe vargu i përlëshores (nga librat e Kishës në aplikacion)
+  const UR_FEAST = {
+    krishtlindja: { d: (y) => new Date(y, 11, 25), alt: "img/hyjlindesja/02.webp", tro: "Lindja jote, o Krisht, Perëndia ynë, i lindi botës dritën e diturisë.", src: "Përlëshorja e Krishtlindjes" },
+    pashka: { d: (y) => Fast.pascha(y), alt: "img/krishti/02.webp", tro: "Krishti u ngjall së vdekurish, me vdekje vdekjen shkeli, edhe të varrosurve jetën u fali.", src: "Përlëshorja e Pashkës" },
+    pagezimi: { d: (y) => new Date(y, 0, 6), alt: "img/krishti/06.webp" },
+  };
+  // ikona bizantine shqiptare nga koleksioni i aplikacionit
+  const UR_ICONS = {
+    krishtlindja: "img/ikonat_shqiptare/5335.webp", pashka: "img/ikonat_shqiptare/3679.webp", pagezimi: "img/ikonat_shqiptare/1787.webp",
+    krishti: "img/ikonat_shqiptare/4213.webp", hyjlindja: "img/ikonat_shqiptare/4478.webp",
+  };
+  const UR_ICO_OPTS = [["festa", "Ikona e festës"], ["krishti", "Krishti"], ["hyjlindja", "Hyjlindëse"], ["asnje", "Pa ikonë"]];
+  const urIcoDefault = (kind) => UR_ICONS[kind] ? "festa" : kind === "lire" ? "hyjlindja" : "krishti";
+  const urIcoSrc = (kind, ico) => ico === "asnje" ? "" : ico === "festa" ? UR_ICONS[kind] || "" : UR_ICONS[ico] || "";
+  const urImgs = {};
+  function urIconImg(src) {
+    if (!src) return Promise.resolve(null);
+    if (urImgs[src]) return urImgs[src];
+    return (urImgs[src] = (async () => { const im = new Image(); im.src = src; await im.decode(); return im; })().catch(() => { delete urImgs[src]; return null; }));
+  }
   async function urDraw(cv, o) {
-    const W = 1080, H = 1350, K = o.kind, C = K[5], A = K[6], g = cv.getContext("2d");
+    const W = 1080, H = 1350, K = o.kind, C = K[5], A = K[6], g = cv.getContext("2d"), F = UR_FEAST[K[0]];
     cv.width = W; cv.height = H;
-    const gr = g.createRadialGradient(W / 2, 420, 60, W / 2, 700, 1000); gr.addColorStop(0, C[1]); gr.addColorStop(0.6, C[0]); gr.addColorStop(1, C[2]);
+    // sfondi: qiell i thellë, dritë e butë nga lart dhe hije në skaje
+    const gr = g.createRadialGradient(W / 2, 360, 40, W / 2, 640, 1050); gr.addColorStop(0, C[1]); gr.addColorStop(0.55, C[0]); gr.addColorStop(1, C[2]);
     g.fillStyle = gr; g.fillRect(0, 0, W, H);
     let sd = 29; const rn = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
-    for (let k = 0; k < 120; k++) { g.globalAlpha = 0.12 + rn() * 0.45; g.fillStyle = "#fff6e0"; g.beginPath(); g.arc(rn() * W, rn() * H, rn() * 1.8 + 0.3, 0, 7); g.fill(); }
+    for (let k = 0; k < 140; k++) { g.globalAlpha = 0.08 + rn() * 0.4; g.fillStyle = "#fff6e0"; g.beginPath(); g.arc(rn() * W, rn() * H, rn() * 1.7 + 0.3, 0, 7); g.fill(); }
     g.globalAlpha = 1;
-    // korniza e dyfishtë me kënde të gdhendura
-    g.strokeStyle = A; g.lineWidth = 3; g.globalAlpha = 0.7; g.strokeRect(40, 40, W - 80, H - 80);
-    g.lineWidth = 1.2; g.globalAlpha = 0.45; g.strokeRect(58, 58, W - 116, H - 116); g.globalAlpha = 1;
-    [[40, 40], [W - 40, 40], [40, H - 40], [W - 40, H - 40]].forEach(([x, y]) => { g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.fillStyle = A; g.fillRect(-9, -9, 18, 18); g.restore(); });
-    const im = urSymImg(K[4], A);
-    if (im) try { await im.decode(); g.save(); g.shadowColor = A; g.shadowBlur = 50; g.drawImage(im, W / 2 - 150, 120, 300, 300); g.restore(); } catch (e) { /* */ }
+    const vg = g.createRadialGradient(W / 2, H / 2, 380, W / 2, H / 2, 900); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, "rgba(0,0,0,.45)");
+    g.fillStyle = vg; g.fillRect(0, 0, W, H);
+    // korniza: vijë e artë e dyfishtë me kryqe në kënde
+    const rr = (x, y, w, h, r) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+    g.strokeStyle = A; g.lineWidth = 3; g.globalAlpha = 0.85; rr(36, 36, W - 72, H - 72, 30); g.stroke();
+    g.lineWidth = 1.2; g.globalAlpha = 0.5; rr(54, 54, W - 108, H - 108, 22); g.stroke(); g.globalAlpha = 1;
     try { await document.fonts.ready; } catch (e) { /* */ }
-    g.textAlign = "center";
-    const wrap = (txt, font, max, y, lh, lines, color) => {
+    g.textAlign = "center"; g.textBaseline = "alphabetic";
+    g.font = "600 34px Georgia, serif"; g.fillStyle = A;
+    [[36, 36], [W - 36, 36], [36, H - 36], [W - 36, H - 36]].forEach(([x, y]) => { g.save(); g.fillStyle = C[0]; g.beginPath(); g.arc(x, y, 22, 0, 7); g.fill(); g.fillStyle = A; g.fillText("✠", x, y + 12); g.restore(); });
+    // ikona e festës në hark (pa prerë kokat: e mbështetur nga lart)
+    let y = 120;
+    // sa vend kërkon teksti: ikona zvogëlohet që asnjë fjalë të mos pritet
+    const nLines = (txt, font, max) => { g.font = font; let n = 0, line = ""; String(txt).split(/\n/).forEach((para) => { para.split(/\s+/).filter(Boolean).forEach((w) => { const t = line ? line + " " + w : w; if (g.measureText(t).width > max && line) { n++; line = w; } else line = t; }); if (line) n++; line = ""; }); return n; };
+    const bigT = o.big !== undefined ? o.big : K[2], subT = o.sub !== undefined ? o.sub : K[3];
+    const msgT = o.msg !== undefined ? o.msg : (F && F.tro) || "", troT = !!(F && F.tro && msgT === F.tro);
+    const need = (bigT ? Math.min(3, nLines(bigT, `700 ${bigT.length > 24 ? 58 : 92}px Cinzel, Georgia, serif`, W - 200)) * (bigT.length > 24 ? 72 : 104) : 0)
+      + (subT ? 76 : 0) + 92 + (o.to ? 70 : 0)
+      + (msgT ? 30 + Math.min(6, nLines(troT ? "«" + msgT + "»" : msgT, "italic 40px 'EB Garamond', Georgia, serif", W - 260)) * 52 + (troT ? 36 : 0) : 0)
+      + (o.from ? 56 : 0);
+    const icH = Math.max(300, Math.min(520, H - 160 - need - 100 - 92));
+    const ic = await urIconImg(urIcoSrc(K[0], o.ico || urIcoDefault(K[0])));
+    if (ic) {
+      const h = icH, w = Math.round(h * 0.846), x = (W - w) / 2, top = 100;
+      const arch = () => { g.beginPath(); g.moveTo(x, top + w / 2); g.arc(x + w / 2, top + w / 2, w / 2, Math.PI, 0); g.lineTo(x + w, top + h); g.lineTo(x, top + h); g.closePath(); };
+      g.save(); g.shadowColor = A; g.shadowBlur = 60; g.fillStyle = C[2]; arch(); g.fill(); g.restore();
+      g.save(); arch(); g.clip();
+      const sc = Math.max(w / ic.naturalWidth, h / ic.naturalHeight), iw = ic.naturalWidth * sc, ih = ic.naturalHeight * sc;
+      g.drawImage(ic, x + (w - iw) / 2, top + (h - ih) / 2, iw, ih); g.restore();
+      g.lineWidth = 7; g.strokeStyle = A; arch(); g.stroke();
+      g.save(); g.translate(0, 0); g.lineWidth = 1.5; g.globalAlpha = 0.6; g.beginPath(); g.moveTo(x - 14, top + w / 2); g.arc(x + w / 2, top + w / 2, w / 2 + 14, Math.PI, 0); g.lineTo(x + w + 14, top + h + 14); g.lineTo(x - 14, top + h + 14); g.closePath(); g.stroke(); g.restore();
+      y = top + h + 92;
+    } else {
+      const im = urSymImg(K[4], A);
+      if (im) try { await im.decode(); g.save(); g.shadowColor = A; g.shadowBlur = 50; g.drawImage(im, W / 2 - 140, 130, 280, 280); g.restore(); } catch (e) { /* */ }
+      y = 520;
+    }
+    const wrap = (txt, font, max, y0, lh, lines, color) => {
       g.font = font; g.fillStyle = color; const out = []; let line = "";
       String(txt).split(/\n/).forEach((para) => { para.split(/\s+/).filter(Boolean).forEach((w) => { const t = line ? line + " " + w : w; if (g.measureText(t).width > max && line) { out.push(line); line = w; } else line = t; }); if (line) out.push(line); line = ""; });
-      out.slice(0, lines).forEach((l, i) => g.fillText(i === lines - 1 && out.length > lines ? l + "…" : l, W / 2, y + i * lh));
-      return y + Math.min(out.length, lines) * lh;
+      out.slice(0, lines).forEach((l, i) => g.fillText(i === lines - 1 && out.length > lines ? l + "…" : l, W / 2, y0 + i * lh));
+      return y0 + Math.min(out.length, lines) * lh;
     };
-    let y = 520;
-    const big = o.big || K[2];
-    if (big) y = wrap(big, `700 ${big.length > 24 ? 60 : 88}px Cinzel, Georgia, serif`, W - 200, y, big.length > 24 ? 76 : 100, 3, "#fff6e6") + 6;
-    if (K[3]) y = wrap(K[3], `italic ${K[0] === "pagezimi" ? 38 : 58}px 'EB Garamond', Georgia, serif`, W - 220, y + 10, 64, 1, A) + 20;
-    if (o.to) y = wrap((K[0] === "emri" ? "" : "Për ") + o.to, "600 46px 'EB Garamond', Georgia, serif", W - 220, y + 40, 56, 1, "rgba(255,246,230,.95)") + 10;
-    if (o.msg) y = wrap(o.msg, "italic 42px 'EB Garamond', Georgia, serif", W - 240, y + 40, 56, 6, "rgba(255,246,230,.88)");
-    if (o.from) wrap("— " + o.from, "500 36px 'EB Garamond', Georgia, serif", W - 240, Math.min(H - 190, y + 70), 44, 1, A);
-    g.font = "600 24px Cinzel, Georgia, serif"; g.fillStyle = A; g.globalAlpha = 0.8; g.fillText("✠  FJALA E SHENJTË  ✠", W / 2, H - 92); g.globalAlpha = 1;
+    // urimi: shkronja të arta me dritë
+    const big = o.big !== undefined ? o.big : K[2], sub = o.sub !== undefined ? o.sub : K[3];
+    if (big) {
+      const long = big.length > 24, fs = long ? 58 : 92;
+      const gg = g.createLinearGradient(0, y - fs, 0, y + 10); gg.addColorStop(0, "#fff3c9"); gg.addColorStop(0.55, A); gg.addColorStop(1, "#b8862f");
+      g.save(); g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 18; g.shadowOffsetY = 4;
+      y = wrap(big, `700 ${fs}px Cinzel, Georgia, serif`, W - 200, y, long ? 72 : 104, 3, gg); g.restore();
+    }
+    if (sub) y = wrap(sub, `italic 500 ${sub.length > 30 ? 38 : 56}px 'EB Garamond', Georgia, serif`, W - 220, y + 8, 62, 1, "rgba(255,246,230,.95)") + 6;
+    // ndarësi: vijë — kryq — vijë
+    y += 26; g.strokeStyle = A; g.globalAlpha = 0.7; g.lineWidth = 1.6;
+    g.beginPath(); g.moveTo(W / 2 - 200, y); g.lineTo(W / 2 - 34, y); g.moveTo(W / 2 + 34, y); g.lineTo(W / 2 + 200, y); g.stroke(); g.globalAlpha = 1;
+    g.font = "600 30px Georgia, serif"; g.fillStyle = A; g.fillText("✠", W / 2, y + 11); y += 66;
+    if (o.to) y = wrap((K[0] === "emri" ? "" : "Për ") + o.to, "600 46px 'EB Garamond', Georgia, serif", W - 220, y, 56, 1, "#fff6e6") + 14;
+    // teksti: përlëshorja e festës (emri i saj vetëm kur teksti nuk është ndryshuar) ose fjalët e tua
+    const msg = o.msg !== undefined ? o.msg : (F && F.tro) || "", isTro = !!(F && F.tro && msg === F.tro);
+    if (msg) {
+      const room = Math.max(1, Math.floor((H - 160 - y - (o.from ? 56 : 0) - (isTro ? 36 : 0)) / 52));
+      y = wrap(isTro ? "«" + msg + "»" : msg, "italic 40px 'EB Garamond', Georgia, serif", W - 260, y + 30, 52, Math.min(room, 6), "rgba(255,246,230,.92)");
+      if (isTro) { g.font = "600 20px Cinzel, Georgia, serif"; g.fillStyle = A; g.globalAlpha = 0.85; g.fillText(F.src.toUpperCase(), W / 2, y + 8); g.globalAlpha = 1; y += 36; }
+    }
+    if (o.from) wrap(o.from, "500 36px 'EB Garamond', Georgia, serif", W - 240, Math.min(H - 150, y + 60), 44, 1, A);
+    g.font = "600 22px Cinzel, Georgia, serif"; g.fillStyle = A; g.globalAlpha = 0.75; g.fillText("FJALA E SHENJTË", W / 2, H - 84); g.globalAlpha = 1;
   }
   async function viewCards(kind) {
     const tp = data.tipikoja || await load("tipikoja").catch(() => null);
     let K = UR_KINDS.find((x) => x[0] === kind);
     if (!K) { const f = Fast.info(new Date()), off = f.offset; K = UR_KINDS[off >= 0 && off <= 39 ? 0 : (new Date().getMonth() === 11 && new Date().getDate() >= 20) || (new Date().getMonth() === 0 && new Date().getDate() <= 6) ? 1 : 2]; }
-    const st = { kind: K, to: "", msg: "", from: userName() };
+    const st = { kind: K, to: "", from: userName() };
     let soon = [];
     try { soon = Persons.all().filter((x) => !x.me).map((x) => ({ x, m: Persons.main(x, tp) })).filter((p) => p.m && p.m.inDays >= 0 && p.m.inDays <= 7).slice(0, 6); } catch (e) { /* */ }
     listPane.innerHTML = `${vkHead("#/shpirti", "Kartat e urimit")}
@@ -3604,28 +3668,40 @@ function pickPhoto(it) {
       <div class="ur-wrap"><canvas class="ur-cv" width="1080" height="1350" aria-label="Pamja e kartës"></canvas></div>
       <form class="ur-form" autocomplete="off">
         ${soon.length ? `<p class="ur-soon">${icon("candle")} Festojnë së shpejti: ${soon.map((p) => `<button type="button" class="chip" data-to="${esc(p.x.name)}">${esc(p.x.name)} · ${p.m.inDays === 0 ? "sot" : vkIn(p.m.inDays).toLowerCase()}</button>`).join("")}</p>` : ""}
-        <label class="ur-big"${K[0] === "lire" ? "" : " hidden"}>Urimi<input name="big" maxlength="60" placeholder="Fjalët kryesore të kartës"></label>
+        <div class="ur-ico" role="radiogroup" aria-label="Ikona">${UR_ICO_OPTS.map(([k, n]) => `<button type="button" role="radio" data-ico="${k}">${k === "asnje" ? `<span class="ur-ico-x">✕</span>` : `<img alt="">`}<span>${n}</span></button>`).join("")}</div>
+        <label>Urimi<input name="big" maxlength="60" placeholder="Fjalët kryesore të kartës"></label>
+        <label>Përgjigjja<input name="sub" maxlength="60" placeholder="p.sh. Vërtet u ngjall!"></label>
         <label>Për kë<input name="to" maxlength="40" placeholder="p.sh. Eleni"></label>
-        <label>Fjalët e tua<textarea name="msg" rows="3" maxlength="260" placeholder="Shkruaj urimin tënd (nuk është i detyrueshëm)"></textarea></label>
+        <label>Teksti<textarea name="msg" rows="3" maxlength="260" placeholder="Shkruaj urimin tënd"></textarea></label>
         <label>Nga<input name="from" maxlength="40" value="${esc(st.from)}"></label>
         <button class="btn primary ur-share" type="submit">${icon("share")}<span>Ndaje kartën</span></button>
       </form>`;
     vkShow();
     const cv = $(".ur-cv", listPane), form = $(".ur-form", listPane);
     let t = 0; const redraw = () => { clearTimeout(t); t = setTimeout(() => urDraw(cv, st), 120); };
-    $$("[data-ur]", listPane).forEach((b) => b.addEventListener("click", () => {
-      st.kind = UR_KINDS.find((x) => x[0] === b.dataset.ur); haptic(8);
-      $$("[data-ur]", listPane).forEach((x) => x.setAttribute("aria-checked", x === b));
-      $(".ur-big", form).hidden = st.kind[0] !== "lire"; redraw();
-    }));
-    form.addEventListener("input", () => { st.big = form.big.value.trim(); st.to = form.to.value.trim(); st.msg = form.msg.value.trim(); st.from = form.from.value.trim(); redraw(); });
-    $$("[data-to]", form).forEach((b) => b.addEventListener("click", () => { form.to.value = b.dataset.to; st.to = b.dataset.to; st.kind = UR_KINDS[2]; $$("[data-ur]", listPane).forEach((x) => x.setAttribute("aria-checked", x.dataset.ur === "emri")); $(".ur-big", form).hidden = true; redraw(); }));
+    // çdo rast mbush tekstet e veta; gjithçka mund të ndryshohet
+    const setKind = (k) => {
+      st.kind = k; const F = UR_FEAST[k[0]];
+      st.big = form.big.value = k[2]; st.sub = form.sub.value = k[3]; st.msg = form.msg.value = (F && F.tro) || "";
+      st.ico = urIcoDefault(k[0]);
+      $$("[data-ur]", listPane).forEach((x) => x.setAttribute("aria-checked", x.dataset.ur === k[0]));
+      $$("[data-ico]", form).forEach((x) => {
+        x.setAttribute("aria-checked", x.dataset.ico === st.ico);
+        const src = urIcoSrc(k[0], x.dataset.ico), im = $("img", x);
+        if (im) { x.hidden = !src; if (src) im.src = src; }
+      });
+      redraw();
+    };
+    $$("[data-ur]", listPane).forEach((b) => b.addEventListener("click", () => { haptic(8); setKind(UR_KINDS.find((x) => x[0] === b.dataset.ur)); }));
+    $$("[data-ico]", form).forEach((b) => b.addEventListener("click", () => { haptic(6); st.ico = b.dataset.ico; $$("[data-ico]", form).forEach((x) => x.setAttribute("aria-checked", x === b)); redraw(); }));
+    form.addEventListener("input", () => { st.big = form.big.value.trim(); st.sub = form.sub.value.trim(); st.to = form.to.value.trim(); st.msg = form.msg.value.trim(); st.from = form.from.value.trim(); redraw(); });
+    $$("[data-to]", form).forEach((b) => b.addEventListener("click", () => { setKind(UR_KINDS[2]); form.to.value = b.dataset.to; st.to = b.dataset.to; redraw(); }));
+    setKind(K);
     form.addEventListener("submit", async (e) => {
       e.preventDefault(); haptic(12);
       try { await urDraw(cv, st); const blob = await Share.canvasBlob(cv); await Share.shareBlob(blob, { text: st.big || st.kind[2] || st.msg || "Urim", ref: st.kind[1] + (st.to ? " · " + st.to : "") }, "urim-" + st.kind[0]); }
       catch (err) { toast("Karta nuk u nda dot"); }
     });
-    urDraw(cv, st);
   }
 
   // ---------- Përlëshoret e ditës: çfarë psalet pas Hyrjes në Liturgji, sipas Tipikosë së KOASh-it ----------
@@ -9071,7 +9147,25 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     if (o && typeof o === "object") for (const k in o) { const r = btlFind(o[k], needle); if (r) return r; }
     return "";
   }
+  // çdo yll: përveç Ungjillit, një varg nga psalmet e Lindjes (2, 18, 44, 71, 84, 97, 109) dhe një fjalë e Etërve
+  const BTL_PS = [[2, 7], [109, 4], [18, 1], [44, 2], [71, 6], [84, 11], [97, 1], [2, 13], [18, 2], [44, 6], [71, 7], [84, 10], [97, 2], [18, 8], [44, 17],
+    [71, 11], [84, 7], [97, 4], [71, 13], [84, 12], [18, 14], [71, 19], [84, 9], [86, 6], [71, 3]];
+  async function btlExtras(i, other) {
+    const [ps, et] = await Promise.all([load("psaltiri").catch(() => null), load("eterit").catch(() => null)]);
+    let out = "";
+    let [n, v] = i === 40 ? [109, 4] : BTL_PS[i % BTL_PS.length], t = "";
+    if (other) { const L = SP_VERSES.filter((x) => /^Psalmi/.test(x[1])), x = L[(i * 5 + other) % L.length]; t = x[0]; n = +x[1].replace(/\D/g, ""); }
+    else { const pp = ps && ps.psalms.find((x) => x.n === n); t = pp && pp.v[v - 1]; }
+    if (t) out += `<section class="btl-x btl-ps"><h4>${icon("lyre")}Psalmi</h4><p>${esc(t)}</p><small>Psalmi ${n}</small></section>`;
+    const Q = et && et.quotes ? et.quotes.filter((q) => q.t.length <= 150 && /[.!»”"]$/.test(q.t.trim()) && /(Krisht|Perëndi|lutj|kreshm|agjër|përulës|pendim|dashuri|zemr|shpirt)/i.test(q.t)) : [];
+    if (Q.length) { const q = Q[(i * 11 + S_BTL_Y()) % Q.length]; out += `<section class="btl-x btl-et"><h4>${icon("quote")}Fjala e Etërve</h4><blockquote>${esc(q.t)}</blockquote><small>${esc(q.a)}</small></section>`; }
+    return out;
+  }
+  const S_BTL_Y = () => new Date().getFullYear() % 7;
   async function btlDoor(i) {
+    return (await btlDoor0(i)) + (await btlExtras(i).catch(() => ""));
+  }
+  async function btlDoor0(i) {
     if (i === 40) {
       const raw = btlFind(await load("kendi_lutjes").catch(() => null), "Lindja jote, o Krisht");
       const dd = new DOMParser().parseFromString(raw || "", "text/html");
@@ -9150,7 +9244,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
           <div class="py-rc"><b id="pyD">–</b><small id="pyDl">ditë</small></div></div>
         <div class="py-ht"><p class="py-k">15 nëntor – 25 dhjetor · 40 ditë</p><h2>Lindja trupore e Zotit dhe Perëndisë sonë Jisu Krisht</h2>
           <p class="py-clock" id="pyClock"></p></div>
-      </section>${jxRemindHtml(JR_DEFS[0])}${jxBarHtml(JR_DEFS[0])}
+      </section>${S.on ? `<section class="pyt" id="pyToday" aria-label="Sot në udhëtim"></section>` : ""}${jxRemindHtml(JR_DEFS[0])}${jxBarHtml(JR_DEFS[0])}
       <div class="py-sky"><svg viewBox="0 0 360 640" id="pySky" role="group" aria-label="Udha e yjeve deri në Betlehem">
         <defs><radialGradient id="pyGlow"><stop offset="0" stop-color="#fff6d8" stop-opacity=".95"/><stop offset=".35" stop-color="#f4d58a" stop-opacity=".45"/><stop offset="1" stop-color="#f4d58a" stop-opacity="0"/></radialGradient>
           <radialGradient id="pyCave" cx=".5" cy=".85" r=".7"><stop offset="0" stop-color="#ffcf73" stop-opacity=".9"/><stop offset=".5" stop-color="#b8661f" stop-opacity=".35"/><stop offset="1" stop-color="#1a0f08" stop-opacity="0"/></radialGradient>
@@ -9209,7 +9303,49 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     jxBarWire(listPane, JY, OY, isOpen, (x) => { const t = $(`#pyStars [data-btl="${x}"]`, listPane); if (t) openStar(t); });
     listPane.onclick = (e) => { const g = e.target.closest("[data-btl]"); if (g) openStar(g); else xmClick(e); };
     listPane.onkeydown = (e) => { if ((e.key === "Enter" || e.key === " ") && e.target.closest && e.target.closest("[data-btl]")) { e.preventDefault(); openStar(e.target.closest("[data-btl]")); } };
-    if (S.on) { const t = $(".py-s.today", listPane); if (t) setTimeout(() => t.scrollIntoView({ block: "center", behavior: "smooth" }), 500); }
+    if (S.on) btlTodayPanel(S, opened, openStar);
+  }
+  // «Sot në udhëtim»: leximi i yllit, Ungjilli dhe Apostulli i ditës, shenjtorët, kreshma, fjala e Etërve, himni dhe Kathizma
+  async function btlTodayPanel(S, opened, openStar) {
+    const host = $("#pyToday"); if (!host) return;
+    const k = Math.min(S.k, 41), i = k - 1, t0 = S.t0, read = opened.has(i);
+    const nRead = [...opened].filter((x) => x < k).length;
+    const dB = BTL[i];
+    const card = (cls, ic, lbl, b, sm, attr) => `<${attr && attr.startsWith("href") ? "a" : "button type=\"button\""} class="pyt-c ${cls}" ${attr || ""}><span class="pyt-ic">${icon(ic)}</span><span class="pyt-tx"><small>${lbl}</small><b>${b}</b>${sm ? `<em>${sm}</em>` : ""}</span></${attr && attr.startsWith("href") ? "a" : "button"}>`;
+    host.innerHTML = `<header class="pyt-h"><div><p class="pyt-k">Sot në udhëtim</p><h3>${k > 40 ? "Krishtlindja" : `Dita ${k} nga 40`} · ${esc(btlDate(i))}</h3></div>
+        <div class="pyt-read"><b>${nRead}</b><small>/${k} yje<br>të lexuar</small></div></header>
+      <button type="button" class="pyt-main${read ? " done" : ""}" data-pyt="star"><span class="pyt-star">✦</span><span><small>${read ? "E lexove sot ✓" : "Leximi i yllit të sotëm"}</small><b>${esc(i === 40 ? "Përlëshorja e Krishtlindjes" : btlLbl(dB))}</b></span><i>›</i></button>
+      <div class="pyt-grid" id="pytGrid">
+        <div class="pyt-c sk"></div><div class="pyt-c sk"></div><div class="pyt-c sk"></div><div class="pyt-c sk"></div>
+      </div>
+      <figure class="pyt-q" id="pytQ" hidden></figure>`;
+    host.addEventListener("click", (e) => {
+      const b = e.target.closest("[data-pyt]"); if (!b) return;
+      if (b.dataset.pyt === "star") { const g = $(`#pyStars [data-btl="${i}"]`, listPane); if (g) openStar(g); }
+      else if (b.dataset.pyt === "hymn") { haptic(8); xmLoad().then((L) => { if (!L.length) return toast("Himnet nuk u ngarkuan"); xmPlay(+b.dataset.n); }); }
+    });
+    const m = t0.getMonth() + 1, d = t0.getDate();
+    const [td, sx, L, et] = await Promise.all([
+      Promise.race([Today.load(), new Promise((r) => setTimeout(() => r(null), 3000))]).catch(() => null),
+      sxDay(m, d).catch(() => null), xmLoad().catch(() => []), load("eterit").catch(() => null)]);
+    if (!host.isConnected) return;
+    let f = {}; try { f = Fast.info(t0) || {}; } catch (e) { /* */ }
+    const cards = [];
+    if (td && td.gospel) cards.push(card("gos", "book", "Ungjilli i ditës", esc(Today.niceDisplay(td.gospel)), "", `href="#/dita/ungjilli"`));
+    if (td && td.epistle) cards.push(card("ep", "letter", "Apostulli i ditës", esc(Today.niceDisplay(td.epistle)), "", `href="#/dita/apostulli"`));
+    const mem = f.feast || (sx ? capFirst(sxTitleOf(sx)) : "");
+    if (mem) cards.push(card("sx", "calendar", "Sot kujtojmë", esc(shortText(mem.split(/;|, i cili| që /)[0], 80)), "", `href="#/sinaksari/${m}/${d}"`));
+    if (f.level) cards.push(card(`fs lv-${f.level.cls}`, "candle", "Kreshma e ditës", esc(f.level.k === "free" ? "Pa kreshmë" : f.level.name), "", `href="#/kalendari/${m}/${d}"`));
+    if (L && L.length) { const n = (k - 1) % L.length; cards.push(card("hy", "music", `Himni i ditës · ${n + 1}/${L.length}`, esc(shortText(((/["“«]([^"”»]{3,})["”»]/.exec(L[n].t) || [])[1] || L[n].t.replace(/\s*[-–|]\s*(?:Psal|Kori|Ora).*$/i, "")), 60)), "", `data-pyt="hymn" data-n="${n}"`)); }
+    const kth = store.get("kath", { cur: 1, last: "" });
+    cards.push(card("kt", "lyre", "Kathizma e ditës", kth.last === isoToday() ? "E lexove sot ✓" : `Kathizma ${kth.cur || 1}`, "", `href="#/kathizma"`));
+    const g = $("#pytGrid", host); if (g) g.innerHTML = cards.join("");
+    // fjala e Etërve: e shkurtër, për lutjen, kreshmën, përulësinë dhe pendimin; ndryshon çdo ditë
+    const Q = et && et.quotes ? et.quotes.filter((q) => q.t.length <= 150 && /[.!»”"]$/.test(q.t.trim()) && /(lutj|lut |kreshm|agjër|përulës|pendim|zemr|dashuri|Krisht)/i.test(q.t)) : [];
+    if (Q.length) {
+      const q = Q[(Math.floor(t0 / 864e5) * 7) % Q.length], fq = $("#pytQ", host);
+      fq.innerHTML = `<blockquote>${esc(q.t)}</blockquote><figcaption>${esc(q.a)}</figcaption>`; fq.hidden = false;
+    }
   }
 
   // =====================================================================
@@ -9330,6 +9466,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       ${akEnd ? `<h3 class="py-rh">Kondaku i Akathistit</h3><p class="btl-hymn">${esc(akEnd)}</p>` : ""}
       ${reads || ""}
       ${lis.length ? `<h3 class="py-rh">Sinaksari</h3><ul class="py-sx">${lis.map((t) => `<li>${esc(t)}</li>`).join("")}</ul><p><a class="btn" href="#/sinaksari/${dt.getMonth() + 1}/${dt.getDate()}">${icon("calendar")}<span>Sinaksari i ditës</span></a></p>` : ""}
+      ${await btlExtras(i, 1 + JR_DEFS.indexOf(o.J)).catch(() => "")}
       <p class="btl-src">${reads ? "Leximet sipas Tipikosë · teksti i KOASh · " : ""}Sinaksari</p>`;
   }
   // shiriti te Lexo: udhëtimi që po bëhet (ose i radhës), me simbolin e vet
@@ -9521,7 +9658,6 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const tracks = JX_TRACKS.list;
     if (last) box.insertAdjacentHTML("afterbegin", `<div class="jx-icon-slot"><p class="jx-ic-wait"><span class="icv-spin"></span></p></div>`);
     box.insertAdjacentHTML("beforeend", `<div class="jx" style="--jr-a:${J.a || "#f4d58a"}">
-      ${tracks.length ? `<button type="button" class="jx-listen" data-jx="listen">${icon("play")}<span>Dëgjo leximin</span><small>zëri i KOASh</small></button>` : ""}
       ${jxFastHtml(dt)}
       <details class="jx-note"${note ? " open" : ""}><summary>${icon("pen")}<span>Ditari im për këtë ditë</span></summary><textarea rows="3" placeholder="Një mendim, një lutje, një emër për ta kujtuar…">${esc(note)}</textarea><small>Ruhet vetëm në këtë pajisje.</small></details>
       <div class="jx-row"><button type="button" data-jx="prev"${i > 0 ? "" : " disabled"}>‹ Dita ${i}</button><button type="button" data-jx="share">${icon("send")}<span>Ndaj</span></button><button type="button" data-jx="next"${opts.canOpen(i + 1) ? "" : " disabled"}>Dita ${i + 2} ›</button></div>

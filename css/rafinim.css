@@ -328,3 +328,89 @@ img { object-position: 50% 0% !important; }
 .fk-t.no .fs-ic { filter: grayscale(1); }
 .fk-t.no b { text-decoration: line-through; text-decoration-color: rgba(192,57,43,.8); }
 .fk-t.no i { background: rgba(192,57,43,.85); color: #fff; }
+@media (max-width: 560px) { .fk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fk-t { padding: 5px 6px 5px 5px; gap: 6px; } .fk-t .fs-ic { width: 26px !important; height: 26px !important; } .fk-t b { font-size: 13.5px; } }
+
+/* ---------- Kreshma e Krishtlindjes: «Sot në udhëtim» ---------- */
+.pyt { margin: 0 16px 16px; padding: 16px; border-radius: 22px; color: #f6eedb; background: linear-gradient(160deg, #141a3a 0%, #0d1027 60%, #07060d 100%);
+  border: 1px solid rgba(244,213,138,.32); box-shadow: 0 22px 44px -28px rgba(0,0,0,.9); }
+.pyt-h { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.pyt-h > div:first-child { flex: 1; min-width: 0; }
+.pyt-k { margin: 0 0 3px; font: 600 11px "Cinzel", Georgia, serif; letter-spacing: .2em; text-transform: uppercase; color: #f4d58a; }
+.pyt-h h3 { margin: 0; font: 600 18px/1.25 "EB Garamond", Georgia, serif; color: #fff6e0; }
+.pyt-read { flex: none; display: flex; align-items: center; gap: 5px; padding: 6px 10px; border-radius: 14px; background: rgba(244,213,138,.1); border: 1px solid rgba(244,213,138,.3); }
+.pyt-read b { font: 600 22px "Cinzel", Georgia, serif; color: #f4d58a; }
+.pyt-read small { font-size: 10.5px; line-height: 1.15; opacity: .8; }
+.pyt-main { display: flex; align-items: center; gap: 12px; width: 100%; padding: 13px 14px; margin-bottom: 10px; border-radius: 16px; cursor: pointer; text-align: left; color: inherit;
+  background: linear-gradient(135deg, rgba(244,213,138,.22), rgba(244,213,138,.06)); border: 1px solid rgba(244,213,138,.55); transition: transform .2s; }
+.pyt-main:active { transform: scale(.98); }
+.pyt-main > span:nth-child(2) { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.pyt-main small { font-size: 12px; color: #f4d58a; }
+.pyt-main b { font: 600 17px "EB Garamond", Georgia, serif; }
+.pyt-main > i { font-style: normal; font-size: 24px; color: #f4d58a; }
+.pyt-star { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; font-size: 22px; color: #1a1430;
+  background: radial-gradient(circle at 35% 30%, #fff6d8, #f4d58a 60%, #c99b3a); box-shadow: 0 0 18px rgba(244,213,138,.55); animation: pytStar 3.2s ease-in-out infinite; }
+.pyt-main.done .pyt-star { animation: none; box-shadow: none; }
+@keyframes pytStar { 50% { box-shadow: 0 0 30px rgba(244,213,138,.85); transform: rotate(12deg) scale(1.05); } }
+.pyt-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+@media (min-width: 760px) { .pyt-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.pyt-c { display: flex; align-items: flex-start; gap: 9px; min-width: 0; padding: 11px; border-radius: 14px; text-decoration: none; color: inherit; cursor: pointer; text-align: left; font: inherit;
+  background: rgba(255,255,255,.05); border: 1px solid rgba(244,213,138,.18); transition: background .2s, transform .2s; }
+.pyt-c:hover { background: rgba(244,213,138,.1); }
+.pyt-c:active { transform: scale(.97); }
+.pyt-c.sk { min-height: 62px; background: linear-gradient(90deg, rgba(255,255,255,.04), rgba(255,255,255,.09), rgba(255,255,255,.04)); background-size: 200% 100%; animation: pytSk 1.4s linear infinite; }
+@keyframes pytSk { to { background-position: -200% 0; } }
+.pyt-ic { flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: rgba(244,213,138,.14); }
+.pyt-ic svg { width: 16px; height: 16px; color: #f4d58a; }
+.pyt-tx { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pyt-tx small { font: 600 10px "Cinzel", Georgia, serif; letter-spacing: .12em; text-transform: uppercase; color: rgba(244,213,138,.85); }
+.pyt-tx b { font: 600 14.5px/1.25 "EB Garamond", Georgia, serif; color: #fff6e0; overflow-wrap: anywhere; }
+.pyt-q { margin: 12px 0 0; padding: 14px 16px; border-radius: 16px; background: rgba(244,213,138,.07); border-left: 3px solid #f4d58a; }
+.pyt-q blockquote { margin: 0; font: italic 500 16.5px/1.45 "EB Garamond", Georgia, serif; color: #fff6e0; }
+.pyt-q figcaption { margin-top: 6px; font: 600 11px "Cinzel", Georgia, serif; letter-spacing: .12em; text-transform: uppercase; color: #f4d58a; }
+@media (prefers-reduced-motion: reduce) { .pyt-star, .pyt-c.sk { animation: none; } }
+
+/* yjet e udhëtimit: psalmi dhe fjala e Etërve pas Ungjillit */
+.btl-x { margin: 16px 0 0; padding: 14px 16px; border-radius: 16px; background: rgba(244,213,138,.08); border: 1px solid rgba(244,213,138,.25); }
+.btl-x h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font: 600 11.5px "Cinzel", Georgia, serif; letter-spacing: .18em; text-transform: uppercase; color: #c9a24a; }
+.btl-x h4 svg { width: 16px; height: 16px; }
+.btl-x p, .btl-x blockquote { margin: 0; font: 500 17px/1.5 "EB Garamond", Georgia, serif; }
+.btl-x blockquote { font-style: italic; }
+.btl-x small { display: block; margin-top: 6px; font: 600 11px "Cinzel", Georgia, serif; letter-spacing: .1em; text-transform: uppercase; opacity: .75; }
+
+/* kartat e urimit: zgjedhja e ikonës */
+.ur-ico { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.ur-ico button { display: flex; flex-direction: column; align-items: center; gap: 5px; padding: 6px 4px 8px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); font: 600 11.5px/1.15 system-ui, sans-serif; cursor: pointer; }
+.ur-ico button[hidden] { display: none; }
+.ur-ico button[aria-checked="true"] { border-color: #c9a24a; box-shadow: 0 0 0 2px rgba(201,162,74,.45); color: var(--ink); }
+.ur-ico img, .ur-ico-x { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 10px 10px 6px 6px; }
+.ur-ico-x { display: grid; place-items: center; font-size: 22px; opacity: .5; background: rgba(127,127,127,.12); }
+
+/* ---------- Karta «Sot në Kishë» në telefon: rreshta të barabartë, simetrikë ---------- */
+@media (max-width: 560px) {
+  .today-card .today-reads { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; }
+  .today-card .today-read { flex-direction: column !important; align-items: center !important; justify-content: flex-start !important; gap: 6px !important;
+    padding: 12px 6px 11px !important; text-align: center; min-height: 104px; }
+  .today-card .today-read svg { width: 22px !important; height: 22px !important; }
+  .today-card .today-read span { align-items: center; width: 100%; }
+  .today-card .today-read b { font-size: 12.5px !important; letter-spacing: .03em !important; }
+  .today-card .today-read small { white-space: normal !important; font-size: 11.5px !important; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .today-card .today-svcs { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; margin: 0 0 10px !important; }
+  .today-card .today-svcs .today-svc { width: auto !important; justify-content: center !important; padding: 11px 8px !important; min-width: 0; }
+  .today-card .today-svcs .today-svc b { font-size: 12px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto !important; }
+  .today-card .py-go { gap: 10px; }
+  .today-card .py-go .py-mini { width: 92px; flex: none; }
+  .today-card .py-gt { min-width: 0; }
+  .today-card .py-gt b { font-size: clamp(13px, 4.1vw, 16px) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .02em; }
+  .today-card .py-gt small { font-size: 11.5px; }
+}
+.today-card .today-reads { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+.today-card .today-svcs { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
+.today-card .today-svcs .today-svc { width: auto !important; justify-content: center !important; }
+@media (max-width: 560px) {
+  .today-card .today-svcs .today-svc { gap: 6px !important; padding: 11px 6px !important; }
+  .today-card .today-svcs .today-svc b { font-size: clamp(10.5px, 3.1vw, 12px) !important; letter-spacing: 0 !important; overflow: visible; text-overflow: clip; }
+  .today-card .today-svcs .today-svc svg { width: 14px !important; height: 14px !important; }
+  .today-card .py-go .py-mini { width: 64px; }
+  .today-card .py-gt b { font-size: clamp(12px, 3.7vw, 15px) !important; letter-spacing: 0 !important; overflow: visible; text-overflow: clip; }
+}
+@media (max-width: 560px) { .fk-grid > .fk-t:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 3px); } }
