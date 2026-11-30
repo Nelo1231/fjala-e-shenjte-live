@@ -1250,6 +1250,9 @@ html.ar-on .pfab { display: none !important; }
 /* ikonat e shenjtorëve: kurrë të prera. Në landscape ikona shfaqet e plotë, kurse anët mbushen me të njëjtën ikonë të turbulluar */
 /* ikonat: mbushin gjithë ekranin (pa breza të turbulluar), të ankoruara lart që koka të duket gjithmonë */
 .reel-fill { display: none !important; }
+/* ikonat: pa zmadhim/lëvizje që pret kokën; kur ikona s'mbush dot ekranin pa u prerë, sfondi është po ajo ikonë e turbulluar */
+.reel.reel .reel-bg.icon.icon { background-repeat: no-repeat; transform: none !important; animation: none !important; transform-origin: 50% 0 !important; }
+.reel.ic-gap .reel-fill { display: block !important; position: absolute; inset: -6%; background-size: cover; background-position: 50% 15%; filter: blur(28px) brightness(.6) saturate(1.15); transform: none !important; }
 .reel-bg.icon { background-size: cover !important; background-repeat: no-repeat; background-position: 50% 10% !important; }
 @media (orientation: landscape) { .reel-bg.icon { background-position: 50% 6% !important; animation: none !important; transform: none !important; } }
 

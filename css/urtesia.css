@@ -1,0 +1,122 @@
+/* Urtësia — pika e gjallë dhe sipërfaqja e bisedës (një material i vetëm: perlë, livando, shampanjë, pjeshkë) */
+:root {
+  --urt-1: #fffaf4; --urt-2: #ece4ff; --urt-3: #f6e7c8; --urt-4: #ffd9c7;
+  --urt-ink: #2b2230; --urt-ink2: #5d5164; --urt-acc: color-mix(in srgb, var(--sig, #7a2a3a) 70%, #6b4fa0);
+  --urt-glow: rgba(190, 160, 255, .45);
+  --urt-mat: radial-gradient(120% 80% at 10% 0%, var(--urt-2), transparent 60%), radial-gradient(90% 70% at 100% 20%, var(--urt-4), transparent 62%),
+    radial-gradient(110% 90% at 50% 110%, var(--urt-3), transparent 64%), linear-gradient(160deg, var(--urt-1), #f7f1fb);
+}
+:root[data-theme="dark"] {
+  --urt-1: #1d1724; --urt-2: #3a2c55; --urt-3: #4a3a22; --urt-4: #4d2a2a;
+  --urt-ink: #f3ecf7; --urt-ink2: #c9bdd2; --urt-acc: color-mix(in srgb, var(--sig-2, #e2b8c3) 70%, #c9b4ff);
+  --urt-glow: rgba(170, 140, 255, .32);
+  --urt-mat: radial-gradient(120% 80% at 10% 0%, var(--urt-2), transparent 60%), radial-gradient(90% 70% at 100% 20%, var(--urt-4), transparent 62%),
+    radial-gradient(110% 90% at 50% 110%, var(--urt-3), transparent 64%), linear-gradient(160deg, var(--urt-1), #130f18);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --urt-1: #1d1724; --urt-2: #3a2c55; --urt-3: #4a3a22; --urt-4: #4d2a2a;
+    --urt-ink: #f3ecf7; --urt-ink2: #c9bdd2; --urt-acc: color-mix(in srgb, var(--sig-2, #e2b8c3) 70%, #c9b4ff); --urt-glow: rgba(170, 140, 255, .32);
+    --urt-mat: radial-gradient(120% 80% at 10% 0%, var(--urt-2), transparent 60%), radial-gradient(90% 70% at 100% 20%, var(--urt-4), transparent 62%),
+      radial-gradient(110% 90% at 50% 110%, var(--urt-3), transparent 64%), linear-gradient(160deg, var(--urt-1), #130f18);
+  }
+}
+
+/* — pika — */
+.urt-dot { position: fixed; left: 0; top: 0; z-index: 88; width: var(--s, 52px); height: var(--s, 52px); padding: 0; border: 0; border-radius: 50%;
+  background: none; cursor: pointer; touch-action: none; -webkit-tap-highlight-color: transparent; transition: transform .9s cubic-bezier(.22, 1.2, .36, 1); }
+.urt-dot.drag { transition: none; }
+.urt-dot .urt-core { position: absolute; inset: 0; border-radius: 50%; background: var(--urt-mat);
+  box-shadow: 0 6px 22px -6px var(--urt-glow), 0 0 0 1px color-mix(in srgb, var(--urt-acc) 22%, transparent) inset, 0 -6px 14px -8px rgba(255, 255, 255, .9) inset;
+  transform: scale(1, var(--stretch, 1)); transition: transform .5s cubic-bezier(.3, 1.6, .4, 1), border-radius .6s; }
+.urt-dot .urt-ring { position: absolute; inset: 26%; border-radius: 50%; border: 1.6px solid color-mix(in srgb, var(--urt-acc) 75%, transparent);
+  box-shadow: 0 0 10px var(--urt-glow); }
+.urt-dot.press .urt-core { transform: scale(1.08, .92); border-radius: 46% 54% 50% 50% / 56% 56% 44% 44%; }
+.urt-dot.open .urt-ring { inset: 30%; border-width: 1.2px; }
+/* gjendjet e vërteta (vetëm kur po ndodh diçka) */
+.urt-dot[data-st="retrieving"] .urt-ring, .urt-dot[data-st="understanding"] .urt-ring { animation: urtBreath 1.6s ease-in-out infinite; }
+.urt-dot[data-st="responding"] .urt-core, .urt-dot[data-st="executing"] .urt-core { animation: urtFlow 2.4s ease-in-out infinite; }
+.urt-dot[data-st="success"] .urt-ring { border-color: color-mix(in srgb, #3c9a6a 70%, var(--urt-acc)); }
+.urt-dot[data-st="error"] .urt-ring { border-color: #c0563f; }
+@keyframes urtBreath { 50% { inset: 20%; } }
+@keyframes urtFlow { 0%, 100% { border-radius: 50%; } 33% { border-radius: 56% 44% 52% 48% / 46% 54% 46% 54%; } 66% { border-radius: 46% 54% 44% 56% / 54% 46% 54% 46%; } }
+
+/* — sipërfaqja: shtresë e plotë e prerë nga forma e lëngut (pikë → qafë → sipërfaqe) — */
+.urt-layer { position: fixed; inset: 0; z-index: 87; background: var(--urt-mat); color: var(--urt-ink); }
+.urt-layer[hidden] { display: none; }
+.urt-layer::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(40% 30% at 50% 0%, rgba(255, 255, 255, .5), transparent 70%); mix-blend-mode: soft-light; }
+.urt-panel { position: absolute; display: flex; flex-direction: column; box-sizing: border-box; padding: 8px 6px 8px; font-family: var(--font-body, inherit); }
+.urt-hd { display: flex; align-items: center; gap: 2px; padding: 4px 6px 6px 12px; }
+.urt-hd b { font-family: var(--font-cap, inherit); letter-spacing: .06em; font-size: 15px; color: var(--urt-acc); }
+.urt-hd-s { flex: 1; margin-left: 8px; font-size: 12.5px; color: var(--urt-ink2); }
+.urt-ib { width: 40px; height: 40px; border: 0; border-radius: 50%; background: none; color: var(--urt-ink2); display: grid; place-items: center; cursor: pointer; }
+.urt-ib svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.urt-ib:active { background: color-mix(in srgb, var(--urt-acc) 12%, transparent); }
+.urt-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 4px 12px 10px; scroll-behavior: smooth; }
+.urt-body p { margin: 0 0 .6em; line-height: 1.55; font-size: 16px; hyphens: none; overflow-wrap: break-word; }
+/* pa flluska drejtkëndore: fjalët e përdoruesit si shënim në anë, përgjigjja si tekst i lirë */
+.urt-u { margin: 14px 0 10px auto; max-width: 86%; padding: 2px 12px 2px 0; border-right: 2px solid color-mix(in srgb, var(--urt-acc) 55%, transparent); text-align: right; }
+.urt-u p { color: var(--urt-ink2); font-style: italic; font-size: 15px; margin: 0; }
+.urt-a { margin: 6px 0 12px; }
+.urt-a.err p { color: var(--urt-ink2); }
+.urt-hello p:first-child { font-family: var(--font-cap, inherit); color: var(--urt-acc); letter-spacing: .03em; }
+.urt-acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 2px; }
+.urt-cap { border: 0; padding: 10px 16px; min-height: 40px; border-radius: 999px; font: inherit; font-size: 14px; color: var(--urt-ink); cursor: pointer;
+  background: color-mix(in srgb, var(--urt-1) 55%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--urt-acc) 28%, transparent) inset, 0 4px 14px -8px var(--urt-glow);
+  clip-path: inset(0 round 999px); animation: urtBud .9s cubic-bezier(.2, 1.25, .35, 1) both; text-align: left; }
+.urt-cap:nth-child(2) { animation-delay: .08s; } .urt-cap:nth-child(3) { animation-delay: .16s; } .urt-cap:nth-child(4) { animation-delay: .24s; } .urt-cap:nth-child(5) { animation-delay: .32s; }
+.urt-cap.busy { box-shadow: 0 0 0 2px var(--urt-acc) inset; }
+@keyframes urtBud { from { clip-path: inset(0 calc(100% - 40px) 0 0 round 999px); } to { clip-path: inset(0 0 0 0 round 999px); } }
+.urt-tools { display: flex; gap: 4px; margin-top: 2px; }
+.urt-tools button { border: 0; background: none; color: var(--urt-ink2); font: inherit; font-size: 12.5px; padding: 8px 8px; min-height: 36px; cursor: pointer; border-radius: 10px; }
+.urt-in { display: flex; align-items: flex-end; gap: 6px; margin: 4px 6px 0; padding: 6px 6px 6px 14px; border-radius: 24px;
+  background: color-mix(in srgb, var(--urt-1) 70%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--urt-acc) 22%, transparent) inset; }
+.urt-in[hidden] { display: none; }
+.urt-in textarea { flex: 1; min-height: 24px; max-height: 140px; resize: none; border: 0; outline: 0; background: none; color: var(--urt-ink); font: inherit; font-size: 16px; line-height: 1.45; padding: 7px 0; }
+.urt-send { width: 42px; height: 42px; flex: none; border: 0; border-radius: 50%; color: #fff; display: grid; place-items: center; cursor: pointer;
+  background: linear-gradient(150deg, color-mix(in srgb, var(--urt-acc) 85%, #fff), var(--urt-acc)); }
+.urt-send svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.urt-layer[data-st="writing"] .urt-in { box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--urt-acc) 55%, transparent) inset, 0 6px 18px -10px var(--urt-glow); }
+/* cilësimet dhe listat */
+.urt-set, .urt-list { display: flex; flex-direction: column; gap: 4px; }
+.urt-row, .urt-li > button:first-child, .urt-li > span { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; padding: 12px 8px; min-height: 48px;
+  border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 14px; }
+.urt-row span, .urt-li span, .urt-li > button:first-child { display: flex; flex-direction: column; align-items: flex-start; }
+.urt-row b, .urt-li b { font-weight: 600; font-size: 15px; }
+.urt-row small, .urt-li small { color: var(--urt-ink2); font-size: 12.5px; margin-top: 2px; line-height: 1.4; }
+.urt-li { display: flex; align-items: center; border-bottom: 1px solid color-mix(in srgb, var(--urt-acc) 12%, transparent); }
+.urt-x { width: 40px; height: 40px; border: 0; background: none; color: var(--urt-ink2); font-size: 20px; cursor: pointer; flex: none; }
+.urt-sw { flex: none; width: 42px; height: 24px; border-radius: 12px; background: color-mix(in srgb, var(--urt-ink2) 30%, transparent); position: relative; transition: background .3s; }
+.urt-sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform .45s cubic-bezier(.3, 1.5, .4, 1); box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+.urt-sw.on { background: var(--urt-acc); } .urt-sw.on::after { transform: translateX(18px); }
+.urt-note { color: var(--urt-ink2); font-size: 13px; line-height: 1.5; margin: 8px; }
+.urt-btns { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 4px; }
+.urt-btns button { border: 0; padding: 10px 14px; min-height: 42px; border-radius: 14px; font: inherit; font-size: 14px; color: var(--urt-ink); cursor: pointer;
+  background: color-mix(in srgb, var(--urt-1) 60%, transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--urt-acc) 22%, transparent) inset; }
+.urt-f { display: flex; flex-direction: column; gap: 4px; margin: 6px 8px; font-size: 13px; color: var(--urt-ink2); }
+.urt-f input { font: inherit; font-size: 15px; padding: 10px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--urt-acc) 30%, transparent); background: var(--urt-1); color: var(--urt-ink); }
+
+/* — përshëndetja: rritet nga pika — */
+.urt-bub { position: fixed; z-index: 88; padding: 14px 16px; border: 0; border-radius: 22px; text-align: left; font: inherit; font-size: 15px; line-height: 1.5; color: var(--urt-ink);
+  background: var(--urt-mat); box-shadow: 0 12px 34px -14px var(--urt-glow), 0 0 0 1px color-mix(in srgb, var(--urt-acc) 18%, transparent) inset; cursor: pointer;
+  clip-path: circle(0 at var(--ox, 90%) 100%); transition: clip-path 1.1s cubic-bezier(.22, 1.05, .36, 1), filter .9s; filter: blur(4px); }
+.urt-bub[data-side="down"] { clip-path: circle(0 at var(--ox, 90%) 0); }
+.urt-bub.in { clip-path: circle(150% at var(--ox, 90%) 100%); filter: none; }
+.urt-bub[data-side="down"].in { clip-path: circle(150% at var(--ox, 90%) 0); }
+.urt-bub.out { transition-duration: .7s; }
+
+/* — udhëzimi: një unazë e butë rreth kontrollit të vërtetë — */
+.urt-guide { position: fixed; z-index: 86; pointer-events: none; box-shadow: 0 0 0 2px var(--urt-acc), 0 0 22px 4px var(--urt-glow); animation: urtGuide 1.3s ease-in-out 2; }
+@keyframes urtGuide { 50% { box-shadow: 0 0 0 4px var(--urt-acc), 0 0 30px 8px var(--urt-glow); } }
+
+/* hyrja te Cilësimet */
+.urt-entry { display: flex; align-items: center; gap: 14px; width: calc(100% - 32px); margin: 8px 16px 14px; padding: 12px 14px; border: 0; border-radius: 18px; cursor: pointer;
+  background: var(--urt-mat); color: var(--urt-ink); font: inherit; text-align: left; box-shadow: 0 0 0 1px color-mix(in srgb, var(--urt-acc) 18%, transparent) inset; }
+.urt-entry .urt-core { position: relative; width: 38px; height: 38px; flex: none; border-radius: 50%; background: var(--urt-mat); box-shadow: 0 0 0 1.6px color-mix(in srgb, var(--urt-acc) 60%, transparent) inset, 0 4px 14px -6px var(--urt-glow); }
+.urt-entry span { display: flex; flex-direction: column; } .urt-entry small { color: var(--urt-ink2); font-size: 12.5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .urt-dot, .urt-dot .urt-core, .urt-cap, .urt-bub { transition: none !important; animation: none !important; }
+  .urt-bub { clip-path: none; filter: none; }
+}

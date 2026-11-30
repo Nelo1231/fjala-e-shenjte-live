@@ -541,3 +541,31 @@ a, button, [role="button"], [role="radio"], [role="tab"], summary, label, .tile,
 /* Biblioteka e Nolit: teksti i shtypur dhe skanimi origjinal brenda të njëjtit libër */
 .noli-sh { margin: 12px 4px 6px; font: 500 11.5px/1 var(--font-cap); letter-spacing: .12em; text-transform: uppercase; color: var(--accent, #7a2430); opacity: .85; }
 .noli-sh:first-of-type { margin-top: 8px; }
+
+/* Dyert dhe hyrjet e shpejta marrin ngjyrën e temës së zgjedhur (pa temë: bordoja origjinale) */
+:root[data-palette] { --pm1: color-mix(in srgb, var(--sig) 56%, #12060a); --pm2: color-mix(in srgb, var(--sig) 26%, #0b0507); --pm3: color-mix(in srgb, var(--sig) 12%, #050304); }
+:root[data-palette] :is(.door, .qk) {
+  background: radial-gradient(130% 100% at 0% 0%, color-mix(in srgb, var(--sig-2) 22%, transparent), transparent 58%), linear-gradient(162deg, var(--pm1) 0%, var(--pm2) 58%, var(--pm3) 100%);
+  border-color: color-mix(in srgb, var(--sig-2) 32%, transparent);
+  box-shadow: inset 0 1px 0 rgba(255, 236, 200, .14), 0 12px 26px -14px color-mix(in srgb, var(--sig) 55%, #000); }
+
+/* «Sot në Kishë»: data një herë (hap Kalendarin) dhe ikonat e ditës në të njëjtën kartë */
+.tc2 a.tc-date { text-decoration: none; color: inherit; }
+.tc2 .tc-ics { flex: none; display: flex; flex-direction: column; align-items: center; gap: 7px; margin-left: auto; text-decoration: none; color: inherit; }
+.tc2 .tc-ics .ib-stack { width: 50px; height: 66px; margin: 4px 8px 0 0; }
+.tc2 .tc-ics .ib-stack i { border-radius: 9px; }
+.tc2 .tc-ics-n { font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--gold-2, #f1cc72); white-space: nowrap; }
+@media (max-width: 420px) { .tc2 .tc-ics .ib-stack { width: 44px; height: 58px; } }
+
+/* paravargu dhe vargu: veç e veç */
+.prokimen .prok-n { font-size: 12.5px; color: var(--ink-3, var(--ink-2)); font-style: normal; margin-bottom: 6px; }
+.prokimen .prok-p { font-size: calc(var(--read-size) - 1px); color: var(--ink); margin: 4px 0 0; }
+.prokimen .prok-v { margin-top: 12px; padding-top: 10px; border-top: 1px dashed color-mix(in srgb, var(--line) 80%, transparent); font-size: calc(var(--read-size) - 3px); color: var(--ink-2); }
+.prokimen .prok-v b { font-style: normal; font-family: var(--font-cap); font-weight: 600; letter-spacing: .05em; color: var(--accent); margin-right: .25em; }
+.nga-ref .nga-vv { display: block; margin-top: 3px; font-style: normal; font-weight: 600; font-size: .92em; letter-spacing: .03em; color: var(--accent); }
+.prokimen .prok-h { font-family: var(--font-cap); letter-spacing: .06em; font-size: 14.5px; margin-bottom: 6px; color: var(--accent); font-style: normal; }
+.prokimen .prok-h::before, .prokimen .prok-h::after { content: "☩"; color: var(--gold); font-size: .85em; margin: 0 .55em; opacity: .85; }
+.prokimen p.prok-n:first-child, .prokimen p.prok-p:first-child { font-family: inherit; letter-spacing: normal; margin-bottom: 0; }
+.prokimen p.prok-p:first-child { color: var(--ink); font-style: italic; font-size: calc(var(--read-size) - 1px); }
+.prokimen p.prok-n:first-child { color: var(--ink-2); font-size: 12.5px; }
+.prokimen p.prok-n::before, .prokimen p.prok-n::after, .prokimen p.prok-p::before, .prokimen p.prok-p::after { content: none; }

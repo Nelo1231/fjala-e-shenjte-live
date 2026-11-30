@@ -351,13 +351,20 @@
      5. pika e radhës varet nga buza e poshtme dhe bëhet elementi tjetër.
      Mbyllja është e njëjta kohë mbrapsht: materiali tërhiqet, konturi tkurret dhe shkrihet në burim.
      Koha drejtohet nga shpejtësi me sustë: ndërprerja ruan pozicionin dhe shpejtësinë, pa rinisje. */
+  const MATS = ".door, .qk, .kn-cta, .card, .set-sec, .news-card, .note-card, .tile, .gzc, .list-item, .site-link, .today-card, .fast-card, .hub-card";
+  function pourPath(x, y, w, h, r, b) {
+    const a = Math.min(r * 1.2, w / 2, h / 2), k = a * 0.64, X = x + w, Y = y + h, sY = Math.max(y + a, Y - b);
+    return `M${f1(x + a)} ${f1(y)}H${f1(X - a)}C${f1(X - a + k)} ${f1(y)} ${f1(X)} ${f1(y + a - k)} ${f1(X)} ${f1(y + a)}V${f1(sY)}` +
+      `C${f1(X)} ${f1(sY + b * 0.9)} ${f1(X - w * 0.22)} ${f1(Y + b * 0.25)} ${f1(x + w / 2)} ${f1(Y + b * 0.25)}` +
+      `C${f1(x + w * 0.22)} ${f1(Y + b * 0.25)} ${f1(x)} ${f1(sY + b * 0.9)} ${f1(x)} ${f1(sY)}V${f1(y + a)}C${f1(x)} ${f1(y + a - k)} ${f1(x + a - k)} ${f1(y)} ${f1(x + a)} ${f1(y)}Z`;
+  }
   let emUid = 0;
   class Emerge {
     /* o: head (elementi burim) ose origin {x,y}; box; item (selektor ose listë); fixed (shtresë mbi ekran, për hyrjen në faqe);
        once (pas formimit hiqet çdo gjurmë); rate (shpejtësia), space (afërsia në zinxhir) */
     constructor(el, o) {
       this.el = el; this.hd = o.head || null; this.origin = o.origin || null; this.box = o.box || el; this.sel = o.item;
-      this.rate = o.rate || 2.05; this.space = o.space || 1; this.once = !!o.once; this.fixed = !!o.fixed;
+      this.rate = o.rate || 1.2; this.space = o.space || 1; this.once = !!o.once; this.fixed = !!o.fixed;
       const sv = svgEl("svg", { class: "fx-em " + (this.fixed ? "fx-em-fixed" : "fx-em-skin"), "aria-hidden": "true", focusable: "false" });
       const defs = svgEl("defs"), g = svgEl("g");
       sv.append(defs, g);
@@ -384,19 +391,18 @@
       const list = Array.isArray(this.sel) ? this.sel : $$(this.sel, this.box);
       this.items = list.filter((x) => !x.hidden && x.isConnected).map((el, i) => {
         const id = `${this.skin.id}-${i}`;
-        // drita e frontit: brez i bardhë i ngrohtë, i plotë në mes, që përparon mbi material (si në video)
-        const lg = svgEl("linearGradient", { id: id + "l", gradientUnits: "userSpaceOnUse" });
-        const ls = [0, 1, 1, 0].map((o) => { const t = svgEl("stop", { offset: "0", "stop-opacity": String(o) }); t.style.stopColor = "var(--fx-em-light)"; return t; });
-        lg.append(...ls);
-        // xhami: vetëm aty ku materiali s'ka arritur ende
-        const gg = svgEl("linearGradient", { id: id + "g", gradientUnits: "userSpaceOnUse" });
-        const gs = [0, 1].map((o) => { const t = svgEl("stop", { offset: "0", "stop-opacity": String(o) }); t.style.stopColor = "var(--fx-em-glass)"; return t; });
-        gg.append(...gs);
-        this.skin.defs.append(lg, gg);
-        const glass = svgEl("path", { class: "fx-em-glass" }), glow = svgEl("path", { class: "fx-em-glow", fill: `url(#${id}l)` }), rim = svgEl("path", { class: "fx-em-rim", fill: "none" });
-        this.skin.g.append(glass, glow, rim);
-        const big = el.offsetWidth * el.offsetHeight > 90000;
-        return { el, i, glass, rim, glow, lg, ls, gg, gs, gid: id + "g", big, st: { on: true } };
+        // qafa: e njëjta lëndë si karta, e dukshme vetëm në hapësirën mes burimit dhe kartës
+        const cp = svgEl("clipPath", { id: id + "c" }), cr = svgEl("rect", { x: "0", y: "0", width: "0", height: "0" });
+        cp.append(cr); this.skin.defs.append(cp);
+        const neck = svgEl("path", { class: "fx-em-neck", "clip-path": `url(#${id}c)` });
+        const mat = el.matches(MATS + ", .fx-cl, .fx-cl-head, .fx-sub, .fx-h, .jr-card, .nt-b, .fb-book");
+        if (mat) this.skin.g.append(neck);
+        const W = el.offsetWidth, Hh = el.offsetHeight, ar = W / Math.max(1, Hh), big = W * Hh > 90000;
+        const mode = el.matches(".jr-card, .nt-b, .list-item, .fx-sub, .site-link, .saint-chip, .today-read, .hub-h") || (ar > 3.2 && Hh < 90) ? "pill"
+          : el.matches(".qk, .tile, .medal, .fb-book") || (ar > 0.7 && ar < 1.45) ? "bloom"
+          : W > 280 && Hh > 110 ? "pour" : "bud";
+        const ico = mode === "bloom" ? el.querySelector(".dm, .jr-ic, .fb-cover i, svg, img") : null;
+        return { el, i, neck, cr, mat, big, mode, ico, st: { on: true } };
       });
     }
     measure() {
@@ -411,6 +417,8 @@
         r.r = Math.min(parseFloat(getComputedStyle(it.el).borderTopLeftRadius) || 0, r.h / 2, r.w / 2);
         if (r.r < 6) r.r = Math.min(14, r.h / 2, r.w / 2);
         it.R = r;
+        if (it.ico && it.ico.isConnected) { const q = it.ico.getBoundingClientRect(); it.c = { x: q.left - B.left + q.width / 2, y: q.top - B.top + q.height / 2 }; }
+        else it.c = { x: r.x + r.w / 2, y: r.y + r.h / 2 };
       });
       this.relate();
       this.skin.svg.setAttribute("viewBox", `0 0 ${f1(B.width)} ${f1(B.height)}`);
@@ -434,46 +442,82 @@
       this.total = end + 1;
     }
     clearItem(it) {
-      it.glass.setAttribute("d", ""); it.rim.setAttribute("d", ""); it.glow.setAttribute("d", "");
-      const e = it.el.style; e.webkitMaskImage = ""; e.maskImage = ""; e.filter = ""; e.visibility = "";
+      it.neck.setAttribute("d", "");
+      const e = it.el.style; e.clipPath = ""; e.webkitClipPath = ""; e.webkitMaskImage = ""; e.maskImage = ""; e.filter = ""; e.visibility = "";
     }
+    /* Çdo kartë: pikë në buzën e burimit → rritet si lëng (së pari në trashësi, pastaj në gjatësi), e lidhur me burimin
+       me qafë nga e njëjta lëndë → qafa hollohet dhe këputet → forma mbush kartën dhe përmbajtja qartësohet.
+       Karta e vërtetë shfaqet brenda formës (clip-path), kështu teksti dhe ikonat nuk deformohen kurrë. */
     draw() {
       for (const it of this.items) {
         const R0 = it.R; if (!R0) continue;
-        const u = clamp(this.T - it.s, 0, 1);
+        const u = clamp(this.T - it.s, 0, 1), e = it.el.style;
         const S = it.src ? it.src.cur || it.src.R : this.H;
-        if (u <= 0.001) { it.cur = null; this.clearItem(it); const e = it.el.style; e.visibility = "hidden"; e.webkitMaskImage = e.maskImage = "linear-gradient(transparent, transparent)"; continue; }
+        if (u <= 0.001) { it.cur = null; it.neck.setAttribute("d", ""); e.clipPath = e.webkitClipPath = "inset(50%)"; e.visibility = "hidden"; e.filter = ""; continue; }
         if (u >= 0.999) { it.cur = R0; this.clearItem(it); continue; }
-        it.el.style.visibility = "";
-        // 1–2: pika në buzën e burimit zgjatet në formën e elementit (kontur xhami i dukshëm që në çast)
+        e.visibility = "";
         let sx, sy;
         if (it.dir === "right") { sx = S.x + S.w; sy = clamp(R0.y + R0.h / 2, S.y + 12, S.y + S.h - 12); }
         else { sx = clamp(R0.x + R0.w / 2, S.x + 18, S.x + S.w - 18); sy = S.y + S.h; }
-        const seed = 12, gh = sm(0.0, 0.36, u), gw = sm(0.06, 0.5, u), gp = sm(0.0, 0.46, u);
-        const w = lerp(seed, R0.w, gw), h = lerp(seed, R0.h, gh);
-        const cx = lerp(sx + (it.dir === "right" ? seed / 2 : 0), R0.x + R0.w / 2, gp);
-        const cy = lerp(sy + (it.dir === "down" ? seed / 2 : 0), R0.y + R0.h / 2, gp);
-        const cur = { x: cx - w / 2, y: cy - h / 2, w, h, r: Math.min(Math.max(R0.r, 8), w / 2, h / 2) };
+        const seed = 14, X1 = R0.x + R0.w, Y1 = R0.y + R0.h;
+        let cur, custom = null, neck = true;
+        const mode = it.dir === "right" ? "bud" : it.mode;
+        if (mode === "pill") {
+          // pika bëhet rreth te fillimi i rreshtit, pastaj zgjatet në kapsulë; qoshet qetësohen në fund
+          const hh = lerp(seed, R0.h, sm(0, 0.36, u)), ww = lerp(hh, R0.w, sm(0.22, 0.78, u));
+          const cy = lerp(sy + hh / 2, R0.y + R0.h / 2, sm(0, 0.42, u));
+          cur = { x: R0.x, y: cy - hh / 2, w: Math.max(hh, ww), h: hh, r: lerp(hh / 2, Math.max(R0.r, 8), sm(0.78, 0.98, u)) };
+        } else if (mode === "bloom") {
+          // rreth që lulëzon nga medaljoni dhe mbush kartën (rrethi → katror i butë)
+          const c = it.c, far = Math.max(Math.hypot(c.x - R0.x, c.y - R0.y), Math.hypot(X1 - c.x, c.y - R0.y), Math.hypot(c.x - R0.x, Y1 - c.y), Math.hypot(X1 - c.x, Y1 - c.y));
+          const rho = lerp(seed / 2, far, sm(0.04, 0.88, u));
+          const x0 = Math.max(R0.x, c.x - rho), y0 = Math.max(R0.y, c.y - rho), x1 = Math.min(X1, c.x + rho), y1 = Math.min(Y1, c.y + rho);
+          const w = x1 - x0, h = y1 - y0;
+          cur = { x: x0, y: y0, w, h, r: lerp(Math.min(rho, w / 2, h / 2), Math.max(R0.r, 10), sm(0.5, 0.92, u)) };
+        } else if (mode === "pour") {
+          // lëngu derdhet nga buza e sipërme: gjerësia vjen e para, buza e poshtme fryhet si pikë dhe qetësohet
+          const ww = lerp(R0.w * 0.55, R0.w, sm(0, 0.3, u)), hh = lerp(seed, R0.h, sm(0.04, 0.86, u));
+          cur = { x: R0.x + (R0.w - ww) / 2, y: R0.y, w: ww, h: hh, r: Math.max(R0.r, 10) };
+          const bulge = Math.min(26, hh * 0.35) * (1 - sm(0.66, 0.95, u));
+          if (bulge > 0.3) custom = pourPath(cur.x - R0.x, 0, ww, hh, cur.r, bulge);
+          neck = !!it.src && it.src.R.y + it.src.R.h <= R0.y + 2;
+        } else {
+          const gh = sm(0.0, 0.5, u), gw = sm(0.08, 0.7, u), gp = sm(0.0, 0.6, u);
+          const w = lerp(seed, R0.w, gw), h = lerp(seed, R0.h, gh);
+          const cx = lerp(sx + (it.dir === "right" ? seed / 2 : 0), R0.x + R0.w / 2, gp);
+          const cy = lerp(sy + (it.dir === "down" ? seed / 2 : 0), R0.y + R0.h / 2, gp);
+          cur = { x: cx - w / 2, y: cy - h / 2, w, h, r: Math.min(Math.max(R0.r, 10), w / 2, h / 2) };
+        }
         it.cur = cur;
-        // 3: qafa e lëngshme te burimi, hollohet dhe këputet
-        const gap = Math.max(0, it.dir === "right" ? cur.x - (S.x + S.w) : cur.y - (S.y + S.h));
-        let hw = waist(it.st, gap, Math.min(cur.w, cur.h, (it.dir === "right" ? S.h : S.w) * 0.5), this.speed, "bridged", 40);
-        hw *= 1 - sm(0.36, 0.6, u); if (hw < 0.4) hw = 0;
-        const d = bud(it.dir, S, cur, hw);
-        // 4: materiali derdhet nga e majta me front drite; përmbajtja del e turbullt dhe qartësohet
-        const fl = sm(0.4, 0.97, u), P = lerp(-0.04, 1.36, fl);
-        it.rim.setAttribute("d", P < 1.02 ? d.stroke : "");
-        const x1 = f1(R0.x), x2 = f1(R0.x + R0.w);
-        [it.lg, it.gg].forEach((g) => { g.setAttribute("x1", x1); g.setAttribute("x2", x2); g.setAttribute("y1", "0"); g.setAttribute("y2", "0"); });
-        it.gs[0].setAttribute("offset", clamp(P, 0, 1).toFixed(3)); it.gs[1].setAttribute("offset", clamp(P + 0.015, 0, 1).toFixed(3));
-        it.glass.setAttribute("d", P < 1.02 ? d.fill : "");
-        it.glass.style.fill = P > 0 ? `url(#${it.gid})` : "var(--fx-em-glass)";
-        const st = [P - 0.3, P - 0.08, P, P + 0.035];
-        st.forEach((o, k) => it.ls[k].setAttribute("offset", clamp(o, 0, 1).toFixed(3)));
-        it.glow.setAttribute("d", P > -0.02 && P - 0.3 < 1 ? rr(R0.x, R0.y, R0.w, R0.h, R0.r) : "");
-        const pc = P * 100, m = `linear-gradient(90deg, #000 ${(pc - 4).toFixed(1)}%, transparent ${pc.toFixed(1)}%)`;
-        it.el.style.webkitMaskImage = m; it.el.style.maskImage = m;
-        if (!it.big) { const bl = 6 * (1 - sm(0.5, 0.99, u)); it.el.style.filter = bl > 0.15 ? `blur(${bl.toFixed(2)}px)` : ""; }
+        let hw = 0;
+        if (neck && (it.src || this.hd)) {
+          const gap = Math.max(0, it.dir === "right" ? cur.x - (S.x + S.w) : cur.y - (S.y + S.h));
+          hw = waist(it.st, gap, Math.min(cur.w, cur.h, (it.dir === "right" ? S.h : S.w) * 0.5), this.speed, "bridged", 40);
+          hw *= 1 - sm(0.36, 0.66, u); if (hw < 0.4) hw = 0;
+        }
+        // forma në koordinatat e kartës; në fund zgjerohet që të dalë edhe hija pa kërcim
+        const pad = 30 * sm(0.84, 1, u);
+        let cp;
+        if (custom && pad <= 0.2) cp = custom;
+        else {
+          const C2 = pad > 0.2 ? { x: cur.x - pad, y: cur.y - pad, w: cur.w + 2 * pad, h: cur.h + 2 * pad, r: cur.r + pad } : cur;
+          const sh = (r) => ({ x: r.x - R0.x, y: r.y - R0.y, w: r.w, h: r.h, r: r.r });
+          cp = bud(it.dir, sh(S), sh(C2), hw).fill;
+        }
+        e.clipPath = e.webkitClipPath = `path('${cp}')`;
+        if (it.mat && hw > 0) {
+          it.neck.setAttribute("d", bud(it.dir, S, cur, hw).fill);
+          if (it.dir === "right") {
+            const x0 = S.x + S.w - 3;
+            it.cr.setAttribute("x", f1(x0)); it.cr.setAttribute("width", f1(Math.max(1, cur.x + 4 - x0)));
+            it.cr.setAttribute("y", f1(Math.min(S.y, cur.y) - 12)); it.cr.setAttribute("height", f1(Math.max(S.y + S.h, cur.y + cur.h) - Math.min(S.y, cur.y) + 24));
+          } else {
+            const y0 = S.y + S.h - 3, xa = Math.min(S.x, cur.x) - 12;
+            it.cr.setAttribute("y", f1(y0)); it.cr.setAttribute("height", f1(Math.max(1, cur.y + 4 - y0)));
+            it.cr.setAttribute("x", f1(xa)); it.cr.setAttribute("width", f1(Math.max(S.x + S.w, cur.x + cur.w) + 12 - xa));
+          }
+        } else it.neck.setAttribute("d", "");
+        if (!it.big) { const bl = 5 * (1 - sm(0.4, 0.97, u)); e.filter = bl > 0.15 ? `blur(${bl.toFixed(2)}px)` : ""; }
       }
     }
     go(dirn) {
@@ -481,10 +525,10 @@
       if (FX.reduced()) { this.T = this.dir > 0 ? this.total : 0; this.draw(); this.finish(); return; }
       if (this.running) return;
       this.running = true;
-      const vs = new Spring(this.v, { k: 240, c: 30 });
+      const vs = new Spring(this.v, { k: 120, c: 22 });   // nis butë, si lëng që merr hov
       Clock.add((dt) => {
         if (this.dead) { this.running = false; return false; }
-        vs.to(this.dir * (this.dir > 0 ? this.rate : this.rate * 1.27)); vs.step(dt); this.v = vs.x;
+        vs.to(this.dir * (this.dir > 0 ? this.rate : this.rate * 1.2)); vs.step(dt); this.v = vs.x;
         const prev = this.T;
         this.T = clamp(this.T + (this.v * dt) / 1000, 0, this.total);
         this.speed = (Math.abs(this.T - prev) / Math.max(dt, 1)) * 1000 * 140;
@@ -526,13 +570,19 @@
      kur preket, dyert e tij lindin prej saj (Emerge) dhe kur preket përsëri, kthehen e shkrihen në të.
      Asgjë nuk lëviz nga moduli i vet; renditja dhe lidhjet mbeten të njëjtat. */
   let clUid = 0;
+  const CL_H = "h2.hub-h, h3.hub-h, h3.jr-sec", CL_BOX = ".doors, .jr-list, .nt-list", CL_IT = ".door, .jr-card, .nt-b";
+  const itemsOf = (box) => [...box.children].filter((d) => d.matches(CL_IT) && !d.hidden);
+  const titleOf = (d) => ((d.querySelector("b") || d.querySelector("span") || d).textContent || "").trim().split("\n")[0].trim();
   function clusterize(root) {
-    $$(".doors", root).forEach((box) => {
-      if (box.dataset.fxcl || box.closest(".fx-cl")) return;
+    const cands = $$(CL_BOX, root).filter((box) => {
+      if (box.dataset.fxcl || box.closest(".fx-cl")) return false;
       const h = box.previousElementSibling;
-      if (!h || !h.matches("h2.hub-h, h3.hub-h")) return;
-      const doors = [...box.children].filter((d) => d.classList.contains("door") && !d.hidden);
-      if (doors.length < 2 || box.querySelector(".fx-h")) return;
+      return !!h && h.matches(CL_H) && itemsOf(box).length >= 2 && !box.querySelector(".fx-h");
+    });
+    // një seksion i vetëm nuk mblidhet: do të fshihte gjithë përmbajtjen e faqes
+    if (cands.length + $$(".fx-cl", root).length < 2) return;
+    cands.forEach((box) => {
+      const h = box.previousElementSibling, doors = itemsOf(box);
       box.dataset.fxcl = "1";
       const title = h.textContent.trim();
       const mod = (location.hash.split("/")[1] || "kreu").split("?")[0];
@@ -541,26 +591,32 @@
       const open = back || lsGet("open." + key, false) === true;
       const cl = document.createElement("section");
       cl.className = "fx-cl";
-      const id = "fxcl-" + ++clUid;
-      box.id = box.id || id + "-b";
+      box.id = box.id || "fxcl-" + ++clUid + "-b";
       const head = document.createElement("button");
       head.type = "button"; head.className = "fx-cl-head";
       head.setAttribute("aria-expanded", String(open)); head.setAttribute("aria-controls", box.id);
+      const icoOf = (d) => d.querySelector(".dm svg, svg.jr-ic, svg, img");
       const dm = document.createElement("i"); dm.className = "dm";
-      const hs = h.querySelector("svg"); if (hs) dm.append(hs.cloneNode(true));
+      const hs = h.querySelector("svg") || icoOf(doors[0]); if (hs) dm.append(hs.cloneNode(true));
       const tx = document.createElement("span"); tx.className = "fx-cl-t";
       const b = document.createElement("b"); b.textContent = title;
-      const sm2 = document.createElement("small"); sm2.textContent = doors.map((d) => ((d.querySelector("b") || {}).textContent || "").trim()).filter(Boolean).join(" · ");
+      const names = doors.map(titleOf).filter(Boolean);
+      const sm2 = document.createElement("small"); sm2.textContent = names.slice(0, 4).join(" · ") + (names.length > 4 ? ` · +${names.length - 4}` : "");
       tx.append(b, sm2);
       const stack = document.createElement("span"); stack.className = "fx-cl-stack"; stack.setAttribute("aria-hidden", "true");
-      doors.slice(0, 4).forEach((d) => { const m = d.querySelector(".dm"); if (m) { const c = m.cloneNode(true); c.classList.add("fx-cl-mini"); c.removeAttribute("id"); stack.append(c); } });
+      doors.slice(0, 4).forEach((d) => {
+        const m = d.querySelector(".dm");
+        if (m) { const c = m.cloneNode(true); c.classList.add("fx-cl-mini"); c.removeAttribute("id"); stack.append(c); return; }
+        const ic = icoOf(d); if (!ic) return;
+        const c = document.createElement("i"); c.className = "dm fx-cl-mini"; c.append(ic.cloneNode(true)); stack.append(c);
+      });
       const chev = document.createElement("span"); chev.className = "fx-cl-chev"; chev.setAttribute("aria-hidden", "true");
       chev.innerHTML = `<svg viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
       head.append(dm, tx, stack, chev);
       h.classList.add("fx-vh");
       h.replaceWith(cl);
       cl.append(h, head, box);
-      const E = new Emerge(cl, { head, box, item: ".door", open, arrive: false });
+      const E = new Emerge(cl, { head, box, item: CL_IT.split(", ").map((x) => ":scope > " + x).join(", "), open, arrive: false });
       head.addEventListener("click", () => {
         const now = head.getAttribute("aria-expanded") !== "true";
         head.setAttribute("aria-expanded", String(now));
@@ -819,7 +875,47 @@
   }, true);
 
   /* ---------- Shfaqja e faqes: përmbajtja shfaqet me drejtim nga origjina (pa shkallëzim) ---------- */
-  const MATS = ".door, .qk, .kn-cta, .card, .set-sec, .news-card, .note-card, .tile, .gzc, .list-item, .site-link, .today-card, .fast-card, .hub-card";
+  const ScrollFlow = (() => {
+    const SEL = ".door, .qk, .card, .news-card, .tile, .jr-card, .nt-b, .list-item, .today-card, .fast-card, .hub-card, .fx-cl-head, .set-sec, .gzc, .site-link, .kn-cta";
+    const NO = ".feed, .sheet, .seg, .kn-strip, .kn-hs, .nav, .fx-em-busy";
+    const last = new WeakMap(), sp = new Map();
+    let list = [], listSc = null, listAt = 0, run = false;
+    const collect = (sc) => {
+      const now = performance.now();
+      if (sc !== listSc || now - listAt > 500) { listSc = sc; listAt = now; list = $$(SEL, sc === document.scrollingElement ? document : sc).filter((el) => !el.closest(NO)); }
+      return list;
+    };
+    const tick = (dt) => {
+      sp.forEach((s, el) => {
+        const done = s.step(dt);
+        if (s.x > 16) s.x = 16; else if (s.x < -16) s.x = -16;
+        el.style.translate = done || !el.isConnected ? "" : `0 ${s.x.toFixed(2)}px`;
+        if (done || !el.isConnected) sp.delete(el);
+      });
+      if (!sp.size) { run = false; return false; }
+      return true;
+    };
+    addEventListener("scroll", (e) => {
+      if (!R.classList.contains("fx") || FX.reduced() || R.classList.contains("fx-calm") || FX.q < 1) return;
+      const sc = e.target === document ? document.scrollingElement : e.target;
+      if (!(sc instanceof Element) || sc.closest(NO)) return;
+      const now = performance.now(), y = sc.scrollTop, pr = last.get(sc); last.set(sc, { y, t: now });
+      if (!pr || now - pr.t > 100) return;
+      const v = clamp((y - pr.y) / Math.max(6, now - pr.t), -4, 4);
+      if (Math.abs(v) < 0.04) return;
+      const H = innerHeight;
+      collect(sc).forEach((el) => {
+        const r = el.getBoundingClientRect(); if (!r.height || r.bottom < -60 || r.top > H + 60) return;
+        const k = clamp((r.top + r.height / 2) / H, 0, 1), lag = v > 0 ? 0.25 + 0.75 * k : 1 - 0.75 * k;
+        let s = sp.get(el); if (!s) sp.set(el, (s = new Spring(0, { k: 150, c: 17 })));
+        s.v += v * lag * 22;   // kartat mbeten pak pas lëvizjes dhe bashkohen përsëri me elasticitet
+      });
+      if (!run && sp.size) { run = true; Clock.add(tick); }
+    }, { passive: true, capture: true });
+    return { get busy() { return sp.size; } };
+  })();
+  FX.scrollFlow = ScrollFlow;
+
   function reveal(root, origin) {
     if (!root || FX.reduced() || R.classList.contains("fx-calm")) return;
     if (root.__fxEm) { root.__fxEm.stop(); root.__fxEm = null; }
@@ -833,7 +929,7 @@
     [...root.children].forEach((el) => { if (el.matches(".doors, .qks")) [...el.children].forEach(take); else take(el); });
     if (!vis.length) return;
     const o = origin ? { x: origin.x, y: origin.y } : { x: innerWidth / 2, y: 0 };
-    root.__fxEm = new Emerge(root, { item: vis.slice(0, 14), origin: o, fixed: true, once: true, rate: 3.3, space: 0.55, open: true, arrive: true });
+    root.__fxEm = new Emerge(root, { item: vis.slice(0, 14), origin: o, fixed: true, once: true, rate: 1.75, space: 0.6, open: true, arrive: true });
   }
 
   FX.reveal = reveal;

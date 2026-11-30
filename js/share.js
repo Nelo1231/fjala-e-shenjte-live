@@ -259,15 +259,26 @@
     c.width = w; c.height = h;
     const ctx = c.getContext("2d");
     if (photo) {
-      // fotoja përshtatet vetë për çdo raport, pa prerë kokat:
-      // prerje e vogël → mbush kornizën duke ruajtur pjesën e sipërme (fytyrat);
-      // prerje e madhe → fotoja e plotë në qendër mbi të njëjtën foto të turbullt
-      const s = Math.max(w / photo.width, h / photo.height);
-      const pw = photo.width * s, ph = photo.height * s;
-      // zoom që mbush gjithë kornizën (pa breza); kur pritet lart-poshtë, ruhet pjesa e sipërme (kokat),
-      // kur pritet anash, qendra. Fotot e vogla zmadhohen me cilësinë më të lartë të shfletuesit.
+      // fotoja përshtatet vetë për çdo raport, pa prerë kurrë kokat:
+      // ngjitet lart (prerja bëhet vetëm nga poshtë), anët priten pak; kur do të duhej prerë shumë,
+      // fotoja e plotë vihet mbi po atë foto të turbulluar që mbush gjithë kornizën
       ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
-      ctx.drawImage(photo, (w - pw) / 2, (h - ph) * 0.2, pw, ph);
+      const iw = photo.naturalWidth || photo.width, ih = photo.naturalHeight || photo.height;
+      let s = Math.max(w / iw, h / ih);
+      if (1 - w / (iw * s) > 0.42) s = w / (iw * 0.58);
+      if (1 - h / (ih * s) > 0.3) s = h / (ih * 0.7);
+      const pw = iw * s, ph = ih * s, gap = pw < w - 2 || ph < h - 2;
+      if (gap) {
+        const k = Math.max(w / iw, h / ih), t = document.createElement("canvas");
+        t.width = Math.max(8, Math.round(w / 28)); t.height = Math.max(8, Math.round(h / 28));
+        const tc = t.getContext("2d"); tc.imageSmoothingEnabled = true; tc.imageSmoothingQuality = "high";
+        tc.drawImage(photo, (t.width - iw * k / 28) / 2, (t.height - ih * k / 28) * 0.15, iw * k / 28, ih * k / 28);
+        ctx.drawImage(t, -w * 0.04, -h * 0.04, w * 1.08, h * 1.08);
+        ctx.fillStyle = "rgba(8,3,2,.35)"; ctx.fillRect(0, 0, w, h);
+        ctx.save(); ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = Math.round(Math.min(w, h) * 0.05);
+      }
+      ctx.drawImage(photo, (w - pw) / 2, ph < h ? (h - ph) / 2 : 0, pw, ph);
+      if (gap) ctx.restore();
       const g = ctx.createLinearGradient(0, 0, 0, h);
       g.addColorStop(0, "rgba(10,4,2,.45)"); g.addColorStop(0.5, "rgba(10,4,2,.62)"); g.addColorStop(1, "rgba(10,4,2,.75)");
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
