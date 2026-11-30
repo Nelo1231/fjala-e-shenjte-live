@@ -2269,20 +2269,26 @@ function pickPhoto(it) {
   }
   document.addEventListener("click", (e) => { const c = e.target.closest(".fast-card"); if (c && !e.target.closest("a, button, .fp-key, .fp-row, .fs-ic")) { c.classList.toggle("open"); haptic(8); } });
   function fastCardHtml(f, opts = {}) {
-    const lv = f.level;
-    return `<section class="fast-card ${lv ? "lv-" + lv.cls : "lv-none"}">
+    const lv = f.level, k = lv ? lv.k : "free";
+    const ok = new Set((FOOD_OK[k] || "").split(" "));
+    const all = FOODS.map((x) => [x[0], x[2], ok.has(x[0])]);
+    const yes = all.filter((x) => x[2]), no = all.filter((x) => !x[2]);
+    const tile = ([q, n, on]) => `<span class="fk-t ${on ? "ok" : "no"}">${fsMosaic(q)}<b>${esc(n)}</b><i aria-label="${on ? "Lejohet" : "Jo sot"}">${on ? "✓" : "✕"}</i></span>`;
+    const sum = k === "free" ? "Hahen të gjitha ushqimet, me masë dhe me falënderim."
+      : k === "total" ? "Sipas mundësisë asgjë deri në mbrëmje, pastaj ushqim i thjeshtë pa vaj." : "";
+    return `<section class="fast-card fk ${lv ? "lv-" + lv.cls : "lv-none"}">
       ${opts.liturgy || f.feast ? `<div class="fast-top">
         ${opts.liturgy ? `<span class="lit-chip${f.great ? " great" : ""}"><i class="cal-x">✝</i><span>Liturgji Hyjnore</span></span>` : ""}
         ${f.feast ? `<span class="feast-chip">${esc(f.feast)}</span>` : ""}</div>` : ""}
-      ${f.period ? `<p class="fast-period">${esc(f.period)}</p>` : ""}
-      <div class="fast-row"><span class="fast-dot"></span><b>${esc(lv ? lv.name : "Nuk ka kreshmë")}</b>${f.note ? `<small>${esc(f.note)}</small>` : ""}</div>
-      <dl class="fast-food">
-        <div><dt>Hahen</dt><dd>${esc(lv ? lv.eat : "Të gjitha")}</dd></div>
-        ${lv && lv.avoid ? `<div><dt>Nuk hahen</dt><dd>${esc(lv.avoid)}</dd></div>` : ""}
-      </dl>
+      <header class="fk-h">
+        <span class="fk-dot"></span>
+        <div><b>${esc(lv ? lv.name : "Nuk ka kreshmë")}</b>${f.period ? `<small>${esc(f.period)}</small>` : ""}</div>
+        ${k !== "free" && k !== "total" ? `<span class="fk-n">${yes.length}<small>/${all.length}</small></span>` : ""}
+      </header>
+      ${f.note ? `<p class="fk-note">${esc(f.note)}</p>` : ""}
+      ${sum ? `<p class="fk-sum">${esc(sum)}</p>` : ""}
+      ${k === "total" ? "" : `<div class="fk-grid">${yes.map(tile).join("")}${no.map(tile).join("")}</div>`}
       ${opts.tip ? `<p class="fast-tip">${esc(opts.tip)}</p>` : ""}
-      <p class="fast-more">Prek për më shumë info ›</p>
-      ${fastPlateHtml(lv)}
     </section>`;
   }
 
@@ -15325,7 +15331,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   }, { passive: true });
 
   /* ---------- Përditësimet private të APK-së ---------- */
-  const APP_VERSION = "3.6.0";
+  const APP_VERSION = "3.6.1";
   const UPDATE_BASE = "https://nelo1231.github.io/fjala-e-shenjte-live";   // GitHub Pages; APK-ja te GitHub Releases
   async function checkAppUpdate() {
     try {
@@ -15392,6 +15398,12 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       } else if (type === "error") {
         status.textContent = arg || "Diçka nuk shkoi."; el.classList.remove("busy");
         setBtn("Provo përsëri", "refresh", "retry");
+        if (!$(".upd-ext", el) && android && android.openExternal) {
+          const ext = document.createElement("button");
+          ext.type = "button"; ext.className = "btn upd-ext"; ext.innerHTML = `${icon("globe")}<span>Shkarko me shfletuesin</span>`;
+          ext.addEventListener("click", () => { android.openExternal(url); close(); });
+          go.after(ext);
+        }
       }
     };
     go.addEventListener("click", (e) => {

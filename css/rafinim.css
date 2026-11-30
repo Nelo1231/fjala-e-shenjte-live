@@ -303,3 +303,28 @@ img { object-position: 50% 0% !important; }
 .sp-compact .hub-h { margin-top: 22px; }
 
 
+
+/* ---------- Kreshma e ditës: një rrjet i vetëm, i qartë (✓ lejohet · ✕ jo sot) ---------- */
+.fast-card.fk { cursor: default; }
+.fast-card.fk .fast-plate, .fast-card.fk .fast-more, .fast-card.fk .fast-food { display: none !important; }
+.fk-h { display: flex; align-items: center; gap: 10px; margin: 6px 0 10px; }
+.fk-h > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.fk-h b { font: 600 18px/1.2 "EB Garamond", Georgia, serif; }
+.fk-h small { font: 600 11px "Cinzel", Georgia, serif; letter-spacing: .14em; text-transform: uppercase; opacity: .75; margin-top: 2px; }
+.fk-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px rgba(255,255,255,.12); }
+.lv-fish .fk-dot { background: #3d7fd6; } .lv-oil .fk-dot { background: #8fae3c; } .lv-strict .fk-dot { background: #8a4fc0; }
+.lv-dairy .fk-dot { background: #e0b84a; } .lv-total .fk-dot { background: #c0392b; } .lv-day .fk-dot { background: #c98a3a; } .lv-free .fk-dot, .lv-none .fk-dot { background: #3aa76d; }
+.fk-n { flex: none; font: 600 20px "Cinzel", Georgia, serif; color: #e3c27a; }
+.fk-n small { font-size: 12px; opacity: .65; }
+.fk-note, .fk-sum { margin: 0 0 10px; font-size: 14px; opacity: .85; }
+.fk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 6px; }
+.fk-t { position: relative; display: flex; align-items: center; gap: 7px; padding: 6px 8px 6px 6px; border-radius: 12px;
+  background: rgba(255,255,255,.07); border: 1px solid rgba(227,194,122,.28); min-width: 0; }
+.fk-t .fs-ic { width: 30px !important; height: 30px !important; flex: none; border-radius: 7px; }
+.fk-t b { flex: 1; min-width: 0; font: 600 14px/1.15 "EB Garamond", Georgia, serif; }
+.fk-t i { flex: none; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font: 700 11px/1 system-ui, sans-serif; font-style: normal; }
+.fk-t.ok i { background: #3aa76d; color: #fff; }
+.fk-t.no { opacity: .5; border-style: dashed; background: transparent; }
+.fk-t.no .fs-ic { filter: grayscale(1); }
+.fk-t.no b { text-decoration: line-through; text-decoration-color: rgba(192,57,43,.8); }
+.fk-t.no i { background: rgba(192,57,43,.85); color: #fff; }
