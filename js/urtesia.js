@@ -30,7 +30,7 @@
   // adresa publike e shërbimit të Urtësisë (Cloudflare Worker); pronari mund ta zëvendësojë me serverin e vet
   const PUBLIC_URL = "https://urtesia.minuelkaso.workers.dev";
   const srv = () => { const o = ls.get("server", { url: "", key: "" }); return o && o.url ? o : { url: PUBLIC_URL, key: "", pub: true }; };
-  const APP_ID = "fjala-e-shenjte/3.6.5";
+  const APP_ID = "fjala-e-shenjte/3.6.6";
   const quiet = () => { const h = new Date().getHours(), s = S(); return s.qFrom > s.qTo ? h >= s.qFrom || h < s.qTo : h >= s.qFrom && h < s.qTo; };
   const CALM = /^#\/(lutja|rrefimi|shqyrtimi|komboskini|kinema|kungimi|kungata|frymemarrja|psaltiri|ungjilli|apostulli|dita|sherbesa|akathisti|kendi-lutjes|kisha-lutjet|maksim|dorotheu|jerontikoni|liturgjia|pasdarka|sherbesa-dites|mujoret|tipikoja|zbritesoret|profecite|bibla|dhiata|lexo-libri|libri)/;
   const PRIVATE = /^#\/(rrefimi|shqyrtimi|shenime|autori|pelqyerat)/;
