@@ -2877,45 +2877,8 @@
 "l": "en"
 },
 {
-"id": "w4tq5kNIDS8",
-"t": "Εξομολογείσθε (τρίηχον) , Ήχοι πλ. Α´, πλ. Β´, πλ. Δ´",
-"l": "athos",
-"x": 1,
-"tone": 8
-},
-{
-"id": "ME8ktwv8f0s",
-"t": "Simonopetra Monastery Monks   Polyeleos, Psalm 135",
-"l": "athos",
-"x": 1
-},
-{
-"id": "a_9TffPUWj0",
-"t": "Mount Athos - Simonos Petra Monastery - Orthodox Chant Kyrie Eleison",
-"l": "athos",
-"x": 1
-},
-{
-"id": "TTD2Lx-6YAI",
-"t": "Agni Parthene (Complete) - Simonopetra Monastery",
-"l": "athos",
-"x": 1
-},
-{
-"id": "M1GMM6T9oFw",
-"t": "Δούλοι Κύριον Ψαλμός 134ος - Psalm 134 Σιμωνόπετρα Simonopetra Monastery Mount Athos ☦️",
-"l": "athos",
-"x": 1
-},
-{
 "id": "k_ERnPk3E08",
 "t": "The Trisagion with Dynamis – Vatopaidi Monastery, Mount Athos",
-"l": "athos",
-"x": 1
-},
-{
-"id": "P4ROKejfD0E",
-"t": "Psalm 8: O Lord, Our Lord (Κύριε, ο Κύριος ημών) | Simonopetra Mount Athos",
 "l": "athos",
 "x": 1
 },
@@ -2926,14 +2889,8 @@
 "x": 1
 },
 {
-"id": "mAbrQsijSgo",
-"t": "Vatopedi monastery - Irmos Kalophonikon - pr. Maxim",
-"l": "athos",
-"x": 1
-},
-{
-"id": "KvKn74HReC4",
-"t": "Axion Estin - Vatopedi Monastery chant Άξιον Εστίν - άσμα Μονής Βατοπαιδίου",
+"id": "JiegPvfC3SU",
+"t": "Τὴν χεῖρά σου τὴν ἁψαμένην",
 "l": "athos",
 "x": 1
 },
@@ -2944,10 +2901,17 @@
 "x": 1
 },
 {
-"id": "4XahqsBiSl4",
-"t": "Byzantine Chant of Psalm 145 • Majestic Orthodox Chant from Mount Athos",
+"id": "RzlHVYHH-fs",
+"t": "Hear the Heavenly Voice of Mount Athos Monks",
 "l": "athos",
 "x": 1
+},
+{
+"id": "vi52k61FocQ",
+"t": "Pascha at the Monastery of Vatopedi - აღდგომა ვატოპედში 2015",
+"l": "athos",
+"x": 1,
+"p": "pashka"
 },
 {
 "id": "JhoTq16sBxQ",
@@ -2960,13 +2924,6 @@
 "t": "Byzantine chant: Cherubic Hymn/ Χερουβικός ύμνος - 1st tone (Lyric Video)",
 "l": "athos",
 "x": 1
-},
-{
-"id": "w4yiv1OaL-0",
-"t": "Σιμωνόπετρα, Αγγελικός Χορός, Χερουβικόν Ἦχος πλ.αʹ - Simonopetra, Cherubic Hymn Mode pl. 1",
-"l": "athos",
-"x": 1,
-"tone": 5
 },
 {
 "id": "WpcJ1ETvj0M",
@@ -2982,24 +2939,11 @@
 "x": 1
 },
 {
-"id": "7Cg-TyfX6U4",
-"t": "Choir of the Sretensky Monastery - \"Cherubic Hymn\" (G. Lvovsky)",
-"l": "athos",
-"x": 1
-},
-{
-"id": "T4yDK9xNn7o",
-"t": "Σιμωνόπετρα, Αγγελικός Χορός, Χερουβικόν Ἦχος γʹ - Simonopetra, Cherubic Hymn Mode 3",
+"id": "w4yiv1OaL-0",
+"t": "Σιμωνόπετρα, Αγγελικός Χορός, Χερουβικόν Ἦχος πλ.αʹ - Simonopetra, Cherubic Hymn Mode pl. 1",
 "l": "athos",
 "x": 1,
-"tone": 3
-},
-{
-"id": "SNe_emApKhA",
-"t": "Σιμωνόπετρα, Αγγελικός Χορός, Χερουβικόν Ήχος πλ. βʹ - Simonopetra, Cherubic Hymn Mode pl. 2",
-"l": "athos",
-"x": 1,
-"tone": 6
+"tone": 5
 },
 {
 "id": "Imjj91D6lvs",
@@ -3009,18 +2953,10 @@
 "tone": 5
 },
 {
-"id": "5kNSt16l-HU",
-"t": "Χερουβικόν, ήχος α’",
+"id": "7Cg-TyfX6U4",
+"t": "Choir of the Sretensky Monastery - \"Cherubic Hymn\" (G. Lvovsky)",
 "l": "athos",
-"x": 1,
-"tone": 1
-},
-{
-"id": "wEpZGeFbasA",
-"t": "Σιμωνόπετρα, Χερουβικόν Ήχος δʹ (Άγια), Θ. Στανίτσα - Simonopetra, Cherubic Hymn Mode 4, Stanitsas",
-"l": "athos",
-"x": 1,
-"tone": 4
+"x": 1
 },
 {
 "id": "kHUpxN4W1xA",
@@ -3030,11 +2966,37 @@
 "tone": 8
 },
 {
-"id": "IYDXLzgK9xg",
-"t": "Χερουβικόν Στανίτσα Ἦχος αʹ Ι Σιμωνόπετρα - Cherubic Hymn Stanitsas Mode 1 I Simonopetra",
+"id": "5kNSt16l-HU",
+"t": "Χερουβικόν, ήχος α’",
 "l": "athos",
 "x": 1,
 "tone": 1
+},
+{
+"id": "T4yDK9xNn7o",
+"t": "Σιμωνόπετρα, Αγγελικός Χορός, Χερουβικόν Ἦχος γʹ - Simonopetra, Cherubic Hymn Mode 3",
+"l": "athos",
+"x": 1
+},
+{
+"id": "SNe_emApKhA",
+"t": "Σιμωνόπετρα, Αγγελικός Χορός, Χερουβικόν Ήχος πλ. βʹ - Simonopetra, Cherubic Hymn Mode pl. 2",
+"l": "athos",
+"x": 1,
+"tone": 6
+},
+{
+"id": "IYDXLzgK9xg",
+"t": "Χερουβικόν Στανίτσα Ἦχος αʹ Ι Σιμωνόπετρα - Cherubic Hymn Stanitsas Mode 1 I Simonopetra",
+"l": "athos",
+"x": 1
+},
+{
+"id": "wEpZGeFbasA",
+"t": "Σιμωνόπετρα, Χερουβικόν Ήχος δʹ (Άγια), Θ. Στανίτσα - Simonopetra, Cherubic Hymn Mode 4, Stanitsas",
+"l": "athos",
+"x": 1,
+"tone": 4
 },
 {
 "id": "ll9vdWMUxaU",
@@ -3044,15 +3006,14 @@
 "tone": 4
 },
 {
-"id": "IJEuZMdVQOQ",
-"t": "Χερουβικόν Ήχος Α' - Σιμωνόπετρα",
+"id": "zRWSSaFNL7E",
+"t": "Cherubic Hymn (Kastorsky) – SATB",
 "l": "athos",
-"x": 1,
-"tone": 1
+"x": 1
 },
 {
-"id": "ZA3CYQEidCU",
-"t": "Cherubic Hymn (Bortniansky)",
+"id": "Pyh9ShHIfaI",
+"t": "ΎΜΝΟΙ ΧΡΙΣΤΟΥΓΈΝΝΩΝ (ΣΙΜΩΝΟΠΕΤΡΑΣ)- Η Παρθένου Σήμερον (ψάλλουν οι Μοναχός τής Σιμωνόπετρας)",
 "l": "athos",
 "x": 1
 },
@@ -3063,20 +3024,26 @@
 "x": 1
 },
 {
-"id": "f_dFCDELDuk",
-"t": "Canon of the Akathist to the Theotokos, Ode 1 (Greek)",
-"l": "athos",
-"x": 1
-},
-{
 "id": "uflhGU34UCI",
 "t": "Ο Ακάθιστος Ύμνος - The Akathist Hymn",
 "l": "athos",
 "x": 1
 },
 {
-"id": "brLusSSnc2w",
-"t": "The Small Supplicatory Canon to the Most Holy Theotokos",
+"id": "f_dFCDELDuk",
+"t": "Canon of the Akathist to the Theotokos, Ode 1 (Greek)",
+"l": "athos",
+"x": 1
+},
+{
+"id": "_X-2_yiTjeo",
+"t": "Acatistul Bunei Vestiri   Manastirea Vatopedi partea 1",
+"l": "athos",
+"x": 1
+},
+{
+"id": "BB8ENAPBGNk",
+"t": "St. Paisios Chanting Psalm 135 (136)",
 "l": "athos",
 "x": 1
 },
@@ -3093,26 +3060,212 @@
 "x": 1
 },
 {
-"id": "BB8ENAPBGNk",
-"t": "St. Paisios Chanting Psalm 135 (136)",
+"id": "38hjD0TqMKw",
+"t": "Vatopedi Choir_ Easter Sunday",
+"l": "athos",
+"x": 1,
+"p": "pashka"
+},
+{
+"id": "-tuM0srJJzU",
+"t": "Orthodox Christian Prayer (Vatopedi Monastery)",
 "l": "athos",
 "x": 1
 },
 {
-"id": "i-3h9TQ312c",
-"t": "Greek Byzantine orthodox chant: Agni Parthene/ Αγνή Παρθένε (Lyric Video)",
+"id": "FCSg4FuqUq4",
+"t": "Odes (7-9) - 5th Akathist",
 "l": "athos",
 "x": 1
 },
 {
-"id": "Z_K_MYClKBQ",
-"t": "Akathist hymn to Saint John the Baptist",
+"id": "Y1_CGJ7d9hc",
+"t": "ΥΜΝΟΙ ΧΡΙΣΤΟΥΓΕΝΝΩΝ: Χριστός γεννᾶται...,Μεγάλυνον ψυχή μου...,Μυστήριον ξένον...",
 "l": "athos",
 "x": 1
 },
 {
-"id": "HHbKgWb3jcU",
-"t": "Akathist To The Mother Of God Pantanassa Healer Of Cancer, Orthodox, English",
+"id": "M1GMM6T9oFw",
+"t": "Δούλοι Κύριον Ψαλμός 134ος - Psalm 134 Σιμωνόπετρα Simonopetra Monastery Mount Athos ☦️",
+"l": "athos",
+"x": 1
+},
+{
+"id": "qdS600shj8U",
+"t": "Χερουβικό Γ ήχος. Ψάλλουν Σιμονωπετρίτες πατέρες. Σιμονώπετρα Άγιο Όρος.",
+"l": "athos",
+"x": 1
+},
+{
+"id": "7sdjWCf-uzI",
+"t": "Σπυρ.  Περιστέρη, Βυζαντινοί Χριστουγεννιάτικοι ύμνοι",
+"l": "athos",
+"x": 1
+},
+{
+"id": "wHE9KeMsckA",
+"t": "ΑΝΑΣΤΑΣΙΟΣ ΓΚΙΟΥΛΗΣ Ύμνοι Χριστουγέννων",
+"l": "athos",
+"x": 1
+},
+{
+"id": "FFQTaKgCups",
+"t": "Ύμνοι Χριστουγέννων (Εκκλησιαστική Βυζαντινή Χορωδία)",
+"l": "athos",
+"x": 1
+},
+{
+"id": "X1lkxVPTUbA",
+"t": "ΤΗΝ ΧΑΡΑΝ ΥΜΩΝ ΟΥΔΕΙΣ ΑΙΡΕΙ",
+"l": "athos",
+"x": 1
+},
+{
+"id": "AjVlK1qs5ug",
+"t": "Ribale Wehbe | (Κοντάκιον) Η Παρθένος Σήμερον | Βηθλεέμ ετοιμάζου ΒΥΖΑΝΤΙΝΗ ΣΥΝΑΥΛΙΑ",
+"l": "athos",
+"x": 1
+},
+{
+"id": "IX122iwRzRM",
+"t": "Η Παρθένος Σήμερον - Κοντάκιον - Stamos",
+"l": "athos",
+"x": 1
+},
+{
+"id": "nfWn5lY4GKg",
+"t": "\"Η ΠΑΡΘΕΝΟΣ ΣΗΜΕΡΟΝ...\" - ΚΟΝΤΑΚΙΟΝ ΧΡΙΣΤΟΥΓΕΝΝΩΝ",
+"l": "athos",
+"x": 1
+},
+{
+"id": "HiIqnkjmO98",
+"t": "Κοντάκιο Χριστουγέννων   Ἡ Παρθένος σήμερον τὸν προαιώνιον Λόγον (VIVA VOCE)",
+"l": "athos",
+"x": 1
+},
+{
+"id": "iw15Yq9KB2g",
+"t": "Ο Πατήρ ευδόκησεν, ιδιόμελο αίνων",
+"l": "athos",
+"x": 1
+},
+{
+"id": "gs3108Qesvs",
+"t": "ΧΡΙΣΤΟΥΓΕΝΝΑ  ΣΤΗΝ  ΙΕΡΑ  ΜΟΝΗ  ΒΑΤΟΠΑΙΔΙΟΥ",
+"l": "athos",
+"x": 1
+},
+{
+"id": "Sg8zRm623FE",
+"t": "Χριστουγεννιάτικος Ύμνος:Ὁ οὐρανὸς καὶ ἡ γῆ, σήμερον προφητικῶς ἐφραινέσθωσαν.",
+"l": "athos",
+"x": 1
+},
+{
+"id": "zrMmeHr-Y84",
+"t": "ΜΕΓΑ ΣΑΒΒΑΤΟΝ. Ι.Μ. ΒΑΤΟΠΑΙΔΙΟΥ.",
+"l": "athos",
+"x": 1
+},
+{
+"id": "0GP1zD8HjMY",
+"t": "Η ΠΑΡΘΕΝΟΣ ΣΗΜΕΡΟΝ",
+"l": "athos",
+"x": 1
+},
+{
+"id": "FccGM57_tfE",
+"t": "Η Παρθένος σήμερον",
+"l": "athos",
+"x": 1
+},
+{
+"id": "gnEqoMYjXSo",
+"t": "Monasterio de Vatopedi. Tropario de Navidad. Μονή Βατοπαιδίου Απολυτίκιον Χριστουγέννων",
+"l": "athos",
+"x": 1
+},
+{
+"id": "dAglxvJZxcs",
+"t": "Ο Γαβριήλ τη Παρθένω, προσόμοιο αίνων",
+"l": "athos",
+"x": 1
+},
+{
+"id": "J2YsRfRupkk",
+"t": "ΣΗΜΕΡΟΝ ΓΕΝΝΑΤΑΙ ΕΚ ΠΑΡΘΕΝΟΥ ήχος πλ β   Τουρκικοί υπότιτλοι",
+"l": "athos",
+"x": 1,
+"tone": 6
+},
+{
+"id": "x3HMHyistHM",
+"t": "«Η Παρθένος σήμερον», Χριστούγεννα 2014 στη Βέροια",
+"l": "athos",
+"x": 1,
+"p": "krishtlindje"
+},
+{
+"id": "gtPRrgBA3gg",
+"t": "Σήμερον γεννάται εκ Παρθένου",
+"l": "athos",
+"x": 1
+},
+{
+"id": "g_pdXXHC4LE",
+"t": "ΟΙ ΩΡΑΙΟΤΕΡΟΙ Χριστουγεννιάτικοι Ύμνοι Βυζαντινής Χορωδίας.ΒΙΝΤΕΟ ΑΠΤΟ ΣΗΜΕΙΟ ΓΕΝΝΗΣΕΩΣ ΤΟΥ ΧΡΙΣΤΟΥ!",
+"l": "athos",
+"x": 1
+},
+{
+"id": "GYmhsKUGWGI",
+"t": "Α΄Ωδή κανόνων Χριστουγέννων, ήχος α΄ - Γέρων Δανιήλ - μον. Στέφανος Δανιηλίδης",
+"l": "athos",
+"x": 1,
+"tone": 1
+},
+{
+"id": "78Daq6EWIYU",
+"t": "ΥΜΝΟΙ ΧΡΙΣΤΟΥΓΕΝΝΩΝ: Δεῦτε ἴδωμεν πιστοί..., Τί θαυμάζεις Μαριάμ;..., Ὁ ἀχώρητος παντί...",
+"l": "athos",
+"x": 1
+},
+{
+"id": "m3bEcEnp5j0",
+"t": "Ύμνοι Χριστουγέννων  από την  Εκκλησιαστική χορωδία της   Ι.Μ Πάφου - Άγιος Πανάρετος",
+"l": "athos",
+"x": 1
+},
+{
+"id": "jy6xNSNFaxU",
+"t": "Μεγαλυνάρια των Χριστουγέννων (Θ΄ Ωδή), Ήχος Α΄- Παναγιώτης Νεοχωρίτης, Στυλιανός Φλοίκος (25.12.21)",
+"l": "athos",
+"x": 1,
+"tone": 1
+},
+{
+"id": "WVyqnM0DViE",
+"t": "Βυζαντινή Μουσική - Απολυτίκιον Χριστουγέννων",
+"l": "athos",
+"x": 1
+},
+{
+"id": "-rvoO3AfNg8",
+"t": "Α και Γ Ωδη των Χριστουγέννων, Αγιο ορος Ιερα μονη Γρηγοριου π. Φιλόθεος και πατερες",
+"l": "athos",
+"x": 1
+},
+{
+"id": "Ikz3YudCjB0",
+"t": "Διπλές Καταβασίες Χριστουγέννων, Ήχος Α΄ | Παναγιώτης Νεοχωρίτης, Στυλιανός Φλοίκος",
+"l": "athos",
+"x": 1,
+"tone": 1
+},
+{
+"id": "Dd52IwJlPVo",
+"t": "ΕΕΜΘ - Ύμνοι Χριστουγέννων (Μέρος Α') - 22/12/2014",
 "l": "athos",
 "x": 1
 },
@@ -3135,20 +3288,14 @@
 "x": 1
 },
 {
-"id": "Wc2-QNmnNbk",
-"t": "Archd  Mihail Buca si Grupul Psaltic Tronos - Psalmul 50",
-"l": "ro",
-"x": 1
-},
-{
 "id": "wWDkVqTLbqw",
 "t": "Grupul psaltic Tronos, Ribale Wehbé și Mihai Vlad -  Fecioară Curată, عذراء نقية",
 "l": "ro",
 "x": 1
 },
 {
-"id": "JFppenDGoVw",
-"t": "Psalmul 33 - Binecuvânta-voi pe Domnul în toată vremea - Grupul Potirul al Mănăstirii Radu Vodă",
+"id": "Wc2-QNmnNbk",
+"t": "Archd  Mihail Buca si Grupul Psaltic Tronos - Psalmul 50",
 "l": "ro",
 "x": 1
 },
@@ -3159,8 +3306,8 @@
 "x": 1
 },
 {
-"id": "LVshwxuKHlA",
-"t": "Heruvic (glas 5) - Grupul Psaltic \"Eustatie Protopsaltul\" al Mănăstirii Putna",
+"id": "TZPfk25POT4",
+"t": "Grupul psaltic TRONOS - O venit la noi Domn Bunu’ (muzică și versuri: pr. Cristian Alexandru)",
 "l": "ro",
 "x": 1
 },
@@ -3171,14 +3318,20 @@
 "x": 1
 },
 {
-"id": "DHEN5Azcjzs",
-"t": "Corul Byzantion - „Pe Domnul laudati-L”",
+"id": "LVshwxuKHlA",
+"t": "Heruvic (glas 5) - Grupul Psaltic \"Eustatie Protopsaltul\" al Mănăstirii Putna",
 "l": "ro",
 "x": 1
 },
 {
-"id": "QK6yIHmSCPM",
-"t": "Kyrie Eleison - Ribale Wehbé and Archd. Marian",
+"id": "JFppenDGoVw",
+"t": "Psalmul 33 - Binecuvânta-voi pe Domnul în toată vremea - Grupul Potirul al Mănăstirii Radu Vodă",
+"l": "ro",
+"x": 1
+},
+{
+"id": "DHEN5Azcjzs",
+"t": "Corul Byzantion - „Pe Domnul laudati-L”",
 "l": "ro",
 "x": 1
 },
@@ -3189,14 +3342,14 @@
 "x": 1
 },
 {
-"id": "4hYkb6cEe2E",
-"t": "Maria Coman, Mihai Vlad, Mihail Bucă - Tronos - Fecioară curată, Pe tine te fericim, Agni Parthene",
+"id": "-JfpacjZWyw",
+"t": "Romanian Orthodox Chant - Psalm 1,2,3 at Putna Monastery",
 "l": "ro",
 "x": 1
 },
 {
-"id": "-JfpacjZWyw",
-"t": "Romanian Orthodox Chant - Psalm 1,2,3 at Putna Monastery",
+"id": "l_E0r-SHQ3o",
+"t": "Psalmul 136 - Maria Coman (română și macedoneană)  si corul Kinonia",
 "l": "ro",
 "x": 1
 },
@@ -3213,6 +3366,12 @@
 "x": 1
 },
 {
+"id": "BcbKoY7XpJE",
+"t": "Trio Mandili - Psalm 50",
+"l": "ro",
+"x": 1
+},
+{
 "id": "xVvGkcScfs0",
 "t": "Psalm 135 - Byzantine Music",
 "l": "ro",
@@ -3225,20 +3384,8 @@
 "x": 1
 },
 {
-"id": "BcbKoY7XpJE",
-"t": "Trio Mandili - Psalm 50",
-"l": "ro",
-"x": 1
-},
-{
-"id": "hZKlXJBQIWU",
-"t": "Agni Parthene (Romanian/Arabic/Greek) - Ribale Wehbé , Arch. Mihail Buca and Tronos Choir [Live]",
-"l": "ro",
-"x": 1
-},
-{
-"id": "l_E0r-SHQ3o",
-"t": "Psalmul 136 - Maria Coman (română și macedoneană)  si corul Kinonia",
+"id": "BZ72DPKi8Tk",
+"t": "Psalm 135 - Military Orthodox/Byzantine Music",
 "l": "ro",
 "x": 1
 },
@@ -3249,14 +3396,20 @@
 "x": 1
 },
 {
-"id": "cWbvafcGy8A",
-"t": "Psalm 135 In Romanian. Orthodox Choir.",
+"id": "4XahqsBiSl4",
+"t": "Byzantine Chant of Psalm 145 • Majestic Orthodox Chant from Mount Athos",
 "l": "ro",
 "x": 1
 },
 {
-"id": "W2Kvx6ukkg8",
-"t": "Cea Mai Sfântă Cântare Ortodoxă de Seară – pentru Iertare și Liniște",
+"id": "3N_uLuqGAFc",
+"t": "Eclogarie la Nașterea Domnului - Ribale Wehbé și Grupul vocal al Asociației „Sf  Ierarh Alexandru” 2",
+"l": "ro",
+"x": 1
+},
+{
+"id": "hZKlXJBQIWU",
+"t": "Agni Parthene (Romanian/Arabic/Greek) - Ribale Wehbé , Arch. Mihail Buca and Tronos Choir [Live]",
 "l": "ro",
 "x": 1
 },
@@ -3267,26 +3420,20 @@
 "x": 1
 },
 {
-"id": "eZnqyIh_eRI",
-"t": "FERICIRILE și STIHIRILE FERICIRILOR - Psalții Sfintei Mănăstiri Putna",
+"id": "i-3h9TQ312c",
+"t": "Greek Byzantine orthodox chant: Agni Parthene/ Αγνή Παρθένε (Lyric Video)",
 "l": "ro",
 "x": 1
 },
 {
-"id": "z9TaXzEuABI",
-"t": "Heruvicul - Grupul psaltic TRONOS",
+"id": "W2Kvx6ukkg8",
+"t": "Cea Mai Sfântă Cântare Ortodoxă de Seară – pentru Iertare și Liniște",
 "l": "ro",
 "x": 1
 },
 {
-"id": "G1w8X_WbaBE",
-"t": "Heruvicul  - Catedrala Sfânta Sofia din Constantinopol",
-"l": "ro",
-"x": 1
-},
-{
-"id": "9IEaaQFORwI",
-"t": "Corul Tronos-Heruvic",
+"id": "UUSKdj0bOBM",
+"t": "02. Doamne strigat-am si Stihirile (glas 1)",
 "l": "ro",
 "x": 1
 },
@@ -3297,44 +3444,8 @@
 "x": 1
 },
 {
-"id": "61Je-sSUf-s",
-"t": "Heruvic, glas V",
-"l": "ro",
-"x": 1
-},
-{
-"id": "Dz46CC5rYhc",
-"t": "Corul Tronos-Heruvic.",
-"l": "ro",
-"x": 1
-},
-{
-"id": "hmpl9LaeVos",
-"t": "Heruvic",
-"l": "ro",
-"x": 1
-},
-{
-"id": "RCZSY1JifcM",
-"t": "Heruvic la Liturghia Darurilor mai înainte sfințite, glas I, de Gheorghios Paraskiadis",
-"l": "ro",
-"x": 1
-},
-{
-"id": "hKSmu8jth7A",
-"t": "Heruvic / Cherubic Hymn",
-"l": "ro",
-"x": 1
-},
-{
-"id": "gk8ggnOFf5Q",
-"t": "THEODOROS VASILIKOS Heruvic glas 1",
-"l": "ro",
-"x": 1
-},
-{
-"id": "IsdaOORAbyA",
-"t": "Heruvicul (Postul Mare) - Manastirea Camarzani",
+"id": "z9TaXzEuABI",
+"t": "Heruvicul - Grupul psaltic TRONOS",
 "l": "ro",
 "x": 1
 },
@@ -3345,38 +3456,98 @@
 "x": 1
 },
 {
-"id": "M855jGEnckA",
-"t": "Heruvic săptămânal, gl. 3 - Ierom. Grigorie",
+"id": "hmpl9LaeVos",
+"t": "Heruvic",
 "l": "ro",
 "x": 1
 },
 {
-"id": "Y96cTBUS30A",
-"t": "Archd. Mihail Buca - Heruvic Eh 5 Popescu Pasarea",
+"id": "CwzIfdEiUrI",
+"t": "Grupul Psaltic \"Macarie Ieromonahul\" - Heruvic Gl.3 de Teodor Fokaeos",
 "l": "ro",
 "x": 1
 },
 {
-"id": "yzBvp81eKeQ",
-"t": "Heruvic glas 5 De Ion Popescu Pasarea",
+"id": "Kk3hjZ2Ad7E",
+"t": "Grupul Psaltic \"Macarie Ieromonahul\"- #Heruvic Duminical de Teodor Fokaeos, Glas 3",
 "l": "ro",
 "x": 1
 },
 {
-"id": "XycYO66ZlOU",
-"t": "Grupul Psaltic \"Macarie Ieromonahul \" - Heruvic Duminical de Theodor Fokaeos Glas 6 #heruvic",
+"id": "cA7i0H6AW-A",
+"t": "Grupul Psaltic \"Macarie Ieromonahul\" - #Heruvic Duminical de Theodor Fokaeos, Glas I",
 "l": "ro",
 "x": 1
 },
 {
-"id": "SPzc2nZT9s8",
-"t": "Corul Trysaghion - „Să tacă tot trupul” (Heruvic în Sâmbăta Mare), glas I plagal, de Anton Pann",
+"id": "9IEaaQFORwI",
+"t": "Corul Tronos-Heruvic",
+"l": "ro",
+"x": 1
+},
+{
+"id": "5o4IdiS5Sgw",
+"t": "Heruvic, glas 3, grupul psaltic - Potirul. Mănăstirea Radu Vodă, București",
+"l": "ro",
+"x": 1
+},
+{
+"id": "Dz46CC5rYhc",
+"t": "Corul Tronos-Heruvic.",
+"l": "ro",
+"x": 1
+},
+{
+"id": "HMrtnTHX_zU",
+"t": "Heruvic mare glas  1  Papanicolau",
+"l": "ro",
+"x": 1
+},
+{
+"id": "I_UTfpPFfUo",
+"t": "Corul Tronos Heruvic glas VI de Ghelasie Basarabeanul",
+"l": "ro",
+"x": 1
+},
+{
+"id": "Paf9sCiQMTA",
+"t": "Grupul psaltic Nectarie Protopsaltul - Heruvic",
+"l": "ro",
+"x": 1
+},
+{
+"id": "Yu3N8T9iEFk",
+"t": "Heruvic de Grigorie Protopsaltul, glas III",
+"l": "ro",
+"x": 1
+},
+{
+"id": "C4iEuoOX1Vs",
+"t": "Grupul Psaltic Glasul Pustnicilor -  Heruvic glas 5",
+"l": "ro",
+"x": 1
+},
+{
+"id": "61Je-sSUf-s",
+"t": "Heruvic, glas V",
+"l": "ro",
+"x": 1
+},
+{
+"id": "lfR-iyF8HdY",
+"t": "Heruvic - K.Priggos",
 "l": "ro",
 "x": 1
 },
 {
 "id": "C7vvPXz-Qes",
 "t": "Агни Парфене - Хор братии Валаамского монастыря",
+"l": "ru",
+"x": 1
+},
+{
+"id": "faVt3ZoBNFA",
+"t": "Russian Byzantine Orthodox: Agni Parthene (Αγνή Παρθένε) | Марие, Дево Чистая (English Subtitles)",
 "l": "ru",
 "x": 1
 },
@@ -3405,12 +3576,6 @@
 "x": 1
 },
 {
-"id": "faVt3ZoBNFA",
-"t": "Russian Byzantine Orthodox: Agni Parthene (Αγνή Παρθένε) | Марие, Дево Чистая (English Subtitles)",
-"l": "ru",
-"x": 1
-},
-{
 "id": "0VaHCYqgQ3E",
 "t": "God is with Us: Russian Znamenny Chant: Vaalam Monastery in Russia. (English)",
 "l": "ru",
@@ -3429,8 +3594,20 @@
 "x": 1
 },
 {
+"id": "UknC7zbVN_w",
+"t": "Grigory Lvovski - Now The Powers Of Heaven",
+"l": "ru",
+"x": 1
+},
+{
 "id": "cPPXwtTARvE",
 "t": "\"We Hymn Thee\" Rachmaninov - Sretensky Monastery Choir",
+"l": "ru",
+"x": 1
+},
+{
+"id": "7abG2o4KrV0",
+"t": "Хор Сретенского монастыря \"Конь\" live",
 "l": "ru",
 "x": 1
 },
@@ -3441,14 +3618,8 @@
 "x": 1
 },
 {
-"id": "qK_cCh92Q8U",
-"t": "Russian chant - Покаяния отверзи ми двери",
-"l": "ru",
-"x": 1
-},
-{
-"id": "tOznuO7u-g0",
-"t": "Тебе Одеющагося",
+"id": "AIluhl0AgZ4",
+"t": "Moscow Sretensky Monastery Choir - Конь (Horse)",
 "l": "ru",
 "x": 1
 },
@@ -3459,14 +3630,20 @@
 "x": 1
 },
 {
-"id": "I76lFxZCtCM",
-"t": "Любо, братцы, любо -  Sretensky Monastery Choir",
+"id": "4q9UNRtev-0",
+"t": "Хор Сретенского монастыря и Николай Расторгуев \"Конь\"",
 "l": "ru",
 "x": 1
 },
 {
-"id": "6c1gL9_jv_M",
-"t": "Sretensky Monastery Choir",
+"id": "jRPgbX6OHbE",
+"t": "The Cherubic Hymn - Lvovsky",
+"l": "ru",
+"x": 1
+},
+{
+"id": "336rExsC3s4",
+"t": "Хор Сретенского монастыря – Православие (OST «Пробуждение»)",
 "l": "ru",
 "x": 1
 },
@@ -3477,26 +3654,38 @@
 "x": 1
 },
 {
-"id": "tzRyuHXURhw",
-"t": "Gospel Bass Singer joins Russian Basso Profondo: \"Our Father\" (Otche Nash) feat. @sretensky_choir",
+"id": "Je281ZKe4yE",
+"t": "Не для меня HD Putin. Ne Dlia Menia Хор Сретенского монаст Russian Cossack Song Ne Dlia Menia Superb",
 "l": "ru",
 "x": 1
 },
 {
-"id": "Oa-XgkOkV70",
-"t": "A fascinating Russian choir of the Sretensky Monastery: \"Horse\"",
+"id": "tOznuO7u-g0",
+"t": "Тебе Одеющагося",
 "l": "ru",
 "x": 1
 },
 {
-"id": "dzJZKqCAo3o",
-"t": "The Sretensky Monastery Choir - Psalm 81 (As long as you judge unjustly)",
+"id": "JkvgLGPpAN0",
+"t": "Cherubic Hymn Moscow Sretensky Monastery Choir",
 "l": "ru",
 "x": 1
 },
 {
-"id": "KhbuNZ8p3hg",
-"t": "TCHAIKOVSKY - Hymn of the Cherubim",
+"id": "qK_cCh92Q8U",
+"t": "Russian chant - Покаяния отверзи ми двери",
+"l": "ru",
+"x": 1
+},
+{
+"id": "CtoM1SEAFnw",
+"t": "Утро Туманное",
+"l": "ru",
+"x": 1
+},
+{
+"id": "6c1gL9_jv_M",
+"t": "Sretensky Monastery Choir",
 "l": "ru",
 "x": 1
 },
@@ -3507,8 +3696,26 @@
 "x": 1
 },
 {
+"id": "NnG85eO_J68",
+"t": "The Cherubic Hymn (Kastorsky) in Church Slavonic",
+"l": "ru",
+"x": 1
+},
+{
+"id": "KhbuNZ8p3hg",
+"t": "TCHAIKOVSKY - Hymn of the Cherubim",
+"l": "ru",
+"x": 1
+},
+{
 "id": "son4z8d4PYY",
 "t": "Cherubic Hymn -  Russian (English Subtitles)",
+"l": "ru",
+"x": 1
+},
+{
+"id": "SZQzW_QfPew",
+"t": "Tchaikovsky - Hymn of the Cherubim - USSR Ministry Of Culture Chamber Choir",
 "l": "ru",
 "x": 1
 },
@@ -3519,26 +3726,8 @@
 "x": 1
 },
 {
-"id": "NnG85eO_J68",
-"t": "The Cherubic Hymn (Kastorsky) in Church Slavonic",
-"l": "ru",
-"x": 1
-},
-{
-"id": "T-styl18Pc8",
-"t": "Kheruvimskaya pyesn - Hino dos Querubins - Op.  41 N. 6 - Pyotr Ilyich Tchaikovsky  -LEGENDADO PT/BR",
-"l": "ru",
-"x": 1
-},
-{
 "id": "i_KD8zU2TZg",
 "t": "The Cherubic Hymn (English)",
-"l": "ru",
-"x": 1
-},
-{
-"id": "SZQzW_QfPew",
-"t": "Tchaikovsky - Hymn of the Cherubim - USSR Ministry Of Culture Chamber Choir",
 "l": "ru",
 "x": 1
 },
@@ -3561,8 +3750,8 @@
 "x": 1
 },
 {
-"id": "JSW3MGvorO8",
-"t": "Cherubic Hymn (Izhe Kheruvimy - Vologda Tradition) | Russian Orthodox | Human-Created",
+"id": "jzFdSqkNZN8",
+"t": "The Znamenny Russian Orthodox Chant. Chanting the Cherubic Hymn from Minsk, Belarus.",
 "l": "ru",
 "x": 1
 },
@@ -3573,88 +3762,27 @@
 "x": 1
 },
 {
-"id": "2a3v-xJgGNo",
-"t": "The Cherubic Hymn - Appalachian Orthodox Chant (Mode 3)",
-"l": "ru",
-"x": 1,
-"tone": 3
-},
-{
-"id": "jzFdSqkNZN8",
-"t": "The Znamenny Russian Orthodox Chant. Chanting the Cherubic Hymn from Minsk, Belarus.",
+"id": "h4XTxqAVNNw",
+"t": "The Cherubic Hymn",
 "l": "ru",
 "x": 1
 },
 {
-"id": "FwOhQeGRqLo",
-"t": "'O Mother Worthy of All Praise\" Choir of the Holy Trinity Sergius Lavra",
+"id": "alFTOEtPpvw",
+"t": "Novospassky Monastery Choir - Cherubin Hymm",
 "l": "ru",
 "x": 1
 },
 {
-"id": "bqTJDvUZUnk",
-"t": "Combined Choir of Holy Trinity Sergius Lavra and Moscow Theological Academy",
-"l": "ru",
+"id": "CBwh1OXw6uI",
+"t": "Monks singing Gregorian Chant in a Catholic Benedictine Seminary",
+"l": "gr",
 "x": 1
 },
 {
-"id": "iv5X1E2mzvA",
-"t": "\"О Мой All-Милостивого Королева\" - \"O, My All-Gracious Queen.\"",
-"l": "ru",
-"x": 1
-},
-{
-"id": "cWqmBCMfToU",
-"t": "Trisagion - Trinity-St. Sergius Lavra chant",
-"l": "ru",
-"x": 1
-},
-{
-"id": "LUXNSZjIXRE",
-"t": "Dostoyno Yest - Everyday Choir of the Holy Trinity St. Sergius Lavra",
-"l": "ru",
-"x": 1
-},
-{
-"id": "A9uEes2GpII",
-"t": "Bless the Lord, O My Soul (Psalm 103) (Chant of the Trinity) (St. Sergius Lavra)",
-"l": "ru",
-"x": 1
-},
-{
-"id": "AK-HenQpQ3c",
-"t": "Russian Culture Days in India 2026: Holy Trinity-St. Sergius Lavra Choir Performance",
-"l": "ru",
-"x": 1
-},
-{
-"id": "wUNoBF8GYvU",
-"t": "Orthodox Christian Chant - To You Lord",
-"l": "ru",
-"x": 1
-},
-{
-"id": "ji9A0-NFg4I",
-"t": "Orthodox Christian Chant - The Only-Begotten Son (2nd Glory)",
-"l": "ru",
-"x": 1
-},
-{
-"id": "M3_bhTNj09k",
-"t": "What Cavern of the Earth (Sticheron to St. Herman of Alaska) (Chant of the Kiev Lavra)",
-"l": "ru",
-"x": 1
-},
-{
-"id": "oxsR3Vm--14",
-"t": "My Soul, O My Soul (Melody of the Kiev)",
-"l": "ru",
-"x": 1
-},
-{
-"id": "A85eJHJWOTg",
-"t": "Choir of the Trinity - St Sergius Laura Sagorsk - The Easter Canon (Moscow Tune of the Kiev Chant)",
-"l": "ru",
+"id": "MasTb1XlHDg",
+"t": "Salve Regina | Traditional Latin Hymn (Official Lyric Music Video) - Francesca LaRosa",
+"l": "gr",
 "x": 1
 },
 {
@@ -3666,42 +3794,6 @@
 {
 "id": "e9BBWZKnTvQ",
 "t": "Antiphon Salve Regina",
-"l": "gr",
-"x": 1
-},
-{
-"id": "xuq2rp_hopQ",
-"t": "Salve Regina chanted, beautiful",
-"l": "gr",
-"x": 1
-},
-{
-"id": "Usun5biE-Kg",
-"t": "Chant of the Mystics: Gregorian Chant \"Salve Regina\" (Monastic Tone) - Hymn to Purity",
-"l": "gr",
-"x": 1
-},
-{
-"id": "AZ65i3Pswc8",
-"t": "Salve Regina  -  Gregorian Chant",
-"l": "gr",
-"x": 1
-},
-{
-"id": "xSct3kcVMck",
-"t": "Salve Regina",
-"l": "gr",
-"x": 1
-},
-{
-"id": "hwYDY3kifng",
-"t": "Salve Regina, Hail Holy Queen - Gregorian Chant by the Benedictine monks of Santo Domingo de Silos",
-"l": "gr",
-"x": 1
-},
-{
-"id": "bPUxMmKH87I",
-"t": "Gregorian Chant: Salve Regina - Hail Holy Queen Mother Of Mercy - Benedictine Monks",
 "l": "gr",
 "x": 1
 },
@@ -3718,26 +3810,68 @@
 "x": 1
 },
 {
-"id": "_uj8h4SCsnE",
-"t": "Salve Regina: A Templar Chant (Lyric Video)",
-"l": "gr",
-"x": 1
-},
-{
-"id": "J0g_uoUAetQ",
-"t": "Choeur des Moines de l'Abbaye de Tamié - Salve Regina",
-"l": "gr",
-"x": 1
-},
-{
 "id": "SmqLKr6gF-Q",
 "t": "Salve Regina: Gregorian chant (Latin/English Text) Lyric Video",
 "l": "gr",
 "x": 1
 },
 {
-"id": "0ddLO5VT2jg",
-"t": "Salve Regina - Gregorian Chant, solemn melody",
+"id": "xuq2rp_hopQ",
+"t": "Salve Regina chanted, beautiful",
+"l": "gr",
+"x": 1
+},
+{
+"id": "uIhaLgVSvyU",
+"t": "Salve Regina - Canto #gregoriano  - Música con los Heraldos #musica #oracion #música",
+"l": "gr",
+"x": 1
+},
+{
+"id": "9RswSSBh51g",
+"t": "Salve Regina | Cântico Gregoriano (Louvor Perene,  25 jun. 2021)",
+"l": "gr",
+"x": 1
+},
+{
+"id": "bPUxMmKH87I",
+"t": "Gregorian Chant: Salve Regina - Hail Holy Queen Mother Of Mercy - Benedictine Monks",
+"l": "gr",
+"x": 1
+},
+{
+"id": "xSct3kcVMck",
+"t": "Salve Regina",
+"l": "gr",
+"x": 1
+},
+{
+"id": "AZ65i3Pswc8",
+"t": "Salve Regina  -  Gregorian Chant",
+"l": "gr",
+"x": 1
+},
+{
+"id": "_uj8h4SCsnE",
+"t": "Salve Regina: A Templar Chant (Lyric Video)",
+"l": "gr",
+"x": 1
+},
+{
+"id": "Usun5biE-Kg",
+"t": "Chant of the Mystics: Gregorian Chant \"Salve Regina\" (Monastic Tone) - Hymn to Purity",
+"l": "gr",
+"x": 1
+},
+{
+"id": "JfQgxXDIIwg",
+"t": "Salve Regina (dit de La Trappe)",
+"l": "gr",
+"x": 1
+},
+{
+"id": "hwYDY3kifng",
+"t": "Salve Regina, Hail Holy Queen - Gregorian Chant by the Benedictine monks of Santo Domingo de Silos",
 "l": "gr",
 "x": 1
 },
@@ -3760,12 +3894,6 @@
 "x": 1
 },
 {
-"id": "YH-S8fLttrw",
-"t": "Canto Gregoriano - Kyrie Eleison, Gloria, Sanctus e Agnus Dei",
-"l": "gr",
-"x": 1
-},
-{
 "id": "McE9LfIgNkk",
 "t": "Dan Gibson’s Solitudes - Kyrie Eleison | Illumination: Peaceful Gregorian Chants",
 "l": "gr",
@@ -3778,56 +3906,44 @@
 "x": 1
 },
 {
-"id": "k6oM1iLJH6k",
-"t": "Gregorian Chant-Kyrie Christe Eleison",
-"l": "gr",
-"x": 1
-},
-{
 "id": "aah_ITLw3R8",
 "t": "Gregorian Chant Kyrie Eleison",
 "l": "gr",
 "x": 1
 },
 {
-"id": "5ihRelvaDS8",
-"t": "Gregorian Chants - Kyrie | Gloria | Sanctus",
+"id": "Edak22NtrbE",
+"t": "Kyrie of St. Hildegard | RETURN TO CHANT",
 "l": "gr",
 "x": 1
 },
 {
-"id": "nTGELv1dJZM",
-"t": "The Hymn of Kassianí (medieval melody) - Cappella Romana",
-"l": "el",
+"id": "YH-S8fLttrw",
+"t": "Canto Gregoriano - Kyrie Eleison, Gloria, Sanctus e Agnus Dei",
+"l": "gr",
 "x": 1
 },
 {
-"id": "iFhfD4_ssB0",
-"t": "Byzantine Chant - Psalm 49",
-"l": "el",
+"id": "ChtQOJEZEkc",
+"t": "Kyrie Eleison | The Templar's Final Vow (Powerful Gregorian Chant)",
+"l": "gr",
 "x": 1
 },
 {
-"id": "wr8hE-KgptM",
-"t": "Byzantine chant - Αποβλεψάμενος ο τύραννος",
-"l": "el",
+"id": "E8Mf-1A6YtE",
+"t": "Kyrie: Orbis Factor, medieval chant of the Gradual of Eleanor of Brittany (Lyric Video)",
+"l": "gr",
 "x": 1
 },
 {
-"id": "vjcWvNDf4Oo",
-"t": "Cappella Romana: Prokeimenon for the 1st of January",
-"l": "el",
+"id": "k6oM1iLJH6k",
+"t": "Gregorian Chant-Kyrie Christe Eleison",
+"l": "gr",
 "x": 1
 },
 {
-"id": "L6UiKjyb4XQ",
-"t": "Orthodox Christian Chant at the Coronation (Psalm 71)",
-"l": "el",
-"x": 1
-},
-{
-"id": "B1mfPlnPqfs",
-"t": "Cappella Romana, A Byzantine Christmas",
+"id": "uKLkJJ3ftIw",
+"t": "Icons of Sound: Cappella Romana in a virtual Hagia Sophia - Cherubic Hymn in Mode 1",
 "l": "el",
 "x": 1
 },
@@ -3844,14 +3960,26 @@
 "x": 1
 },
 {
+"id": "bHpOiX2sO-s",
+"t": "Icons of Sound: Cappella Romana in a virtual Hagia Sophia - Prokeimenon",
+"l": "el",
+"x": 1
+},
+{
 "id": "oPeSabIfiLQ",
 "t": "Cappela  Romana - Cherubic Hymn",
 "l": "el",
 "x": 1
 },
 {
-"id": "cKd_rEP9ask",
-"t": "Lost Voices of Hagia Sophia Asmatikon Cherubic Hymn Lost Voices of Hagia Sophia Cappella Romana",
+"id": "rsLgLNgA-_Q",
+"t": "Icons of Sound - Total Sacred Immersion: Cappella Romana and CCRMA Time Travel to Hagia Sophia",
+"l": "el",
+"x": 1
+},
+{
+"id": "nTGELv1dJZM",
+"t": "The Hymn of Kassianí (medieval melody) - Cappella Romana",
 "l": "el",
 "x": 1
 },
@@ -3862,26 +3990,15 @@
 "x": 1
 },
 {
-"id": "kby7pqG2IGc",
-"t": "Byzantine chant - Cherubic Hymn Plagal 4th",
+"id": "B1mfPlnPqfs",
+"t": "Cappella Romana, A Byzantine Christmas",
 "l": "el",
-"x": 1
+"x": 1,
+"p": "krishtlindje"
 },
 {
-"id": "jH18PKaPyaU",
-"t": "Cappella Romana presents The Bodiless Powers",
-"l": "el",
-"x": 1
-},
-{
-"id": "_0N28P0BRYI",
-"t": "Byzantine chant - Cherubic Hymn (Plagal 4th)",
-"l": "el",
-"x": 1
-},
-{
-"id": "STBEultmudE",
-"t": "Sergey Rachmaninov: The cherubic hymn",
+"id": "VWUN-VsExfY",
+"t": "Cappella Romana: Kyrie for Saint Hilarion",
 "l": "el",
 "x": 1
 },
@@ -3892,38 +4009,33 @@
 "x": 1
 },
 {
-"id": "lRWYuC-Vsno",
-"t": "Seven Spiritual Songs, Op. 4: IV. Cherubic Hymn (2005)",
+"id": "jH18PKaPyaU",
+"t": "Cappella Romana presents The Bodiless Powers",
 "l": "el",
 "x": 1
 },
 {
-"id": "_SEZlUYdoKY",
-"t": "Romanian Orthodox Byzantine Chant  -  Cherubic Hymn",
+"id": "kby7pqG2IGc",
+"t": "Byzantine chant - Cherubic Hymn Plagal 4th",
+"l": "el",
+"x": 1,
+"tone": 8
+},
+{
+"id": "6Eq_j_IH10A",
+"t": "Cappella Romana Blazheni Yazhe Izbral   (Pyotr Ilyich Tchaikovsky)",
 "l": "el",
 "x": 1
 },
 {
-"id": "xHDv0XO74ic",
-"t": "Cappella Romana - Apolytikion of the Holy Cross - LIVE IN GREECE: From Constantinople to California",
+"id": "oG0Nc9UX7_k",
+"t": "Cappella Romana rehearses the Cornysh Magnificat",
 "l": "el",
 "x": 1
 },
 {
-"id": "vCnnMgaytqU",
-"t": "Prokeimenon",
-"l": "el",
-"x": 1
-},
-{
-"id": "J5ukf7Zmy_0",
-"t": "Cappella Romana — Christos Gennate (Christ is born) — Greek Carol from Thrace",
-"l": "el",
-"x": 1
-},
-{
-"id": "iqkM7Z4Zh5A",
-"t": "Cappella Romana - Communion for Sundays - LIVE IN GREECE: From Constantinople to California",
+"id": "cKd_rEP9ask",
+"t": "Lost Voices of Hagia Sophia Asmatikon Cherubic Hymn Lost Voices of Hagia Sophia Cappella Romana",
 "l": "el",
 "x": 1
 },
@@ -3934,14 +4046,14 @@
 "x": 1
 },
 {
-"id": "dZqMDMm1pO8",
-"t": "Απολυτίκιο Υπαπαντής",
+"id": "1AKElwn1zWI",
+"t": "Κωνσταντίνου Πρίγγου: Απολυτίκιον Υπαπαντής",
 "l": "el",
 "x": 1
 },
 {
-"id": "1AKElwn1zWI",
-"t": "Κωνσταντίνου Πρίγγου: Απολυτίκιον Υπαπαντής",
+"id": "dZqMDMm1pO8",
+"t": "Απολυτίκιο Υπαπαντής",
 "l": "el",
 "x": 1
 },
@@ -3953,14 +4065,8 @@
 "tone": 1
 },
 {
-"id": "rtcVjgJd2P8",
-"t": "ΜΕΓΑΛΥΝΑΡΙΑ Υπαπαντής του Κυρίου Βυζαντινός χορός \"Αντιφωνικό Μέλος\"",
-"l": "el",
-"x": 1
-},
-{
-"id": "tOmAGR64peM",
-"t": "ΠΕΡΙΣΤΕΡΗΣ ΤΖΕΛΑΣ Αντίφωνα και απολυτίκιο Υπαπαντής",
+"id": "xbG9mcY8mlk",
+"t": "Καταβασίες εορτής της Υπαπαντής | Χέρσον αβυσσοτόκον | χορός \"Αντιφωνικό Μέλος\"",
 "l": "el",
 "x": 1
 },
@@ -3972,33 +4078,50 @@
 "tone": 1
 },
 {
+"id": "tOmAGR64peM",
+"t": "ΠΕΡΙΣΤΕΡΗΣ ΤΖΕΛΑΣ Αντίφωνα και απολυτίκιο Υπαπαντής",
+"l": "el",
+"x": 1
+},
+{
+"id": "HSLPJI6yZn4",
+"t": "«Χέρσον ἀβυσσοτόκον πέδον» (ἦχος γ΄) -  Κανόνας Υπαπαντής του Κυρίου",
+"l": "el",
+"x": 1
+},
+{
+"id": "rtcVjgJd2P8",
+"t": "ΜΕΓΑΛΥΝΑΡΙΑ Υπαπαντής του Κυρίου Βυζαντινός χορός \"Αντιφωνικό Μέλος\"",
+"l": "el",
+"x": 1
+},
+{
 "id": "XVrNfeMZU-k",
 "t": "Ευαγγελισμός της  Θεοτόκου  Απολυτίκιο και Κοντάκιο  ΠΕΡΙΣΤΕΡΗΣ ΤΖΕΛΑΣ 1964 Επίσκοπος Χρυσόστομος",
 "l": "el",
 "x": 1
 },
 {
-"id": "MGcCxM4G5Hk",
-"t": "Απολυτίκιο Ευαγγελισμός της Θεοτόκου Ήχος δ' - Tropar Buna-Vestire Eh IV | SMK 24.03.2022",
-"l": "el",
-"x": 1,
-"tone": 4
-},
-{
-"id": "RhLmzEm0OlE",
-"t": "Απολυτίκιο - Ευαγγελισμού της Θεοτόκου - Υπερμάχω",
+"id": "-PVTpJbMpxA",
+"t": "Ευαγγελισμός της Θεοτόκου Ιδιόμελον μετά τον Ν΄ Ψαλμόν (ΚΑΡΑΜΑΝΗ)",
 "l": "el",
 "x": 1
 },
 {
-"id": "2yr0SfLlKnc",
-"t": "π. Φιλόθεος - Απολυτίκιο Κυριακής των Βαϊων",
+"id": "wpHI6YCmvN4",
+"t": "25 ΜΑΡΤΙΟΥ - Απολυτίκιο Ευαγγελισμού της Θεοτόκου | Δημήτριος Παπαγιαννόπουλος",
 "l": "el",
 "x": 1
 },
 {
 "id": "HcyDV5ORDBI",
 "t": "Απολυτίκιο Κυριακής των Βαΐων Αστέρης Λεωνίδας",
+"l": "el",
+"x": 1
+},
+{
+"id": "2yr0SfLlKnc",
+"t": "π. Φιλόθεος - Απολυτίκιο Κυριακής των Βαϊων",
 "l": "el",
 "x": 1
 },
@@ -4021,6 +4144,12 @@
 "x": 1
 },
 {
+"id": "llLeWHg-EC0",
+"t": "Κυριακή των Βαΐων -  Μητροπολίτης Σισανίου και Σιατίστης Παύλος",
+"l": "el",
+"x": 1
+},
+{
 "id": "1EeAEB5-sLk",
 "t": "Αχαρνές - Κυριακή των Βαΐων: Απολυτίκιο του Λαζάζου και Εθνικός Ύμνος",
 "l": "el",
@@ -4033,8 +4162,14 @@
 "x": 1
 },
 {
-"id": "llLeWHg-EC0",
-"t": "Κυριακή των Βαΐων -  Μητροπολίτης Σισανίου και Σιατίστης Παύλος",
+"id": "T2HnHImrr40",
+"t": "ΚΥΡΙΑΚΗ ΤΩΝ ΒΑΪΩΝ",
+"l": "el",
+"x": 1
+},
+{
+"id": "DiIXbIPhliE",
+"t": "Κυριακή των Βαϊων Απολυτίκιο",
 "l": "el",
 "x": 1
 },
@@ -4069,10 +4204,35 @@
 "x": 1
 },
 {
-"id": "guJL4t6Ym8M",
-"t": "Σύντομες Καταβασίες Αναλήψεως, Ιωάννου Πρωτοψάλτου - Ελληνική Βυζαντινή Χορωδία | Μελίσματα Ψαλτικής",
+"id": "H-47s3hFe5c",
+"t": "Στιχηρά Προσόμοια των Αίνων - Αναληψεως",
 "l": "el",
 "x": 1
+},
+{
+"id": "3IqfedBocY4",
+"t": "Απολυτίκια Πεντηκοστής - Αγίου Πνεύματος | «Ευλογητός ει Χριστέ ο Θεός ημών»",
+"l": "el",
+"x": 1
+},
+{
+"id": "aLdywWw7XwQ",
+"t": "Θεός Κύριος... Ευλογητός ει Χριστέ - Απολυτίκιο Πεντηκοστής - Θρασύβουλος Στανίτσας",
+"l": "el",
+"x": 1
+},
+{
+"id": "qvXVRdD2ak8",
+"t": "Ιβηρίτες - Απολυτίκιο Πεντηκοστής",
+"l": "el",
+"x": 1
+},
+{
+"id": "3GwAEhkkGFU",
+"t": "Ευλογητός ει Χριστέ ο Θεός ημών Ήχος πλ Δ'",
+"l": "el",
+"x": 1,
+"tone": 8
 },
 {
 "id": "JX6LpjGd4zs",
@@ -4081,32 +4241,33 @@
 "x": 1
 },
 {
+"id": "R9A0BFSE9Pk",
+"t": "Απολυτίκιο Μεταμορφώσεως,  Ήχ Βαρύς Εναρμόνιος. Ψαλλει ο Γέρων Δαμασκηνός Νεοσκητιώτης με συνοδεία.",
+"l": "el",
+"x": 1,
+"tone": 7
+},
+{
+"id": "6BekK0y96K4",
+"t": "Απολυτίκιον Μεταμόρφωση του Σωτήρος Χριστού - طروبارية عيد التجلي",
+"l": "el",
+"x": 1
+},
+{
+"id": "VOTSd60Q-6o",
+"t": "H Μεταμόρφωση του Σωτήρος (6 Αυγούστου): Μια από τις μεγαλύτερες Δεσποτικές εορτές της Ορθοδοξίας",
+"l": "el",
+"x": 1
+},
+{
+"id": "vvp9wuNQ-bs",
+"t": "ΑΠΟΛΥΤΙΚΙΟ ΜΕΤΑΜΟΡΦΩΣΕΩΣ ΤΟΥ ΣΩΤΗΡΟΣ",
+"l": "el",
+"x": 1
+},
+{
 "id": "wwgJbyTTnXQ",
 "t": "ΧΑΙΡΕΤΙΣΜΟΙ ΕΙΣ ΤΗΝ ΜΕΤΑΜΟΡΦΩΣΗ ΤΟΥ ΚΥΡΙΟΥ ΚΑΙ ΣΩΤΗΡΟΣ ΗΜΩΝ ΙΗΣΟΥ ΧΡΙΣΤΟΥ ~ Ορθόδοξες προσευχές",
-"l": "el",
-"x": 1
-},
-{
-"id": "i8gtz3g5qOA",
-"t": "Ι.Μ Μεταμορφώσεως του Σωτήρος - Καμένα Βούρλα 2026",
-"l": "el",
-"x": 1
-},
-{
-"id": "Q5u5HllMFtU",
-"t": "Μεταμόρφωση του Σωτήρος: Ο Άγιος Παΐσιος αποκαλύπτει 3 τρόπους να δεχτείς το φως του Θεού",
-"l": "el",
-"x": 1
-},
-{
-"id": "D-RwOU81Ofc",
-"t": "Apolytikion/Kathismata of the Transfiguration - Greek w/ English Απολυτίκιο, Καθίσματα Μεταμορφώσεως",
-"l": "el",
-"x": 1
-},
-{
-"id": "DgLpbiKS0g4",
-"t": "Όρθρος Μεταμορφώσεως Αστέρης Λεωνίδας",
 "l": "el",
 "x": 1
 },
@@ -4129,27 +4290,8 @@
 "x": 1
 },
 {
-"id": "mMtEC2CupvU",
-"t": "«Ἡ γέννησίς σου Θεοτόκε» - Ἀργό Ἀπολυτίκιο Γενεσίου Θεοτόκου, Θεοφάνους Βατοπαιδινοῦ",
-"l": "el",
-"x": 1
-},
-{
 "id": "IOCXKaR-o4Y",
 "t": "Απολυτίκιο Γέννησης της Θεοτόκου (ήχος δ΄)",
-"l": "el",
-"x": 1,
-"tone": 4
-},
-{
-"id": "CvFgtswbAb0",
-"t": "Θ.΄ωδή του γενεθλίου της Θεοτόκου. 8 Σεπτεμβρίου ΄΄Η τον προ ηλίου φωστήρα΄΄.",
-"l": "el",
-"x": 1
-},
-{
-"id": "9SgMrkXi0x0",
-"t": "\"Η Γέννησίς σου Θεοτόκε\" Ήχος Δ' Απολυτίκιον Γεννήσεως της Θεοτόκου",
 "l": "el",
 "x": 1,
 "tone": 4
@@ -4161,18 +4303,88 @@
 "x": 1
 },
 {
+"id": "mMtEC2CupvU",
+"t": "«Ἡ γέννησίς σου Θεοτόκε» - Ἀργό Ἀπολυτίκιο Γενεσίου Θεοτόκου, Θεοφάνους Βατοπαιδινοῦ",
+"l": "el",
+"x": 1
+},
+{
+"id": "CvFgtswbAb0",
+"t": "Θ.΄ωδή του γενεθλίου της Θεοτόκου. 8 Σεπτεμβρίου ΄΄Η τον προ ηλίου φωστήρα΄΄.",
+"l": "el",
+"x": 1
+},
+{
+"id": "uKkZRr6iDGU",
+"t": "Η Γέννησις της Θεοτόκου Θ΄ Ωδή του Κανόνος (ΚΑΡΑΜΑΝΗ)",
+"l": "el",
+"x": 1
+},
+{
+"id": "TMCMx_GHySg",
+"t": "\"Σώσον Κύριε τον λαόν σου\" 'Ηχος Α'  Απολυτίκιον Υψώσεως Τιμίου Σταυρού",
+"l": "el",
+"x": 1
+},
+{
+"id": "nqlWIJlLQVU",
+"t": "Απολυτίκιο Υψώσεως του Τιμίου Σταυρού",
+"l": "el",
+"x": 1
+},
+{
+"id": "dG83mgLK6y0",
+"t": "Σώσον Κύριε τον λαόν Σου και ευλόγησον την κληρονομίαν Σου - Απολυτίκιο Υψώσεως Τίμιου Σταυρού",
+"l": "el",
+"x": 1
+},
+{
+"id": "yNaQHlb9tCE",
+"t": "ΣΏΣΟΝ ΚΎΡΙΕ ΤΟΝ ΛΑΟΝ ΣΟΥ, ΑΠΟΛΥΤΊΚΙΟΝ ΤΗΣ ΥΨΏΣΕΩΣ ΤΟΥ ΤΙΜΊΟΥ ΣΤΑΥΡΟΎ",
+"l": "el",
+"x": 1
+},
+{
+"id": "0841-dGaeUY",
+"t": "\"Ύψωση του Τιμίου Σταυρού\". Τσαντήλας Δημήτριος 14/09/23",
+"l": "el",
+"x": 1
+},
+{
+"id": "RHNtTefQfME",
+"t": "\"Σώσον Κύριε τον λαόν Σου\" στην ενορία Κανδήλας Ξηρομέρου.",
+"l": "el",
+"x": 1
+},
+{
+"id": "OpQdMWM3tVQ",
+"t": "Πανίσχυροι Χαιρετισμοί του Τιμίου Σταυρού - Μέγα Φυλαχτό που διώχνει κάθε κακό και όλα τα εμπόδια !!",
+"l": "el",
+"x": 1
+},
+{
+"id": "ilsgJ8ZCnk0",
+"t": "Σώσον κύριε τον λαόν σου",
+"l": "el",
+"x": 1
+},
+{
+"id": "zmzD71xMp5A",
+"t": "\"Σήμερον της ευδοκίας\" απολυτίκιο των Εισοδίων της Θεοτόκου",
+"l": "el",
+"x": 1
+},
+{
 "id": "tWQ_SxB4P98",
 "t": "Σήμερον της Ευδοκίας Θεου το προοίμιον  Απολυτίκιο εορτής Εισοδίων Ηχος Δ!",
 "l": "el",
-"x": 1,
-"tone": 4
+"x": 1
 },
 {
-"id": "rKe4_gRgFRk",
-"t": "Δοξαστικό Αίνων των Εισοδίων της Θεοτόκου, Κωνσταντίνου Πρίγγου - ( Ήχος Β) - Δημοσθένης Παϊκόπουλος",
+"id": "o0O09hWIq8s",
+"t": "​«Σήμερον της ευδοκίας Θεού...» — Το Απολυτίκιον των Εισοδίων της Θεοτόκου (21 Νοεμβρίου)",
 "l": "el",
-"x": 1,
-"tone": 2
+"x": 1
 },
 {
 "id": "sX-kVaMqN_0",
@@ -4199,8 +4411,604 @@
 "x": 1
 },
 {
-"id": "cLMYu2aVr-w",
-"t": "απολυτίκιο Εισοδίων της Θεοτόκου",
+"id": "R3nIPAw8mLY",
+"t": "Βυζαντινή Μουσική Καταβασίες Χριστουγέννων",
+"l": "el",
+"x": 1
+},
+{
+"id": "q5gz0wtiYEM",
+"t": "Καταβασίες Χριστουγέννων, Διπλές Ιαμβικές - Ἡ θ΄ ᾨδή",
+"l": "el",
+"x": 1
+},
+{
+"id": "Oqi5zcb_jWQ",
+"t": "Διπλές Καταβασίες Χριστουγέννων, αγιορείτικη απόδοση, Ήχος Α. Ψάλλει ο Ιερομ. Θεοδόσιος Νεοσκητιώτης",
+"l": "el",
+"x": 1,
+"tone": 1
+},
+{
+"id": "7BGFnV1vueY",
+"t": "Καταβασίες Χριστουγέννων - \"Χριστός γεννάται\"",
+"l": "el",
+"x": 1
+},
+{
+"id": "zO56g2AQEhU",
+"t": "ΧΡΙΣΤΟΣ ΓΕΝΝΑΤΑΙ ΔΟΞΑΣΑΤΕ. ΚΑΤΑΒΑΣΙΕΣ ΧΡΙΣΤΟΥΓΕΝΝΩΝ ΘΑΝΑΣΗΣ ΔΑΣΚΑΛΟΘΑΝΑΣΗΣ",
+"l": "el",
+"x": 1
+},
+{
+"id": "KQN6JC8pPrg",
+"t": "Αργές Καταβασίες Χριστουγέννων, μέλος Δανιήλ Κατουνακιώτου. Ψάλλει ο Ιερομ. Θεοδόσιος Νεοσκητιώτης.",
+"l": "el",
+"x": 1
+},
+{
+"id": "I3jETkY_w68",
+"t": "Μεγάλυνον ψυχή μου _ Καταβασίες _ Χριστουγέννων Ωδή - θ'",
+"l": "el",
+"x": 1
+},
+{
+"id": "Erv_Ejp9dek",
+"t": "Καταβασίες Χριστουγέννων - ( Ήχος Α ) - Θρασύβουλος Στανίτσας",
+"l": "el",
+"x": 1,
+"tone": 1
+},
+{
+"id": "3DQ1bZvK3u8",
+"t": "Διπλές Καταβασίες Χριστουγέννων, Λεωνίδας Αστέρης, Βασίλειος Εμμανουηλίδης",
+"l": "el",
+"x": 1
+},
+{
+"id": "lvlygZsnQ0M",
+"t": "Καταβασίες Χριστουγέννων (σύντομες) - Δημήτριος Βίτσιος",
+"l": "el",
+"x": 1
+},
+{
+"id": "mmUYd_GpsA0",
+"t": "Καταβασίες Χριστουγέννων Αργες - Παναγιώτης Νεοχωρίτης | Δήμος Παπατζαλακης",
+"l": "el",
+"x": 1
+},
+{
+"id": "goqBLQDi5tQ",
+"t": "Καταβασίες Χριστουγέννων - \"Χριστός γεννάται\" | Βυζαντινή Μουσική | Άγιος Παΐσιος ο Αγιορείτης",
+"l": "el",
+"x": 1
+},
+{
+"id": "dbze0w9irjc",
+"t": "Καταβασίες Χριστουγέννων Ευγένιος Χαρδαβέλλας",
+"l": "el",
+"x": 1
+},
+{
+"id": "kKw1wRyVKY8",
+"t": "ΚΑΤΑΒΑΣΙΕΣ ΧΡΙΣΤΟΥΓΕΝΝΩΝ XRISTOYGENNA (Christmas) Kabarnos Νικόδημος",
+"l": "el",
+"x": 1,
+"p": "krishtlindje"
+},
+{
+"id": "TFpEEhVJh7g",
+"t": "Η ΠΑΡΘΕΝΟΣ ΣΗΜΕΡΟΝ",
+"l": "el",
+"x": 1
+},
+{
+"id": "WvTaQrNqKq4",
+"t": "Η Παρθένος Σήμερον - Κοντάκιον Χριστουγέννων",
+"l": "el",
+"x": 1
+},
+{
+"id": "ZLa9oGxcxWk",
+"t": "Βυζαντινή Μουσική - Η Παρθένος Σήμερον - Κοντάκιο",
+"l": "el",
+"x": 1
+},
+{
+"id": "ReBRyFCTVJ0",
+"t": "Κοντάκιον των Χριστουγέννων",
+"l": "el",
+"x": 1
+},
+{
+"id": "iMMy10wR5tk",
+"t": "«Η Παρθένος σήμερον», κοντάκιο Χριστουγέννων, ήχος γ΄ - π.  Αθανάσιος Τσούμαρης",
+"l": "el",
+"x": 1,
+"tone": 3
+},
+{
+"id": "iSdt6uprwTg",
+"t": "Η Παρθένος σήμερον - Το Κοντάκιο των Χριστουγέννων",
+"l": "el",
+"x": 1
+},
+{
+"id": "YB7cOt9X5Ac",
+"t": "Η Παρθένος Σήμερον",
+"l": "el",
+"x": 1
+},
+{
+"id": "B1nn9nscUro",
+"t": "Nativity Kontakion - Η Παρθένος Σήμερον /Nektaria Karantzi",
+"l": "el",
+"x": 1,
+"p": "krishtlindje"
+},
+{
+"id": "99ZL8fOJaR4",
+"t": "«Η Παρθένος σήμερον τον προαιώνιον Λόγον» (Κοντάκιο Παραμονή Χριστουγέννων) Δ. Παπαγιαννόπουλος",
+"l": "el",
+"x": 1
+},
+{
+"id": "mpiZNGq-ycw",
+"t": "Η Παρθένος σήμερον.... προεόρτιο Κοντάκιο Χριστουγέννων Αθ. Καραμάνη",
+"l": "el",
+"x": 1
+},
+{
+"id": "Qpfa-7qiqSg",
+"t": "Η Παρθένος σήμερον-Πέτρος Γαϊτάνος",
+"l": "el",
+"x": 1
+},
+{
+"id": "lky5ZjDF98k",
+"t": "Η Παρθένος σήμερον, Ήχος Γ΄ - Κοντάκιο των Χριστουγέννων - Kolovos",
+"l": "el",
+"x": 1,
+"tone": 3
+},
+{
+"id": "yiWmR_VBFwM",
+"t": "Ἡ Παρθένος σήμερον, τὸν ὑπερούσιον τίκτει...",
+"l": "el",
+"x": 1
+},
+{
+"id": "3GyRu9es5Ts",
+"t": "Η Γέννησίς σου Χριστέ ο Θεός ημών. | Χορός ψαλτών \"Αντιφωνικό Μέλος\"",
+"l": "el",
+"x": 1,
+"p": "krishtlindje"
+},
+{
+"id": "m0L2C6x5j2Q",
+"t": "Η ΓΕΝΝΗΣΙΣ ΣΟΥ ΧΡΙΣΤΕ Ο ΘΕΟΣ ΗΜΩΝ - ΑΠΟΛΥΤΙΚΙΟΝ - ΨΑΛΛΕΙ Η ΧΟΡΩΔΙΑ ΤΟΥ Θ.ΒΑΣΙΛΙΚΟΥ",
+"l": "el",
+"x": 1
+},
+{
+"id": "cJGrAG-jgjU",
+"t": "Politischios.gr: Δημήτρης Μίμαρος \"Η Γέννησή σου Χριστέ ο Θεός ημών\"",
+"l": "el",
+"x": 1,
+"p": "krishtlindje"
+},
+{
+"id": "wD-IKu3B0xk",
+"t": "Βυζαντινός Χορός   Η Γέννησίς σου Χριστέ ο Θεός ημών Η Παρθένος σήμερον",
+"l": "el",
+"x": 1,
+"p": "krishtlindje"
+},
+{
+"id": "aD30jkmLevk",
+"t": "\"ΥΠΟΔΕΞΑΙ ΒΗΘΛΕΕΜ\". Προεόρτιο Θεοτοκίο Χριστουγέννων, ήχος πλαγ.του δ΄, ψάλλει ο Γιώργος Δαρλάσης",
+"l": "el",
+"x": 1,
+"tone": 5
+},
+{
+"id": "XNUocXPaKrA",
+"t": "Βηθλεέμ ετοιμάζου. Ιδιόμελο Α΄ Ώρας Χριστουγέννων. Πέτρου Πελοποννησίου. Ήχος πλ. Δ΄.",
+"l": "el",
+"x": 1,
+"tone": 8
+},
+{
+"id": "H7dE5UJqMTE",
+"t": "\"ΕΤΟΙΜΑΖΟΥ ΒΗΘΛΕΕΜ...\", \"ΑΠΕΓΡΑΦΕΤΟ ΠΟΤΕ...\" - ΠΡΟΕΟΡΤΙΑ ΑΠΟΛΥΤΙΚΙΑ ΧΡΙΣΤΟΥΓΕΝΝΩΝ",
+"l": "el",
+"x": 1
+},
+{
+"id": "Xmep6lS21HM",
+"t": "ΒΗΘΛΕΕΜ ΕΤΟΙΜΑΖΟΥ (ΙΔΙΟΜΕΛΟΝ ΧΡΙΣΤΟΥΓΕΝΝΩΝ)",
+"l": "el",
+"x": 1
+},
+{
+"id": "2blHGmGEXaE",
+"t": "Βηθλεέμ ετοιμαζου,  Κυπριανός Παπαϊωάννου",
+"l": "el",
+"x": 1
+},
+{
+"id": "Xlf2zS1HNCI",
+"t": "\"ΒΗΘΛΕΕΜ ΕΤΟΙΜΑΖΟΥ\". Ιδιόμελο Μεγ.Ωρών Χριστουγέννων, πλαγ.δ΄, ψάλλει ο Γιώργος Δαρλάσης",
+"l": "el",
+"x": 1,
+"tone": 5
+},
+{
+"id": "WzQwLyavXZQ",
+"t": "Κυριακή προ Χριστουγέννων Προεόρτιο Απολ_Sunday before Christmas_Apolytikion for the Forefeast_En_Gr",
+"l": "el",
+"x": 1,
+"p": "krishtlindje"
+},
+{
+"id": "ruMpPoP769A",
+"t": "ΒΗΘΛΕΕΜ ΕΤΟΙΜΑΖΟΥ",
+"l": "el",
+"x": 1
+},
+{
+"id": "gKH3IIGCk_8",
+"t": "Βηθλεέμ Ετοιμάζου",
+"l": "el",
+"x": 1
+},
+{
+"id": "NF8bThgiACo",
+"t": "΄΄Υπόδεξαι Βηθλεέμ΄΄ Προεόρτιο Θεοτοκίο Χριστουγέννων. Θανάσης Δασκαλοθανάσης",
+"l": "el",
+"x": 1
+},
+{
+"id": "hc7w1rJgoCk",
+"t": "Βηθλεέμ Ετοιμάζου (Ιδιόμελον) - Ήχος Πλ.Δ'",
+"l": "el",
+"x": 1,
+"tone": 8
+},
+{
+"id": "GuA6PJBJHWw",
+"t": "Ιδιόμελα Προεόρτια Χριστουγέννων, Ήχος α'",
+"l": "el",
+"x": 1,
+"tone": 1
+},
+{
+"id": "LKwcs_rS61o",
+"t": "Ιδιόμελα Προεόρτια Χριστουγέννων, Ήχος β'",
+"l": "el",
+"x": 1,
+"tone": 2
+},
+{
+"id": "c6AC_fMWlcQ",
+"t": "Ορειψάλτες: Υπόδεξαι Βηθλεέμ (Φιλανθίδου)",
+"l": "el",
+"x": 1
+},
+{
+"id": "g9lVP_1gnKE",
+"t": "ΒΗΘΛΕΕΜ ΕΤΟΙΜΑΖΟΥ - ΣΙΑΠΕΡΟΠΟΥΛΟΣ ΓΕΩΡΓΙΟΣ",
+"l": "el",
+"x": 1
+},
+{
+"id": "hI0ZNx1eQsE",
+"t": "ΧΟΡΩΔΙΑ ΧΑΡ. ΤΑΛΙΑΔΩΡΟΥ - ΒΗΘΛΕΕΜ ΕΤΟΙΜΑΖΟΥ ΗΧΟΣ ΠΛ Δ'",
+"l": "el",
+"x": 1,
+"tone": 8
+},
+{
+"id": "ByXfJldNaA4",
+"t": "Βηθλεέμ ετοιμάζου προεόρτιον Χριστουγέννων ήχος πλ  δ'-Θεόδωρος Κοκκορίκος",
+"l": "el",
+"x": 1,
+"tone": 8
+},
+{
+"id": "GIR5SAFQj-o",
+"t": "Βηθλεέμ ετοιμάζου...Ψάλλει η Γερόντισσα Μαριάμ",
+"l": "el",
+"x": 1
+},
+{
+"id": "praI3628LG8",
+"t": "Εκλογή εις την εορτή των Χριστουγέννων - Λυκούργου Αγγελόπουλου - Ελληνική Βυζαντινή Χορωδία",
+"l": "el",
+"x": 1
+},
+{
+"id": "yBIX-k73c98",
+"t": "Εκλογή Χριστουγέννων Μέλος Λυκούργου Αγγελόπουλου Ήχος δ΄ (άγια παπαδικής)",
+"l": "el",
+"x": 1,
+"tone": 4
+},
+{
+"id": "i2xktCT3lK8",
+"t": "\"Λύτρωσιν απέστειλε\"   Λυκούργος Αγγελόπουλος - ΕΛΒΥΧ",
+"l": "el",
+"x": 1
+},
+{
+"id": "VPJFC7rDueM",
+"t": "Λ. Αγγελόπουλος. Χριστούγεννα / L. Angelopoulos-Christmas",
+"l": "el",
+"x": 1,
+"p": "krishtlindje"
+},
+{
+"id": "-1G28o32Wn0",
+"t": "ΧΡΙΣΤΟΣ ΓΕΝΝΑΤΑΙ.",
+"l": "el",
+"x": 1
+},
+{
+"id": "MU3rAos9OPY",
+"t": "Ὕμνοι εἰς τὴν τοῦ Χριστοῦ Γέννησιν - Ελληνική Βυζαντινή Χορωδία",
+"l": "el",
+"x": 1,
+"p": "krishtlindje"
+},
+{
+"id": "4hMuMAU5KT4",
+"t": "\"Λύτρωσιν ἀπέστειλε Κύριος τῷ λαῷ αὐτοῦ. Ἀλληλούϊα\"",
+"l": "el",
+"x": 1
+},
+{
+"id": "sDmdM-009no",
+"t": "Κοινωνικόν \"Αινείτε\" Ι. Κουκουζέλη - Ελληνική Βυζαντινή Χορωδία",
+"l": "el",
+"x": 1
+},
+{
+"id": "6RwII1sAO54",
+"t": "Δεύτε ίδωμεν πιστοί που εγεννήθει ο Χριστός - Greek Orthodox Christmas Hymns Λυκούργος Αγγελόπουλος",
+"l": "el",
+"x": 1,
+"p": "krishtlindje"
+},
+{
+"id": "6AvCJFeCYzo",
+"t": "Ειρμοί του Α' κανόνος των Χριστουγέννων",
+"l": "el",
+"x": 1
+},
+{
+"id": "YJm1U4wyhNM",
+"t": "Πολυέλεος Χριστουγέννων - Ζωντανή Ηχογράφηση",
+"l": "el",
+"x": 1
+},
+{
+"id": "LgiwuVRHfTo",
+"t": "ΥΜΝΟΙ ΧΡΙΣΤΟΥΓΕΝΝΩΝ ΒΥΖΑΝΤΙΝΗ ΧΟΡΩΔΙΑ ΚΕΡΚΥΡΑΣ",
+"l": "el",
+"x": 1
+},
+{
+"id": "gJmkiPnU4Wc",
+"t": "Ακατάληπτον εστί | Ελληνική Βυζαντινή Χορωδία",
+"l": "el",
+"x": 1
+},
+{
+"id": "OiM3Tl3LDqs",
+"t": "Ύμνοι Χριστουγέννων--Βυζαντινός Χορός Ιεροψαλτών του Δημήτρη Κεχαγιά -«Σταυραδέρφια-Λαγκαδά»30-11-25",
+"l": "el",
+"x": 1
+},
+{
+"id": "kNDiznNO8sU",
+"t": "Σήμερον ο Χριστός, Αθανασίου Καραμάνη, Ήχος Β΄ - Χορός Ψαλτών \"Εν Ψαλμοίς\" | Μελίσματα Ψαλτικής",
+"l": "el",
+"x": 1,
+"tone": 2
+},
+{
+"id": "3kfXGGnsVYU",
+"t": "Βηθλεὲμ ἑτοιμάζου  | Χορός ψαλτών \"Αντιφωνικό Μέλος\"",
+"l": "el",
+"x": 1
+},
+{
+"id": "YAN09xK-JII",
+"t": "\"Χορεύουσιν Ἄγγελοι πάντες ἐν οὐρανῷ...\"",
+"l": "el",
+"x": 1
+},
+{
+"id": "gcAPwPVdX0s",
+"t": "Τροπάρια της θ΄ Ωδής του πεζού και ιαμβικού Κανόνα των Χριστουγέννων,  Ιωάννου Πρωτοψάλτου,  Ήχος α΄",
+"l": "el",
+"x": 1,
+"tone": 1
+},
+{
+"id": "m404Om0CH1Q",
+"t": "Χορός ψαλτών \"Αντιφωνικό μέλος\" Antifoniko melos  Ιερός Ναός Αγίου Δημητρίου Νέας Ελβετίας Βύρωνος",
+"l": "el",
+"x": 1
+},
+{
+"id": "zakyg1OsA0A",
+"t": "byzantine music, βυζαντινή μουσική, Ieroi Melwdoi Byzantine Choir, Χορός Ψαλτών Ιεροί Μελωδοί",
+"l": "el",
+"x": 1
+},
+{
+"id": "he-mwKIE8oA",
+"t": "Χριστός εν πόλει Βηθλεέμ -  Χορός Ψαλτών Πρέβεζας",
+"l": "el",
+"x": 1
+},
+{
+"id": "P9-E2w9elyU",
+"t": "Μυστήριον ξένον Θ'ωδή Χριστουγέννων σε μέλος Στιχηραρικό | Χορός ψαλτών \"Αντιφωνικό Μέλος\"",
+"l": "el",
+"x": 1
+},
+{
+"id": "hP_K_AbvOY8",
+"t": "Δεύτε Χριστοφόροι λαοί, Πέτρου Φιλανθίδη, Ήχος Πλ.α΄ - Χορός Ψαλτών Εν Ψαλμοίς | Μελίσματα Ψαλτικής",
+"l": "el",
+"x": 1,
+"tone": 5
+},
+{
+"id": "y_gJECB_wFk",
+"t": "'Υμνοι Χριστουγέννων I Αγιορείτικο ύφος - Christmas Carols as chanted on Mt. Athos",
+"l": "el",
+"x": 1,
+"p": "krishtlindje"
+},
+{
+"id": "L_aaDbc_Fhc",
+"t": "Χορός ψαλτών \"Αντιφωνικό μέλος\" Antifoniko melos Ιερός Ναός Αγίου Δημητρίου Νέας Ελβετίας Βύρωνος",
+"l": "el",
+"x": 1
+},
+{
+"id": "dWxnO37tAlM",
+"t": "Χριστός εν πόλει Βηθλεέμ  -  Χορός Ψαλτών Πρέβεζας ( με στίχους )",
+"l": "el",
+"x": 1
+},
+{
+"id": "yaPgdp4RKSU",
+"t": "Βυζαντινοί ύμνοι από χορό Ιεροψαλτών σε εκδήλωση της ΠΕΘ",
+"l": "el",
+"x": 1
+},
+{
+"id": "pJcbmpYqoUY",
+"t": "Κάθε βράδυ - Η ΠΑΡΑΚΛΗΣΗ ΣΤΗΝ ΠΑΝΑΓΙΑ ΜΑΣ (με κείμενο, σύντομη) - Για να τους χαλάσουμε τα σχέδια...",
+"l": "el",
+"x": 1
+},
+{
+"id": "2qzNtiJkWnM",
+"t": "Η ΜΙΚΡΗ ΠΑΡΑΚΛΗΣΗ ΤΗΣ ΠΑΝΑΓΙΑΣ ~ Ορθόδοξες προσευχές",
+"l": "el",
+"x": 1
+},
+{
+"id": "XFXjGybF7R8",
+"t": "Small Supplicatory Canon - Μικρός Παρακλητικός Kανόνας στη Θεοτόκο (Nektaria Karantzi)",
+"l": "el",
+"x": 1
+},
+{
+"id": "5lMD55fovUY",
+"t": "Ο Κανόνας της Παράκλησης της Παναγίας - Ψάλλει ο Πέτρος Γαϊτάνος  - Canon to Virgin Mary P Gaitanos",
+"l": "el",
+"x": 1
+},
+{
+"id": "qywpb3aEg3k",
+"t": "Πατήρ Σάββας Αχιλλέως Πολλοίς συνεχόμενος πειρασμοίς, προς Σε καταφεύγω σωτηρίαν επιζητών,",
+"l": "el",
+"x": 1
+},
+{
+"id": "sSnN0Ex9MPM",
+"t": "\"Πολλοῖς συνεχόμενος πειρασμοῖς\", (ΣΥΝΤΟΜΟ ΤΜΗΜΑ ΑΠΟ ΤΗΝ ΜΙΚΡΗ ΠΑΡΑΚΛΗΣΗ ΣΤΗΝ ΠΑΝΑΓΙΑ ΜΑΣ)",
+"l": "el",
+"x": 1
+},
+{
+"id": "Ie0tRQ9X6UQ",
+"t": "Τροπαρια | Υπεραγια Θεοτοκε σωσον ειμας | στίχοι",
+"l": "el",
+"x": 1
+},
+{
+"id": "TLMwkeIcZW8",
+"t": "\"Πολλοίς συνεχόμενος πειρασμοίς, προς σε καταφεύγω, σωτηρίαν επιζητών\" - Αρχιμ. Δανιήλ Ψωίνος",
+"l": "el",
+"x": 1
+},
+{
+"id": "lcZ2uaFinmk",
+"t": "Μικρή Παράκληση στην Παναγία με τον Πέτρο Γαϊτάνο",
+"l": "el",
+"x": 1
+},
+{
+"id": "zjqFtm63-XA",
+"t": "Υπεραγία Θεοτόκε, σώσον ημάς - Frederic Vellas",
+"l": "el",
+"x": 1
+},
+{
+"id": "N1Cub8v5S2c",
+"t": "ΜΙΚΡΗ ΠΑΡΑΚΛΗΣΗ",
+"l": "el",
+"x": 1
+},
+{
+"id": "LH4G4TQBNnk",
+"t": "ΠΑΡΑΚΛΗΣΗ ειςΤην ΥΠΕΡΑΓΙΑ ΘΕΟΤΟΚΟ МОЛИТВА ДО БОГОРОДИЦІMOLYTVADO BOHORODYTSI-THE PRAYER TO OUR LADY",
+"l": "el",
+"x": 1
+},
+{
+"id": "tm6tk-u93eY",
+"t": "ΜΙΚΡΗ ΠΑΡΑΚΛΗΣΗ Α΄ΜΕΡΟΣ ΘΑΝΑΣΗΣ ΔΑΣΚΑΛΟΘΑΝΑΣΗΣ",
+"l": "el",
+"x": 1
+},
+{
+"id": "4ndZ6n_NPIE",
+"t": "ΚΗΡΥΓΜΑ π. ΘΕΟΦΙΛΟΥ-ΜΙΚΡΗ ΠΑΡΑΚΛΗΣΗ 5-8-2003",
+"l": "el",
+"x": 1
+},
+{
+"id": "Owb5fV2d-I8",
+"t": "Ν  ΚΟΙΜΗΣΕΩΣ ΘΕΟΤΟΚΟΥ ΠΡΑΣΙΝΟΥ ΛΟΦΟΥ -ΠΑΡΑΚΛΗΣΙΣ ΠΡΟΣ ΤΗΝ ΥΠΕΡΑΓΙΑΝ ΘΕΟΤΟΚΟΝ- ΚΥΡΙΑΚΗ 1 8 2021",
+"l": "el",
+"x": 1
+},
+{
+"id": "-VGkOXDr714",
+"t": "\"Υπεραγία Θεοτόκε, σώσον ημάς\" - Αρχιμ. Δανιήλ Ψωίνος (Ι.Ν. Αγίας Τριάδος Πειραιώς)",
+"l": "el",
+"x": 1
+},
+{
+"id": "ydS3nGQNK1Q",
+"t": "Ι  Ν  ΚΟΙΜΗΣΕΩΣ ΘΕΟΤΟΚΟΥ ΠΡΑΣΙΝΟΥ ΛΟΦΟΥ -ΠΑΡΑΚΛΗΣΙΣ ΠΡΟΣ ΤΗΝ ΥΠΕΡΑΓΙΑΝ ΘΕΟΤΟΚΟΝ- 12  8  2021",
+"l": "el",
+"x": 1
+},
+{
+"id": "FUIuatOuUGA",
+"t": "Δοξολογία",
+"l": "el",
+"x": 1
+},
+{
+"id": "cA0jrGTqqxY",
+"t": "Καταραμένοι - Πειρασμός",
+"l": "el",
+"x": 1
+},
+{
+"id": "j7RSxPpwGbw",
+"t": "Ι  Ν  ΚΟΙΜΗΣΕΩΣ ΘΕΟΤΟΚΟΥ ΠΡΑΣΙΝΟΥ ΛΟΦΟΥ -ΠΑΡΑΚΛΗΣΙΣ ΠΡΟΣ ΤΗΝ ΥΠΕΡΑΓΙΑΝ ΘΕΟΤΟΚΟΝ- 13  8  2021",
 "l": "el",
 "x": 1
 }
