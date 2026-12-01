@@ -14222,6 +14222,28 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       like(item) { if (!item || !item.id || !item.text) return false; if (!likes[item.id]) toggleLike(item, true); return !!likes[item.id]; },
       noteDraft(passage) { try { Notes.edit(null, passage && passage.text ? { text: String(passage.text), ref: String(passage.ref || ""), link: String(passage.link || "") } : null); return true; } catch (e) { return false; } },
       toast: (m) => toast(String(m || "")),
+      // cilësime të sigurta që Urtësia mund t'i ndryshojë me kërkesë të përdoruesit (kthehet gjendja e vërtetë)
+      themes: () => themeList().map(([k, n, d, dk]) => ({ k, name: n, desc: d, dark: dk === null ? null : !!dk })),
+      theme: () => store.get("theme", "auto"),
+      setTheme(k) { if (!APP_THEMES.hasOwnProperty(k)) return false; store.set("theme", k); applyTheme(true); return store.get("theme", "auto") === k; },
+      // ditët e emrit: kërkohet emri në Sinaksarin e 12 muajve (vetëm kujtimet kryesore të ditës); kthehen kandidatët e vërtetë
+      async nameDays(name) {
+        const nm = String(name || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z ]/g, "").trim();
+        if (nm.length < 3) return [];
+        const st = nm.slice(0, Math.max(4, nm.length - 1)), rx = new RegExp("(^|[^a-z])" + st + "[a-z]{0,4}([^a-z]|$)");
+        const out = [];
+        for (let m = 1; m <= 12 && out.length < 10; m++) {
+          let mo = null; try { mo = await load(sxKey(m)); } catch (e) { /* */ }
+          ((mo && mo.days) || []).forEach((day) => {
+            const t = sxTitleOf(day); if (!t) return;
+            const n = t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+            if (rx.test(n) && out.length < 10) out.push({ md: String(m).padStart(2, "0") + "-" + String(day.d).padStart(2, "0"), x: capFirst(t).slice(0, 180), route: `#/sinaksari/${m}/${day.d}` });
+          });
+        }
+        return out;
+      },
+      readSize: () => readSize,
+      setReadSize(n) { n = Math.round(+n); if (!(n >= 15 && n <= 34)) return false; readSize = n; store.set("readSize", n); document.documentElement.style.setProperty("--read-size", n + "px"); return true; },
     });
   }
   try {
@@ -15746,7 +15768,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   }, { passive: true });
 
   /* ---------- Përditësimet private të APK-së ---------- */
-  const APP_VERSION = "3.6.1";
+  const APP_VERSION = "3.6.2";
   const UPDATE_BASE = "https://nelo1231.github.io/fjala-e-shenjte-live";   // GitHub Pages; APK-ja te GitHub Releases
   async function checkAppUpdate() {
     try {

@@ -125,3 +125,4 @@
   .urt-dot, .urt-dot .urt-core, .urt-cap, .urt-bub { transition: none !important; animation: none !important; }
   .urt-bub { clip-path: none; filter: none; }
 }
+.urt-sub { margin: 16px 2px 6px; font: 600 12.5px/1.2 "Cinzel", Georgia, serif; letter-spacing: .06em; color: var(--urt-acc); }

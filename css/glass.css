@@ -4497,3 +4497,10 @@ html[data-theme="dark"] .bq-inv span, .dark .bq-inv span { background: var(--car
 .lit-full details.lit-ur > summary b { flex: none; padding: 3px 12px; border-radius: 99px; font: 600 11.5px "Cinzel", Georgia, serif; color: var(--accent); background: rgba(201,162,74,.14); box-shadow: 0 0 0 1px rgba(201,162,74,.45) inset; }
 .lit-full details.lit-ur[open] > summary b { font-size: 0; }
 .lit-full details.lit-ur[open] > summary b::after { content: "Fshih"; font-size: 11.5px; }
+
+/* Lexo: faqja mbaron te simbolet (pa ekran bosh poshtë tyre); simbolet në dy rreshta të barabartë që mbushin gjerësinë */
+#paneList:has(> .pc-frieze) { padding-bottom: calc(var(--safe-b, 0px) + 12px); overflow-x: hidden; overscroll-behavior-x: none; }
+#paneList:has(> .pc-frieze)::after { content: none; display: none; }
+#paneList > .pc-frieze { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; align-items: center; gap: 14px 4px; max-width: 560px; margin: 22px auto 0; padding: 14px calc(var(--safe-r, 0px) + 58px) 2px calc(var(--safe-l, 0px) + 58px); }
+#paneList > .pc-frieze .pc { width: min(26px, 6.2vw); height: min(26px, 6.2vw); }
+#paneList > .pc-mean { margin-bottom: 0; padding-top: 14px; }

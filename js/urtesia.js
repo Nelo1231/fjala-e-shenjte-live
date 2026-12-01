@@ -1,6 +1,7 @@
 /* Urtësia — asistentja e aplikacionit (vetëm me tekst; pa mikrofon, pa zë).
    Bërthama lokale (pa internet): kupton kërkesat e zakonshme dhe vepron vetëm me veprimet e verifikuara të FSAgent.
-   Bisedat e thella: serveri privat i pronarit (arkivi i Etërve + Gemini falas), vetëm me pëlqimin e përdoruesit.
+   Bisedat e thella dhe veprimet e lira: shërbimi online i Urtësisë (Cloudflare, Gemini falas), vetëm me pëlqimin e përdoruesit.
+   Etërit kërkohen brenda telefonit; shërbimit i dërgohen vetëm pjesët e gjetura. Çdo veprim e kryen aplikacioni vetë.
    Gjithçka personale ruhet në pajisje, veç e veç për çdo profil. */
 (() => {
   "use strict";
@@ -26,7 +27,10 @@
   const DEF = { on: true, show: true, mem: true, hist: true, greet: true, follow: true, suggest: true, remind: true, qFrom: 22, qTo: 7, local: true, online: false };
   const S = () => Object.assign({}, DEF, ls.get(K("set"), {}));
   const setS = (p) => ls.set(K("set"), Object.assign(S(), p));
-  const srv = () => ls.get("server", { url: "", key: "" });   // lidhja e pronarit (në nivel pajisjeje)
+  // adresa publike e shërbimit të Urtësisë (Cloudflare Worker); pronari mund ta zëvendësojë me serverin e vet
+  const PUBLIC_URL = "";
+  const srv = () => { const o = ls.get("server", { url: "", key: "" }); return o && o.url ? o : { url: PUBLIC_URL, key: "", pub: true }; };
+  const APP_ID = "fjala-e-shenjte/3.6.2";
   const quiet = () => { const h = new Date().getHours(), s = S(); return s.qFrom > s.qTo ? h >= s.qFrom || h < s.qTo : h >= s.qFrom && h < s.qTo; };
   const CALM = /^#\/(lutja|rrefimi|shqyrtimi|komboskini|kinema|kungimi|kungata|frymemarrja|psaltiri|ungjilli|apostulli|dita|sherbesa|akathisti|kendi-lutjes|kisha-lutjet|maksim|dorotheu|jerontikoni|liturgjia|pasdarka|sherbesa-dites|mujoret|tipikoja|zbritesoret|profecite|bibla|dhiata|lexo-libri|libri)/;
   const PRIVATE = /^#\/(rrefimi|shqyrtimi|shenime|autori|pelqyerat)/;
@@ -50,6 +54,21 @@
     del(id) { ls.set(K("conv"), Conv.list().filter((x) => x.id !== id)); },
     clear() { ls.del(K("conv")); },
   };
+  // njerëzit e afërt: vetëm ata që përdoruesi kërkon t'i ruajë; datat MM-DD
+  const MD = /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
+  const People = {
+    all: () => ls.get(K("people"), []),
+    find: (n) => { const k = N(n); return People.all().filter((x) => N(x.emri) === k || N(x.emri).startsWith(k) || k.startsWith(N(x.emri))); },
+    put(o) {
+      const L = People.all(), k = N(o.emri); let x = L.find((y) => N(y.emri) === k);
+      if (!x) { x = { id: "p" + Date.now().toString(36), emri: String(o.emri).trim().slice(0, 60), ts: Date.now() }; L.push(x); }
+      ["lidhja", "shenim"].forEach((f) => { if (o[f]) x[f] = String(o[f]).slice(0, 120); });
+      ["ditelindja", "dita_emrit"].forEach((f) => { if (o[f] && MD.test(o[f])) x[f] = o[f]; });
+      ls.set(K("people"), L.slice(-300)); return x;
+    },
+    del(id) { ls.set(K("people"), People.all().filter((x) => x.id !== id)); },
+  };
+  const mdTxt = (md) => { const [m, d] = md.split("-"); return `${+d} ${["janar", "shkurt", "mars", "prill", "maj", "qershor", "korrik", "gusht", "shtator", "tetor", "nëntor", "dhjetor"][+m - 1]}`; };
   // historiku i leximit (për «vazhdo librin»): vetëm rrugë leximi publike, pa faqet private
   const READ = /^#\/(maksim-[a-z-]+|dorotheu|jerontikoni|sherbesa|akathisti|liturgjia|pasdarka|kungata|zbritesoret|profecite|ungjilli|apostulli|dhiata|psaltiri|kendi-lutjes|kisha-lutjet|noli|bibla|dhiata-re|veprat|biblioteka|libri|kanonet)\//;
   function trackRead() {
@@ -119,6 +138,41 @@
         if (x.n === N(q)) s += 4;
         return { x, s: s / t.length };
       }).filter((o) => o.s >= 0.75).sort((a, b) => b.s - a.s || a.x.title.length - b.x.title.length).slice(0, 6);
+    },
+  };
+  /* ------------------------------------------------------------------ Etërit: kërkimi brenda telefonit (Thesari + librat e aplikacionit) */
+  const SUF = ["imeve", "imet", "imin", "imit", "ueshme", "shme", "rine", "rat", "rit", "ria", "ise", "ime", "imi", "nte", "ues", "uar", "shem", "ve", "it", "in", "es", "et", "at", "ra", "ja", "je", "ne", "ni", "ur", "ri", "es", "a", "e", "i", "u"];
+  const STOPF = new Set(N("dhe e te të në ne nga per për me më mua se si qe që ka kam ke kemi jam je është eshte ishte do të por ose ky kjo këto ato ai ajo i u një nje cili cila çfarë cfare ku kur pse sa mund duhet a apo nuk ska shume shumë pak edhe vetëm vetem tani sot thonë thone etërit eterit").split(" "));
+  const stemF = (w) => { if (w.length <= 4) return w; for (const x of SUF) if (w.endsWith(x) && w.length - x.length >= 4) return w.slice(0, -x.length); return w; };
+  const termsF = (q) => N(q).split(" ").filter((w) => w.length > 2 && !STOPF.has(w)).map(stemF);
+  const Fathers = {
+    P: null, df: null,
+    async build() {
+      if (Fathers.P) return Fathers.P;
+      const P = [], ag = A();
+      const blocks = (B) => (B || []).map((b) => (typeof b === "string" ? b : b && /^(p|q|v)$/.test(b.t || "p") && typeof b.x === "string" ? b.x : "")).map((x) => x.trim()).filter((x) => x.length > 40);
+      try { const d = await ag.load("eterit"); ((d && d.quotes) || []).forEach((q) => q.t && P.push({ autori: q.a || "", vepra: q.c || "", kapitulli: "", teksti: q.t, hap: "" })); } catch (e) { /* */ }
+      const books = { "maksim-mistagogjia": "Shën Maksim Pohuesi", "maksim-dashuria": "Shën Maksim Pohuesi", "maksim-fjala-asketike": "Shën Maksim Pohuesi", "maksim-teologjia": "Shën Maksim Pohuesi", dorotheu: "Ava Dorotheu i Gazës", jerontikoni: "Jerontikoni (Etërit e Shkretëtirës)" };
+      const keyOf = {}; try { ag.books().forEach((b) => { keyOf[b.file] = b.key; }); } catch (e) { /* */ }
+      for (const [f, au] of Object.entries(books)) {
+        try {
+          const b = await ag.load(f); if (!b) continue;
+          (b.sections || []).forEach((sec, si) => (sec.items || []).forEach((it, ii) => blocks(it.blocks).forEach((x) => P.push({ autori: au, vepra: b.title || f, kapitulli: [sec.title, it.title].filter(Boolean).join(" · "), teksti: x, hap: `#/${keyOf[f] || f}/${si}/${ii}` }))));
+        } catch (e) { /* */ }
+      }
+      const df = new Map();
+      P.forEach((p) => { p.t = new Set(termsF(p.teksti + " " + p.autori + " " + p.vepra + " " + p.kapitulli)); p.t.forEach((w) => df.set(w, (df.get(w) || 0) + 1)); });
+      Fathers.df = df; return (Fathers.P = P);
+    },
+    async search(q, k) {
+      const P = await Fathers.build(), t = [...new Set(termsF(q))].slice(0, 14); if (!t.length || !P.length) return [];
+      const n = P.length, idf = (w) => Math.log(1 + n / (1 + (Fathers.df.get(w) || 0)));
+      const sc = [];
+      for (const p of P) { let s = 0; for (const w of t) if (p.t.has(w)) s += idf(w); if (s > 0) sc.push([s / Math.sqrt(8 + p.t.size / 6), p]); }
+      sc.sort((a, b) => b[0] - a[0]);
+      const out = [], seen = {};
+      for (const [, p] of sc) { const kk = p.autori + "|" + p.vepra; if ((seen[kk] || 0) >= 2) continue; seen[kk] = (seen[kk] || 0) + 1; out.push({ autori: p.autori, vepra: p.vepra, kapitulli: p.kapitulli, teksti: p.teksti.slice(0, 900), hap: p.hap }); if (out.length >= (k || 6)) break; }
+      return out;
     },
   };
   const STOPW = new Set(N("një nje për per me më mua te të ne në nga dhe ose që qe se si ku cili cila çfarë cfare libri librin faqen faqja hap hape më hap gjej kërko kerko lexoj dua tregomë tregome mund ma ta i e a shumë shume dikë dike është eshte kam ke kemi jam jemi ishte duhet mirë mire keq sot nesër neser kur pse").split(" "));
@@ -222,7 +276,7 @@
       return out;
     }
     // ruaj përgjigjen e fundit
-    if (/^(ruaje|ruaj kete|ruaje pergjigjen|ruaj pergjigjen)\b/.test(n) && !(conv && conv.lastFound)) {
+    if (/^(ruaje|ruaj kete|ruaje pergjigjen|ruaj pergjigjen)$/.test(n) && !(conv && conv.lastFound)) {
       const last = conv && [...conv.msgs].reverse().find((m) => m.r === "a" && m.x.length > 20);
       if (!last) return { parts: ["Nuk ka ende ndonjë përgjigje për të ruajtur."] };
       const ok = A().like({ id: "urt:" + last.ts, text: last.x.slice(0, 1200), ref: "Urtësia", link: "" });
@@ -264,9 +318,27 @@
     return out.followOffer ? Object.assign(out, { pass: true }) : null;
   }
 
-  /* ------------------------------------------------------------------ biseda me serverin privat (Gemini falas + Etërit) */
+  /* ------------------------------------------------------------------ biseda online (Gemini falas + Etërit) me veprime të vërteta */
   let ctl = null;
-  async function online(conv, text, onText) {
+  async function streamOnce(sv, body, onText) {
+    const r = await fetch(sv.url.replace(/\/$/, "") + "/chat", { method: "POST", headers: Object.assign({ "content-type": "application/json", "x-urt-app": APP_ID }, sv.key ? { "x-urt-key": sv.key } : {}), body: JSON.stringify(body), signal: ctl.signal });
+    if (r.status === 401) return { why: "pair" };
+    if (r.status === 429) return { why: "shume" };
+    if (!r.ok || !r.body) return { why: "server" };
+    const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "", got = "", why = "", calls = [], turn = null;
+    for (;;) {
+      const { value, done } = await rd.read(); if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let i; while ((i = buf.indexOf("\n\n")) >= 0) {
+        const line = buf.slice(0, i).trim(); buf = buf.slice(i + 2);
+        if (!line.startsWith("data:")) continue;
+        let o; try { o = JSON.parse(line.slice(5)); } catch (e) { continue; }
+        if (o.t === "text") { got += o.d; onText(got); } else if (o.t === "call") calls.push(o); else if (o.t === "turn") turn = o.parts; else if (o.t === "unavailable") why = o.d;
+      }
+    }
+    return { text: got, calls, turn, why };
+  }
+  async function online(conv, text, onText, acts) {
     const sv = srv(), s = S();
     if (!sv.url || !s.online || !navigator.onLine) return { ok: false, why: !sv.url ? "server" : !s.online ? "consent" : "offline" };
     ctl = new AbortController();
@@ -276,30 +348,130 @@
     const h = route();
     const sel = !PRIVATE.test(h) ? String(window.getSelection ? window.getSelection() : "").trim().slice(0, 1200) : "";
     const pageT = !PRIVATE.test(h) ? (($(".reading-title") || $(".pane-main h2") || $(".pane-list h1") || {}).textContent || "").trim().slice(0, 120) : "";
-    const body = {
-      messages: conv.msgs.filter((m) => m.r === "u" || m.r === "a").slice(-14).map((m) => ({ r: m.r, x: m.x })),
+    let passages = []; try { passages = await Promise.race([new Promise((z) => setTimeout(() => z([]), 3500)), Fathers.search(conv.msgs.filter((m) => m.r === "u").slice(-2).map((m) => m.x).join(" "), 6)]); } catch (e) { /* */ }
+    const base = {
+      messages: conv.msgs.filter((m) => (m.r === "u" || m.r === "a") && m.x).slice(-14).map((m) => ({ r: m.r, x: m.x })),
       memory: s.mem && !conv.temp ? Mem.relevant(text, 6) : [], name: s.greet ? pname : "", now: new Date().toString().slice(0, 24),
-      context: { faqja: h, titulli: pageT, teksti_i_zgjedhur: sel, faqe_te_mundshme: rel },
+      context: { faqja: h, titulli: pageT, teksti_i_zgjedhur: sel, faqe_te_mundshme: rel, sot: new Date().toISOString().slice(0, 10) },
+      passages, tools: true,
     };
+    const turns = [], notes = []; let all = "", ran = 0;
     try {
-      const r = await fetch(sv.url.replace(/\/$/, "") + "/chat", { method: "POST", headers: { "content-type": "application/json", "x-urt-key": sv.key }, body: JSON.stringify(body), signal: ctl.signal });
-      if (r.status === 401) return { ok: false, why: "pair" };
-      if (!r.ok || !r.body) return { ok: false, why: "server" };
-      const rd = r.body.getReader(), dec = new TextDecoder(); let buf = "", got = "", why = "";
-      for (;;) {
-        const { value, done } = await rd.read(); if (done) break;
+      for (let round = 0; round < 5; round++) {
+        const r = await streamOnce(sv, Object.assign({}, base, { turns }), (got) => onText((all ? all + "\n\n" : "") + got));
         if (pid !== myPid) { ctl.abort(); return { ok: false, why: "profile" }; }
-        buf += dec.decode(value, { stream: true });
-        let i; while ((i = buf.indexOf("\n\n")) >= 0) {
-          const line = buf.slice(0, i).trim(); buf = buf.slice(i + 2);
-          if (!line.startsWith("data:")) continue;
-          let o; try { o = JSON.parse(line.slice(5)); } catch (e) { continue; }
-          if (o.t === "text") { got += o.d; onText(got); } else if (o.t === "unavailable") why = o.d;
+        if (r.text) all = (all ? all + "\n\n" : "") + r.text;
+        if (!r.calls || !r.calls.length) { if (!all && !ran) return { ok: false, why: r.why || "server" }; break; }
+        const resp = [];
+        for (const c of r.calls) {
+          setState("executing"); ran++;
+          let out; try { out = await runTool(c.name, c.args || {}, acts, conv); } catch (e) { out = { ok: false, gabim: "veprimi dështoi" }; }
+          if (out && out.msg) notes.push(out.msg);
+          resp.push({ functionResponse: { name: c.name, response: out || { ok: false } } });
         }
+        turns.push({ role: "model", parts: r.turn || r.calls.map((c) => ({ functionCall: { name: c.name, args: c.args || {} } })) }, { role: "user", parts: resp });
+        setState("responding");
       }
-      return got ? { ok: true, text: got } : { ok: false, why: why || "server" };
-    } catch (e) { return { ok: false, why: e.name === "AbortError" ? "stopped" : "server" }; }
+    } catch (e) { if (e.name === "AbortError") return { ok: false, why: "stopped" }; if (!ran) return { ok: false, why: "server" }; }
     finally { ctl = null; }
+    if (!all && notes.length) all = notes.join(" ");
+    return all ? { ok: true, text: all } : { ok: false, why: "server" };
+  }
+
+  /* ------------------------------------------------------------------ mjetet: secili kryhet me veprimet e aplikacionit dhe kthen gjendjen e vërtetë */
+  const OKROUTE = (r) => typeof r === "string" && /^#\/[\p{L}\p{N}\-\/%?=.&_]{0,120}$/u.test(r) && !PRIVATE.test(r);
+  const kindsOf = { lutje: ["lutje", "shërbesë", "faqe"], sherbese: ["shërbesë", "lutje", "faqe"], liber: ["libër", "kapitull"], faqe: ["faqe", "seksion", "libër"] };
+  async function runTool(name, a, acts, conv) {
+    const ag = A(), str = (x, n) => String(x == null ? "" : x).trim().slice(0, n || 200);
+    switch (name) {
+      case "kerko": {
+        await Reg.build();
+        let hits = Reg.search(str(a.pyetja, 120), kindsOf[a.lloji] || null);
+        if (!hits.length && kindsOf[a.lloji]) hits = Reg.search(str(a.pyetja, 120));
+        if (hits[0] && conv) conv.lastFound = hits[0].x;
+        return { ok: true, rezultate: hits.slice(0, 6).map((x) => ({ titulli: x.x.title, rruga: x.x.route, lloji: x.x.kind, libri: x.x.book || x.x.group || "" })) };
+      }
+      case "hap_faqe": {
+        const r = str(a.rruga, 130); if (!OKROUTE(r)) return { ok: false, arsye: "rrugë e pavlefshme" };
+        const ok = await verifyGo(r); if (ok) UI.opened = true;
+        return ok ? { ok: true, hapur: r } : { ok: false, arsye: "faqja nuk u hap" };
+      }
+      case "tregoje_ne_ekran": {
+        const r = str(a.rruga, 130), el = OKROUTE(r) && [...D.querySelectorAll(`a[href="${CSS.escape(r)}"]`)].find((x) => x.offsetParent);
+        if (!el) return { ok: false, arsye: "nuk është në ekranin e tanishëm" };
+        UI.guide(el); return { ok: true };
+      }
+      case "kthehu_mbrapa": ag.back(); return { ok: true };
+      case "vazhdo_leximin": {
+        const last = ls.get(K("read"), [])[0]; if (!last) return { ok: false, arsye: "nuk ka lexim të ruajtur" };
+        const ok = await verifyGo(last.h); if (ok) { UI.opened = true; setTimeout(() => { const sc = $(".pane-main"); if (sc) sc.scrollTop = last.top || 0; }, 700); }
+        return { ok, titulli: last.title };
+      }
+      case "kalendari": {
+        const off = clamp(Math.round(+a.dita || 0), -7, 60), d = await ag.day(off);
+        return { ok: true, data: d.date, dita_javes: d.weekday, festa: d.feast, kujtimi: d.kal || d.title || d.memory, kreshma: d.fast, periudha: d.period, apostulli: d.kalAp || d.apostle || "", ungjilli: d.kalEv || d.gospel || "", rruga: d.calendar };
+      }
+      case "dita_e_emrit": { const L = await ag.nameDays(str(a.emri, 40)); return { ok: true, kandidatet: L.map((x) => ({ data: x.md, kujtimi: x.x })) }; }
+      case "muzika": {
+        if (!window.Music) return { ok: false };
+        if (a.veprimi === "ndal") { try { Music.pause(); } catch (e) { /* */ } return { ok: true, msg: "Muzika u ndal." }; }
+        try { Music.play(); } catch (e) { return { ok: false }; } await waitMedia(Music, () => true); return { ok: true, msg: "Po luhet muzika bizantine." };
+      }
+      case "radio": {
+        if (!window.Radio) return { ok: false };
+        if (a.veprimi === "ndal") { try { Radio.stop(); } catch (e) { /* */ } const ok = await waitMedia(Radio, () => !Radio.playing); return { ok }; }
+        try { Radio.play(); } catch (e) { /* */ } const ok = await waitMedia(Radio, () => !!Radio.playing); return { ok, arsye: ok ? "" : "radio nuk po lidhet tani" };
+      }
+      case "ruaj_te_pelqyerat": {
+        const t = str(a.teksti, 1200); if (!t) return { ok: false };
+        const ok = ag.like({ id: "urt:" + Date.now().toString(36), text: t, ref: str(a.burimi, 120) || "Urtësia", link: OKROUTE(a.rruga) ? a.rruga : "" });
+        return { ok };
+      }
+      case "mbaj_mend": {
+        const m = Mem.add(str(a.teksti, 400), "fakt"); if (!m) return { ok: false, arsye: "kujtesa personale është e çaktivizuar" };
+        acts.push({ t: "Hiqe nga kujtesa", run: async () => { Mem.del(m.id); return "U hoq."; } });
+        return { ok: true };
+      }
+      case "harro": {
+        const w = N(a.pershkrimi).split(" ").filter((x) => x.length > 3).map((x) => x.slice(0, 5));
+        const L = Mem.all().filter((m) => w.length && w.some((x) => N(m.x).includes(x)));
+        if (!L.length) return { ok: false, arsye: "nuk u gjet asgjë e tillë në kujtesë" };
+        acts.push({ t: L.length > 1 ? `Po, fshi ${L.length}` : "Po, fshije", run: async () => { L.forEach((m) => Mem.del(m.id)); return L.length > 1 ? `U fshinë ${L.length}.` : "U fshi."; } }, { t: "Jo", run: async () => "Mirë, nuk fshiva asgjë." });
+        return { ok: true, pret_konfirmimin_e_perdoruesit: true, gjetur: L.map((m) => m.x).slice(0, 8) };
+      }
+      case "kujtesa": return { ok: true, kujtesa: Mem.all().filter((m) => m.kind !== "kujtese-e-kryer").slice(-20).map((m) => ({ teksti: m.x, lloji: m.kind, kur: m.due ? new Date(m.due).toString().slice(0, 21) : "" })) };
+      case "kujtome": {
+        const due = Date.parse(str(a.kur, 40)); if (!(due > Date.now() - 6e4) || due > Date.now() + 400 * 864e5) return { ok: false, arsye: "data/ora nuk është e vlefshme" };
+        if (!S().remind) return { ok: false, arsye: "kujtesat janë të çaktivizuara te cilësimet" };
+        const m = Mem.add(str(a.teksti, 300), "kujtese", { due }); if (!m) return { ok: false, arsye: "kujtesa personale është e çaktivizuar" };
+        acts.push({ t: "Anuloje", run: async () => { Mem.del(m.id); return "Kujtesa u anulua."; } });
+        return { ok: true, kur: new Date(due).toLocaleString("sq-AL", { weekday: "long", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) };
+      }
+      case "ruaj_person": {
+        if (!S().mem) return { ok: false, arsye: "kujtesa personale është e çaktivizuar" };
+        const nm = str(a.emri, 60); if (!nm) return { ok: false };
+        const x = People.put({ emri: nm, lidhja: a.lidhja, shenim: a.shenim, ditelindja: a.ditelindja, dita_emrit: a.dita_emrit });
+        acts.push({ t: "Njerëzit e mi", run: async () => { render("mem"); return null; } });
+        return { ok: true, ruajtur: { emri: x.emri, lidhja: x.lidhja || "", ditelindja: x.ditelindja || "", dita_emrit: x.dita_emrit || "" } };
+      }
+      case "fshi_person": {
+        const L = People.find(str(a.emri, 60)); if (!L.length) return { ok: false, arsye: "nuk u gjet ky emër" };
+        acts.push({ t: `Po, fshi ${L.map((x) => x.emri).join(", ")}`, run: async () => { L.forEach((x) => People.del(x.id)); return "U fshi."; } }, { t: "Jo", run: async () => "Mirë." });
+        return { ok: true, pret_konfirmimin_e_perdoruesit: true };
+      }
+      case "personat": return { ok: true, personat: People.all().map((x) => ({ emri: x.emri, lidhja: x.lidhja || "", ditelindja: x.ditelindja || "", dita_emrit: x.dita_emrit || "" })) };
+      case "urim": {
+        const t = str(a.teksti, 700); if (!t) return { ok: false };
+        acts.push({ t: "Kopjo urimin", run: async () => { try { await navigator.clipboard.writeText(t); return "U kopjua."; } catch (e) { return "Nuk u kopjua."; } } });
+        if (navigator.share) acts.push({ t: "Dërgoje", run: async () => { try { await navigator.share({ text: t }); return null; } catch (e) { return null; } } });
+        return { ok: true, pret_perdoruesin: "kopjo ose dërgo" };
+      }
+      case "temat": return { ok: true, aktuale: ag.theme(), temat: ag.themes().map((x) => ({ kodi: x.k, emri: x.name, pershkrimi: x.desc })) };
+      case "vendos_temen": { const ok = ag.setTheme(str(a.kodi, 30)); return { ok, aktuale: ag.theme() }; }
+      case "madhesia_e_tekstit": { const ok = ag.setReadSize(a.madhesia); return { ok, madhesia: ag.readSize() }; }
+      case "shenim_i_ri": { const t = str(a.teksti, 2000); if (!t) return { ok: false }; UI.close(); const ok = ag.noteDraft({ text: t, ref: "Urtësia" }); return { ok }; }
+    }
+    return { ok: false, arsye: "mjet i panjohur" };
   }
   // pa server: një fjalë e vërtetë e Etërve nga Thesari i aplikacionit (me autorin), jo përgjigje e shpikur
   async function offlineFathers(text) {
@@ -473,12 +645,12 @@
     panel.style.cssText = `left:${f1(T.x)}px;top:${f1(T.y)}px;width:${f1(T.w)}px;height:${f1(T.h)}px;filter:${u < 0.97 ? `blur(${f1(6 * (1 - sm(0.45, 0.97, u)))}px)` : "none"}`;
   }
   let ro = null;
-  UI.open = (seed) => {
+  UI.open = (seed, acts) => {
     if (!S().on) return;
     if (!conv) newConv();
     open = true; dot.classList.add("open"); dot.setAttribute("aria-expanded", "true");
     layer.hidden = false; layer.classList.remove("settled");
-    if (seed) addMsg("a", seed);
+    if (seed) addMsg("a", seed, acts && acts.length ? { acts } : null);
     render();
     P = null; P = targetRect(); springs.target = 1; setState("available"); kick();
     if (!ro) { let q = 0; ro = new MutationObserver(() => { if (!open || q) return; q = requestAnimationFrame(() => { q = 0; const n = targetRect(); if (Math.abs(n.h - P.h) > 2) { P = n; draw(); } }); }); ro.observe(body, { childList: true, subtree: true, characterData: true }); }
@@ -526,12 +698,13 @@
       : `<div class="urt-a${m.err ? " err" : ""}" data-i="${i}">${para(m.x)}${m.acts && m.acts.length ? `<div class="urt-acts">${m.acts.map((a, k) => `<button type="button" class="urt-cap" data-i="${i}" data-k="${k}">${esc(a.t)}</button>`).join("")}</div>` : ""}${m.x.length > 40 && !m.err ? `<div class="urt-tools"><button type="button" data-t="copy" data-i="${i}">Kopjo</button><button type="button" data-t="save" data-i="${i}">Ruaj</button>${i === conv.msgs.length - 1 && m.online ? `<button type="button" data-t="again" data-i="${i}">Provo sërish</button>` : ""}</div>` : ""}</div>`).join("");
     body.scrollTop = body.scrollHeight;
   }
-  async function send(text) {
+  async function send(text, again) {
     text = String(text || "").trim(); if (!text) return;
     if (ctl) ctl.abort();
-    addMsg("u", text); render(); setState("understanding");
+    if (!again) addMsg("u", text);
+    render(); setState("understanding");
     let res = null;
-    try { res = await local(text, conv); } catch (e) { res = { parts: ["Diçka nuk shkoi me këtë veprim."] }; }
+    if (!again) try { res = await local(text, conv); } catch (e) { res = { parts: ["Diçka nuk shkoi me këtë veprim."] }; }
     if (res && !res.pass) {
       setState("executing");
       const m = addMsg("a", res.parts.join("\n\n"), { acts: res.acts || [] });
@@ -543,20 +716,22 @@
     setState("retrieving");
     const m = addMsg("a", "", { online: true }); render();
     const node = body.lastElementChild; let shown = "";
+    const tacts = []; UI.opened = false;
     const r = await online(conv, text, (got) => {
       setState("responding");
       // pa i ndarë fjalët gjatë rrjedhjes: shfaqet deri te hapësira e fundit
       const cut = got.length > shown.length ? got.slice(0, Math.max(got.lastIndexOf(" "), got.lastIndexOf("\n")) + 1) || got : got;
       shown = cut; m.x = cut; node.innerHTML = para(parseActs(cut).clean); body.scrollTop = body.scrollHeight;
-    });
-    if (r.ok) { const p = parseActs(r.text); m.x = p.clean; m.acts = p.acts; if (res && res.followOffer) m.acts.push(followAct(res.followOffer)); }
+    }, tacts);
+    if (r.ok) { const p = parseActs(r.text); m.x = p.clean; m.acts = p.acts.concat(tacts); if (res && res.followOffer) m.acts.push(followAct(res.followOffer)); if (UI.opened && innerWidth < 700 && !tacts.length) setTimeout(() => open && UI.close(), 1600); }
     else if (r.why === "stopped") { m.x = (m.x || "") + (m.x ? " …" : "U ndal."); }
     else {
       m.online = false;
       const q = await offlineFathers(text);
-      const why = { server: "Për biseda më të thella më duhet lidhja me serverin e Urtësisë, që tani nuk është i arritshëm.", consent: "Për biseda më të thella, biseda duhet dërguar te serveri i Urtësisë dhe te Google Gemini (niveli falas). Mund ta lejosh te Cilësimet.", offline: "Tani je pa internet; vazhdoj me atë që mund të bëj brenda aplikacionit.", pair: "Lidhja me serverin e Urtësisë nuk është konfiguruar ende.", kuota: "Kuota falas e sotme për bisedat e thella mbaroi. Nesër rifillon; deri atëherë vazhdoj me aftësitë e aplikacionit.", "pa-celes": "Serveri i Urtësisë nuk ka ende çelësin e modelit.", "pa-model": "Asnjë model falas nuk është i disponueshëm tani.", gabim: "Modeli nuk u përgjigj tani. Provo pak më vonë.", profile: "" }[r.why] || "Nuk arrita të lidhem tani.";
+      const why = { server: "Për biseda më të thella më duhet lidhja me serverin e Urtësisë, që tani nuk është i arritshëm.", consent: "Për këtë më duhet ta dërgoj kërkesën te shërbimi online i Urtësisë dhe te Google Gemini (niveli falas), i cili mund ta përdorë për përmirësim. Ta lejoj?",
+        shume: "Shumë kërkesa brenda pak kohe. Provo pas një minute.", offline: "Tani je pa internet; vazhdoj me atë që mund të bëj brenda aplikacionit.", pair: "Lidhja me serverin e Urtësisë nuk është konfiguruar ende.", kuota: "Kuota falas e sotme për bisedat e thella mbaroi. Nesër rifillon; deri atëherë vazhdoj me aftësitë e aplikacionit.", "pa-celes": "Serveri i Urtësisë nuk ka ende çelësin e modelit.", "pa-model": "Asnjë model falas nuk është i disponueshëm tani.", gabim: "Modeli nuk u përgjigj tani. Provo pak më vonë.", profile: "" }[r.why] || "Nuk arrita të lidhem tani.";
       m.x = why + (q ? `\n\nNdërkohë, një fjalë nga ${q.a}: «${q.t}»` : ""); m.err = !q;
-      m.acts = r.why === "consent" ? [{ t: "Hap cilësimet", run: async () => { render("set"); return null; } }] : [];
+      m.acts = r.why === "consent" ? [{ t: "Po, lejoji", run: async () => { setS({ online: true }); conv.msgs.pop(); render(); setTimeout(() => send(text, true), 50); return null; } }, { t: "Cilësimet", run: async () => { render("set"); return null; } }] : [];
     }
     render(); setState(r.ok ? "success" : "error"); setTimeout(() => open && setState("available"), 1100);
     Conv.save(conv);
@@ -590,6 +765,7 @@
       if (hs) { const c = Conv.list().find((x) => x.id === hs); if (c) { conv = Object.assign({}, c, { msgs: c.msgs.slice() }); render(); } }
       const hd = b.dataset.hd; if (hd) { Conv.del(hd); render("hist"); }
       const md = b.dataset.md; if (md) { Mem.del(md); render("mem"); }
+      const pd = b.dataset.pd; if (pd) { if (b.dataset.sure) { People.del(pd); render("mem"); } else { b.dataset.sure = 1; b.textContent = "Fshi?"; } }
       const sx = b.dataset.s; if (sx) { setS({ [sx]: !S()[sx] }); if (sx === "show") applyShow(); render("set"); }
       const a2 = b.dataset.a;
       if (a2 === "mem") render("mem");
@@ -618,7 +794,7 @@
       ${row("mem", "Kujtesa personale", "Vetëm ato që i kërkon vetë të ruhen")}${row("hist", "Ruaj historikun e bisedave")}
       ${row("greet", "Përshëndetje të personalizuara")}${row("follow", "Rikthime në bisedat e mëparshme")}
       ${row("suggest", "Sugjerime inteligjente")}${row("remind", "Kujtesa dhe njoftime")}
-      ${row("online", "Biseda të thella përmes serverit", "Dërgohen te serveri i Urtësisë dhe te Google Gemini (niveli falas), i cili mund t'i përdorë për përmirësim. Mos shkruaj aty të dhëna shumë personale.")}
+      ${row("online", "Urtësia online", "Bisedat dhe kërkesat e lira dërgohen te shërbimi i Urtësisë dhe te Google Gemini (niveli falas), i cili mund t'i përdorë për përmirësim. Mos shkruaj aty të dhëna shumë personale.")}
       <p class="urt-note">Orari i qetësisë: ${String(s.qFrom).padStart(2, "0")}:00–${String(s.qTo).padStart(2, "0")}:00</p>
       <div class="urt-btns"><button type="button" data-a="mem">Menaxho kujtesën</button><button type="button" data-a="temp">Bisedë pa u ruajtur</button>
       <button type="button" data-a="clear">Fshi historikun</button><button type="button" data-a="reset">Rivendos personalizimin</button>${A() && A().author() ? `<button type="button" data-a="owner">Pronari</button>` : ""}</div></div>`;
@@ -628,9 +804,10 @@
     body.innerHTML = L.length ? `<div class="urt-list">${L.map((c) => `<div class="urt-li"><button type="button" data-h="${c.id}"><b>${esc(c.title || "Bisedë")}</b><small>${new Date(c.t).toLocaleDateString("sq-AL", { day: "numeric", month: "long" })}</small></button><button type="button" class="urt-x" data-hd="${c.id}" aria-label="Fshi">×</button></div>`).join("")}</div>` : `<p class="urt-note">Nuk ka biseda të ruajtura.</p>`;
   }
   function renderMem() {
-    const L = Mem.all();
+    const L = Mem.all(), PP = People.all();
+    const ppl = PP.length ? `<h4 class="urt-sub">Njerëzit e mi</h4><div class="urt-list">${PP.map((x) => `<div class="urt-li"><span><b>${esc(x.emri)}${x.lidhja ? " · " + esc(x.lidhja) : ""}</b><small>${[x.ditelindja ? "Ditëlindja " + mdTxt(x.ditelindja) : "", x.dita_emrit ? "Dita e emrit " + mdTxt(x.dita_emrit) : ""].filter(Boolean).join(" · ") || "Pa data"}</small></span><button type="button" class="urt-x" data-pd="${x.id}" aria-label="Fshi">×</button></div>`).join("")}</div>` : "";
     body.innerHTML = (L.length ? `<div class="urt-list">${L.slice().reverse().map((m) => `<div class="urt-li"><span><b>${esc(m.x)}</b><small>${m.kind === "kujtese" && m.due ? "Kujtesë · " + new Date(m.due).toLocaleString("sq-AL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : m.kind === "ngjarje" ? "Pyetje pasuese" : "E ruajtur nga ti"}</small></span><button type="button" class="urt-x" data-md="${m.id}" aria-label="Fshi">×</button></div>`).join("")}</div>
-      <div class="urt-btns"><button type="button" data-a="memall">Fshi gjithë kujtesën</button></div>` : `<p class="urt-note">Kujtesa është bosh. Shkruaj «mbaj mend që…» kur do të ruash diçka.</p>`);
+      <div class="urt-btns"><button type="button" data-a="memall">Fshi gjithë kujtesën</button></div>` : `<p class="urt-note">Kujtesa është bosh. Shkruaj «mbaj mend që…» kur do të ruash diçka.</p>`) + ppl;
   }
   function renderOwner() {
     const sv = srv();
@@ -650,7 +827,7 @@
       if (m.kind === "ngjarje" && s.follow) lines.push(`Më tregove: «${m.x}». Nëse dëshiron, më trego si shkoi.`);
       Mem.upd(m.id, { done: true, kind: m.kind === "kujtese" ? "kujtese-e-kryer" : m.kind });
     });
-    const g = ls.get(K("greet"), 0);
+    const g = ls.get(K("greet"), 0), wish = [];
     if (!lines.length && (!s.greet || now - g < 6 * 3600e3)) return;
     (async () => {
       if (s.greet && now - g >= 6 * 3600e3) {
@@ -659,15 +836,20 @@
         const md = new Date().toISOString().slice(5, 10);
         const head = `${hello()}${named()}.`;
         if (bd && bd.md === md) lines.unshift("Gëzuar ditëlindjen!");
+        People.all().forEach((x) => {
+          const who = x.emri + (x.lidhja ? ` (${x.lidhja})` : "");
+          if (x.ditelindja === md) { lines.push(`Sot është ditëlindja e ${who}.`); wish.push({ t: `Uro ${x.emri}`, run: async () => { setTimeout(() => send(`Më ndihmo të shkruaj një urim të shkurtër e të ngrohtë për ditëlindjen e ${who}.`), 30); return null; } }); }
+          if (x.dita_emrit === md) { lines.push(`Sot është dita e emrit e ${who}.`); wish.push({ t: `Uro ${x.emri}`, run: async () => { setTimeout(() => send(`Më ndihmo të shkruaj një urim të shkurtër për ditën e emrit të ${who}.`), 30); return null; } }); }
+        });
         if (d && d.feast) lines.push(`Sot kremtojmë: ${d.feast}.`);
         lines.unshift(head);
         ls.set(K("greet"), now);
       }
       if (lines.length < 2 && !due.length) return;   // vetëm «mirëmbrëma» pa asgjë tjetër → nuk ndërhyn
-      bubble(lines.join(" "));
+      bubble(lines.join(" "), wish);
     })();
   }
-  function bubble(text) {
+  function bubble(text, acts) {
     if (!dot || open) return;
     const b = D.createElement("button"); b.type = "button"; b.className = "urt-bub"; b.textContent = text;
     const c = coreR(), above = c.y > innerHeight * 0.4, w = Math.min(300, innerWidth - 24), cx = c.x + c.w / 2;
@@ -677,7 +859,7 @@
     D.body.appendChild(b); setState("greeting");
     requestAnimationFrame(() => b.classList.add("in"));
     const done = () => { b.classList.remove("in"); b.classList.add("out"); setTimeout(() => b.remove(), 700); if (!open) setState("dormant"); };
-    b.addEventListener("click", () => { done(); newConv(); UI.open(text); });
+    b.addEventListener("click", () => { done(); newConv(); UI.open(text, acts); });
     setTimeout(done, 11000);
   }
 
@@ -722,6 +904,6 @@
     setInterval(proactive, 5 * 60e3);
     setInterval(recheck, 3000);
   }
-  window.Urtesia = { open: () => UI.open(), close: () => UI.close(), send: (t) => { UI.open(); return send(t); }, get state() { return state; } };
+  window.Urtesia = { open: () => UI.open(), close: () => UI.close(), send: (t) => { UI.open(); return send(t); }, fathers: (q, k) => Fathers.search(q, k), get state() { return state; } };
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", () => setTimeout(start, 1200)); else setTimeout(start, 1200);
 })();
