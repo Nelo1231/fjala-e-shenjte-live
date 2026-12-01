@@ -28,9 +28,9 @@
   const S = () => Object.assign({}, DEF, ls.get(K("set"), {}));
   const setS = (p) => ls.set(K("set"), Object.assign(S(), p));
   // adresa publike e shërbimit të Urtësisë (Cloudflare Worker); pronari mund ta zëvendësojë me serverin e vet
-  const PUBLIC_URL = "";
+  const PUBLIC_URL = "https://urtesia.minuelkaso.workers.dev";
   const srv = () => { const o = ls.get("server", { url: "", key: "" }); return o && o.url ? o : { url: PUBLIC_URL, key: "", pub: true }; };
-  const APP_ID = "fjala-e-shenjte/3.6.2";
+  const APP_ID = "fjala-e-shenjte/3.6.3";
   const quiet = () => { const h = new Date().getHours(), s = S(); return s.qFrom > s.qTo ? h >= s.qFrom || h < s.qTo : h >= s.qFrom && h < s.qTo; };
   const CALM = /^#\/(lutja|rrefimi|shqyrtimi|komboskini|kinema|kungimi|kungata|frymemarrja|psaltiri|ungjilli|apostulli|dita|sherbesa|akathisti|kendi-lutjes|kisha-lutjet|maksim|dorotheu|jerontikoni|liturgjia|pasdarka|sherbesa-dites|mujoret|tipikoja|zbritesoret|profecite|bibla|dhiata|lexo-libri|libri)/;
   const PRIVATE = /^#\/(rrefimi|shqyrtimi|shenime|autori|pelqyerat)/;
@@ -490,7 +490,7 @@
   // forma: pikë drite e ngjitur pas anës së ekranit (jo rreth tjetër pranë diskut të muzikës)
   const TB = () => ({ bw: 40, h: innerWidth < 380 ? 58 : 64, cw: 20 });
   const springs = { u: 0, v: 0, target: 0 };
-  let P = null, Dp = { x: 0, y: 0, edge: "r", slim: false }, raf = 0, lastT = 0;
+  let P = null, Dp = { x: 0, y: 0, edge: "r", slim: false }, raf = 0, lastT = 0, dragging = false;
   const coreR = () => { const t = TB(), w = Dp.slim ? 6 : t.cw; return { x: Dp.edge === "l" ? Dp.x : Dp.x + t.bw - w, y: Dp.y, w, h: t.h }; };
 
   function setState(s) { state = s; if (dot) dot.dataset.st = s; if (layer) layer.dataset.st = s; }
@@ -538,7 +538,7 @@
     return true;
   }
   function place(force) {
-    if (!dot || open) return;
+    if (!dot || open || dragging) return;
     const t = TB(), vv = window.visualViewport, H = vv ? vv.height : innerHeight, W = innerWidth;
     const R = protRects(), pin = ls.get(K("pos"), null);
     const fr = [0.55, 0.47, 0.63, 0.39, 0.71, 0.31, 0.79];
@@ -547,8 +547,17 @@
     edges.forEach((e, i) => { if (!i && pin && pin.y != null) cand.push([e, pin.y * H]); fr.forEach((f) => cand.push([e, f * H - t.h / 2])); });
     const rectOf = (e, y, slim) => { const w = slim ? 6 : t.cw; return { x: e === "l" ? 0 : W - w, y, w, h: t.h }; };
     let pick = null;
+    // Kreu: gjithmonë mbi butonin «Pëlqej» të videos/ikonës që shihet, në të njëjtën buzë (pa përplasje me shiritin)
+    const like = /^#?\/?$/.test(route()) && [...D.querySelectorAll('.reel-rail .rail-btn[data-act="like"]')].map((e) => e.getBoundingClientRect()).find((r) => r.width && r.top >= 0 && r.bottom <= H);
+    if (like) pick = ["r", clamp(like.top - t.h - 12, 56, H - t.h - 8), false];
     const reading = CALM.test(route()) && !pin;   // në lutje e lexim: vetëm fije drite, që të mos afrohet te teksti
-    if (!reading) for (const [e, y] of cand) { if (y < 56 || y + t.h > H - 8) continue; const c = rectOf(e, y, false); if (!hitR(c, R, 12) && contentFree(c)) { pick = [e, y, false]; break; } }
+    // vendi ku e la vetë përdoruesi respektohet: aty si pikë e plotë, ose të paktën si fije drite
+    if (!pick && pin && pin.y != null && pin.edge) {
+      const y0 = clamp(pin.y * H, 56, H - t.h - 8), c0 = rectOf(pin.edge, y0, false);
+      if (!reading && !hitR(c0, R, 12) && contentFree(c0)) pick = [pin.edge, y0, false];
+      else if (!hitR(rectOf(pin.edge, y0, true), R, 10)) pick = [pin.edge, y0, true];
+    }
+    if (!reading && !pick) for (const [e, y] of cand) { if (y < 56 || y + t.h > H - 8) continue; const c = rectOf(e, y, false); if (!hitR(c, R, 12) && contentFree(c)) { pick = [e, y, false]; break; } }
     if (!pick) for (const [e, y] of cand) { if (y < 56 || y + t.h > H - 8) continue; if (!hitR(rectOf(e, y, true), R, 10)) { pick = [e, y, true]; break; } }
     if (!pick) pick = ["r", 0.55 * H - t.h / 2, true];
     const [edge, y, slim] = pick, x = edge === "l" ? 0 : W - t.bw;
@@ -561,26 +570,59 @@
 
   // rikontroll i lehtë: lëviz vetëm kur vendi zihet (p.sh. hapet një panel, del disku) ose kur fija mund të bëhet pikë e plotë
   function recheck() {
-    if (!dot || open || dot.hidden || D.hidden) return;
+    if (!dot || open || dragging || dot.hidden || D.hidden) return;
     const c = coreR(), R = protRects();
     if (Dp.slim || hitR(c, R, 8) || (!Dp.slim && !contentFree(c))) place();
   }
 
   function bindDot() {
-    let st = null;
-    dot.addEventListener("pointerdown", (e) => { st = { x: e.clientX, y: e.clientY, ox: Dp.x, oy: Dp.y, drag: false, t: Date.now() }; dot.setPointerCapture(e.pointerId); dot.classList.add("press"); });
-    dot.addEventListener("pointermove", (e) => {
-      if (!st) return; const dx = e.clientX - st.x, dy = e.clientY - st.y;
-      if (!st.drag && Math.hypot(dx, dy) > 7) { st.drag = true; dot.classList.add("drag"); }
-      if (st.drag) { Dp = Object.assign({}, Dp, { x: clamp(st.ox + dx, 0, innerWidth - TB().bw), y: clamp(st.oy + dy, 56, innerHeight - TB().h - 8) }); dot.style.transform = `translate3d(${f1(Dp.x)}px, ${f1(Dp.y)}px, 0)`; }
-    });
-    const up = () => {
-      if (!st) return; dot.classList.remove("press", "drag");
-      if (st.drag) { ls.set(K("pos"), { edge: Dp.x + TB().bw / 2 < innerWidth / 2 ? "l" : "r", y: Dp.y / innerHeight }); place(true); }
-      else if (open) UI.close(); else UI.open();
-      st = null;
+    // tërheqja: ndjek gishtin në çdo kuadër (rAF), pa rivendosje automatike gjatë saj; shtrihet lehtë si pikë lëngu
+    // sipas shpejtësisë; kur lëshohet, rrëshqet butë te buza më e afërt, duke vazhduar pak lëvizjen e gishtit
+    let st = null, fr = 0;
+    const paint = () => {
+      fr = 0; if (!st || !st.drag) return;
+      const t = TB(), now = performance.now();
+      const x = clamp(st.ox + st.dx, 0, innerWidth - t.bw), y = clamp(st.oy + st.dy, 56, innerHeight - t.h - 8);
+      const dt = Math.max(8, now - st.pt);
+      st.vx = st.vx * 0.6 + ((x - Dp.x) / dt) * 0.4; st.vy = st.vy * 0.6 + ((y - Dp.y) / dt) * 0.4; st.pt = now;
+      Dp = Object.assign({}, Dp, { x, y });
+      const sp = Math.min(1, Math.hypot(st.vx, st.vy) / 2.2), ang = Math.atan2(st.vy, st.vx);
+      const k = reduced() ? 0 : 0.16 * sp;
+      dot.style.setProperty("--sx", f1(1 + k * Math.abs(Math.cos(ang)) - k * 0.5 * Math.abs(Math.sin(ang))));
+      dot.style.setProperty("--sy", f1(1 + k * Math.abs(Math.sin(ang)) - k * 0.5 * Math.abs(Math.cos(ang))));
+      dot.style.transform = `translate3d(${f1(x)}px, ${f1(y)}px, 0)`;
     };
-    dot.addEventListener("pointerup", up); dot.addEventListener("pointercancel", () => { st = null; dot.classList.remove("press", "drag"); });
+    dot.addEventListener("pointerdown", (e) => {
+      if (e.button > 0) return;
+      st = { x: e.clientX, y: e.clientY, ox: Dp.x, oy: Dp.y, dx: 0, dy: 0, drag: false, vx: 0, vy: 0, pt: performance.now() };
+      try { dot.setPointerCapture(e.pointerId); } catch (er) { /* */ }
+      dot.classList.add("press");
+    });
+    dot.addEventListener("pointermove", (e) => {
+      if (!st) return;
+      st.dx = e.clientX - st.x; st.dy = e.clientY - st.y;
+      if (!st.drag && Math.hypot(st.dx, st.dy) > 6) { st.drag = true; dragging = true; dot.classList.remove("drop"); dot.classList.add("drag"); }
+      if (st.drag && !fr) fr = requestAnimationFrame(paint);
+    }, { passive: true });
+    const end = (cancel) => {
+      if (!st) return;
+      const was = st; st = null; if (fr) { cancelAnimationFrame(fr); fr = 0; }
+      dot.classList.remove("press", "drag");
+      dot.style.setProperty("--sx", 1); dot.style.setProperty("--sy", 1);
+      if (!was.drag) { if (!cancel) { if (open) UI.close(); else UI.open(); } return; }
+      // vazhdimi i lëvizjes (inerci e shkurtër), pastaj buza më e afërt
+      const t = TB(), H = innerHeight;
+      const fx = Dp.x + t.bw / 2 + clamp(was.vx, -3, 3) * 140, fy = clamp(Dp.y + clamp(was.vy, -3, 3) * 140, 56, H - t.h - 8);
+      const edge = fx < innerWidth / 2 ? "l" : "r";
+      ls.set(K("pos"), { edge, y: fy / H });
+      dot.classList.add("drop");
+      dragging = false;
+      place(true);
+      setTimeout(() => dot.classList.remove("drop"), 700);
+    };
+    dot.addEventListener("pointerup", () => end(false));
+    dot.addEventListener("pointercancel", () => end(true));
+    dot.addEventListener("lostpointercapture", () => { if (st && st.drag) end(true); });
     dot.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open ? UI.close() : UI.open(); } });
   }
 

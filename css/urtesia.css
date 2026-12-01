@@ -126,3 +126,13 @@
   .urt-bub { clip-path: none; filter: none; }
 }
 .urt-sub { margin: 16px 2px 6px; font: 600 12.5px/1.2 "Cinzel", Georgia, serif; letter-spacing: .06em; color: var(--urt-acc); }
+
+/* tërheqja e butonit: pikë e plotë që ndjek gishtin dhe shtrihet lehtë sipas shpejtësisë; lëshimi rrëshqet butë te buza */
+.urt-dot.drag { transition: none !important; cursor: grabbing; will-change: transform; }
+.urt-dot.drag .urt-core, .urt-dot.drag[data-edge="l"] .urt-core { width: 26px; right: 7px; left: auto; border-radius: 999px;
+  transform: scale(var(--sx, 1), var(--sy, 1)); transition: width .22s ease-out, right .22s ease-out, border-radius .22s ease-out;
+  box-shadow: 0 6px 22px -6px var(--urt-glow), 0 0 0 1px color-mix(in srgb, var(--urt-acc) 30%, transparent) inset, 0 6px 10px -6px rgba(255, 255, 255, .9) inset; }
+.urt-dot.drag .urt-ring, .urt-dot.drag[data-edge="l"] .urt-ring { right: 18.5px; left: auto; }
+.urt-dot.drop { transition: transform .62s cubic-bezier(.2, 1.18, .32, 1) !important; }
+.urt-dot.drop .urt-core { transition: width .5s cubic-bezier(.3, 1.4, .4, 1), border-radius .5s, right .5s, left .5s, transform .4s ease-out; }
+@media (prefers-reduced-motion: reduce) { .urt-dot.drop { transition: transform .2s ease-out !important; } }
