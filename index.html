@@ -19,11 +19,11 @@
   <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Cinzel:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Cinzel:wght@500;700&display=swap" rel="stylesheet"></noscript>
   <script>/* tema e zgjedhur, para vizatimit të parë (pa ndezje) */try{var t=JSON.parse(localStorage.getItem("fs.theme")||'"auto"'),r=document.documentElement;if(t==="light")r.dataset.theme="light";else if(t==="dark"||t==="blu"){r.dataset.theme="dark";if(t==="blu")r.dataset.palette="blu";}}catch(e){}</script>
-  <link rel="stylesheet" href="css/app.css?v=3.6.3">
-  <link rel="stylesheet" href="css/glass.css?v=3.6.3">
-  <link rel="stylesheet" href="css/rafinim.css?v=3.6.3">
-  <link rel="stylesheet" href="css/fluid.css?v=3.6.3">
-  <link rel="stylesheet" href="css/urtesia.css?v=3.6.3">
+  <link rel="stylesheet" href="css/app.css?v=3.6.5">
+  <link rel="stylesheet" href="css/glass.css?v=3.6.5">
+  <link rel="stylesheet" href="css/rafinim.css?v=3.6.5">
+  <link rel="stylesheet" href="css/fluid.css?v=3.6.5">
+  <link rel="stylesheet" href="css/urtesia.css?v=3.6.5">
   <script>/* Fluid: çelësi dhe atmosfera e fundit e ruajtur, para vizatimit të parë (pa blic të bardhë) */try{var R=document.documentElement,g=function(k,d){var v=localStorage.getItem("fs.fx."+k);return v==null?d:JSON.parse(v)};if(g("fluid",true)!==false){R.classList.add("fx");if(g("reduce",false))R.classList.add("fx-reduce");var a=g("amb",null),dk=R.dataset.theme==="dark"||(!R.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches);if(a&&a.f&&!!a.d===dk)R.style.setProperty("--fx-boot","radial-gradient(70% 50% at 85% 5%,"+a.f[0]+",transparent 70%),radial-gradient(60% 50% at 10% 45%,"+a.f[1]+",transparent 70%),radial-gradient(70% 50% at 70% 95%,"+a.f[2]+",transparent 70%),linear-gradient("+a.t+","+a.b+")")}}catch(e){}</script>
   <style>html.fx,html.fx #fxBoot .fx-boot-veil{background:var(--fx-boot,radial-gradient(70% 50% at 85% 5%,#f8d3c1,transparent 70%),radial-gradient(60% 50% at 10% 45%,#ece4f8,transparent 70%),linear-gradient(#fffdf8,#fff9f5))}@media (prefers-color-scheme:dark){html.fx:not([data-theme=light]),html.fx:not([data-theme=light]) #fxBoot .fx-boot-veil{background:var(--fx-boot,radial-gradient(70% 50% at 85% 5%,#4a2216,transparent 70%),radial-gradient(60% 50% at 10% 45%,#251a3c,transparent 70%),linear-gradient(#120c0b,#1a100e))}}html.fx[data-theme=dark],html.fx[data-theme=dark] #fxBoot .fx-boot-veil{background:var(--fx-boot,radial-gradient(70% 50% at 85% 5%,#4a2216,transparent 70%),radial-gradient(60% 50% at 10% 45%,#251a3c,transparent 70%),linear-gradient(#120c0b,#1a100e))}#fxBoot svg{animation:fxBreath 2.4s ease-in-out infinite}@keyframes fxBreath{50%{transform:translate(-50%,-50%) scale(1.05)}}@media (prefers-reduced-motion:reduce){#fxBoot svg{animation:none}}</style>
 </head>
@@ -45,7 +45,7 @@
   <div class="app" id="app" data-view="feed">
     <!-- REELS: rrjedha vertikale si Instagram Reels / TikTok -->
     <section class="feed-wrap" id="feedWrap" aria-label="Reels">
-      <div class="feed" id="feed"></div>
+      <div class="feed" id="feed" data-fluid-preserve="snap"></div>
     </section>
 
     <!-- Biblioteka (Lexo): lista majtas, leximi djathtas në Fold/Duo -->
@@ -59,12 +59,12 @@
       <button class="nav-btn" data-go="shpirti"><svg><use href="#n-shpirti"/></svg><span>Shpirti</span></button>
       <button class="nav-btn" data-go="kreu" aria-current="page"><svg><use href="#n-kreu"/></svg><span>Kreu</span></button>
       <button class="nav-btn" data-go="kisha"><svg><use href="#n-kisha"/></svg><span>Kisha</span></button>
-      <button class="nav-btn" data-go="pelqyerat"><svg><use href="#n-miat"/></svg><span>Të miat</span></button>
+      <button class="nav-btn nav-urt" data-urt aria-label="Urtësia"><svg viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.2c2.9 3.4 4.6 5.9 4.6 8.6a4.6 4.6 0 0 1-9.2 0c0-2.7 1.7-5.2 4.6-8.6z"/><path d="M12 12.6c.9 1 1.4 1.8 1.4 2.6a1.4 1.4 0 0 1-2.8 0c0-.8.5-1.6 1.4-2.6zM5 20.4h14"/></g></svg><span>Urtësia</span></button>
     </nav>
   </div>
 
   <!-- Disku i muzikës (luajtësi i YouTube brenda tij, gjithmonë i dukshëm) -->
-  <button class="disc" id="musicDisc" aria-label="Muzika bizantine">
+  <button class="disc" id="musicDisc" data-fluid-kind="media" data-fluid-preserve="disc" aria-label="Muzika bizantine">
     <div class="disc-inner"><div id="ytPlayer"></div></div>
   </button>
 
@@ -239,17 +239,20 @@
     </defs>
   </svg>
 
-  <script defer src="js/cross.js?v=3.6.3"></script>
-  <script defer src="js/share.js?v=3.6.3"></script>
-  <script defer src="js/music.js?v=3.6.3"></script>
-  <script defer src="js/radio.js?v=3.6.3"></script>
-  <script defer src="js/lexime.js?v=3.6.3"></script>
-  <script defer src="js/fluid.js?v=3.6.3"></script>
-  <script defer src="js/ambient.js?v=3.6.3"></script>
-  <script defer src="js/learn.js?v=3.6.3"></script>
-  <script defer src="js/organic.js?v=3.6.3"></script>
-  <script defer src="js/app.js?v=3.6.3"></script>
-  <script defer src="js/urtesia.js?v=3.6.3"></script>
+  <script defer src="js/cross.js?v=3.6.5"></script>
+  <script defer src="js/share.js?v=3.6.5"></script>
+  <script defer src="js/music.js?v=3.6.5"></script>
+  <script defer src="js/radio.js?v=3.6.5"></script>
+  <script defer src="js/lexime.js?v=3.6.5"></script>
+  <script defer src="js/fluid.js?v=3.6.5"></script>
+  <script defer src="js/ambient.js?v=3.6.5"></script>
+  <script defer src="js/learn.js?v=3.6.5"></script>
+  <script defer src="js/organic.js?v=3.6.5"></script>
+  <script defer src="js/generator.js?v=3.6.5"></script>
+  <script defer src="js/contours.js?v=3.6.5"></script>
+  <script defer src="js/fluid-host.js?v=3.6.5"></script>
+  <script defer src="js/app.js?v=3.6.5"></script>
+  <script defer src="js/urtesia.js?v=3.6.5"></script>
 </body>
 </html>
 

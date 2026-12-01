@@ -13,6 +13,9 @@
   const CFG = (FX.learnCfg = Object.assign({ halfLife: 14 * 864e5, minUses: 5, minDays: 3, hyst: 8, cooldown: 24 * 3600e3, dwellCap: 10 * 60e3, maxItems: 120 }, get("cfg", {})));
   // zonat që nuk mësohen kurrë
   const PRIVATE = /^(shenime|rrefimi|shqyrtimi|autori|au-|kungimi\/rrefim|cilesimet)/;
+  // Long-term learning uses public navigation categories only. No private page, item ID or text is stored.
+  const publicKeys = new Set("lexo kisha kreu leximet biblioteka sherbesat etrit kinema gazeta gazetat harta imazhet kalendari transmetime lajme shkolla programi ikona".split(" "));
+  const mayLearn = key => publicKeys.has(key);
   let testPid = null;
   const pid = () => testPid || (() => { try { return JSON.parse(localStorage.getItem("fs.profile") || '"p1"'); } catch (e) { return "p1"; } })();
   const K = (m) => `learn.${pid()}.${m}`;
@@ -29,7 +32,7 @@
     set(K(m), d);
   }
   function bump(m, key, open, deep, dwell) {
-    if (!enabled() || !key || PRIVATE.test(key)) return;
+    if (!enabled() || !mayLearn(key) || PRIVATE.test(key)) return;
     const d = read(m), t = now();
     const x = d.it[key] || (d.it[key] = { n: 0, m: 0, w: 0, t, h: [0, 0, 0, 0, 0, 0], ds: [], p: 0 });
     const dt = t - x.t;
@@ -44,12 +47,13 @@
   const groupOf = (seg) => { const G = groups(); for (const g in G) if (G[g][1].some((x) => x[0].split("/")[0] === seg)) return g; return null; };
   const navMod = () => { const b = document.querySelector('.nav-btn[aria-current="page"]'); return b ? (b.dataset.go === "pelqyerat" ? "miat" : b.dataset.go) : "kreu"; };
   let cur = null, visStart = 0, acc = 0;
-  const flush = () => { if (!cur) return; if (visStart) acc += now() - visStart; visStart = document.hidden ? 0 : now(); if (acc > 4000) { bump(cur.m, cur.k, 0, acc > 20000 ? 0.5 : 0, acc); if (cur.g) bump(cur.m, cur.g, 0, 0, acc); } acc = 0; };
+  const flush = () => { if (!cur) return; if(cur.owner!==pid()){cur=null;acc=0;return;} if (visStart) acc += now() - visStart; visStart = document.hidden ? 0 : now(); if (acc > 4000) { bump(cur.m, cur.k, 0, acc > 20000 ? 0.5 : 0, acc); if (cur.g) bump(cur.m, cur.g, 0, 0, acc); } acc = 0; };
   document.addEventListener("visibilitychange", () => { if (!cur) return; if (document.hidden) { acc += visStart ? now() - visStart : 0; visStart = 0; } else visStart = now(); });
   addEventListener("pagehide", flush);
 
   /* ---------- Rezultati i prioritetit (0–100) ---------- */
   function score(m, key, ctx) {
+    if (!mayLearn(key)) return 0;
     const d = read(m), x = d.it[key];
     const vals = Object.values(d.it), t = now();
     const tot = vals.reduce((s, v) => s + v.n, 0);
@@ -88,18 +92,19 @@
 
   FX.learn = {
     module: navMod,
-    score, stable,
+    favorite(key,on) { if(mayLearn(key))this.pref(navMod(),key,on?1:0); },
+    score, stable, privateRoute(hash) { return !mayLearn(String(hash || "").replace(/^#\/?/, "").split("/")[0]); },
     visit(hash, view) {
       flush();
       const seg = String(hash || "").replace(/^#\/?/, "").split("/")[0] || "kreu";
-      if (PRIVATE.test(seg)) { cur = null; return; }
+      if (!mayLearn(seg) || PRIVATE.test(seg)) { cur = null; return; }
       const m = view === "feed" ? "kreu" : navMod();
       const g = m === "lexo" ? groupOf(seg) : null;
       bump(m, seg, 1, g ? 0.4 : 0, 0);
       if (g) bump(m, g, 0.6, 1, 0);   // hapja e një libri brenda grupit = ndërveprim kuptimplotë për grupin
-      cur = { m, k: seg, g }; acc = 0; visStart = document.hidden ? 0 : now();
+      cur = { m, k: seg, g, owner:pid() }; acc = 0; visStart = document.hidden ? 0 : now();
     },
-    pref(m, key, v) { if (!enabled()) return; const d = read(m); const x = d.it[key]; if (x) { x.p = v; write(m, d); } else { bump(m, key, 0, 0, 0); const e = read(m); e.it[key].p = v; write(m, e); } },
+    pref(m, key, v) { if (!mayLearn(key) || !enabled()) return; const d = read(m); const x = d.it[key]; if (x) { x.p = v; write(m, d); } else { bump(m, key, 0, 0, 0); const e = read(m); e.it[key].p = v; write(m, e); } },
     // provat: profile sintetike, të ndara plotësisht nga profilet e vërteta
     usePid(id) { testPid = id || null; },
     simulate(id, events) { const old = testPid; testPid = id; const t0 = now(); events.forEach(([m, key, open, deep, dwell, daysAgo]) => { const d = read(m); const x = d.it[key] || (d.it[key] = { n: 0, m: 0, w: 0, t: t0, h: [0, 0, 0, 0, 0, 0], ds: [], p: 0 }); x.n += open || 0; x.m += deep || 0; x.w += (dwell || 0) / 60000; x.h[bin(t0)] += open || 0; const di = dayId(t0) - (daysAgo || 0); if (!x.ds.includes(di)) x.ds.push(di); d.last = key; d.lastAt = t0; write(m, d); }); testPid = old; },

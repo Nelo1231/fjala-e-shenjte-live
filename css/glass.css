@@ -4504,3 +4504,115 @@ html[data-theme="dark"] .bq-inv span, .dark .bq-inv span { background: var(--car
 #paneList > .pc-frieze { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; align-items: center; gap: 14px 4px; max-width: 560px; margin: 22px auto 0; padding: 14px calc(var(--safe-r, 0px) + 58px) 2px calc(var(--safe-l, 0px) + 58px); }
 #paneList > .pc-frieze .pc { width: min(26px, 6.2vw); height: min(26px, 6.2vw); }
 #paneList > .pc-mean { margin-bottom: 0; padding-top: 14px; }
+
+/* ============ «Sot në Kishë» (tc3): kiot, aureolë, galeri ikonash, triptik ============ */
+html .tc3 .td-tile, html.fx .tc3 .td-tile.fx-tinted, html .tc3 > .today-geron { padding: 18px 14px 14px; text-align: center; color: #f6e9d2;
+  background: radial-gradient(60% 30% at 50% 17%, color-mix(in oklab, var(--cp1, #f1cc72) 34%, transparent), transparent 72%),
+              radial-gradient(90% 50% at 50% 0%, rgba(241, 204, 114, .14), transparent 70%),
+              linear-gradient(176deg, #2b1019 0%, #1a0a11 46%, #0e0710 100%) !important; }
+.tc3 .td-tile::after { display: none; }
+/* aureola: merr ngjyrën e ikonës, merr frymë ngadalë */
+.tc3 .td-hero::before { content: ""; position: absolute; z-index: 0; left: 50%; top: 8px; width: 330px; height: 330px; margin-left: -165px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--cp1, #f1cc72) 46%, transparent), color-mix(in oklab, var(--cp1, #f1cc72) 12%, transparent) 62%, transparent);
+  animation: tdBreath 7s ease-in-out infinite alternate; }
+@keyframes tdBreath { from { transform: scale(.9); } to { transform: scale(1.07); } }
+.tc3 .td-tile > * { position: relative; z-index: 1; }
+.tc3 .td-date { display: inline-flex; align-items: baseline; gap: 8px; margin: 0 auto; color: #e9c77a; text-decoration: none;
+  font: 500 11.5px/1 "Cinzel", Georgia, serif; letter-spacing: .16em; text-transform: uppercase; }
+.tc3 .td-date b { font: 600 22px/1 "Cinzel", Georgia, serif; color: #fff4d6; letter-spacing: 0; }
+.tc3 .td-eye { margin: 6px 0 0; font-size: 10.5px; letter-spacing: .3em; color: rgba(233, 199, 122, .72); }
+/* kioti: ikona e ditës me hark, dy të tjerat si krahë pas saj */
+.tc3 .td-kiot { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 14px auto 4px; width: max-content; text-decoration: none; }
+.tc3 .td-kiot .ib-stack, .tc3 .td-kiot > .tc-icon { position: relative; width: 132px; height: 178px; }
+.tc3 .td-kiot .ib-stack i, .tc3 .td-kiot > .tc-icon { position: absolute; inset: 0; display: block; border-radius: 66px 66px 12px 12px; background: center 12% / cover no-repeat #2a1a12;
+  border: 1.5px solid rgba(241, 204, 114, .85); box-shadow: 0 0 0 4px rgba(241, 204, 114, .1), 0 18px 30px -12px rgba(0, 0, 0, .75); filter: none; }
+html .tc3 .td-hero .td-kiot .ib-stack i:not(:last-child) { filter: brightness(.55) saturate(.8); transition: transform .55s cubic-bezier(.3, 1.4, .5, 1); }
+html .tc3 .td-hero .td-kiot .ib-stack i:nth-last-child(2) { transform: translateX(-38px) rotate(-10deg) scale(.84); animation: tdWingL .8s cubic-bezier(.3, 1.35, .45, 1) .1s backwards; }
+html .tc3 .td-hero .td-kiot .ib-stack i:nth-last-child(3) { transform: translateX(38px) rotate(10deg) scale(.84); animation: tdWingR .8s cubic-bezier(.3, 1.35, .45, 1) .1s backwards; }
+html .tc3 .td-hero .td-kiot .ib-stack i:nth-last-child(1) { transform: none; }
+html .tc3 .td-hero .td-kiot.fx-pressed .ib-stack i:nth-last-child(2), html .tc3 .td-hero .td-kiot:active .ib-stack i:nth-last-child(2) { transform: translateX(-52px) rotate(-15deg) scale(.86); }
+html .tc3 .td-hero .td-kiot.fx-pressed .ib-stack i:nth-last-child(3), html .tc3 .td-hero .td-kiot:active .ib-stack i:nth-last-child(3) { transform: translateX(52px) rotate(15deg) scale(.86); }
+@keyframes tdWingL { from { transform: translateX(0) rotate(0) scale(.8); } }
+@keyframes tdWingR { from { transform: translateX(0) rotate(0) scale(.8); } }
+/* kioti anon pas gishtit, si ikonë e vërtetë në dorë */
+.tc3 .td-kiot .ib-stack, .tc3 .td-kiot > .tc-icon { transform: perspective(700px) rotateY(calc(var(--tx, 0) * 18deg)) rotateX(calc(var(--ty, 0) * -14deg));
+  transition: transform .6s cubic-bezier(.3, 1.4, .5, 1); transform-style: preserve-3d; }
+.tc3 .td-kiot > .tc-icon { position: relative; inset: auto; }
+.tc3 .td-kiot .tc-ics-n { font: 500 10.5px/1 "Cinzel", Georgia, serif; letter-spacing: .22em; text-transform: uppercase; color: #e9c77a; }
+.tc3 .today-title { margin: 8px 0 0; font: 600 24px/1.18 "Cinzel", Georgia, serif; color: #fff4d6; text-wrap: balance; }
+.tc3 .today-comm { margin: 8px 6px 0; font: italic 400 14px/1.45 "EB Garamond", Georgia, serif; color: rgba(246, 233, 210, .7); text-wrap: pretty; }
+/* galeria e shenjtorëve: ikona me hark, emri poshtë */
+.tc3 .td-saints { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; margin: 16px -14px 0; padding: 4px 14px 6px; scroll-snap-type: x proximity; justify-content: safe center; }
+.tc3 .td-saints::-webkit-scrollbar { display: none; }
+.tc3 .td-saint { flex: none; width: 84px; display: flex; flex-direction: column; align-items: center; gap: 7px; text-decoration: none; color: inherit; scroll-snap-align: center; }
+.tc3 .td-sa-img { width: 66px; height: 86px; border-radius: 33px 33px 9px 9px; background: center 10% / cover no-repeat #2a1a12; display: grid; place-items: center; color: #e9c77a;
+  box-shadow: 0 0 0 1.2px rgba(241, 204, 114, .7), 0 10px 18px -10px rgba(0, 0, 0, .8); }
+.tc3 .td-sa-img svg { width: 22px; height: 22px; }
+.tc3 .td-sa-n { font: 500 12px/1.25 "EB Garamond", Georgia, serif; color: rgba(246, 233, 210, .86); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+/* Ungjilli si citat, pa kuti */
+.tc3 .td-quote { display: block; margin: 16px 4px 0; padding: 0; background: none !important; border: 0 !important; box-shadow: none !important; text-decoration: none; color: inherit; }
+.tc3 .td-quote q { display: block; font: italic 400 18px/1.45 "EB Garamond", Georgia, serif; color: #fbf1dc; quotes: "«" "»"; text-wrap: pretty; }
+.tc3 .td-quote small { display: block; margin-top: 8px; font: 500 11px/1 "Cinzel", Georgia, serif; letter-spacing: .12em; color: #e9c77a; }
+/* triptiku i leximeve */
+.tc3 .td-reads { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 0; margin: 18px 0 0; padding: 14px 0 12px;
+  border-block: 1px solid rgba(241, 204, 114, .2); }
+.tc3 .td-read { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 4px; text-decoration: none; color: inherit; min-width: 0; }
+.tc3 .td-read + .td-read { box-shadow: -1px 0 0 rgba(241, 204, 114, .16); }
+.tc3 .td-md { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; color: #f1cc72;
+  background: radial-gradient(circle at 35% 28%, rgba(255, 232, 176, .2), rgba(0, 0, 0, .3) 75%); box-shadow: 0 0 0 1px rgba(241, 204, 114, .6), 0 0 14px rgba(241, 204, 114, .14); }
+.tc3 .td-md svg { width: 19px; height: 19px; }
+.tc3 .td-read b { font: 600 12.5px/1.1 "Cinzel", Georgia, serif; letter-spacing: .06em; color: #fff4d6; }
+.tc3 .td-read small { font-size: 12px; line-height: 1.3; color: rgba(246, 233, 210, .7); max-width: 100%; overflow-wrap: anywhere; }
+/* shërbesat */
+.tc3 .td-svcs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 0; }
+.tc3 .td-svc { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 8px 12px; border-radius: 999px; text-decoration: none; color: #fff4d6;
+  background: linear-gradient(160deg, rgba(241, 204, 114, .16), rgba(241, 204, 114, .05)); box-shadow: 0 0 0 1px rgba(241, 204, 114, .32) inset; }
+.tc3 .td-svc svg { width: 18px; height: 18px; color: #f1cc72; flex: none; }
+.tc3 .td-svc b { font: 600 12.5px/1.1 "Cinzel", Georgia, serif; letter-spacing: .04em; }
+.tc3 .td-day > :not(.td-svcs) { margin-top: 12px; text-align: left; }
+.tc3 .fast-card { text-align: left; margin: 0; }
+html .tc3 > .today-geron { display: flex; text-align: left; margin: 0 0 16px; border-radius: 22px; box-shadow: 0 18px 34px -22px rgba(30, 8, 14, .8); }
+@media (max-width: 360px) { .tc3 .td-kiot .ib-stack, .tc3 .td-kiot > .tc-icon { width: 116px; height: 156px; } .tc3 .today-title { font-size: 21px; } }
+
+/* lindja e kartës (një herë për hapje): vetëm lëvizje dhe prerje, pa zbehje; e shpejtë, me pak tejkalim */
+.tc3.td-birth .td-hero::before { animation: tdHalo .9s cubic-bezier(.2, 1.1, .3, 1) backwards, tdBreath 7s ease-in-out .9s infinite alternate; }
+@keyframes tdHalo { from { transform: scale(.2); } }
+.tc3.td-birth .td-date, .tc3.td-birth .td-eye { animation: tdDrop .5s cubic-bezier(.3, 1.3, .5, 1) backwards; }
+.tc3.td-birth .td-eye { animation-delay: .05s; }
+@keyframes tdDrop { from { transform: translateY(-10px); clip-path: inset(0 0 100% 0); } }
+.tc3.td-birth .td-kiot { animation: tdRise .7s cubic-bezier(.25, 1.3, .4, 1) .06s backwards; }
+@keyframes tdRise { from { transform: translateY(30px) scale(.8); clip-path: inset(45% 22% 0 22% round 66px 66px 12px 12px); } }
+.tc3.td-birth .today-title { animation: tdUp .55s cubic-bezier(.25, 1.25, .45, 1) .2s backwards; }
+.tc3.td-birth .today-comm { animation: tdUp .55s cubic-bezier(.25, 1.25, .45, 1) .27s backwards; }
+@keyframes tdUp { from { transform: translateY(14px); clip-path: inset(0 0 100% 0); } }
+.tc3.td-birth .td-saint { animation: tdPop .55s cubic-bezier(.3, 1.5, .5, 1) backwards; animation-delay: calc(.32s + var(--i, 0) * 55ms); }
+@keyframes tdPop { from { transform: translateY(16px) scale(.5); clip-path: circle(0 at 50% 30%); } to { clip-path: circle(120% at 50% 30%); } }
+.tc3.td-birth .td-quote { animation: tdWrite .7s cubic-bezier(.3, .9, .3, 1) .42s backwards; }
+@keyframes tdWrite { from { clip-path: inset(0 100% 0 0); transform: translateX(-6px); } }
+.tc3.td-birth .td-read .td-md { animation: tdBloom .6s cubic-bezier(.3, 1.6, .5, 1) backwards; }
+.tc3.td-birth .td-read:nth-child(1) .td-md { animation-delay: .5s; } .tc3.td-birth .td-read:nth-child(2) .td-md { animation-delay: .57s; } .tc3.td-birth .td-read:nth-child(3) .td-md { animation-delay: .64s; }
+@keyframes tdBloom { from { transform: scale(0) rotate(-50deg); } }
+.tc3.td-birth .td-read :is(b, small) { animation: tdUp .5s cubic-bezier(.25, 1.25, .45, 1) .6s backwards; }
+.tc3.td-birth .td-svcs { animation: tdUp .55s cubic-bezier(.25, 1.25, .45, 1) .66s backwards; }
+/* prekja: medaljonet dhe butonat ulen e kthehen me sustë */
+.tc3 .td-md, .tc3 .td-svc, .tc3 .td-sa-img { transition: transform .45s cubic-bezier(.3, 1.6, .5, 1); }
+.tc3 .td-read:active .td-md { transform: scale(.84); }
+.tc3 .td-svc:active { transform: scale(.95); }
+.tc3 .td-saint:active .td-sa-img { transform: scale(.92); }
+.tc3 .td-saint { transition: transform .35s cubic-bezier(.3, 1.2, .5, 1); }
+@media (prefers-reduced-motion: reduce) { .tc3::before, .tc3 *, .tc3.td-birth * { animation: none !important; } .tc3 .td-kiot .ib-stack, .tc3 .td-kiot > .tc-icon { transform: none !important; } }
+
+/* pllakat: secila me frymën e vet; e para mban kiotin, të tjerat më të ulëta */
+.tc3 .td-tile { margin: 0 0 14px; }
+.tc3 .td-word { padding: 18px 16px 14px; }
+.tc3 .td-word .td-quote { margin: 0 2px; }
+.tc3 .td-word .td-reads { margin: 16px 0 0; padding: 14px 0 0; border-bottom: 0; }
+.tc3 .td-word > .td-reads:first-child { margin: 0; padding: 0; border: 0; }
+.tc3 .td-day { padding: 12px; }
+.tc3 .td-day .td-svcs { margin: 0; }
+.tc3 .td-fast { padding: 6px; }
+.tc3 .td-fast .fast-card { border: 0; }
+.tc3 .td-hero .td-saints { margin-bottom: -2px; }
+.tc3.td-birth .td-tile:not(.td-hero) { animation: tdUp .6s cubic-bezier(.25, 1.25, .45, 1) backwards; }
+.tc3.td-birth .td-word { animation-delay: .36s; } .tc3.td-birth .td-day { animation-delay: .46s; } .tc3.td-birth .td-fast { animation-delay: .54s; }
+.tc3.td-birth .td-read .td-md { animation-delay: .62s !important; }

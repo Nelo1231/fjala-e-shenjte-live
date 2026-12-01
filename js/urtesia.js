@@ -30,7 +30,7 @@
   // adresa publike e shërbimit të Urtësisë (Cloudflare Worker); pronari mund ta zëvendësojë me serverin e vet
   const PUBLIC_URL = "https://urtesia.minuelkaso.workers.dev";
   const srv = () => { const o = ls.get("server", { url: "", key: "" }); return o && o.url ? o : { url: PUBLIC_URL, key: "", pub: true }; };
-  const APP_ID = "fjala-e-shenjte/3.6.3";
+  const APP_ID = "fjala-e-shenjte/3.6.5";
   const quiet = () => { const h = new Date().getHours(), s = S(); return s.qFrom > s.qTo ? h >= s.qFrom || h < s.qTo : h >= s.qFrom && h < s.qTo; };
   const CALM = /^#\/(lutja|rrefimi|shqyrtimi|komboskini|kinema|kungimi|kungata|frymemarrja|psaltiri|ungjilli|apostulli|dita|sherbesa|akathisti|kendi-lutjes|kisha-lutjet|maksim|dorotheu|jerontikoni|liturgjia|pasdarka|sherbesa-dites|mujoret|tipikoja|zbritesoret|profecite|bibla|dhiata|lexo-libri|libri)/;
   const PRIVATE = /^#\/(rrefimi|shqyrtimi|shenime|autori|pelqyerat)/;
@@ -486,14 +486,17 @@
 
   /* ------------------------------------------------------------------ ndërfaqja: pika e gjallë dhe formimi i lëngshëm */
   const UI = {};
-  let dot, layer, panel, body, input, conv = null, open = false, state = "dormant";
+  let dot, layer, panel, body, input, conv = null, open = false, state = "dormant", unfloat = null;
   // forma: pikë drite e ngjitur pas anës së ekranit (jo rreth tjetër pranë diskut të muzikës)
   const TB = () => ({ bw: 40, h: innerWidth < 380 ? 58 : 64, cw: 20 });
   const springs = { u: 0, v: 0, target: 0 };
   let P = null, Dp = { x: 0, y: 0, edge: "r", slim: false }, raf = 0, lastT = 0, dragging = false;
-  const coreR = () => { const t = TB(), w = Dp.slim ? 6 : t.cw; return { x: Dp.edge === "l" ? Dp.x : Dp.x + t.bw - w, y: Dp.y, w, h: t.h }; };
+  const navB = () => D.querySelector(".nav-btn[data-urt]");
+  // kur Urtësia ka vendin në shirit, gjithçka (paneli, flluska) lind nga simboli i butonit
+  const coreR = () => { const nb = navB(); if (nb && nb.offsetParent) { const r = (nb.querySelector("svg") || nb).getBoundingClientRect(); if (r.width) return { x: r.left - 9, y: r.top - 9, w: r.width + 18, h: r.height + 18, nav: true }; }
+    const t = TB(), w = Dp.slim ? 6 : t.cw; return { x: Dp.edge === "l" ? Dp.x : Dp.x + t.bw - w, y: Dp.y, w, h: t.h }; };
 
-  function setState(s) { state = s; if (dot) dot.dataset.st = s; if (layer) layer.dataset.st = s; }
+  function setState(s) { state = s; if (dot) dot.dataset.st = s; if (layer) layer.dataset.st = s; const nb = navB(); if (nb) nb.dataset.st = s; }
 
   function build() {
     dot = D.createElement("button");
@@ -654,7 +657,7 @@
     raf = 0;
     const dt = Math.min(0.034, (t - (lastT || t)) / 1000) || 0.016; lastT = t;
     // pranvera e qetë (ritmi që kërkoi përdoruesi): k 90, c 17 → pak tejkalim, pa nxitim
-    const k = reduced() ? 400 : 90, c = reduced() ? 40 : 17;
+    const nv = !!navB(), k = reduced() ? 400 : nv ? 210 : 90, c = reduced() ? 40 : nv ? 27 : 17;
     springs.v += (k * (springs.target - springs.u) - c * springs.v) * dt; springs.u += springs.v * dt;
     if (Math.abs(springs.target - springs.u) < 0.002 && Math.abs(springs.v) < 0.002) { springs.u = springs.target; springs.v = 0; }
     draw();
@@ -678,13 +681,13 @@
     const nk = 1 - sm(0.5, 0.82, u);   // qafa hollohet dhe këputet rreth u≈0.8
     let path = rrPath(x, y, w, h, rad);
     if (nk > 0.02) {
-      const bul = 10 * nk, bw = c.w + bul, bx = Dp.edge === "l" ? c.x : c.x - bul;
+      const bul = 10 * nk, bw = c.w + bul, bx = c.nav ? c.x - bul / 2 : Dp.edge === "l" ? c.x : c.x - bul;
       const ya = up ? c.y + 8 : c.y + c.h - 8, yb = up ? y + h - rad * 0.3 : y + rad * 0.3;
       path += neckPath(clamp(bx + bw / 2, x + rad, x + w - rad), ya, bw * 0.8 * nk + 2, yb, Math.min(w * 0.5, 70) * (0.4 + 0.6 * nk));
       path += rrPath(bx, c.y - 4 * nk, bw, c.h + 8 * nk, bw / 2);
     }
     layer.style.clipPath = layer.style.webkitClipPath = `path('${path}')`;
-    panel.style.cssText = `left:${f1(T.x)}px;top:${f1(T.y)}px;width:${f1(T.w)}px;height:${f1(T.h)}px;filter:${u < 0.97 ? `blur(${f1(6 * (1 - sm(0.45, 0.97, u)))}px)` : "none"}`;
+    panel.style.cssText = `left:${f1(T.x)}px;top:${f1(T.y)}px;width:${f1(T.w)}px;height:${f1(T.h)}px;filter:${u < 0.97 && !c.nav ? `blur(${f1(6 * (1 - sm(0.45, 0.97, u)))}px)` : "none"}`;
   }
   let ro = null;
   UI.open = (seed, acts) => {
@@ -915,7 +918,13 @@
     host.insertAdjacentElement("afterend", a);
   }
 
-  function applyShow(force) { if (!dot) return; const s = S(); dot.hidden = !(s.on && (s.show || force)); if (!dot.hidden) place(true); }
+  // motori V8 e njeh butonin si kontroll pluskues; vendin e tij (mbi Pëlqej te Kreu, larg pengesave) e mban place()
+  function floatReg(on) {
+    if (on && !unfloat && window.FluidHost && FluidHost.registerFloating) unfloat = FluidHost.registerFloating(dot, { id: "urtesia", kind: "utility" });
+    else if (!on && unfloat) { unfloat(); unfloat = null; }
+  }
+  const inNav = () => !!D.querySelector(".nav-btn[data-urt]");
+  function applyShow(force) { if (!dot) return; const s = S(); dot.hidden = inNav() || !(s.on && (s.show || force)); floatReg(!dot.hidden); if (!dot.hidden) place(true); }
 
   function onRoute() {
     if (open && innerWidth < 700) UI.close();
@@ -946,6 +955,13 @@
     setInterval(proactive, 5 * 60e3);
     setInterval(recheck, 3000);
   }
-  window.Urtesia = { open: () => UI.open(), close: () => UI.close(), send: (t) => { UI.open(); return send(t); }, fathers: (q, k) => Fathers.search(q, k), get state() { return state; } };
+  // butoni në shirit: paneli lind prej tij; kur Urtësia s'është ndezur ende, prekja e ndez (zgjedhje e qartë e përdoruesit)
+  const openFrom = (el) => {
+    if (!dot) return;
+    if (open) { UI.close(); return; }
+    if (!S().on) setS({ on: true });
+    UI.open();
+  };
+  window.Urtesia = { openFrom, open: () => UI.open(), close: () => UI.close(), send: (t) => { UI.open(); return send(t); }, fathers: (q, k) => Fathers.search(q, k), get state() { return state; } };
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", () => setTimeout(start, 1200)); else setTimeout(start, 1200);
 })();

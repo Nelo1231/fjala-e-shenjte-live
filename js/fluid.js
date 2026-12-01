@@ -231,480 +231,6 @@
   };
   FX.guard = Guard;
 
-  /* ---------- Kompozimi adaptiv i dyerve (.doors) ----------
-     A. përmbajtja (gjatësia e titullit, rreshtat, gjerësia) · B. konteksti (ora, ekrani) · C. përdorimi (learn.js).
-     Rendi i HTML-së nuk ndryshon kurrë; ndryshojnë gjendja (kompakt · i gjerë · i zgjeruar) dhe gjeometria. */
-  const GROUPS = () => (window.FSX && window.FSX.groups) || {};
-  const doorKey = (a) => { const h = (a.getAttribute("href") || "").replace(/^#\//, ""); return h.split("/")[0]; };
-  function composeDoors(box) {
-    if (box.dataset.fxc) return;
-    box.dataset.fxc = "1";
-    const doors = [...box.children].filter((d) => d.classList.contains("door") && !d.hidden);
-    if (!doors.length) return;
-    const cols = getComputedStyle(box).gridTemplateColumns.split(" ").filter(Boolean).length || 2;
-    const mod = FX.learn ? FX.learn.module() : "lexo";
-    const sc = doors.map((d) => (FX.learn ? FX.learn.score(mod, doorKey(d)) : 0));
-    // zgjedhja e sipërfaqes së zgjeruar: vetëm dyert që kanë nën-përmbajtje reale (grupet e Lexos)
-    const G = GROUPS();
-    const cand = doors.map((d, i) => [i, G[doorKey(d)] ? sc[i] + (i === 0 ? 4 : 0) : -1]).filter((x) => x[1] >= 0);
-    let hero = -1;
-    if (cand.length && box.closest(".pane-list") && !box.closest(".sp-compact")) {
-      cand.sort((a, b) => b[1] - a[1]);
-      const pick = FX.learn ? FX.learn.stable(mod, "hero", doorKey(doors[cand[0][0]]), cand.map(([i, s]) => [doorKey(doors[i]), s])) : doorKey(doors[cand[0][0]]);
-      hero = doors.findIndex((d) => doorKey(d) === pick);
-    }
-    // gjendja e çdo dere: e gjerë kur titulli/përshkrimi e kërkon (A) ose kur përdoret shumë (C)
-    const spans = doors.map((d, i) => {
-      if (i === hero) return cols;
-      const t = (d.querySelector("b") || {}).textContent || "", s = (d.querySelector("small") || {}).textContent || "";
-      let span = 1;
-      if (t.length > 24 || s.length > 64) span = 2;
-      if (sc[i] >= (FX.learnCfg ? FX.learnCfg.wide || 48 : 48) && cols > 1) span = 2;
-      return Math.min(span, cols);
-    });
-    // paketimi pa vrima, në rendin origjinal: nëse një derë s'hyn në rresht, e para e rreshtit zgjerohet
-    let rowStart = 0, used = 0;
-    for (let i = 0; i < doors.length; i++) {
-      if (used + spans[i] > cols) { spans[rowStart + (i - rowStart) - 1] += cols - used; rowStart = i; used = 0; }
-      used += spans[i];
-      if (used === cols) { rowStart = i + 1; used = 0; }
-    }
-    if (used && used < cols) spans[doors.length - 1] += cols - used;
-    doors.forEach((d, i) => {
-      d.classList.remove("fx-c", "fx-w");
-      d.style.gridColumn = spans[i] > 1 ? `span ${spans[i]}` : "";
-      d.classList.add(spans[i] >= 2 ? "fx-w" : "fx-c");
-      d.dataset.fxKey = doorKey(d);
-    });
-    if (hero >= 0) heroDoor(doors[hero], G[doorKey(doors[hero])]);
-    // korrigjimi: fjalë që nuk hyjnë → derë e gjerë; pastaj variant tjetër (rresht) — kurrë tekst i prerë
-    requestAnimationFrame(() => doors.forEach((d) => {
-      if (d.classList.contains("fx-h")) return;
-      const b = d.querySelector("b");
-      if (b && !Guard.wordFits(b) && d.classList.contains("fx-c") && cols > 1) { d.classList.replace("fx-c", "fx-w"); d.style.gridColumn = "span 2"; Guard.note("fix", d, "titull i gjatë → derë e gjerë"); }
-      if ([...d.querySelectorAll("b, small")].some((t) => t.scrollWidth > t.clientWidth + 1)) { d.classList.add("fx-stack"); Guard.note("fix", d, "rreshtim i ri"); }
-    }));
-  }
-  FX.composeDoors = composeDoors;
-
-  /* Rreshti «Sot» (.qks): kur një fjalë nuk hyn në gjysmë gjerësie, karta zgjerohet në gjithë rreshtin
-     (radha mbetet e njëjtë; rreshti nuk lë vrima). Rillogaritet kur ndryshon gjerësia. */
-  function composeQks(box) {
-    const items = [...box.children].filter((x) => x.classList.contains("qk") && !x.classList.contains("qk-wide"));
-    const cols = getComputedStyle(box).gridTemplateColumns.split(" ").filter(Boolean).length || 2;
-    items.forEach((x) => { x.classList.remove("fx-qw"); x.style.gridColumn = ""; });
-    if (cols < 2) return;
-    const wide = items.map((x) => x.scrollWidth > x.clientWidth + 1 || [...x.querySelectorAll("b, small")].some((t) => t.scrollWidth > t.clientWidth + 1));
-    let used = 0;
-    items.forEach((x, i) => {
-      const span = wide[i] ? cols : 1;
-      if (used && used + span > cols) { const prev = items[i - 1]; prev.classList.add("fx-qw"); prev.style.gridColumn = "1 / -1"; used = 0; }
-      used = (used + span) % cols;
-      if (wide[i]) { x.classList.add("fx-qw"); x.style.gridColumn = "1 / -1"; Guard.note("fix", x, "fjalë e gjatë → kartë e plotë"); }
-    });
-    if (used) { const last = items[items.length - 1]; last.classList.add("fx-qw"); last.style.gridColumn = "1 / -1"; }
-  }
-  let qkW = innerWidth;
-  addEventListener("resize", () => { if (Math.abs(innerWidth - qkW) < 4) return; qkW = innerWidth; $$(".qks").forEach(composeQks); });
-
-  /* ---------- Dera e zgjeruar: koka + sythat (nën-dyert e grupit) që lindin poshtë dhe anash ----------
-     Rreshti i parë mbetet i lidhur me kokën; rreshtat e tjerë lindin nga sythi sipër tyre dhe shkëputen. */
-  function heroDoor(a, group) {
-    const [, list] = group;
-    const key = doorKey(a);
-    const open = lsGet("open." + key, true) !== false;
-    const div = document.createElement("div");
-    div.className = a.className.replace(/\bfx-[cw]\b/g, "") + " fx-h";
-    div.style.gridColumn = "1 / -1";
-    div.dataset.fxKey = key;
-    const hd = document.createElement("a");
-    hd.className = "fx-hd"; hd.href = a.getAttribute("href");
-    hd.innerHTML = a.innerHTML;
-    const tog = document.createElement("button");
-    tog.type = "button"; tog.className = "fx-tog"; tog.setAttribute("aria-expanded", String(open));
-    tog.setAttribute("aria-label", open ? "Mbyll përmbajtjen" : "Shfaq përmbajtjen");
-    tog.innerHTML = `<svg viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-    const subs = document.createElement("div");
-    subs.className = "fx-subs"; subs.id = "fxs-" + key;
-    tog.setAttribute("aria-controls", subs.id);
-    const icon = (id) => `<svg><use href="#i-${id}"/></svg>`;
-    subs.innerHTML = list.map(([k, ic, t]) => `<a class="fx-sub" href="#/${k}"><i>${icon(ic)}</i><span>${t.replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]))}</span></a>`).join("");
-    if (!open) subs.hidden = true;
-    div.append(hd, tog, subs);
-    a.replaceWith(div);
-    const H = new Emerge(div, { head: hd, box: subs, item: ".fx-sub", open, arrive: false });
-    tog.addEventListener("click", () => {
-      const now = tog.getAttribute("aria-expanded") !== "true";
-      tog.setAttribute("aria-expanded", String(now)); tog.setAttribute("aria-label", now ? "Mbyll përmbajtjen" : "Shfaq përmbajtjen");
-      lsSet("open." + key, now);
-      if (FX.learn) FX.learn.pref("lexo", key, now ? 1 : -1);
-      H.toggle(now);
-    });
-    return div;
-  }
-
-  /* ---------- Emerge: si lindin elementet (sipas videos referencë, frame pas frame) ----------
-     1. farë: pikë xhami në buzën e burimit (koka, ose elementi para tij);
-     2. kontur: pika rritet në formën e elementit si kontur transparent me buzë drite, e lidhur me qafë me burimin;
-     3. motra anash lind nga ana e elementit të mëparshëm, qafa hollohet dhe këputet;
-     4. materiali (sfondi origjinal i elementit) derdhet brenda konturit me front të ndritshëm; përmbajtja shfaqet me frontin;
-     5. pika e radhës varet nga buza e poshtme dhe bëhet elementi tjetër.
-     Mbyllja është e njëjta kohë mbrapsht: materiali tërhiqet, konturi tkurret dhe shkrihet në burim.
-     Koha drejtohet nga shpejtësi me sustë: ndërprerja ruan pozicionin dhe shpejtësinë, pa rinisje. */
-  const MATS = ".door, .qk, .kn-cta, .card, .set-sec, .news-card, .note-card, .tile, .gzc, .list-item, .site-link, .today-card, .fast-card, .hub-card";
-  function pourPath(x, y, w, h, r, b) {
-    const a = Math.min(r * 1.2, w / 2, h / 2), k = a * 0.64, X = x + w, Y = y + h, sY = Math.max(y + a, Y - b);
-    return `M${f1(x + a)} ${f1(y)}H${f1(X - a)}C${f1(X - a + k)} ${f1(y)} ${f1(X)} ${f1(y + a - k)} ${f1(X)} ${f1(y + a)}V${f1(sY)}` +
-      `C${f1(X)} ${f1(sY + b * 0.9)} ${f1(X - w * 0.22)} ${f1(Y + b * 0.25)} ${f1(x + w / 2)} ${f1(Y + b * 0.25)}` +
-      `C${f1(x + w * 0.22)} ${f1(Y + b * 0.25)} ${f1(x)} ${f1(sY + b * 0.9)} ${f1(x)} ${f1(sY)}V${f1(y + a)}C${f1(x)} ${f1(y + a - k)} ${f1(x + a - k)} ${f1(y)} ${f1(x + a)} ${f1(y)}Z`;
-  }
-  let emUid = 0;
-  class Emerge {
-    /* o: head (elementi burim) ose origin {x,y}; box; item (selektor ose listë); fixed (shtresë mbi ekran, për hyrjen në faqe);
-       once (pas formimit hiqet çdo gjurmë); rate (shpejtësia), space (afërsia në zinxhir) */
-    constructor(el, o) {
-      this.el = el; this.hd = o.head || null; this.origin = o.origin || null; this.box = o.box || el; this.sel = o.item;
-      this.rate = o.rate || 1.2; this.space = o.space || 1; this.once = !!o.once; this.fixed = !!o.fixed;
-      const sv = svgEl("svg", { class: "fx-em " + (this.fixed ? "fx-em-fixed" : "fx-em-skin"), "aria-hidden": "true", focusable: "false" });
-      const defs = svgEl("defs"), g = svgEl("g");
-      sv.append(defs, g);
-      (this.fixed ? document.body : el).append(sv);
-      this.skin = { svg: sv, defs, g, id: "fxe" + ++emUid };
-      this.T = 0; this.v = 0; this.dir = 0; this.total = 1; this.items = []; this.running = false; this.speed = 0; this.dead = false;
-      if (this.fixed) {
-        this.onScroll = () => { if (!this.dead) { this.measure(); this.draw(); } };
-        addEventListener("scroll", this.onScroll, { passive: true, capture: true });
-      } else {
-        this.ro = new ResizeObserver(() => { if (!this.box.hidden && this.items.length) { this.measure(); this.draw(); } });
-        this.ro.observe(el);
-      }
-      this.open = !!o.open;
-      if (this.open) {
-        this.prepare();
-        if (o.arrive && !FX.reduced()) { this.T = 0; this.draw(); requestAnimationFrame(() => this.go(1)); }
-        else { this.T = this.total; this.draw(); if (this.once) this.stop(); }
-      } else this.box.hidden = true;
-    }
-    prepare() { this.box.hidden = false; this.build(); this.measure(); }
-    build() {
-      this.skin.g.replaceChildren(); this.skin.defs.replaceChildren();
-      const list = Array.isArray(this.sel) ? this.sel : $$(this.sel, this.box);
-      this.items = list.filter((x) => !x.hidden && x.isConnected).map((el, i) => {
-        const id = `${this.skin.id}-${i}`;
-        // qafa: e njëjta lëndë si karta, e dukshme vetëm në hapësirën mes burimit dhe kartës
-        const cp = svgEl("clipPath", { id: id + "c" }), cr = svgEl("rect", { x: "0", y: "0", width: "0", height: "0" });
-        cp.append(cr); this.skin.defs.append(cp);
-        const neck = svgEl("path", { class: "fx-em-neck", "clip-path": `url(#${id}c)` });
-        const mat = el.matches(MATS + ", .fx-cl, .fx-cl-head, .fx-sub, .fx-h, .jr-card, .nt-b, .fb-book");
-        if (mat) this.skin.g.append(neck);
-        const W = el.offsetWidth, Hh = el.offsetHeight, ar = W / Math.max(1, Hh), big = W * Hh > 90000;
-        const mode = el.matches(".jr-card, .nt-b, .list-item, .fx-sub, .site-link, .saint-chip, .today-read, .hub-h") || (ar > 3.2 && Hh < 90) ? "pill"
-          : el.matches(".qk, .tile, .medal, .fb-book") || (ar > 0.7 && ar < 1.45) ? "bloom"
-          : W > 280 && Hh > 110 ? "pour" : "bud";
-        const ico = mode === "bloom" ? el.querySelector(".dm, .jr-ic, .fb-cover i, svg, img") : null;
-        return { el, i, neck, cr, mat, big, mode, ico, st: { on: true } };
-      });
-    }
-    measure() {
-      const B = this.fixed ? { left: 0, top: 0, width: innerWidth, height: innerHeight } : this.el.getBoundingClientRect(); this.B = B;
-      const rel = (r) => ({ x: r.left - B.left, y: r.top - B.top, w: r.width, h: r.height });
-      if (this.hd) {
-        this.H = rel(this.hd.getBoundingClientRect());
-        this.H.r = Math.min(parseFloat(getComputedStyle(this.hd).borderTopLeftRadius) || 22, this.H.h / 2);
-      } else { const O = this.origin || { x: innerWidth / 2, y: 0 }; this.H = { x: O.x - B.left - 14, y: O.y - B.top - 14, w: 28, h: 28, r: 14 }; }
-      this.items.forEach((it) => {
-        const r = rel(it.el.getBoundingClientRect());
-        r.r = Math.min(parseFloat(getComputedStyle(it.el).borderTopLeftRadius) || 0, r.h / 2, r.w / 2);
-        if (r.r < 6) r.r = Math.min(14, r.h / 2, r.w / 2);
-        it.R = r;
-        if (it.ico && it.ico.isConnected) { const q = it.ico.getBoundingClientRect(); it.c = { x: q.left - B.left + q.width / 2, y: q.top - B.top + q.height / 2 }; }
-        else it.c = { x: r.x + r.w / 2, y: r.y + r.h / 2 };
-      });
-      this.relate();
-      this.skin.svg.setAttribute("viewBox", `0 0 ${f1(B.width)} ${f1(B.height)}`);
-    }
-    // burimi i secilit: elementi para tij në të njëjtin rresht (lind anash), ose ai sipër me mbivendosjen më të madhe, ose koka
-    relate() {
-      const rows = [], sp = this.space;
-      this.items.forEach((it) => { let row = rows.find((r) => Math.abs(r.y - it.R.y) < 8); if (!row) rows.push((row = { y: it.R.y, list: [] })); row.list.push(it); });
-      rows.sort((p, q) => p.y - q.y); rows.forEach((r) => r.list.sort((p, q) => p.R.x - q.R.x));
-      let end = 0;
-      rows.forEach((row, ri) => row.list.forEach((it, j) => {
-        if (j > 0) { it.src = row.list[j - 1]; it.dir = "right"; it.s = it.src.s + 0.34 * sp; }
-        else if (ri > 0) {
-          let best = rows[ri - 1].list[0], ov = -1e9;
-          rows[ri - 1].list.forEach((q) => { const o = Math.min(it.R.x + it.R.w, q.R.x + q.R.w) - Math.max(it.R.x, q.R.x); if (o > ov) { ov = o; best = q; } });
-          it.src = best; it.dir = "down"; it.s = best.s + 0.44 * sp;
-        } else { it.src = null; it.dir = "down"; it.s = 0; }
-        end = Math.max(end, it.s);
-      }));
-      if (end > 1.7) { const k = 1.7 / end; this.items.forEach((it) => { it.s *= k; }); end = 1.7; }
-      this.total = end + 1;
-    }
-    clearItem(it) {
-      it.neck.setAttribute("d", "");
-      const e = it.el.style; e.clipPath = ""; e.webkitClipPath = ""; e.webkitMaskImage = ""; e.maskImage = ""; e.filter = ""; e.visibility = "";
-    }
-    /* Çdo kartë: pikë në buzën e burimit → rritet si lëng (së pari në trashësi, pastaj në gjatësi), e lidhur me burimin
-       me qafë nga e njëjta lëndë → qafa hollohet dhe këputet → forma mbush kartën dhe përmbajtja qartësohet.
-       Karta e vërtetë shfaqet brenda formës (clip-path), kështu teksti dhe ikonat nuk deformohen kurrë. */
-    draw() {
-      for (const it of this.items) {
-        const R0 = it.R; if (!R0) continue;
-        const u = clamp(this.T - it.s, 0, 1), e = it.el.style;
-        const S = it.src ? it.src.cur || it.src.R : this.H;
-        if (u <= 0.001) { it.cur = null; it.neck.setAttribute("d", ""); e.clipPath = e.webkitClipPath = "inset(50%)"; e.visibility = "hidden"; e.filter = ""; continue; }
-        if (u >= 0.999) { it.cur = R0; this.clearItem(it); continue; }
-        e.visibility = "";
-        let sx, sy;
-        if (it.dir === "right") { sx = S.x + S.w; sy = clamp(R0.y + R0.h / 2, S.y + 12, S.y + S.h - 12); }
-        else { sx = clamp(R0.x + R0.w / 2, S.x + 18, S.x + S.w - 18); sy = S.y + S.h; }
-        const seed = 14, X1 = R0.x + R0.w, Y1 = R0.y + R0.h;
-        let cur, custom = null, neck = true;
-        const mode = it.dir === "right" ? "bud" : it.mode;
-        if (mode === "pill") {
-          // pika bëhet rreth te fillimi i rreshtit, pastaj zgjatet në kapsulë; qoshet qetësohen në fund
-          const hh = lerp(seed, R0.h, sm(0, 0.36, u)), ww = lerp(hh, R0.w, sm(0.22, 0.78, u));
-          const cy = lerp(sy + hh / 2, R0.y + R0.h / 2, sm(0, 0.42, u));
-          cur = { x: R0.x, y: cy - hh / 2, w: Math.max(hh, ww), h: hh, r: lerp(hh / 2, Math.max(R0.r, 8), sm(0.78, 0.98, u)) };
-        } else if (mode === "bloom") {
-          // rreth që lulëzon nga medaljoni dhe mbush kartën (rrethi → katror i butë)
-          const c = it.c, far = Math.max(Math.hypot(c.x - R0.x, c.y - R0.y), Math.hypot(X1 - c.x, c.y - R0.y), Math.hypot(c.x - R0.x, Y1 - c.y), Math.hypot(X1 - c.x, Y1 - c.y));
-          const rho = lerp(seed / 2, far, sm(0.04, 0.88, u));
-          const x0 = Math.max(R0.x, c.x - rho), y0 = Math.max(R0.y, c.y - rho), x1 = Math.min(X1, c.x + rho), y1 = Math.min(Y1, c.y + rho);
-          const w = x1 - x0, h = y1 - y0;
-          cur = { x: x0, y: y0, w, h, r: lerp(Math.min(rho, w / 2, h / 2), Math.max(R0.r, 10), sm(0.5, 0.92, u)) };
-        } else if (mode === "pour") {
-          // lëngu derdhet nga buza e sipërme: gjerësia vjen e para, buza e poshtme fryhet si pikë dhe qetësohet
-          const ww = lerp(R0.w * 0.55, R0.w, sm(0, 0.3, u)), hh = lerp(seed, R0.h, sm(0.04, 0.86, u));
-          cur = { x: R0.x + (R0.w - ww) / 2, y: R0.y, w: ww, h: hh, r: Math.max(R0.r, 10) };
-          const bulge = Math.min(26, hh * 0.35) * (1 - sm(0.66, 0.95, u));
-          if (bulge > 0.3) custom = pourPath(cur.x - R0.x, 0, ww, hh, cur.r, bulge);
-          neck = !!it.src && it.src.R.y + it.src.R.h <= R0.y + 2;
-        } else {
-          const gh = sm(0.0, 0.5, u), gw = sm(0.08, 0.7, u), gp = sm(0.0, 0.6, u);
-          const w = lerp(seed, R0.w, gw), h = lerp(seed, R0.h, gh);
-          const cx = lerp(sx + (it.dir === "right" ? seed / 2 : 0), R0.x + R0.w / 2, gp);
-          const cy = lerp(sy + (it.dir === "down" ? seed / 2 : 0), R0.y + R0.h / 2, gp);
-          cur = { x: cx - w / 2, y: cy - h / 2, w, h, r: Math.min(Math.max(R0.r, 10), w / 2, h / 2) };
-        }
-        it.cur = cur;
-        let hw = 0;
-        if (neck && (it.src || this.hd)) {
-          const gap = Math.max(0, it.dir === "right" ? cur.x - (S.x + S.w) : cur.y - (S.y + S.h));
-          hw = waist(it.st, gap, Math.min(cur.w, cur.h, (it.dir === "right" ? S.h : S.w) * 0.5), this.speed, "bridged", 40);
-          hw *= 1 - sm(0.36, 0.66, u); if (hw < 0.4) hw = 0;
-        }
-        // forma në koordinatat e kartës; në fund zgjerohet që të dalë edhe hija pa kërcim
-        const pad = 30 * sm(0.84, 1, u);
-        let cp;
-        if (custom && pad <= 0.2) cp = custom;
-        else {
-          const C2 = pad > 0.2 ? { x: cur.x - pad, y: cur.y - pad, w: cur.w + 2 * pad, h: cur.h + 2 * pad, r: cur.r + pad } : cur;
-          const sh = (r) => ({ x: r.x - R0.x, y: r.y - R0.y, w: r.w, h: r.h, r: r.r });
-          cp = bud(it.dir, sh(S), sh(C2), hw).fill;
-        }
-        e.clipPath = e.webkitClipPath = `path('${cp}')`;
-        if (it.mat && hw > 0) {
-          it.neck.setAttribute("d", bud(it.dir, S, cur, hw).fill);
-          if (it.dir === "right") {
-            const x0 = S.x + S.w - 3;
-            it.cr.setAttribute("x", f1(x0)); it.cr.setAttribute("width", f1(Math.max(1, cur.x + 4 - x0)));
-            it.cr.setAttribute("y", f1(Math.min(S.y, cur.y) - 12)); it.cr.setAttribute("height", f1(Math.max(S.y + S.h, cur.y + cur.h) - Math.min(S.y, cur.y) + 24));
-          } else {
-            const y0 = S.y + S.h - 3, xa = Math.min(S.x, cur.x) - 12;
-            it.cr.setAttribute("y", f1(y0)); it.cr.setAttribute("height", f1(Math.max(1, cur.y + 4 - y0)));
-            it.cr.setAttribute("x", f1(xa)); it.cr.setAttribute("width", f1(Math.max(S.x + S.w, cur.x + cur.w) + 12 - xa));
-          }
-        } else it.neck.setAttribute("d", "");
-        if (!it.big) { const bl = 5 * (1 - sm(0.4, 0.97, u)); e.filter = bl > 0.15 ? `blur(${bl.toFixed(2)}px)` : ""; }
-      }
-    }
-    go(dirn) {
-      this.dir = dirn ? 1 : -1;
-      if (FX.reduced()) { this.T = this.dir > 0 ? this.total : 0; this.draw(); this.finish(); return; }
-      if (this.running) return;
-      this.running = true;
-      const vs = new Spring(this.v, { k: 120, c: 22 });   // nis butë, si lëng që merr hov
-      Clock.add((dt) => {
-        if (this.dead) { this.running = false; return false; }
-        vs.to(this.dir * (this.dir > 0 ? this.rate : this.rate * 1.2)); vs.step(dt); this.v = vs.x;
-        const prev = this.T;
-        this.T = clamp(this.T + (this.v * dt) / 1000, 0, this.total);
-        this.speed = (Math.abs(this.T - prev) / Math.max(dt, 1)) * 1000 * 140;
-        this.draw();
-        if ((this.dir > 0 && this.T >= this.total) || (this.dir < 0 && this.T <= 0)) { this.v = 0; vs.set(0); this.running = false; this.finish(); return false; }
-        return true;
-      });
-    }
-    finish() {
-      if (this.once && this.dir > 0) { this.stop(); return; }
-      if (this.dir < 0 && this.T <= 0) {
-        const fl = FLIP.first(this.el);
-        this.box.hidden = true;
-        this.items.forEach((it) => this.clearItem(it));
-        fl.play();
-      }
-    }
-    stop() {
-      this.dead = true;
-      this.items.forEach((it) => this.clearItem(it));
-      if (this.onScroll) removeEventListener("scroll", this.onScroll, { capture: true });
-      if (this.ro) this.ro.disconnect();
-      this.skin.svg.remove();
-    }
-    toggle(open) {
-      this.open = open;
-      if (open && this.box.hidden) {
-        const fl = FLIP.first(this.el);
-        this.box.hidden = false; this.build(); this.measure();
-        this.T = 0; this.v = 0; this.draw();
-        fl.play();
-      }
-      this.go(open ? 1 : 0);
-    }
-  }
-  FX.Emerge = Emerge;
-
-  /* ---------- Grupet: çdo seksion me tituj (p.sh. «Lutja» te Shpirti) bëhet një sipërfaqe e vetme;
-     kur preket, dyert e tij lindin prej saj (Emerge) dhe kur preket përsëri, kthehen e shkrihen në të.
-     Asgjë nuk lëviz nga moduli i vet; renditja dhe lidhjet mbeten të njëjtat. */
-  let clUid = 0;
-  const CL_H = "h2.hub-h, h3.hub-h, h3.jr-sec", CL_BOX = ".doors, .jr-list, .nt-list", CL_IT = ".door, .jr-card, .nt-b";
-  const itemsOf = (box) => [...box.children].filter((d) => d.matches(CL_IT) && !d.hidden);
-  const titleOf = (d) => ((d.querySelector("b") || d.querySelector("span") || d).textContent || "").trim().split("\n")[0].trim();
-  function clusterize(root) {
-    const cands = $$(CL_BOX, root).filter((box) => {
-      if (box.dataset.fxcl || box.closest(".fx-cl")) return false;
-      const h = box.previousElementSibling;
-      return !!h && h.matches(CL_H) && itemsOf(box).length >= 2 && !box.querySelector(".fx-h");
-    });
-    // një seksion i vetëm nuk mblidhet: do të fshihte gjithë përmbajtjen e faqes
-    if (cands.length + $$(".fx-cl", root).length < 2) return;
-    cands.forEach((box) => {
-      const h = box.previousElementSibling, doors = itemsOf(box);
-      box.dataset.fxcl = "1";
-      const title = h.textContent.trim();
-      const mod = (location.hash.split("/")[1] || "kreu").split("?")[0];
-      const key = "cl." + mod + "." + title.toLowerCase().replace(/\s+/g, "-");
-      const back = doors.some((d) => d.getAttribute("href") && d.getAttribute("href") === prevHash);
-      const open = back || lsGet("open." + key, false) === true;
-      const cl = document.createElement("section");
-      cl.className = "fx-cl";
-      box.id = box.id || "fxcl-" + ++clUid + "-b";
-      const head = document.createElement("button");
-      head.type = "button"; head.className = "fx-cl-head";
-      head.setAttribute("aria-expanded", String(open)); head.setAttribute("aria-controls", box.id);
-      const icoOf = (d) => d.querySelector(".dm svg, svg.jr-ic, svg, img");
-      const dm = document.createElement("i"); dm.className = "dm";
-      const hs = h.querySelector("svg") || icoOf(doors[0]); if (hs) dm.append(hs.cloneNode(true));
-      const tx = document.createElement("span"); tx.className = "fx-cl-t";
-      const b = document.createElement("b"); b.textContent = title;
-      const names = doors.map(titleOf).filter(Boolean);
-      const sm2 = document.createElement("small"); sm2.textContent = names.slice(0, 4).join(" · ") + (names.length > 4 ? ` · +${names.length - 4}` : "");
-      tx.append(b, sm2);
-      const stack = document.createElement("span"); stack.className = "fx-cl-stack"; stack.setAttribute("aria-hidden", "true");
-      doors.slice(0, 4).forEach((d) => {
-        const m = d.querySelector(".dm");
-        if (m) { const c = m.cloneNode(true); c.classList.add("fx-cl-mini"); c.removeAttribute("id"); stack.append(c); return; }
-        const ic = icoOf(d); if (!ic) return;
-        const c = document.createElement("i"); c.className = "dm fx-cl-mini"; c.append(ic.cloneNode(true)); stack.append(c);
-      });
-      const chev = document.createElement("span"); chev.className = "fx-cl-chev"; chev.setAttribute("aria-hidden", "true");
-      chev.innerHTML = `<svg viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-      head.append(dm, tx, stack, chev);
-      h.classList.add("fx-vh");
-      h.replaceWith(cl);
-      cl.append(h, head, box);
-      const E = new Emerge(cl, { head, box, item: CL_IT.split(", ").map((x) => ":scope > " + x).join(", "), open, arrive: false });
-      head.addEventListener("click", () => {
-        const now = head.getAttribute("aria-expanded") !== "true";
-        head.setAttribute("aria-expanded", String(now));
-        lsSet("open." + key, now);
-        if (FX.learn) FX.learn.pref(mod, key, now ? 1 : -1);
-        E.toggle(now);
-      });
-    });
-  }
-  FX.clusterize = clusterize;
-
-  /* ---------- FLIP: rirrjedhje reale e fqinjëve (vetëm zhvendosje, kurrë shkallëzim i tekstit) ---------- */
-  const FLIP = {
-    first(el) {
-      const box = el.parentElement, sibs = box ? [...box.children].filter((x) => x !== el) : [];
-      const after = [...sibs, ...(box && box.parentElement ? [...box.parentElement.children].filter((x) => x !== box && x.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_PRECEDING) : [])];
-      const first = new Map(after.map((x) => [x, x.getBoundingClientRect()]));
-      return {
-        play() {
-          const moves = [];
-          first.forEach((r0, x) => { const r1 = x.getBoundingClientRect(); const dx = r0.left - r1.left, dy = r0.top - r1.top; if (Math.abs(dx) + Math.abs(dy) > 0.5) moves.push({ x, sx: new Spring(dx, { k: 420, c: 40 }), sy: new Spring(dy, { k: 420, c: 40 }) }); });   // fqinjët lirojnë vendin para se të shfaqet përmbajtja e re
-          if (!moves.length) return;
-          moves.forEach((m) => { m.sx.to(0); m.sy.to(0); m.x.style.transform = `translate3d(${m.sx.x}px,${m.sy.x}px,0)`; });
-          Clock.add((dt) => {
-            let busy = false;
-            moves.forEach((m) => { const a = m.sx.step(dt), b = m.sy.step(dt); busy = busy || !a || !b; m.x.style.transform = a && b ? "" : `translate3d(${m.sx.x.toFixed(2)}px,${m.sy.x.toFixed(2)}px,0)`; });
-            return busy;
-          });
-        },
-      };
-    },
-  };
-  FX.flip = FLIP;
-
-  /* ---------- Kalendari: buza e kartës bëhet valë e butë rreth medaljonit (si buza rreth butonit në videon referencë).
-     Medaljoni ngrihet nga brenda kartës dhe e shtyn sipërfaqen lart; kur shtypet, ulet dhe valët ndjekin me elasticitet. */
-  function waveCard(x, y0, w, h, r, cx, A, sl, sr) {
-    const E = (t) => y0 - A * Math.exp(-(((t - cx) / (t < cx ? sl : sr)) ** 2));
-    const dE = (t) => (E(t + 0.5) - E(t - 0.5));
-    const a = Math.min(r * 1.2, w / 2, h / 2), k = a * 0.64, X = x + w, Y = y0 + h;
-    const pts = []; const n = Math.max(8, Math.round((w - 2 * a) / 6));
-    for (let i = 0; i <= n; i++) { const t = x + a + ((w - 2 * a) * i) / n; pts.push([t, E(t)]); }
-    const L = pts[0], Rt = pts[pts.length - 1];
-    let d = `M${f1(x)} ${f1(L[1] + a)}C${f1(x)} ${f1(L[1] + a - k)} ${f1(L[0] - k)} ${f1(L[1] - dE(L[0]) * k)} ${f1(L[0])} ${f1(L[1])}`;
-    for (let i = 0; i < pts.length - 1; i++) {
-      const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(pts.length - 1, i + 2)];
-      d += `C${f1(p1[0] + (p2[0] - p0[0]) / 6)} ${f1(p1[1] + (p2[1] - p0[1]) / 6)} ${f1(p2[0] - (p3[0] - p1[0]) / 6)} ${f1(p2[1] - (p3[1] - p1[1]) / 6)} ${f1(p2[0])} ${f1(p2[1])}`;
-    }
-    d += `C${f1(Rt[0] + k)} ${f1(Rt[1] + dE(Rt[0]) * k)} ${f1(X)} ${f1(Rt[1] + a - k)} ${f1(X)} ${f1(Rt[1] + a)}`;
-    d += `V${f1(Y - a)}C${f1(X)} ${f1(Y - a + k)} ${f1(X - a + k)} ${f1(Y)} ${f1(X - a)} ${f1(Y)}H${f1(x + a)}C${f1(x + a - k)} ${f1(Y)} ${f1(x)} ${f1(Y - a + k)} ${f1(x)} ${f1(Y - a)}Z`;
-    return d;
-  }
-  FX.waveCard = waveCard;
-  function nestCard(card) {
-    if (card.dataset.fxn) return;
-    const med = $(".dm", card); if (!med) return;
-    card.dataset.fxn = "1"; card.classList.add("fx-nest");
-    const skin = makeSkin(card, "fx-nest-skin");
-    const path = svgEl("path", { class: "fx-mat" }), rim = svgEl("path", { class: "fx-rim", fill: "none" });
-    skin.gf.append(path); skin.gs.append(rim);
-    const rise = new Spring(0, { k: 165, c: 19 });   // pak elasticitet: sipërfaqja «lëkundet» një herë dhe qetësohet
-    let G = null, busy = false;
-    const measure = () => {
-      const W = card.offsetWidth, Hh = card.offsetHeight;
-      const mc = med.offsetTop + med.offsetHeight / 2, rc = med.offsetWidth / 2 + 6;
-      G = { w: W, h: Hh, cx: med.offsetLeft + med.offsetWidth / 2, cy: mc, rc, y0: mc + 6 };
-      skin.svg.setAttribute("viewBox", `0 0 ${f1(W)} ${f1(Hh)}`);
-      draw();
-    };
-    const draw = () => {
-      if (!G) return;
-      const r = rise.x, drop = (1 - r) * (G.rc + 10), cyc = G.cy + drop;
-      const A = Math.max(0, G.y0 - cyc + G.rc + 5);
-      const d = waveCard(0, G.y0, G.w, G.h - G.y0, 22, G.cx, A, G.rc * 1.3, G.rc * 1.75);
-      path.setAttribute("d", d); rim.setAttribute("d", d);
-      med.style.transform = drop > 0.05 ? `translate3d(0,${drop.toFixed(2)}px,0)` : "";
-      med.style.opacity = sm(0, 0.35, r).toFixed(3);
-    };
-    const play = (to) => { rise.to(to); if (busy) return; busy = true; Clock.add((dt) => { const done = rise.step(dt); draw(); if (done) busy = false; return !done; }); };
-    new ResizeObserver(measure).observe(card);
-    measure();
-    if (FX.reduced()) { rise.set(1); draw(); } else setTimeout(() => play(1), 140 * Clock.factor);
-    // prekja: medaljoni zhytet pak dhe vala ulet; lëshimi e ngre përsëri
-    card.addEventListener("pointerdown", () => play(0.72), { passive: true });
-    const up = () => play(1);
-    card.addEventListener("pointerup", up, { passive: true }); card.addEventListener("pointercancel", up, { passive: true }); card.addEventListener("pointerleave", up, { passive: true });
-  }
-
   /* ---------- Panelet e lëngshme nga buza (të gjitha .sheet ekzistuese) ----------
      Paneli lind si menisk nga buza e poshtme; dialogët në mes lindin nga kontrolli që i hapi.
      Mbyllja: një kopje pa prekje e përmbajtjes tkurret mbrapsht në buzë (morfogjeneza e kundërt). */
@@ -807,12 +333,14 @@
 
   /* ---------- Kalimi i përbashkët: dera/karta bëhet faqja (dhe kthehet në derë) ----------
      Sipërfaqja lind nga elementi i prekur dhe zgjerohet në panel; teksti dhe imazhet e reja nuk shkallëzohen. */
+
   const XFER_SEL = ".door, .fx-hd, .fx-sub, .qk, .kn-cta, .tile, .gzc, .hub-card, .set-link";
   const Xfer = { el: null, path: null, S: null, a: null, pending: null };
   // çdo lidhje brenda aplikacionit që ka sipërfaqe (kartë, rresht, buton me ikonë) bëhet burim i kalimit
   const NOX = ".nav, .feed, .back-btn, .seg, .sheet, [data-noxfer]";
   const hostOf = (a) => {
-    if (!a || a.closest(NOX)) return null;
+    // kartat me formë lindin vetë nga simboli: pa sipërfaqen drejtkëndore të kalimit (që sillte formën e vjetër)
+    if (!a || a.closest(NOX) || a.closest("[data-fluid-preserve], [data-probe], .v8-budded")) return null;
     const h = a.matches(XFER_SEL) ? a : a.closest(XFER_SEL);
     if (h) return h;
     const r = a.getBoundingClientRect();
@@ -916,24 +444,6 @@
   })();
   FX.scrollFlow = ScrollFlow;
 
-  function reveal(root, origin) {
-    if (!root || FX.reduced() || R.classList.contains("fx-calm")) return;
-    if (root.__fxEm) { root.__fxEm.stop(); root.__fxEm = null; }
-    const vis = [];
-    const take = (el) => {
-      if (el.matches("svg, script, style, template, .fx-vh, [hidden]")) return;
-      const r = el.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > innerHeight || r.width < 2 || r.height < 2) return;
-      vis.push(el);
-    };
-    [...root.children].forEach((el) => { if (el.matches(".doors, .qks")) [...el.children].forEach(take); else take(el); });
-    if (!vis.length) return;
-    const o = origin ? { x: origin.x, y: origin.y } : { x: innerWidth / 2, y: 0 };
-    root.__fxEm = new Emerge(root, { item: vis.slice(0, 14), origin: o, fixed: true, once: true, rate: 1.75, space: 0.6, open: true, arrive: true });
-  }
-
-  FX.reveal = reveal;
-
   /* ---------- Kthimi: faqja tkurret mbrapsht në derën nga erdhi ---------- */
   function backXfer(fromHash) {
     if (!fromHash || FX.reduced() || FX.q < 1) return false;
@@ -964,14 +474,14 @@
     $$("[style*='background-image']", root).forEach((el) => {
       if (el.classList.contains("reel-bg") || el.dataset.fxp) return;
       const src = el.dataset.ic || el.style.backgroundImage;
-      if (!ICON_RX.test(src || "")) return;
+      if (!el.closest("[data-artwork=sacred]") && !ICON_RX.test(src || "")) return;
       el.dataset.fxp = "1";
       el.style.backgroundSize = "contain"; el.style.backgroundRepeat = "no-repeat"; el.style.backgroundPosition = "center";
       const url = el.dataset.ic || (/url\(["']?([^"')]+)/.exec(el.style.backgroundImage) || [])[1];
       if (FX.palette && url) FX.palette(url).then((p) => { if (p) el.style.backgroundColor = p.k; });
     });
     $$("img", root).forEach((im) => {
-      if (im.dataset.fxp || !ICON_RX.test(im.getAttribute("src") || im.dataset.src || "")) return;
+      if (im.dataset.fxp || !im.closest("[data-artwork=sacred]") && !ICON_RX.test(im.getAttribute("src") || im.dataset.src || "")) return;
       if (getComputedStyle(im).objectFit === "cover") { im.dataset.fxp = "1"; im.style.objectFit = "contain"; }
     });
   }
@@ -993,7 +503,7 @@
     if (mqT) return;
     mqT = requestAnimationFrame(() => {
       mqT = 0;
-      [$(".pane-list"), $(".pane-main")].forEach((p) => { if (!p) return; try { protectIcons(p); tintCards(p); $$(".doors", p).forEach(composeDoors); $$(".qk-wide", p).forEach(nestCard); $$(".qks", p).forEach(composeQks); clusterize(p); unclip(p); } catch (e) { /* */ } });
+      [$(".pane-list"), $(".pane-main")].forEach((p) => { if (!p) return; try { const g = groupify(p); if (g) window.FluidHost.mount(g); if (!FX.learn?.privateRoute?.(location.hash)) { protectIcons(p); tintCards(p); unclip(p); } } catch (e) { /* */ } });
     });
   });
   /* Vetëkorrigjimi i tekstit: asnjë fjali e prerë me «…» ose e fshehur. Teksti që nuk hyn në një rresht
@@ -1015,15 +525,79 @@
     }
   }
   FX.unclip = unclip;
+
+  /* Grupet kudo: çdo seksion me titull (titull + dyer/lista) dhe çdo rubrikë e palosshme (details.ks-cat) bëhet një kartë
+     grupi. Prekja e kartës shpalos nënfaqet poshtë saj (FluidHost); prekja e një nënfaqeje hap faqen. Origjinalet mbeten
+     në vend, të fshehura, me lidhjet, kërkimin dhe veprimet e tyre (nënfaqja thërret elementin origjinal). */
+  const G_ITEMS = ":scope > a, :scope > button";
+  // ekranet me të dhëna personale nuk ndryshohen (si te FluidHost); Shpirti si faqe lejohet, pa u mësuar
+  const G_PRIV = /^(rrefimi|shqyrtimi|shenime|diptiket|kungimi|kanuni|mjekesia|autori|au-|mbrojtesi|emri|sfida|lutja|kathizma)/;
+  const gText = (el, sel) => { const n = el.querySelector(sel); return n ? n.textContent.trim().replace(/\s+/g, " ") : ""; };
+  const gLabel = (d) => gText(d, "b") || gText(d, "span") || d.textContent.trim().replace(/\s+/g, " ");
+  const gIcon = (d) => { const m = d.querySelector(".dm"); if (m) return m.innerHTML; const s = d.querySelector("svg"); return s ? s.outerHTML : ""; };
+  const gRel = (d) => ({ route: d.getAttribute("href") || "#", label: gLabel(d), icon: gIcon(d), invoke: d.matches("a[href]") ? null : () => d.click() });
+  function gDoor(id, ic, title, sub, rel) {
+    const a = document.createElement("a");
+    a.className = "door fx-group"; a.href = location.hash || "#/"; a.dataset.noxfer = "";
+    a.innerHTML = `<i class="dm"></i><b></b>${sub ? "<small></small>" : ""}`;
+    a.firstChild.innerHTML = ic; a.querySelector("b").textContent = title; if (sub) a.querySelector("small").textContent = sub;
+    window.FluidHost.register(a, { id, kind: "navigation", relationships: rel });
+    return a;
+  }
+  function groupify(root) {
+    if (!root || !window.FluidHost || FX.q < 1 || G_PRIV.test((location.hash || "").replace(/^#\/?/, ""))) return null;
+    const here = (location.hash || "#/").split("?")[0];
+    let made = null;
+    // A. seksionet: titull + kuti me dyer, të paktën dy seksione në faqe
+    const secs = $$("h2.hub-h, h3.hub-h", root).filter((h) => {
+      const box = h.nextElementSibling;
+      return box && !h.classList.contains("fx-grouped") && box.matches(".doors, .nt-list, .jr-list") && !box.closest(".fx-groups, [data-fluid-preserve]") &&
+        !box.querySelector(".v8-unit") && $$(G_ITEMS, box).filter((d) => !d.hidden).length >= 2;
+    });
+    if (secs.length >= 2) {
+      const wrap = document.createElement("div"); wrap.className = "doors fx-groups"; wrap.setAttribute("data-fluid-group", "");
+      secs.forEach((h) => {
+        const box = h.nextElementSibling, items = $$(G_ITEMS, box).filter((d) => !d.hidden);
+        const title = h.textContent.trim().replace(/\s+/g, " ");
+        wrap.append(gDoor("grp:" + here + ":" + title, h.querySelector("svg") ? h.querySelector("svg").outerHTML : gIcon(items[0]), title,
+          items.map(gLabel).filter(Boolean).join(" · "), items.map(gRel)));
+        h.classList.add("fx-grouped"); box.classList.add("fx-grouped");
+      });
+      secs[0].before(wrap); made = wrap;
+    }
+    // C. kartat-thirrje (Kinemaja, Argëtohu dhe Mëso, Shërbesat live, Shkolla, Programi): e njëjta logjikë si dyert
+    $$(".gzc-list, .kl-list, .nt-list", root).forEach((c) => { if (!c.hasAttribute("data-fluid-group") && !c.closest("[data-fluid-preserve]")) { c.setAttribute("data-fluid-group", ""); made = made || c; } });
+    $$("a.kn-cta, a.game-cta, button.mtf-open", root).forEach((a) => { if (a.closest("[data-fluid-group], [data-fluid-preserve]")) return;
+      const w = document.createElement("div"); w.className = "doors fx-solo"; w.setAttribute("data-fluid-group", ""); a.before(w); w.append(a); made = made || w; });
+    $$(".ch-new", root).forEach((c) => { if (!c.hasAttribute("data-fluid-group")) { c.setAttribute("data-fluid-group", ""); made = made || c; } });
+    // B. rubrikat e palosshme (Kisha, Biblioteka): përmbledhja bëhet kartë, lidhjet bëhen nënfaqe
+    $$("details.ks-cat", root).forEach((d) => {
+      if (d.dataset.grp || d.closest("[data-fluid-preserve]")) return;
+      const host = d.parentElement, sum = d.querySelector("summary"); if (!host || !sum) return;
+      const items = $$(".site-links > a, .site-links > button, .kl-list > a, .kl-list > button", d);
+      if (!items.length) return;
+      let wrap = host._fxg;
+      if (!wrap || !wrap.isConnected) { wrap = document.createElement("div"); wrap.className = "doors fx-groups"; wrap.setAttribute("data-fluid-group", ""); host.before(wrap); host._fxg = wrap; host.classList.add("fx-grouped-host"); }
+      const title = gText(sum, "b") || sum.textContent.trim();
+      const door = gDoor("grp:" + here + ":" + title, sum.querySelector("svg") ? sum.querySelector("svg").outerHTML : "", title, gText(sum, "small"), items.map(gRel));
+      d.dataset.grp = "1"; d.classList.add("fx-grouped");
+      // kërkimi (Biblioteka) hap ose fsheh rubrikat origjinale: karta ndjek gjendjen e tyre
+      const mirror = () => { door.hidden = d.hidden || d.open; };
+      new MutationObserver(mirror).observe(d, { attributes: true, attributeFilter: ["hidden", "open"] }); mirror();
+      wrap.append(door); made = wrap;
+    });
+    return made;
+  }
+  FX.groupify = groupify;
   [$(".pane-list"), $(".pane-main")].forEach((p) => p && panesMO.observe(p, { childList: true, subtree: true }));
   // lutja, numëruesit, frymëmarrja dhe leximi i shenjtë: sipërfaqe të qeta, pa lëvizje dekorative
   const CALM_RX = /^#\/(komboskini|frymemarrja|lutja|kandili|kendi-lutjes|rrefimi|shqyrtimi|kungimi|kisha-lutjet|read|psaltiri\/|bibla\/|libri\/|lexime\/|sherbesat\/|kathizma|akathist|kanonet\/)/;
   FX.arrive = (hash, view) => {
     const pane = $(".pane-list"), main = $(".pane-main");
     R.classList.toggle("fx-calm", CALM_RX.test(hash || ""));
-    [pane, main].forEach((p) => { try { protectIcons(p); tintCards(p); } catch (e) { /* */ } });
-    // kompozimi para shfaqjes: maten dhe korrigjohen dyert, pastaj fillon lëvizja
-    [pane, main].forEach((p) => { if (!p) return; $$(".doors", p).forEach(composeDoors); $$(".qk-wide", p).forEach(nestCard); $$(".qks", p).forEach(composeQks); try { clusterize(p); unclip(p); } catch (e) { /* */ } });
+    [pane, main].forEach((p) => { try { groupify(p); } catch (e) { /* */ } });
+    window.FluidHost?.arrive();
+    if (!FX.learn?.privateRoute?.(hash)) [pane, main].forEach((p) => { if (p) { try { protectIcons(p); tintCards(p); unclip(p); } catch (e) { /* */ } } });
     let origin = null;
     if (Xfer.pending) {   // dera u bë faqe: sipërfaqja tretet ndërsa përmbajtja shfaqet nga origjina
       origin = Xfer.pending.origin; Xfer.pending = null;
@@ -1033,7 +607,7 @@
       const ph = prevHash;
       requestAnimationFrame(() => requestAnimationFrame(() => backXfer(ph)));
     }
-    if (view !== "feed") { reveal(pane, origin); if (main && main.textContent.trim()) reveal(main, origin); }
+
     if (FX.ambient) FX.ambient.arrive(view);
     if (FX.learn) FX.learn.visit(hash || "#/", view);
     if (firstArrive) { firstArrive = false; Cover.ready(); }

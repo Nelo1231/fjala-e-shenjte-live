@@ -136,3 +136,15 @@
 .urt-dot.drop { transition: transform .62s cubic-bezier(.2, 1.18, .32, 1) !important; }
 .urt-dot.drop .urt-core { transition: width .5s cubic-bezier(.3, 1.4, .4, 1), border-radius .5s, right .5s, left .5s, transform .4s ease-out; }
 @media (prefers-reduced-motion: reduce) { .urt-dot.drop { transition: transform .2s ease-out !important; } }
+
+/* V8: FluidHost.registerFloating shkruan left/top; pozicioni i butonit mbetet te transform-i i place() */
+.urt-dot { left: 0 !important; top: 0 !important; right: auto !important; bottom: auto !important; }
+
+/* Urtësia në shirit: pulsi i gjendjes del nga vetë butoni */
+.nav-btn.nav-urt svg { transform-origin: 50% 55%; }
+.nav-btn.nav-urt:is([data-st="greeting"], [data-st="retrieving"], [data-st="understanding"], [data-st="responding"], [data-st="executing"]) svg { animation: urtNavPulse 1.5s ease-in-out infinite; }
+.nav-btn.nav-urt:is([data-st="available"], [data-st="writing"], [data-st="success"]) { color: var(--urt-acc); }
+.nav-btn.nav-urt[data-st="error"] svg { color: #c0563f; }
+@keyframes urtNavPulse { 50% { transform: scale(1.18); filter: drop-shadow(0 0 6px var(--urt-glow)); } }
+@media (prefers-reduced-motion: reduce) { .nav-btn.nav-urt svg { animation: none !important; } }
+

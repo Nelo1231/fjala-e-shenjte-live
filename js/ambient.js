@@ -167,6 +167,7 @@
 
   /* ---------- Kontribuesit: imazhet e dukshme në faqe (maksimumi 3) ---------- */
   const imgUrl = (el) => {
+    if (el.dataset.ic) return el.dataset.ic;
     if (el.tagName === "IMG") return el.currentSrc || el.src;
     const m = /url\(["']?([^"')]+)["']?\)/.exec(el.style.backgroundImage || getComputedStyle(el).backgroundImage || "");
     return m ? m[1] : "";
@@ -177,27 +178,29 @@
     seen = new Map();
     if (!colorsOn()) { contrib.forEach((f) => f.to(null, null, null, null, 0)); animate(); return; }
     const roots = [$(".pane-list"), $(".pane-main")].filter(Boolean);
-    const els = roots.flatMap((r) => $$("img, .ic-card .ic-img, .kn-poster, .news-img, .hero-img", r)).filter((el) => { const r = el.getBoundingClientRect(); return r.width > 60 && r.height > 60; }).slice(0, 24);
+    const els = roots.flatMap((r) => $$("img, [data-ic], [style*=background-image]", r)).filter((el) => { const r = el.getBoundingClientRect(); return r.width > 60 && r.height > 60; });
     io = new IntersectionObserver((es) => { es.forEach((e) => seen.set(e.target, e.isIntersecting ? e.intersectionRatio : 0)); place(); }, { threshold: [0, 0.25, 0.5, 0.75, 1] });
     els.forEach((el) => io.observe(el));
     if (!els.length) place();
   }
-  let placeT = 0;
+  let placeT = 0, revision = 0;
   function place() {
+    const generation = ++revision;
     cancelAnimationFrame(placeT);
     placeT = requestAnimationFrame(async () => {
-      const top3 = [...seen.entries()].filter(([, v]) => v > 0.05).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      const top3 = [...seen.entries()].filter(([, v]) => v > 0.05).map(([el,ratio])=>{const r=el.getBoundingClientRect();return [el,ratio,ratio*r.width*r.height*(el.contains(document.activeElement)?1.3:1)];}).sort((a,b)=>b[2]-a[2]).slice(0, 3);
       const L = lim();
       for (let i = 0; i < 3; i++) {
         const f = contrib[i], e = top3[i];
         if (!e) { f.to(null, null, null, null, 0); continue; }
         const [el, vis] = e, r = el.getBoundingClientRect();
         const p = await palette(imgUrl(el));
+        if (generation !== revision || !el.isConnected) return;
         if (!p) { f.to(null, null, null, null, 0); continue; }
         // fusha ndjek gjeometrinë reale të kartës: qendra, përmasa dhe dukshmëria
         const x = (r.left + r.width / 2) / innerWidth, y = (r.top + r.height / 2) / innerHeight;
         const rad = clamp(Math.max(r.width, r.height) / Math.max(innerWidth, innerHeight) * 1.35, 0.22, 0.85);
-        f.to(x, y, rad, fit(fromHex(i === 1 ? p.s : p.d), L.L - 0.03, L.C * 1.25), L.a * clamp(vis, 0.2, 1) * (i ? 0.7 : 1));
+        f.to(x, y, rad, (() => { const c=fromHex(i === 1 ? p.s : p.d); return [clamp(c[0],.23,.84),c[1],c[2]]; })(), L.a * clamp(vis, 0.2, 1) * (i ? 0.7 : 1));
       }
       animate();
     });
@@ -247,9 +250,11 @@
 
   FX.ambient = {
     arrive(view) {
-      if (view === "feed") { feedMix(); return; }
+      if (view === "feed") { ++revision; io?.disconnect(); seen.clear(); feedMix(); return; }
+      // ekranet private: asnjë matje e përmbajtjes personale
+      if (FX.learn?.privateRoute?.(location.hash)) { ++revision; io?.disconnect(); seen.clear(); place(); return; }
       // lutja dhe leximi i shenjtë: atmosferë e qetë, pa ngjyra që lëvizin
-      if (R.classList.contains("fx-calm")) { if (io) io.disconnect(); contrib.forEach((f) => f.to(null, null, null, null, 0)); animate(); return; }
+      if (R.classList.contains("fx-calm")) { ++revision; if (io) io.disconnect(); contrib.forEach((f) => f.to(null, null, null, null, 0)); animate(); return; }
       scanContrib();
     },
     // karta që po bëhet faqe: ngjyrat e saj përhapen nga vendi i saj në gjithë ekranin
@@ -261,7 +266,7 @@
       f.to(0.5, 0.42, 0.9, fit(fromHex(p.d), L.L - 0.04, L.C * 1.35), L.a);
       animate();
     },
-    refresh: retheme,
+    moved: place, refresh: retheme,
     get fields() { return { fields, contrib }; },
   };
   animate();
