@@ -241,7 +241,7 @@
     const E=t=>{const m=Math.exp(-((Math.abs(t-cx)/(t<cx?o.sl:o.sr))**o.p));return y0-A*m+o.tw*(1-m)*Math.sin(o.tp+t/w*Math.PI*o.tf);};
     const Bt=t=>h-o.bd+o.bA*Math.sin(Math.PI*Math.min(1,Math.max(0,(t-bx)/bw)))+o.bw2*(1+Math.sin(o.bp+t/w*Math.PI*o.bf2))/2;
     const dE=t=>E(t+.5)-E(t-.5),dB=t=>Bt(t+.5)-Bt(t-.5),T=(x,y)=>f1(x+X0)+' '+f1(y);
-    const n=Math.max(10,Math.round((w-2*r)/5)),top=[],bot=[];
+    const n=Math.max(10,Math.round((w-2*r)/8)),top=[],bot=[];
     for(let i=0;i<=n;i++){const t=r+(w-2*r)*i/n;top.push([t,E(t)]);const u=w-r-(w-2*r)*i/n;bot.push([u,Bt(u)]);}
     const spline=pts=>{let d='';for(let i=0;i<pts.length-1;i++){const p0=pts[Math.max(0,i-1)],p1=pts[i],p2=pts[i+1],p3=pts[Math.min(pts.length-1,i+2)];
       d+='C'+T(p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6)+' '+T(p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6)+' '+T(p2[0],p2[1]);}return d;};
@@ -263,39 +263,47 @@
       tw:2+rnd()*2.6,tf:1.2+rnd()*1.6,tp:rnd()*6.28,bw2:2+rnd()*3.4,bf2:1.4+rnd()*1.8,bp:rnd()*6.28,wl:2+rnd()*3.5,wr:2+rnd()*3.5,
       bd:2+rnd()*2,bA:rnd()*2.6,bf:rnd()*.6};
     o.top=Math.ceil(o.A+o.tw+3);
-    const rim=document.createElementNS(svgNS,'svg');rim.classList.add('v8-rim');rim.dataset.fluidDecoration='';rim.setAttribute('aria-hidden','true');
-    rim.append(document.createElementNS(svgNS,'path'));cell.append(rim);
     node.classList.add('v8-bud');cell.classList.add('v8-budded');
     const S=new FX.Spring(1,{k:150,c:15,m:1}),G=new FX.Spring(0,{k:230,c:25,m:1}),st={o,S,G,open:false,run:false};cell._bud=st;
     const idx=Math.max(0,[...cell.parentNode.children].indexOf(cell));
     // ngjyra: çdo kartë e errët merr tonin e vet nga një gamë e qetë kishtare (fqinjët kurrë të njëjtë)
     {node.classList.add('v8-toned');const base=Math.floor(seeded('tone:'+(location.hash.split('/')[1]||'')+':'+(cell.parentNode.className||''))()*TONES.length),t=TONES[(base+idx)%TONES.length];
-      node.style.setProperty('background','radial-gradient(120% 90% at 0% 0%, rgba('+t[3]+',.26), transparent 56%), radial-gradient(90% 80% at 100% 100%, rgba('+t[3]+',.12), transparent 60%), linear-gradient(162deg, '+t[0]+' 0%, '+t[1]+' 58%, '+t[2]+' 100%)','important');
-      node.style.setProperty('--tone-glow','rgba('+t[3]+',.55)');}
+      node.style.setProperty('background','radial-gradient(90% 70% at 86% 4%, rgba(255,244,220,.17), transparent 46%), radial-gradient(120% 90% at 0% 0%, rgba('+t[3]+',.26), transparent 56%), radial-gradient(90% 80% at 100% 100%, rgba('+t[3]+',.12), transparent 60%), linear-gradient(162deg, '+t[0]+' 0%, '+t[1]+' 58%, '+t[2]+' 100%)','important');
+      node.style.setProperty('--tone-glow','rgba('+t[3]+',.55)');
+      node.style.setProperty('--t0',t[0]);node.style.setProperty('--t1',t[1]);node.style.setProperty('--t2',t[2]);node.style.setProperty('--t3','rgb('+t[3]+')');}
+    // mjaftojnë matjet e ResizeObserver-it: kuadrot e lëvizjes vetëm shkruajnë (pa lexime që detyrojnë rillogaritjen e faqes)
+    const M={w:0,h:0,sw:42,sh:42};
+    const measure=()=>{M.w=node.offsetWidth;M.h=node.offsetHeight;M.sw=dm.offsetWidth||42;M.sh=dm.offsetHeight||M.sw;
+      const R=M.sw/2,lo=Math.max(R+14,o.r+30),hi=M.w-R-14,pl=parseFloat(getComputedStyle(node).paddingLeft)||0;
+      o.cx=lo<hi?Math.round(lo+(hi-lo)*o.fx):M.w/2;
+      node.style.setProperty('--bud-pad',f1(o.top-o.A+o.gap)+'px');dm.style.marginLeft=f1(o.cx-R-pl)+'px';};
     const draw=()=>{
-      const w=node.offsetWidth,h=node.offsetHeight;if(!w||!h)return;
-      const sw=dm.offsetWidth||42,sh=dm.offsetHeight||sw,R=sw/2,lo=Math.max(R+14,o.r+30),hi=w-R-14;
-      o.cx=lo<hi?Math.round(lo+(hi-lo)*o.fx):w/2;
-      const pl=parseFloat(getComputedStyle(node).paddingLeft)||0,pad=o.top-o.A+o.gap;
-      node.style.setProperty('--bud-pad',f1(pad)+'px');
-      dm.style.marginLeft=f1(o.cx-R-pl)+'px';dm.style.translate='0 '+f1(-(S.x-1)*o.A)+'px';
+      const {w,h,sw,sh}=M;if(!w||!h)return;
+      const R=sw/2,pad=o.top-o.A+o.gap;
+      dm.style.translate='0 '+f1(-(S.x-1)*o.A)+'px';
       // lindja: nga një pikë rreth simbolit deri te karta e plotë (anash pak më shpejt se poshtë: derdhje)
       const g=Math.min(1,Math.max(0,G.x)),half=Math.max(R,sh/2)+o.gap+2,cy=pad+sh/2;
       const X0=lerp(o.cx-half,0,Math.min(1,g*1.08)),X1=lerp(o.cx+half,w,Math.min(1,g*1.08)),Y1=lerp(Math.min(h,cy+half),h,g);
-      const d=budPath(o,S.x,X0,X1,Y1);node.style.clipPath="path('"+d+"')";
-      rim.setAttribute('viewBox','0 0 '+w+' '+h);rim.style.width=w+'px';rim.style.height=h+'px';rim.firstChild.setAttribute('d',d);
+      node.style.clipPath="path('"+budPath(o,S.x,X0,X1,Y1)+"')";
     };
     const run=()=>{if(st.run)return;st.run=true;
       FX.clock.add(dt=>{const a=S.step(dt),b=G.step(dt);draw();if((a&&b)||!cell.isConnected){st.run=false;return false;}return true;});};
     st.aim=t=>{S.to(t);if(FX.reduced()){S.set(t);draw();return;}run();};
-    if(FX.reduced()||FX.q<1)G.set(1);else setTimeout(()=>{G.to(1);run();},Math.min(240,idx*40));
+    // lindin vetëm kartat që shihen; të tjerat janë gati kur u afrohesh
+    const r0=cell.getBoundingClientRect(),near=r0.bottom>-60&&r0.top<innerHeight+60;
+    if(FX.reduced()||FX.q<1||!near)G.set(1);else setTimeout(()=>{G.to(1);run();},Math.min(240,idx*40));
     const rest=()=>st.aim(st.open?1.16:1);
     node.addEventListener('pointerdown',()=>st.aim(.78),{passive:true});
     for(const t of ['pointerup','pointercancel','pointerleave'])node.addEventListener(t,rest,{passive:true});
-    new ResizeObserver(draw).observe(node);draw();
+    new ResizeObserver(()=>{measure();draw();}).observe(node);measure();draw();
   }
   const svgNS='http://www.w3.org/2000/svg';
+  // Atlas IX: nënkategoritë dalin si shtresë mbi faqen (me ngjyrën e kartës), jo brenda rreshtit
+  const toneOf=n=>{const cs=getComputedStyle(n),v=k=>cs.getPropertyValue(k).trim();return {'--t0':v('--t0')||'#5a1c28','--t1':v('--t1')||'#33101a','--t2':v('--t2')||'#1d0a0f','--t3':v('--t3')||'rgb(236,170,120)'};};
+  const specOf=(node,rels)=>({title:((node.querySelector(':scope > b, .gzc-t, .mtf-t, b')||node).textContent||'').trim(),sym:node.querySelector('.v8-sym')?.innerHTML||'',
+    tone:toneOf(node),items:rels.map(a=>({route:a.route,label:a.label,icon:a.icon,invoke:a.invoke,children:a.children}))});
   function togglePanel(box,pane,button,e){
+    if(window.AxLayers){window.AxLayers.sheet(specOf(e.node,e.relationships),e.node);return;}
     let state=pane._fluid;
     const same=state?.button===button, open=!(same&&state.phase.target===1);
     if(!same){

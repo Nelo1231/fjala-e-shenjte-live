@@ -408,16 +408,20 @@
     const NO = ".feed, .sheet, .seg, .kn-strip, .kn-hs, .nav, .fx-em-busy";
     const last = new WeakMap(), sp = new Map();
     let list = [], listSc = null, listAt = 0, run = false;
-    const collect = (sc) => {
+    // pozicionet maten një herë (çdo 900 ms) dhe pastaj llogariten nga lëvizja: asnjë lexim i faqes brenda lëvizjes
+    const collect = (sc, y) => {
       const now = performance.now();
-      if (sc !== listSc || now - listAt > 500) { listSc = sc; listAt = now; list = $$(SEL, sc === document.scrollingElement ? document : sc).filter((el) => !el.closest(NO)); }
+      if (sc !== listSc || now - listAt > 900) { listSc = sc; listAt = now;
+        list = $$(SEL, sc === document.scrollingElement ? document : sc).filter((el) => !el.closest(NO)).map((el) => { const r = el.getBoundingClientRect(); return { el, t: r.top + y, h: r.height }; }); }
       return list;
     };
     const tick = (dt) => {
       sp.forEach((s, el) => {
         const done = s.step(dt);
         if (s.x > 16) s.x = 16; else if (s.x < -16) s.x = -16;
-        el.style.translate = done || !el.isConnected ? "" : `0 ${s.x.toFixed(2)}px`;
+        // shkruhet vetëm kur ndryshimi shihet (≥ ½ px): më pak rillogaritje stili në çdo kuadër
+        const q = done || !el.isConnected ? 0 : Math.round(s.x * 2) / 2;
+        if (q !== s.w) { s.w = q; el.style.translate = q ? `0 ${q}px` : ""; }
         if (done || !el.isConnected) sp.delete(el);
       });
       if (!sp.size) { run = false; return false; }
@@ -432,9 +436,10 @@
       const v = clamp((y - pr.y) / Math.max(6, now - pr.t), -4, 4);
       if (Math.abs(v) < 0.04) return;
       const H = innerHeight;
-      collect(sc).forEach((el) => {
-        const r = el.getBoundingClientRect(); if (!r.height || r.bottom < -60 || r.top > H + 60) return;
-        const k = clamp((r.top + r.height / 2) / H, 0, 1), lag = v > 0 ? 0.25 + 0.75 * k : 1 - 0.75 * k;
+      let n = 0;
+      collect(sc, y).forEach(({ el, t, h }) => {
+        const top = t - y; if (!h || top + h < -60 || top > H + 60 || n >= 12) return; n++;
+        const k = clamp((top + h / 2) / H, 0, 1), lag = v > 0 ? 0.25 + 0.75 * k : 1 - 0.75 * k;
         let s = sp.get(el); if (!s) sp.set(el, (s = new Spring(0, { k: 150, c: 17 })));
         s.v += v * lag * 22;   // kartat mbeten pak pas lëvizjes dhe bashkohen përsëri me elasticitet
       });
@@ -535,7 +540,8 @@
   const gText = (el, sel) => { const n = el.querySelector(sel); return n ? n.textContent.trim().replace(/\s+/g, " ") : ""; };
   const gLabel = (d) => gText(d, "b") || gText(d, "span") || d.textContent.trim().replace(/\s+/g, " ");
   const gIcon = (d) => { const m = d.querySelector(".dm"); if (m) return m.innerHTML; const s = d.querySelector("svg"); return s ? s.outerHTML : ""; };
-  const gRel = (d) => ({ route: d.getAttribute("href") || "#", label: gLabel(d), icon: gIcon(d), invoke: d.matches("a[href]") ? null : () => d.click() });
+  const gRel = (d) => { const h = d.getAttribute("href"), real = d.matches("a[href]") && h && h !== "#";   // «#» = lidhje që hapet me JS: veprim, jo rrugë
+    return { route: real ? h : "", label: gLabel(d), icon: gIcon(d), invoke: real ? null : () => d.click() }; };
   function gDoor(id, ic, title, sub, rel) {
     const a = document.createElement("a");
     a.className = "door fx-group"; a.href = location.hash || "#/"; a.dataset.noxfer = "";
@@ -579,12 +585,23 @@
       let wrap = host._fxg;
       if (!wrap || !wrap.isConnected) { wrap = document.createElement("div"); wrap.className = "doors fx-groups"; wrap.setAttribute("data-fluid-group", ""); host.before(wrap); host._fxg = wrap; host.classList.add("fx-grouped-host"); }
       const title = gText(sum, "b") || sum.textContent.trim();
-      const door = gDoor("grp:" + here + ":" + title, sum.querySelector("svg") ? sum.querySelector("svg").outerHTML : "", title, gText(sum, "small"), items.map(gRel));
+      const ic = sum.querySelector("svg") ? sum.querySelector("svg").outerHTML : "", rel = items.map(gRel);
+      const door = gDoor("grp:" + here + ":" + title, ic, title, gText(sum, "small"), rel);
+      (wrap._g || (wrap._g = [])).push({ title, ic, rel, door });
       d.dataset.grp = "1"; d.classList.add("fx-grouped");
       // kërkimi (Biblioteka) hap ose fsheh rubrikat origjinale: karta ndjek gjendjen e tyre
       const mirror = () => { door.hidden = d.hidden || d.open; };
       new MutationObserver(mirror).observe(d, { attributes: true, attributeFilter: ["hidden", "open"] }); mirror();
       wrap.append(door); made = wrap;
+    });
+    // Kisha: «Të reja nga Kisha» dhe «Arkivi» bëhen nënkategori brenda «Kisha jonë» (shtresë mbi shtresë)
+    $$(".doors.fx-groups", root).forEach((w) => {
+      if (!w._g || w._nested) return;
+      const by = (rx) => w._g.find((g) => rx.test(g.title)), main = by(/^Kisha jon/i);
+      const kids = [by(/^Të reja nga Kisha/i), by(/^Arkivi/i)].filter(Boolean);
+      if (!main || !kids.length) return;
+      w._nested = true;
+      kids.forEach((g) => { main.rel.push({ route: "", label: g.title, icon: g.ic, children: { title: g.title, sym: g.ic, items: g.rel } }); g.door.classList.add("fx-nested"); });
     });
     return made;
   }
@@ -593,6 +610,7 @@
   // lutja, numëruesit, frymëmarrja dhe leximi i shenjtë: sipërfaqe të qeta, pa lëvizje dekorative
   const CALM_RX = /^#\/(komboskini|frymemarrja|lutja|kandili|kendi-lutjes|rrefimi|shqyrtimi|kungimi|kisha-lutjet|read|psaltiri\/|bibla\/|libri\/|lexime\/|sherbesat\/|kathizma|akathist|kanonet\/)/;
   FX.arrive = (hash, view) => {
+    try { window.AxLayers?.arrive(); } catch (e) { /* */ }
     const pane = $(".pane-list"), main = $(".pane-main");
     R.classList.toggle("fx-calm", CALM_RX.test(hash || ""));
     [pane, main].forEach((p) => { try { groupify(p); } catch (e) { /* */ } });

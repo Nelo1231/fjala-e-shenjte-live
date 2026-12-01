@@ -1,0 +1,129 @@
+/* =====================================================================
+   Paneli i Adminit + lajmet tona: gjuha pamore Atlas (karta organike, simboli në qendër, pa vija,
+   ngjyrë më vete për çdo kartë). Fshehjet e kartave (adm-hid) janë të kthyeshme: shtresa vetëm i fsheh.
+   ===================================================================== */
+.adm-hid { display: none !important; }
+.adm-tint { --t0: var(--adm-c); --t1: color-mix(in oklab, var(--adm-c) 72%, #000); --t2: color-mix(in oklab, var(--adm-c) 46%, #000); --t3: color-mix(in oklab, var(--adm-c) 50%, #fff);
+  --ax-a: var(--adm-c); --ax-b: color-mix(in oklab, var(--adm-c) 60%, #fff); }
+.adm-tint.ftile, .adm-tint.gzc, .adm-tint.kl-i { background-color: color-mix(in oklab, var(--adm-c) 16%, transparent); }
+
+.adm-panel { padding: 4px 16px calc(var(--safe-b, 0px) + 150px); }
+.adm-lead { margin: 4px 2px 14px; color: var(--muted, #7a6f60); font-size: 15px; line-height: 1.45; }
+.adm-empty { margin: 18px 4px; color: var(--muted, #7a6f60); }
+.adm-h { margin: 22px 4px 8px; font: 600 13px/1.2 system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--muted, #7a6f60); }
+
+/* kartat e shtëpisë së panelit */
+.adm-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); gap: 14px; }
+.adm-card { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 148px; padding: 18px 12px 14px;
+  border: 0; text-align: center; text-decoration: none; color: #fff8ea; font: inherit; cursor: pointer;
+  border-radius: 34px 46px 38px 52px / 44px 36px 50px 40px;
+  background: radial-gradient(120% 90% at 20% 0%, color-mix(in oklab, var(--c) 55%, #fff) 0%, transparent 55%),
+    linear-gradient(155deg, var(--c), color-mix(in oklab, var(--c) 55%, #120c08));
+  box-shadow: 0 18px 30px -18px color-mix(in oklab, var(--c) 80%, #000), inset 0 1px 0 rgba(255, 255, 255, .22);
+  animation: adm-in .5s cubic-bezier(.3, 1.35, .45, 1) both; animation-delay: calc(var(--i, 0) * 35ms); transition: transform .25s cubic-bezier(.3, 1.35, .45, 1); }
+.adm-card:nth-child(3n+2) { border-radius: 48px 34px 52px 38px / 38px 50px 36px 46px; }
+.adm-card:nth-child(3n) { border-radius: 40px 52px 34px 46px / 50px 40px 46px 34px; }
+.adm-card:active { transform: scale(.96); }
+.adm-card b { font: 600 16px/1.2 system-ui, sans-serif; }
+.adm-card small { font-size: 12.5px; opacity: .82; line-height: 1.3; }
+.adm-sym { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; margin-bottom: 4px; color: #fff5d8;
+  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .5), transparent 60%), color-mix(in oklab, var(--c) 60%, #000);
+  box-shadow: inset 0 0 0 1.5px rgba(255, 245, 216, .35), 0 8px 18px -8px rgba(0, 0, 0, .5); }
+.adm-sym svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+@keyframes adm-in { from { transform: scale(.6) translateY(14px); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .adm-card { animation: none; } }
+
+/* çelësi që mungon */
+.adm-key { display: flex; gap: 12px; align-items: center; margin: 0 0 14px; padding: 12px 14px; border-radius: 22px; text-decoration: none; color: inherit;
+  background: color-mix(in oklab, #c0873a 18%, var(--card, #fffaf0)); }
+.adm-key svg { width: 22px; height: 22px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.adm-key small { display: block; color: var(--muted, #7a6f60); }
+
+/* listat */
+.adm-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.adm-list li > a, .adm-list li > div { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 22px; text-decoration: none; color: inherit;
+  background: var(--ax-glass, rgba(255, 255, 255, .7)); box-shadow: 0 10px 22px -18px rgba(30, 22, 16, .55); }
+html[data-theme="dark"] .adm-list li > a, html[data-theme="dark"] .adm-list li > div { background: var(--ax-glass-dark, rgba(40, 46, 48, .9)); }
+.adm-list img { width: 52px; height: 52px; flex: none; object-fit: cover; border-radius: 16px; }
+.adm-list span { flex: 1; min-width: 0; }
+.adm-list b { display: block; font-weight: 600; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.adm-list small { display: block; color: var(--muted, #7a6f60); font-size: 13px; margin-top: 2px; }
+.adm-li-ic { --c: #A26834; display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 50%; color: #fff5d8; background: linear-gradient(150deg, var(--c), color-mix(in oklab, var(--c) 55%, #000)); }
+.adm-li-ic svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.adm-tag { flex: none; font: 600 11px/1 system-ui, sans-serif; font-style: normal; padding: 5px 9px; border-radius: 999px; background: rgba(162, 104, 52, .16); color: #8a5526; }
+.adm-tag.off { background: rgba(93, 90, 85, .18); color: #5d5a55; }
+.adm-tag.new { background: rgba(57, 104, 89, .18); color: #2f5c4c; }
+html[data-theme="dark"] .adm-tag { color: #f3d9b5; } html[data-theme="dark"] .adm-tag.off { color: #d6d2cb; } html[data-theme="dark"] .adm-tag.new { color: #bfe0cf; }
+.adm-add { margin: 0 0 14px; }
+.adm-more, .adm-drop { margin-top: 12px; }
+.btn.sm { padding: 7px 12px; font-size: 13px; flex: none; }
+
+/* kërkimi */
+.adm-q { display: flex; gap: 8px; margin: 0 0 12px; }
+.adm-q input, .adm-form input:not([type=radio]):not([type=checkbox]), .adm-form textarea, .adm-form select {
+  width: 100%; box-sizing: border-box; padding: 12px 14px; border: 0; border-radius: 18px; color: var(--ink, #2a2118); font: 16px/1.45 system-ui, sans-serif;
+  background: var(--card, #fffaf0); box-shadow: inset 0 0 0 1px rgba(162, 104, 52, .22); }
+.adm-form textarea { font: 17px/1.5 "EB Garamond", Georgia, serif; resize: vertical; min-height: 120px; }
+html[data-theme="dark"] .adm-q input, html[data-theme="dark"] .adm-form input, html[data-theme="dark"] .adm-form textarea, html[data-theme="dark"] .adm-form select { background: rgba(255, 255, 255, .06); color: #f1e9dc; }
+
+/* formulari */
+.adm-form { display: grid; gap: 14px; }
+.adm-form > label, .adm-form fieldset { display: grid; gap: 6px; font: 600 13px/1.2 system-ui, sans-serif; color: var(--muted, #7a6f60); }
+.adm-form fieldset { border: 0; padding: 0; margin: 0; }
+.adm-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.adm-photo { display: flex; gap: 12px; align-items: center; }
+.adm-ph { width: 112px; height: 84px; flex: none; border-radius: 22px; overflow: hidden; display: grid; place-items: center; background: rgba(162, 104, 52, .12); color: var(--muted, #7a6f60); }
+.adm-ph img { width: 100%; height: 100%; object-fit: cover; }
+.adm-ph svg { width: 30px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.adm-ph-b { display: grid; gap: 8px; }
+.adm-orig { font-size: 14px; color: var(--muted, #7a6f60); }
+.adm-icons, .adm-tints { display: flex !important; flex-wrap: wrap; gap: 8px !important; }
+.adm-icons legend, .adm-tints legend { width: 100%; margin-bottom: 6px; }
+.adm-icons label, .adm-tints label { cursor: pointer; }
+.adm-icons input, .adm-tints input { position: absolute; opacity: 0; pointer-events: none; }
+.adm-icons span { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(162, 104, 52, .12); color: var(--ink, #2a2118); }
+.adm-icons span svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.adm-icons input:checked + span { background: #A26834; color: #fff5d8; }
+.adm-tints span { display: block; width: 38px; height: 38px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px transparent; }
+.adm-tints span.none { display: grid; place-items: center; background: rgba(162, 104, 52, .12); color: var(--muted, #7a6f60); }
+.adm-tints input:checked + span { box-shadow: 0 0 0 3px var(--bg, #f2ede5), 0 0 0 5px var(--c, #A26834); }
+.adm-sw { display: flex !important; align-items: center; gap: 10px !important; font-weight: 500 !important; color: var(--ink, inherit) !important; }
+.adm-sw input { width: 22px; height: 22px; }
+.adm-cardprev { --c: #A26834; display: flex; flex-direction: column; align-items: center; gap: 6px; width: 170px; margin: 4px auto 16px; padding: 20px 12px 16px; text-align: center; color: #fff8ea;
+  border-radius: 38px 52px 40px 50px / 48px 38px 52px 42px; background: linear-gradient(155deg, var(--c), color-mix(in oklab, var(--c) 55%, #120c08)); transition: opacity .2s; }
+.adm-cardprev.off { opacity: .35; }
+.adm-cardprev small { font-size: 12.5px; opacity: .85; }
+
+/* shiriti i publikimit: kapsulë xhami poshtë, mbi shiritin e lundrimit */
+.adm-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--safe-b, 0px) + 84px); z-index: 60; width: min(560px, calc(100vw - 20px)); box-sizing: border-box;
+  display: none; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; border-radius: 26px; color: #fff; background: rgba(28, 24, 22, .9);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: 0 14px 34px -12px rgba(0, 0, 0, .5); }
+.adm-bar.on { display: flex; }
+.adm-st { flex: 1; min-width: 0; font: 500 13.5px/1.3 system-ui, sans-serif; }
+.adm-st b { display: block; font-weight: 600; }
+.adm-st small { display: block; opacity: .72; font-size: 12px; }
+.adm-err { color: #ffc9b8; }
+.adm-bar .btn { flex: none; }
+.adm-bar .adm-see { background: rgba(255, 255, 255, .12); color: #fff; }
+.adm-bar .adm-pub { background: linear-gradient(145deg, #f6e7bd, #d9b45e); color: #1d1608; }
+
+/* lajmet tona: kartat te Kisha dhe artikulli në ekran të plotë */
+.adm-news { margin: 6px 0 10px; }
+.adm-nl { display: grid; gap: 10px; }
+.adm-nc { display: flex; gap: 12px; align-items: stretch; padding: 10px; border-radius: 26px; text-decoration: none; color: inherit;
+  background: var(--ax-glass, rgba(255, 255, 255, .75)); box-shadow: 0 14px 26px -20px rgba(30, 22, 16, .6); }
+html[data-theme="dark"] .adm-nc { background: var(--ax-glass-dark, rgba(40, 46, 48, .9)); }
+.adm-nc-ph { width: 104px; flex: none; border-radius: 20px; overflow: hidden; min-height: 84px; }
+.adm-nc-ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.adm-nc-b { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 2px 4px 2px 0; }
+.adm-nc-b small { color: var(--muted, #7a6f60); font-size: 12.5px; }
+.adm-nc-b b { font: 600 16.5px/1.3 system-ui, sans-serif; }
+.adm-nc-b span { color: var(--muted, #7a6f60); font-size: 14px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.adm-prev .adm-nc { pointer-events: none; }
+.adm-art { padding: 0 16px calc(var(--safe-b, 0px) + 110px); }
+.adm-art-ph { margin: 4px 0 14px; border-radius: 30px; overflow: hidden; }
+.adm-art-ph img { width: 100%; display: block; max-height: 62vh; object-fit: cover; }
+.adm-art-d { margin: 0; color: var(--muted, #7a6f60); font-size: 14px; }
+.adm-art-t { margin: 4px 0 12px; font: 600 26px/1.2 "EB Garamond", Georgia, serif; }
+.adm-art-x p { font: var(--read-size, 20px)/1.6 "EB Garamond", Georgia, serif; margin: 0 0 .8em; }
+.adm-art-ed { margin-top: 10px; }

@@ -1,0 +1,277 @@
+/* =====================================================================
+   Atlas IX — gjuha pamore e Fjala e Shenjtë
+   Fushë atmosferike që ndjek modulin; katër materiale: porcelan, bojë, metal, xham.
+   Gjithçka lind nga një pikë (farë) dhe shkon në vend me sustë; kthimi e ruan shpejtësinë.
+   Vetëm transform/clip-path në lëvizje; pa zbehje, pa vija.
+   ===================================================================== */
+@property --ax-a { syntax: "<color>"; inherits: true; initial-value: #A26834; }
+@property --ax-b { syntax: "<color>"; inherits: true; initial-value: #DCA56C; }
+@property --ax-c { syntax: "<color>"; inherits: true; initial-value: #ECE0C2; }
+:root {
+  --ax-porcelain: linear-gradient(160deg, #fffdf8 0%, #f7f1e7 62%, #e3dcd1 100%);
+  --ax-ink: linear-gradient(150deg, #363f41 0%, #202629 55%, #101717 100%);
+  --ax-metal: linear-gradient(135deg, #8886a3 0%, #e8d9fe 22%, #fff5d8 50%, #e8b69c 72%, #b8bdcc 100%);
+  --ax-glass: linear-gradient(150deg, rgba(255, 249, 245, .86), rgba(236, 232, 224, .66) 60%, rgba(214, 214, 206, .78));
+  --ax-glass-dark: linear-gradient(150deg, rgba(54, 63, 65, .9), rgba(32, 38, 41, .86) 55%, rgba(16, 23, 23, .92));
+  --ax-ease: cubic-bezier(.3, 1.35, .45, 1);
+  transition: --ax-a .9s ease, --ax-b .9s ease, --ax-c .9s ease;
+}
+/* paleta e çdo moduli (si te atlasi: ar për Lexo, vjollcë për Shpirtin, e ngrohtë për Kishën, gjethe për Të miat) */
+html[data-mod="lexo"] { --ax-a: #A26834; --ax-b: #DCA56C; --ax-c: #ECE0C2; }
+html[data-mod="shpirti"] { --ax-a: #676396; --ax-b: #A898C3; --ax-c: #D9C7D7; }
+html[data-mod="kisha"] { --ax-a: #BC563E; --ax-b: #E1A570; --ax-c: #EED7AD; }
+html[data-mod="pelqyerat"] { --ax-a: #396859; --ax-b: #88A687; --ax-c: #C8C8A0; }
+
+/* ---------- fusha atmosferike ---------- */
+html.fx[data-theme="light"]:not([data-palette]) body {
+  background:
+    radial-gradient(58% 34% at 14% 2%, color-mix(in oklab, var(--ax-a) 30%, transparent), transparent 72%),
+    radial-gradient(52% 40% at 96% 26%, color-mix(in oklab, var(--ax-b) 34%, transparent), transparent 72%),
+    radial-gradient(80% 46% at 26% 104%, color-mix(in oklab, var(--ax-c) 80%, transparent), transparent 74%),
+    radial-gradient(70% 40% at 78% 0%, rgba(255, 244, 220, .7), transparent 62%),
+    #f2ede5 !important;
+}
+html.fx[data-theme="dark"]:not([data-palette]) body {
+  background:
+    radial-gradient(60% 36% at 14% 0%, color-mix(in oklab, var(--ax-a) 38%, transparent), transparent 72%),
+    radial-gradient(52% 40% at 96% 30%, color-mix(in oklab, var(--ax-b) 18%, transparent), transparent 72%),
+    radial-gradient(80% 46% at 30% 104%, color-mix(in oklab, var(--ax-a) 22%, transparent), transparent 74%),
+    linear-gradient(170deg, #20292b, #172022 55%, #101616) !important;
+}
+
+/* ---------- shiriti: kapsulë xhami që pluskon ---------- */
+@media (max-width: 639px) {
+  html.fx .nav { margin: 0 10px calc(var(--safe-b) + 8px); padding: 4px 6px !important; border-radius: 28px; border: 0 !important;
+    background: var(--ax-glass) !important; box-shadow: 0 0 0 1px rgba(255, 255, 255, .7) inset, 0 18px 34px -16px rgba(30, 22, 16, .5) !important; }
+  html.fx[data-theme="dark"] .nav { background: var(--ax-glass-dark) !important; box-shadow: 0 0 0 1px rgba(232, 217, 254, .12) inset, 0 18px 34px -16px rgba(0, 0, 0, .7) !important; }
+}
+
+/* ---------- kartat: bojë me ngjyrën e vet + shkëlqim sipër; medaljoni prej metali ylberor ---------- */
+html.fx .v8-bud .v8-sym:not(.gzc-paper) { border: 1.5px solid transparent !important; color: #fff5d8 !important; border-radius: 50% !important; overflow: hidden;
+  background: radial-gradient(circle at 35% 28%, #46504f, #182022 62%, #0b1011 100%) padding-box, var(--ax-metal) border-box !important;
+  box-shadow: 0 0 0 3px rgba(232, 217, 254, .07), 0 8px 18px -8px rgba(0, 0, 0, .65), 0 0 18px var(--tone-glow, rgba(232, 217, 254, .18)) !important; }
+html.fx .v8-bud .v8-sym:not(.gzc-paper) svg { color: #fff5d8; }
+html.fx .v8-bud .v8-sym .dm-n { color: #fff5d8 !important; }
+html.fx .v8-bud :is(.kn-cta, .game-cta)::after, html.fx .v8-bud.kn-cta::after, html.fx .v8-bud.game-cta::after { display: none !important; }
+
+/* ---------- nënkategoritë: kapsula porcelani që lindin nga karta ---------- */
+html.fx .v8-context a, html.fx[data-palette] .v8-context a { background: var(--ax-porcelain) !important; color: #212421 !important; border: 0 !important;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .75) inset, 0 10px 20px -12px rgba(30, 20, 10, .5) !important; font: 500 15.5px/1.2 "EB Garamond", Georgia, serif !important; }
+html.fx .v8-context a .v8-ci { width: 28px; height: 28px; border-radius: 50%; border: 1.2px solid transparent; color: #fff5d8;
+  background: radial-gradient(circle at 35% 28%, #4a5356, #101717 80%) padding-box, var(--ax-metal) border-box; }
+html.fx .v8-context a .v8-ci svg { width: 15px; height: 15px; }
+html.fx .v8-context a .v8-ci .dm-n { color: #fff5d8; font-size: 11px; }
+html.fx .v8-context a:active { transform: scale(.95); }
+html.fx .v8-context a { transition: transform .4s var(--ax-ease); }
+
+/* ---------- «Sot në Kishë»: pllaka bojë me fushën e modulit ---------- */
+html .tc3 .td-tile, html.fx .tc3 .td-tile.fx-tinted, html .tc3 > .today-geron {
+  background: radial-gradient(70% 40% at 50% 0%, color-mix(in oklab, var(--cp1, var(--ax-b)) 30%, transparent), transparent 72%),
+              radial-gradient(90% 60% at 100% 100%, color-mix(in oklab, var(--ax-a) 26%, transparent), transparent 70%),
+              radial-gradient(90% 70% at 85% 6%, rgba(255, 244, 220, .1), transparent 50%),
+              linear-gradient(170deg, #2c3437 0%, #1b2124 52%, #101617 100%) !important; }
+html .tc3 .td-md, html .tc3 .td-svc { border: 1.2px solid transparent; box-shadow: none !important;
+  background: radial-gradient(circle at 35% 28%, #46504f, #182022 62%, #0b1011 100%) padding-box, var(--ax-metal) border-box !important; }
+html .tc3 .td-svc { background: linear-gradient(160deg, #343d40, #1a2023 70%, #111617) padding-box, var(--ax-metal) border-box !important; }
+html .tc3 .td-kiot .ib-stack i, html .tc3 .td-kiot > .tc-icon, html .tc3 .td-sa-img { border-color: transparent !important; }
+html .tc3 .td-kiot .ib-stack i:last-child, html .tc3 .td-kiot > .tc-icon { box-shadow: 0 0 0 1.5px #e8d9fe, 0 0 0 4px rgba(255, 245, 216, .16), 0 22px 34px -14px rgba(0, 0, 0, .8) !important; }
+
+/* ---------- «Të miat»: unazë metali ---------- */
+.miat-fab { border: 1.5px solid transparent; box-shadow: 0 10px 24px -10px rgba(20, 10, 10, .7) !important;
+  background: radial-gradient(circle at 35% 28%, #6a2434, #2a0c14 74%) padding-box, var(--ax-metal) border-box !important; }
+
+/* =====================================================================
+   Pa ngecje
+   ===================================================================== */
+/* gjatë lëvizjes së faqes çdo animacion i përhershëm ndalet (kursen kuadrot) */
+html.fx .scrolling *, html.fx .scrolling *::before, html.fx .scrolling *::after { animation-play-state: paused !important; }
+/* turbullimi i sfondit (backdrop) mbi përmbajtjen që rrëshqet: fusha poshtë është e butë, s'nevojitet */
+html.fx :is(.pane-list, .pane-main) *:not([data-fluid-preserve] *):not([data-fluid-preserve]) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* pllakat jashtë ekranit nuk vizatohen derisa t'i afrohesh */
+html.fx :is(.pane-list, .pane-main) :is(.news-card, .note-card, .list-item) { content-visibility: auto; contain-intrinsic-size: auto 120px; }
+@media (prefers-reduced-motion: reduce) { :root { transition: none; } }
+/* animacionet e përhershme që s'mund t'i bëjë karta grafike (hije, pozicion, SVG) punojnë në çdo kuadër: hiqen */
+html.fx .qk.fresh .dm, html.fx .sp-step.next i { animation: none !important; }
+html.fx .nav-btn[aria-current="page"] svg { animation: none !important; }
+html.fx .btn.primary::after { animation: none !important; }
+
+/* =====================================================================
+   Shtresat: nënkategoritë mbi faqen, faqet njëra mbi tjetrën
+   ===================================================================== */
+:root { --ax-bg: radial-gradient(58% 34% at 14% 2%, color-mix(in oklab, var(--ax-a) 30%, transparent), transparent 72%),
+    radial-gradient(52% 40% at 96% 26%, color-mix(in oklab, var(--ax-b) 34%, transparent), transparent 72%),
+    radial-gradient(80% 46% at 26% 104%, color-mix(in oklab, var(--ax-c) 80%, transparent), transparent 74%), #f2ede5; }
+html[data-theme="dark"] { --ax-bg: radial-gradient(60% 36% at 14% 0%, color-mix(in oklab, var(--ax-a) 38%, transparent), transparent 72%),
+    radial-gradient(80% 46% at 30% 104%, color-mix(in oklab, var(--ax-a) 22%, transparent), transparent 74%), linear-gradient(170deg, #20292b, #172022 55%, #101616); }
+
+/* velloja: turbullon gjithë ekranin pas shtresës, me ngjyrën e kategorisë; zbulohet si rreth nga karta */
+.ax-veil { position: fixed; inset: 0; z-index: 80; background: color-mix(in oklab, var(--t0, #5a1c28) 24%, rgba(16, 18, 20, .34));
+  -webkit-backdrop-filter: blur(16px) saturate(1.15); backdrop-filter: blur(16px) saturate(1.15);
+  clip-path: circle(0 at var(--ox, 50%) var(--oy, 50%)); transition: clip-path .55s cubic-bezier(.3, .9, .3, 1); }
+.ax-veil.on { clip-path: circle(150% at var(--ox, 50%) var(--oy, 50%)); }
+.ax-veil.off { transition-duration: .34s; transition-timing-function: cubic-bezier(.5, 0, .75, 0); }
+.ax-veil.lite { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in oklab, var(--t0, #5a1c28) 18%, rgba(10, 12, 14, .28)); }
+
+/* shtresa: bojë me tonin e kategorisë; lind nga karta (prerje që zgjerohet), nënkategoritë ngrihen me radhë */
+.ax-sheet { position: fixed; z-index: 81; left: 12px; right: 12px; max-height: calc(100dvh - 120px); overflow: auto; overscroll-behavior: contain;
+  padding: 16px 14px 14px; border-radius: 28px; color: #fbf3e2; scrollbar-width: none;
+  background: radial-gradient(90% 60% at 0% 0%, color-mix(in oklab, var(--t3, #eca878) 26%, transparent), transparent 62%),
+              radial-gradient(90% 70% at 88% 4%, rgba(255, 244, 220, .14), transparent 48%),
+              linear-gradient(165deg, var(--t0, #5a1c28) 0%, var(--t1, #33101a) 60%, var(--t2, #1d0a0f) 100%);
+  box-shadow: 0 0 0 1px rgba(255, 245, 216, .14) inset, 0 30px 60px -24px rgba(0, 0, 0, .7);
+  clip-path: var(--clip, inset(30% 25% 40% 25% round 24px)); transform: translateY(8px);
+  transition: clip-path .56s cubic-bezier(.25, 1.15, .4, 1), transform .56s cubic-bezier(.25, 1.25, .4, 1), filter .4s ease; }
+.ax-sheet::-webkit-scrollbar { display: none; }
+.ax-sheet.on { clip-path: inset(0 round 28px); transform: none; }
+.ax-sheet.off { transition-duration: .34s; transition-timing-function: cubic-bezier(.5, 0, .75, 0); }
+.ax-sheet.behind { transform: translateY(-14px) scale(.94); filter: blur(6px) brightness(.8); pointer-events: none; }
+.ax-sh-h { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
+.ax-sh-h h2 { flex: 1; margin: 0; font: 600 19px/1.2 "Cinzel", Georgia, serif; color: #fff4d6; letter-spacing: .02em; }
+.ax-sh-sym { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: #fff5d8; font-style: normal; overflow: hidden;
+  border: 1.5px solid transparent; background: radial-gradient(circle at 35% 28%, #46504f, #182022 62%, #0b1011) padding-box, var(--ax-metal) border-box; }
+.ax-sh-sym > * { transform: scale(.9); }
+.ax-sh-sym svg { width: 21px; height: 21px; }
+.ax-x { flex: none; width: 40px; height: 40px; border-radius: 50%; border: 0; display: grid; place-items: center; color: #fff4d6; background: rgba(255, 245, 216, .1); cursor: pointer; }
+.ax-x svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.ax-sh-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ax-sub { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-height: 92px; padding: 12px 12px 12px; border: 0; border-radius: 20px;
+  text-align: left; text-decoration: none; color: #fbf3e2; font: 500 15.5px/1.22 "EB Garamond", Georgia, serif; cursor: pointer;
+  background: radial-gradient(100% 80% at 0% 0%, color-mix(in oklab, var(--t3, #eca878) calc(14% + var(--i) * 3%), transparent), transparent 64%),
+              linear-gradient(160deg, color-mix(in oklab, var(--t0, #5a1c28) 82%, #fff 8%), color-mix(in oklab, var(--t1, #33101a) 90%, #000));
+  box-shadow: 0 0 0 1px rgba(255, 245, 216, .12) inset, 0 12px 22px -14px rgba(0, 0, 0, .7);
+  transform: translateY(18px) scale(.9); transition: transform .52s cubic-bezier(.3, 1.35, .45, 1) calc(.1s + var(--i) * 38ms); }
+.ax-sub:nth-child(4n+2), .ax-sub:nth-child(4n+3) { background: radial-gradient(100% 80% at 100% 0%, color-mix(in oklab, var(--t3, #eca878) 18%, transparent), transparent 64%),
+  linear-gradient(200deg, color-mix(in oklab, var(--t0, #5a1c28) 70%, #000 6%), var(--t2, #1d0a0f)); }
+.ax-sheet.on .ax-sub { transform: none; }
+.ax-sheet.off .ax-sub { transition-delay: 0s; }
+.ax-sub:active { transform: scale(.95) !important; transition-delay: 0s; }
+.ax-sub-i { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-style: normal; color: #fff5d8; flex: none;
+  border: 1.2px solid transparent; background: radial-gradient(circle at 35% 28%, #46504f, #182022 62%, #0b1011) padding-box, var(--ax-metal) border-box; }
+.ax-sub-i:empty { display: none; }
+.ax-sub-i svg { width: 17px; height: 17px; fill: none; }
+.ax-sub-i .dm-n { font: 600 12px/1 var(--font-cap, Georgia); color: #fff5d8; }
+.ax-sub > span { overflow-wrap: anywhere; }
+.ax-sub-n { position: absolute; top: 10px; right: 10px; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; font: 600 11px/22px system-ui, sans-serif; text-align: center; color: #1d0a0f; background: #f3d389; }
+.ax-sub.has-sub::after { content: ""; position: absolute; right: 12px; bottom: 12px; width: 16px; height: 10px; border-radius: 3px;
+  box-shadow: 0 -4px 0 -2px rgba(255, 245, 216, .45), 0 -8px 0 -4px rgba(255, 245, 216, .25); background: rgba(255, 245, 216, .7); }
+
+/* faqet si fletë njëra mbi tjetrën (telefon): e mëparshmja mbetet pas, e turbulluar */
+@media (max-width: 639px) {
+  html.ax-layered .app { position: relative; z-index: 1; }
+  /* përmbajtja që lexohet hapet në ekran të plotë: lind nga poshtë dhe zë gjithë ekranin */
+  html.ax-layered :is(.pane-list, .pane-main) { margin-top: 0; border-radius: 0; background: var(--ax-bg) !important; box-shadow: none; }
+  html.ax-layered :is(.pane-list, .pane-main).ax-in { animation: axIn .56s cubic-bezier(.22, 1.15, .4, 1) both; }
+}
+@keyframes axIn { from { transform: translateY(60px); clip-path: inset(6% 0 0 0 round 28px 28px 0 0); } to { clip-path: inset(0 0 0 0 round 0); } }
+.ax-under { position: fixed; z-index: 0; overflow: hidden; border-radius: 28px 28px 0 0; pointer-events: none; transform-origin: 50% 0;
+  transform: translateY(2px) scale(.94); filter: blur(9px) saturate(1.1) brightness(.88); transition: transform .5s cubic-bezier(.3, 1.2, .45, 1), filter .45s ease; }
+.ax-under.ax-new { transform: none; filter: none; }
+.ax-under[data-d="1"] { transform: translateY(-6px) scale(.88); filter: blur(14px) brightness(.78); }
+.ax-under[data-d="x"] { display: none; }
+.ax-under > * { position: absolute !important; inset: 0 !important; margin: 0 !important; overflow: hidden !important; }
+.ax-under *, .ax-under *::before, .ax-under *::after { animation: none !important; transition: none !important; }
+.ax-under.ax-out { z-index: 60; filter: none; transform: none; background: var(--ax-bg); box-shadow: 0 -16px 34px -16px rgba(10, 8, 6, .5);
+  animation: axOut .44s cubic-bezier(.5, 0, .75, 0) forwards; }
+@keyframes axOut { to { transform: translateY(104%); } }
+@media (prefers-reduced-motion: reduce) { .ax-veil, .ax-sheet, .ax-sub, .ax-under { transition: none !important; animation: none !important; } }
+
+/* =====================================================================
+   Kreshma e ditës (fk2): unazë + kapsula, e njëjta kudo
+   ===================================================================== */
+.fast-card.fk2 { --fc: #e9c77a; padding: 14px 14px 12px; border-radius: 24px; text-align: left; color: #f6ecd8;
+  background: radial-gradient(90% 70% at 0% 0%, color-mix(in oklab, var(--fc) 20%, transparent), transparent 60%),
+              radial-gradient(90% 70% at 90% 0%, rgba(255, 244, 220, .1), transparent 50%),
+              linear-gradient(165deg, #2c3437, #1a2023 60%, #101617) !important;
+  border: 0 !important; box-shadow: 0 0 0 1px rgba(255, 245, 216, .1) inset, 0 18px 34px -22px rgba(0, 0, 0, .7) !important; }
+.fast-card.fk2.lv-fish { --fc: #7fb6e8; } .fast-card.fk2.lv-oil { --fc: #9fd28a; } .fast-card.fk2.lv-strict { --fc: #e88a7a; }
+.fast-card.fk2.lv-dairy { --fc: #f0c27a; } .fast-card.fk2.lv-free { --fc: #e9c77a; }
+.fk2-h { display: flex; align-items: center; gap: 12px; }
+.fk2-ring { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; position: relative;
+  background: conic-gradient(from -90deg, var(--fc) calc(var(--p) * 1turn), rgba(255, 245, 216, .1) 0); }
+.fk2-ring::before { content: ""; position: absolute; inset: 5px; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #3a4447, #12181a 75%); }
+.fk2-ring i { position: relative; font: 600 18px/1 "Cinzel", Georgia, serif; font-style: normal; color: #fff5d8; }
+.fk2-t { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.fk2-t b { font: 600 19px/1.15 "EB Garamond", Georgia, serif; color: #fff4d6; }
+.fk2-t small { font: 500 10.5px/1.2 "Cinzel", Georgia, serif; letter-spacing: .14em; text-transform: uppercase; color: var(--fc); }
+.fk2-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 0; }
+.fk2-lit, .fk2-feast { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font: 500 12.5px/1.2 "EB Garamond", Georgia, serif; color: #fff4d6;
+  border: 1px solid transparent; background: linear-gradient(160deg, #343d40, #1a2023) padding-box, var(--ax-metal, linear-gradient(135deg, #8886a3, #fff5d8, #e8b69c)) border-box; }
+.fk2-lit i { font-style: normal; color: #f1cc72; }
+.fk2-lit.great { background: linear-gradient(160deg, #a9302a, #6e1612) padding-box, var(--ax-metal, #e8b69c) border-box; }
+.fk2-row { display: grid; grid-template-columns: 58px 1fr; align-items: start; gap: 8px; margin: 12px 0 0; }
+.fk2-k { padding-top: 8px; font: 500 10px/1.2 "Cinzel", Georgia, serif; letter-spacing: .14em; text-transform: uppercase; color: rgba(246, 236, 216, .6); }
+.fk2-row.ok .fk2-k { color: var(--fc); }
+.fk2-cs { display: flex; flex-wrap: wrap; gap: 6px; }
+.fk2-c { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px 3px 3px; border-radius: 999px; font: 500 13.5px/1 "EB Garamond", Georgia, serif; }
+.fk2-c > :first-child { width: 26px !important; height: 26px !important; flex: none; border-radius: 50% !important; overflow: hidden; margin: 0 !important; }
+.fk2-c.ok { color: #fbf3e2; background: linear-gradient(160deg, color-mix(in oklab, var(--fc) 22%, #2a3134), #1b2124); box-shadow: 0 0 0 1px color-mix(in oklab, var(--fc) 45%, transparent) inset; }
+.fk2-c.no { color: rgba(246, 236, 216, .5); background: rgba(255, 245, 216, .04); box-shadow: 0 0 0 1px rgba(255, 245, 216, .08) inset; }
+.fk2-c.no b { text-decoration: line-through; text-decoration-color: rgba(232, 138, 122, .7); text-decoration-thickness: 1.5px; }
+.fk2-c.no > :first-child { filter: grayscale(1) brightness(.7); }
+.fk2-c b { font-weight: 500; }
+.fast-card.fk2 :is(.fk-note, .fk-sum, .fast-tip) { margin: 10px 0 0; font-size: 13.5px; color: rgba(246, 236, 216, .75); }
+.tc3 .td-fast { padding: 0 !important; background: none !important; box-shadow: none !important; }
+.tc3 .td-fast .fast-card.fk2 { margin: 0; }
+html.fx .door.fx-nested, html.fx .v8-unit:has(> .door.fx-nested) { display: none !important; }
+
+/* =====================================================================
+   Skedat (seg) dhe karta e Radios — Atlas IX: kapsulë xhami pa vija, skeda aktive bojë me dritën e modulit
+   ===================================================================== */
+html:not([data-palette]) .seg { padding: 4px; gap: 2px; border: 0 !important; border-radius: 999px;
+  background: linear-gradient(160deg, rgba(255, 252, 246, .72), color-mix(in oklab, var(--ax-c) 40%, rgba(240, 232, 220, .6))) !important;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--ax-b) 22%, transparent) inset, 0 10px 24px -18px color-mix(in oklab, var(--ax-a) 70%, #000) !important; }
+html:not([data-palette]) .seg :is(button, .seg-a) { position: relative; border: 0 !important; background: none !important; box-shadow: none !important;
+  color: color-mix(in oklab, var(--ax-a) 55%, #3a2c26) !important; font-family: "EB Garamond", Georgia, serif; font-size: 14.5px; letter-spacing: .01em;
+  transition: color .3s, transform .35s var(--ax-ease); }
+html:not([data-palette]) .seg :is(button[aria-checked="true"], .seg-a[aria-checked="true"]) { color: #fff5d8 !important; text-shadow: none !important;
+  background: radial-gradient(120% 140% at 20% 0%, color-mix(in oklab, var(--ax-b) 55%, transparent), transparent 60%),
+              linear-gradient(150deg, color-mix(in oklab, var(--ax-a) 70%, #2a2025), color-mix(in oklab, var(--ax-a) 35%, #141a1c)) !important;
+  box-shadow: 0 1px 0 rgba(255, 245, 216, .28) inset, 0 8px 18px -10px color-mix(in oklab, var(--ax-a) 90%, #000) !important; }
+html[data-theme="dark"]:not([data-palette]) .seg { background: linear-gradient(160deg, rgba(44, 52, 55, .86), rgba(22, 28, 30, .9)) !important;
+  box-shadow: 0 0 0 1px color-mix(in oklab, var(--ax-b) 18%, transparent) inset !important; }
+html[data-theme="dark"]:not([data-palette]) .seg :is(button, .seg-a):not([aria-checked="true"]) { color: color-mix(in oklab, var(--ax-c) 70%, #9a948a) !important; }
+html[data-mod]:not([data-palette]) .page-head h1 { color: color-mix(in oklab, var(--ax-a) 78%, #2a1a14); }
+html[data-theme="dark"][data-mod]:not([data-palette]) .page-head h1 { color: color-mix(in oklab, var(--ax-b) 80%, #fff5d8); }
+
+/* Radio Ngjallja: bojë e ngrohtë me valë drite; butoni metal me unazat e zërit */
+html:not([data-palette]) .radio-card { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px; padding: 18px 16px 18px 20px; margin: 0 0 14px;
+  border-radius: 30px 24px 30px 24px / 26px 30px 24px 30px !important; color: #fff4d6; overflow: hidden; isolation: isolate;
+  background: radial-gradient(70% 120% at 100% 50%, color-mix(in oklab, var(--ax-b) 34%, transparent), transparent 62%),
+              radial-gradient(60% 90% at 0% 0%, color-mix(in oklab, var(--ax-a) 40%, transparent), transparent 66%),
+              linear-gradient(160deg, #2f3638, #1b2124 58%, #121718) !important;
+  box-shadow: 0 0 0 1px rgba(255, 245, 216, .08) inset, 0 20px 36px -24px color-mix(in oklab, var(--ax-a) 80%, #000) !important; }
+html:not([data-palette]) .radio-card h2 { font: 600 21px/1.1 "Cinzel", Georgia, serif; letter-spacing: .03em; color: #fff4d6; }
+html:not([data-palette]) .radio-card .rc-sub { font-size: 14px; color: rgba(246, 236, 216, .7); opacity: 1; }
+html:not([data-palette]) .radio-card .rc-live { color: #ff9a86; margin-bottom: 4px; }
+html:not([data-palette]) .radio-card .rc-info { grid-column: 1; grid-row: 1; }
+/* vala: shirit i hollë poshtë titullit, lëviz vetëm kur radioja luan */
+html:not([data-palette]) .radio-card .rc-wave { grid-column: 1; grid-row: 2; width: 120px; height: 14px; gap: 4px; margin-top: -2px; }
+html:not([data-palette]) .radio-card .rc-wave i { height: 3px; border-radius: 3px; opacity: .45; background: linear-gradient(90deg, var(--ax-b), #fff5d8); transform-origin: 50% 100%; }
+html:not([data-palette]) .radio-card:not(.on) .rc-wave { display: none; }
+html:not([data-palette]) .radio-card.on .rc-wave i { height: 100%; opacity: 1; animation: rcEq 1.1s ease-in-out infinite; }
+@keyframes rcEq { 0%, 100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
+html:not([data-palette]) .radio-card .rc-btn { grid-column: 2; grid-row: 1 / span 2; position: relative; width: 62px; height: 62px; color: #fff5d8;
+  background: radial-gradient(circle at 35% 28%, color-mix(in oklab, var(--ax-a) 70%, #3a3236), color-mix(in oklab, var(--ax-a) 30%, #121718) 78%) padding-box,
+              var(--ax-metal) border-box !important; border: 2px solid transparent !important;
+  box-shadow: 0 10px 22px -10px color-mix(in oklab, var(--ax-a) 90%, #000) !important; }
+html:not([data-palette]) .radio-card .rc-btn svg { width: 24px; height: 24px; }
+html:not([data-palette]) .radio-card .rc-btn::before, html:not([data-palette]) .radio-card .rc-btn::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle, transparent 58%, color-mix(in oklab, var(--ax-b) 45%, transparent) 60%, transparent 72%); transform: scale(.8); opacity: 0; }
+html:not([data-palette]) .radio-card.on .rc-btn::before { animation: rcRing 2.4s ease-out infinite; }
+html:not([data-palette]) .radio-card.on .rc-btn::after { animation: rcRing 2.4s 1.2s ease-out infinite; }
+@keyframes rcRing { 0% { transform: scale(.8); opacity: .9; } 100% { transform: scale(1.7); opacity: 0; } }
+html.scrolling .radio-card .rc-wave i, html.scrolling .radio-card .rc-btn::before, html.scrolling .radio-card .rc-btn::after { animation-play-state: paused; }
+.ax-sub-i .ax-emo { font-style: normal; font-size: 19px; line-height: 1; }
+.kn-page { padding: 4px 2px 28px; }
+.kn-page .knr-text { font: 400 var(--read-size, 19px)/1.6 "EB Garamond", Georgia, serif; margin: 10px 0 16px; }
+.kn-pn { display: flex; justify-content: space-between; gap: 10px; margin-top: 22px; }
+.kn-pn .ic-fwd { transform: scaleX(-1); width: 18px; height: 18px; }
+
+/* lëvizja e atlasit (js/fjala-motion.js): forma dhe koha i drejton susta, jo tranzicionet CSS */
+.ax-veil.fm, .ax-sheet.fm .ax-sub, .ax-sheet.fm .ax-sh-h { transition: none !important; }
+.ax-sheet.fm { transition: filter .4s ease !important; transform: none; will-change: clip-path; }
+.ax-sheet.fm.behind { transform: none; }
+.ax-necks { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; overflow: visible; }
+.ax-necks path { fill: var(--t3, #eca878); }
+.ax-sheet.fm .ax-sub, .ax-sheet.fm .ax-sh-h { position: relative; z-index: 1; }
+html.ax-layered :is(.pane-list, .pane-main).ax-in { animation: none; }
