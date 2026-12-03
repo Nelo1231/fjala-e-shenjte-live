@@ -650,10 +650,15 @@
     function exit() {
       if (!sp || !sp.isConnected) return;
       sp.style.pointerEvents = "none";
+      // siguria: edhe kur telefoni i ngadalëson kuadrot, kopertina nuk mbetet kurrë mbi Kreun
+      setTimeout(() => { if (sp.isConnected) { sp.style.transition = "opacity .3s"; sp.style.opacity = "0"; setTimeout(() => sp.remove(), 340); } }, 2200);
       if (FX.reduced()) { sp.style.transition = "opacity .35s"; sp.style.opacity = "0"; setTimeout(() => sp.remove(), 420); return; }
       const W = innerWidth, H = innerHeight;
-      const t = Nav && Nav.target(), nr = Nav && Nav.nav.getBoundingClientRect();
-      const to = t && nr && nr.width ? { x: nr.left + t.l, y: nr.top + t.t, w: t.r - t.l, h: t.b - t.t, r: (t.b - t.t) / 2 } : { x: W / 2 - 30, y: H - 60, w: 60, h: 34, r: 17 };
+      // gjithmonë te Kreu: materiali tkurret në kapsulën e Kreut dhe kryqi zbret drejt e poshtë mbi të
+      const kb = $('.nav-btn[data-go="kreu"]'), ki = kb && ($("svg", kb) || kb), kr = ki && ki.getBoundingClientRect(), kbr = kb && kb.getBoundingClientRect();
+      let to;
+      if (kr && kr.width) { const w = Math.min(kr.width + 22, kbr.width - 10); to = { x: kr.left + kr.width / 2 - w / 2, y: kr.top - 3, w, h: kr.height + 6, r: (kr.height + 6) / 2 }; }
+      else { const t = Nav && Nav.target(), nr = Nav && Nav.nav.getBoundingClientRect(); to = t && nr && nr.width ? { x: nr.left + t.l, y: nr.top + t.t, w: t.r - t.l, h: t.b - t.t, r: (t.b - t.t) / 2 } : { x: W / 2 - 30, y: H - 60, w: 60, h: 34, r: 17 }; }
       // materiali: i njëjti gradient i kopertinës, tani si sipërfaqe e lëngshme
       const svg = svgEl("svg", { class: "fx-cover", "aria-hidden": "true", viewBox: `0 0 ${W} ${H}` });
       const defs = svgEl("defs"), g = svgEl("radialGradient", { id: "fxCoverG", cx: ".5", cy: ".42", r: ".78" });
@@ -671,8 +676,9 @@
         const c0 = cr.getBoundingClientRect();
         cr.getAnimations().forEach((an) => { try { an.finish(); } catch (e) { /* */ } });
         cr.style.setProperty("animation", "none", "important");
-        const brand = $(".nav-brand svg"), br = brand && brand.getBoundingClientRect();
-        const dst = br && br.width ? { x: br.left + br.width / 2, y: br.top + br.height / 2, s: br.height / c0.height } : { x: to.x + to.w / 2, y: to.y + to.h / 2, s: (to.h * 0.9) / c0.height };
+        // shiriti poshtë (telefoni): kryqi nuk lëviz as majtas as djathtas, vetëm zbret te Kreu
+        const down = to.y > H * 0.55, ox = c0.left + c0.width / 2, br = null;
+        const dst = { x: down ? ox : to.x + to.w / 2, y: to.y + to.h / 2, s: (to.h * 0.9) / c0.height };
         C = { el: cr, ox: c0.left + c0.width / 2, oy: c0.top + c0.height / 2, x: new Spring(0, { k: 150, c: 24 }), y: new Spring(0, { k: 170, c: 26 }), s: new Spring(1, { k: 170, c: 26 }), o: new Spring(1, { k: 120, c: 22 }), dst, brand: !!(br && br.width) };
         C.x.to(dst.x - C.ox); C.y.to(dst.y - C.oy); C.s.to(dst.s);
       }
@@ -696,7 +702,7 @@
         path.style.opacity = a.x.toFixed(3); rim.style.opacity = (sm(0.05, 0.5, 1 - Math.abs(near - 0.5) * 2) * a.x).toFixed(3);
         if (C) {
           let cd = C.x.step(dt) && C.y.step(dt); cd = C.s.step(dt) && cd;
-          if (!C.brand && near > 0.6) C.o.to(0);
+          if (!C.brand && Math.abs(C.y.x - (C.dst.y - C.oy)) < 18) C.o.to(0);   // shuhet vetëm kur ka zbritur mbi Kreun
           cd = C.o.step(dt) && cd;
           C.el.style.transform = `translate3d(${C.x.x.toFixed(2)}px,${C.y.x.toFixed(2)}px,0) scale(${Math.max(0.01, C.s.x).toFixed(4)})`;
           C.el.style.opacity = (C.brand ? a.x : C.o.x).toFixed(3);
@@ -711,7 +717,7 @@
         sp = el; owned = true;
         // prekja e kopertinës e kalon menjëherë; siguria: nuk mbetet kurrë mbi aplikacion
         el.addEventListener("pointerdown", () => { if (!gone) { gone = true; exit(); } }, { once: true });
-        setTimeout(() => { if (!gone) { gone = true; exit(); } }, 6000 * Clock.factor);
+        setTimeout(() => { if (!gone) { gone = true; exit(); } }, 3600 * Clock.factor);
         later();
       },
       ready() { ready = true; later(); },

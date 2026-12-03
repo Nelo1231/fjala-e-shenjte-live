@@ -135,7 +135,9 @@
   function openSheet(spec, card, instant) {
     const lvl = sheets.length;
     const veil = D.createElement("div"); veil.className = "ax-veil" + (lvl ? " lite" : "");
-    const el = D.createElement("section"); el.className = "ax-sheet" + (spec.items.some((it) => String(it.label || "").length > 34) ? " wide" : "");
+    // shumë nënkategori → kapsula më kompakte (më pak scroll); titujt e gjatë mbeten në kolonë
+    const nIt = spec.items.length, many = nIt > 7 ? (nIt > 14 ? " many lots" : " many") : "";
+    const el = D.createElement("section"); el.className = "ax-sheet" + (spec.items.filter((it) => String(it.label || "").length > 34).length > nIt / 2 ? " wide" : "") + many;
     el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", spec.title);
     for (const k in spec.tone) { if (spec.tone[k]) { el.style.setProperty(k, spec.tone[k]); veil.style.setProperty(k, spec.tone[k]); } }
     el.innerHTML = `<header class="ax-sh-h">${spec.sym ? `<i class="ax-sh-sym" aria-hidden="true">${spec.sym}</i>` : ""}<h2>${esc(spec.title)}</h2>`
@@ -170,7 +172,8 @@
     // vendi: aty ku është karta (lind prej saj), brenda ekranit dhe mbi shiritin
     const H = innerHeight, nav = D.querySelector(".nav"), nb = nav && nav.getClientRects().length ? nav.getBoundingClientRect().top : H;
     const sh = el.offsetHeight, cr = card && card.isConnected ? card.getBoundingClientRect() : null;
-    const top = Math.max(14 + lvl * 10, Math.min((cr ? cr.top - 8 : (nb - sh) / 2), nb - sh - 12));
+    // gjithmonë në qendër të ekranit (mbi shiritin), pavarësisht se ku u prek karta
+    const top = Math.max(14 + lvl * 10, (nb - sh) / 2);
     el.style.top = top + "px";
     el.classList.add("on"); veil.classList.add("on");
     if (FM) { el.classList.add("fm"); veil.classList.add("fm"); }

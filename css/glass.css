@@ -3959,3 +3959,8 @@ html .tc3 > .today-geron { display: flex; text-align: left; margin: 0 0 16px; bo
 .tc3.td-birth .td-tile:not(.td-hero) { animation: tdUp .6s cubic-bezier(.25, 1.25, .45, 1) backwards; }
 .tc3.td-birth .td-word { animation-delay: .36s; } .tc3.td-birth .td-day { animation-delay: .46s; } .tc3.td-birth .td-fast { animation-delay: .54s; }
 .tc3.td-birth .td-read .td-md { animation-delay: .62s !important; }
+.kg-ask .kg-never { margin-top: 2px; font-size: 12.5px; opacity: .7; }
+/* shenjtorët e ditës: rrjedhin butë e pa pushim (pa u ngjitur te karta — scroll-snap fikur kur lëviz vetë) */
+html .tc3 .td-saints.auto, html .today-saints.auto { scroll-snap-type: none !important; scroll-behavior: auto !important; justify-content: flex-start; }
+html .today-saints.auto .td-saint { scroll-snap-align: none !important; }
+html .today-saints.auto > .td-saint { translate: var(--mqf, 0px) 0; will-change: translate; }

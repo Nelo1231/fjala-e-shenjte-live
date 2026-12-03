@@ -282,10 +282,11 @@
       'C'+T(B1[0]-k,B1[1]-dB(B1[0])*k)+' '+T(0,B1[1]-r+k)+' '+T(0,B1[1]-r)+
       'C'+T(o.wl,lerp(B1[1]-r,L[1]+r,.33))+' '+T(o.wl,lerp(B1[1]-r,L[1]+r,.67))+' '+T(0,L[1]+r)+'Z';
   }
-  const TONES=[['#5a1c28','#33101a','#1d0a0f','236,170,120'],['#1d3a66','#112244','#0a1428','150,190,250'],['#1f5040','#123026','#091812','160,220,170'],
-    ['#6a4c12','#3c2a0a','#1d1505','250,210,120'],['#4a2266','#2a143c','#160a1f','210,165,240'],['#145257','#0b2f33','#061719','140,220,220'],
-    ['#6a2f16','#3a1a0b','#1d0d05','250,175,120'],['#2b2f6e','#191b44','#0c0d24','170,175,250'],['#5c1f4a','#34112a','#1c0917','240,160,210'],
-    ['#3c4d1c','#232d10','#121807','210,225,140']];
+  // ngjyra të ngopura dhe të forta (jo të zbehta): mesi i ndritshëm, buza e thellë
+  const TONES=[['#9c1f38','#5a0f20','#2a0610','255,170,130'],['#1f56b8','#133276','#081738','150,200,255'],['#178a5e','#0c5236','#04261a','150,240,180'],
+    ['#b07a10','#6a4606','#2e1d02','255,214,110'],['#7a2cb8','#46156e','#200836','220,170,255'],['#0f8a92','#085257','#03272a','130,235,235'],
+    ['#b84a16','#6c260a','#2e0f03','255,180,120'],['#3f46c8','#252a7c','#0e1040','180,185,255'],['#a3247e','#5e1048','#2a0620','255,160,220'],
+    ['#5f8a1c','#37520e','#172405','215,240,130']];
   function bud(cell,node,id){
     const dm=symOf(node);if(cell._bud||!dm)return;
     const rnd=seeded('bud:'+id);
@@ -327,6 +328,75 @@
     for(const t of ['pointerup','pointercancel','pointerleave'])node.addEventListener(t,rest,{passive:true});
     new ResizeObserver(()=>{measure();draw();}).observe(node);measure();draw();
   }
+  /* Çdo kartelë përmbajtjeje merr të njëjtën formë të lëngshme si dyert (buzë të buta që valëzojnë, qoshe organike);
+     kur ka medalion ([data-bud]) ai del mbi buzën e sipërme dhe e fryn kartën rreth vetes. Forma vjen nga identiteti
+     i kartës (gjithmonë e njëjta për të njëjtën kartë), matet me një ResizeObserver të vetëm, pa lëvizje gjatë leximit. */
+  const SKIN_SEL=['.fast-card','.today-card.td-tile','.today-geron','.py-go','.sp-hero','.sp-way','.radio-card','.qz-daily','.qz-mode2','.qz-rank','.qz-badges',
+    '.set-sec','.set-fold','.set-link','.soul-ask','.me-card','.nd-bulk','.list-item','.cd-hero','.cd-tri','.jr-card','.jr-hero','.lv-card','.lv-hero','.mzw-post','.pg-ev','.pgr',
+    '.kn-card','.vp-h','.kal-tip','.news-card','.note-card','.card','.hub-card:not(.v8-bud)','.gzc:not(.v8-bud)','.kl-i:not(.v8-bud)','.lg-card','.ql-card','.lj-card'].join(',');
+  const LQ_OFF='.kn-card,.lv-card,.mzw-post,.set-link,.list-item,.pg-ev';   // postera, foto dhe rreshta: vetëm forma
+  const skinRO=new ResizeObserver(es=>{for(const e of es)e.target._skin?.();});
+  function skin(node,key){
+    if(node._skin||node.matches('.v8-bud')||node.closest('.v8-bud,[data-fluid-preserve],.ax-sheet,.nreel'))return;
+    if(node.parentElement?.closest(SKIN_SEL))return;   // kartë brenda kartës: vetëm e jashtmja merr formë
+    const sym=node.querySelector('[data-bud]'),rnd=seeded('skin:'+key);
+    const o={A:sym?24+rnd()*5:0,p:2.6+rnd()*1.1,sl:30+rnd()*9,sr:30+rnd()*9,r:18+rnd()*8,tw:1.4+rnd()*2.2,tf:1.2+rnd()*1.6,tp:rnd()*6.28,
+      bw2:1.6+rnd()*2.8,bf2:1.4+rnd()*1.8,bp:rnd()*6.28,wl:1.6+rnd()*2.8,wr:1.6+rnd()*2.8,bd:1.6+rnd()*1.6,bA:rnd()*2.2,bf:rnd()*.6};
+    o.top=Math.ceil(o.A+o.tw+2);node.classList.add('fx-skin-card');if(sym)node.classList.add('fx-skin-bud');
+    // materiali i gjallë: dy dritë të lëngshme me tonin e kartës lëvizin ngadalë brenda formës (asnjë bllok i ngurtë)
+    if(!node.matches(LQ_OFF)){const t=TONES[Math.floor(rnd()*TONES.length)],t2=TONES[Math.floor(rnd()*TONES.length)],lq=document.createElement('i');
+      lq.className='fx-liquid';lq.setAttribute('aria-hidden','true');lq.dataset.fluidDecoration='';
+      lq.style.setProperty('--lq1',t[3].replace(/,/g,' '));lq.style.setProperty('--lq2',t2[3].replace(/,/g,' '));lq.style.setProperty('--lqd',(-rnd()*20).toFixed(1)+'s');
+      if(getComputedStyle(node).position==='static')node.style.position='relative';node.prepend(lq);}
+    node._skin=()=>{const w=node.offsetWidth,h=node.offsetHeight;if(w<60||h<30)return;
+      if(sym){const sr=sym.getBoundingClientRect(),nr=node.getBoundingClientRect();o.cx=sr.left-nr.left+sr.width/2;o.sl=o.sr=Math.max(30,sr.width*1.05);
+        // buza e sipërme kalon në mes të medalionit: gjysma e tij del jashtë, si te dyert
+        o.top=Math.round(sr.top-nr.top+sr.height*.55);o.A=Math.max(0,Math.min(o.top-2,sr.height*.55+10));}
+      else o.cx=w/2;
+      node.style.clipPath="path('"+budPath(o,1,0,w,h)+"')";};
+    skinRO.observe(node);node._skin();
+  }
+  function skinAll(root){
+    if(!root?.querySelectorAll)return;
+    const seen=new Map();
+    for(const n of root.querySelectorAll(SKIN_SEL)){if(n._skin)continue;
+      const k=(n.className||'')+'|'+(n.getAttribute('href')||'')+'|'+(n.textContent||'').trim().slice(0,40);const c=(seen.get(k)||0)+1;seen.set(k,c);
+      skin(n,k+'|'+c);}
+  }
+  FX.skinAll=skinAll;
+  /* Lexueshmëria kudo: çdo tekst që bie mbi një sfond me kontrast të dobët merr ngjyrën e qartë të kundërt
+     (krem mbi të errët, kafe e thellë mbi të çelët). Ngjyrat që lexohen mirë nuk preken. */
+  const PC=c=>{c=String(c||'');let m;
+    if((m=c.match(/^rgba?\(([^)]+)\)/))){const v=m[1].split(/[\s,/]+/).filter(Boolean).map(Number);return {r:v[0]/255,g:v[1]/255,b:v[2]/255,a:v[3]==null?1:v[3]};}
+    if((m=c.match(/^color\(srgb ([^)]+)\)/))){const v=m[1].split(/[\s/]+/).filter(Boolean).map(Number);return {r:v[0],g:v[1],b:v[2],a:v[3]==null?1:v[3]};}
+    if((m=c.match(/^okl(?:ab|ch)\(([^)]+)\)/))){const v=m[1].split(/[\s/]+/).filter(Boolean).map(parseFloat);const l=v[0]>1?v[0]/100:v[0];return {r:l*l*l,g:l*l*l,b:l*l*l,a:v[3]==null?1:v[3],lin:1};}
+    return null;};
+  const lumOf=c=>{if(c.lin)return c.r;const f=v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4;return .2126*f(c.r)+.7152*f(c.g)+.0722*f(c.b);};
+  const PAGE=.86;   // faqja e çelët
+  function bgLum(el){let e=el,acc=null,cov=0;
+    while(e&&e!==document.body){const cs=getComputedStyle(e);
+      if(cs.backgroundImage&&cs.backgroundImage!=='none'){if(/url\(/.test(cs.backgroundImage))return null;
+        const cols=cs.backgroundImage.match(/(rgba?|color|okl(?:ab|ch))\([^()]*\)/g)||[];const op=cols.map(PC).filter(x=>x&&x.a>=.8);
+        if(op.length){const L=op.reduce((s,x)=>s+lumOf(x),0)/op.length;return acc==null?L:acc+(1-cov)*L;}}
+      const c=PC(cs.backgroundColor);if(c&&c.a>0){const L=lumOf(c);acc=(acc||0)+(1-cov)*c.a*L;cov+=(1-cov)*c.a;if(cov>.85)return acc/cov;}
+      e=e.parentElement;}
+    return acc==null?PAGE:acc+(1-cov)*PAGE;}
+  const LG_SKIP='.nreel,[data-artwork],.kn-pos,.ax-sheet,svg,.fx-liquid,input,textarea,select,.cal-c,.qz-medal';
+  function legible(root){
+    if(!root?.querySelectorAll)return;
+    for(const el of root.querySelectorAll('b,strong,small,p,span,em,i,h1,h2,h3,h4,a,button,label,li,q,summary,time,div')){
+      if(el._lg||el.closest(LG_SKIP))continue;
+      let txt=false;for(const n of el.childNodes)if(n.nodeType===3&&/\p{L}/u.test(n.textContent)){txt=true;break;}
+      if(!txt)continue;el._lg=1;
+      const cs=getComputedStyle(el),fg=PC(cs.color);if(!fg)continue;
+      const bl=bgLum(el);if(bl==null)continue;
+      const fl=lumOf(fg)*fg.a+bl*(1-fg.a),cr=(Math.max(fl,bl)+.05)/(Math.min(fl,bl)+.05);
+      if(cr<3.4){el.style.setProperty('color',bl<.32?'#fff4de':'#3a1610','important');el.style.setProperty('opacity','1','important');}
+    }
+  }
+  FX.legible=legible;
+  {let q=0;const mo=new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;for(const id of ['paneList','paneMain']){const el=document.getElementById(id);skinAll(el);(window.requestIdleCallback||setTimeout)(()=>legible(el),{timeout:600});}});});
+    for(const id of ['paneList','paneMain']){const el=document.getElementById(id);if(el)mo.observe(el,{childList:true,subtree:true});}}
   const svgNS='http://www.w3.org/2000/svg';
   // Atlas IX: nënkategoritë dalin si shtresë mbi faqen (me ngjyrën e kartës), jo brenda rreshtit
   const toneOf=n=>{const cs=getComputedStyle(n),v=k=>cs.getPropertyValue(k).trim();return {'--t0':v('--t0')||'#5a1c28','--t1':v('--t1')||'#33101a','--t2':v('--t2')||'#1d0a0f','--t3':v('--t3')||'rgb(236,170,120)'};};
@@ -405,7 +475,7 @@
     if(root.matches('[data-fluid-group]'))mountGroup(root);
     for(const b of root.querySelectorAll('[data-fluid-group]'))mountGroup(b);
   }
-  function arrive(){refreshFloating();clearDetached();mount(document.getElementById('paneList'));mount(document.getElementById('paneMain'));}
+  function arrive(){refreshFloating();clearDetached();mount(document.getElementById('paneList'));mount(document.getElementById('paneMain'));skinAll(document.getElementById('paneList'));skinAll(document.getElementById('paneMain'));setTimeout(()=>{legible(document.getElementById('paneList'));legible(document.getElementById('paneMain'));},60);}
   document.addEventListener('load',ev=>{const b=ev.target.closest?.('[data-fluid-group]');if(b)invalidate(b);},true);
   document.fonts?.addEventListener?.('loadingdone',()=>document.querySelectorAll('[data-fluid-group]').forEach(invalidate));
   document.addEventListener('toggle',ev=>{if(ev.target.open)mount(ev.target);},true);

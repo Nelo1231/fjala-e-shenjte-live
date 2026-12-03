@@ -525,3 +525,115 @@ html body .nreel.vert .nr-body .nr-ex { display: none; }
 .kr-pl svg { width: 16px; height: 16px; flex: none; }
 .kr-pl span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kr-pl i { font-style: normal; opacity: .8; font-size: 15px; }
+/* çdo video te Kreu mbush gjithë kartën: horizontalet dalin në gjithë gjerësinë, shorts (edhe ato me klip horizontal brenda) portret të plota */
+html body .nreel .nr-vid { top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0; width: 100% !important; height: 100%; aspect-ratio: auto; max-height: none !important; transform: none !important; }
+html body .nreel .nr-vid .nr-tap { bottom: 0; }
+html body .nreel.playing .nr-shade { z-index: 1; height: 42%; }
+/* ===== Lajmet / Video si reels «premium»: kopertina shkrihet me gjithë ekranin =====
+   sfondi = vetë imazhi (i turbullt, i ngopur, lëviz ngadalë), vinjetë e butë; fotoja pa kufij të fortë (skajet zbehen);
+   videoja «kamuflohet»: shiritat e zinj të YouTube-it bëhen sfond (lighten), skajet treten në errësirë */
+html body .nreel .nr-fill { inset: -14%; background-position: 50% 40%; filter: blur(46px) saturate(1.55) brightness(.52); transform: scale(1.08); }
+html body .nreel.active .nr-fill { animation: nrDrift 22s ease-in-out infinite alternate; }
+@keyframes nrDrift { from { transform: scale(1.08) translate3d(-1.5%, -1%, 0); } to { transform: scale(1.2) translate3d(1.5%, 1.5%, 0); } }
+html body .nreel::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(130% 85% at 50% 38%, transparent 42%, rgba(9, 6, 5, .55) 78%, rgba(9, 6, 5, .85) 100%),
+    linear-gradient(rgba(9, 6, 5, .5), transparent 18%); }
+html body .nreel .nr-ph { left: 50%; top: 41%; right: auto; bottom: auto; width: auto; height: auto; max-width: 100%; max-height: 58%; padding: 0; object-fit: fill;
+  transform: translate(-50%, -50%); border-radius: 0;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 13%, #000 87%, transparent), linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent, #000 13%, #000 87%, transparent), linear-gradient(to right, transparent, #000 9%, #000 91%, transparent); mask-composite: intersect; }
+@media (min-width: 640px) { html body .nreel .nr-ph { max-width: min(92%, 1100px); max-height: 62%; } }
+html body .nreel .nr-vid { background: transparent; mix-blend-mode: lighten;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 80%, transparent 97%); mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 80%, transparent 97%); }
+html body .nreel .nr-vid:fullscreen { mix-blend-mode: normal; -webkit-mask-image: none; mask-image: none; background: #000; }
+html body .nreel.playing .nr-fill { filter: blur(50px) saturate(1.5) brightness(.44); }
+@media (prefers-reduced-motion: reduce) { html body .nreel.active .nr-fill { animation: none; } }
+/* shtresat: gjithmonë në qendër, kompakte (2–3 kapsula në rresht), pa scroll të gjatë */
+html .ax-sheet .ax-sh-h { justify-content: center; position: relative; padding: 0 48px; }
+html .ax-sheet .ax-sh-h h2 { flex: 0 1 auto; text-align: center; }
+html .ax-sheet .ax-sh-h .ax-x { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); }
+html .ax-sheet .ax-sh-g { justify-content: center; gap: 8px 7px; }
+html .ax-sheet .ax-sub { padding: 5px 13px 5px 5px; gap: 8px; font-size: 14.5px; }
+html .ax-sheet .ax-sub-i { width: 32px; height: 32px; }
+html .ax-sheet .ax-sub.has-sub { padding-right: 27px; }
+html .ax-sheet .ax-sub.has-sub::after { right: 10px; }
+html .ax-sheet.many .ax-sub { padding: 4px 11px 4px 4px; gap: 7px; font-size: 13.5px; }
+html .ax-sheet.many .ax-sub-i { width: 28px; height: 28px; }
+html .ax-sheet.many .ax-sub-i :is(svg, .pt-ico, .ib-pc) { width: 16px !important; height: 16px !important; }
+html .ax-sheet.many .ax-sub.has-sub { padding-right: 24px; }
+html .ax-sheet.lots .ax-sub { font-size: 13px; }
+html .ax-sheet.wide .ax-sub { flex: 0 1 auto; }
+html .ax-sheet { max-height: calc(100dvh - 140px); }
+/* =====================================================================
+   Kreshma e ditës (fk3): simetrike — medalioni në qendër, titulli poshtë, ushqimet në qeliza të barabarta
+   ===================================================================== */
+html .fast-card.fk3:not(#x) { text-align: center; padding: 16px 12px 14px; border-radius: 26px;
+  background: radial-gradient(70% 55% at 50% 0%, color-mix(in oklab, var(--fc) 24%, transparent), transparent 70%),
+              radial-gradient(60% 40% at 50% 100%, rgba(255, 244, 220, .06), transparent 70%),
+              linear-gradient(180deg, #2a3235, #192022 55%, #0f1517) !important;
+  box-shadow: 0 0 0 1px rgba(255, 245, 216, .1) inset, 0 1px 0 rgba(255, 245, 216, .12) inset, 0 18px 34px -22px rgba(0, 0, 0, .75) !important; }
+.fk3-h { display: flex; flex-direction: column; align-items: center; gap: 0; }
+.fk3 .fk2-ring { width: 50px; height: 50px; margin: 0 0 7px; box-shadow: 0 0 22px -6px color-mix(in oklab, var(--fc) 70%, transparent); }
+.fk3 .fk2-ring > :not(i) { width: 34px !important; height: 34px !important; }
+.fk3-t { font: 600 20px/1.12 "EB Garamond", Georgia, serif; color: #fff4d6; letter-spacing: .01em; }
+.fk3-p { margin-top: 4px; font: 500 10.5px/1.2 "Cinzel", Georgia, serif; letter-spacing: .16em; text-transform: uppercase; color: var(--fc); }
+.fk3 .fk2-tags { justify-content: center; margin: 10px 0 0; }
+.fast-card.fk3 :is(.fk-note, .fk-sum, .fast-tip) { margin: 8px auto 0; max-width: 30ch; font-size: 13px; line-height: 1.35; color: rgba(246, 236, 216, .62); text-align: center; }
+.fk3-sec { margin: 12px 0 0; }
+.fk3-cap { display: flex; align-items: center; gap: 10px; margin: 0 6px 8px; font: 500 9.5px/1 "Cinzel", Georgia, serif; letter-spacing: .2em; text-transform: uppercase; color: rgba(246, 236, 216, .5); }
+.fk3-cap::before, .fk3-cap::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 245, 216, .18)); }
+.fk3-cap::after { background: linear-gradient(270deg, transparent, rgba(255, 245, 216, .18)); }
+.fk3-sec.ok .fk3-cap { color: var(--fc); }
+.fk3-sec.ok .fk3-cap::before { background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--fc) 55%, transparent)); }
+.fk3-sec.ok .fk3-cap::after { background: linear-gradient(270deg, transparent, color-mix(in oklab, var(--fc) 55%, transparent)); }
+.fk3-g { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 0; }
+.fk3-c { flex: 0 0 25%; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.fk3-i { position: relative; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; }
+.fk3-i > img { width: 38px !important; height: 38px !important; border-radius: 50% !important; margin: 0 !important; display: block; }
+.fk3-c b { font: 500 12.5px/1.1 "EB Garamond", Georgia, serif; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.fk3-c.ok .fk3-i { box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--fc) 80%, transparent), 0 0 0 4px rgba(255, 245, 216, .05), 0 6px 14px -6px color-mix(in oklab, var(--fc) 80%, transparent); }
+.fk3-c.ok b { color: #fbf3e2; }
+.fk3-c.no .fk3-i { box-shadow: 0 0 0 1px rgba(255, 245, 216, .12); }
+.fk3-c.no .fk3-i > img { filter: grayscale(1) brightness(.62) contrast(.9); opacity: .7; }
+.fk3-c.no .fk3-i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 46px; height: 1.6px; border-radius: 2px; background: rgba(232, 138, 122, .85);
+  transform: translate(-50%, -50%) rotate(-45deg); box-shadow: 0 0 0 1px rgba(16, 22, 23, .55); }
+.fk3-c.no b { color: rgba(246, 236, 216, .48); }
+html .fast-card.fk3.fk2-free:not(#x) { padding: 18px 12px; }
+.fast-card.fk3.fk2-free .fk3-t { font-size: 22px; }
+.fast-card.fk3.fk2-free .fk3-p { color: #b5e8c9; }
+.tc3 .fast-card.fk3 { text-align: center; }
+.fk3-g { max-width: 380px; margin: 0 auto; }
+/* fk3: kompakte dhe e lexueshme — një rresht për seksion kur mundet, tekste më të qarta */
+.fk3-c { flex: 0 0 calc(100% / var(--cols, 4)); }
+.fk3-g { max-width: none; }
+.fk3-sec.no .fk3-i, .fk3-sec.no .fk3-i > img { width: 30px !important; height: 30px !important; }
+.fk3-sec.no .fk3-i::after { width: 36px; }
+.fk3-sec.no .fk3-c b { font-size: 11px; white-space: normal; line-height: 1.05; text-align: center; overflow: visible; }
+.fk3 .fk2-ring { width: 46px; height: 46px; margin-bottom: 6px; }
+.fk3 .fk2-ring > :not(i) { width: 31px !important; height: 31px !important; }
+.fk3-sec { margin-top: 10px; }
+.fk3-cap { margin-bottom: 7px; font-size: 10px; color: rgba(246, 236, 216, .7); }
+.fk3-c.ok b { color: #fff8e8; font-weight: 600; }
+.fk3-c.no b { color: rgba(246, 236, 216, .7); }
+.fk3-c.no .fk3-i > img { filter: grayscale(1) brightness(.75); opacity: .85; }
+.fast-card.fk3 :is(.fk-note, .fk-sum, .fast-tip) { color: rgba(246, 236, 216, .78); margin-top: 7px; }
+/* Kreu: «Thëniet · Lajmet · Video» zhduket gjatë rrëshqitjes dhe rikthehet shpejt kur ndalon (si butonat anësorë) */
+html .kr-tabs { transition: opacity .2s cubic-bezier(.2, .7, .2, 1), transform .26s cubic-bezier(.2, .8, .2, 1), filter .2s ease !important; }
+html .feed-wrap.moving .kr-tabs { opacity: 0 !important; transform: translateY(-8px) scale(.96); filter: blur(3px); transition-duration: .14s, .18s, .14s !important; }
+html .feed-wrap.moving .kr-tabs * { pointer-events: none !important; }
+@media (prefers-reduced-motion: reduce) { html .feed-wrap.moving .kr-tabs { transform: none; filter: none; } }
+/* tekste më të qarta: referencat e leximeve dhe nëntitujt e kartave */
+html .td-read small { color: rgba(255, 246, 230, .86) !important; }
+html .py-gt small, html .qk small, html .door small { opacity: 1; color: rgba(255, 246, 230, .86) !important; }
+/* reels (video vertikale): titulli nuk mbulon titrat e videos; pa «Ekran i plotë» (është tashmë portret i plotë) */
+html .nreel.vert .nr-body, html .nreel.vert .nr-shade { display: none !important; }
+html .nreel.vert .rail-btn[data-nr="fs"] { display: none !important; }
+/* medalionet e ushqimeve: mozaiku mbush gjithë rrethin (pa cepa bosh), më i madh dhe më i gjallë */
+.fk3-i { overflow: hidden; border-radius: 50%; width: 42px; height: 42px; }
+.fk3-i > img { width: 100% !important; height: 100% !important; transform: scale(1.2); }
+.fk3-c.ok .fk3-i > img { filter: saturate(1.3) contrast(1.1) brightness(1.06); }
+.fk3-sec.no .fk3-i { width: 34px !important; height: 34px !important; }
+.fk3-sec.no .fk3-i > img { width: 100% !important; height: 100% !important; filter: grayscale(.85) brightness(.9) contrast(1.05); opacity: .95; }
+.fk3-c.no .fk3-i::after { width: 140%; z-index: 1; }
+.fk3 .fk2-ring > :not(i) { overflow: hidden; }
+.fk3 .fk2-ring > img { transform: scale(1.2); clip-path: circle(41.6%); border-radius: 0 !important; filter: saturate(1.3) contrast(1.1); }

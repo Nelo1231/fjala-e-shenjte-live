@@ -1,7 +1,7 @@
 /* Punon pa internet: ruan aplikacionin dhe tekstet në telefon. */
-const VERSION = "fs-v195";
+const VERSION = "fs-v200";
 const SHELL = [
-  "./", "index.html", "css/app.css", "css/glass.css", "css/rafinim.css", "css/fluid.css", "css/atlas.css", "css/atlasx.css", "js/fluid.js", "js/ambient.js", "js/learn.js", "js/organic.js", "js/generator.js", "js/contours.js", "js/fluid-host.js", "js/fjala-motion.js", "js/layers.js", "js/admin.js", "css/admin.css", "js/app.js", "js/lexime.js", "js/word.js", "js/share.js", "js/music.js",
+  "./", "index.html", "img/kryqi.svg", "css/app.css", "css/glass.css", "css/rafinim.css", "css/fluid.css", "css/atlas.css", "css/atlasx.css", "js/fluid.js", "js/ambient.js", "js/learn.js", "js/lojerat.js", "css/lojerat.css", "js/organic.js", "js/generator.js", "js/contours.js", "js/fluid-host.js", "js/fjala-motion.js", "js/layers.js", "js/admin.js", "css/admin.css", "css/kopertina.css", "js/app.js", "js/lexime.js", "js/word.js", "js/share.js", "js/music.js",
   "data/psaltiri.js", "data/kuizi.js", "data/eterit.js", "data/ungjilli.js", "data/apostulli.js", "data/profecite.js", "data/flipbooks.js", "data/tipikoja.js", "data/sherbesa.js", "data/imazhet.js", "data/jerontikoni.js", "data/himnet.js", "data/pasdarka.js", "data/perleshoret.js", "data/zbritesoret.js", "data/liturgjia.js", "js/cross.js", "js/radio.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
 ];
@@ -133,7 +133,7 @@ self.addEventListener("notificationclick", (e) => {
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => {
     const c = cs.find((x) => "focus" in x);
     if (c) { c.navigate ? c.navigate(new URL("./" + route, self.registration.scope).href) : null; return c.focus(); }
-    return self.clients.openWindow("./" + route);
+    return self.clients.openWindow("./?n=1" + route);   // nga njoftimi: hapet te faqja e tij, jo te Kreu
   }));
 });
 

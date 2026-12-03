@@ -19,13 +19,15 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Cinzel:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
   <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Cinzel:wght@500;700&display=swap" rel="stylesheet"></noscript>
   <script>/* tema e zgjedhur, para vizatimit të parë (pa ndezje) */try{var t=JSON.parse(localStorage.getItem("fs.theme")||'"auto"'),r=document.documentElement;if(t==="light")r.dataset.theme="light";else if(t==="dark"||t==="blu"){r.dataset.theme="dark";if(t==="blu")r.dataset.palette="blu";}}catch(e){}</script>
-  <link rel="stylesheet" href="css/app.css?v=4.0.0">
-  <link rel="stylesheet" href="css/glass.css?v=4.0.0">
-  <link rel="stylesheet" href="css/rafinim.css?v=4.0.0">
-  <link rel="stylesheet" href="css/fluid.css?v=4.0.0">
-  <link rel="stylesheet" href="css/atlas.css?v=4.0.0">
-  <link rel="stylesheet" href="css/atlasx.css?v=4.0.0">
-  <link rel="stylesheet" href="css/admin.css?v=4.0.0">
+  <link rel="stylesheet" href="css/app.css?v=4.0.0.4">
+  <link rel="stylesheet" href="css/glass.css?v=4.0.0.4">
+  <link rel="stylesheet" href="css/rafinim.css?v=4.0.0.4">
+  <link rel="stylesheet" href="css/lojerat.css?v=4.0.0.4">
+  <link rel="stylesheet" href="css/fluid.css?v=4.0.0.4">
+  <link rel="stylesheet" href="css/atlas.css?v=4.0.0.4">
+  <link rel="stylesheet" href="css/atlasx.css?v=4.0.0.4">
+  <link rel="stylesheet" href="css/admin.css?v=4.0.0.4">
+  <link rel="stylesheet" href="css/kopertina.css?v=4.0.0.4">
   <script>/* Fluid: çelësi dhe atmosfera e fundit e ruajtur, para vizatimit të parë (pa blic të bardhë) */try{var R=document.documentElement,g=function(k,d){var v=localStorage.getItem("fs.fx."+k);return v==null?d:JSON.parse(v)};["fluid","reduce","quality","auto"].forEach(function(k){localStorage.removeItem("fs.fx."+k)});{R.classList.add("fx");var a=g("amb",null),dk=R.dataset.theme==="dark"||(!R.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches);if(a&&a.f&&!!a.d===dk)R.style.setProperty("--fx-boot","radial-gradient(70% 50% at 85% 5%,"+a.f[0]+",transparent 70%),radial-gradient(60% 50% at 10% 45%,"+a.f[1]+",transparent 70%),radial-gradient(70% 50% at 70% 95%,"+a.f[2]+",transparent 70%),linear-gradient("+a.t+","+a.b+")")}}catch(e){}</script>
   <style>html.fx,html.fx #fxBoot .fx-boot-veil{background:var(--fx-boot,radial-gradient(70% 50% at 85% 5%,#f8d3c1,transparent 70%),radial-gradient(60% 50% at 10% 45%,#ece4f8,transparent 70%),linear-gradient(#fffdf8,#fff9f5))}@media (prefers-color-scheme:dark){html.fx:not([data-theme=light]),html.fx:not([data-theme=light]) #fxBoot .fx-boot-veil{background:var(--fx-boot,radial-gradient(70% 50% at 85% 5%,#4a2216,transparent 70%),radial-gradient(60% 50% at 10% 45%,#251a3c,transparent 70%),linear-gradient(#120c0b,#1a100e))}}html.fx[data-theme=dark],html.fx[data-theme=dark] #fxBoot .fx-boot-veil{background:var(--fx-boot,radial-gradient(70% 50% at 85% 5%,#4a2216,transparent 70%),radial-gradient(60% 50% at 10% 45%,#251a3c,transparent 70%),linear-gradient(#120c0b,#1a100e))}#fxBoot svg{animation:fxBreath 2.4s ease-in-out infinite}@keyframes fxBreath{50%{transform:translate(-50%,-50%) scale(1.05)}}@media (prefers-reduced-motion:reduce){#fxBoot svg{animation:none}}</style>
 </head>
@@ -37,8 +39,14 @@
     <div class="splash-rays"></div>
     <div class="splash-dust" aria-hidden="true"><i style="--x:0%;--d:0.00s;--s:2px;--t:2.60s"></i><i style="--x:37%;--d:0.23s;--s:5px;--t:2.91s"></i><i style="--x:74%;--d:0.46s;--s:4px;--t:3.22s"></i><i style="--x:11%;--d:0.69s;--s:3px;--t:3.53s"></i><i style="--x:48%;--d:0.92s;--s:2px;--t:3.84s"></i><i style="--x:85%;--d:1.15s;--s:5px;--t:4.15s"></i><i style="--x:22%;--d:1.38s;--s:4px;--t:2.66s"></i><i style="--x:59%;--d:1.61s;--s:3px;--t:2.97s"></i><i style="--x:96%;--d:1.84s;--s:2px;--t:3.28s"></i><i style="--x:33%;--d:2.07s;--s:5px;--t:3.59s"></i><i style="--x:70%;--d:2.30s;--s:4px;--t:3.90s"></i><i style="--x:7%;--d:0.13s;--s:3px;--t:4.21s"></i><i style="--x:44%;--d:0.36s;--s:2px;--t:2.72s"></i><i style="--x:81%;--d:0.59s;--s:5px;--t:3.03s"></i><i style="--x:18%;--d:0.82s;--s:4px;--t:3.34s"></i><i style="--x:55%;--d:1.05s;--s:3px;--t:3.65s"></i><i style="--x:92%;--d:1.28s;--s:2px;--t:3.96s"></i><i style="--x:29%;--d:1.51s;--s:5px;--t:4.27s"></i><i style="--x:66%;--d:1.74s;--s:4px;--t:2.78s"></i><i style="--x:3%;--d:1.97s;--s:3px;--t:3.09s"></i><i style="--x:40%;--d:2.20s;--s:2px;--t:3.40s"></i><i style="--x:77%;--d:0.03s;--s:5px;--t:3.71s"></i></div>
     <div class="splash-inner">
-      <svg class="splash-cross" viewBox="-14 -14 348 448"><use href="#i-cross"/></svg>
+      <div class="splash-crown">
+        <i class="splash-halo"></i>
+        <svg class="splash-ring" viewBox="0 0 240 240" aria-hidden="true"><defs><linearGradient id="sgr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".5" stop-color="#b98a35"/><stop offset="1" stop-color="#f4d58a"/></linearGradient></defs><g fill="none" stroke="url(#sgr)"><circle class="r1" cx="120" cy="120" r="112" stroke-width="1.4" pathLength="1"/><circle class="r2" cx="120" cy="120" r="105" stroke-width="3" stroke-dasharray=".8 5.2" opacity=".55"/><circle class="r3" cx="120" cy="120" r="97" stroke-width=".7" opacity=".5" pathLength="1"/></g><g fill="url(#sgr)" class="rd"><path id="kd" d="M0-6l3.6 6-3.6 6-3.6-6z" transform="translate(120 8)"/><use href="#kd" transform="rotate(90 120 120)"/><use href="#kd" transform="rotate(180 120 120)"/><use href="#kd" transform="rotate(270 120 120)"/></g></svg>
+        <svg class="splash-cross" viewBox="-14 -14 348 448"><use href="#i-cross"/></svg>
+        <i class="splash-sheen"></i>
+      </div>
       <h1 class="splash-title" aria-label="Fjala e Shenjtë"><span style="--i:0">F</span><span style="--i:1">j</span><span style="--i:2">a</span><span style="--i:3">l</span><span style="--i:4">a</span><span style="--i:5">&nbsp;</span><span style="--i:6">e</span><span style="--i:7">&nbsp;</span><span style="--i:8">S</span><span style="--i:9">h</span><span style="--i:10">e</span><span style="--i:11">n</span><span style="--i:12">j</span><span style="--i:13">t</span><span style="--i:14">ë</span></h1>
+      <i class="splash-rule" aria-hidden="true"></i>
     </div>
     <p class="splash-by">Minuel Çollaku</p>
     <div class="splash-pc" aria-hidden="true"><svg style="--i:0"><use href="#pc-vine"/></svg><svg style="--i:1"><use href="#pc-peacock"/></svg><svg style="--i:2"><use href="#pc-anchor"/></svg><svg style="--i:3"><use href="#pc-ichthys"/></svg><svg style="--i:4"><use href="#pc-chirho"/></svg><svg style="--i:5"><use href="#pc-dove"/></svg><svg style="--i:6"><use href="#pc-phoenix"/></svg><svg style="--i:7"><use href="#pc-wheat"/></svg><svg style="--i:8"><use href="#pc-ixstar"/></svg></div>
@@ -241,22 +249,23 @@
     </defs>
   </svg>
 
-  <script defer src="js/cross.js?v=4.0.0"></script>
-  <script defer src="js/share.js?v=4.0.0"></script>
-  <script defer src="js/music.js?v=4.0.0"></script>
-  <script defer src="js/radio.js?v=4.0.0"></script>
-  <script defer src="js/lexime.js?v=4.0.0"></script>
-  <script defer src="js/fluid.js?v=4.0.0"></script>
-  <script defer src="js/ambient.js?v=4.0.0"></script>
-  <script defer src="js/learn.js?v=4.0.0"></script>
-  <script defer src="js/organic.js?v=4.0.0"></script>
-  <script defer src="js/generator.js?v=4.0.0"></script>
-  <script defer src="js/contours.js?v=4.0.0"></script>
-  <script defer src="js/fluid-host.js?v=4.0.0"></script>
-  <script defer src="js/fjala-motion.js?v=4.0.0"></script>
-  <script defer src="js/layers.js?v=4.0.0"></script>
-  <script defer src="js/admin.js?v=4.0.0"></script>
-  <script defer src="js/app.js?v=4.0.0"></script>
+  <script defer src="js/cross.js?v=4.0.0.4"></script>
+  <script defer src="js/share.js?v=4.0.0.4"></script>
+  <script defer src="js/music.js?v=4.0.0.4"></script>
+  <script defer src="js/radio.js?v=4.0.0.4"></script>
+  <script defer src="js/lexime.js?v=4.0.0.4"></script>
+  <script defer src="js/fluid.js?v=4.0.0.4"></script>
+  <script defer src="js/ambient.js?v=4.0.0.4"></script>
+  <script defer src="js/learn.js?v=4.0.0.4"></script>
+  <script defer src="js/organic.js?v=4.0.0.4"></script>
+  <script defer src="js/generator.js?v=4.0.0.4"></script>
+  <script defer src="js/contours.js?v=4.0.0.4"></script>
+  <script defer src="js/fluid-host.js?v=4.0.0.4"></script>
+  <script defer src="js/fjala-motion.js?v=4.0.0.4"></script>
+  <script defer src="js/layers.js?v=4.0.0.4"></script>
+  <script defer src="js/admin.js?v=4.0.0.4"></script>
+  <script defer src="js/lojerat.js?v=4.0.0.4"></script>
+  <script defer src="js/app.js?v=4.0.0.4"></script>
 </body>
 </html>
 
