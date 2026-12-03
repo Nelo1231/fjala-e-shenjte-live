@@ -143,7 +143,6 @@ html.fx .app[data-view="feed"] .nav-btn[aria-current="page"] { color: #f1cc72 !i
 @media (prefers-reduced-motion: reduce) {
   html.fx :is(.door, .qk, .kn-cta), html.fx :is(.door, .qk, .kn-cta) > * { transition-duration: .01s !important; transition-delay: 0s !important; }
 }
-html.fx-reduce :is(.door, .qk, .kn-cta), html.fx-reduce :is(.door, .qk, .kn-cta) > * { transition-duration: .01s !important; transition-delay: 0s !important; }
 
 /* =====================================================================
    Gramatika organike (organic.js): prekja, përzgjedhja, ndërrimi, toast-i, ngarkimi, kërkimi, kopertina

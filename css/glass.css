@@ -458,10 +458,6 @@ input.need { border-color: #c0392b !important; box-shadow: 0 0 0 3px rgba(192,57
 .bible-note { text-align: center; font-size: 12.5px; margin: 6px 2px 8px; }
 .bible-nav { padding: 6px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(60, 25, 10, .06); }
 .bible-nav select { border-radius: 10px; background: var(--bg); }
-.bible-frame-wrap { height: calc(100dvh - var(--safe-t) - var(--safe-b) - 300px); min-height: 420px; border-radius: 22px;
-  border: 1px solid color-mix(in srgb, var(--gold) 35%, var(--line)); box-shadow: 0 10px 30px rgba(60, 25, 10, .12); background: var(--card); }
-@media (min-width: 640px) { .bible-frame-wrap { height: calc(100dvh - 230px); } }
-.bible-frame-wrap.full { position: fixed; z-index: 90; inset: var(--safe-t) 0 0 0; height: auto; min-height: 0; border-radius: 0; border: 0; }
 body.bible-full .nav { display: none; }
 
 /* ---------- Gjeografia e Shenjtë ---------- */
@@ -3964,3 +3960,15 @@ html .tc3 > .today-geron { display: flex; text-align: left; margin: 0 0 16px; bo
 html .tc3 .td-saints.auto, html .today-saints.auto { scroll-snap-type: none !important; scroll-behavior: auto !important; justify-content: flex-start; }
 html .today-saints.auto .td-saint { scroll-snap-align: none !important; }
 html .today-saints.auto > .td-saint { translate: var(--mqf, 0px) 0; will-change: translate; }
+
+/* Kartat e urimit: rastet simetrike (në qendër, pa rrëshqitje anash) dhe të lexueshme; «Ikona ime» */
+html .ur-kinds { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; overflow: visible; padding: 6px; }
+html .ur-kinds button { flex: 0 0 auto; justify-content: center; min-width: 30%; padding: 9px 14px; font-weight: 600; color: #fff4de !important;
+  background: linear-gradient(155deg, #4b2a86, #241044) !important; box-shadow: 0 0 0 1px rgba(255, 220, 150, .35) inset, 0 6px 14px -8px rgba(30, 10, 60, .7); }
+html .ur-kinds button[aria-checked="true"] { color: #3a1610 !important; background: linear-gradient(155deg, #ffe39a, #e0a63e) !important; box-shadow: 0 0 0 1px rgba(255, 255, 255, .6) inset, 0 8px 18px -8px rgba(160, 100, 20, .8); }
+html .ur-kinds button svg { color: currentColor; }
+.ur-ico-own { display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 5; border-radius: 10px 10px 6px 6px; border: 1.5px dashed rgba(240, 200, 120, .8); color: #c89a3c; background: rgba(255, 240, 210, .35); }
+.ur-ico-own svg { width: 26px; height: 26px; }
+html .ur-ico { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+html .ur-ico button { flex: 0 0 calc((100% - 32px) / 5); min-width: 0; }
+html .ur-kinds button { flex: 0 0 calc(50% - 4px); min-width: 0; }

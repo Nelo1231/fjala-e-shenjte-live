@@ -356,12 +356,14 @@
       node.style.clipPath="path('"+budPath(o,1,0,w,h)+"')";};
     skinRO.observe(node);node._skin();
   }
+  // faqet me shumë karta (Kinemaja, Shkolla…): forma jepet vetëm kur karta i afrohet ekranit, pa ngrirë hapjen e faqes
+  const skinIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){skinIO.unobserve(e.target);const k=e.target._skinKey;if(k!=null)skin(e.target,k);}},{rootMargin:'300px 0px'});
   function skinAll(root){
     if(!root?.querySelectorAll)return;
-    const seen=new Map();
-    for(const n of root.querySelectorAll(SKIN_SEL)){if(n._skin)continue;
+    const seen=new Map(),all=[...root.querySelectorAll(SKIN_SEL)].filter(n=>!n._skin&&n._skinKey==null),lazy=all.length>16;
+    for(const n of all){
       const k=(n.className||'')+'|'+(n.getAttribute('href')||'')+'|'+(n.textContent||'').trim().slice(0,40);const c=(seen.get(k)||0)+1;seen.set(k,c);
-      skin(n,k+'|'+c);}
+      if(lazy){n._skinKey=k+'|'+c;skinIO.observe(n);}else skin(n,k+'|'+c);}
   }
   FX.skinAll=skinAll;
   /* Lexueshmëria kudo: çdo tekst që bie mbi një sfond me kontrast të dobët merr ngjyrën e qartë të kundërt
@@ -372,12 +374,14 @@
     if((m=c.match(/^okl(?:ab|ch)\(([^)]+)\)/))){const v=m[1].split(/[\s/]+/).filter(Boolean).map(parseFloat);const l=v[0]>1?v[0]/100:v[0];return {r:l*l*l,g:l*l*l,b:l*l*l,a:v[3]==null?1:v[3],lin:1};}
     return null;};
   const lumOf=c=>{if(c.lin)return c.r;const f=v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4;return .2126*f(c.r)+.7152*f(c.g)+.0722*f(c.b);};
+  const layersOf=v=>{const out=[];let d=0,cur='';for(const ch of v){if(ch==='(')d++;else if(ch===')')d--;if(ch===','&&!d){out.push(cur);cur='';}else cur+=ch;}out.push(cur);return out;};
   const PAGE=.86;   // faqja e çelët
   function bgLum(el){let e=el,acc=null,cov=0;
     while(e&&e!==document.body){const cs=getComputedStyle(e);
       if(cs.backgroundImage&&cs.backgroundImage!=='none'){if(/url\(/.test(cs.backgroundImage))return null;
-        const cols=cs.backgroundImage.match(/(rgba?|color|okl(?:ab|ch))\([^()]*\)/g)||[];const op=cols.map(PC).filter(x=>x&&x.a>=.8);
-        if(op.length){const L=op.reduce((s,x)=>s+lumOf(x),0)/op.length;return acc==null?L:acc+(1-cov)*L;}}
+        // shtresat nga sipër poshtë: e para që ka ngjyra të plota (jo dritat e tejdukshme) është ajo që shihet pas tekstit
+        for(const layer of layersOf(cs.backgroundImage)){const op=(layer.match(/(rgba?|color|okl(?:ab|ch))\([^()]*\)/g)||[]).map(PC).filter(x=>x&&x.a>=.55);
+          if(op.length){const L=op.reduce((s,x)=>s+lumOf(x)*x.a+PAGE*(1-x.a),0)/op.length;return acc==null?L:acc+(1-cov)*L;}}}
       const c=PC(cs.backgroundColor);if(c&&c.a>0){const L=lumOf(c);acc=(acc||0)+(1-cov)*c.a*L;cov+=(1-cov)*c.a;if(cov>.85)return acc/cov;}
       e=e.parentElement;}
     return acc==null?PAGE:acc+(1-cov)*PAGE;}
@@ -391,7 +395,9 @@
       const cs=getComputedStyle(el),fg=PC(cs.color);if(!fg)continue;
       const bl=bgLum(el);if(bl==null)continue;
       const fl=lumOf(fg)*fg.a+bl*(1-fg.a),cr=(Math.max(fl,bl)+.05)/(Math.min(fl,bl)+.05);
-      if(cr<3.4){el.style.setProperty('color',bl<.32?'#fff4de':'#3a1610','important');el.style.setProperty('opacity','1','important');}
+      // vetëm rastet e qarta: tekst i çelët mbi të çelët, ose i errët mbi të errët (ngjyrat e mesme s'preken)
+      const lightOnLight=fl>.42&&bl>.55, darkOnDark=fl<.12&&bl<.08;
+      if(cr<3.2&&(lightOnLight||darkOnDark)){el.style.setProperty('color',darkOnDark?'#fff4de':'#3a1610','important');el.style.setProperty('opacity','1','important');}
     }
   }
   FX.legible=legible;
