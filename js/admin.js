@@ -64,6 +64,7 @@
     ["kinema", "Kinemaja", "film", "#676396"],
     ["gazetat", "Gazetat", "scroll", "#A26834"],
     ["postime", "Postime dhe video", "video", "#396859"],
+    ["ikonat", "Ikonat e ditës", "image", "#9a6b2f"],
     ["kartat", "Kartat dhe titujt", "list", "#8a5a83"],
     ["programi", "Programi", "calendar", "#2f6f86"],
     ["fshehur", "Të fshehurat", "lock", "#5d5a55"],
@@ -73,9 +74,9 @@
   const ICONS = ["book", "news", "scroll", "church", "candle", "cross", "dove", "lyre", "music", "film", "video", "calendar", "bell", "heart", "globe", "letter", "quote", "sun", "sunrise", "compass"];
 
   /* ---------- Shtresa: e publikuara + drafti ---------- */
-  const empty = () => ({ v: 1, updated: "", lajme: [], ds: {}, karta: {}, kartaShto: [] });
+  const empty = () => ({ v: 1, updated: "", lajme: [], ds: {}, karta: {}, kartaShto: [], ikona: { add: [], order: {}, hide: [] } });
   const okDoc = (d) => d && typeof d === "object" && !Array.isArray(d);
-  const fix = (d) => Object.assign(empty(), okDoc(d) ? d : {});
+  const fix = (d) => { const o = Object.assign(empty(), okDoc(d) ? d : {}); o.ikona = Object.assign({ add: [], order: {}, hide: [] }, okDoc(o.ikona) ? o.ikona : {}); return o; };
   let pub = fix(ls(K_PUB));
   let ops = Array.isArray(ls(K_OPS)) ? ls(K_OPS) : [];
   let memo = null;
@@ -109,6 +110,10 @@
         break;
       }
       case "kartaShto": doc.kartaShto = doc.kartaShto.filter((c) => c.id !== op.v.id); if (!op.del) doc.kartaShto.push(op.v); break;
+      // ikonat e ditës: shtimet e autorit, renditja e një dite dhe fshehjet (burimi nga Instagrami mbetet i paprekur)
+      case "ikShto": doc.ikona.add = doc.ikona.add.filter((x) => x.id !== op.v.id); if (!op.del) doc.ikona.add.push(op.v); break;
+      case "ikRend": if (op.ids && op.ids.length) doc.ikona.order[op.dita] = op.ids.slice(); else delete doc.ikona.order[op.dita]; break;
+      case "ikFsheh": doc.ikona.hide = doc.ikona.hide.filter((k) => k !== op.k); if (op.on) doc.ikona.hide.push(op.k); break;
       case "restore": return Object.assign(fix(clone(op.doc)), { updated: doc.updated });
       default: break;
     }
@@ -120,7 +125,7 @@
     ops.push(op); ls(K_OPS, ops); memo = null;
     refreshApp(namesOf(op));
   }
-  const namesOf = (op) => (op.n ? [op.n] : op.o === "restore" ? Object.keys(DS) : []);
+  const namesOf = (op) => (op.n ? [op.n] : op.o === "restore" ? Object.keys(DS) : /^ik/.test(op.o) ? ["ikonat"] : []);
 
   /* ---------- Fotot: ngjeshen në webp para ngarkimit; ruhen në telefon derisa të publikohen ---------- */
   const imgNow = {};   // fotot e sapo ngarkuara shihen menjëherë, para se GitHub Pages t'i shpërndajë
@@ -453,6 +458,7 @@
     if (id === "lajme") { const n = (d.lajme || []).length; return n ? `${n} të shtuara` : "Shto lajmin e parë"; }
     if (id === "kartat") { const n = Object.keys(d.karta || {}).length + (d.kartaShto || []).length; return n ? `${n} ndryshime` : "Tituj, ngjyra, fshehje"; }
     if (id === "fshehur") { const n = hiddenList().length; return n ? `${n} të fshehura` : "Asgjë e fshehur"; }
+    if (id === "ikonat") { const k = cur().ikona || {}; const n = (k.add || []).length; return n ? `${n} të shtuara` : "Posto, rendit, fshih"; }
     if (id === "historiku") return "Rikthe një version";
     if (id === "programi") return "Shërbesat e Kishës";
     const ns = Object.keys(DS).filter((n) => DS[n].sec === id);
@@ -687,6 +693,59 @@
     if (u) u.onclick = () => { pushOp({ o: "karta", r, v: { t: "", s: "", c: "", hid: false }, s: "Rikthe kartën: " + short(base.t || r, 50) }); location.hash = ROOT + "/kartat"; };
   }
 
+  // --- Ikonat e ditës: posto ikona të tua, ndrysho vendin, fshih/shfaq ---
+  const ikId = (im) => im.adm || im.file;
+  // shtresa mbi ikonat e një muaji (thirret nga app.js): shtimet e autorit, pa të fshehurat, me renditjen e zgjedhur
+  function icons(list, mm, all) {
+    try {
+      const k = cur().ikona || {}, hide = new Set(k.hide || []);
+      const adds = (k.add || []).filter((x) => x && x.dita && (!mm || x.dita.slice(5, 7) === mm) && due(x._nga)).map((x) => ({ file: imgUrl(x.file), adm: x.id, dita: x.dita, shenjtori: x.shenjtori || "", title: x.shenjtori || "", source: "admin" }));
+      return list.concat(adds).filter((im) => all || !hide.has(ikId(im))).map((im) => (all ? Object.assign({}, im, { _hid: hide.has(ikId(im)) }) : im));
+    } catch (e) { console.warn("[admin]", e); return list; }
+  }
+  const iconOrder = (dita) => ((cur().ikona || {}).order || {})[dita] || null;
+  async function viewIcons(day) {
+    const dita = /^\d{4}-\d\d-\d\d$/.test(day) ? day : todayIso();
+    const lp = shell("Ikonat e ditës", ROOT, `<p class="adm-lead">Ikonat vijnë vetë nga Instagrami i Kishës. Këtu shton të tuat, ndryshon vendin ose fsheh një ikonë; asgjë nuk fshihet nga burimi.</p>
+      <label class="adm-f"><span>Dita</span><input type="date" id="ikD" value="${dita}"></label>
+      <div id="ikL"><p class="adm-empty">Po lexohen…</p></div>
+      <form class="adm-ik-add" id="ikF"><h3>Shto një ikonë</h3>
+        <label class="adm-f"><span>Shenjtori / festa</span><input id="ikT" type="text" placeholder="p.sh. Profeti Sofonia" required></label>
+        <label class="adm-f"><span>Foto</span><input id="ikP" type="file" accept="image/*" required></label>
+        <button class="btn primary" type="submit">${icon("plus")}<span>Shto te kjo ditë</span></button></form>`);
+    lp.querySelector("#ikD").onchange = (e) => { location.hash = `${ROOT}/ikonat/${e.target.value}`; };
+    const box = lp.querySelector("#ikL");
+    let L = [];
+    try { L = (await H().dayIcons(dita, true)) || []; } catch (e) { L = []; }
+    const ord = iconOrder(dita);
+    if (ord) L.sort((a, b) => { const i = ord.indexOf(ikId(a)), j = ord.indexOf(ikId(b)); return (i < 0 ? 1e4 : i) - (j < 0 ? 1e4 : j); });
+    if (!box.isConnected) return;
+    const paint = () => {
+      box.innerHTML = L.length ? `<ul class="adm-ik">${L.map((im, i) => `<li class="${im._hid ? "hid" : ""}"><i class="adm-ik-im" style="background-image:url('${esc(H().iconUrl(im.file))}')"></i>
+          <span><b>${esc(im.shenjtori || im.title || "Ikonë")}</b><small>${im.adm ? "E shtuar nga ti" : "Instagram"}${im._hid ? " · e fshehur" : ""}</small></span>
+          <span class="adm-ik-b"><button class="btn sm" type="button" data-up="${i}" ${i ? "" : "disabled"} aria-label="Lart">↑</button><button class="btn sm" type="button" data-dn="${i}" ${i < L.length - 1 ? "" : "disabled"} aria-label="Poshtë">↓</button>
+          <button class="btn sm" type="button" data-hd="${i}">${im._hid ? "Shfaqe" : "Fshihe"}</button>${im.adm ? `<button class="btn sm" type="button" data-rm="${i}">Hiqe</button>` : ""}</span></li>`).join("")}</ul>`
+        : `<p class="adm-empty">Asnjë ikonë për këtë ditë.</p>`;
+      const mv = (i, d) => { const j = i + d; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; pushOp({ o: "ikRend", dita, ids: L.map(ikId), s: `Renditja e ikonave: ${fmtDate(dita)}` }); haptic(8); paint(); };
+      box.querySelectorAll("[data-up]").forEach((b) => (b.onclick = () => mv(+b.dataset.up, -1)));
+      box.querySelectorAll("[data-dn]").forEach((b) => (b.onclick = () => mv(+b.dataset.dn, 1)));
+      box.querySelectorAll("[data-hd]").forEach((b) => (b.onclick = () => { const im = L[+b.dataset.hd]; im._hid = !im._hid; pushOp({ o: "ikFsheh", k: ikId(im), on: im._hid, s: `${im._hid ? "Fshih" : "Shfaq"} ikonën: ${short(im.shenjtori || im.title || "", 40)}` }); paint(); }));
+      box.querySelectorAll("[data-rm]").forEach((b) => (b.onclick = () => { const im = L[+b.dataset.rm]; if (!confirm("Ta heq këtë ikonë që shtove?")) return; pushOp({ o: "ikShto", v: { id: im.adm }, del: true, s: "Hiq ikonën: " + short(im.shenjtori || "", 40) }); L.splice(+b.dataset.rm, 1); paint(); }));
+    };
+    paint();
+    lp.querySelector("#ikF").onsubmit = async (e) => {
+      e.preventDefault();
+      const f = lp.querySelector("#ikP").files[0], t = lp.querySelector("#ikT").value.trim(); if (!f || !t) return;
+      const btn = e.target.querySelector("button"); btn.disabled = true;
+      try {
+        const file = await takePhoto(f), v = { id: "ik" + uid(), file, dita, shenjtori: t };
+        pushOp({ o: "ikShto", v, s: `Shto ikonën: ${short(t, 40)} (${fmtDate(dita)})` });
+        L.unshift({ file: imgUrl(file), adm: v.id, dita, shenjtori: t }); pushOp({ o: "ikRend", dita, ids: L.map(ikId), s: `Renditja e ikonave: ${fmtDate(dita)}` });
+        e.target.reset(); toast("U shtua në draft"); paint();
+      } catch (er) { toast("Foto nuk u lexua"); } finally { btn.disabled = false; }
+    };
+  }
+
   // --- Të fshehurat ---
   function hiddenList() {
     const d = cur(), out = [];
@@ -748,6 +807,7 @@
     if (!sec) return viewHome();
     if (sec === "lajme") return arg ? viewNewsEdit(arg) : viewNewsList();
     if (sec === "kartat") return arg ? viewCardEdit(arg) : viewCards();
+    if (sec === "ikonat") return viewIcons(arg);
     if (sec === "fshehur") return viewHidden();
     if (sec === "historiku") return viewHistory();
     if (sec === "draft") return viewDraft();
@@ -759,5 +819,5 @@
   // drafti i mbetur nga një publikim i ndërprerë: provohet vetë sapo ka rrjet
   setTimeout(() => { if (ls(K_WANT) && ops.length && navigator.onLine) publish(true); }, 4000);
 
-  window.FSAdmin = Object.freeze({ apply, after, has, view, sync, publish, img: imgUrl, get pending() { return ops.length; } });
+  window.FSAdmin = Object.freeze({ apply, after, has, view, sync, publish, icons, iconOrder, img: imgUrl, get pending() { return ops.length; } });
 })();

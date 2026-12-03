@@ -5145,7 +5145,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   // dhe fshihet nga memoria (revokeObjectURL) sapo kalon te tjetra, del nga faqja ose app shkon në sfond.
   const ICON_BASE = "https://nelo1231.github.io/fjala-e-shenjte-live";
   const onIconHost = () => /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.href.startsWith(ICON_BASE);
-  const iconUrl = (f) => (/^https?:/.test(f) ? f : onIconHost() ? f : ICON_BASE + "/" + String(f).replace(/^\/+/, ""));
+  const iconUrl = (f) => { f = window.FSAdmin ? FSAdmin.img(f) : f; return /^(https?|data|blob):/.test(f) ? f : onIconHost() ? f : ICON_BASE + "/" + String(f).replace(/^\/+/, ""); };
   const dayMonths = {};
   async function loadDayMonth(mm) {
     if (dayMonths[mm]) return dayMonths[mm];
@@ -5186,15 +5186,20 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     if (m) return `${m[1]}-${m[2]}-${m[3]}`;
     return im.date ? `${new Date().getFullYear()}-${im.date}` : "";
   };
-  async function monthIcons(mm) {
+  async function monthIcons(mm, all) {
     const groups = {};
-    (await loadDayMonth(mm)).filter((im) => !auHidFile(im.file)).forEach((im) => { const k = keyOfIcon(im); if (k) (groups[k] = groups[k] || []).push(im); });
+    // vetëm ikonat nga Instagrami i Kishës (+ ato që poston autori nga paneli); asnjë burim tjetër
+    let src = (await loadDayMonth(mm)).filter((im) => /(^|\/)ig_/.test(String(im.file || "")));
+    if (window.FSAdmin && FSAdmin.icons) src = FSAdmin.icons(src, mm, all);
+    src.filter((im) => !auHidFile(im.file)).forEach((im) => { const k = keyOfIcon(im); if (k) (groups[k] = groups[k] || []).push(im); });
     // brenda ditës: rendi hierarkik (Krishti → Hyjlindësja → festat → Pagëzori → apostujt → hierarkët → dëshmorët →
     // murgjit → të tjerët), pastaj kronologjik (sipas orës së postimit në emrin e skedarit)
     const RANK = [/krisht|zot(it)?\b|shpëtimtar|pantokrator|ngjallj|lindja e krishtit|shpërfytyrim|pagëzimi i zotit|kryqi/i, /hyjlindës|virgjër|shën mari|zonja/i,
       /kremt|festa|e kremtja|synaksi|sinaks/i, /pagëzor|prodrom/i, /apostu|ungjilltar/i, /kryepisk|episkop|patriark|hierark|mitropolit|papa/i, /dëshmor|martir/i, /murg|asket|i nderuar|e nderuar|shenjtëror/i];
     const rank = (im) => { const t = (im.shenjtori || "") + " " + (im.title || ""); const i = RANK.findIndex((r) => r.test(t)); return i < 0 ? RANK.length : i; };
     Object.values(groups).forEach((l) => l.sort((a, b) => rank(a) - rank(b) || String(a.file).localeCompare(String(b.file))));
+    // renditja e zgjedhur nga autori fiton
+    if (window.FSAdmin && FSAdmin.iconOrder) Object.entries(groups).forEach(([k, l]) => { const o = FSAdmin.iconOrder(k); if (o) l.sort((a, b) => { const i = o.indexOf(a.adm || a.file), j = o.indexOf(b.adm || b.file); return (i < 0 ? 1e4 : i) - (j < 0 ? 1e4 : j); }); });
     const days = Object.keys(groups).sort().reverse();
     return { groups, days };
   }
@@ -14880,6 +14885,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   // ura për Panelin e Adminit (js/admin.js): vetëm ndihmësit që i duhen, pa ndarë gjendje tjetër
   window.FSAdminHost = Object.freeze({ toast, haptic, enter, setMode, emptyMain, navReplace, load, authorOK: () => authorOK(), panes: () => [listPane, mainPane],
     route: () => route(), tapEdit: () => { auTap = true; auEditSet(true); },
+    iconUrl: (f) => iconUrl(f), dayIcons: async (day, all) => (await monthIcons(day.slice(5, 7), all)).groups[day] || [],
     reset: (names) => { names.forEach((n) => { delete data[n]; delete loading[n]; }); if (names.includes("lajme_bota")) newsDoc = null; } });
   // listat e titujve që hapen si shtresa (nënkategori); përmbajtja hapet më pas në ekran të plotë
   const sRoute = (u, base) => {
