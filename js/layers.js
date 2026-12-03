@@ -20,6 +20,7 @@
     o["--t0"] = v("--t0") || "#5a1c28"; o["--t1"] = v("--t1") || "#33101a"; o["--t2"] = v("--t2") || "#1d0a0f"; o["--t3"] = v("--t3") || "rgb(236,170,120)"; return o; };
   // lista hapet si shtresë; nëse doli faqe (jo listë), hapet si faqe në ekran të plotë mbi këtë
   const goPage = (route, from) => {
+    window.__axPageOK = norm(route);   // kjo listë s'ka shtresë: faqja hapet e plotë (app.js nuk e kthen në shtresë)
     if (single.matches) { const rr = from && from.isConnected ? from.getBoundingClientRect() : null;
       pending = { at: performance.now() + 400, from: location.hash, to: route, snap: snap(), rect: rr ? { x: rr.left, y: rr.top, w: rr.width, h: rr.height } : null, sheets: from && from.closest(".ax-sheet") ? sheets.map((q) => q.spec) : null }; }
     location.hash = route;
@@ -250,6 +251,7 @@
     // «Kthehu» brenda shtresës: kthim i vërtetë në histori (shtresa zbret)
     if (a.matches(".back-btn, [aria-label='Kthehu']")) {
       if (stack.length && norm(to) === norm(stack[stack.length - 1].hash)) { e.preventDefault(); e.stopImmediatePropagation(); history.back(); }
+      else if (stack.length && listOf(to) && stack[stack.length - 1].sheets && stack[stack.length - 1].sheets.length) { e.preventDefault(); e.stopImmediatePropagation(); history.back(); }   // kthehesh siç ishe: faqja dhe shtresa e listës
       return;                                       // «Kthehu» nuk hap kurrë shtresë të re
     }
     const src = a.closest(".v8-bud, .door, .ax-sub, .list-item, .lj-card, .kn-card, .tile, li, article") || a, rr = src.getBoundingClientRect();
@@ -337,5 +339,13 @@
     const g = window.FSX && window.FSX.groups && window.FSX.groups[parts[0]]; if (!g) return null;
     return { title: g[0], sym: "", tone, items: g[1].map((x) => ({ route: "#/" + x[0], label: x[2], icon: window.FSX.icon && window.FSX.icon(x[1]) })) };
   };
-  window.AxLayers = { resolve, sheet: (spec, card) => openSheet(spec, card, false), close: () => dismiss(), arrive, get depth() { return stack.length; }, get sheets() { return sheets.length; } };
+  const openRoute = (route) => {
+    const lz = listOf(route); if (!lz) return false;
+    const P = pane(), k = norm(route);
+    const card = P ? [...P.querySelectorAll("a[href^='#']")].find((a) => norm(a.getAttribute("href")) === k) : null;
+    const from = card ? (card.closest(".v8-bud, .door, .tile, .game-cta") || card) : null;
+    openList(lz, toneOf(from || P || D.body), from, route);
+    return true;
+  };
+  window.AxLayers = { resolve, openRoute, sheet: (spec, card) => openSheet(spec, card, false), close: () => dismiss(), arrive, get depth() { return stack.length; }, get sheets() { return sheets.length; } };
 })();

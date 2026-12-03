@@ -16,7 +16,7 @@
     gr: { label: "Gregoriane", name: "Këngë gregoriane (latine)" },
   };
   // Mix: kryesisht kori shqip dhe greqisht; gregorianet vetëm kur zgjidhen veçmas
-  const MIX_WEIGHTS = { sq: 0.46, el: 0.2, athos: 0.16, en: 0.05, ro: 0.07, ru: 0.06 };
+  const MIX_WEIGHTS = { sq: 0.32, el: 0.2, athos: 0.14, ro: 0.12, en: 0.11, ru: 0.11 };   // më shumë larmi: edhe koret rumune, angleze e ruse
   const TONE_NAME = { 1: "Tingulli i Parë", 2: "Tingulli i Dytë", 3: "Tingulli i Tretë", 4: "Tingulli i Katërt", 5: "Tingulli Tërthor i të Parit", 6: "Tingulli Tërthor i të Dytit", 7: "Tingulli Rëndë", 8: "Tingulli Tërthor i të Katërtit" };
   const PERIOD_NAME = { krishtlindje: "Krishtlindja", theofania: "Theofania", triodi: "Triodi", javaemadhe: "Java e Madhe", pashka: "Pesëdhjetorja · Pashka" };
 
@@ -25,7 +25,9 @@
   const state = { mode: saved.mode || "mix", cur: "sq", video: null };
   let player = null, ready = false, playing = false, wantPlay = true, errors = 0, ytState = -1, userPaused = false, suspended = false;
   const listeners = [];
-  const history = [];
+  const HIST = "fs.music.hist";
+  const history = (() => { try { const h = JSON.parse(localStorage.getItem(HIST)); return Array.isArray(h) ? h.slice(-400) : []; } catch (e) { return []; } })();
+  const saveHist = () => { try { localStorage.setItem(HIST, JSON.stringify(history.slice(-400))); } catch (e) { /* */ } };
 
   function read() { try { return JSON.parse(localStorage.getItem(LS)) || {}; } catch (e) { return {}; } }
   function save() { try { localStorage.setItem(LS, JSON.stringify({ mode: state.mode })); } catch (e) { /* */ } }
@@ -62,7 +64,8 @@
     const tone = (((weeks % 8) + 8) % 8) + 1;
     // Zbritësoret «Ja Krishti lind» nisin nga Hyrja në Tempull (21 nëntor, mbrëmë): 10% e himneve; nga 26 nëntori 50%; nga 20 dhjetori periudha e plotë
     const t = date || real;
-    const pre = !period && t >= new Date(y, 10, 21, 17) && t < new Date(y, 11, 20) ? (t >= new Date(y, 10, 26) ? 0.5 : 0.1) : 0;
+    // Parakrishtlindja (nga mbrëmja e Hyrjes në Tempull, kur nis «Krishti lind»): shumica e himneve janë të periudhës, në të gjitha gjuhët
+    const pre = !period && t >= new Date(y, 10, 21, 17) && t < new Date(y, 11, 20) ? 0.85 : 0;
     const para = !period && md >= 801 && md <= 813 && d.getDay() !== 0;   // Kreshma e Fjetjes: Paraklisi (jo të dielën)
     return { period, tone, pre, para, sunday: d.getDay() === 0 };
   }
@@ -73,12 +76,44 @@
     return new Promise((res) => {
       if (catalog) return res(catalog);
       window.FS_DATA = window.FS_DATA || {};
-      const done = () => { catalog = (window.FS_DATA.himnet && window.FS_DATA.himnet.videos) || []; res(catalog); };
+      const done = () => { catalog = enrich((window.FS_DATA.himnet && window.FS_DATA.himnet.videos) || []); res(catalog); };
       if (window.FS_DATA.himnet) return done();
       const s = document.createElement("script");
       s.src = "data/himnet.js";
       s.onload = done; s.onerror = done;
       document.head.appendChild(s);
+    });
+  }
+
+  // vetëm himne: këngë popullore, kolona filmash e montazhe «epike» nuk luhen
+  const NOT_HYMN = /Конь\b|Не для меня|Putin|Cossack|Расторгуев|Пробуждение|\bOST\b|«Православие»|"Orthodoxy"|Trio Mandili|Military|Intro Theme/i;
+  const ROM = { i: 1, ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8 };
+  const GRK = { "α": 1, "β": 2, "γ": 3, "δ": 4, "a": 1, "b": 2 };
+  // tingulli nga titulli, në çdo gjuhë: «ήχος πλ. α΄», «Mode 3», «Tone 8», «glasul 5», «ehul I», «глас 6»
+  function toneOf(t) {
+    let m = t.match(/(?:[ἠἦἡήηΗΉἨἬ]|['’]Η)χο[ςυ]\s*(πλ\.?\s*(?:τοῦ\s*)?)?([αβγδΑΒΓΔAB])\s*['ʹ΄’!]?/);
+    if (m) { const k = GRK[m[2].toLowerCase()]; if (k) return m[1] ? k + 4 : k; }
+    if (/(?:ἦ|ή|η)χο[ςυ]\s*βαρ[ύυ]/i.test(t) || /Βαρύς/.test(t)) return 7;
+    if ((m = t.match(/\b(?:Tone|Mode|Echos)\s*([1-8])\b/i)) || (m = t.match(/\b([1-8])(?:st|nd|rd|th)\s+(?:tone|mode)\b/i))) return +m[1];
+    if ((m = t.match(/\b(?:glas(?:ul)?|ehul)\s*([1-8]|viii|vii|vi|iv|v|iii|ii|i)\b/i))) return /\d/.test(m[1]) ? +m[1] : ROM[m[1].toLowerCase()];
+    if ((m = t.match(/глас\s*([1-8])/i))) return +m[1];
+    return 0;
+  }
+  // periudha nga titulli (që himnet e Pashkës, Krishtlindjes etj. të mos dalin jashtë kohës së tyre)
+  const PER_RE = [
+    ["pashka", /Christ is risen|Χριστ[οό]ς\s+[Αα]ν[εέ]στη|Hristos a înviat|Христос воскресе|\bPascha\b|\bEaster\b|Πάσχα|Krishti u ngjall/i],
+    ["javaemadhe", /Bridegroom|Νυμφίος|Holy Week|Great Week|Săptămâna Mare|Страстн|Epitaph|Επιτάφι|Ai zoi en tafo|Αι γενεαί/i],
+    ["theofania", /Theophany|Θεοφάνει|\bΦώτα|Botezul Domnului|Богоявлени|Ujit e Bekuar|Pagëzimi i Krishtit/i],
+    ["krishtlindje", /Christmas|Nativity of (?:Christ|our Lord|the Lord)|Augustus Reigned|Circumcision|Χριστούγεννα|Χριστουγ|Nașterea Domnului|Рождество Христово|Krishtlindj/i],
+    ["triodi", /Let My Prayer Arise|Κατευθυνθήτω|Mary of Egypt|\bLent\b|Postul Mare|Великого поста|Τριώδιο/i],
+  ];
+  function enrich(list) {
+    return list.filter((v) => !NOT_HYMN.test(v.t || "")).map((v) => {
+      if (v.tone && v.p) return v;
+      const o = Object.assign({}, v), t = v.t || "";
+      if (!o.tone) { const k = toneOf(t); if (k) o.tone = k; }
+      if (!o.p && o.l !== "gr") { const r = PER_RE.find(([, re]) => re.test(t)); if (r) o.p = r[0]; }
+      return o;
     });
   }
 
@@ -128,24 +163,29 @@
     const all = fresh.filter((v) => v.l === lang);
     const general = all.filter((v) => !v.p);
     const pool = state.mode === "mix" ? fresh : all;
+    const inLang = (arr) => { const a = arr.filter((v) => v.l === lang); return a.length >= 2 ? a : arr; };
     // 1) e kremte Zotërore/Hyjlindësore: vetëm himnet e saj
     const F = feastOf();
-    if (F) { const fh = pool.filter((v) => FEAST_RE[F].test(v.t)); if (fh.length >= 2) return fh; }
+    if (F) { const fh = pool.filter((v) => FEAST_RE[F].test(v.t)); if (fh.length >= 2) return inLang(fh); }
     const A = afterOf();
-    if (A && Math.random() < 0.5) { const fh = pool.filter((v) => FEAST_RE[A].test(v.t)); if (fh.length >= 2) return fh; }
+    if (A && Math.random() < 0.5) { const fh = pool.filter((v) => FEAST_RE[A].test(v.t)); if (fh.length >= 2) return inLang(fh); }
     if (L.pre && Math.random() < L.pre) {
       const ch = pool.filter((v) => v.p === "krishtlindje" || NATIV_RE.test(v.t));
       const kat = ch.filter((v) => KATAV_RE.test(v.t));
-      if (kat.length >= 2 && Math.random() < 0.6) return kat;
-      if (ch.length >= 2) return ch;
+      if (kat.length >= 2 && Math.random() < 0.6) return inLang(kat);
+      if (ch.length >= 2) return inLang(ch);
     }
-    if (L.para && Math.random() < 0.5) { const pk = pool.filter((v) => PARA_RE.test(v.t)); if (pk.length >= 2) return pk; }
+    if (L.para && Math.random() < 0.5) { const pk = pool.filter((v) => PARA_RE.test(v.t)); if (pk.length >= 2) return inLang(pk); }
     if (L.period) {
-      const p = all.filter((v) => v.p === L.period || (L.period === "theofania" && v.p === "krishtlindje"));
+      const inP = (v) => v.p === L.period || (L.period === "theofania" && v.p === "krishtlindje");
+      const p = state.mode === "mix" ? inLang(fresh.filter((v) => inP(v) && v.l !== "gr")) : all.filter(inP);
       if (p.length >= 3 && (L.sunday || Math.random() < 0.7)) return p;
     }
-    if (["sq", "el", "athos"].includes(lang) || state.mode === "mix") {
-      const byz = state.mode === "mix" ? fresh.filter((v) => ["sq", "el", "athos"].includes(v.l)) : all;
+    // tingujt: çdo kor bizantin që ka himne me tingull (shqip, greqisht, Athos, rumanisht, anglisht, rusisht)
+    // Mix, ditë jave: gjuha e zgjedhur pa himne me tingull (p.sh. koret ruse) → himnet e saj të përgjithshme, që të ketë larmi
+    if (state.mode === "mix" && !L.sunday && !fresh.some((v) => v.tone && v.l === lang)) { const g = fresh.filter((v) => v.l === lang && !v.p); if (g.length) return g; }
+    if (lang !== "gr" || state.mode === "mix") {
+      const byz = state.mode === "mix" ? inLang(fresh.filter((v) => v.tone && v.l !== "gr")) : all;
       const mine = byz.filter((v) => v.tone === L.tone && !v.p);
       const others = byz.filter((v) => v.tone && v.tone !== L.tone && !v.p);
       // 2) e diela: gjithë ditën vetëm tingulli i javës
@@ -164,12 +204,14 @@
       if (pool.length) {
         const v = pool[rand(pool.length)];
         history.push(v.id);
-        if (history.length > 40) history.shift();
+        // pa përsëritje: mbahen mend deri 60% e katalogut (ruhen edhe pas rihapjes)
+        while (history.length > Math.max(40, Math.floor((catalog || []).length * 0.6))) history.shift();
+        saveHist();
         state.cur = STATIONS[v.l] ? v.l : lang;
         return v;
       }
     }
-    history.length = 0;
+    history.splice(0, Math.ceil(history.length / 2)); saveHist();   // u dëgjuan pothuaj të gjitha: lirohen më të vjetrat
     return (catalog || [])[rand((catalog || []).length)] || null;
   }
 

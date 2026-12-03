@@ -642,9 +642,10 @@
   const GAMES = { kush: gKush, kandilet: gKandilet, ciftet: gCiftet, vija: gVija, kerko: gKerko };
 
   // kartat për ekranin kryesor (rrjeti i modeve): <button data-game="key">
-  function cards(store) {
+  // keys (opsionale): vetëm lojërat e një nënkategorie (Psalmi, Etërit dhe Shenjtorët…)
+  function cards(store, keys) {
     const all = (store && store.get(DBK, {})) || {};
-    return `<div class="qz-modes lx-new">${LIST.map((g, i) => {
+    return `<div class="qz-modes lx-new">${LIST.filter((g) => !keys || keys.includes(g.key)).map((g, i) => {
       const r = all[g.key] || {};
       return `<button class="qz-mode2 glass lx-tile" data-game="${g.key}" style="--i:${i}"><span class="qz-m-e">${g.emoji}</span><b>${g.title}</b><small>${g.desc}</small><em>🏆 ${r.best || 0}</em>${r.stars ? `<span class="lx-tile-st">${stars(r.stars)}</span>` : ""}<span class="lx-new-tag">Re</span></button>`;
     }).join("")}</div>`;

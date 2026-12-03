@@ -802,3 +802,70 @@ html body .feed-wrap.kr-vids:not(.pl-peek):not(.subs-on) .kr-tabs * { pointer-ev
 
 /* Ylli: shifrat e orës në elemente të veta (rishkruhen vetëm kur ndryshojnë) */
 .py-clock b { font-weight: inherit; }
+
+/* Video/Reels: pa butona mbi video — prekja ndal/luan, dy prekje majtas/djathtas = ∓10 s */
+html body .nreel .nr-ctl, html body .nr-vid:fullscreen > .nr-ctl, html body .nr-vid:-webkit-full-screen > .nr-ctl { display: none !important; }
+html body .nreel .nr-vid.paused .nr-tap::after { content: none; }
+.nreel .nr-vid .nr-tap { touch-action: manipulation; }
+.nreel .nr-dt { position: absolute; z-index: 3; top: 50%; padding: 9px 14px; border-radius: 99px; pointer-events: none; opacity: 0; transform: translateY(-50%) scale(.9);
+  font: 700 14px/1 var(--font-ui, system-ui); font-style: normal; color: #fff; background: rgba(0, 0, 0, .38); text-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
+.nreel .nr-dt.l { left: 14%; }
+.nreel .nr-dt.r { right: 14%; }
+.nreel .nr-dt.on { animation: nrDt .7s ease-out forwards; }
+@keyframes nrDt { 0% { opacity: 0; transform: translateY(-50%) scale(.9); } 20% { opacity: 1; transform: translateY(-50%) scale(1); } 70% { opacity: 1; } 100% { opacity: 0; transform: translateY(-50%) scale(1); } }
+
+/* Kreu: kalimi me rrëshqitje anash — skeda e re hyn nga ana nga vjen gishti */
+.feed-wrap.kr-sw-l > .feed:not([hidden]) { animation: krSwL .32s cubic-bezier(.2, .8, .2, 1); }
+.feed-wrap.kr-sw-r > .feed:not([hidden]) { animation: krSwR .32s cubic-bezier(.2, .8, .2, 1); }
+@keyframes krSwL { from { transform: translate3d(36px, 0, 0); opacity: .4; } to { transform: none; opacity: 1; } }
+@keyframes krSwR { from { transform: translate3d(-36px, 0, 0); opacity: .4; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .feed-wrap.kr-sw-l > .feed, .feed-wrap.kr-sw-r > .feed { animation: none !important; } }
+
+/* shiriti i poshtëm i videos: koha (ku është / sa zgjat) duket gjithmonë */
+html body .nreel .nr-seek span { opacity: .95 !important; font-variant-numeric: tabular-nums; }
+html.kr-clean .nreel .nr-seek span { opacity: .95 !important; }
+
+/* Video/Reels: asnjë buton mbi video (ekrani i plotë = dy prekje në mes) */
+html body .nreel.is-vid .reel-rail .rail-btn:is([data-nr="fs"], [data-nr="yt"]) { display: none !important; }
+
+/* Reels: asnjë tekst mbi video (si te YouTube Shorts / TikTok pa mbishkrime); burimi, titulli dhe teksti dalin te «Përshkrimi» */
+html body .feed-wrap.kr-reels .nreel.is-vid:not(.show-txt) .nr-body { display: none !important; }
+
+/* Reels: «Përshkrimi» duket gjithmonë në shiritin anësor (pa prekur videon, që të mos ndalet) */
+html body .feed-wrap.kr-reels .nreel.is-vid .rail-btn[data-nr="txt"] { opacity: 1; transform: none; pointer-events: auto; }
+
+/* lojërat: pa etiketën «Re» — secila lojë qëndron te nënkategoria e vet */
+.lx-new-tag { display: none !important; }
+
+/* ---- ekrane shumë të ngushta (ekrani i jashtëm i telefonave që palosen, paneli i ngushtë): mbaj dizajnin e ri ---- */
+@media (max-width: 340px), (max-height: 520px) and (max-width: 639px) {
+  html .app .nav-btn span:not(.plus) { display: block !important; font-size: 9.5px; line-height: 1.1; letter-spacing: 0;
+    max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  html .app .nav-btn { gap: 1px !important; min-height: 46px; }
+  html .app .nav-btn svg { padding: 5px 8px; }
+  html.fx .nav { margin-left: 6px; margin-right: 6px; padding-left: 2px !important; padding-right: 2px !important; }
+}
+@media (max-width: 340px) {
+  .sp-way { flex-direction: column; align-items: stretch; gap: 8px; padding: 10px; }
+  .sp-ring { align-self: center; transform: scale(.8); margin: -4px 0; }
+  .sp-steps { gap: 2px; }
+  .sp-step { padding: 4px 0; min-width: 0; }
+  .sp-step i { width: 28px; height: 28px; }
+  .sp-step i svg { width: 14px; height: 14px; }
+  .sp-step span { font-size: 10px; white-space: normal; text-align: center; overflow-wrap: anywhere; line-height: 1.1; }
+  .sp-way-t { font-size: 10.5px; letter-spacing: .12em; text-align: center; }
+}
+
+/* Lajmet: fotoja sipër, teksti poshtë saj si përshkrim (si te YouTube / TikTok) — teksti nuk e mbulon kurrë foton */
+html body .nreel:not(.is-vid):not(.no-ph) { display: flex !important; flex-direction: column; }
+html body .nreel:not(.is-vid):not(.no-ph) .nr-ph { position: relative !important; left: auto; top: auto; right: auto; bottom: auto; transform: none;
+  flex: 1 1 0; min-height: 26%; width: 100%; height: auto; max-width: 100%; max-height: none; margin-top: calc(var(--safe-t) + 74px);
+  object-fit: contain; object-position: 50% 50%; z-index: 1; }
+html body .nreel:not(.is-vid):not(.no-ph) .nr-body { position: relative !important; flex: none; top: auto; bottom: auto; max-height: 60%; overflow: hidden; padding-top: 12px; }
+html body .nreel:not(.is-vid):not(.no-ph) .nr-shade { display: none; }
+/* Lajmet: fotoja dhe teksti si një grup në mes të ekranit (jo ngjitur me skedat lart) */
+html body .nreel:not(.is-vid):not(.no-ph) { justify-content: center; padding-top: calc(var(--safe-t) + 64px); box-sizing: border-box; }
+html body .nreel:not(.is-vid):not(.no-ph) .nr-ph { flex: 0 1 auto; margin-top: 0; min-height: 0; max-height: 50%; height: auto; }
+/* Lajmet: grupi edhe më poshtë (kërkesa e autorit) */
+html body .nreel:not(.is-vid):not(.no-ph) { padding-top: calc(var(--safe-t) + 136px); }
+html body .nreel:not(.is-vid):not(.no-ph) .nr-ph { max-height: 46%; }
