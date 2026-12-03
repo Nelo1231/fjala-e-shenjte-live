@@ -112,10 +112,7 @@ html.fx:not(#x) :is(.pane-list, .pane-main) .eyebrow { color: var(--x-ink-acc); 
    Pa backdrop-filter brenda faqeve (kursen bateri e kuadro): tejdukshmëria lë fushën atmosferike të shihet poshtë.
    Teksti: krem i ndritshëm, ari i pasur — gjithmonë i lexueshëm.
    ===================================================================== */
-html.fx:not(#x) :is(.pane-list, .pane-main, .ax-sheet) :is(
-  a.list-item, li.list-item, article.card, button.kn-card, details.kath, a.jr-card, .qz-b, .glass, a.news-card, article.lj-card,
-  .cd-hero, .cd-tri, .jr-hero, .kal-day, .kal-tip, .sp-hero, .sp-way, .wn-card, a.set-link, .set-fold, .qz-daily, .radio-card, .gzc, .kn-cta, .game-cta, .prayer-card, .empty
-):not(.fx-nested):not(.v8-context *) {
+html.fx:not(#x) :is(.pane-list, .pane-main, .ax-sheet) :is(a.list-item, li.list-item, article.card, button.kn-card, details.kath, a.jr-card, .qz-b, .glass, a.news-card, article.lj-card, .cd-hero, .cd-tri, .jr-hero, .kal-day, .kal-tip, .sp-hero, .sp-way, .wn-card, a.set-link, .set-fold, .qz-daily, .radio-card, .gzc, .kn-cta, .game-cta, .prayer-card, .empty):not(.fx-nested):not(.v8-context *) {
   --gt: var(--t0, var(--ax-a));
   --gbase: color-mix(in oklab, var(--gt) 80%, #1a0e0b);
   background:

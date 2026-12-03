@@ -84,7 +84,7 @@
     T.rad = Math.min(parseFloat(cs.borderTopLeftRadius) || 12, r.height / 2, r.width / 2);
     T.ux = clamp(e.clientX - r.left, 0, r.width); T.uy = clamp(e.clientY - r.top, 0, r.height);
     T.amt = pressAmt(r);
-    T.noSkin = el.matches(".fx-nest, .fx-cl-head, .fx-hd");
+    T.noSkin = false;
     T.pts = rrPoints(r.width, r.height, T.rad, Math.round(clamp((r.width + r.height) / 6, 28, 64)));
     T.w = r.width; T.h = r.height;
     T.down = true; T.at = performance.now();
@@ -153,7 +153,7 @@
   }
   let cur = null, sx = 0, sy = 0;
   document.addEventListener("pointerdown", (e) => {
-    if (e.button || !e.isPrimary || FX.q < 1) return;
+    if (e.button || !e.isPrimary) return;
     const t = e.target.closest && e.target.closest(TOUCH_SEL);
     if (!t || t.closest(NOTOUCH) || t.matches(NOTOUCH) || t.disabled || t.getAttribute("aria-disabled") === "true") return;
     cur = t; sx = e.clientX; sy = e.clientY;

@@ -26,17 +26,12 @@ body { font-kerning: normal; font-variant-ligatures: common-ligatures; }
 /* ---------- 4. Banerat e Lexo ---------- */
 /* Ikona e ditës: tufa e ikonave nuk prek më titullin */
 .ib-stack { margin-inline-end: 10px; }
-.ib-txt { position: relative; z-index: 1; }
 /* Kalendari / Gazetat: titulli hyn i plotë edhe në telefonat e ngushtë */
 .pb { gap: 10px; }
-.pb-t b { font-size: clamp(12.5px, 3.45vw, 15px); letter-spacing: .035em; white-space: nowrap; }
 /* «E re» si vulë mbi gazetë, jo mbi titull */
 .pb .pb-new { top: 7px; left: 7px; right: auto; z-index: 2; }
 
 /* ---------- 5. Kompozimi: pllaka e fundit tek zë gjithë rreshtin ---------- */
-@media (max-width: 639px) {
-  .feat-tiles.hub > .ftile:last-child:nth-child(odd) { grid-column: 1 / -1; }
-}
 
 /* ---------- 6. Ekrane të gjera: lista në qendër, me gjerësi leximi ---------- */
 @media (min-width: 900px) {
@@ -60,8 +55,6 @@ body { font-kerning: normal; font-variant-ligatures: common-ligatures; }
 
 /* ---------- 9. Fleta e kalendarit dhe vula «E re» në temat e errëta ---------- */
 /* ngjyra kryesore e paletave të errëta është e çelët: mbi letrën e bardhë errësohet që të lexohet */
-:root[data-theme="dark"][data-palette] .pb-mon { background: linear-gradient(color-mix(in srgb, var(--accent) 72%, #000), color-mix(in srgb, var(--accent) 52%, #000)); }
-:root[data-theme="dark"][data-palette] .pb-wd { color: color-mix(in srgb, var(--accent) 55%, #000); }
 :root[data-theme="dark"][data-palette] .pb-new { background: color-mix(in srgb, var(--accent) 60%, #000); box-shadow: 0 0 0 1px rgba(241, 204, 114, .55), 0 2px 6px rgba(0, 0, 0, .4); }
 
 /* ---------- 10. Listat e librave (Veprat e Etërve, Këndi i lutjes): prekje e butë ---------- */
@@ -97,7 +90,7 @@ body { font-kerning: normal; font-variant-ligatures: common-ligatures; }
     linear-gradient(160deg, color-mix(in srgb, var(--gt) 30%, #0a0c16) 0%, #08090f 100%) !important;
 }
 /* panelet prej xhami brenda saj: pak hije poshtë xhamit, që teksti i bardhë të mos humbasë mbi dritë */
-:root[data-theme] .today-card :is(.fast-card, .today-read, .tc-quote, .today-svc, .tc-date, .today-geron) {
+:root[data-theme] .today-card :is(.fast-card, .today-geron) {
   background: linear-gradient(145deg, rgba(255, 255, 255, .08), rgba(10, 8, 6, .36)) padding-box,
     linear-gradient(145deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .06) 45%, color-mix(in srgb, var(--gt2) 60%, transparent)) border-box !important;
 }
@@ -164,40 +157,15 @@ body { font-kerning: normal; font-variant-ligatures: common-ligatures; }
 @keyframes navLift { 0% { transform: translateY(0) scale(1); } 35% { transform: translateY(-6px) scale(1.12); } 100% { transform: translateY(0) scale(1); } }
 @keyframes navRing { 0% { opacity: .9; transform: scale(.45); } 100% { opacity: 0; transform: scale(1.35); } }
 /* butoni i shiritit */
-.nav-tog { display: grid; place-items: center; border: 0; cursor: pointer; color: var(--ink-2); background: color-mix(in srgb, var(--gold) 14%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 40%, transparent); transition: transform .45s cubic-bezier(.34, 1.56, .64, 1), background .25s, color .25s; }
-.nav-tog svg { width: 16px; height: 16px; transition: transform .45s cubic-bezier(.34, 1.56, .64, 1); }
-.nav-tog:hover { color: var(--accent); background: color-mix(in srgb, var(--gold) 24%, transparent); }
-.nav-tog:active { transform: scale(.88); }
 /* telefon: shiriti poshtë; butoni është një dorezë e vogël sipër tij */
-.nav-tog { position: absolute; left: 50%; top: -11px; width: 34px; height: 18px; margin-left: -17px; border-radius: 9px; z-index: 2; }
-.nav-tog svg { transform: rotate(90deg); }
-.nav-tog[aria-expanded="false"] svg { transform: rotate(-90deg); }
-.app.nav-min .nav-btn span:not(.plus) { display: none; }
-.app.nav-min .nav-btn { min-height: 46px; }
 .nav-btn span { transition: opacity .3s ease, max-width .4s ease; }
 /* ekran i gjerë: shirit anësor që hapet me emrat përbri */
 @media (min-width: 640px) {
   .app { transition: grid-template-columns .45s cubic-bezier(.3, 1.2, .5, 1); }
-  .app.nav-wide { grid-template-columns: 176px minmax(300px, 38%) minmax(0, 1fr); }
-  .nav-tog { position: static; margin: auto auto 4px; width: 40px; height: 40px; border-radius: 50%; }
-  .nav-tog svg { transform: none; width: 18px; height: 18px; }
-  .nav-tog[aria-expanded="false"] svg { transform: none; }
-  .nav-tog[aria-expanded="true"] svg { transform: rotate(180deg); }
-  .app.nav-min .nav-btn span:not(.plus) { display: block; }
-  .app.nav-min .nav-btn { min-height: 60px; }
-  .app.nav-wide .nav { padding-left: calc(var(--safe-l) + 10px); padding-right: 10px; }
-  .app.nav-wide .nav-btn { flex-direction: row; justify-content: flex-start; gap: 12px !important; min-height: 52px; padding: 0 6px; font-size: 15px; }
-  .app.nav-wide .nav-btn span { white-space: nowrap; }
-  .app.nav-wide .nav-brand { justify-content: start; padding-left: 14px; }
   .nav-btn:not([aria-current="page"]):hover svg { transform: translateY(-2px); }
 }
-@media (horizontal-viewport-segments: 2) {
-  .nav-tog { position: absolute; margin: 0 0 0 -17px; width: 34px; height: 18px; border-radius: 9px; }
-  .app.nav-wide { grid-template-columns: env(viewport-segment-width 0 0) calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0)) env(viewport-segment-width 1 0); }
-}
 @media (prefers-reduced-motion: reduce) {
-  .nav .nav-ind, .app, .nav-tog svg { transition: none !important; }
+  .nav .nav-ind, .app{ transition: none !important; }
   .nav .nav-ind::after, .nav-btn[aria-current="page"] svg, .nav-btn.press svg, .nav-btn.press::before { animation: none !important; }
 }
 
@@ -219,10 +187,8 @@ body { font-kerning: normal; font-variant-ligatures: common-ligatures; }
 .gzd-lead h2 { font-size: 24px !important; }
 .gzd-index li { font-size: 9px !important; line-height: 1.42 !important; }
 .gzd-index ol { columns: 3 !important; column-gap: 15px !important; }
-.gzd-cal li { font-size: 9.4px !important; }
 .gzd-ear { font-size: 8.6px !important; }
 .gzd-cont { display: none !important; }
-.gzd-pg { display: none !important; }
 
 /* fotot e prera: gjithmonë nga lart, që kokat e shenjtorëve dhe të njerëzve të mos priten askund */
 img { object-position: 50% 0% !important; }
@@ -298,37 +264,14 @@ img { object-position: 50% 0% !important; }
 @keyframes spNext { 50% { box-shadow: 0 0 0 6px rgba(227,194,122,.08); } }
 @media (prefers-reduced-motion: reduce) { .sp-step.next i { animation: none; } }
 /* pllakat: ikona në medaljon të artë, njësoj për të gjitha */
-.sp-compact .feat-tiles.hub .ftile > svg:first-child:not(.candle) { width: 38px !important; height: 38px !important; padding: 9px; border-radius: 50%; color: #e3c27a;
-  border: 1px solid rgba(227,194,122,.5); background: radial-gradient(circle at 35% 30%, rgba(227,194,122,.22), rgba(0,0,0,.15)); }
 .sp-compact .hub-h { margin-top: 22px; }
 
 
 
 /* ---------- Kreshma e ditës: një rrjet i vetëm, i qartë (✓ lejohet · ✕ jo sot) ---------- */
 .fast-card.fk { cursor: default; }
-.fast-card.fk .fast-plate, .fast-card.fk .fast-more, .fast-card.fk .fast-food { display: none !important; }
-.fk-h { display: flex; align-items: center; gap: 10px; margin: 6px 0 10px; }
-.fk-h > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.fk-h b { font: 600 18px/1.2 "EB Garamond", Georgia, serif; }
-.fk-h small { font: 600 11px "Cinzel", Georgia, serif; letter-spacing: .14em; text-transform: uppercase; opacity: .75; margin-top: 2px; }
-.fk-dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px rgba(255,255,255,.12); }
-.lv-fish .fk-dot { background: #3d7fd6; } .lv-oil .fk-dot { background: #8fae3c; } .lv-strict .fk-dot { background: #8a4fc0; }
-.lv-dairy .fk-dot { background: #e0b84a; } .lv-total .fk-dot { background: #c0392b; } .lv-day .fk-dot { background: #c98a3a; } .lv-free .fk-dot, .lv-none .fk-dot { background: #3aa76d; }
-.fk-n { flex: none; font: 600 20px "Cinzel", Georgia, serif; color: #e3c27a; }
-.fk-n small { font-size: 12px; opacity: .65; }
+.fast-card.fk .fast-plate{ display: none !important; }
 .fk-note, .fk-sum { margin: 0 0 10px; font-size: 14px; opacity: .85; }
-.fk-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 6px; }
-.fk-t { position: relative; display: flex; align-items: center; gap: 7px; padding: 6px 8px 6px 6px; border-radius: 12px;
-  background: rgba(255,255,255,.07); border: 1px solid rgba(227,194,122,.28); min-width: 0; }
-.fk-t .fs-ic { width: 30px !important; height: 30px !important; flex: none; border-radius: 7px; }
-.fk-t b { flex: 1; min-width: 0; font: 600 14px/1.15 "EB Garamond", Georgia, serif; }
-.fk-t i { flex: none; display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; font: 700 11px/1 system-ui, sans-serif; font-style: normal; }
-.fk-t.ok i { background: #3aa76d; color: #fff; }
-.fk-t.no { opacity: .5; border-style: dashed; background: transparent; }
-.fk-t.no .fs-ic { filter: grayscale(1); }
-.fk-t.no b { text-decoration: line-through; text-decoration-color: rgba(192,57,43,.8); }
-.fk-t.no i { background: rgba(192,57,43,.85); color: #fff; }
-@media (max-width: 560px) { .fk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fk-t { padding: 5px 6px 5px 5px; gap: 6px; } .fk-t .fs-ic { width: 26px !important; height: 26px !important; } .fk-t b { font-size: 13.5px; } }
 
 /* ---------- Kreshma e Krishtlindjes: «Sot në udhëtim» ---------- */
 .pyt { margin: 0 16px 16px; padding: 16px; border-radius: 22px; color: #f6eedb; background: linear-gradient(160deg, #141a3a 0%, #0d1027 60%, #07060d 100%);
@@ -387,33 +330,16 @@ img { object-position: 50% 0% !important; }
 
 /* ---------- Karta «Sot në Kishë» në telefon: rreshta të barabartë, simetrikë ---------- */
 @media (max-width: 560px) {
-  .today-card .today-reads { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; }
-  .today-card .today-read { flex-direction: column !important; align-items: center !important; justify-content: flex-start !important; gap: 6px !important;
-    padding: 12px 6px 11px !important; text-align: center; min-height: 104px; }
-  .today-card .today-read svg { width: 22px !important; height: 22px !important; }
-  .today-card .today-read span { align-items: center; width: 100%; }
-  .today-card .today-read b { font-size: 12.5px !important; letter-spacing: .03em !important; }
-  .today-card .today-read small { white-space: normal !important; font-size: 11.5px !important; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  .today-card .today-svcs { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; margin: 0 0 10px !important; }
-  .today-card .today-svcs .today-svc { width: auto !important; justify-content: center !important; padding: 11px 8px !important; min-width: 0; }
-  .today-card .today-svcs .today-svc b { font-size: 12px !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto !important; }
   .today-card .py-go { gap: 10px; }
   .today-card .py-go .py-mini { width: 92px; flex: none; }
   .today-card .py-gt { min-width: 0; }
   .today-card .py-gt b { font-size: clamp(13px, 4.1vw, 16px) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .02em; }
   .today-card .py-gt small { font-size: 11.5px; }
 }
-.today-card .today-reads { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
-.today-card .today-svcs { display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
-.today-card .today-svcs .today-svc { width: auto !important; justify-content: center !important; }
 @media (max-width: 560px) {
-  .today-card .today-svcs .today-svc { gap: 6px !important; padding: 11px 6px !important; }
-  .today-card .today-svcs .today-svc b { font-size: clamp(10.5px, 3.1vw, 12px) !important; letter-spacing: 0 !important; overflow: visible; text-overflow: clip; }
-  .today-card .today-svcs .today-svc svg { width: 14px !important; height: 14px !important; }
   .today-card .py-go .py-mini { width: 64px; }
   .today-card .py-gt b { font-size: clamp(12px, 3.7vw, 15px) !important; letter-spacing: 0 !important; overflow: visible; text-overflow: clip; }
 }
-@media (max-width: 560px) { .fk-grid > .fk-t:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 3px); } }
 
 /* ---------- Shpejtësia: faqja hyn menjëherë, një herë, pa pritje ---------- */
 .enter > * { animation: fsIn .2s cubic-bezier(.2, .8, .2, 1) both !important; animation-delay: 0s !important; }
@@ -510,7 +436,7 @@ a, button, [role="button"], [role="radio"], [role="tab"], summary, label, .tile,
 
 /* ===================== «Sot» te Lexo: hyrjet e ditës në stilin e dyerve ===================== */
 .qks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 16px 16px; }
-@media (min-width: 640px) { .qks { grid-template-columns: repeat(4, minmax(0, 1fr)); } .qks .qk-wide { grid-column: 1 / -1; } }
+@media (min-width: 640px) { .qks { grid-template-columns: repeat(4, minmax(0, 1fr)); }}
 .qk { position: relative; overflow: hidden; display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 11px; align-items: center; min-height: 66px; padding: 11px 12px;
   border-radius: 18px; text-decoration: none; color: #f7efdf;
   background: radial-gradient(130% 110% at 0% 0%, rgba(222, 178, 92, .18), transparent 58%), linear-gradient(162deg, #521b25 0%, #2e1016 60%, #1d0a0f 100%);
@@ -526,17 +452,10 @@ a, button, [role="button"], [role="radio"], [role="tab"], summary, label, .tile,
 .qk > span { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .qk b { font: 500 13.5px/1.2 var(--font-cap); letter-spacing: .035em; color: #fbf3e2; }
 .qk small { font-size: 11.5px; line-height: 1.3; color: rgba(247, 236, 214, .72); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.qk-wide { grid-column: 1 / -1; min-height: 74px; grid-template-columns: 50px minmax(0, 1fr); }
-.qk-wide .dm { width: 50px; height: 50px; }
-.qk-wide b { font-size: 15px; }
-.qk-day { display: flex; flex-direction: column; align-items: center; font: 600 19px/1 var(--font-cap); color: #f1cc72; font-style: normal; }
-.qk-day small { font-size: 8.5px; letter-spacing: .14em; text-transform: uppercase; margin-bottom: 2px; color: rgba(241, 204, 114, .85); }
 .qk.feast .dm { border-color: #f1cc72; box-shadow: 0 0 0 4px rgba(241, 204, 114, .14), 0 0 16px rgba(241, 204, 114, .35); }
-.qk-new { position: absolute; top: 8px; right: 9px; padding: 3px 7px; border-radius: 999px; font: 700 9px/1 system-ui, sans-serif; letter-spacing: .08em; color: #2a0f14; background: linear-gradient(145deg, #f6e7bd, #d9b45e); }
 .qk.fresh .dm { animation: qkPulse 2.4s ease-in-out infinite; }
 @keyframes qkPulse { 50% { box-shadow: 0 0 0 6px rgba(241, 204, 114, .16), 0 0 18px rgba(241, 204, 114, .4); } }
 @media (prefers-reduced-motion: reduce) { .qk.fresh .dm { animation: none; } }
-.qk-new { top: auto; right: auto; bottom: 7px; left: 14px; padding: 2px 6px; font-size: 8.5px; box-shadow: 0 2px 6px rgba(0, 0, 0, .35); }
 
 /* Biblioteka e Nolit: teksti i shtypur dhe skanimi origjinal brenda të njëjtit libër */
 .noli-sh { margin: 12px 4px 6px; font: 500 11.5px/1 var(--font-cap); letter-spacing: .12em; text-transform: uppercase; color: var(--accent, #7a2430); opacity: .85; }
@@ -550,12 +469,6 @@ a, button, [role="button"], [role="radio"], [role="tab"], summary, label, .tile,
   box-shadow: inset 0 1px 0 rgba(255, 236, 200, .14), 0 12px 26px -14px color-mix(in srgb, var(--sig) 55%, #000); }
 
 /* «Sot në Kishë»: data një herë (hap Kalendarin) dhe ikonat e ditës në të njëjtën kartë */
-.tc2 a.tc-date { text-decoration: none; color: inherit; }
-.tc2 .tc-ics { flex: none; display: flex; flex-direction: column; align-items: center; gap: 7px; margin-left: auto; text-decoration: none; color: inherit; }
-.tc2 .tc-ics .ib-stack { width: 50px; height: 66px; margin: 4px 8px 0 0; }
-.tc2 .tc-ics .ib-stack i { border-radius: 9px; }
-.tc2 .tc-ics-n { font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--gold-2, #f1cc72); white-space: nowrap; }
-@media (max-width: 420px) { .tc2 .tc-ics .ib-stack { width: 44px; height: 58px; } }
 
 /* paravargu dhe vargu: veç e veç */
 .prokimen .prok-n { font-size: 12.5px; color: var(--ink-3, var(--ink-2)); font-style: normal; margin-bottom: 6px; }

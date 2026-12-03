@@ -642,7 +642,6 @@
     const c2 = up ? [`${f1(cx + wb * 0.22)} ${f1(m)}`, `${f1(cx + wa * 0.22)} ${f1(m)}`] : [`${f1(cx - wb * 0.22)} ${f1(m)}`, `${f1(cx - wa * 0.22)} ${f1(m)}`];
     return `M${a[0]}C${c1[0]} ${c1[1]} ${a[1]}L${a[2]}C${c2[0]} ${c2[1]} ${a[3]}Z`;
   }
-  function circlePath(cx, cy, r) { return rrPath(cx - r, cy - r, 2 * r, 2 * r, r); }
 
   function targetRect() {
     const vv = window.visualViewport, H = vv ? vv.height : innerHeight, W = innerWidth, c = coreR();

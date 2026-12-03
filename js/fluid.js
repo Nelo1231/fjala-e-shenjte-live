@@ -23,11 +23,8 @@
   const mqRM = matchMedia("(prefers-reduced-motion: reduce)");
   FX.reduced = () => mqRM.matches;   // animacionet fluide janë gjithmonë të ndezura (pa opsion në aplikacion)
 
-  /* ---------- Cilësia grafike: 2 e plotë · 1 e thjeshtë (pa qafa) · 0 minimale ---------- */
-  const QPREF = "high";   // cilësia grafike gjithmonë e lartë
-  FX.q = 2;
-  const setQ = (q) => { FX.q = q; R.dataset.fxq = q; };
-  setQ(FX.q);
+  /* ---------- Cilësia grafike: gjithmonë e plotë ---------- */
+  FX.q = 2; R.dataset.fxq = 2;
 
   /* ---------- Ora e përbashkët: një rAF i vetëm, ndalet kur gjithçka qetësohet ----------
      ?fxslow=6 (ose FX.clock.slow(6)) ngadalëson çdo lëvizje; FX.clock.pause()/step(ms) për të parë frame-t e ndërmjetme. */
@@ -35,20 +32,9 @@
     const tasks = new Set();
     let raf = 0, last = 0, paused = false;
     let slow = +(new URLSearchParams(location.search).get("fxslow") || lsGet("slow", 1)) || 1;
-    // matja e qëndrueshme: vetëm gjatë lëvizjeve, jo në 2.5 sekondat e para; 3 dritare radhazi të rënda → ul cilësinë
-    const t0 = performance.now(); let win = [], heavy = 0, lastDrop = 0;
-    function perf(dt) {
-      if (QPREF !== "auto" || performance.now() - t0 < 2500 || document.hidden) return;
-      win.push(dt);
-      if (win.length < 90) return;
-      const avg = win.reduce((a, b) => a + b, 0) / win.length; win = [];
-      heavy = avg > 24 ? heavy + 1 : 0;
-      if (heavy >= 3 && FX.q > 0 && performance.now() - lastDrop > 10000) { heavy = 0; lastDrop = performance.now(); setQ(FX.q - 1); }
-    }
     function frame(t) {
       raf = 0;
       const raw = last ? Math.min(64, t - last) : 16.7; last = t;
-      perf(raw);
       const dt = raw / slow;
       for (const f of [...tasks]) { let keep = true; try { keep = f(dt) !== false; } catch (e) { keep = false; console.warn("[fx]", e); } if (!keep) tasks.delete(f); }
       if (tasks.size && !paused) raf = requestAnimationFrame(frame); else last = 0;
@@ -112,7 +98,7 @@
     const thr = (0.3 * size + 7) * (REL[rel] || 1) * (1 + Math.min(0.6, speed / 1400)) * clamp(room / 60, 0.6, 1.2);
     const x = gap / thr;
     if (st.on && x > 1) st.on = false; else if (!st.on && x < 0.78) st.on = true;
-    if (!st.on || FX.q < 2) return 0;
+    if (!st.on) return 0;
     const base = Math.min(size * 0.26, 16);
     return Math.max(0.35, base * Math.pow(1 - sm(0, 1, x), 1.25));
   }
@@ -192,24 +178,6 @@
     s.append(defs, gf, gs);
     host.prepend(s);
     return { svg: s, defs, gf, gs, id: "fx" + ++uid };
-  }
-  // maskë gradienti me drejtim: materiali rrjedh nga origjina (anchor) drejt anës së largët
-  function flowMask(skin, key, dir) {
-    const id = `${skin.id}-${key}`;
-    let m = skin.defs.querySelector("#" + id + "m");
-    if (m) return { m, g: skin.defs.querySelector("#" + id + "g"), id };
-    const vec = { down: [0, 0, 0, 1], up: [0, 1, 0, 0], right: [0, 0, 1, 0], left: [1, 0, 0, 0] }[dir] || [0, 0, 0, 1];
-    const g = svgEl("linearGradient", { id: id + "g", x1: vec[0], y1: vec[1], x2: vec[2], y2: vec[3] });
-    g.append(svgEl("stop", { offset: "0", "stop-color": "#fff" }), svgEl("stop", { offset: "0", "stop-color": "#fff" }), svgEl("stop", { offset: "0", "stop-color": "#000" }));
-    m = svgEl("mask", { id: id + "m", maskContentUnits: "objectBoundingBox" });
-    const r = svgEl("rect", { x: "0", y: "0", width: "1", height: "1", fill: `url(#${id}g)` });
-    m.append(r); skin.defs.append(g, m);
-    return { m, g, id };
-  }
-  function setFlow(fm, t) {   // t 0..1: përparimi i materialit me buzë të zbutur
-    const st = fm.g.children, edge = 0.28;
-    st[1].setAttribute("offset", clamp(t * (1 + edge) - edge, 0, 1));
-    st[2].setAttribute("offset", clamp(t * (1 + edge), 0, 1));
   }
 
   /* ---------- Mbrojtja e përmbajtjes (Guard) ----------
@@ -334,7 +302,7 @@
   /* ---------- Kalimi i përbashkët: dera/karta bëhet faqja (dhe kthehet në derë) ----------
      Sipërfaqja lind nga elementi i prekur dhe zgjerohet në panel; teksti dhe imazhet e reja nuk shkallëzohen. */
 
-  const XFER_SEL = ".door, .fx-hd, .fx-sub, .qk, .kn-cta, .tile, .gzc, .hub-card, .set-link";
+  const XFER_SEL = ".door, .qk, .kn-cta, .tile, .gzc, .hub-card, .set-link";
   const Xfer = { el: null, path: null, S: null, a: null, pending: null };
   // çdo lidhje brenda aplikacionit që ka sipërfaqe (kartë, rresht, buton me ikonë) bëhet burim i kalimit
   const NOX = ".nav, .feed, .back-btn, .seg, .sheet, [data-noxfer]";
@@ -382,7 +350,7 @@
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey) return;
     const a = e.target.closest && e.target.closest("a[href^='#/']");
     const host = hostOf(a);
-    if (!host || FX.reduced() || FX.q < 1) return;
+    if (!host || FX.reduced()) return;
     // ngjyrat e kartës përhapen në atmosferë ndërsa ajo bëhet faqe
     try { const u = imgOf(host); if (u && FX.ambient && FX.ambient.focus) FX.ambient.focus(u, host.getBoundingClientRect()); } catch (er) { /* */ }
     const r = host.getBoundingClientRect();
@@ -404,8 +372,8 @@
 
   /* ---------- Shfaqja e faqes: përmbajtja shfaqet me drejtim nga origjina (pa shkallëzim) ---------- */
   const ScrollFlow = (() => {
-    const SEL = ".door, .qk, .card, .news-card, .tile, .jr-card, .nt-b, .list-item, .today-card, .fast-card, .hub-card, .fx-cl-head, .set-sec, .gzc, .site-link, .kn-cta";
-    const NO = ".feed, .sheet, .seg, .kn-strip, .kn-hs, .nav, .fx-em-busy";
+    const SEL = ".door, .qk, .card, .news-card, .tile, .jr-card, .nt-b, .list-item, .today-card, .fast-card, .hub-card, .set-sec, .gzc, .site-link, .kn-cta";
+    const NO = ".feed, .sheet, .seg, .kn-strip, .kn-hs, .nav";
     const last = new WeakMap(), sp = new Map();
     let list = [], listSc = null, listAt = 0, run = false;
     // pozicionet maten një herë (çdo 900 ms) dhe pastaj llogariten nga lëvizja: asnjë lexim i faqes brenda lëvizjes
@@ -428,7 +396,7 @@
       return true;
     };
     addEventListener("scroll", (e) => {
-      if (!R.classList.contains("fx") || FX.reduced() || R.classList.contains("fx-calm") || FX.q < 1) return;
+      if (!R.classList.contains("fx") || FX.reduced() || R.classList.contains("fx-calm")) return;
       const sc = e.target === document ? document.scrollingElement : e.target;
       if (!(sc instanceof Element) || sc.closest(NO)) return;
       const now = performance.now(), y = sc.scrollTop, pr = last.get(sc); last.set(sc, { y, t: now });
@@ -451,7 +419,7 @@
 
   /* ---------- Kthimi: faqja tkurret mbrapsht në derën nga erdhi ---------- */
   function backXfer(fromHash) {
-    if (!fromHash || FX.reduced() || FX.q < 1) return false;
+    if (!fromHash || FX.reduced()) return false;
     const want = fromHash.replace(/\/$/, "");
     const host = $$(`a[href="${CSS.escape(want)}"]`, $(".pane-list") || document).map(hostOf).find(Boolean);
     if (!host) return false;
@@ -553,7 +521,7 @@
     return a;
   }
   function groupify(root) {
-    if (!root || !window.FluidHost || FX.q < 1 || G_PRIV.test((location.hash || "").replace(/^#\/?/, ""))) return null;
+    if (!root || !window.FluidHost || G_PRIV.test((location.hash || "").replace(/^#\/?/, ""))) return null;
     const here = (location.hash || "#/").split("?")[0];
     let made = null;
     // A. seksionet: titull + kuti me dyer, të paktën dy seksione në faqe

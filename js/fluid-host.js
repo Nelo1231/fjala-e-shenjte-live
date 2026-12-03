@@ -172,7 +172,7 @@
   const layoutMemo=new Map(), skinMemo=new Map();
   const surfaces=new WeakMap();
   function skinFor(node,item){
-    if(FX.q<1||node.closest('[data-artwork],[data-fluid-preserve],[data-fluid-stack]')||node.querySelector('img,video,canvas,[data-artwork],[data-fluid-stack]'))return;
+    if(node.closest('[data-artwork],[data-fluid-preserve],[data-fluid-stack]')||node.querySelector('img,video,canvas,[data-artwork],[data-fluid-stack]'))return;
     const r=rect(node),skey=node.tagName+':'+node.className+':'+node.textContent.trim().length+'|'+Math.round(r.w)+'x'+Math.round(r.h)+'|'+item.family+'|'+item.mode;
     if(skinMemo.has(skey)){paint(node,skinMemo.get(skey),r);return;}
     const measure=measureNode(node);if(measure.reason)return;
@@ -316,7 +316,7 @@
     st.aim=t=>{S.to(t);if(FX.reduced()){S.set(t);draw();return;}run();};
     // lindin vetëm kartat që shihen; të tjerat janë gati kur u afrohesh
     const r0=cell.getBoundingClientRect(),near=r0.bottom>-60&&r0.top<innerHeight+60;
-    if(FX.reduced()||FX.q<1||!near)G.set(1);else setTimeout(()=>{G.to(1);run();},Math.min(240,idx*40));
+    if(FX.reduced()||!near)G.set(1);else setTimeout(()=>{G.to(1);run();},Math.min(240,idx*40));
     const rest=()=>st.aim(st.open?1.16:1);
     node.addEventListener('pointerdown',()=>st.aim(.78),{passive:true});
     for(const t of ['pointerup','pointercancel','pointerleave'])node.addEventListener(t,rest,{passive:true});
@@ -372,7 +372,7 @@
     (gradientAxes[rel.side]||gradientAxes.bottom).forEach((v,i)=>state.grad.setAttribute(['x1','y1','x2','y2'][i],v));
     const tick=dt=>{
       if(state.stop||!pane.isConnected){state.layer.remove();return false;}
-      if(FX.reduced()||FX.q===0){state.phase.x=state.phase.target;state.phase.v=0;}
+      if(FX.reduced()){state.phase.x=state.phase.target;state.phase.v=0;}
       const active=state.phase.step(dt),p=state.phase.x, s=C.sample(pre,dest,p,state.phase.v,{related:true,protected:protect});
       state.paths[0].setAttribute('d',s.parent);state.paths[1].setAttribute('d',s.neck);state.paths[2].setAttribute('d',s.child);
       const room=C.smooth(.015,.68,p);pane.style.height=active?Math.round(dest.h*room)+'px':'auto';
