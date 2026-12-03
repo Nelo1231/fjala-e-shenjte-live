@@ -362,4 +362,8 @@ i.fx-liquid::after { left: 25%; top: 25%; width: 120%;
 @keyframes fxLqB { 0% { transform: translate3d(4%, 8%, 0) scale(1.1); } 50% { transform: translate3d(-34%, -14%, 0) scale(.9); } 100% { transform: translate3d(-12%, -30%, 0) scale(1.16); } }
 /* sipër materialit: një shkëlqim i hollë në buzë që ndjek formën (si lëng me dritë) */
 @media (prefers-reduced-motion: reduce) { i.fx-liquid::before, i.fx-liquid::after { animation: none; } }
-html.scrolling i.fx-liquid::before, html.scrolling i.fx-liquid::after, .scrolling i.fx-liquid::before, .scrolling i.fx-liquid::after { animation-play-state: paused; }
+/* fikur: ndalimi gjatë scroll-it detyronte rillogaritjen e të gjitha kartave në fillim e në fund të lëvizjes
+html.scrolling i.fx-liquid::before, html.scrolling i.fx-liquid::after, .scrolling i.fx-liquid::before, .scrolling i.fx-liquid::after { animation-play-state: paused; } */
+
+/* --fx-tint shkruhet nga sfondi i gjallë, por asnjë element s'e lexon me var(): pa trashëgim, ndryshimi i saj nuk rillogarit më gjithë faqen (~30 ms secili) */
+@property --fx-tint { syntax: "*"; inherits: false; }

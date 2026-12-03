@@ -2371,13 +2371,15 @@ function pickPhoto(it) {
     if (FS_CACHE[k] || fsRender[k]) return;
     fsRender[k] = 1;
     const S = 240, im = new Image();
-    im.onload = () => (window.requestIdleCallback || setTimeout)(() => {
+    // vizatimi ndahet rresht pas rreshti në kohë të lirë (më parë ~80 ms në një copë: ngecte scroll-i kur hapej faqja)
+    const RIC = window.requestIdleCallback || ((f) => setTimeout(() => f({ timeRemaining: () => 8 }), 30));
+    im.onload = () => RIC((dl0) => {
       try {
         const sc = document.createElement("canvas"); sc.width = sc.height = S;
-        const sx = sc.getContext("2d"); sx.drawImage(im, 0, 0, S, S);
+        const sx = sc.getContext("2d", { willReadFrequently: true }); sx.drawImage(im, 0, 0, S, S);
         const sd = sx.getImageData(0, 0, S, S).data;
         const c = document.createElement("canvas"); c.width = c.height = S;
-        const x = c.getContext("2d");
+        const x = c.getContext("2d", { willReadFrequently: true });   // kanavacë në CPU: ~1000 copëza të vogla vizatohen 5× më shpejt se në GPU
         let seed = [...k].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
         const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
         const rr = (cx, X, Y, w, h, r) => { cx.beginPath(); if (cx.roundRect) cx.roundRect(X, Y, w, h, r); else cx.rect(X, Y, w, h); };
@@ -2388,7 +2390,11 @@ function pickPhoto(it) {
         const gold = [[250, 228, 156], [222, 178, 84], [176, 128, 44], [120, 84, 24]];
         const goldAt = (u) => { u = Math.max(0, Math.min(.999, u)) * 3; const a = gold[u | 0], b = gold[(u | 0) + 1], f = u % 1; return a.map((v, q) => v + (b[q] - v) * f); };
         const t = 7.2;
-        for (let row = 0, y = B - t / 2; y < S - B + t; row++, y += t * .96) {
+        let row = 0, y = B - t / 2;
+        const tiles = (dl) => { try {
+        const t0 = performance.now(); let n = 0;   // të paktën një rresht për thirrje, pastaj ≤4 ms
+        for (; y < S - B + t; row++, y += t * .96) {
+          if (n++ && (performance.now() - t0 > 4 || (dl && dl.timeRemaining() < 1))) { RIC(tiles, { timeout: 1500 }); return; }
           for (let X = B - t + (row % 2 ? t / 2 : 0) + (rnd() - .5) * 2; X < S - B + t; X += t * (.92 + rnd() * .16)) {
             const cx = X + t / 2 + (rnd() - .5) * 1.3, cy = y + t / 2 + (rnd() - .5) * 1.3;
             const px = Math.max(0, Math.min(S - 1, cx | 0)), py = Math.max(0, Math.min(S - 1, cy | 0)), i = (py * S + px) * 4;
@@ -2406,6 +2412,8 @@ function pickPhoto(it) {
             x.restore();
           }
         }
+        finish(); } catch (e) { /* mbetet simboli i thjeshtë */ } };
+        const finish = () => {
         // drita e butë mbi mozaik
         const lt = x.createRadialGradient(S * .3, S * .22, 4, S * .3, S * .22, S * .75);
         lt.addColorStop(0, "rgba(255,248,225,.28)"); lt.addColorStop(.55, "rgba(255,248,225,0)"); lt.addColorStop(1, "rgba(0,0,0,.22)");
@@ -2424,6 +2432,8 @@ function pickPhoto(it) {
         x.lineWidth = 1.2; x.strokeStyle = "rgba(255,240,200,.35)"; rr(x, B + 1.5, B + 1.5, S - 2 * B - 3, S - 2 * B - 3, R - 9); x.stroke();
         const put = (u) => { FS_CACHE[k] = u; document.querySelectorAll(`img[data-fs="${k}"]`).forEach((e) => { e.src = u; }); };
         if (c.toBlob) c.toBlob((b) => put(b ? URL.createObjectURL(b) : c.toDataURL("image/png")), "image/png"); else put(c.toDataURL("image/png"));
+        };
+        tiles(dl0);
       } catch (e) { /* mbetet simboli i thjeshtë */ }
     }, { timeout: 1200 });
     im.src = fsSymUrl(k);

@@ -83,8 +83,9 @@ html .tc3 .td-kiot .ib-stack i:last-child{ box-shadow: 0 0 0 1.5px #e8d9fe, 0 0 
 /* =====================================================================
    Pa ngecje
    ===================================================================== */
-/* gjatë lëvizjes së faqes çdo animacion i përhershëm ndalet (kursen kuadrot) */
-html.fx .scrolling *, html.fx .scrolling *::before, html.fx .scrolling *::after { animation-play-state: paused !important; }
+/* fikur (3.12.2026): ky rregull rillogariste stilin e çdo elementi kur scroll-i niste e ndalonte (~80 ms ngecje secila herë);
+   tani animacionet e materialit ndalen vetëm jashtë ekranit (lq-on te fluid-host.js)
+html.fx .scrolling *, html.fx .scrolling *::before, html.fx .scrolling *::after { animation-play-state: paused !important; } */
 /* turbullimi i sfondit (backdrop) mbi përmbajtjen që rrëshqet: fusha poshtë është e butë, s'nevojitet */
 html.fx :is(.pane-list, .pane-main) *:not([data-fluid-preserve] *):not([data-fluid-preserve]) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 /* pllakat jashtë ekranit nuk vizatohen derisa t'i afrohesh */
@@ -600,7 +601,8 @@ html .fast-card.fk3.fk2-free:not(#x) { padding: 18px 12px; }
 .fast-card.fk3 :is(.fk-note, .fk-sum, .fast-tip) { color: rgba(246, 236, 216, .78); margin-top: 7px; }
 /* Kreu: «Thëniet · Lajmet · Video» zhduket gjatë rrëshqitjes dhe rikthehet shpejt kur ndalon (si butonat anësorë) */
 html .kr-tabs { transition: opacity .2s cubic-bezier(.2, .7, .2, 1), transform .26s cubic-bezier(.2, .8, .2, 1), filter .2s ease !important; }
-html .feed-wrap.moving .kr-tabs { opacity: 0 !important; transform: translateY(-8px) scale(.96); filter: blur(3px); transition-duration: .14s, .18s, .14s !important; }
+/* pa filter: blur (mbi xhamin e skedave kushtonte shumë gjatë rrëshqitjes) */
+html .feed-wrap.moving .kr-tabs { opacity: 0 !important; transform: translateY(-8px) scale(.96); transition-duration: .14s, .18s, .14s !important; }
 html .feed-wrap.moving .kr-tabs * { pointer-events: none !important; }
 @media (prefers-reduced-motion: reduce) { html .feed-wrap.moving .kr-tabs { transform: none; filter: none; } }
 /* tekste më të qarta: referencat e leximeve dhe nëntitujt e kartave */
@@ -797,3 +799,6 @@ html.kr-clean .kr-subs { display: none !important; }
 html body .app[data-view="feed"]:has(.feed-wrap.kr-vids:not(.pl-peek):not(.subs-on)) :is(.nav, .miat-fab) { opacity: 0 !important; pointer-events: none !important; transition: opacity .25s ease !important; }
 html body .feed-wrap.kr-vids:not(.pl-peek):not(.subs-on) .kr-tabs { opacity: 0 !important; transform: translateY(-10px); }
 html body .feed-wrap.kr-vids:not(.pl-peek):not(.subs-on) .kr-tabs * { pointer-events: none !important; }
+
+/* Ylli: shifrat e orës në elemente të veta (rishkruhen vetëm kur ndryshojnë) */
+.py-clock b { font-weight: inherit; }

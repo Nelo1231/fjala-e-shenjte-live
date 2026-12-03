@@ -177,7 +177,7 @@
     function frame() {
       if (!G.alive) return;
       if (G.anim) { const a = G.anim, t = Math.min(1, (performance.now() - a.t0) / a.ms), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; let dl = a.lon1 - a.lon0; if (dl > 180) dl -= 360; if (dl < -180) dl += 360; G.lat = a.lat0 + (a.lat1 - a.lat0) * e; G.lon = a.lon0 + dl * e; G.dist = a.d0 + (a.d1 - a.d0) * e - Math.sin(Math.PI * e) * (a.hop || 0); if (t >= 1) G.anim = null; G.dirty = true; }
-      else if (G.spin) { G.lon += 0.03; G.dirty = true; }
+      else if (G.spin) { if (!el.closest(".scrolling")) { G.lon += 0.03; G.dirty = true; } }
       else if (Math.abs(G.vlat) + Math.abs(G.vlon) > 0.002) { G.lat += G.vlat; G.lon += G.vlon; G.vlat *= 0.92; G.vlon *= 0.92; G.dirty = true; }
       if (G.dirty && texBase && G.vis !== false) { G.dirty = false; draw(); }
       requestAnimationFrame(frame);

@@ -134,8 +134,13 @@
       ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
     }
     // ngjyra kryesore e çastit → tokenat e materialeve (navigimi, flluskat)
+    // shkruhet në rrënjë vetëm kur sfondi qetësohet: ndryshimi i saj në çdo kuadër rillogariste stilin e gjithë faqes (~65 ms) gjatë scroll-it
+    if (!running) setTint();
+  }
+  let tintS = "";
+  function setTint() {
     const lead = contrib.filter((f) => f.a.x > 0.05).sort((p, q) => q.a.x - p.a.x)[0] || fields[0];
-    R.style.setProperty("--fx-tint", rgba(lead.col, 1));
+    const v = rgba(lead.col, 1); if (v !== tintS) { tintS = v; R.style.setProperty("--fx-tint", v); }
   }
   let running = false;
   function animate() {
@@ -144,8 +149,8 @@
       let done = true;
       for (const f of [...fields, ...contrib]) done = f.step(dt) && done;
       for (const s of [...topS, ...botS]) done = s.step(dt) && done;
-      if (cv.offsetParent !== null || R.classList.contains("fx")) draw();
-      if (done) running = false;
+      if (R.classList.contains("fx") || cv.offsetParent !== null) draw();
+      if (done) { running = false; setTint(); }
       return !done;
     });
   }
@@ -241,11 +246,15 @@
     if (!A) return;
     const mix = (key) => mixLab(A[key], B[key], t);
     const k1 = fit(mix("d"), dark() ? 0.36 : 0.62, 0.11), k2 = fit(mix("s"), dark() ? 0.28 : 0.55, 0.09), kd = fit(mix("k"), 0.16, 0.05);
+    // vetëm kur ndryshojnë vërtet: çdo shkrim te .app rillogarit stilin e gjithë aplikacionit
+    const kv = hex(k1) + hex(k2) + hex(kd); if (kv === feedKV) return; feedKV = kv;
     app.style.setProperty("--fx-k1", hex(k1)); app.style.setProperty("--fx-k2", hex(k2)); app.style.setProperty("--fx-kd", hex(kd));
     R.style.setProperty("--fx-tint", hex(k1));
   }
+  let feedKV = "", feedT = 0;
   if (feed) {
-    feed.addEventListener("scroll", () => { if (!feedRAF) feedRAF = requestAnimationFrame(feedMix); }, { passive: true });
+    // ngjyrat e menysë ndjekin kartën kur rrëshqitja ndalon (jo në çdo kuadër: ajo e bënte rrëshqitjen nga reel në reel të ngecë)
+    feed.addEventListener("scroll", () => { clearTimeout(feedT); feedT = setTimeout(() => { if (!feedRAF) feedRAF = requestAnimationFrame(feedMix); }, 140); }, { passive: true });
     new MutationObserver(() => { if (!feedRAF) feedRAF = requestAnimationFrame(feedMix); }).observe(feed, { childList: true });
   }
 

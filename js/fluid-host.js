@@ -393,8 +393,12 @@
   const LG_SKIP='.nreel,[data-artwork],.kn-pos,.ax-sheet,svg,.fx-liquid,input,textarea,select,.cal-c,.qz-medal';
   function legible(root){
     if(!root?.querySelectorAll)return;
-    for(const el of root.querySelectorAll('b,strong,small,p,span,em,i,h1,h2,h3,h4,a,button,label,li,q,summary,time,div')){
-      if(el._lg||el.closest(LG_SKIP))continue;
+    const els=[...root.querySelectorAll('b,strong,small,p,span,em,i,h1,h2,h3,h4,a,button,label,li,q,summary,time,div')].filter(el=>!el._lg);let ix=0;
+    const RICl=window.requestIdleCallback||((f)=>setTimeout(()=>f({timeRemaining:()=>8}),40));
+    const step=(dl)=>{const t0=performance.now();
+    for(;ix<els.length;ix++){if(performance.now()-t0>4||(dl&&dl.timeRemaining()<1))return RICl(step,{timeout:400});
+      const el=els[ix];
+      if(el._lg||!el.isConnected||el.closest(LG_SKIP))continue;
       let txt=false;for(const n of el.childNodes)if(n.nodeType===3&&/\p{L}/u.test(n.textContent)){txt=true;break;}
       if(!txt)continue;el._lg=1;
       const cs=getComputedStyle(el),fg=PC(cs.color);if(!fg)continue;
@@ -403,7 +407,8 @@
       // vetëm rastet e qarta: tekst i çelët mbi të çelët, ose i errët mbi të errët (ngjyrat e mesme s'preken)
       const lightOnLight=fl>.42&&bl>.55, darkOnDark=fl<.12&&bl<.08;
       if(cr<3.2&&(lightOnLight||darkOnDark)){el.style.setProperty('color',darkOnDark?'#fff4de':'#3a1610','important');el.style.setProperty('opacity','1','important');}
-    }
+    }};
+    step(null);
   }
   FX.legible=legible;
   {let q=0;const mo=new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;for(const id of ['paneList','paneMain']){const el=document.getElementById(id);skinAll(el);(window.requestIdleCallback||setTimeout)(()=>legible(el),{timeout:600});}});});
