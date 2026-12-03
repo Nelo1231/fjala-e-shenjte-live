@@ -1191,17 +1191,23 @@ function pickPhoto(it) {
   }, true);
   /* oEmbed i YouTube (CORS i hapur, edhe në APK): 400/401/403/404 = video e fshirë, private ose që s'lejohet të luhet brenda.
      Këto mbahen mend dhe nuk shfaqen më; pa internet nuk vendoset asgjë. */
+  // Shorts kanë miniaturë vertikale (oardefault); videot e zakonshme jo → formati dihet pa CORS, edhe në APK
+  const ytThumbVert = (id) => new Promise((res) => { const im = new Image(); const t = setTimeout(() => res(null), 6000);
+    im.onload = () => { clearTimeout(t); res(im.naturalHeight > im.naturalWidth); }; im.onerror = () => { clearTimeout(t); res(null); };
+    im.referrerPolicy = "no-referrer"; im.src = `https://i.ytimg.com/vi/${id}/oardefault.jpg`; });
   async function ytProbe(id) {
     if (!id) return null;
     if (ytBad.has(id)) return { bad: true };
     if (id in ytVertMemo) return { vert: ytVertMemo[id] };
+    const tv = await ytThumbVert(id);
+    if (tv === true) return { vert: (ytVertMemo[id] = true) };
     try {
       const r = await fetch(`https://www.youtube.com/oembed?format=json&url=${encodeURIComponent("https://www.youtube.com/watch?v=" + id)}`, { credentials: "omit" });
       if ([400, 401, 403, 404].includes(r.status)) { ytBad.add(id); store.set("yt.bad", [...ytBad].slice(-1500)); return { bad: true }; }
-      if (!r.ok) return null;
+      if (!r.ok) return tv === false ? { vert: (ytVertMemo[id] = false) } : null;
       const o = await r.json();
       return { vert: (ytVertMemo[id] = +o.height > +o.width) };
-    } catch (e) { return null; }
+    } catch (e) { return tv === false ? { vert: (ytVertMemo[id] = false) } : null; }
   }
   async function ytVertical(id, title) {
     if (!id) return false;
@@ -7295,7 +7301,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     // video që s'luhet (e fshirë / private / pa leje): karta hiqet pa u parë
     function probe(r) {
       const x = r && list[+r.dataset.i]; if (!x || !x.yt) return;
-      ytProbe(x.yt).then((p) => { if (p && p.bad) drop(r); else if (p && p.vert) r.classList.add("vert"); });   // reels: pa titull dhe pa «Ekran i plotë»
+      ytProbe(x.yt).then((p) => { if (p && p.bad) drop(r); else if (p && p.vert) r.classList.add("vert"); else if (p && p.vert === false && !vertNow(x)) r.classList.add("horiz"); });   // reels: pa titull dhe pa «Ekran i plotë»
     }
     function drop(r) {
       if (!r || !r.isConnected) return;
@@ -7337,10 +7343,12 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       const v = $(".nr-vid", reel), x = list[+reel.dataset.i]; if (!v || !x) return;
       const port = await vertical(x);
       try { android && android.setFsOrientation && android.setFsOrientation(port ? "portrait" : "landscape"); } catch (e) { /* */ }
-      try { await (v.requestFullscreen ? v.requestFullscreen({ navigationUI: "hide" }) : v.webkitRequestFullscreen && v.webkitRequestFullscreen()); } catch (e) { return; }
+      document.documentElement.classList.add("vfs");
+      try { await (v.requestFullscreen ? v.requestFullscreen({ navigationUI: "hide" }) : v.webkitRequestFullscreen && v.webkitRequestFullscreen()); } catch (e) { document.documentElement.classList.remove("vfs"); return; }
       if (!android) try { await screen.orientation.lock(port ? "portrait" : "landscape"); } catch (e) { /* shfletuesi s'e lejon: mbetet ekrani i plotë */ }
     }
-    document.addEventListener("fullscreenchange", () => { if (!document.fullscreenElement) try { screen.orientation.unlock(); } catch (e) { /* */ } });
+    const fsOff = () => { if (!(document.fullscreenElement || document.webkitFullscreenElement)) { document.documentElement.classList.remove("vfs"); try { screen.orientation.unlock(); } catch (e) { /* */ } } };
+    document.addEventListener("fullscreenchange", fsOff); document.addEventListener("webkitfullscreenchange", fsOff);
     // Autoscroll (ndizet te «Ndaj»): kur mbaron videoja (ose pas pak sekondash te lajmet) kalon vetë te tjetra
     let autoOn = store.get("kr.auto", false), autoT = 0;
     function autoNext() { if (!autoOn || !el || el.hidden) return; const nx = el.children[active + 1]; if (nx) nx.scrollIntoView({ behavior: "smooth", block: "start" }); }
@@ -7425,7 +7433,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         t.innerHTML = `<div class="kr-seg" role="tablist" aria-label="Kreu"><button type="button" role="tab" data-kr="theniet">Thëniet</button><button type="button" role="tab" data-kr="lajmet">Lajmet</button><button type="button" role="tab" data-kr="video">Video</button><i class="kr-ind" aria-hidden="true"></i></div>`;
         wrap.append(t);
         t.addEventListener("click", (e) => {
-          const k = e.target.closest("[data-kr]"); if (k) { haptic(8); set(k.dataset.kr); return; }
+          const k = e.target.closest("[data-kr]"); if (k) { haptic(8); if (k.dataset.kr === "video" && mode === "video") plLayers(k); else set(k.dataset.kr); return; }   // «Video» e shtypur sërish: hapen Playlistat
           const f = e.target.closest("[data-nf]"); if (f && f.dataset.nf !== flt) { haptic(6); flt = f.dataset.nf; $$("[data-nf]", t).forEach((b) => b.setAttribute("aria-selected", String(b.dataset.nf === flt))); draw(); }
         });
       }

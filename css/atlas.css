@@ -643,14 +643,15 @@ html body .nreel.is-vid.show-txt .nr-body { top: 56%; bottom: 0; overflow-y: aut
 html body .nreel.is-vid.show-txt .nr-body .nr-t { font-size: 22px; -webkit-line-clamp: unset; }
 html body .nreel.is-vid.show-txt .nr-body .nr-ex { display: block !important; }
 
-/* Video: videoja në përmasat e veta, pa përzierje e pa maskë; hapësira bosh rreth saj merr ngjyrat e videos (kopertina e turbullt) */
-html body .nreel .nr-vid:not(:fullscreen) { mix-blend-mode: normal !important; -webkit-mask-image: none !important; mask-image: none !important; background: #000;
+/* Video: pa përzierje e pa maskë. Kutia 16:9 (me ngjyrat e videos përreth) vetëm kur dihet që videoja është horizontale;
+   reels dhe videot e panjohura mbushin gjithë ekranin. Në ekran të plotë (html.vfs) asnjë kufizim. */
+html body .nreel .nr-vid { mix-blend-mode: normal !important; -webkit-mask-image: none !important; mask-image: none !important; background: #000; }
+html:not(.vfs) body .nreel.horiz:not(.vert) .nr-vid:not(:fullscreen) {
   --vw: min(var(--rw, 100vw), calc(var(--rh, 100vh) * 16 / 9)); width: var(--vw) !important; height: calc(var(--vw) * 9 / 16) !important;
   left: 50% !important; top: 46% !important; right: auto !important; bottom: auto !important; transform: translate(-50%, -50%) !important;
   box-shadow: 0 18px 60px rgba(0, 0, 0, .45); }
-html body .nreel.vert .nr-vid:not(:fullscreen) { --vh: min(var(--rh, 100vh), calc(var(--rw, 100vw) * 16 / 9)); height: var(--vh) !important; width: calc(var(--vh) * 9 / 16) !important; top: 50% !important; }
-html body .nreel.is-vid.show-txt .nr-vid:not(:fullscreen) { --ah: calc(var(--rh, 100vh) * .56); --vw: min(var(--rw, 100vw), calc(var(--ah) * 16 / 9)); top: calc(var(--ah) / 2) !important; }
-html body .nreel.vert.is-vid.show-txt .nr-vid:not(:fullscreen) { --vh: min(var(--ah), calc(var(--rw, 100vw) * 16 / 9)); }
+html:not(.vfs) body .nreel.horiz:not(.vert).is-vid.show-txt .nr-vid:not(:fullscreen) { --ah: calc(var(--rh, 100vh) * .56); --vw: min(var(--rw, 100vw), calc(var(--ah) * 16 / 9)); top: calc(var(--ah) / 2) !important; }
+html.vfs body .nreel .nr-vid { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; transform: none !important; }
 html body .nreel.playing .nr-fill { background-size: 100% 100% !important; filter: blur(42px) saturate(1.8) brightness(.8) !important; }
 html body .nreel.playing::after { background: radial-gradient(130% 85% at 50% 45%, transparent 55%, rgba(9, 6, 5, .45) 100%); }
 /* «Playlistat» del vetëm kur prek videon */
@@ -687,3 +688,7 @@ html .app[data-view="feed"] .feed-wrap.kr-news .nreel .reel-rail { bottom: calc(
 html.kr-clean .app[data-view="feed"]:has(.feed-wrap.kr-news) :is(.nav, .kr-tabs, .kr-pl, .miat-fab),
 html.kr-clean .feed-wrap.kr-news .nreel :is(.reel-rail, .nr-body, .nr-shade, .nr-play, .nr-chips) { opacity: 0 !important; pointer-events: none !important; transition: opacity .25s ease !important; }
 html.kr-clean .feed-wrap.kr-news .nreel::after { opacity: 0; }
+/* videoja shkrihet me ekranin si fotot: skajet treten butë te ngjyrat e turbullta përreth (pa ndryshuar ngjyrat e videos) */
+html:not(.vfs) body .nreel.horiz:not(.vert) .nr-vid:not(:fullscreen) { box-shadow: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 11%, #000 89%, transparent), linear-gradient(to right, transparent, #000 7%, #000 93%, transparent) !important;
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent, #000 11%, #000 89%, transparent), linear-gradient(to right, transparent, #000 7%, #000 93%, transparent) !important; mask-composite: intersect; }
