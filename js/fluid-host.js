@@ -119,7 +119,7 @@
   function compose(box){try{composeGroup(box);}finally{delete box.dataset.fluidPending;}}
   function composeGroup(box){
     if(privateRoute(route())||box.closest('[data-fluid-preserve],article,[role="dialog"]'))return;
-    const st=groups.get(box);let nodes=members(box);
+    const st=groups.get(box);if(!st)return;let nodes=members(box);
     if(!nodes.length||nodes.length>18||panels.get(box)?._fluid?.running)return;
     const width=box.clientWidth-parseFloat(getComputedStyle(box).paddingLeft)-parseFloat(getComputedStyle(box).paddingRight);
     if(width<60)return;

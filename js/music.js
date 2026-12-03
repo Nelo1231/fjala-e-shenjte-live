@@ -203,9 +203,9 @@
       videoId: first ? first.id : undefined,
       playerVars: { autoplay: 1, playsinline: 1, rel: 0, controls: 0, iv_load_policy: 3, disablekb: 1 },
       events: {
-        onReady() {
-          ready = true;
-          if (wantPlay && !suspended && !userPaused) player.playVideo();
+        onReady(e) {
+          ready = true; if (e && e.target && e.target.playVideo) player = e.target;   // lojtari i vërtetë vjen nga ngjarja
+          try { if (wantPlay && !suspended && !userPaused) player.playVideo(); } catch (_) { /* rikuperohet te prekja e radhës */ }
           emit();
         },
         onStateChange(e) {
@@ -280,7 +280,7 @@
     if (!ready) { loadApi(); emit(); return; }
     try { player.unMute(); } catch (e) { /* */ }
     if (ytState === -1 || ytState === 5 || !state.video) playVideo(state.video || nextVideo());
-    else player.playVideo();
+    else { try { player.playVideo(); } catch (_) { playVideo(state.video || nextVideo()); } }
   }
   function pause() { userPaused = true; if (ready) player.pauseVideo(); emit(); }
   function toggle() { playing ? pause() : play(); }

@@ -17,10 +17,10 @@
   transition: --ax-a .9s ease, --ax-b .9s ease, --ax-c .9s ease;
 }
 /* paleta e çdo moduli (si te atlasi: ar për Lexo, vjollcë për Shpirtin, e ngrohtë për Kishën, gjethe për Të miat) */
-html[data-mod="lexo"] { --ax-a: #A26834; --ax-b: #DCA56C; --ax-c: #ECE0C2; }
-html[data-mod="shpirti"] { --ax-a: #676396; --ax-b: #A898C3; --ax-c: #D9C7D7; }
-html[data-mod="kisha"] { --ax-a: #BC563E; --ax-b: #E1A570; --ax-c: #EED7AD; }
-html[data-mod="pelqyerat"] { --ax-a: #396859; --ax-b: #88A687; --ax-c: #C8C8A0; }
+html[data-mod="lexo"] { --ax-a: #B25E26; --ax-b: #E6A85A; --ax-c: #F0DFBC; }
+html[data-mod="shpirti"] { --ax-a: #6447B4; --ax-b: #B08AE6; --ax-c: #DCC6E4; }
+html[data-mod="kisha"] { --ax-a: #C44530; --ax-b: #EC9A58; --ax-c: #F2D6A6; }
+html[data-mod="pelqyerat"] { --ax-a: #23805E; --ax-b: #7CC294; --ax-c: #CFE0B0; }
 
 /* ---------- fusha atmosferike ---------- */
 html.fx[data-theme="light"]:not([data-palette]) body {
@@ -178,7 +178,7 @@ html[data-theme="dark"] { --ax-bg: radial-gradient(60% 36% at 14% 0%, color-mix(
 /* =====================================================================
    Kreshma e ditës (fk2): unazë + kapsula, e njëjta kudo
    ===================================================================== */
-.fast-card.fk2 { --fc: #e9c77a; padding: 14px 14px 12px; border-radius: 24px; text-align: left; color: #f6ecd8;
+html .fast-card.fk2:not(#x) { --fc: #e9c77a; padding: 14px 14px 12px; border-radius: 24px; text-align: left; color: #f6ecd8;
   background: radial-gradient(90% 70% at 0% 0%, color-mix(in oklab, var(--fc) 20%, transparent), transparent 60%),
               radial-gradient(90% 70% at 90% 0%, rgba(255, 244, 220, .1), transparent 50%),
               linear-gradient(165deg, #2c3437, #1a2023 60%, #101617) !important;
@@ -269,9 +269,131 @@ html.scrolling .radio-card .rc-wave i, html.scrolling .radio-card .rc-btn::befor
 
 /* lëvizja e atlasit (js/fjala-motion.js): forma dhe koha i drejton susta, jo tranzicionet CSS */
 .ax-veil.fm, .ax-sheet.fm .ax-sub, .ax-sheet.fm .ax-sh-h { transition: none !important; }
-.ax-sheet.fm { transition: filter .4s ease !important; transform: none; will-change: clip-path; }
+.ax-sheet.fm { transition: filter .4s ease, opacity .4s ease !important; transform: none; will-change: clip-path; }
 .ax-sheet.fm.behind { transform: none; }
 .ax-necks { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; overflow: visible; }
 .ax-necks path { fill: var(--t3, #eca878); }
 .ax-sheet.fm .ax-sub, .ax-sheet.fm .ax-sh-h { position: relative; z-index: 1; }
 html.ax-layered :is(.pane-list, .pane-main).ax-in { animation: none; }
+/* ditët pa kreshmë: smerald i ndritshëm me dritë ari */
+html .fast-card.fk2.fk2-free:not(#x) { --fc: #f3d389;
+  background: radial-gradient(90% 90% at 0% 0%, rgba(150, 226, 186, .34), transparent 60%),
+              radial-gradient(80% 90% at 100% 100%, rgba(243, 211, 137, .22), transparent 60%),
+              linear-gradient(150deg, #1f6a58, #134a3f 55%, #0c302a) !important; }
+.fast-card.fk2.fk2-free .fk2-ring { background: conic-gradient(from -90deg, #f3d389, #fff5d8, #b5e8c9, #f3d389); }
+.fast-card.fk2.fk2-free .fk2-ring::before { background: radial-gradient(circle at 35% 28%, #2a7a66, #0f3c33 75%); }
+.fast-card.fk2.fk2-free .fk2-ring i { font-family: system-ui, sans-serif; font-size: 20px; color: #fff5d8; }
+.fast-card.fk2.fk2-free .fk2-t b { font-size: 22px; }
+.fast-card.fk2.fk2-free .fk2-t small { color: #b5e8c9; }
+/* në mes të unazës: ushqimi kryesor i lejuar sot (jo numër) */
+.fk2-ring > :not(i) { position: relative; width: 36px !important; height: 36px !important; border-radius: 50% !important; overflow: hidden; margin: 0 !important; }
+.fk2-ring.fk2-none i { color: #e88a7a; font-family: system-ui, sans-serif; }
+/* shtresat me tituj të gjatë (artikuj, faqe): një kolonë */
+.ax-sheet.wide .ax-sh-g { grid-template-columns: 1fr; }
+.ax-sheet.wide .ax-sub { min-height: 0; flex-direction: row; align-items: center; padding: 14px 40px 14px 14px; }
+.ax-sub.ax-wait, .door.ax-wait, a.ax-wait { animation: axWait 1s ease-in-out infinite; }
+@keyframes axWait { 50% { transform: scale(.97); } }
+.ch-all-w { text-align: center; margin: 14px 0 6px; }
+/* shtresa pa panel: vetëm kartelat notojnë mbi sfondin kryesor të turbulluar (velloja) */
+.ax-sheet, .ax-sheet.on { background: none !important; box-shadow: none !important; padding: 10px 2px 14px; }
+.ax-sheet .ax-sh-h { padding: 0 4px; }
+.ax-sheet .ax-sh-h h2 { text-shadow: 0 1px 2px rgba(0, 0, 0, .55), 0 0 18px rgba(0, 0, 0, .35); }
+.ax-sheet .ax-x { background: rgba(16, 18, 20, .38); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.ax-sheet .ax-sub { box-shadow: 0 0 0 1px rgba(255, 245, 216, .14) inset, 0 14px 28px -14px rgba(0, 0, 0, .75); }
+.ax-sheet.behind, .ax-sheet.fm.behind { opacity: .22; filter: blur(8px); }
+/* nënkategoritë: kapsula organike aq të mëdha sa përmbajtja; simboli gjithmonë brenda topit */
+.ax-sheet .ax-sh-g { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+.ax-sheet .ax-sub { flex: 0 1 auto; max-width: 100%; min-width: 0; min-height: 0; flex-direction: row; align-items: center; gap: 10px;
+  padding: 7px 16px 7px 7px; font-size: 15.5px; line-height: 1.2; border-radius: 26px 19px 24px 21px / 22px 26px 19px 24px; }
+.ax-sheet .ax-sub:nth-child(3n+2) { border-radius: 19px 27px 21px 25px / 25px 20px 27px 19px; }
+.ax-sheet .ax-sub:nth-child(3n) { border-radius: 24px 21px 28px 17px / 20px 27px 22px 25px; }
+.ax-sheet .ax-sub > span { min-width: 0; }
+.ax-sheet .ax-sub-i { width: 36px; height: 36px; }
+html .ax-sheet .ax-sub-i :is(svg, .pt-ico, .ib-pc) { position: static !important; inset: auto !important; width: 19px !important; height: 19px !important; margin: 0 !important; color: #f6dc9a; opacity: 1; }
+.ax-sheet .ax-sub-i .dm-n { font-size: 12.5px; }
+.ax-sheet .ax-sub-n { position: static; flex: none; order: 3; margin-left: -2px; height: 20px; min-width: 20px; line-height: 20px; font-size: 10.5px; }
+.ax-sheet .ax-sub.has-sub { padding-right: 30px; }
+.ax-sheet .ax-sub.has-sub::after { right: 12px; bottom: auto; top: calc(50% + 2px); width: 11px; height: 7px; }
+.ax-sheet.wide .ax-sub { flex: 1 1 100%; padding: 8px 16px 8px 8px; }
+.ax-sheet.wide .ax-sub.has-sub { padding-right: 30px; }
+@media (max-width: 359px) { .ax-sheet .ax-sub { font-size: 14.5px; padding-right: 13px; } }
+/* Kreu: ikona mbush gjithë ekranin (edhe nën shirit); shiriti noton si xham gjysmë i tejdukshëm */
+@media (max-width: 639px) {
+  html .app[data-view="feed"] .feed-wrap { grid-area: 1 / 1 / -1 / -1; }
+  html .app[data-view="feed"] .nav { position: relative; z-index: 6; }
+  html.fx:not(#x) .app[data-view="feed"] .nav, html:not(#x) .app[data-view="feed"] .nav {
+    background: rgba(20, 14, 12, .26) !important; color: #fff6ec;
+    -webkit-backdrop-filter: blur(18px) saturate(1.35); backdrop-filter: blur(18px) saturate(1.35);
+    box-shadow: 0 0 0 1px rgba(255, 246, 236, .18) inset, 0 14px 30px -14px rgba(0, 0, 0, .6) !important; }
+  html .app[data-view="feed"] .nav-btn { color: rgba(255, 246, 236, .86); text-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
+  html .app[data-view="feed"] .reel-rail { bottom: calc(var(--safe-b) + 156px) !important; }
+  html .app[data-view="feed"] .reel-body { padding-bottom: calc(var(--safe-b) + 150px) !important; }
+  html .app[data-view="feed"] .reel-shade { height: 50%; }
+}
+/* butonat anësorë: në vend; zbehen gjatë rrëshqitjes, rishfaqen kur faqja ndalon */
+.feed-wrap .reel-rail { transition: opacity .42s ease .04s; }
+.feed-wrap.moving .reel-rail { opacity: 0; transition: opacity .16s ease; pointer-events: none; }
+/* «Të miat» (zemra sipër): xham i tejdukshëm si butonat e tjerë */
+html:not(#x) .miat-fab { color: #fff6ec; border: 0;
+  background: rgba(20, 14, 12, .24) !important; -webkit-backdrop-filter: blur(12px) saturate(1.3); backdrop-filter: blur(12px) saturate(1.3);
+  box-shadow: 0 0 0 1px rgba(255, 246, 236, .3) inset, 0 8px 20px -10px rgba(0, 0, 0, .55) !important; }
+html:not(#x) .miat-fab.on { color: #ff5c78; }
+/* butonat anësorë të Kreut: të fiksuar në ekran (nuk ngjiten me faqen); vetëm ata të kartës aktive shihen */
+@media (max-width: 639px) {
+  html .app[data-view="feed"] .reel-rail { position: fixed !important; top: auto !important; }
+  html .app[data-view="feed"] .reel:not(.active) .reel-rail { opacity: 0 !important; pointer-events: none; }
+}
+/* Kreu: vargjet me shkronjë më fisnike; referenca e qetë, me hapësirë */
+.reel .reel-text { font-family: "Cormorant Garamond", var(--font); font-weight: 500; font-size: calc(var(--fs) * 1.1); line-height: 1.3; letter-spacing: .005em; }
+.reel .reel-text .ln { display: block; }
+.reel .reel-ref { font-size: 13px; letter-spacing: .16em; margin-top: 18px; }
+@media (max-width: 380px) { .reel .reel-text { font-size: calc(var(--fs) * 1.02); } }
+/* shiriti prej xhami kudo (si te Kreu): faqet rrjedhin nën të, shiriti noton sipër */
+@media (max-width: 639px) {
+  html .app:not(.flex-mode) .pane { grid-area: 1 / 1 / -1 / -1; }
+  html .app:not(.flex-mode) :is(.pane-list, .pane-main) { padding-bottom: calc(var(--safe-b) + 116px); }
+  html .app:not(.flex-mode) .nav { position: relative; z-index: 6; }
+  html.fx:not(#x) .app:not(.flex-mode) .nav, html:not(#x) .app:not(.flex-mode) .nav {
+    background: rgba(20, 14, 12, .3) !important; color: #fff6ec;
+    -webkit-backdrop-filter: blur(18px) saturate(1.35); backdrop-filter: blur(18px) saturate(1.35);
+    box-shadow: 0 0 0 1px rgba(255, 246, 236, .18) inset, 0 14px 30px -14px rgba(0, 0, 0, .6) !important; }
+  html:not(#x) .app:not(.flex-mode) .nav-btn { color: rgba(255, 246, 236, .88); text-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
+}
+/* Kreu: gjatë rrëshqitjes kufiri mes dy imazheve shkrihet (turbullim i butë), pa prerje të fortë; në pushim imazhi është i plotë e i qartë */
+.feed .reel::before, .feed .reel::after { content: ""; position: absolute; left: 0; right: 0; height: 22%; z-index: 1; pointer-events: none; opacity: 0;
+  -webkit-backdrop-filter: blur(16px) saturate(1.1); backdrop-filter: blur(16px) saturate(1.1); transition: opacity .38s ease; }
+.feed .reel::before { top: 0; -webkit-mask-image: linear-gradient(#000 0, rgba(0, 0, 0, .55) 45%, transparent); mask-image: linear-gradient(#000 0, rgba(0, 0, 0, .55) 45%, transparent);
+  background: linear-gradient(rgba(10, 8, 7, .28), transparent); }
+.feed .reel::after { bottom: 0; -webkit-mask-image: linear-gradient(transparent, rgba(0, 0, 0, .55) 55%, #000); mask-image: linear-gradient(transparent, rgba(0, 0, 0, .55) 55%, #000);
+  background: linear-gradient(transparent, rgba(10, 8, 7, .28)); }
+.feed-wrap.moving .reel::before, .feed-wrap.moving .reel::after { opacity: 1; transition-duration: .14s; }
+.feed .reel-body { z-index: 2; }
+.feed .reel-rail { z-index: 3; }
+@media (prefers-reduced-motion: reduce) { .feed .reel::before, .feed .reel::after { transition: none; } }
+html.eco .feed .reel::before, html.eco .feed .reel::after { -webkit-backdrop-filter: none; backdrop-filter: none; background: none; }
+/* shiriti prej xhami: njësoj në çdo faqe dhe në çdo gjerësi (edhe i palosshmi i hapur) */
+html:not(#x) .app .nav, html.fx:not(#x) .app .nav, html.fx:not(#x)[data-theme] .app .nav {
+  background: rgba(20, 14, 12, .3) !important; color: #fff6ec;
+  -webkit-backdrop-filter: blur(18px) saturate(1.35) !important; backdrop-filter: blur(18px) saturate(1.35) !important;
+  box-shadow: 0 0 0 1px rgba(255, 246, 236, .18) inset, 0 14px 30px -14px rgba(0, 0, 0, .6) !important; }
+html:not(#x) .app .nav-btn:not([aria-current="page"]) { color: rgba(255, 246, 236, .9) !important; text-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
+html:not(#x) .app .nav-btn:not([aria-current="page"]) svg { color: inherit; }
+/* disku i muzikës: i fshehur në anë të ekranit si pikë që duket pakëz, gjithmonë në të njëjtin vend (pak poshtë «Ndaj»);
+   kur e prek, del nga ana dhe hapet si më parë */
+html body .disc:not(.big), html body .app[data-view] ~ .disc:not(.big) {
+  bottom: calc(var(--safe-b) + 98px) !important; right: 0 !important; transform: translateX(31px);
+  border-width: 7px; border-color: rgba(26, 22, 20, .55);
+  box-shadow: 0 0 0 1px rgba(255, 246, 236, .28), 0 6px 16px -6px rgba(0, 0, 0, .55) !important; }
+html body .disc:not(.big):hover, html body .disc:not(.big):focus-visible { transform: translateX(22px); }
+html body .disc { transition: width .34s, height .34s, border-radius .34s, bottom .34s, right .34s, border-width .34s, transform .42s cubic-bezier(.3, 1.25, .45, 1) !important; }
+html body .disc.big { transform: none; }
+/* shenja e ditëve / numrit te nënkategoritë (p.sh. «24» deri te festa) */
+.ax-sheet .ax-sub-n.ax-sub-d { background: rgba(255, 246, 236, .16); color: #fbe3a6; box-shadow: inset 0 0 0 1px rgba(251, 227, 166, .4); padding: 0 8px; }
+/* shiriti: xham i errët i qëndrueshëm (shkrimi lexohet mbi çdo sfond); butoni aktiv me shkrim ari */
+html:not(#x) .app .nav, html.fx:not(#x) .app .nav, html.fx:not(#x)[data-theme] .app .nav {
+  background: linear-gradient(180deg, rgba(28, 20, 18, .52), rgba(16, 11, 10, .66)) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(1.5) !important; backdrop-filter: blur(20px) saturate(1.5) !important; }
+html:not(#x) .app .nav-btn, html:not(#x) .app .nav-btn span { color: rgba(255, 246, 236, .92) !important; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+html:not(#x) .app .nav-btn[aria-current="page"], html:not(#x) .app .nav-btn[aria-current="page"] span, html:not(#x) .app .nav-btn[aria-current="page"] svg { color: #fbe3a6 !important; }
+/* Urtësia e fshehtë: pa të, në vendin e saj në shirit rri «Të miat»; zemra lart djathtas vetëm kur Urtësia është e hapur */
+html:not(.urt-on) .nav-btn.nav-urt, html.urt-on .nav-btn.nav-miat, html:not(.urt-on) .miat-fab, html:not(.urt-on) :is(.urt-entry, .urt-dot, .urt-layer) { display: none !important; }

@@ -15,10 +15,21 @@
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const stack = [];
   // listat e titujve (window.AxLists): hapen si shtresë; përmbajtja e tyre hapet më pas në ekran të plotë
-  const listOf = (route) => { const L = window.AxLists, k = norm(route); return L && route && L[k] ? L[k] : null; };
+  const listOf = (route) => { if (!route) return null; const L = window.AxLists, k = norm(route); return L && L[k] ? L[k] : window.AxListFor ? window.AxListFor(route) : null; };
   const toneOf = (n) => { const cs = getComputedStyle(n), v = (k) => cs.getPropertyValue(k).trim(), o = {};
     o["--t0"] = v("--t0") || "#5a1c28"; o["--t1"] = v("--t1") || "#33101a"; o["--t2"] = v("--t2") || "#1d0a0f"; o["--t3"] = v("--t3") || "rgb(236,170,120)"; return o; };
-  const openList = (lz, tone, from) => Promise.resolve(lz()).then((sp) => { if (sp) openSheet(Object.assign({}, sp, { tone }), from, false); }).catch(() => {});
+  // lista hapet si shtresë; nëse doli faqe (jo listë), hapet si faqe në ekran të plotë mbi këtë
+  const goPage = (route, from) => {
+    if (single.matches) { const rr = from && from.isConnected ? from.getBoundingClientRect() : null;
+      pending = { at: performance.now() + 400, from: location.hash, to: route, snap: snap(), rect: rr ? { x: rr.left, y: rr.top, w: rr.width, h: rr.height } : null, sheets: from && from.closest(".ax-sheet") ? sheets.map((q) => q.spec) : null }; }
+    location.hash = route;
+  };
+  const openList = (lz, tone, from, route) => {
+    if (from) from.classList.add("ax-wait");
+    const end = () => { if (from) from.classList.remove("ax-wait"); };
+    return Promise.resolve(lz()).then((sp) => { end(); if (sp) openSheet(Object.assign({}, sp, { tone }), from, false); else if (route) goPage(route, from); })
+      .catch(() => { end(); if (route) goPage(route, from); });
+  };
   let pending = null, want = false, backTo = null, inRect = null, fwdAt = 0;
 
   /* ---------- lëvizja e Atlasit IX (js/fjala-motion.js) ----------
@@ -124,7 +135,7 @@
   function openSheet(spec, card, instant) {
     const lvl = sheets.length;
     const veil = D.createElement("div"); veil.className = "ax-veil" + (lvl ? " lite" : "");
-    const el = D.createElement("section"); el.className = "ax-sheet";
+    const el = D.createElement("section"); el.className = "ax-sheet" + (spec.items.some((it) => String(it.label || "").length > 34) ? " wide" : "");
     el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", spec.title);
     for (const k in spec.tone) { if (spec.tone[k]) { el.style.setProperty(k, spec.tone[k]); veil.style.setProperty(k, spec.tone[k]); } }
     el.innerHTML = `<header class="ax-sh-h">${spec.sym ? `<i class="ax-sh-sym" aria-hidden="true">${spec.sym}</i>` : ""}<h2>${esc(spec.title)}</h2>`
@@ -133,10 +144,10 @@
     spec.items.forEach((it, i) => {
       const sub = it.children ? Object.assign({ tone: spec.tone }, it.children) : !it.invoke && it.route && window.AxLayers.resolve ? window.AxLayers.resolve(it.route, spec.tone) : null;
       const lz = !sub && !it.invoke ? listOf(it.route) : null;
-      const x = D.createElement(it.route && !sub && !lz ? "a" : "button"); x.className = "ax-sub" + (sub || lz ? " has-sub" : ""); x.style.setProperty("--i", i);
+      const x = D.createElement(it.route && !sub && !lz ? "a" : "button"); x.className = "ax-sub" + (sub || (lz && lz.known !== false) ? " has-sub" : ""); x.style.setProperty("--i", i);
       if (x.tagName === "A") x.href = it.route; else x.type = "button";
-      x.innerHTML = `<i class="ax-sub-i" aria-hidden="true">${it.icon || ""}</i><span>${esc(it.label)}</span>${sub ? `<b class="ax-sub-n" aria-hidden="true">${sub.items.length}</b>` : ""}`;
-      if (lz) x.addEventListener("click", () => openList(lz, spec.tone, x));
+      x.innerHTML = `<i class="ax-sub-i" aria-hidden="true">${it.icon || ""}</i><span>${esc(it.label)}</span>${sub ? `<b class="ax-sub-n" aria-hidden="true">${sub.items.length}</b>` : it.badge != null && it.badge !== "" ? `<b class="ax-sub-n ax-sub-d">${esc(String(it.badge))}</b>` : ""}`;
+      if (lz) x.addEventListener("click", () => openList(lz, spec.tone, x, it.route));
       else if (sub) x.addEventListener("click", () => openSheet(sub, x, false));   // nënkategoria ka të vetat: shtresë e re sipër
       else if (it.invoke) x.addEventListener("click", (ev) => {
         ev.preventDefault();
@@ -187,6 +198,9 @@
     const ox = cr ? cr.left + cr.width / 2 : innerWidth / 2, oy = cr ? cr.top + cr.height / 2 : innerHeight / 2;
     const reach = Math.hypot(Math.max(ox, innerWidth - ox), Math.max(oy, innerHeight - oy)) + 20;
     const set = (n, k, v) => { if (n.__v !== v) { n.__v = v; n.style.setProperty(k, v); } };
+    // vonesa shkallëzohet me numrin e nënkategorive: e fundit mbërrin gjithmonë para k=1 (pa mbetje të ngrira)
+    const lag = Math.min(.045, .3 / Math.max(1, subs.length - 1));
+    const rest = () => subs.forEach((q) => { q.x.__v = undefined; q.x.style.removeProperty("transform"); q.x.style.removeProperty("clip-path"); });
     return {
       s: new FM.Spring(0),
       draw(k) {
@@ -194,7 +208,7 @@
         set(veil, "clip-path", `circle(${(reach * sm(k, 0, .72)).toFixed(1)}px at ${ox}px ${oy}px)`);
         if (head) { const z = sm(k, .08, .55); set(head, "clip-path", z >= 1 ? "none" : `inset(0 ${((1 - z) * 50).toFixed(1)}% 0 ${((1 - z) * 50).toFixed(1)}% round 20px)`); }
         subs.forEach((q) => {
-          const j = Math.min(q.i, 12), z = sm(k, .14 + j * .045, .64 + j * .04);
+          const z = sm(k, .14 + q.i * lag, Math.min(.97, .6 + q.i * lag));
           const dx = (seed[0] - q.c[0]) * (1 - z), dy = (seed[1] - q.c[1]) * (1 - z);
           set(q.x, "transform", z >= 1 ? "none" : `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(${(.3 + .7 * z).toFixed(3)})`);
           set(q.x, "clip-path", z >= 1 ? "none" : `inset(${((1 - z) * 50).toFixed(1)}% round 20px)`);
@@ -204,7 +218,7 @@
         });
         if (under) { const u = sm(k, 0, .8); set(under.el, "transform", `translateY(${(-14 * u).toFixed(1)}px) scale(${(1 - .06 * u).toFixed(3)})`); }
       },
-      done(k) { if (k >= 1) svg.remove(); else if (k <= 0) { el.remove(); veil.remove(); } },
+      done(k) { if (k >= 1) { svg.remove(); rest(); } else if (k <= 0) { el.remove(); veil.remove(); } },
     };
   }
   function closeTop(instant) {
@@ -225,7 +239,7 @@
     if (e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
     const a = e.target.closest && e.target.closest("a[href^='#']"); if (!a || a.target) return;
     const lz = !a.matches(".back-btn") && !a.closest(".nav, .feed, .ax-under, .ax-sheet") && norm(a.getAttribute("href")) !== norm(location.hash) ? listOf(a.getAttribute("href")) : null;
-    if (lz) { e.preventDefault(); e.stopImmediatePropagation(); openList(lz, toneOf(a), a); return; }
+    if (lz) { e.preventDefault(); e.stopImmediatePropagation(); openList(lz, toneOf(a), a, a.getAttribute("href")); return; }
     if (!single.matches) return;
     if (a.closest(".nav, .feed, .ax-under") || !a.closest(".pane-list, .pane-main, .ax-sheet")) return;
     const to = a.getAttribute("href");
@@ -253,6 +267,29 @@
     pending = null; clearAll();
   });
   addEventListener("keydown", (e) => { if (e.key === "Escape" && sheets.length) dismiss(); });
+
+  /* ---------- «Hapësirë mes rreshtave» (atlasi, familja 6): një listë që hapet në vend largon rreshtat poshtë
+     dhe zbulon përmbajtjen me sustë; mbyllja kthehet nga aty ku është. Ngjarja «toggle» mbetet ajo e zakonshme. */
+  D.addEventListener("click", (e) => {
+    if (e.button || e.defaultPrevented || still()) return;
+    const sum = e.target.closest && e.target.closest("summary"), d = sum && sum.parentElement;
+    if (!d || d.tagName !== "DETAILS" || d.querySelector(":scope > summary") !== sum) return;
+    if (!d.closest(".pane-list, .pane-main") || d.closest(".ax-under, [data-still]")) return;
+    const ctl = e.target.closest("a, button, input, select, textarea, label"); if (ctl && sum.contains(ctl) && ctl !== sum) return;
+    e.preventDefault();
+    let a = d.__ax;
+    if (!a) {
+      a = d.__ax = { s: new FM.Spring(d.open ? 1 : 0), ch: 0,
+        draw(k) { const full = d.scrollHeight; d.style.height = (a.ch + (full - a.ch) * k).toFixed(1) + "px"; },
+        done(k) { if (k <= 0) d.open = false; d.style.height = ""; d.style.overflow = ""; d.classList.remove("ax-acc"); d.__ax = null; } };
+    }
+    if (!d.classList.contains("ax-acc")) {
+      if (!d.open) { a.ch = d.offsetHeight; d.style.height = a.ch + "px"; d.style.overflow = "hidden"; d.open = true; }
+      else { const o = d.open; d.open = false; a.ch = d.offsetHeight; d.open = o; d.style.height = d.offsetHeight + "px"; d.style.overflow = "hidden"; }
+      d.classList.add("ax-acc");
+    }
+    drive(a, a.s.goal >= 1 || (a.s.goal === 0 && a.s.x === 1 && d.open) ? 0 : 1);
+  });
   single.addEventListener?.("change", () => { if (!single.matches) { closeSheet(true); clearAll(); } });
 
   // një rrugë që është vetë grup (p.sh. #/leximet) hapet si shtresë e re, jo si faqe

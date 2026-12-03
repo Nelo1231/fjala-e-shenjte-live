@@ -30,7 +30,7 @@
   // adresa publike e shërbimit të Urtësisë (Cloudflare Worker); pronari mund ta zëvendësojë me serverin e vet
   const PUBLIC_URL = "https://urtesia.minuelkaso.workers.dev";
   const srv = () => { const o = ls.get("server", { url: "", key: "" }); return o && o.url ? o : { url: PUBLIC_URL, key: "", pub: true }; };
-  const APP_ID = "fjala-e-shenjte/3.6.6";
+  const APP_ID = "fjala-e-shenjte/4.0.0";
   const quiet = () => { const h = new Date().getHours(), s = S(); return s.qFrom > s.qTo ? h >= s.qFrom || h < s.qTo : h >= s.qFrom && h < s.qTo; };
   const CALM = /^#\/(lutja|rrefimi|shqyrtimi|komboskini|kinema|kungimi|kungata|frymemarrja|psaltiri|ungjilli|apostulli|dita|sherbesa|akathisti|kendi-lutjes|kisha-lutjet|maksim|dorotheu|jerontikoni|liturgjia|pasdarka|sherbesa-dites|mujoret|tipikoja|zbritesoret|profecite|bibla|dhiata|lexo-libri|libri)/;
   const PRIVATE = /^#\/(rrefimi|shqyrtimi|shenime|autori|pelqyerat)/;
@@ -657,8 +657,11 @@
     raf = 0;
     const dt = Math.min(0.034, (t - (lastT || t)) / 1000) || 0.016; lastT = t;
     // pranvera e qetë (ritmi që kërkoi përdoruesi): k 90, c 17 → pak tejkalim, pa nxitim
-    const nv = !!navB(), k = reduced() ? 400 : nv ? 210 : 90, c = reduced() ? 40 : nv ? 27 : 17;
+    // mbyllja: susta e shuar në mënyrë kritike (pa tejkalim, pa dridhje) dhe pak më e shpejtë se hapja
+    const closing = springs.target === 0, nv = !!navB();
+    const k = reduced() ? 400 : closing ? 150 : nv ? 210 : 90, c = reduced() ? 40 : closing ? 2 * Math.sqrt(k) : nv ? 27 : 17;
     springs.v += (k * (springs.target - springs.u) - c * springs.v) * dt; springs.u += springs.v * dt;
+    if (closing && springs.u < 0) { springs.u = 0; springs.v = 0; }
     if (Math.abs(springs.target - springs.u) < 0.002 && Math.abs(springs.v) < 0.002) { springs.u = springs.target; springs.v = 0; }
     draw();
     if (springs.u !== springs.target || springs.v) raf = requestAnimationFrame(frame);
@@ -687,7 +690,9 @@
       path += rrPath(bx, c.y - 4 * nk, bw, c.h + 8 * nk, bw / 2);
     }
     layer.style.clipPath = layer.style.webkitClipPath = `path('${path}')`;
-    panel.style.cssText = `left:${f1(T.x)}px;top:${f1(T.y)}px;width:${f1(T.w)}px;height:${f1(T.h)}px;filter:${u < 0.97 && !c.nav ? `blur(${f1(6 * (1 - sm(0.45, 0.97, u)))}px)` : "none"}`;
+    // gjatë mbylljes: pa turbullim për çdo kuadër (i rëndë në telefon); përmbajtja zbehet shpejt, forma tërhiqet e lirë
+    const closing = springs.target === 0;
+    panel.style.cssText = `left:${f1(T.x)}px;top:${f1(T.y)}px;width:${f1(T.w)}px;height:${f1(T.h)}px;filter:${!closing && u < 0.97 && !c.nav ? `blur(${f1(6 * (1 - sm(0.45, 0.97, u)))}px)` : "none"};opacity:${closing ? f1(sm(0.3, 0.8, u)) : 1}`;
   }
   let ro = null;
   UI.open = (seed, acts) => {
@@ -938,8 +943,12 @@
     applyShow(); place(true);
   }
 
+  let started = false;
   function start() {
+    if (started) return;
     if (!A()) return setTimeout(start, 300);
+    if (!D.documentElement.classList.contains("urt-on")) return;   // e fshehtë derisa të hapet (autori ose 10 prekje te «Kreu»)
+    started = true;
     const pr = A().profile(); pid = pr.id; pname = pr.name || "";
     build(); applyShow(); Reg.build();
     A().onProfile(setProfile);
@@ -962,6 +971,6 @@
     if (!S().on) setS({ on: true });
     UI.open();
   };
-  window.Urtesia = { openFrom, open: () => UI.open(), close: () => UI.close(), send: (t) => { UI.open(); return send(t); }, fathers: (q, k) => Fathers.search(q, k), get state() { return state; } };
+  window.Urtesia = { unlock: () => { if (!started) start(); }, openFrom, open: () => UI.open(), close: () => UI.close(), send: (t) => { UI.open(); return send(t); }, fathers: (q, k) => Fathers.search(q, k), get state() { return state; } };
   if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", () => setTimeout(start, 1200)); else setTimeout(start, 1200);
 })();

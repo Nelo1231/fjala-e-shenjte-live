@@ -1,0 +1,150 @@
+/* =====================================================================
+   Atlas X: themeli vizual i Fjala e Shenjtë 4.0
+   Katër materiale të atlasit (porcelan, bojë, metal, xham) dhe fushat atmosferike sipas modulit.
+   Këtu janë komponentët e përbashkët: listat, skedat, butonat, fushat, kartat. Kreu (feed) nuk preket.
+   Pa vija ndarëse; thellësia jepet nga drita dhe hija. Lëvizjen e drejton js/fjala-motion.js.
+   ===================================================================== */
+:root {
+  --x-surf: linear-gradient(160deg, rgba(255, 253, 248, .94), rgba(247, 241, 231, .9) 62%, rgba(227, 220, 209, .92));
+  --x-surf-2: linear-gradient(160deg, rgba(255, 252, 246, .7), rgba(240, 233, 222, .6));
+  --x-rim: 0 0 0 1px rgba(255, 255, 255, .7) inset, 0 -1px 0 rgba(120, 96, 70, .06) inset;
+  --x-lift: 0 14px 30px -22px color-mix(in oklab, var(--ax-a) 70%, #1a1210), 0 2px 6px -3px rgba(40, 28, 20, .14);
+  --x-ink: #2b2321;
+  --x-ink-2: #6f625a;
+  --x-ink-acc: color-mix(in oklab, var(--ax-a) 78%, #2a1a14);
+  --x-r: 24px;
+}
+html[data-theme="dark"] {
+  --x-surf: linear-gradient(160deg, rgba(54, 63, 65, .92), rgba(32, 38, 41, .9) 55%, rgba(18, 24, 25, .94));
+  --x-surf-2: linear-gradient(160deg, rgba(48, 56, 58, .7), rgba(26, 32, 34, .7));
+  --x-rim: 0 0 0 1px rgba(255, 245, 216, .07) inset, 0 1px 0 rgba(255, 245, 216, .06) inset;
+  --x-lift: 0 16px 32px -22px rgba(0, 0, 0, .8);
+  --x-ink: #f3e9d6;
+  --x-ink-2: #b9ad9c;
+  --x-ink-acc: color-mix(in oklab, var(--ax-b) 80%, #fff5d8);
+}
+/* paletat e zgjedhura nga përdoruesi drejtojnë dritën e modulit */
+html[data-palette] { --ax-a: var(--accent, #A26834); --ax-b: color-mix(in oklab, var(--accent, #A26834) 55%, #fff); --ax-c: color-mix(in oklab, var(--accent, #A26834) 18%, #fff); }
+
+/* ---------- butonat rrethorë (Kthehu, ikonat) : porcelan pa buzë të ngjyrosur ---------- */
+html.fx:not(#x) :is(.pane-list, .pane-main) :is(.back-btn, .icon-btn) {
+  background: var(--x-surf) !important; color: var(--x-ink-acc) !important; border: 0 !important;
+  box-shadow: var(--x-rim), var(--x-lift) !important; }
+
+/* ---------- listat që hapen në vend (Psaltiri, Sinaksari, Lutjet…) ---------- */
+html.fx:not(#x) :is(details.kath, details.prayer-card) {
+  margin: 0 0 10px !important; padding: 0 !important; border: 0 !important; border-radius: var(--x-r) !important;
+  background: var(--x-surf) !important; box-shadow: var(--x-rim), var(--x-lift) !important; overflow: clip; }
+html.fx:not(#x) :is(details.kath, details.prayer-card) > summary {
+  position: relative; display: flex; align-items: center; min-height: 58px; padding: 14px 58px 14px 20px !important; margin: 0 !important;
+  list-style: none; border: 0 !important; background: none !important; cursor: pointer;
+  font: 600 15px/1.25 "Cinzel", Georgia, serif !important; letter-spacing: .05em; text-transform: none; color: var(--x-ink-acc) !important; }
+html.fx:not(#x) :is(details.kath, details.prayer-card) > summary::-webkit-details-marker { display: none; }
+html.fx:not(#x) :is(details.kath, details.prayer-card) > summary::before { content: none !important; }
+/* shenja: medaljon metal me shigjetë që rrotullohet kur hapet */
+html.fx:not(#x) :is(details.kath, details.prayer-card) > summary::after {
+  content: "" !important; position: absolute; right: 16px; top: 50%; width: 28px; height: 28px; margin-top: -14px; border-radius: 50%;
+  border: 1.2px solid transparent; -webkit-mask: none !important; mask: none !important;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M3.6 1.6 7 5 3.6 8.4' fill='none' stroke='%23fff5d8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 50% 50% / 10px 10px no-repeat padding-box,
+              radial-gradient(circle at 35% 28%, #46504f, #182022 62%, #0b1011) padding-box, var(--ax-metal) border-box !important;
+  transform: rotate(0); transition: transform .5s var(--ax-ease); }
+html.fx:not(#x) :is(details.kath, details.prayer-card)[open] > summary::after { transform: rotate(90deg); }
+html.fx:not(#x) :is(details.kath, details.prayer-card) > summary:focus-visible { outline: 2px solid var(--ax-b); outline-offset: -4px; border-radius: var(--x-r); }
+
+/* rreshtat brenda: pa vija; numri në medaljon, titulli dhe nëntitulli të ndarë qartë */
+html.fx:not(#x) details.kath > ul.list { margin: 0 !important; padding: 0 10px 10px !important; display: grid; gap: 6px; border: 0 !important; background: none !important; }
+html.fx:not(#x) details.kath > ul.list > li { border: 0 !important; margin: 0 !important; padding: 0; background: none !important; }
+html.fx:not(#x) details.kath a.list-item {
+  display: flex !important; align-items: center; gap: 12px; padding: 10px 12px !important; border: 0 !important; border-radius: 18px !important;
+  background: var(--x-surf-2) !important; box-shadow: 0 0 0 1px rgba(255, 255, 255, .45) inset !important; color: var(--x-ink) !important; text-decoration: none; }
+html.fx:not(#x) details.kath a.list-item:active { transform: scale(.98); }
+html.fx:not(#x) details.kath a.list-item .num {
+  flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid !important; place-items: center; margin: 0 !important;
+  font: 600 13px/1 "Cinzel", Georgia, serif !important; color: #fff5d8 !important; border: 1.2px solid transparent;
+  background: radial-gradient(circle at 35% 28%, color-mix(in oklab, var(--ax-a) 60%, #3a3236), color-mix(in oklab, var(--ax-a) 25%, #121718) 78%) padding-box, var(--ax-metal) border-box !important; }
+html.fx:not(#x) details.kath a.list-item .lbl { flex: 1; min-width: 0; font: 400 15.5px/1.35 "EB Garamond", Georgia, serif; color: var(--x-ink); }
+html.fx:not(#x) details.kath a.list-item .lbl .sub { display: block; margin-top: 2px; font-size: 13px; line-height: 1.3; color: var(--x-ink-2); }
+html.fx:not(#x) details.prayer-card > :not(summary) { padding-left: 20px; padding-right: 20px; }
+html.fx:not(#x) details.prayer-card > :last-child { padding-bottom: 18px; }
+html[data-theme="dark"].fx:not(#x) details.kath a.list-item { box-shadow: 0 0 0 1px rgba(255, 245, 216, .05) inset !important; }
+
+/* ---------- shiriti i faqeve motra (Rrota/Pashkalia, Veprat/Thesari…) dhe filtrat e Kinemasë ---------- */
+html.fx:not(#x) .fam-bar { gap: 4px; padding: 4px; border: 0 !important; border-radius: 999px; background: var(--x-surf-2) !important; box-shadow: var(--x-rim) !important; }
+html.fx:not(#x) .fam-bar a, html.fx:not(#x) .kn-kinds .kn-cat {
+  border: 0 !important; border-radius: 999px !important; background: none !important; box-shadow: none !important;
+  color: var(--x-ink-acc) !important; font: 500 14px/1.2 "EB Garamond", Georgia, serif !important; letter-spacing: .01em; text-transform: none !important; }
+html.fx:not(#x) .fam-bar a[aria-current="page"], html.fx:not(#x) .kn-kinds .kn-cat[aria-pressed="true"], html.fx:not(#x) .kn-kinds .kn-cat.on, html.fx:not(#x) .kn-kinds .kn-cat[aria-checked="true"] {
+  color: #fff5d8 !important;
+  background: radial-gradient(120% 140% at 20% 0%, color-mix(in oklab, var(--ax-b) 55%, transparent), transparent 60%),
+              linear-gradient(150deg, color-mix(in oklab, var(--ax-a) 70%, #2a2025), color-mix(in oklab, var(--ax-a) 35%, #141a1c)) !important;
+  box-shadow: 0 1px 0 rgba(255, 245, 216, .28) inset, 0 8px 18px -10px color-mix(in oklab, var(--ax-a) 90%, #000) !important; }
+html.fx:not(#x) .kn-kinds .kn-cat { background: var(--x-surf-2) !important; box-shadow: var(--x-rim) !important; }
+
+/* ---------- butonat ---------- */
+html.fx:not(#x) :is(.pane-list, .pane-main, .sheet-card) .btn:not(.ghost):not(.primary) {
+  border: 0 !important; background: var(--x-surf) !important; color: var(--x-ink-acc) !important; box-shadow: var(--x-rim), var(--x-lift) !important; text-shadow: none !important; }
+html.fx:not(#x) :is(.pane-list, .pane-main, .sheet-card) .btn.primary {
+  border: 1.5px solid transparent !important; color: #fff5d8 !important; text-shadow: none !important;
+  background: radial-gradient(120% 160% at 18% 0%, color-mix(in oklab, var(--ax-b) 50%, transparent), transparent 58%) padding-box,
+              linear-gradient(150deg, color-mix(in oklab, var(--ax-a) 72%, #2a2025), color-mix(in oklab, var(--ax-a) 32%, #111618)) padding-box,
+              var(--ax-metal) border-box !important;
+  box-shadow: 0 12px 24px -14px color-mix(in oklab, var(--ax-a) 90%, #000) !important; }
+html.fx:not(#x) :is(.pane-list, .pane-main, .sheet-card) .btn.primary svg { color: #fff5d8 !important; }
+
+/* ---------- fushat e shkrimit ---------- */
+html.fx:not(#x) :is(.pane-list, .pane-main, .sheet-card) :is(input[type="text"], input[type="search"], input[type="date"], input[type="time"], input[type="number"], input[type="email"], input:not([type]), textarea, select) {
+  border: 0 !important; border-radius: 18px !important; color: var(--x-ink) !important;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .62), rgba(244, 238, 228, .7)) !important;
+  box-shadow: 0 2px 6px -2px rgba(60, 40, 20, .18) inset, 0 0 0 1px color-mix(in oklab, var(--ax-b) 25%, transparent) inset !important; }
+html[data-theme="dark"].fx:not(#x) :is(.pane-list, .pane-main, .sheet-card) :is(input[type="text"], input[type="search"], input[type="date"], input[type="time"], input[type="number"], input[type="email"], input:not([type]), textarea, select) {
+  background: rgba(10, 14, 15, .45) !important; box-shadow: 0 2px 6px -2px rgba(0, 0, 0, .5) inset, 0 0 0 1px rgba(255, 245, 216, .08) inset !important; }
+html.fx:not(#x) :is(.pane-list, .pane-main) :is(input, textarea, select):focus-visible { outline: 2px solid color-mix(in oklab, var(--ax-b) 70%, transparent) !important; outline-offset: 2px; }
+
+/* ---------- kartat e faqeve (Cilësimet, Kungimi…): porcelan pa buzë ---------- */
+html.fx:not(#x) :is(.pane-list, .pane-main) :is(.set-sec, .kg-plan, .kg-hero + section, section.glass, .glass:not(.nav):not(.qz-mode2)) {
+  border: 0 !important; border-radius: 26px !important; background: var(--x-surf) !important; box-shadow: var(--x-rim), var(--x-lift) !important; }
+html.fx:not(#x) .set-fold { border: 0 !important; border-radius: 20px !important; background: var(--x-surf-2) !important; box-shadow: var(--x-rim) !important; }
+html.fx:not(#x) .set-h { color: var(--x-ink-acc) !important; font-family: "Cinzel", Georgia, serif !important; letter-spacing: .06em; }
+html.fx:not(#x) :is(.pane-list, .pane-main) .eyebrow { color: var(--x-ink-acc); }
+
+/* =====================================================================
+   Vitrum — xham gjysmë i tejdukshëm me nuancën e modulit/kartës, kudo.
+   Pa backdrop-filter brenda faqeve (kursen bateri e kuadro): tejdukshmëria lë fushën atmosferike të shihet poshtë.
+   Teksti: krem i ndritshëm, ari i pasur — gjithmonë i lexueshëm.
+   ===================================================================== */
+html.fx:not(#x) :is(.pane-list, .pane-main, .ax-sheet) :is(
+  a.list-item, li.list-item, article.card, button.kn-card, details.kath, a.jr-card, .qz-b, .glass, a.news-card, article.lj-card,
+  .cd-hero, .cd-tri, .jr-hero, .kal-day, .kal-tip, .sp-hero, .sp-way, .wn-card, a.set-link, .set-fold, .qz-daily, .radio-card, .gzc, .kn-cta, .game-cta, .prayer-card, .empty
+):not(.fx-nested):not(.v8-context *) {
+  --gt: var(--t0, var(--ax-a));
+  --gbase: color-mix(in oklab, var(--gt) 80%, #1a0e0b);
+  background:
+    radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, .16), transparent 52%),
+    radial-gradient(90% 80% at 100% 100%, color-mix(in oklab, var(--ax-b) 26%, transparent), transparent 62%),
+    linear-gradient(155deg, color-mix(in oklab, var(--gbase) 82%, transparent), color-mix(in oklab, color-mix(in oklab, var(--gbase) 70%, #0d0908) 88%, transparent)) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 246, 236, .2), inset 0 1px 0 rgba(255, 255, 255, .24), 0 14px 28px -18px rgba(0, 0, 0, .6) !important;
+  border-color: transparent !important; color: #fff8ec !important;
+  --ink: #fff8ec; --ink-2: rgba(255, 244, 228, .82); --x-ink: #fff8ec; --x-ink-2: rgba(255, 244, 228, .82); --x-ink-acc: #f8d98e;
+  --gold: #f6d68c; --gold-2: #fbe3a6; --accent: #ffcf9e; --rubric: #ffbfa8; --line: rgba(255, 246, 236, .16); --muted: rgba(255, 244, 228, .74);
+}
+/* nuanca që ndërrohen me radhë (jo e njëjta ngjyrë në çdo rresht) */
+html.fx:not(#x) :is(.pane-list, .pane-main) :is(a.list-item, li.list-item, button.kn-card, article.card, a.jr-card):nth-child(3n+2) { --gt: color-mix(in oklab, var(--t0, var(--ax-a)) 60%, var(--ax-b)); }
+html.fx:not(#x) :is(.pane-list, .pane-main) :is(a.list-item, li.list-item, button.kn-card, article.card, a.jr-card):nth-child(3n) { --gt: color-mix(in oklab, var(--t0, var(--ax-a)) 72%, #6a3c8c); }
+html[data-theme="dark"].fx:not(#x) :is(.pane-list, .pane-main) :is(a.list-item, li.list-item, article.card, button.kn-card, details.kath, a.jr-card, .glass, a.news-card, article.lj-card) { --gbase: color-mix(in oklab, var(--gt) 68%, #140c0b); }
+/* tekstet brenda: të ndritshme e të pasura */
+html.fx:not(#x) :is(.pane-list, .pane-main) :is(a.list-item, li.list-item, article.card, button.kn-card, details.kath, a.jr-card, .glass, a.news-card, article.lj-card, .cd-hero, .jr-hero, .kal-day, .sp-hero) :is(h2, h3, h4, b, strong, .lbl, .t, .title, summary) { color: #fff8ec; }
+html.fx:not(#x) :is(.pane-list, .pane-main) :is(a.list-item, li.list-item, article.card, button.kn-card, details.kath, a.jr-card, .glass, a.news-card, article.lj-card) :is(small, .sub, .muted, .meta, time, p) { color: rgba(255, 244, 228, .84); }
+html.fx:not(#x) :is(.pane-list, .pane-main) :is(a.list-item, li.list-item, article.card, details.kath, .glass, a.news-card, article.lj-card) :is(.eyebrow, .num, .name-d b, .cd-tag) { color: #f8d98e; }
+html.fx:not(#x) :is(.pane-list, .pane-main) :is(a.list-item, li.list-item) svg:not(.dm *) { color: #f8d98e; }
+/* butonat: xham i errët me rreth metali; kryesori me ar */
+html.fx:not(#x) :is(.pane-list, .pane-main, .ax-sheet) :is(.btn:not(.primary), .chip, .seg-a, .seg button, .kn-tab) {
+  background: linear-gradient(155deg, color-mix(in oklab, color-mix(in oklab, var(--ax-a) 62%, #150f0d) 78%, transparent), color-mix(in oklab, #120c0b 74%, transparent)) !important;
+  color: #fff8ec !important; box-shadow: inset 0 0 0 1px rgba(255, 246, 236, .24), inset 0 1px 0 rgba(255, 255, 255, .2) !important; border-color: transparent !important; }
+html.fx:not(#x) :is(.pane-list, .pane-main, .ax-sheet) :is(.chip, .seg-a, .seg button, .kn-tab):is([aria-checked="true"], [aria-selected="true"], .on) {
+  background: linear-gradient(155deg, #f8d98e, #d9a54e) !important; color: #2a1608 !important; }
+/* nënkategoritë e shtresave: i njëjti xham, me tonin e kartës nga e cila lindën */
+html .ax-sheet .ax-sub, html .ax-sheet .ax-sub:nth-child(n) {
+  background: radial-gradient(120% 90% at 0% 0%, rgba(255, 255, 255, .18), transparent 52%),
+              linear-gradient(155deg, color-mix(in oklab, color-mix(in oklab, var(--t0, var(--ax-a)) 74%, #150f0d) 80%, transparent), color-mix(in oklab, color-mix(in oklab, var(--t1, var(--ax-a)) 60%, #0d0908) 86%, transparent));
+  box-shadow: inset 0 0 0 1px rgba(255, 246, 236, .22), inset 0 1px 0 rgba(255, 255, 255, .26), 0 14px 26px -16px rgba(0, 0, 0, .65); }
+html .ax-sheet .ax-sub:nth-child(3n+2) { --t0: color-mix(in oklab, var(--ax-a) 55%, var(--ax-b)); }

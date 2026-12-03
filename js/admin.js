@@ -36,6 +36,9 @@
   const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   const fmtDate = (s) => { const d = new Date(s); return isNaN(d) ? "" : `${d.getDate()} ${MUAJT[d.getMonth()]} ${d.getFullYear()}`; };
   const fmtWhen = (s) => { const d = new Date(s); return isNaN(d) ? "" : `${fmtDate(s)}, ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+  // programimi: elementi del vetëm pasi vjen ora e zgjedhur (bosh = menjëherë)
+  const due = (nga) => !nga || !(Date.parse(nga) > Date.now());
+  const localDT = (iso) => { const d = new Date(iso); if (!iso || isNaN(d)) return ""; const z = (x) => String(x).padStart(2, "0"); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}T${z(d.getHours())}:${z(d.getMinutes())}`; };
   const short = (t, n) => { t = String(t || "").replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n).replace(/\s+\S*$/, "") + " …" : t; };
 
   /* ---------- Të dhënat që admini mund t'i prekë ---------- */
@@ -162,7 +165,7 @@
       const addK = new Set(adds.map(key));
       const pic = (x) => (x && typeof x.img === "string" && x.img.startsWith(LIVE + IMG_DIR) ? Object.assign({}, x, { img: imgUrl(x.img) }) : x);
       const kept = (base || []).filter((x) => x && !hide.has(key(x)) && !addK.has(key(x))).map((x) => { const s = set[key(x)]; return s ? pic(Object.assign({}, x, s)) : x; });
-      const fresh = adds.filter((x) => x && !hide.has(key(x))).map((x) => pic(Object.assign({}, x, set[key(x)] || {})));
+      const fresh = adds.filter((x) => x && !hide.has(key(x)) && due(x._nga)).map((x) => pic(Object.assign({}, x, set[key(x)] || {})));
       if (out === src) out = Object.assign({}, src);
       out[p] = fresh.concat(kept);
     });
@@ -206,12 +209,19 @@
   }
 
   /* ---------- Pamja për të gjithë: lajmet tona, kartat ---------- */
-  const news = () => (cur().lajme || []).filter((a) => a && a.id && a.titulli && !a.hid).sort((a, b) => String(b.data || b.at || "").localeCompare(String(a.data || a.at || "")));
+  const news = () => (cur().lajme || []).filter((a) => a && a.id && a.titulli && !a.hid && due(a.nga)).sort((a, b) => String(b.nga || b.data || b.at || "").localeCompare(String(a.nga || a.data || a.at || "")));
   const paras = (t) => String(t || "").replace(/\r/g, "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
   function newsCard(a) {
     const img = a.foto ? imgUrl(a.foto) : "";
     return `<a class="adm-nc" href="#/lajmi/${encodeURIComponent(a.id)}">${img ? `<span class="adm-nc-ph"><img src="${esc(img)}" alt="" loading="lazy" decoding="async"></span>` : ""}
-      <span class="adm-nc-b"><small>${esc(fmtDate(a.data || a.at))}</small><b>${esc(a.titulli)}</b>${a.teksti ? `<span>${esc(short(a.teksti, 150))}</span>` : ""}</span></a>`;
+      <span class="adm-nc-b"><small>${esc(fmtDate(a.nga || a.data || a.at))}${(a.fotot || []).length ? ` · ${(a.fotot || []).length + (a.foto ? 1 : 0)} foto` : ""}</small><b>${esc(a.titulli)}</b>${a.teksti ? `<span>${esc(short(a.teksti, 150))}</span>` : ""}</span></a>`;
+  }
+  let dueT = 0;
+  function wakeAtNext() {
+    clearTimeout(dueT);
+    const d = cur(), t = [...(d.lajme || []).map((a) => a.nga), ...Object.values(d.ds || {}).flatMap((P) => Object.values(P || {}).flatMap((o) => (o.add || []).map((x) => x._nga)))]
+      .map((x) => Date.parse(x || "")).filter((x) => x > Date.now()).sort((a, b) => a - b)[0];
+    if (t && t - Date.now() < 864e5) dueT = setTimeout(() => refreshApp(Object.keys(DS)), t - Date.now() + 500);
   }
   function injectNews() {
     const h = H(); if (!h) return;
@@ -228,7 +238,7 @@
   }
   async function viewNews(id) {
     const h = H(), [lp, mp] = h.panes();
-    const a = (cur().lajme || []).find((x) => x.id === id && (!x.hid || h.authorOK()));
+    const a = (cur().lajme || []).find((x) => x.id === id && ((!x.hid && due(x.nga)) || h.authorOK()));
     const back = `<header class="page-head"><a class="back-btn" href="#/kisha" aria-label="Kthehu">${icon("back")}</a><h1>${esc(a ? a.titulli : "Lajmi")}</h1></header>`;
     if (!a) {
       lp.innerHTML = back + `<div class="empty">${icon("news")}<h3>${navigator.onLine ? "Po vjen" : "Pa internet"}</h3><p>${navigator.onLine ? "Lajmi sapo u publikua: hapet pas rreth një minute." : "Lajmi hapet me internet herën e parë."}</p></div>`;
@@ -236,7 +246,8 @@
     } else {
       const img = a.foto ? imgUrl(a.foto) : "";
       lp.innerHTML = back + `<article class="adm-art">${img ? `<figure class="adm-art-ph"><img src="${esc(img)}" alt=""></figure>` : ""}
-        <p class="adm-art-d">${esc(fmtDate(a.data || a.at))}</p><h2 class="adm-art-t">${esc(a.titulli)}</h2><div class="adm-art-x">${paras(a.teksti)}</div>
+        <p class="adm-art-d">${esc(fmtDate(a.nga || a.data || a.at))}</p><h2 class="adm-art-t">${esc(a.titulli)}</h2><div class="adm-art-x">${paras(a.teksti)}</div>
+        ${(a.fotot || []).length ? `<div class="adm-gal">${a.fotot.map((u) => `<img src="${esc(imgUrl(u))}" alt="" loading="lazy" decoding="async">`).join("")}</div>` : ""}
         ${h.authorOK() ? `<a class="btn adm-art-ed" href="#/autori-admin/lajme/${encodeURIComponent(a.id)}">${icon("pen")}<span>Ndrysho</span></a>` : ""}</article>`;
     }
     h.enter(lp); mp.innerHTML = h.emptyMain(); h.setMode("list");
@@ -287,7 +298,7 @@
   function after() {
     if (busy) return;
     busy = true;
-    try { addCards(); injectNews(); paintCards(); } catch (e) { console.warn("[admin]", e); } finally { busy = false; }
+    try { addCards(); injectNews(); paintCards(); wakeAtNext(); } catch (e) { console.warn("[admin]", e); } finally { busy = false; }
     if (!mo && Object.keys(cur().karta || {}).length) {
       mo = new MutationObserver(() => { clearTimeout(moT); moT = setTimeout(() => { if (!busy) { busy = true; try { paintCards(); } finally { busy = false; } } }, 90); });
       mo.observe(document.body, { childList: true, subtree: true });
@@ -318,7 +329,7 @@
   }
   const errText = (e) => e && e.message === "auth" ? "Çelësi s'pranohet. Duhet leje «Contents: Read and write» për depon live."
     : e && e.message === "conflict" ? "Skedari ndryshoi ndërkohë dhe s'u bashkua. Drafti mbetet: provo sërish."
-    : "Pa rrjet. Drafti mbetet në telefon dhe dërgohet vetë kur kthehet interneti.";
+    : "Pa rrjet · drafti mbetet dhe dërgohet vetë kur kthehet interneti.";
 
   let pubBusy = false, retryT = 0, retryN = 0;
   const state = { msg: "", err: "" };
@@ -447,15 +458,15 @@
     const ns = Object.keys(DS).filter((n) => DS[n].sec === id);
     let a = 0, e = 0;
     ns.forEach((n) => Object.values((d.ds || {})[n] || {}).forEach((o) => { a += (o.add || []).length; e += Object.keys(o.set || {}).length; }));
-    return a || e ? [a && `${a} të shtuara`, e && `${e} të ndryshuara`].filter(Boolean).join(" · ") : ns.map((n) => DS[n].label).join(" · ");
+    return a || e ? [a && `${a} të shtuara`, e && `${e} të ndryshuara`].filter(Boolean).join(" · ") : id === "kinema" ? "Shto, ndrysho, fshih" : ns.map((n) => DS[n].label).join(" · ");
   }
 
   // --- Lajme ---
   function viewNewsList() {
-    const L = (cur().lajme || []).slice().sort((a, b) => String(b.data || b.at || "").localeCompare(String(a.data || a.at || "")));
+    const L = (cur().lajme || []).slice().sort((a, b) => String(b.nga || b.data || b.at || "").localeCompare(String(a.nga || a.data || a.at || "")));
     shell("Lajme dhe artikuj", ROOT, `<a class="btn primary adm-add" href="${ROOT}/lajme/e-re">${icon("plus")}<span>Shkruaj lajm të ri</span></a>
       ${L.length ? `<ul class="adm-list">${L.map((a) => `<li><a href="${ROOT}/lajme/${encodeURIComponent(a.id)}">${a.foto ? `<img src="${esc(imgUrl(a.foto))}" alt="">` : `<i class="adm-li-ic">${icon("news")}</i>`}
-        <span><b>${esc(a.titulli)}</b><small>${esc(fmtDate(a.data || a.at))}${a.hid ? " · e fshehur" : ""}</small></span>${a.hid ? `<em class="adm-tag off">fshehur</em>` : ""}</a></li>`).join("")}</ul>`
+        <span><b>${esc(a.titulli)}</b><small>${esc(fmtDate(a.nga || a.data || a.at))}${a.hid ? " · e fshehur" : ""}${due(a.nga) ? "" : " · del më " + esc(fmtWhen(a.nga))}</small></span>${a.hid ? `<em class="adm-tag off">fshehur</em>` : due(a.nga) ? "" : `<em class="adm-tag ed">programuar</em>`}</a></li>`).join("")}</ul>`
         : `<p class="adm-empty">Ende asnjë lajm. Lajmet dalin te «Kisha», mbi «Lajmet e fundit».</p>`}`);
   }
   function viewNewsEdit(id) {
@@ -466,7 +477,9 @@
       <form class="adm-form" id="admF">
         <label>Titulli<input name="titulli" required maxlength="200" value="${esc(a.titulli || "")}"></label>
         <label>Data<input name="data" type="date" value="${esc(String(a.data || "").slice(0, 10))}"></label>
+        <label>Publikohet më<input name="nga" type="datetime-local" value="${esc(localDT(a.nga))}"><small class="adm-hint">Bosh = sapo të shtypësh «Publiko». Me datë: del vetë në atë orë.</small></label>
         <div class="adm-photo">${photoBox(a.foto)}</div>
+        <div class="adm-gal-ed" id="admGal"></div>
         <label>Teksti<textarea name="teksti" rows="12" placeholder="Rresht bosh ndan paragrafët">${esc(a.teksti || "")}</textarea></label>
         <h3 class="adm-h">Parapamja</h3><div class="adm-prev" id="admPrev"></div>
         <div class="adm-acts"><button class="btn primary" type="submit">${icon("check")}<span>Ruaj në draft</span></button>
@@ -474,15 +487,30 @@
           <a class="btn" href="#/lajmi/${encodeURIComponent(a.id)}">${icon("next")}<span>Shiko në aplikacion</span></a>`}</div>
       </form>`);
     const f = lp.querySelector("#admF"), prev = lp.querySelector("#admPrev");
-    const read = () => Object.assign(a, { titulli: f.titulli.value.trim(), data: f.data.value || todayIso(), teksti: f.teksti.value.replace(/\r/g, "").trim() });
+    const read = () => Object.assign(a, { titulli: f.titulli.value.trim(), data: f.data.value || todayIso(), teksti: f.teksti.value.replace(/\r/g, "").trim(),
+      nga: f.nga.value ? new Date(f.nga.value).toISOString() : "" });
+    a.fotot = (a.fotot || []).slice();
+    const gal = lp.querySelector("#admGal");
+    const drawGal = () => {
+      gal.innerHTML = `<p class="adm-h">Galeria${a.fotot.length ? ` · ${a.fotot.length} foto` : ""}</p><div class="adm-gal">${a.fotot.map((u, i) => `<span><img src="${esc(imgUrl(u))}" alt=""><button type="button" data-gx="${i}" aria-label="Hiq">×</button></span>`).join("")}
+        <label class="adm-gal-add">${icon("plus")}<small>Hidh foto</small><input type="file" accept="image/*" multiple hidden></label></div>`;
+      gal.querySelectorAll("[data-gx]").forEach((b) => (b.onclick = () => { a.fotot.splice(+b.dataset.gx, 1); drawGal(); }));
+      gal.querySelector("input").onchange = async (e) => {
+        const files = [...(e.target.files || [])]; if (!files.length) return;
+        toast(`Po ngjesh ${files.length} foto…`);
+        for (const file of files) { try { a.fotot.push(await takePhoto(file)); } catch (err) { toast("Një foto nuk u lexua"); } }
+        drawGal(); draw(); toast("Fotot gati · ngarkohen kur publikon");
+      };
+    };
+    drawGal();
     const draw = () => { read(); prev.innerHTML = a.titulli ? newsCard(a) : `<p class="adm-empty">Shkruaj titullin…</p>`; prev.querySelector("a")?.addEventListener("click", (e) => e.preventDefault()); };
     f.addEventListener("input", draw); draw();
     wirePhoto(lp, (u) => { a.foto = u; draw(); });
     f.addEventListener("submit", (e) => {
       e.preventDefault(); read();
       if (!a.titulli) { toast("Shkruaj titullin"); return; }
-      pushOp({ o: "lajm", v: { id: a.id, titulli: a.titulli, data: a.data, teksti: a.teksti, foto: a.foto || "", hid: !!a.hid }, s: (isNew ? "Lajm i ri: " : "Lajm: ") + short(a.titulli, 50) });
-      haptic(12); toast("U ruajt në draft · shtyp «Publiko»"); location.hash = ROOT + "/lajme";
+      pushOp({ o: "lajm", v: { id: a.id, titulli: a.titulli, data: a.data, teksti: a.teksti, foto: a.foto || "", fotot: a.fotot, nga: a.nga || "", hid: !!a.hid }, s: (isNew ? "Lajm i ri: " : "Lajm: ") + short(a.titulli, 50) + (due(a.nga) ? "" : " · del më " + fmtWhen(a.nga)) });
+      haptic(12); toast(due(a.nga) ? "U ruajt në draft · shtyp «Publiko»" : "U programua · pas «Publiko» del vetë më " + fmtWhen(a.nga)); location.hash = ROOT + "/lajme";
     });
     const hb = lp.querySelector("[data-a=hid]");
     if (hb) hb.onclick = () => { pushOp({ o: "lajm", v: { id: a.id, hid: !a0.hid }, s: (a0.hid ? "Shfaq: " : "Fshih: ") + short(a0.titulli, 50) }); toast(a0.hid ? "Do të shfaqet pas publikimit" : "Do të fshihet pas publikimit"); location.hash = ROOT + "/lajme"; };
@@ -523,7 +551,7 @@
       box.innerHTML = L.length ? `<ul class="adm-list">${L.slice(0, shown).map((r) => { const sp = DS[r.n].lists[r.p], img = r.x.img ? imgUrl(r.x.img) : "";
         return `<li><a href="${ROOT}/${sec}/${rid(r.n, r.p, r.k)}">${img ? `<img src="${esc(img)}" alt="" loading="lazy">` : `<i class="adm-li-ic">${icon(sec === "kinema" ? "film" : "news")}</i>`}
           <span><b>${esc(sp.title(r.x) || "—")}</b><small>${esc([ns.length > 1 ? DS[r.n].label : "", sp.sub(r.x)].filter(Boolean).join(" · "))}</small></span>
-          ${r.hid ? `<em class="adm-tag off">fshehur</em>` : r.add ? `<em class="adm-tag new">i ri</em>` : r.ed ? `<em class="adm-tag ed">ndryshuar</em>` : ""}</a></li>`; }).join("")}</ul>
+          ${r.hid ? `<em class="adm-tag off">fshehur</em>` : r.add && !due(r.x._nga) ? `<em class="adm-tag ed">programuar</em>` : r.add ? `<em class="adm-tag new">i ri</em>` : r.ed ? `<em class="adm-tag ed">ndryshuar</em>` : ""}</a></li>`; }).join("")}</ul>
           ${L.length > shown ? `<button class="btn adm-more" type="button">Shiko më shumë (${L.length - shown})</button>` : ""}` : `<p class="adm-empty">Asgjë.</p>`;
       const m = box.querySelector(".adm-more"); if (m) m.onclick = () => { shown += 60; draw(); };
     };
@@ -554,6 +582,7 @@
     const lp = shell(isNew ? "Film ose seri e re" : "Ndrysho", `${ROOT}/${sec}`, `
       <form class="adm-form" id="admF">
         ${isNew ? `<label>Lidhja e YouTube-it<input name="yt" required inputmode="url" placeholder="https://www.youtube.com/watch?v=…"></label>` : ""}
+        ${row.add ? `<label>Publikohet më<input name="_nga" type="datetime-local" value="${esc(localDT(x._nga))}"><small class="adm-hint">Bosh = menjëherë</small></label>` : ""}
         ${sp.fields.map(field).join("")}
         ${row.orig && row.ed ? `<details class="adm-orig"><summary>Origjinali</summary><p><b>${esc(sp.title(row.orig))}</b></p><p>${esc(short(row.orig.pershkrimi || row.orig.summary || row.orig.ex || row.orig.text || "", 400))}</p></details>` : ""}
         <div class="adm-acts"><button class="btn primary" type="submit">${icon("check")}<span>Ruaj në draft</span></button>
@@ -567,6 +596,7 @@
       e.preventDefault();
       const v = {};
       sp.fields.forEach(([fl, , type]) => { if (type === "img") { if ((x[fl] || "") !== (row.x[fl] || "")) v[fl] = x[fl] || ""; return; } const el = f.elements[fl]; if (!el) return; const val = el.value.replace(/\r/g, "").trim(); if (val !== String(row.x[fl] == null ? "" : row.x[fl])) v[fl] = val; });
+      if (row.add && f.elements._nga) { const ng = f.elements._nga.value ? new Date(f.elements._nga.value).toISOString() : ""; if (ng !== (row.x._nga || "")) v._nga = ng; }
       if (isNew) {
         const y = ytId(f.elements.yt.value); if (!y) { toast("Lidhja e YouTube-it s'u njoh"); return; }
         if (!(v.titulli || "").trim()) { toast("Shkruaj titullin"); return; }
