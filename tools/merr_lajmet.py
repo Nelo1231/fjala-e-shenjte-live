@@ -11,6 +11,8 @@ OFFICIALS_JSON = os.path.join(ROOT, "data", "zyrtaret_kishave.json")
 OFFICIALS_JS = os.path.join(ROOT, "data", "zyrtaret_kishave.js")
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
 PER = 25
+RSS_PAGES = int(os.environ.get("FS_LAJME_FAQE", "4"))   # sa faqe RSS lexohen për çdo burim (WordPress: ?paged=N)
+MAX_ITEMS = int(os.environ.get("FS_LAJME_MAX", "1800"))  # sa lajme mban arkivi (vetëm ato që shfaqen)
 MAX_EX = 280
 
 CHURCH_OFFICIALS = [
@@ -267,6 +269,12 @@ SOURCES = [
      "url": "https://www.oca.org/news/rss", "per": 30},
     {"id": "goarch_1", "name": "GOARCH · Kryepiskopata e Amerikës", "home": "https://www.goarch.org/", "grp": "bota", "lang": "en", "kind": "rss",
      "url": "https://www.goarch.org/-/rss/news", "per": 30},
+    {"id": "aus_1", "name": "Kryepiskopata e Australisë · Faqja Zyrtare", "home": "https://www.greekorthodox.org.au/", "grp": "patr", "lang": "en", "kind": "rss",
+     "url": "https://www.greekorthodox.org.au/feed/", "per": 20},
+    {"id": "thy_1", "name": "Kryepiskopata e Thiatirës · Faqja Zyrtare", "home": "https://www.thyateira.org.uk/", "grp": "patr", "lang": "en", "kind": "rss",
+     "url": "https://www.thyateira.org.uk/feed/", "per": 20},
+    {"id": "arch_1", "name": "Arkondët e Patriarkanës Ekumenike", "home": "https://www.archons.org/", "grp": "patr", "lang": "en", "kind": "rss",
+     "url": "https://www.archons.org/feed", "per": 20},
     {"id": "goa_2", "name": "Kryepiskopata e Amerikës · Orthodox Times", "home": "https://orthodoxtimes.com/category/archdiocese-of-america/", "grp": "patr", "lang": "en", "kind": "rss",
      "url": "https://orthodoxtimes.com/category/archdiocese-of-america/feed/", "per": 30},
     {"id": "ot_main", "name": "Orthodox Times · Kryesore", "home": "https://orthodoxtimes.com/", "grp": "bota", "lang": "en", "kind": "rss",
@@ -532,11 +540,28 @@ def _first(el, *tags):
     return None
 
 
+def _rss_key(el):
+    return (el.findtext("link") or el.findtext("guid") or el.findtext("title") or "").strip()
+
+
 def from_rss(src):
-    limit = int(src.get("per") or PER)
-    raw = fetch_url(src["url"])
-    root = ET.fromstring(raw)
-    entries = root.findall(".//item") or root.findall(".//{http://www.w3.org/2005/Atom}entry")
+    pages = max(1, int(src.get("pages") or RSS_PAGES))
+    limit = int(src.get("per") or PER) * pages
+    entries, seen = [], set()
+    for page in range(1, pages + 1):
+        url = src["url"] if page == 1 else src["url"] + ("&" if "?" in src["url"] else "?") + f"paged={page}"
+        try:
+            root = ET.fromstring(fetch_url(url))
+        except Exception:
+            if page == 1:
+                raise
+            break                          # faqja tjetër s'ekziston (feed jo-WordPress): mjafton e para
+        got = root.findall(".//item") or root.findall(".//{http://www.w3.org/2005/Atom}entry")
+        new = [e for e in got if _rss_key(e) not in seen]
+        if not new:
+            break
+        seen.update(_rss_key(e) for e in new)
+        entries.extend(new)
     out = []
     for el in entries[:limit]:
         title_el = _first(el, "title", "{http://www.w3.org/2005/Atom}title")
@@ -733,7 +758,7 @@ def summarize(text, ratio=1 / 3, max_chars=0):
 
 TR_CACHE = os.path.join(ROOT, "tools", "_perkthime.json")
 TR_BUDGET = int(os.environ.get("FS_TR_SEK", "480"))     # sa sekonda përkthimi në çdo xhirim (pjesa tjetër në xhirimin pasues)
-TR_DAYS = int(os.environ.get("FS_TR_DITE", "21"))       # përkthehen vetëm lajmet e këtyre ditëve të fundit
+TR_DAYS = int(os.environ.get("FS_TR_DITE", "45"))       # përkthehen vetëm lajmet e këtyre ditëve të fundit
 TR_SUM_MAX = 1800                                       # gjatësia maksimale e përmbledhjes që përkthehet
 _TR = [None, False]
 TERMS_SQ = [
@@ -774,6 +799,45 @@ def tr_sq(txt):
                 t = rx.sub(to, t)
             out.append(fix_hier(t))
     return "\n\n".join(out)
+
+
+FOTO_CACHE = os.path.join(ROOT, "tools", "_lajme_foto.json")
+FOTO_MAX = int(os.environ.get("FS_LAJME_FOTO", "300"))   # sa faqe artikujsh lexohen për foto në çdo xhirim
+
+
+def fill_images(items):
+    """Lajmet pa foto në RSS: merret fotoja kryesore e artikullit (og:image) nga faqja e tij; ruhet në arkiv."""
+    try:
+        with open(FOTO_CACHE, encoding="utf-8") as f:
+            cache = json.load(f)
+    except (OSError, ValueError):
+        cache = {}
+    todo = [it for it in items if not it.get("img") and it.get("link", "").startswith("http") and it["link"] not in cache][:FOTO_MAX]
+
+    def og(link):
+        try:
+            page = fetch_url(link, timeout=15)[:400000].decode("utf-8", errors="replace")
+            u = _meta(page, "og:image") or _meta(page, "twitter:image") or _meta(page, "og:image:secure_url")
+            return link, u if u.startswith("http") else ""
+        except Exception:
+            return link, None                 # gabim rrjeti: provohet sërish herën tjetër
+
+    if todo:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(8) as ex:
+            for link, u in ex.map(og, [it["link"] for it in todo]):
+                if u is not None:
+                    cache[link] = u
+        tmp = FOTO_CACHE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(cache, f, ensure_ascii=False)
+        os.replace(tmp, FOTO_CACHE)
+    n = 0
+    for it in items:
+        if not it.get("img") and cache.get(it.get("link", "")):
+            it["img"] = cache[it["link"]]
+            n += 1
+    print(f"Foto nga faqet e artikujve: {n} (të reja të lexuara: {len(todo)})")
 
 
 def enrich(items):
@@ -881,13 +945,25 @@ def main():
         unique_items = deduplicate_articles(all_items + old_items)
 
     unique_items.sort(key=lambda x: x.get("date") or "", reverse=True)
-    unique_items = unique_items[:1000]
+    # arkivi mban vetëm lajmet që aplikacioni i shfaq: shqip, ose anglisht të freskëta që përkthehen
+    # (rumanishtja dhe greqishtja s'kanë model përkthimi; më parë zinin një të katërtën e vendeve)
+    since_tr = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=TR_DAYS)).isoformat()
+    def shown(x):
+        lang = x.get("lang") or "sq"
+        if lang == "sq":
+            return True
+        probe = (x.get("title") or "") + " " + (x.get("summary") or x.get("ex") or "")
+        return lang == "en" and (x.get("date") or "") >= since_tr and not NONLAT.search(probe) and not RO.search(probe)
+    unique_items = [x for x in unique_items if shown(x)][:MAX_ITEMS]
 
     # formati që lexon aplikacioni: {updated, sources, items}; çdo lajm ka edhe "ex" dhe burimin e shkurtër
     for it in unique_items:
         if not it.get("ex"):
             it["ex"] = it.get("summary", "")
+    fill_images(unique_items)  # fotoja e artikullit kur RSS s'e ka: pa foto lajmi s'del te Kreu
     enrich(unique_items)       # përmbledhja 1/3 + përkthimi i lajmeve të kishave të tjera
+    for it in unique_items:
+        it.pop("text_orig", None)  # origjinali anglisht s'shfaqet: skedari mbetet më i lehtë
     doc = {
         "updated": iso_now(),
         "sources": [{k: s.get(k, "") for k in ("id", "name", "home", "grp", "lang")} for s in SOURCES],

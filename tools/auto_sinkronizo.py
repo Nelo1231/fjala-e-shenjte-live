@@ -413,6 +413,11 @@ def fetch_live():
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     import merr_transmetimet
     log(merr_transmetimet.main())
+    try:
+        import merr_playlistat          # playlistat e Radios dhe të Shkollës (një herë në ditë)
+        log(merr_playlistat.main())
+    except Exception as exc:
+        log(f"Playlistat: GABIM ({exc.__class__.__name__})")
 
 
 def fetch_kinema():
@@ -670,7 +675,7 @@ def sync_live():
 
 
 CLOUD_TOOLS = ("auto_sinkronizo.py", "merr_lajmet.py", "merr_mitropolite.py", "merr_shkollen.py", "merr_ngjallja_shkolla.py",
-               "merr_ig_shkolla.py", "merr_transmetimet.py", "merr_kinema.py", "kinema_burimet.py", "titra_shqip.py",
+               "merr_ig_shkolla.py", "merr_transmetimet.py", "merr_playlistat.py", "yt_kanali.py", "merr_kinema.py", "kinema_burimet.py", "titra_shqip.py",
                "ortografia_orthodhokse.py", "merr_kerkim.py", "merr_liturgjike.py", "merr_kendi_lutjes.py", "merr_flipbooks.py", "merr_mujoret.py",
                "kinema_katalogu.json", "_kinema_cache.json", "_perkthime.json", "_perkthime_titra.json")
 
@@ -691,7 +696,7 @@ def copy_cloud_tools(dst):
 
 # ---------------- Reja: kur GitHub Actions sinkronizon, PC-ja merr të dhënat prej saj dhe nuk i rimerr ----------------
 CLOUD_SYNC_STATE = os.path.join(LIVE, "cloud", "gjendja_sinkronizimi.json")
-CLOUD_DATA = ("lajme_bota", "mitropolite", "shkolla", "transmetimet", "kinema", "kerkim", "liturgjike", "kendi_lutjes", "flipbooks", "koash_te_reja", "vatikan", "meta_shkolla", "mujoret")
+CLOUD_DATA = ("lajme_bota", "mitropolite", "shkolla", "transmetimet", "kinema", "kerkim", "liturgjike", "kendi_lutjes", "flipbooks", "koash_te_reja", "vatikan", "meta_shkolla", "mujoret", "playlistat")
 CLOUD_DIRS = (("data", "gazeta"), ("img", "shkolla"), ("img", "mitropolite"), ("subtitles",), ("pdf",))
 CLOUD_STEPS = {"Lajmet", "Mitropolitë", "Shkolla", "Transmetimet", "Kinemaja", "Titrat shqip", "Kërkim", "Tekste liturgjike",
                "Këndi i Lutjes", "Librat e Kishës", "Mujoret", "Kisha · të reja"}

@@ -502,3 +502,13 @@ html body .vp-sheet .vp-nextb { margin: 8px auto calc(var(--safe-b) + 10px); }
 /* luajtësi i lajmeve: prekja ndal / luan; shiriti i poshtëm i luajtësit mbetet i lirë */
 .nreel .nr-vid .nr-tap { position: absolute; left: 0; right: 0; top: 0; bottom: 44px; z-index: 2; border: 0; padding: 0; background: transparent; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .nreel .nr-vid.paused .nr-tap::after { content: ""; position: absolute; left: 50%; top: 50%; width: 64px; height: 64px; border-radius: 50%; transform: translate(-50%, -50%); background: rgba(0,0,0,.45) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5v14l11-7z' fill='%23fff'/%3E%3C/svg%3E") center / 30px no-repeat; backdrop-filter: blur(6px); }
+
+/* Kreu me tri skeda: Thëniet · Lajmet · Video */
+.kr-seg:has(button:nth-of-type(3)) .kr-ind { width: calc(33.333% - 2px); }
+.feed-wrap.kr-news .kr-seg:has(button:nth-of-type(3)) .kr-ind { transform: translateX(100%); }
+.feed-wrap.kr-vids .kr-seg:has(button:nth-of-type(3)) .kr-ind { transform: translateX(200%); }
+
+/* shpejtësia në telefon: kartat jashtë ekranit nuk vizatohen; sfondet e turbulluara mbahen si shtresë e gatshme */
+.feed > .reel, .nfeed > .nreel { content-visibility: auto; contain-intrinsic-size: auto 100vw auto 100vh; }
+.feed > .reel.active, .nfeed > .nreel.active { content-visibility: visible; }
+.reel.ic-gap .reel-fill, .nreel .nr-fill { will-change: transform; }

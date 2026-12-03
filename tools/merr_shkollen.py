@@ -289,6 +289,19 @@ def main():
     rep = []
     try:
         v = videos()
+        # gjithë kanali (një herë në ditë): RSS-ja jep vetëm 15 të fundit
+        import yt_kanali
+        stamp = os.path.join(ROOT, "data", ".shkolla_kanali")
+        old = {x["id"]: x for x in doc.get("videos", []) if x.get("id")}
+        if yt_kanali.due(stamp):
+            full = yt_kanali.flat("UC57U8o2eBLgiDdWq40vKcsQ")
+            if full:
+                yt_kanali.touch(stamp)
+        else:
+            full = list(old.values())
+        full = [old.get(x["id"]) or {"id": x["id"], "title": x["title"], "date": "", "views": x.get("views", 0), "ex": "",
+                "img": f"https://i.ytimg.com/vi/{x['id']}/mqdefault.jpg"} for x in full]
+        v = yt_kanali.merge(v, full, 1500)
         if v:
             doc["videos"] = v
         rep.append(f"YouTube {len(v)} pjesë")

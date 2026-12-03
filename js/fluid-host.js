@@ -132,7 +132,7 @@
     if(st.cache===cacheKey)return;
     if(!panels.has(box)){contextLinks(box,nodes.map(n=>descriptor(n,registered.get(n))));nodes=members(box);}
     // e njëjta përmbajtje në të njëjtën gjerësi (p.sh. kthim te një faqe): rikthehet zgjedhja e mëparshme pa sonda matjeje
-    const sig=cacheKey+'|'+box.className+'|'+nodes.map(n=>n.tagName+':'+(n.getAttribute('href')||'')+':'+n.className+':'+n.textContent.trim().length).join(',');
+    const sig=hsig(cacheKey+'|'+box.className+'|'+nodes.map(n=>n.tagName+':'+(n.getAttribute('href')||'')+':'+n.className+':'+n.textContent.trim().length).join(','));
     const memo=layoutMemo.get(sig);
     if(memo&&memo.items.length===nodes.length){
       box.dataset.fluidGrid='';
@@ -163,13 +163,18 @@
     else if(was&&was.key!==chosen.key&&!FX.reduced())slide(nodes,before);
     if(chosen){nodes.forEach((node,i)=>skinFor(node,chosen.items[i]));
       if(layoutMemo.size>300)layoutMemo.delete(layoutMemo.keys().next().value);
-      layoutMemo.set(sig,{key:chosen.key,items:chosen.items.map(a=>({span:a.span,mode:a.mode,material:a.material,family:a.family}))});}
+      layoutMemo.set(sig,{key:chosen.key,items:chosen.items.map(a=>({span:a.span,mode:a.mode,material:a.material,family:a.family}))});lmSave();}
     if(chosen?.key!==was?.key)st.last=now();
     st.selected=chosen;st.summary={valid:report.candidates.length,selected:chosen?.key||null,rejected:report.rejected,planMs:now()-start};
 
   }
   const geometryCanvas=document.createElement('canvas').getContext('2d');
+  // zgjedhjet e faqosjes ruhen edhe pas mbylljes: hapjet e tjera s'i rimatin faqet (sondat ishin pjesa më e rëndë)
+  const LM_KEY='fs.fx.layout.1';
+  const hsig=(t)=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return (h>>>0).toString(36)+'.'+t.length.toString(36);};
   const layoutMemo=new Map(), skinMemo=new Map();
+  try{const o=JSON.parse(localStorage.getItem(LM_KEY)||'{}');for(const k in o)layoutMemo.set(k,o[k]);}catch(e){}
+  let lmT=0;const lmSave=()=>{clearTimeout(lmT);lmT=setTimeout(()=>{try{localStorage.setItem(LM_KEY,JSON.stringify(Object.fromEntries([...layoutMemo].slice(-240))));}catch(e){}},1200);};
   const surfaces=new WeakMap();
   function skinFor(node,item){
     if(node.closest('[data-artwork],[data-fluid-preserve],[data-fluid-stack]')||node.querySelector('img,video,canvas,[data-artwork],[data-fluid-stack]'))return;

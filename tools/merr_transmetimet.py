@@ -14,7 +14,7 @@ CHANNEL = "UC-n9jGnbmgnKNGBUsjo_LGA"          # Radio Ngjallja · youtube.com/@r
 RSS = "https://www.youtube.com/feeds/videos.xml?channel_id=" + CHANNEL
 NS = {"a": "http://www.w3.org/2005/Atom", "yt": "http://www.youtube.com/xml/schemas/2015", "media": "http://search.yahoo.com/mrss/"}
 SERVICE = re.compile(r"shërbes|liturgji|mbrëmësor|mëngjesor|paraklis|vigjilj|akathist|pasdark|drejtpërdrejt|live\b", re.I)
-KEEP = 120                                      # sa video mbahen në arkiv (të rejat + të mëparshmet)
+KEEP = 2500                                     # sa video mbahen në arkiv (të rejat + të mëparshmet)
 
 
 def fetch():
@@ -41,6 +41,16 @@ def main():
         new = fetch()
     except Exception as exc:
         return f"Transmetimet: RSS nuk u lexua ({exc.__class__.__name__}); u ruajt arkivi"
+    # gjithë kanali (videot + transmetimet live), një herë në ditë: RSS-ja jep vetëm 15 të fundit
+    import yt_kanali
+    stamp = os.path.join(ROOT, "data", ".radio_kanali")
+    if yt_kanali.due(stamp):
+        full = yt_kanali.flat(CHANNEL)
+        if full:
+            yt_kanali.touch(stamp)
+            known = {v["id"] for v in new + old}
+            old = old + [{"id": x["id"], "title": x["title"], "date": "", "svc": bool(SERVICE.search(x["title"]))}
+                         for x in full if x["id"] not in known]
     seen, videos = set(), []
     for v in new + old:                          # të rejat së pari; arkivi i mban edhe ato që dalin nga RSS-ja
         if v.get("id") and v["id"] not in seen:
