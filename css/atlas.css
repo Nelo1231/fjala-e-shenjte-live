@@ -383,8 +383,8 @@ html:not(#x) .app .nav, html.fx:not(#x) .app .nav, html.fx:not(#x)[data-theme] .
   -webkit-backdrop-filter: blur(20px) saturate(1.5) !important; backdrop-filter: blur(20px) saturate(1.5) !important; }
 html:not(#x) .app .nav-btn, html:not(#x) .app .nav-btn span { color: rgba(255, 246, 236, .92) !important; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
 html:not(#x) .app .nav-btn[aria-current="page"], html:not(#x) .app .nav-btn[aria-current="page"] span, html:not(#x) .app .nav-btn[aria-current="page"] svg { color: #fbe3a6 !important; }
-/* Urtësia e fshehtë: pa të, në vendin e saj në shirit rri «Të miat»; zemra lart djathtas vetëm kur Urtësia është e hapur */
-html:not(.urt-on) .nav-btn.nav-urt, html.urt-on .nav-btn.nav-miat, html:not(.urt-on) .miat-fab, html:not(.urt-on) :is(.urt-entry, .urt-dot, .urt-layer) { display: none !important; }
+/* «Të miat» rri në shirit; zemra lart djathtas nuk shfaqet */
+.miat-fab { display: none !important; }
 /* shiriti më poshtë dhe më i hollë: simbolet e fundit të faqes nuk mbulohen */
 @media (max-width: 639px) {
   html.fx .app .nav, html .app .nav { margin-bottom: calc(var(--safe-b) + 3px) !important; padding-top: 2px !important; padding-bottom: 2px !important; }
@@ -512,3 +512,16 @@ html body .vp-sheet .vp-nextb { margin: 8px auto calc(var(--safe-b) + 10px); }
 .feed > .reel, .nfeed > .nreel { content-visibility: auto; contain-intrinsic-size: auto 100vw auto 100vh; }
 .feed > .reel.active, .nfeed > .nreel.active { content-visibility: visible; }
 .reel.ic-gap .reel-fill, .nreel .nr-fill { will-change: transform; }
+/* reels / shorts (video vertikale): mbushin gjithë ekranin portret që në nisje; titulli dhe butonat mbeten sipër */
+html body .nreel.vert .nr-vid { top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0; width: 100% !important; height: 100%; aspect-ratio: auto; max-height: none !important; transform: none !important; }
+html body .nreel.vert .nr-vid .nr-tap { bottom: 0; }
+html body .nreel.vert .nr-shade { z-index: 1; height: 42%; }
+html body .nreel.vert .nr-body .nr-ex { display: none; }
+/* Video › Playlistat: kapsulë nën skedat; hap nënshtresat (kanali › playlista) */
+.kr-pl { pointer-events: auto; display: inline-flex; align-items: center; gap: 7px; max-width: min(78vw, 420px); padding: 7px 14px 7px 11px; border: 0; border-radius: 99px; cursor: pointer;
+  color: #fbe3a6; font: 600 13px/1.1 var(--font-ui, system-ui); background: rgba(20, 14, 12, .5); box-shadow: 0 0 0 1px rgba(251, 227, 166, .32) inset;
+  -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.kr-pl[hidden] { display: none; }
+.kr-pl svg { width: 16px; height: 16px; flex: none; }
+.kr-pl span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kr-pl i { font-style: normal; opacity: .8; font-size: 15px; }
