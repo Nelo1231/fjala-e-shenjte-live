@@ -395,8 +395,11 @@
       if (!sp.size) { run = false; return false; }
       return true;
     };
+    // fikur (3.12.2026): kartat që mbeteshin pas dhe kërcenin me sustë gjatë scroll-it dukeshin si dridhje te «Lexo»;
+    // lëvizja tani është e njëtrajtshme si në çdo faqe. Kodi mbetet: SCROLL_FLOW = true e rikthen.
+    const SCROLL_FLOW = false;
     addEventListener("scroll", (e) => {
-      if (!R.classList.contains("fx") || FX.reduced() || R.classList.contains("fx-calm")) return;
+      if (!SCROLL_FLOW || !R.classList.contains("fx") || FX.reduced() || R.classList.contains("fx-calm")) return;
       const sc = e.target === document ? document.scrollingElement : e.target;
       if (!(sc instanceof Element) || sc.closest(NO)) return;
       const now = performance.now(), y = sc.scrollTop, pr = last.get(sc); last.set(sc, { y, t: now });

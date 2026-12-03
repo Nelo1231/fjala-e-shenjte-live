@@ -840,6 +840,69 @@ def fill_images(items):
     print(f"Foto nga faqet e artikujve: {n} (të reja të lexuara: {len(todo)})")
 
 
+UGO_CACHE = os.path.join(ROOT, "tools", "_ugo_tekst.json")
+UGO_MAX = int(os.environ.get("FS_UGO_FAQE", "120"))   # sa artikuj UGO lexohen nga faqja në çdo xhirim
+
+
+def ugo_body(items):
+    """Artikujt e UGO.al: RSS-ja e ngjit paragrafët («kënde.Kryqi») dhe shënimet [1] [2] [3] në një grumbull.
+    Faqja e artikullit i ka të ndara (<p>, <h2>, një <p> për çdo shënim): merret trupi i saj, fotot brenda tij
+    dhe nëntitulli. Ruhet në arkiv, që çdo artikull të lexohet vetëm një herë."""
+    try:
+        with open(UGO_CACHE, encoding="utf-8") as f:
+            cache = json.load(f)
+    except (OSError, ValueError):
+        cache = {}
+    ugo = [it for it in items if it.get("grp") == "ugo" and "ugo.al/" in (it.get("link") or "")]
+    todo = [it["link"] for it in ugo if it["link"] not in cache][:UGO_MAX]
+
+    def one(link):
+        try:
+            page = fetch_url(link, timeout=20).decode("utf-8", errors="replace")
+        except Exception:
+            return link, None
+        a = page.find('class="art_header_info"')
+        a = page.find("</h2>", a) + 5 if a >= 0 else page.find('class="news-picture"')
+        b = page.find('class="like-box-', a)
+        if a < 5 or b < 0:
+            return link, {}
+        body = page[a:b]
+        body = re.sub(r'(?is)<div class="embed-card.*?</div>\s*</div>', " ", body)   # «Për këtë temë …»
+        body = re.sub(r'(?is)<div class="embed-card.*?</div>', " ", body)
+        sub = re.search(r'(?is)class="art_header_info"[^>]*>(.*?)</h2>', page)
+        cap = re.search(r'(?is)class="news-picture-describe"[^>]*>(.*?)</span>', page)
+        imgs = [("https://ugo.al" + u if u.startswith("/") else u) for u in re.findall(r'(?is)<img\b[^>]*?(?:data-src|src)="([^"]+)"', body)]
+        return link, {"t": full_text(body), "sub": clean_text(sub.group(1)) if sub else "", "cap": clean_text(cap.group(1)) if cap else "",
+                      "i": [u for u in imgs if "/user/" not in u and "_tn" not in u][:30]}
+
+    if todo:
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(6) as ex:
+            for link, got in ex.map(one, todo):
+                if got is not None:
+                    cache[link] = got
+        tmp = UGO_CACHE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(cache, f, ensure_ascii=False)
+        os.replace(tmp, UGO_CACHE)
+    n = 0
+    for it in ugo:
+        got = cache.get(it["link"]) or {}
+        if len(got.get("t") or "") > 200 and len(got["t"]) >= 0.8 * len(it.get("text") or ""):
+            it["text"] = got["t"]
+            it.pop("sum", None)
+            if got.get("sub"):
+                it["ex"] = got["sub"]
+            if got.get("cap"):
+                it["cap"] = got["cap"]
+            more = [u for u in got.get("i") or [] if u not in (it.get("imgs") or [])]
+            if more:
+                it["imgs"] = list(it.get("imgs") or []) + more
+            n += 1
+    print(f"UGO: {n} artikuj me paragrafë nga faqja ({len(todo)} të lexuar tani)")
+    return n
+
+
 def enrich(items):
     """Shton «sum» (përmbledhja 1/3) te çdo lajm dhe përkthen në shqip lajmet në anglisht (me arkiv përkthimesh)."""
     try:
@@ -961,6 +1024,10 @@ def main():
         if not it.get("ex"):
             it["ex"] = it.get("summary", "")
     fill_images(unique_items)  # fotoja e artikullit kur RSS s'e ka: pa foto lajmi s'del te Kreu
+    try:
+        ugo_body(unique_items)  # UGO.al: paragrafët, nëntitujt, shënimet dhe fotot nga faqja e artikullit
+    except Exception as exc:
+        print("UGO: faqet e artikujve nuk u lexuan", exc.__class__.__name__)
     enrich(unique_items)       # përmbledhja 1/3 + përkthimi i lajmeve të kishave të tjera
     for it in unique_items:
         it.pop("text_orig", None)  # origjinali anglisht s'shfaqet: skedari mbetet më i lehtë

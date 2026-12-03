@@ -418,6 +418,11 @@ def fetch_live():
         log(merr_playlistat.main())
     except Exception as exc:
         log(f"Playlistat: GABIM ({exc.__class__.__name__})")
+    try:
+        import merr_reels               # reels: Shorts-et dhe videot e fundit të kanaleve zyrtare (çdo 6 orë)
+        log(merr_reels.main())
+    except Exception as exc:
+        log(f"Reels: GABIM ({exc.__class__.__name__})")
 
 
 def fetch_kinema():
