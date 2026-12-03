@@ -646,11 +646,11 @@ html body .nreel.is-vid.show-txt .nr-body .nr-ex { display: block !important; }
 /* Video: pa përzierje e pa maskë. Kutia 16:9 (me ngjyrat e videos përreth) vetëm kur dihet që videoja është horizontale;
    reels dhe videot e panjohura mbushin gjithë ekranin. Në ekran të plotë (html.vfs) asnjë kufizim. */
 html body .nreel .nr-vid { mix-blend-mode: normal !important; -webkit-mask-image: none !important; mask-image: none !important; background: #000; }
-html:not(.vfs) body .nreel.horiz:not(.vert) .nr-vid:not(:fullscreen) {
-  --vw: min(var(--rw, 100vw), calc(var(--rh, 100vh) * 16 / 9)); width: var(--vw) !important; height: calc(var(--vw) * 9 / 16) !important;
+html:not(.vfs) body .nreel.horiz:not(.vert) .nr-vid:not(:fullscreen) { overflow: hidden;
+  --vw: min(var(--rw, 100vw), calc(var(--rh, 100vh) * var(--ar, 1.7778))); width: var(--vw) !important; height: calc(var(--vw) / var(--ar, 1.7778)) !important;
   left: 50% !important; top: 46% !important; right: auto !important; bottom: auto !important; transform: translate(-50%, -50%) !important;
   box-shadow: 0 18px 60px rgba(0, 0, 0, .45); }
-html:not(.vfs) body .nreel.horiz:not(.vert).is-vid.show-txt .nr-vid:not(:fullscreen) { --ah: calc(var(--rh, 100vh) * .56); --vw: min(var(--rw, 100vw), calc(var(--ah) * 16 / 9)); top: calc(var(--ah) / 2) !important; }
+html:not(.vfs) body .nreel.horiz:not(.vert).is-vid.show-txt .nr-vid:not(:fullscreen) { --ah: calc(var(--rh, 100vh) * .56); --vw: min(var(--rw, 100vw), calc(var(--ah) * var(--ar, 1.7778))); top: calc(var(--ah) / 2) !important; }
 html.vfs body .nreel .nr-vid { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; transform: none !important; }
 html body .nreel.playing .nr-fill { background-size: 100% 100% !important; filter: blur(42px) saturate(1.8) brightness(.8) !important; }
 html body .nreel.playing::after { background: radial-gradient(130% 85% at 50% 45%, transparent 55%, rgba(9, 6, 5, .45) 100%); }
@@ -692,3 +692,36 @@ html.kr-clean .feed-wrap.kr-news .nreel::after { opacity: 0; }
 html:not(.vfs) body .nreel.horiz:not(.vert) .nr-vid:not(:fullscreen) { box-shadow: none;
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 11%, #000 89%, transparent), linear-gradient(to right, transparent, #000 7%, #000 93%, transparent) !important;
   -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent, #000 11%, #000 89%, transparent), linear-gradient(to right, transparent, #000 7%, #000 93%, transparent) !important; mask-composite: intersect; }
+
+/* Video: ±10 sekonda (dalin kur prek videon ose kur është ndalur) dhe vija e kohës poshtë */
+.nreel .nr-ctl { position: absolute; z-index: 4; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; gap: 64px; opacity: 0; pointer-events: none; transition: opacity .2s ease; }
+.nreel.ctl-on .nr-ctl, .nreel .nr-vid.paused .nr-ctl { opacity: 1; pointer-events: auto; }
+.nreel .nr-skip { position: relative; width: 58px; height: 58px; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #fff;
+  background: rgba(0, 0, 0, .42); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); -webkit-tap-highlight-color: transparent; }
+.nreel .nr-skip svg { width: 30px; height: 30px; }
+.nreel .nr-skip b { position: absolute; top: 55%; left: 50%; transform: translate(-50%, -50%); font: 700 10px/1 var(--font-ui, system-ui); }
+.nreel .nr-skip:active { transform: scale(.9); }
+.nreel .nr-seek { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 8px; padding: 0 12px 4px; color: #fff; font: 600 11px/1 var(--font-ui, system-ui); }
+html body .nreel:not(.horiz) .nr-seek, html body .nreel.vert .nr-seek { bottom: calc(var(--safe-b) + 78px); }
+.nreel .nr-seek span { opacity: 0; transition: opacity .2s; text-shadow: 0 1px 3px rgba(0, 0, 0, .7); min-width: 30px; }
+.nreel.ctl-on .nr-seek span, .nreel .nr-vid.paused .nr-seek span { opacity: .95; }
+.nreel .nr-seek input { flex: 1; -webkit-appearance: none; appearance: none; height: 22px; margin: 0; background: transparent; cursor: pointer; touch-action: none; --p: 0%; }
+.nreel .nr-seek input::-webkit-slider-runnable-track { height: 3px; border-radius: 3px; background: linear-gradient(90deg, #fff var(--p), rgba(255, 255, 255, .32) var(--p)); }
+.nreel .nr-seek input::-webkit-slider-thumb { -webkit-appearance: none; width: 12px; height: 12px; margin-top: -4.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(0, 0, 0, .2); opacity: 0; transition: opacity .2s; }
+.nreel.ctl-on .nr-seek input::-webkit-slider-thumb, .nreel .nr-vid.paused .nr-seek input::-webkit-slider-thumb, .nreel .nr-seek input:active::-webkit-slider-thumb { opacity: 1; }
+.nreel.ctl-on .nr-seek input::-webkit-slider-runnable-track { height: 5px; }
+html body .nr-vid:fullscreen > .nr-ctl, html body .nr-vid:fullscreen > .nr-seek { display: flex !important; }
+html body .nreel .nr-vid:fullscreen > .nr-seek { bottom: 10px !important; }
+html.kr-clean .nreel .nr-ctl { opacity: 0 !important; pointer-events: none !important; }
+
+/* pamja brenda kornizës së zezë zmadhohet: lojtësi zgjerohet që pamja të mbushë kutinë (korniza mbetet jashtë) */
+html:not(.vfs) body .nreel.crop.horiz:not(.vert) .nr-vid:not(:fullscreen) iframe { position: absolute; max-width: none;
+  width: calc(100% / var(--cw, 1)) !important; height: calc(100% / var(--ch, 1)) !important;
+  left: calc(-100% * var(--cx, 0) / var(--cw, 1)); top: calc(-100% * var(--cy, 0) / var(--ch, 1)); }
+
+/* Qiriri: «Shto emra» te një qiri që digjet */
+.candle-list li { flex-wrap: wrap; }
+.candle-list .cl-add { flex-basis: 100%; display: flex; gap: 8px; align-items: flex-end; margin: 4px 0 2px 26px; }
+.candle-list .cl-add[hidden] { display: none; }
+.candle-list .cl-add textarea { flex: 1; min-width: 0; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px; resize: vertical; }
+.candle-form textarea { white-space: pre-wrap; }

@@ -350,15 +350,15 @@ html.fx .v8-bud.v8-toned .v8-sym { box-shadow: 0 0 0 4px rgba(241, 204, 114, .07
 
 /* ---------- Kartat e gjalla: materiali lëviz ngadalë brenda formës fluide (jo blloqe të ngurta) ---------- */
 .fx-skin-card { isolation: isolate; }
-.fx-liquid { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; display: block; }
-.fx-liquid::before, .fx-liquid::after { content: ""; position: absolute; width: 130%; aspect-ratio: 1; left: -35%; top: -60%; border-radius: 50%;
+i.fx-liquid { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; display: block; }
+i.fx-liquid::before, i.fx-liquid::after { content: ""; position: absolute; width: 130%; aspect-ratio: 1; left: -35%; top: -60%; border-radius: 50%;
   background: radial-gradient(closest-side, rgb(var(--lq1) / .78), rgb(var(--lq1) / .26) 55%, transparent 74%);
   mix-blend-mode: screen; opacity: .8; animation: fxLqA 19s ease-in-out var(--lqd, 0s) infinite alternate; will-change: transform; }
-.fx-liquid::after { left: 25%; top: 25%; width: 120%;
+i.fx-liquid::after { left: 25%; top: 25%; width: 120%;
   background: radial-gradient(closest-side, rgb(var(--lq2) / .66), rgb(var(--lq2) / .2) 55%, transparent 74%);
   animation: fxLqB 23s ease-in-out var(--lqd, 0s) infinite alternate; opacity: .7; }
 @keyframes fxLqA { 0% { transform: translate3d(-6%, -4%, 0) scale(1); } 50% { transform: translate3d(26%, 18%, 0) scale(1.18); } 100% { transform: translate3d(48%, 6%, 0) scale(.94); } }
 @keyframes fxLqB { 0% { transform: translate3d(4%, 8%, 0) scale(1.1); } 50% { transform: translate3d(-34%, -14%, 0) scale(.9); } 100% { transform: translate3d(-12%, -30%, 0) scale(1.16); } }
 /* sipër materialit: një shkëlqim i hollë në buzë që ndjek formën (si lëng me dritë) */
-@media (prefers-reduced-motion: reduce) { .fx-liquid::before, .fx-liquid::after { animation: none; } }
-html.scrolling .fx-liquid::before, html.scrolling .fx-liquid::after, .scrolling .fx-liquid::before, .scrolling .fx-liquid::after { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { i.fx-liquid::before, i.fx-liquid::after { animation: none; } }
+html.scrolling i.fx-liquid::before, html.scrolling i.fx-liquid::after, .scrolling i.fx-liquid::before, .scrolling i.fx-liquid::after { animation-play-state: paused; }
