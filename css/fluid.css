@@ -353,7 +353,8 @@ html.fx .v8-bud.v8-toned .v8-sym { box-shadow: 0 0 0 4px rgba(241, 204, 114, .07
 i.fx-liquid { position: absolute; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; display: block; }
 i.fx-liquid::before, i.fx-liquid::after { content: ""; position: absolute; width: 130%; aspect-ratio: 1; left: -35%; top: -60%; border-radius: 50%;
   background: radial-gradient(closest-side, rgb(var(--lq1) / .78), rgb(var(--lq1) / .26) 55%, transparent 74%);
-  mix-blend-mode: screen; opacity: .8; animation: fxLqA 19s ease-in-out var(--lqd, 0s) infinite alternate; will-change: transform; }
+  mix-blend-mode: screen; opacity: .8; animation: fxLqA 19s ease-in-out var(--lqd, 0s) infinite alternate; }
+i.fx-liquid:not(.lq-on)::before, i.fx-liquid:not(.lq-on)::after { animation-play-state: paused; }
 i.fx-liquid::after { left: 25%; top: 25%; width: 120%;
   background: radial-gradient(closest-side, rgb(var(--lq2) / .66), rgb(var(--lq2) / .2) 55%, transparent 74%);
   animation: fxLqB 23s ease-in-out var(--lqd, 0s) infinite alternate; opacity: .7; }

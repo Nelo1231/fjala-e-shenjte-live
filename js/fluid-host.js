@@ -347,7 +347,7 @@
     if(!node.matches(LQ_OFF)){const t=TONES[Math.floor(rnd()*TONES.length)],t2=TONES[Math.floor(rnd()*TONES.length)],lq=document.createElement('i');
       lq.className='fx-liquid';lq.setAttribute('aria-hidden','true');lq.dataset.fluidDecoration='';
       lq.style.setProperty('--lq1',t[3].replace(/,/g,' '));lq.style.setProperty('--lq2',t2[3].replace(/,/g,' '));lq.style.setProperty('--lqd',(-rnd()*20).toFixed(1)+'s');
-      if(getComputedStyle(node).position==='static')node.style.position='relative';node.prepend(lq);}
+      if(getComputedStyle(node).position==='static')node.style.position='relative';node.prepend(lq);lqIO.observe(lq);}
     node._skin=()=>{const w=node.offsetWidth,h=node.offsetHeight;if(w<60||h<30)return;
       if(sym){const sr=sym.getBoundingClientRect(),nr=node.getBoundingClientRect();o.cx=sr.left-nr.left+sr.width/2;o.sl=o.sr=Math.max(30,sr.width*1.05);
         // buza e sipërme kalon në mes të medalionit: gjysma e tij del jashtë, si te dyert
@@ -357,7 +357,12 @@
     skinRO.observe(node);node._skin();
   }
   // faqet me shumë karta (Kinemaja, Shkolla…): forma jepet vetëm kur karta i afrohet ekranit, pa ngrirë hapjen e faqes
-  const skinIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){skinIO.unobserve(e.target);const k=e.target._skinKey;if(k!=null)skin(e.target,k);}},{rootMargin:'300px 0px'});
+  // radha: kartat që afrohen marrin formë në copa të vogla (≤5 ms), jashtë kuadrove të scroll-it
+  const skinQ=[];let skinQT=0;const RIC=window.requestIdleCallback||((f)=>setTimeout(()=>f({timeRemaining:()=>8}),40));
+  const skinRun=(dl)=>{skinQT=0;const t0=performance.now();while(skinQ.length&&performance.now()-t0<5&&(!dl||dl.timeRemaining()>1)){const n=skinQ.shift();const k=n._skinKey;if(k!=null&&n.isConnected)skin(n,k);}if(skinQ.length)skinQT=RIC(skinRun,{timeout:250});};
+  const skinIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){skinIO.unobserve(e.target);skinQ.push(e.target);}if(skinQ.length&&!skinQT)skinQT=RIC(skinRun,{timeout:250});},{rootMargin:'1400px 0px'});
+  // materiali i gjallë animohet vetëm kur karta është në ekran (kartat jashtë s'harxhojnë GPU)
+  const lqIO=new IntersectionObserver(es=>{for(const e of es){const on=e.isIntersecting;if(e.target.classList.contains('lq-on')!==on)e.target.classList.toggle('lq-on',on);}},{rootMargin:'80px 0px'});
   function skinAll(root){
     if(!root?.querySelectorAll)return;
     const seen=new Map(),all=[...root.querySelectorAll(SKIN_SEL)].filter(n=>!n._skin&&n._skinKey==null),lazy=all.length>16;

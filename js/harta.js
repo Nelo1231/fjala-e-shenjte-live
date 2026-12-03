@@ -96,12 +96,13 @@
     const boxes = []; let n = 0;
     for (const it of items) {
       const vis = it.x > -40 && it.x < W + 40 && it.y > -20 && it.y < H + 20;
-      it.el.style.transform = `translate3d(${it.x.toFixed(1)}px,${it.y.toFixed(1)}px,0)`;
-      if (!vis) { it.el.hidden = true; continue; }
-      it.el.hidden = false;
+      const tf = `translate3d(${it.x.toFixed(1)}px,${it.y.toFixed(1)}px,0)`;
+      if (it.el._tf !== tf) { it.el._tf = tf; it.el.style.transform = tf; }   // shkruhet vetëm kur lëviz vërtet (pa stil kot në çdo kuadër)
+      if (!vis) { if (!it.el.hidden) it.el.hidden = true; continue; }
+      if (it.el.hidden) it.el.hidden = false;
       const lw = it.lw || 90, lh = 18, bx = [it.x + 8, it.y - lh / 2, it.x + 8 + lw, it.y + lh / 2];
       const free = n < budget && !boxes.some((b) => !(bx[2] < b[0] || bx[0] > b[2] || bx[3] < b[1] || bx[1] > b[3]));
-      it.el.classList.toggle("nolbl", !free);
+      if (it.el.classList.contains("nolbl") === free) it.el.classList.toggle("nolbl", !free);
       if (free) { boxes.push(bx); n++; }
     }
   }
@@ -178,7 +179,7 @@
       if (G.anim) { const a = G.anim, t = Math.min(1, (performance.now() - a.t0) / a.ms), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; let dl = a.lon1 - a.lon0; if (dl > 180) dl -= 360; if (dl < -180) dl += 360; G.lat = a.lat0 + (a.lat1 - a.lat0) * e; G.lon = a.lon0 + dl * e; G.dist = a.d0 + (a.d1 - a.d0) * e - Math.sin(Math.PI * e) * (a.hop || 0); if (t >= 1) G.anim = null; G.dirty = true; }
       else if (G.spin) { G.lon += 0.03; G.dirty = true; }
       else if (Math.abs(G.vlat) + Math.abs(G.vlon) > 0.002) { G.lat += G.vlat; G.lon += G.vlon; G.vlat *= 0.92; G.vlon *= 0.92; G.dirty = true; }
-      if (G.dirty && texBase) { G.dirty = false; draw(); }
+      if (G.dirty && texBase && G.vis !== false) { G.dirty = false; draw(); }
       requestAnimationFrame(frame);
     }
     function draw() {
@@ -212,7 +213,7 @@
       for (const q of pins) {
         const vis = (q.pos[0] * eye[0] + q.pos[1] * eye[1] + q.pos[2] * eye[2]) / ed > 1.0 / ed + 0.02;
         const s = vis && M.proj(mvp, q.pos[0], q.pos[1], q.pos[2], Wc, Hc);
-        if (!s) { q.el.hidden = true; continue; }
+        if (!s) { if (!q.el.hidden) q.el.hidden = true; continue; }
         items.push({ el: q.el, x: s[0], y: s[1], pr: q.pr, lw: q.lw });
       }
       placeLabels(pinsEl, items, Wc, Hc, G.dist < 1.6 ? 60 : 26);
@@ -226,10 +227,12 @@
       dbl() { G.anim = { t0: performance.now(), ms: 600, lat0: G.lat, lon0: G.lon, lat1: G.lat, lon1: G.lon, d0: G.dist, d1: 1 + (G.dist - 1) * 0.45 }; },
     });
     requestAnimationFrame(frame);
+    // jashtë ekranit (faqja u rrëshqit poshtë): globi pushon, që scroll-i të mbetet i lirë
+    const vio = new IntersectionObserver((es) => { G.vis = es[es.length - 1].isIntersecting; if (G.vis) G.dirty = true; }); vio.observe(el);
     const api = {
       setPins,
       flyTo(lat, lon, dist) { G.spin = false; G.anim = { t0: performance.now(), ms: 1600, lat0: G.lat, lon0: G.lon, lat1: lat, lon1: lon, d0: G.dist, d1: dist ?? 1.35, hop: Math.max(0, 0.6 - Math.abs(G.dist - (dist ?? 1.35)) * 0.3) }; },
-      destroy() { G.alive = false; ro.disconnect(); const lose = gl.getExtension("WEBGL_lose_context"); lose && lose.loseContext(); live.delete(api); },
+      destroy() { G.alive = false; ro.disconnect(); vio.disconnect(); const lose = gl.getExtension("WEBGL_lose_context"); lose && lose.loseContext(); live.delete(api); },
     };
     live.add(api);
     return api;
@@ -458,7 +461,7 @@
     function frame() {
       if (!C.alive) return;
       if (C.anim) { const a = C.anim, t = Math.min(1, (performance.now() - a.t0) / a.ms), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; for (const k of ["tx", "tz", "d", "pitch"]) C[k] = a.f[k] + (a.to[k] - a.f[k]) * e; if (t >= 1) C.anim = null; C.dirty = true; }
-      if (C.dirty) { C.dirty = false; draw(); DET.t = performance.now(); }
+      if (C.dirty && C.vis !== false) { C.dirty = false; draw(); DET.t = performance.now(); }
       else if (DET.t && performance.now() - DET.t > 350) { DET.t = 0; wantDetail(); }
       requestAnimationFrame(frame);
     }
@@ -470,6 +473,7 @@
       dbl() { C.anim = { t0: performance.now(), ms: 500, f: { ...C }, to: { tx: C.tx, tz: C.tz, d: C.d * 0.45, pitch: C.pitch } }; },
     });
     requestAnimationFrame(frame);
+    new IntersectionObserver((es) => { C.vis = es[es.length - 1].isIntersecting; if (C.vis) C.dirty = true; }).observe(el);
     const api = {
       flyTo(lat, lon, d) { const [u, v] = uv(lat, lon); C.anim = { t0: performance.now(), ms: 1200, f: { ...C }, to: { tx: (u - 0.5) * KMW, tz: (v - 0.5) * KMH, d: d ?? 38, pitch: d != null && d < 6 ? 42 : 38 } }; },
       find(name) { const k = towns.findIndex((t) => t[0] === name); if (k < 0) return; hi = k; api.flyTo(towns[k][1], towns[k][2], towns[k][3] <= 2 ? 60 : 28); },

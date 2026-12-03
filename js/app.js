@@ -9974,8 +9974,9 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       let x = Math.max(0, Math.floor((S.xmas - Date.now()) / 1000));
       if (!x) { $("#pyD").textContent = "★"; $("#pyDl").textContent = "Krishtlindja"; cl.textContent = "Sot: Krishtlindja"; clearInterval(ti); return; }
       const D = Math.floor(x / 86400); x %= 86400; const H = Math.floor(x / 3600); x %= 3600; const M = Math.floor(x / 60), X = x % 60;
-      $("#pyD").textContent = D; $("#pyDl").textContent = D === 1 ? "ditë" : "ditë";
-      cl.innerHTML = `<span>${String(H).padStart(2, "0")}<small>orë</small></span><i>:</i><span>${String(M).padStart(2, "0")}<small>min</small></span><i>:</i><span>${String(X).padStart(2, "0")}<small>sek</small></span>`;
+      const pd = $("#pyD"); if (pd.textContent !== String(D)) { pd.textContent = D; $("#pyDl").textContent = "ditë"; }
+      if (!cl._b) { cl.innerHTML = `<span><b>00</b><small>orë</small></span><i>:</i><span><b>00</b><small>min</small></span><i>:</i><span><b>00</b><small>sek</small></span>`; cl._b = [...cl.querySelectorAll("b")]; }
+      [H, M, X].forEach((v, j) => { const t = String(v).padStart(2, "0"), b = cl._b[j]; if (b.firstChild ? b.firstChild.data !== t : true) { if (b.firstChild) b.firstChild.data = t; else b.textContent = t; } });
     };
     const ti = setInterval(tick, 1000); tick();
     const JY = JR_DEFS[0], OY = { start: new Date(S.xmas.getFullYear(), 10, 15), end: S.xmas, N: 41, k: S.on ? Math.min(S.k, 41) : 41 };
