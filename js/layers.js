@@ -276,6 +276,9 @@
     if (!d || d.tagName !== "DETAILS" || d.querySelector(":scope > summary") !== sum) return;
     if (!d.closest(".pane-list, .pane-main") || d.closest(".ax-under, [data-still]")) return;
     const ctl = e.target.closest("a, button, input, select, textarea, label"); if (ctl && sum.contains(ctl) && ctl !== sum) return;
+    // një dosje që mban vetëm tituj (lidhje te faqe të tjera) hapet si shtresë nënkategorish, jo si listë që zgjatet
+    const fs = foldSpec(d, toneOf(sum));
+    if (fs) { e.preventDefault(); e.stopImmediatePropagation(); openSheet(fs, sum, false); return; }
     e.preventDefault();
     let a = d.__ax;
     if (!a) {
@@ -290,6 +293,39 @@
     }
     drive(a, a.s.goal >= 1 || (a.s.goal === 0 && a.s.x === 1 && d.open) ? 0 : 1);
   });
+  /* Dosjet e titujve → shtresa: summary = titulli; lidhjet = nënkategoritë; dosjet brenda = shtresa të tjera sipër.
+     Dosjet me tekst (lutje, shpjegime) ose me fusha mbeten si më parë. */
+  const clean = (t) => String(t || "").replace(/[›»▸▾]/g, "").replace(/\s+/g, " ").trim();
+  function foldSpec(d, tone, deep) {
+    if (d.matches("[data-still], [data-fold='open']") || d.querySelector("input, select, textarea, audio, video, iframe")) return null;
+    const sum = d.querySelector(":scope > summary"); if (!sum) return null;
+    const body = [...d.children].filter((n) => n !== sum);
+    const own = (n) => n.parentElement.closest("details") === d;
+    const all = body.flatMap((x) => [x, ...x.querySelectorAll("*")]);
+    const links = all.filter((n) => n.matches("a[href^='#/'], button.site-link") && own(n));
+    const subs = all.filter((n) => n.tagName === "DETAILS" && n.parentElement.closest("details") === d);
+    if (links.length + subs.length < 2) return null;
+    const rest = d.cloneNode(true); rest.querySelector(":scope > summary").remove(); rest.querySelectorAll("a, button, details, svg, i, em, small").forEach((n) => n.remove());
+    if (clean(rest.textContent).length > 40) return null;
+    const head = sum.querySelector("b, strong, h2, h3, h4") || sum;
+    const items = [];
+    for (const n of all) {
+      if (links.includes(n)) {
+        const lab = clean((n.querySelector("span, b, strong") || n).textContent), em = n.querySelector(":scope > em");
+        const ic = n.querySelector(":scope > svg, :scope > i > svg, :scope > img");
+        if (!lab) continue;
+        items.push(n.tagName === "A" ? { route: n.getAttribute("href"), label: lab, icon: ic ? ic.outerHTML : "", badge: em ? clean(em.textContent) : "" }
+          : { label: lab, icon: ic ? ic.outerHTML : "", invoke: () => n.click() });
+      } else if (subs.includes(n)) {
+        const c = foldSpec(n, tone, true), sh = n.querySelector(":scope > summary");
+        if (c) items.push({ label: c.title, icon: c.sym, children: c });
+        else if (sh) items.push({ label: clean((sh.querySelector("b, strong") || sh).textContent), icon: "", invoke: () => { n.open = true; n.scrollIntoView({ block: "start" }); } });
+      }
+    }
+    if (items.length < (deep ? 1 : 2)) return null;
+    const sym = sum.querySelector(":scope > svg, :scope > i > svg");
+    return { title: clean(head.textContent), sym: sym ? sym.outerHTML : "", tone, items };
+  }
   single.addEventListener?.("change", () => { if (!single.matches) { closeSheet(true); clearAll(); } });
 
   // një rrugë që është vetë grup (p.sh. #/leximet) hapet si shtresë e re, jo si faqe

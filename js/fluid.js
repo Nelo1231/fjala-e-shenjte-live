@@ -21,11 +21,11 @@
   const SVGNS = "http://www.w3.org/2000/svg";
   const svgEl = (tag, attrs) => { const e = document.createElementNS(SVGNS, tag); if (attrs) for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
   const mqRM = matchMedia("(prefers-reduced-motion: reduce)");
-  FX.reduced = () => mqRM.matches || !!lsGet("reduce", false);
+  FX.reduced = () => mqRM.matches;   // animacionet fluide janë gjithmonë të ndezura (pa opsion në aplikacion)
 
   /* ---------- Cilësia grafike: 2 e plotë · 1 e thjeshtë (pa qafa) · 0 minimale ---------- */
-  const QPREF = lsGet("quality", "auto");
-  FX.q = QPREF === "high" ? 2 : QPREF === "simple" ? 1 : QPREF === "min" ? 0 : R.classList.contains("eco") ? 1 : 2;
+  const QPREF = "high";   // cilësia grafike gjithmonë e lartë
+  FX.q = 2;
   const setQ = (q) => { FX.q = q; R.dataset.fxq = q; };
   setQ(FX.q);
 
@@ -508,11 +508,13 @@
     if (mqT) return;
     mqT = requestAnimationFrame(() => {
       mqT = 0;
-      [$(".pane-list"), $(".pane-main")].forEach((p) => { if (!p) return; try { const g = groupify(p); if (g) window.FluidHost.mount(g); if (!FX.learn?.privateRoute?.(location.hash)) { protectIcons(p); tintCards(p); unclip(p); } } catch (e) { /* */ } });
+      [$(".pane-list"), $(".pane-main")].forEach((p) => { if (!p) return; try { const g = groupify(p); if (g) window.FluidHost.mount(g); if (!FX.learn?.privateRoute?.(location.hash)) { protectIcons(p); tintCards(p); idleFix(p); } } catch (e) { /* */ } });
     });
   });
   /* Vetëkorrigjimi i tekstit: asnjë fjali e prerë me «…» ose e fshehur. Teksti që nuk hyn në një rresht
      kalon natyrshëm në disa rreshta (sipërfaqja rritet sipas tij). Miniaturat dekorative përjashtohen. */
+  // kontrolli i teksteve të prera mat çdo element: bëhet kur telefoni është i lirë, një herë për çdo valë ndryshimesh
+  const idleFix = (p) => { if (p.__uq) return; p.__uq = 1; (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(() => { p.__uq = 0; try { unclip(p); } catch (e) { /* */ } }, { timeout: 1500 }); };
   const UNCLIP_SKIP = ".feed, .gzc-paper, .fx-skin, .seg, .nav, input, textarea, select, [aria-hidden='true']";
   function unclip(root) {
     // tekstet e gjata të leximit nuk kanë «…»; kontrolli bëhet vetëm në faqet me kartë (kosto e ulët)

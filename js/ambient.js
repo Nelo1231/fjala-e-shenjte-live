@@ -234,7 +234,8 @@
     if (!feed || app.dataset.view !== "feed" || !colorsOn()) return;
     const h = Math.max(1, feed.clientHeight), pos = feed.scrollTop / h, i = Math.floor(pos), t = pos - i;
     const a = feed.children[i], b = feed.children[i + 1];
-    for (let k = -1; k <= 3; k++) prepReel(feed.children[i + k]);
+    // ngjyrat e kartave përreth nxirren kur telefoni është i lirë, jo gjatë rrëshqitjes
+    idle(() => { for (let k = -1; k <= 3; k++) prepReel(feed.children[i + k]); });
     const [pa, pb] = await Promise.all([prepReel(a), prepReel(b)]);
     const A = pa || pb, B = pb || pa;
     if (!A) return;

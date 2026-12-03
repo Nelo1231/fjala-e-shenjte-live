@@ -23,7 +23,8 @@
   const dayId = (t) => Math.floor(t / 864e5);
   const bin = (t) => Math.floor(new Date(t).getHours() / 4);   // 6 dritare të ditës
   const decay = (v, dt) => v * Math.pow(0.5, dt / CFG.halfLife);
-  const enabled = () => get("auto", true) !== false;
+  const enabled = () => false;   // personalizimi automatik u hoq: paraqitja është e njëjtë për të gjithë
+  try { Object.keys(localStorage).forEach((k) => { if (/^fs\.fx\.(learn|comp)\./.test(k)) localStorage.removeItem(k); }); } catch (e) { /* */ }
 
   function read(m) { return get(K(m), { it: {}, at: now() }); }
   function write(m, d) {
@@ -118,21 +119,16 @@
   FX.settingsHtml = () => {
     const q = get("quality", "auto");
     const Q = [["auto", "Automatike"], ["high", "E lartë"], ["simple", "E thjeshtë"], ["min", "Minimale"]];
-    return `<section class="set-sec glass fx-set"><h2 class="set-h"><svg><use href="#i-gear"/></svg>Përvoja dhe personalizimi</h2>
-      ${sw("fxAuto", "Personalizimi automatik", get("auto", true) !== false, "Paraqitja përshtatet me përdorimin tënd, vetëm në këtë pajisje")}
-      ${sw("fxColors", "Ngjyrat sipas përmbajtjes", get("colors", true) !== false, "Fotot dhe ikonat ngjyrosin atmosferën përreth tyre")}
-      ${sw("fxFluid", "Animacionet fluide", get("fluid", true) !== false, "Sipërfaqet lindin dhe lidhen si lëng")}
-      ${sw("fxReduce", "Redukto lëvizjet", !!get("reduce", false))}
-      <div class="fx-row fx-q"><span><b>Cilësia grafike</b></span><div class="seg" role="radiogroup" aria-label="Cilësia grafike">${Q.map(([k, t]) => `<button type="button" role="radio" data-fxq="${k}" aria-checked="${q === k}">${t}</button>`).join("")}</div></div>
-      <div class="fx-acts"><button type="button" class="btn" id="fxReset">Rivendos personalizimin</button><button type="button" class="btn ghost" id="fxWipe">Fshi historikun e personalizimit</button></div>
-      <p class="set-note fx-confirm" id="fxConfirm" hidden></p></section>`;
+    // animacionet fluide dhe cilësia e lartë janë gjithmonë të ndezura; personalizimi automatik u hoq
+    return `<section class="set-sec glass fx-set"><h2 class="set-h"><svg><use href="#i-gear"/></svg>Atmosfera</h2>
+      ${sw("fxColors", "Ngjyrat sipas përmbajtjes", get("colors", true) !== false, "Fotot dhe ikonat ngjyrosin atmosferën përreth tyre")}</section>`;
   };
   FX.bindSettings = (root, toast) => {
     const say = (m) => (toast ? toast(m) : 0);
     const $ = (s) => root.querySelector(s);
     if (!$(".fx-set")) return;
     const on = (id, k, reload) => { const el = $("#" + id); el && el.addEventListener("change", () => { set(k, el.checked); say("U ruajt"); if (reload) setTimeout(() => location.reload(), 350); }); };
-    on("fxAuto", "auto"); on("fxColors", "colors", true); on("fxFluid", "fluid", true); on("fxReduce", "reduce");
+    on("fxColors", "colors", true);
     root.querySelectorAll("[data-fxq]").forEach((b) => b.addEventListener("click", () => { set("quality", b.dataset.fxq); root.querySelectorAll("[data-fxq]").forEach((x) => x.setAttribute("aria-checked", String(x === b))); say("U ruajt"); setTimeout(() => location.reload(), 350); }));
     // konfirmimi brenda faqes (pa dialog): prek dy herë
     const conf = $("#fxConfirm");

@@ -68,7 +68,9 @@
   }
   let lockedUntil=0,pressed=false,flushTimer=0,queued=false,serial=0,profileEpoch=0;
   const now=()=>performance.now();
-  const blocked=()=>pressed||now()<lockedUntil||document.activeElement?.matches('input,textarea,select,[contenteditable="true"]')||!!document.getSelection()?.toString();
+  // përzgjedhja e tekstit lexohet vetëm kur ndryshon (getSelection().toString() në çdo kuadër ishte i shtrenjtë)
+  let selOn=false;document.addEventListener('selectionchange',()=>{const s=document.getSelection();selOn=!!s&&!s.isCollapsed&&s.rangeCount>0&&!!String(s).trim();});
+  const blocked=()=>pressed||now()<lockedUntil||selOn||!!document.activeElement?.matches('input,textarea,select,[contenteditable="true"]');
   function schedule(box){if(!box?.isConnected)return;waiting.add(box);if(!queued){queued=true;requestAnimationFrame(drain);}}
   function drain(){
     queued=false;clearTimeout(flushTimer);
@@ -90,9 +92,12 @@
       });
       mo.observe(box,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','src','open','aria-expanded']});
       groups.get(box).observer=mo;
+      near.observe(box);   // kompozohet vetëm kur afrohet në ekran (faqet hapen pa matje të panevojshme)
+      return;
     }
     schedule(box);
   }
+  const near=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){near.unobserve(e.target);schedule(e.target);}}),{rootMargin:'700px 0px'});
   // All reads happen after the probe batch is attached. Only the winner is applied to live nodes.
   function measuredEntities(box,nodes,width,gap) {
     const es=nodes.map(n=>descriptor(n,registered.get(n))), host=document.createElement('div');
@@ -126,6 +131,17 @@
     const gap=10, cacheKey=[Math.round(width),profileEpoch,document.documentElement.style.getPropertyValue('--read-size')].join('/');
     if(st.cache===cacheKey)return;
     if(!panels.has(box)){contextLinks(box,nodes.map(n=>descriptor(n,registered.get(n))));nodes=members(box);}
+    // e njëjta përmbajtje në të njëjtën gjerësi (p.sh. kthim te një faqe): rikthehet zgjedhja e mëparshme pa sonda matjeje
+    const sig=cacheKey+'|'+box.className+'|'+nodes.map(n=>n.tagName+':'+(n.getAttribute('href')||'')+':'+n.className+':'+n.textContent.trim().length).join(',');
+    const memo=layoutMemo.get(sig);
+    if(memo&&memo.items.length===nodes.length){
+      box.dataset.fluidGrid='';
+      nodes.forEach((n,i)=>{const a=memo.items[i];n.dataset.fluidItem='';n.dataset.fluidDensity=a.mode;n.dataset.fluidMaterial=a.material;n.style.setProperty('--span',a.span);});
+      if(!nodes.some(n=>measureNode(n).reason)){
+        st.cache=cacheKey;st.width=width;st.selected=memo;st.last=now();
+        nodes.forEach((node,i)=>skinFor(node,memo.items[i]));return;
+      }
+    }
     const es=measuredEntities(box,nodes,width,gap);
     es.forEach(e=>{if(!e.material)e.material=e.kind==='book'||e.kind==='reader'?'paper':e.kind==='media'?'smoked-glass':e.artwork?'image-glass':'satin';});
     if(es.some(e=>!e.id)||new Set(es.map(e=>e.id)).size!==es.length)return;
@@ -145,16 +161,21 @@
     }
     if(!chosen){delete box.dataset.fluidGrid;nodes.forEach(n=>{delete n.dataset.fluidItem;delete n.dataset.fluidDensity;delete n.dataset.fluidMaterial;delete n.dataset.fluidSkin;surfaces.get(n)?.remove();surfaces.delete(n);n.style.removeProperty('--span');});}
     else if(was&&was.key!==chosen.key&&!FX.reduced())slide(nodes,before);
-    if(chosen)nodes.forEach((node,i)=>skinFor(node,chosen.items[i]));
+    if(chosen){nodes.forEach((node,i)=>skinFor(node,chosen.items[i]));
+      if(layoutMemo.size>300)layoutMemo.delete(layoutMemo.keys().next().value);
+      layoutMemo.set(sig,{key:chosen.key,items:chosen.items.map(a=>({span:a.span,mode:a.mode,material:a.material,family:a.family}))});}
     if(chosen?.key!==was?.key)st.last=now();
     st.selected=chosen;st.summary={valid:report.candidates.length,selected:chosen?.key||null,rejected:report.rejected,planMs:now()-start};
 
   }
   const geometryCanvas=document.createElement('canvas').getContext('2d');
+  const layoutMemo=new Map(), skinMemo=new Map();
   const surfaces=new WeakMap();
   function skinFor(node,item){
     if(FX.q<1||node.closest('[data-artwork],[data-fluid-preserve],[data-fluid-stack]')||node.querySelector('img,video,canvas,[data-artwork],[data-fluid-stack]'))return;
-    const r=rect(node),measure=measureNode(node);if(measure.reason)return;
+    const r=rect(node),skey=node.tagName+':'+node.className+':'+node.textContent.trim().length+'|'+Math.round(r.w)+'x'+Math.round(r.h)+'|'+item.family+'|'+item.mode;
+    if(skinMemo.has(skey)){paint(node,skinMemo.get(skey),r);return;}
+    const measure=measureNode(node);if(measure.reason)return;
     const bounds={x:1,y:1,w:r.w-2,h:r.h-2};
     const protectedBoxes=[...measure.regions,...measure.touch];
     for(const glyph of node.querySelectorAll('svg:not([data-fluid-decoration]), [role=img]')){
@@ -164,6 +185,10 @@
     const exponent=item.family==='capsule'?2.6:item.mode==='expanded'?4.5:5.8;
     const tries=[{curvature:exponent,side:'right',anchor:.65,bend:item.family==='concave'?-Math.min(13,r.h*.12):0},{curvature:7},{curvature:10}];
     const d=tries.map(o=>C.contour(bounds,o)).find(d=>containsAll(new Path2D(d)));
+    if(skinMemo.size>600)skinMemo.delete(skinMemo.keys().next().value);
+    skinMemo.set(skey,d||'');paint(node,d,r);
+  }
+  function paint(node,d,r){
     let skin=surfaces.get(node);
     if(!d){if(skin)skin.remove();surfaces.delete(node);delete node.dataset.fluidSkin;return;}
     if(!skin){skin=document.createElementNS(svgNS,'svg');skin.dataset.fluidDecoration='';skin.setAttribute('aria-hidden','true');skin.setAttribute('focusable','false');
