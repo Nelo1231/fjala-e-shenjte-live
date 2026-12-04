@@ -15601,12 +15601,19 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   // Ikona e ditës: kartë e madhe e dedikuar në krye të faqes Lexo (lexon vetëm muajin e fundit)
   // ikonat e ditës brenda kartës «Sot në Kishë» (një stekë e vogël; prekja hap ikonat)
   async function fillIconCard() {
-    // vetëm ikonat e sotme nga Instagrami i Kishës (ose ato që poston autori); kurrë ikona të një dite tjetër
-    const today = isoDay2(new Date()), k = today;
+    // ikonat e sotme nga Instagrami i Kishës (ose ato që poston autori); kur ikona e re s'ka dalë ende,
+    // mbetet ikona e ditës së fundit që ka (kërkesa e autorit, 4.12.2026), deri sa të vijë e reja
+    const today = isoDay2(new Date());
     const L = await monthIcons(today.slice(5, 7)).catch(() => null);
     const slot = $("#todaySlot .tc-ics");
     if (!slot) return;
-    const list = (L && L.groups[today]) || [];
+    let k = today, list = (L && L.groups[today]) || [];
+    if (!list.length) {
+      const last = (G) => Object.keys((G && G.groups) || {}).filter((d) => d < today && (G.groups[d] || []).length).sort().pop();
+      let G = L, d = last(L);
+      if (!d) { const pm = new Date(); pm.setDate(0); G = await monthIcons(String(pm.getMonth() + 1).padStart(2, "0")).catch(() => null); d = last(G); }
+      if (d) { k = d; list = G.groups[d]; }
+    }
     if (!list.length) { slot.innerHTML = `<span class="tc-ics-none" aria-hidden="true">${icon("cross")}</span><small class="tc-ics-n">Ikona e ditës</small>`; return; }
     slot.setAttribute("aria-label", `Ikona e ditës · ${fmtDay(k)}${k === today ? " · sot" : ""}`);
     slot.innerHTML = `<span class="ib-stack">${list.slice(0, 3).map((x, j) => `<i style="--k:${j}" data-ic="${esc(x.file)}"></i>`).reverse().join("")}</span>
@@ -15951,6 +15958,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         { route: "#/kuiz/medaljet", label: "Medaljet dhe arritjet", icon: icon("check") }] };
     },
   };
+  // Gazetat hapen si kioskë (faqja e re me kokat e gazetave) edhe në telefon, jo si listë shtrese; lista mbetet këtu, e papërdorur
+  window.AxListsOff = { "#/gazetat": window.AxLists["#/gazetat"] }; delete window.AxLists["#/gazetat"];
   window.FSX = Object.freeze({ groups: Object.assign({}, LEXO_GROUPS, { gazetat: GZ_GROUP }), icon: (n) => icon(n) });   // vetëm lexim: shtresa fluide ndërton sythat nga grupet ekzistuese
   // Dhiata e Re sipas tekstit të KOASH (orthodoxalbania.org/category/bibla/dhiata-e-re) — hapet te lexuesi ynë
   const NT_KOASH = [["MAT", 20185, "Ungjilli sipas Mattheut"], ["MRK", 20200, "Ungjilli sipas Markut"], ["LUK", 20219, "Ungjilli sipas Llukait"], ["JHN", 20241, "Ungjilli sipas Joanit"],

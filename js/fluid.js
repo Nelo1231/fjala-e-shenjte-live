@@ -10,6 +10,34 @@
   const lsGet = (k, d) => { try { const v = localStorage.getItem("fs.fx." + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } };
   const lsSet = (k, v) => { try { localStorage.setItem("fs.fx." + k, JSON.stringify(v)); } catch (e) { /* */ } };
   FX.get = lsGet; FX.set = lsSet;
+  /* ---------- Telefonat e dobët: <html class="lite"> ----------
+     Vendoset një herë në nisje: ≤4 bërthama ose ≤4 GB kujtesë, ose kuadro të ngadalta në sekondat e para
+     (kjo e fundit ruhet te fs.fx.liteAuto për nisjet e tjera). Detyrimi: localStorage fs.fx.lite = 1 (gjithmonë) / 0 (kurrë).
+     Në lite: pa morfim me clip-path, pa materiale që lëvizin, pa susta; hapjet/mbylljet ≤160 ms vetëm me transform. */
+  (() => {
+    let force = null;
+    try { const v = localStorage.getItem("fs.fx.lite"); if (v === "1" || v === "true") force = true; else if (v === "0" || v === "false") force = false; } catch (e) { /* */ }
+    const on = (v) => { R.classList.toggle("lite", !!v); FX.lite = !!v; };
+    if (force != null) { on(force); return; }
+    const nv = navigator, weak = (nv.hardwareConcurrency || 8) <= 4 || (nv.deviceMemory || 8) <= 4;
+    let seen = false; try { seen = localStorage.getItem("fs.fx.liteAuto") === "1"; } catch (e) { /* */ }
+    on(weak || seen);
+    if (weak || seen) return;
+    // 3 s kuadro pas ngarkimit: mediana > 24 ms ose më shumë se një e katërta e kuadrove > 50 ms → lite
+    const start = () => setTimeout(() => {
+      if (document.visibilityState !== "visible") return;
+      const ds = []; let last = 0; const t0 = performance.now();
+      const judge = () => {
+        if (ds.length < 20) return;
+        const q = ds.slice().sort((a, b) => a - b), med = q[q.length >> 1], long = ds.filter((d) => d > 50).length / ds.length;
+        if (med > 24 || long > 0.25) { on(true); try { localStorage.setItem("fs.fx.liteAuto", "1"); } catch (e) { /* */ } }
+      };
+      const f = (t) => { if (last) ds.push(t - last); last = t; if (t - t0 < 3000) requestAnimationFrame(f); else judge(); };
+      requestAnimationFrame(f);
+    }, 1200);
+    if (document.readyState === "complete") start(); else addEventListener("load", start, { once: true });
+  })();
+  const lite = () => R.classList.contains("lite");
   if (!R.classList.contains("fx")) { FX.active = false; return; }
   FX.active = true;
 
@@ -230,6 +258,7 @@
       RECT.forEach((k) => st.S[k].to(st.R[k]));
     } else if (src) { st.ox = src.x + src.w / 2; st.ow = src.w; }
     st.p.to(1); st.pw.to(1);
+    if (lite()) { st.p.set(1); st.pw.set(1); if (st.S) RECT.forEach((k) => st.S[k].set(st.R[k])); drawSheet(st); return; }   // pa susta: forma e plotë menjëherë
     card.style.setProperty("--fx-c", "0");
     Clock.add((dt) => {
       const a = st.p.step(dt), b = st.pw.step(dt);
@@ -253,6 +282,7 @@
   function sheetClose(sh, removedCard) {
     const st = live.get(sh); if (!st) return;
     live.delete(sh); st.ro.disconnect();
+    if (lite()) return;
     // kopje pa prekje: përmbajtja shuhet, sipërfaqja tkurret mbrapsht në buzë
     const ghost = document.createElement("div");
     ghost.className = "fx-ghost"; ghost.setAttribute("aria-hidden", "true"); ghost.inert = true;
@@ -350,7 +380,7 @@
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey) return;
     const a = e.target.closest && e.target.closest("a[href^='#/']");
     const host = hostOf(a);
-    if (!host || FX.reduced()) return;
+    if (!host || FX.reduced() || lite()) return;
     // ngjyrat e kartës përhapen në atmosferë ndërsa ajo bëhet faqe
     try { const u = imgOf(host); if (u && FX.ambient && FX.ambient.focus) FX.ambient.focus(u, host.getBoundingClientRect()); } catch (er) { /* */ }
     const r = host.getBoundingClientRect();
@@ -422,7 +452,7 @@
 
   /* ---------- Kthimi: faqja tkurret mbrapsht në derën nga erdhi ---------- */
   function backXfer(fromHash) {
-    if (!fromHash || FX.reduced()) return false;
+    if (!fromHash || FX.reduced() || lite()) return false;
     const want = fromHash.replace(/\/$/, "");
     const host = $$(`a[href="${CSS.escape(want)}"]`, $(".pane-list") || document).map(hostOf).find(Boolean);
     if (!host) return false;
@@ -588,7 +618,7 @@
     R.classList.toggle("fx-calm", CALM_RX.test(hash || ""));
     [pane, main].forEach((p) => { try { groupify(p); } catch (e) { /* */ } });
     window.FluidHost?.arrive();
-    if (!FX.learn?.privateRoute?.(hash)) [pane, main].forEach((p) => { if (p) { try { protectIcons(p); tintCards(p); unclip(p); } catch (e) { /* */ } } });
+    if (!FX.learn?.privateRoute?.(hash)) [pane, main].forEach((p) => { if (p) { try { protectIcons(p); tintCards(p); idleFix(p); } catch (e) { /* */ } } });
     let origin = null;
     if (Xfer.pending) {   // dera u bë faqe: sipërfaqja tretet ndërsa përmbajtja shfaqet nga origjina
       origin = Xfer.pending.origin; Xfer.pending = null;

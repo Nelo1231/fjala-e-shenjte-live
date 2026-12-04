@@ -3,6 +3,8 @@
   'use strict';
   const G=window.FluidGenerator,C=window.FluidContour, FX=window.FX;
   if(!G||!C||!FX?.active)return;
+  // html.lite (telefonat e dobët, js/fluid.js): format mbeten, por statike — pa susta, pa lindje, pa rrëshqitje
+  const lite=()=>document.documentElement.classList.contains('lite');
   const registered=new WeakMap(), groups=new WeakMap(), activePanes=new Set(), waiting=new Set();
   const scopeOf=()=>FX.learn?.module()||'kreu';
   const route=()=>location.hash.replace(/^#\/?/,'').split('/')[0];
@@ -71,33 +73,41 @@
   // përzgjedhja e tekstit lexohet vetëm kur ndryshon (getSelection().toString() në çdo kuadër ishte i shtrenjtë)
   let selOn=false;document.addEventListener('selectionchange',()=>{const s=document.getSelection();selOn=!!s&&!s.isCollapsed&&s.rangeCount>0&&!!String(s).trim();});
   const blocked=()=>pressed||now()<lockedUntil||selOn||!!document.activeElement?.matches('input,textarea,select,[contenteditable="true"]');
-  function schedule(box){if(!box?.isConnected)return;waiting.add(box);if(!queued){queued=true;requestAnimationFrame(drain);}}
+  /* Kompozimi bëhet PAS vizatimit të kuadrit (faqja e re shfaqet menjëherë), një grup për kuadër; po kaloi buxhetin (~6 ms),
+     grupi tjetër pret kohën e lirë. Grupet larg ekranit (>600 px) presin derisa t'u afrohesh. */
+  const RIC0=window.requestIdleCallback||(f=>setTimeout(()=>f({timeRemaining:()=>8}),40));
+  const later=f=>requestAnimationFrame(()=>setTimeout(f,0));
+  function schedule(box){if(!box?.isConnected)return;const st=groups.get(box);if(st&&!st.near)return;waiting.add(box);if(!queued){queued=true;later(drain);}}
   function drain(){
     queued=false;clearTimeout(flushTimer);
     if(blocked()){flushTimer=setTimeout(drain,Math.max(140,lockedUntil-now()+25));return;}
-    const box=waiting.values().next().value;if(!box)return;waiting.delete(box);
-    if(box.isConnected)compose(box);
-    if(waiting.size){queued=true;requestAnimationFrame(drain);}
+    let box=null;for(const b of waiting){waiting.delete(b);if(b.isConnected&&groups.get(b)?.near!==false){box=b;break;}}
+    if(!box)return;
+    const t0=now();compose(box);
+    if(waiting.size){queued=true;if(now()-t0>6)RIC0(drain,{timeout:300});else later(drain);}
   }
-  function members(box){return [...box.children].filter(n=>!n.hidden&&!n.hasAttribute('data-fluid-decoration')&&!n.hasAttribute('data-probe')&&getComputedStyle(n).display!=='none');}
+  // pa getComputedStyle për çdo fëmijë: kutitë pa vizatim (display:none) s'kanë drejtkëndësha
+  function members(box){return [...box.children].filter(n=>!n.hidden&&!n.hasAttribute('data-fluid-decoration')&&!n.hasAttribute('data-probe')&&n.getClientRects().length>0);}
   function invalidate(box){const s=groups.get(box);if(s)s.cache=null;schedule(box);}
   const ro=new ResizeObserver(entries=>{for(const e of entries){const st=groups.get(e.target);if(st&&Math.abs(st.width-e.contentRect.width)>1)invalidate(e.target);}});
   function mountGroup(box){
     if(!groups.has(box)){
       box.dataset.fluidPending='';setTimeout(()=>{delete box.dataset.fluidPending;},1500);
-      groups.set(box,{width:0,cache:null,selected:null,last:0});ro.observe(box);
+      groups.set(box,{width:0,cache:null,selected:null,last:0,near:false});ro.observe(box);
       const mo=new MutationObserver(changes=>{
         if(changes.some(m=>!m.target.parentElement?.closest('[data-fluid-decoration],[data-probe]')&&
           (m.type!=='childList'||[...m.addedNodes,...m.removedNodes].some(n=>n.nodeType!==1||!n.matches('[data-probe],[data-fluid-decoration]')))))invalidate(box);
       });
       mo.observe(box,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','src','open','aria-expanded']});
       groups.get(box).observer=mo;
-      near.observe(box);   // kompozohet vetëm kur afrohet në ekran (faqet hapen pa matje të panevojshme)
+      near.observe(box);   // kompozohet vetëm kur është pranë ekranit (faqet hapen pa matje të panevojshme)
       return;
     }
     schedule(box);
   }
-  const near=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){near.unobserve(e.target);schedule(e.target);}}),{rootMargin:'700px 0px'});
+  const near=new IntersectionObserver(es=>es.forEach(e=>{const st=groups.get(e.target);
+    if(!st||!e.target.isConnected){near.unobserve(e.target);return;}
+    st.near=e.isIntersecting;if(st.near&&st.cache==null)schedule(e.target);}),{rootMargin:'600px 0px'});
   // All reads happen after the probe batch is attached. Only the winner is applied to live nodes.
   function measuredEntities(box,nodes,width,gap) {
     const es=nodes.map(n=>descriptor(n,registered.get(n))), host=document.createElement('div');
@@ -121,7 +131,7 @@
         e.protectedRegions=valid[0][1].regions;e.densityLevels=[...new Set(valid.map(([,m])=>m.mode))];}
     });return es;
   }
-  function compose(box){try{composeGroup(box);}finally{delete box.dataset.fluidPending;}}
+  function compose(box){try{composeGroup(box);}finally{delete box.dataset.fluidPending;groups.get(box)?.observer?.takeRecords();}}
   function composeGroup(box){
     if(privateRoute(route())||box.closest('[data-fluid-preserve],article,[role="dialog"]'))return;
     const st=groups.get(box);if(!st)return;let nodes=members(box);
@@ -139,7 +149,7 @@
       nodes.forEach((n,i)=>{const a=memo.items[i];n.dataset.fluidItem='';n.dataset.fluidDensity=a.mode;n.dataset.fluidMaterial=a.material;n.style.setProperty('--span',a.span);});
       if(!nodes.some(n=>measureNode(n).reason)){
         st.cache=cacheKey;st.width=width;st.selected=memo;st.last=now();
-        nodes.forEach((node,i)=>skinFor(node,memo.items[i]));return;
+        skinBatch(nodes,memo.items);return;
       }
     }
     const es=measuredEntities(box,nodes,width,gap);
@@ -160,8 +170,8 @@
       report.rejected['live-guard']=(report.rejected['live-guard']||0)+1;
     }
     if(!chosen){delete box.dataset.fluidGrid;nodes.forEach(n=>{delete n.dataset.fluidItem;delete n.dataset.fluidDensity;delete n.dataset.fluidMaterial;delete n.dataset.fluidSkin;surfaces.get(n)?.remove();surfaces.delete(n);n.style.removeProperty('--span');});}
-    else if(was&&was.key!==chosen.key&&!FX.reduced())slide(nodes,before);
-    if(chosen){nodes.forEach((node,i)=>skinFor(node,chosen.items[i]));
+    else if(was&&was.key!==chosen.key&&!FX.reduced()&&!lite())slide(nodes,before);
+    if(chosen){skinBatch(nodes,chosen.items);
       if(layoutMemo.size>300)layoutMemo.delete(layoutMemo.keys().next().value);
       layoutMemo.set(sig,{key:chosen.key,items:chosen.items.map(a=>({span:a.span,mode:a.mode,material:a.material,family:a.family}))});lmSave();}
     if(chosen?.key!==was?.key)st.last=now();
@@ -176,11 +186,13 @@
   try{const o=JSON.parse(localStorage.getItem(LM_KEY)||'{}');for(const k in o)layoutMemo.set(k,o[k]);}catch(e){}
   let lmT=0;const lmSave=()=>{clearTimeout(lmT);lmT=setTimeout(()=>{try{localStorage.setItem(LM_KEY,JSON.stringify(Object.fromEntries([...layoutMemo].slice(-240))));}catch(e){}},1200);};
   const surfaces=new WeakMap();
+  // skinFor vetëm lexon dhe kthen shkrimin; skinBatch i bën të gjitha leximet para çdo shkrimi (një rillogaritje e faqes, jo një për kartë)
+  function skinBatch(nodes,items){const ws=nodes.map((n,i)=>skinFor(n,items[i]));for(const w of ws)if(w)w();}
   function skinFor(node,item){
-    if(node.closest('[data-artwork],[data-fluid-preserve],[data-fluid-stack]')||node.querySelector('img,video,canvas,[data-artwork],[data-fluid-stack]'))return;
+    if(node.closest('[data-artwork],[data-fluid-preserve],[data-fluid-stack]')||node.querySelector('img,video,canvas,[data-artwork],[data-fluid-stack]'))return null;
     const r=rect(node),skey=node.tagName+':'+node.className+':'+node.textContent.trim().length+'|'+Math.round(r.w)+'x'+Math.round(r.h)+'|'+item.family+'|'+item.mode;
-    if(skinMemo.has(skey)){paint(node,skinMemo.get(skey),r);return;}
-    const measure=measureNode(node);if(measure.reason)return;
+    if(skinMemo.has(skey)){const d=skinMemo.get(skey);return ()=>paint(node,d,r);}
+    const measure=measureNode(node);if(measure.reason)return null;
     const bounds={x:1,y:1,w:r.w-2,h:r.h-2};
     const protectedBoxes=[...measure.regions,...measure.touch];
     for(const glyph of node.querySelectorAll('svg:not([data-fluid-decoration]), [role=img]')){
@@ -191,7 +203,7 @@
     const tries=[{curvature:exponent,side:'right',anchor:.65,bend:item.family==='concave'?-Math.min(13,r.h*.12):0},{curvature:7},{curvature:10}];
     const d=tries.map(o=>C.contour(bounds,o)).find(d=>containsAll(new Path2D(d)));
     if(skinMemo.size>600)skinMemo.delete(skinMemo.keys().next().value);
-    skinMemo.set(skey,d||'');paint(node,d,r);
+    skinMemo.set(skey,d||'');return ()=>paint(node,d,r);
   }
   function paint(node,d,r){
     let skin=surfaces.get(node);
@@ -259,6 +271,15 @@
       if(e.node.matches(BUD_SEL))bud(cell,e.node,e.id);
     }
   }
+  /* Të gjitha sythat maten dhe vizatohen bashkë, në hapin e ResizeObserver-it (pas faqosjes, para vizatimit):
+     asnjë lexim pas shkrimit, asnjë rillogaritje e detyruar për çdo kartë. */
+  const budRO=new ResizeObserver(es=>{
+    const sts=es.map(e=>e.target._budSt).filter(st=>st&&st.cell.isConnected);
+    const vis=sts.map(st=>{st.read();if(st.born)return false;const r=st.cell.getBoundingClientRect();return r.bottom>-60&&r.top<innerHeight+60;});
+    sts.forEach((st,i)=>{st.write();
+      if(!st.born){st.born=true;if(FX.reduced()||lite()||!vis[i])st.G.set(1);else setTimeout(()=>{st.G.to(1);st.go();},Math.min(240,st.idx*40));}
+      st.draw();});
+  });
   /* Forma e kartës: simboli del jashtë buzës së sipërme dhe e çan/fryn kartën rreth vetes, si lëng i shtyrë nga brenda.
      Pozicioni, lartësia, gjerësia dhe valët vijnë nga identiteti i kartës: çdo kartë unike, gjithmonë e njëjta.
      Lindja: sa herë hapet faqja, karta lind nga simboli (një pikë rreth tij që derdhet anash e poshtë deri në formën e plotë).
@@ -295,7 +316,7 @@
       bd:2+rnd()*2,bA:rnd()*2.6,bf:rnd()*.6};
     o.top=Math.ceil(o.A+o.tw+3);
     node.classList.add('v8-bud');cell.classList.add('v8-budded');
-    const S=new FX.Spring(1,{k:150,c:15,m:1}),G=new FX.Spring(0,{k:230,c:25,m:1}),st={o,S,G,open:false,run:false};cell._bud=st;
+    const S=new FX.Spring(1,{k:150,c:15,m:1}),G=new FX.Spring(0,{k:230,c:25,m:1}),st={o,S,G,open:false,run:false,cell,node};cell._bud=st;
     const idx=Math.max(0,[...cell.parentNode.children].indexOf(cell));
     // ngjyra: çdo kartë e errët merr tonin e vet nga një gamë e qetë kishtare (fqinjët kurrë të njëjtë)
     {node.classList.add('v8-toned');const base=Math.floor(seeded('tone:'+(location.hash.split('/')[1]||'')+':'+(cell.parentNode.className||''))()*TONES.length),t=TONES[(base+idx)%TONES.length];
@@ -303,11 +324,11 @@
       node.style.setProperty('--tone-glow','rgba('+t[3]+',.55)');
       node.style.setProperty('--t0',t[0]);node.style.setProperty('--t1',t[1]);node.style.setProperty('--t2',t[2]);node.style.setProperty('--t3','rgb('+t[3]+')');}
     // mjaftojnë matjet e ResizeObserver-it: kuadrot e lëvizjes vetëm shkruajnë (pa lexime që detyrojnë rillogaritjen e faqes)
-    const M={w:0,h:0,sw:42,sh:42};
-    const measure=()=>{M.w=node.offsetWidth;M.h=node.offsetHeight;M.sw=dm.offsetWidth||42;M.sh=dm.offsetHeight||M.sw;
-      const R=M.sw/2,lo=Math.max(R+14,o.r+30),hi=M.w-R-14,pl=parseFloat(getComputedStyle(node).paddingLeft)||0;
-      o.cx=lo<hi?Math.round(lo+(hi-lo)*o.fx):M.w/2;
-      node.style.setProperty('--bud-pad',f1(o.top-o.A+o.gap)+'px');dm.style.marginLeft=f1(o.cx-R-pl)+'px';};
+    const M={w:0,h:0,sw:42,sh:42,pl:0};
+    node.style.setProperty('--bud-pad',f1(o.top-o.A+o.gap)+'px');   // varet vetëm nga identiteti i kartës
+    st.read=()=>{M.w=node.offsetWidth;M.h=node.offsetHeight;M.sw=dm.offsetWidth||42;M.sh=dm.offsetHeight||M.sw;M.pl=parseFloat(getComputedStyle(node).paddingLeft)||0;};
+    st.write=()=>{const R=M.sw/2,lo=Math.max(R+14,o.r+30),hi=M.w-R-14;
+      o.cx=lo<hi?Math.round(lo+(hi-lo)*o.fx):M.w/2;dm.style.marginLeft=f1(o.cx-R-M.pl)+'px';};
     const draw=()=>{
       const {w,h,sw,sh}=M;if(!w||!h)return;
       const R=sw/2,pad=o.top-o.A+o.gap;
@@ -319,14 +340,14 @@
     };
     const run=()=>{if(st.run)return;st.run=true;
       FX.clock.add(dt=>{const a=S.step(dt),b=G.step(dt);draw();if((a&&b)||!cell.isConnected){st.run=false;return false;}return true;});};
-    st.aim=t=>{S.to(t);if(FX.reduced()){S.set(t);draw();return;}run();};
-    // lindin vetëm kartat që shihen; të tjerat janë gati kur u afrohesh
-    const r0=cell.getBoundingClientRect(),near=r0.bottom>-60&&r0.top<innerHeight+60;
-    if(FX.reduced()||!near)G.set(1);else setTimeout(()=>{G.to(1);run();},Math.min(240,idx*40));
+    st.draw=draw;st.go=run;st.idx=idx;
+    // te html.lite: forma ndryshon menjëherë (pa sustë)
+    st.aim=t=>{S.to(t);if(FX.reduced()||lite()){S.set(t);draw();return;}run();};
+    // lindin vetëm kartat që shihen (vendoset te budRO); të tjerat janë gati kur u afrohesh
     const rest=()=>st.aim(st.open?1.16:1);
     node.addEventListener('pointerdown',()=>st.aim(.78),{passive:true});
     for(const t of ['pointerup','pointercancel','pointerleave'])node.addEventListener(t,rest,{passive:true});
-    new ResizeObserver(()=>{measure();draw();}).observe(node);measure();draw();
+    node._budSt=st;budRO.observe(node);
   }
   /* Çdo kartelë përmbajtjeje merr të njëjtën formë të lëngshme si dyert (buzë të buta që valëzojnë, qoshe organike);
      kur ka medalion ([data-bud]) ai del mbi buzën e sipërme dhe e fryn kartën rreth vetes. Forma vjen nga identiteti
@@ -335,10 +356,11 @@
     '.set-sec','.set-fold','.set-link','.soul-ask','.me-card','.nd-bulk','.list-item','.cd-hero','.cd-tri','.jr-card','.jr-hero','.lv-card','.lv-hero','.mzw-post','.pg-ev','.pgr',
     '.kn-card','.vp-h','.kal-tip','.news-card','.note-card','.card','.hub-card:not(.v8-bud)','.gzc:not(.v8-bud)','.kl-i:not(.v8-bud)','.lg-card','.ql-card','.lj-card'].join(',');
   const LQ_OFF='.kn-card,.lv-card,.mzw-post,.set-link,.list-item,.pg-ev';   // postera, foto dhe rreshta: vetëm forma
-  const skinRO=new ResizeObserver(es=>{for(const e of es)e.target._skin?.();});
-  function skin(node,key){
-    if(node._skin||node.matches('.v8-bud')||node.closest('.v8-bud,[data-fluid-preserve],.ax-sheet,.nreel'))return;
-    if(node.parentElement?.closest(SKIN_SEL))return;   // kartë brenda kartës: vetëm e jashtmja merr formë
+  // matja e të gjitha kartave para çdo shkrimi (forma vendoset në hapin e ResizeObserver-it, para vizatimit: pa blic)
+  const skinRO=new ResizeObserver(es=>{const ns=es.map(e=>e.target).filter(n=>n._skinRead&&n.isConnected);ns.forEach(n=>n._skinRead());ns.forEach(n=>n._skinWrite());});
+  function skin(node,key,pos){
+    if(node._skin||node.matches('.v8-bud')||node.closest('.v8-bud,[data-fluid-preserve],.ax-sheet,.nreel'))return null;
+    if(node.parentElement?.closest(SKIN_SEL))return null;   // kartë brenda kartës: vetëm e jashtmja merr formë
     const sym=node.querySelector('[data-bud]'),rnd=seeded('skin:'+key);
     const o={A:sym?24+rnd()*5:0,p:2.6+rnd()*1.1,sl:30+rnd()*9,sr:30+rnd()*9,r:18+rnd()*8,tw:1.4+rnd()*2.2,tf:1.2+rnd()*1.6,tp:rnd()*6.28,
       bw2:1.6+rnd()*2.8,bf2:1.4+rnd()*1.8,bp:rnd()*6.28,wl:1.6+rnd()*2.8,wr:1.6+rnd()*2.8,bd:1.6+rnd()*1.6,bA:rnd()*2.2,bf:rnd()*.6};
@@ -347,28 +369,42 @@
     if(!node.matches(LQ_OFF)){const t=TONES[Math.floor(rnd()*TONES.length)],t2=TONES[Math.floor(rnd()*TONES.length)],lq=document.createElement('i');
       lq.className='fx-liquid';lq.setAttribute('aria-hidden','true');lq.dataset.fluidDecoration='';
       lq.style.setProperty('--lq1',t[3].replace(/,/g,' '));lq.style.setProperty('--lq2',t2[3].replace(/,/g,' '));lq.style.setProperty('--lqd',(-rnd()*20).toFixed(1)+'s');
-      if(getComputedStyle(node).position==='static')node.style.position='relative';node.prepend(lq);lqIO.observe(lq);}
-    node._skin=()=>{const w=node.offsetWidth,h=node.offsetHeight;if(w<60||h<30)return;
+      if((pos||getComputedStyle(node).position)==='static')node.style.position='relative';node.prepend(lq);lqIO.observe(lq);}
+    let d='';
+    node._skinRead=()=>{const w=node.offsetWidth,h=node.offsetHeight;if(w<60||h<30){d='';return;}
       if(sym){const sr=sym.getBoundingClientRect(),nr=node.getBoundingClientRect();o.cx=sr.left-nr.left+sr.width/2;o.sl=o.sr=Math.max(30,sr.width*1.05);
         // buza e sipërme kalon në mes të medalionit: gjysma e tij del jashtë, si te dyert
         o.top=Math.round(sr.top-nr.top+sr.height*.55);o.A=Math.max(0,Math.min(o.top-2,sr.height*.55+10));}
       else o.cx=w/2;
-      node.style.clipPath="path('"+budPath(o,1,0,w,h)+"')";};
-    skinRO.observe(node);node._skin();
+      d="path('"+budPath(o,1,0,w,h)+"')";};
+    node._skinWrite=()=>{if(d&&node.__cp!==d){node.__cp=d;node.style.clipPath=d;}};
+    node._skin=()=>{node._skinRead();node._skinWrite();};
+    return node;
   }
   // faqet me shumë karta (Kinemaja, Shkolla…): forma jepet vetëm kur karta i afrohet ekranit, pa ngrirë hapjen e faqes
   // radha: kartat që afrohen marrin formë në copa të vogla (≤5 ms), jashtë kuadrove të scroll-it
   const skinQ=[];let skinQT=0;const RIC=window.requestIdleCallback||((f)=>setTimeout(()=>f({timeRemaining:()=>8}),40));
-  const skinRun=(dl)=>{skinQT=0;const t0=performance.now();while(skinQ.length&&performance.now()-t0<5&&(!dl||dl.timeRemaining()>1)){const n=skinQ.shift();const k=n._skinKey;if(k!=null&&n.isConnected)skin(n,k);}if(skinQ.length)skinQT=RIC(skinRun,{timeout:250});};
+  const skinRun=(dl)=>{skinQT=0;const batch=[];while(skinQ.length&&batch.length<12&&(!dl||dl.timeRemaining()>1)){const n=skinQ.shift();if(n._skinKey!=null&&n.isConnected)batch.push(n);}
+    const pos=batch.map(n=>n.matches(LQ_OFF)?'':getComputedStyle(n).position);   // leximet para shkrimeve
+    batch.forEach((n,i)=>{const s=skin(n,n._skinKey,pos[i]);if(s)skinRO.observe(s);});
+    if(skinQ.length)skinQT=RIC(skinRun,{timeout:250});};
   const skinIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){skinIO.unobserve(e.target);skinQ.push(e.target);}if(skinQ.length&&!skinQT)skinQT=RIC(skinRun,{timeout:250});},{rootMargin:'1400px 0px'});
   // materiali i gjallë animohet vetëm kur karta është në ekran (kartat jashtë s'harxhojnë GPU)
   const lqIO=new IntersectionObserver(es=>{for(const e of es){const on=e.isIntersecting;if(e.target.classList.contains('lq-on')!==on)e.target.classList.toggle('lq-on',on);}},{rootMargin:'80px 0px'});
+  /* html.lite: formë marrin vetëm kartat e ekranit të parë; të tjerat mbajnë qoshet organike statike (css/lite.css) */
   function skinAll(root){
     if(!root?.querySelectorAll)return;
-    const seen=new Map(),all=[...root.querySelectorAll(SKIN_SEL)].filter(n=>!n._skin&&n._skinKey==null),lazy=all.length>16;
-    for(const n of all){
+    const seen=new Map(),all=[...root.querySelectorAll(SKIN_SEL)].filter(n=>!n._skin&&n._skinKey==null);if(!all.length)return;
+    const L=lite(),lazy=!L&&all.length>16;
+    // leximet para shkrimeve: pozicioni (për materialin) dhe, te html.lite, cilat karta janë në ekranin e parë
+    const pos=lazy?null:all.map(n=>n.matches(LQ_OFF)?'':getComputedStyle(n).position);
+    const first=L?all.map(n=>n.getBoundingClientRect().top<innerHeight*1.1):null;
+    const made=[];
+    all.forEach((n,i)=>{
       const k=(n.className||'')+'|'+(n.getAttribute('href')||'')+'|'+(n.textContent||'').trim().slice(0,40);const c=(seen.get(k)||0)+1;seen.set(k,c);
-      if(lazy){n._skinKey=k+'|'+c;skinIO.observe(n);}else skin(n,k+'|'+c);}
+      if(L&&!first[i]){n._skinKey='lite';n.classList.add('fx-skin-lite');return;}
+      if(lazy){n._skinKey=k+'|'+c;skinIO.observe(n);}else made.push(skin(n,k+'|'+c,pos[i]));});
+    for(const n of made)if(n)skinRO.observe(n);
   }
   FX.skinAll=skinAll;
   /* Lexueshmëria kudo: çdo tekst që bie mbi një sfond me kontrast të dobët merr ngjyrën e qartë të kundërt
@@ -491,7 +527,7 @@
     if(root.matches('[data-fluid-group]'))mountGroup(root);
     for(const b of root.querySelectorAll('[data-fluid-group]'))mountGroup(b);
   }
-  function arrive(){refreshFloating();clearDetached();mount(document.getElementById('paneList'));mount(document.getElementById('paneMain'));skinAll(document.getElementById('paneList'));skinAll(document.getElementById('paneMain'));setTimeout(()=>{legible(document.getElementById('paneList'));legible(document.getElementById('paneMain'));},60);}
+  function arrive(){refreshFloating();clearDetached();mount(document.getElementById('paneList'));mount(document.getElementById('paneMain'));skinAll(document.getElementById('paneList'));skinAll(document.getElementById('paneMain'));RIC0(()=>{legible(document.getElementById('paneList'));legible(document.getElementById('paneMain'));},{timeout:700});}
   document.addEventListener('load',ev=>{const b=ev.target.closest?.('[data-fluid-group]');if(b)invalidate(b);},true);
   document.fonts?.addEventListener?.('loadingdone',()=>document.querySelectorAll('[data-fluid-group]').forEach(invalidate));
   document.addEventListener('toggle',ev=>{if(ev.target.open)mount(ev.target);},true);

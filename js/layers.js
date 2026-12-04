@@ -319,7 +319,7 @@
     // «Kthehu» brenda shtresës: kthim i vërtetë në histori (shtresa zbret)
     if (a.matches(".back-btn, [aria-label='Kthehu']")) {
       if (stack.length && norm(to) === norm(stack[stack.length - 1].hash)) { e.preventDefault(); e.stopImmediatePropagation(); history.back(); }
-      else if (stack.length && listOf(to) && stack[stack.length - 1].sheets && stack[stack.length - 1].sheets.length) { e.preventDefault(); e.stopImmediatePropagation(); history.back(); }   // kthehesh siç ishe: faqja dhe shtresa e listës
+      else if (stack.length && stack[stack.length - 1].sheets && stack[stack.length - 1].sheets.length) { e.preventDefault(); e.stopImmediatePropagation(); history.back(); }   // faqja u hap nga një shtresë nënkategorish: «Kthehu» kthen aty, me shtresat siç ishin (jo te faqja e vjetër)
       return;                                       // «Kthehu» nuk hap kurrë shtresë të re
     }
     const src = a.closest(".v8-bud, .door, .ax-sub, .list-item, .lj-card, .kn-card, .tile, li, article") || a, rr = src.getBoundingClientRect();

@@ -86,7 +86,7 @@
     T.amt = pressAmt(r);
     T.noSkin = false;
     T.pts = rrPoints(r.width, r.height, T.rad, Math.round(clamp((r.width + r.height) / 6, 28, 64)));
-    T.w = r.width; T.h = r.height;
+    T.w = r.width; T.h = r.height; T.r0 = r; T.clip = clipBox(el);
     T.down = true; T.at = performance.now();
     T.p.k = 900; T.p.c = 52; T.p.to(1);
     el.classList.add("fx-pressed");
@@ -106,8 +106,11 @@
   function drawTouch(T) {
     const el = T.el;
     if (!el.isConnected) return false;
-    const r = el.getBoundingClientRect(), p = Math.max(0, T.p.x);
+    const p = Math.max(0, T.p.x);
     const s = 1 - T.amt * Math.min(1, p) - T.amt * 0.25 * Math.max(0, p - 1);
+    // drejtkëndëshi pas ngjeshjes llogaritet nga matja e prekjes (scale rreth qendrës): asnjë lexim i faqes në kuadër
+    const q = T.amt && p > 0.002 ? s : 1, r0 = T.r0;
+    const r = { left: r0.left + r0.width * (1 - q) / 2, top: r0.top + r0.height * (1 - q) / 2, width: r0.width * q, height: r0.height * q };
     el.style.scale = p > 0.002 && T.amt ? s.toFixed(4) : "";
     if (p < 0.002 || T.noSkin) { T.g.style.display = "none"; return true; }
     T.g.style.display = "";
@@ -130,7 +133,7 @@
     T.rg.setAttribute("r", f1(Math.max(30, Math.min(r.width, r.height) * 0.6 + 40 * Math.min(1, p))));
     T.fill.style.opacity = Math.min(1, p).toFixed(3);
     T.rim.style.opacity = (Math.min(1, p) * 0.9).toFixed(3);
-    const c = clipBox(el);
+    const c = T.clip;
     if (c) { T.cr.setAttribute("x", c.l); T.cr.setAttribute("y", c.t); T.cr.setAttribute("width", Math.max(0, c.r - c.l)); T.cr.setAttribute("height", Math.max(0, c.b - c.t)); T.g.setAttribute("clip-path", `url(#${T.id}c)`); }
     else T.g.removeAttribute("clip-path");
     return true;
@@ -153,7 +156,7 @@
   }
   let cur = null, sx = 0, sy = 0;
   document.addEventListener("pointerdown", (e) => {
-    if (e.button || !e.isPrimary) return;
+    if (e.button || !e.isPrimary || R.classList.contains("lite")) return;
     const t = e.target.closest && e.target.closest(TOUCH_SEL);
     if (!t || t.closest(NOTOUCH) || t.matches(NOTOUCH) || t.disabled || t.getAttribute("aria-disabled") === "true") return;
     cur = t; sx = e.clientX; sy = e.clientY;
