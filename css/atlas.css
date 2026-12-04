@@ -52,7 +52,7 @@ html.fx .v8-bud .v8-sym:not(.gzc-paper) { border: 1.5px solid transparent !impor
   box-shadow: 0 0 0 3px rgba(232, 217, 254, .07), 0 8px 18px -8px rgba(0, 0, 0, .65), 0 0 18px var(--tone-glow, rgba(232, 217, 254, .18)) !important; }
 html.fx .v8-bud .v8-sym:not(.gzc-paper) svg { color: #fff5d8; }
 html.fx .v8-bud .v8-sym .dm-n { color: #fff5d8 !important; }
-html.fx .v8-bud :is(.kn-cta, .game-cta)::after, html.fx .v8-bud.kn-cta::after, html.fx .v8-bud.game-cta::after { display: none !important; }
+html.fx .v8-bud .kn-cta::after, html.fx .v8-bud .game-cta::after, html.fx .v8-bud.kn-cta::after, html.fx .v8-bud.game-cta::after { display: none !important; }
 
 /* ---------- nënkategoritë: kapsula porcelani që lindin nga karta ---------- */
 html.fx .v8-context a, html.fx[data-palette] .v8-context a { background: var(--ax-porcelain) !important; color: #212421 !important; border: 0 !important;
@@ -87,9 +87,9 @@ html .tc3 .td-kiot .ib-stack i:last-child{ box-shadow: 0 0 0 1.5px #e8d9fe, 0 0 
    tani animacionet e materialit ndalen vetëm jashtë ekranit (lq-on te fluid-host.js)
 html.fx .scrolling *, html.fx .scrolling *::before, html.fx .scrolling *::after { animation-play-state: paused !important; } */
 /* turbullimi i sfondit (backdrop) mbi përmbajtjen që rrëshqet: fusha poshtë është e butë, s'nevojitet */
-html.fx :is(.pane-list, .pane-main) *:not([data-fluid-preserve] *):not([data-fluid-preserve]) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.fx .pane-list *:not([data-fluid-preserve] *):not([data-fluid-preserve]), html.fx .pane-main *:not([data-fluid-preserve] *):not([data-fluid-preserve]) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 /* pllakat jashtë ekranit nuk vizatohen derisa t'i afrohesh */
-html.fx :is(.pane-list, .pane-main) :is(.news-card, .note-card, .list-item) { content-visibility: auto; contain-intrinsic-size: auto 120px; }
+html.fx .pane-list .news-card, html.fx .pane-list .note-card, html.fx .pane-list .list-item, html.fx .pane-main .news-card, html.fx .pane-main .note-card, html.fx .pane-main .list-item { content-visibility: auto; contain-intrinsic-size: auto 120px; }
 @media (prefers-reduced-motion: reduce) { :root { transition: none; } }
 /* animacionet e përhershme që s'mund t'i bëjë karta grafike (hije, pozicion, SVG) punojnë në çdo kuadër: hiqen */
 html.fx .qk.fresh .dm, html.fx .sp-step.next i { animation: none !important; }
@@ -160,7 +160,7 @@ html[data-theme="dark"] { --ax-bg: radial-gradient(60% 36% at 14% 0%, color-mix(
 @media (max-width: 639px) {
   html.ax-layered .app { position: relative; z-index: 1; }
   /* përmbajtja që lexohet hapet në ekran të plotë: lind nga poshtë dhe zë gjithë ekranin */
-  html.ax-layered :is(.pane-list, .pane-main) { margin-top: 0; border-radius: 0; background: var(--ax-bg) !important; box-shadow: none; }
+  html.ax-layered .pane-list, html.ax-layered .pane-main { margin-top: 0; border-radius: 0; background: var(--ax-bg) !important; box-shadow: none; }
 }
 @keyframes axIn { from { transform: translateY(60px); clip-path: inset(6% 0 0 0 round 28px 28px 0 0); } to { clip-path: inset(0 0 0 0 round 0); } }
 .ax-under { position: fixed; z-index: 0; overflow: hidden; border-radius: 28px 28px 0 0; pointer-events: none; transform-origin: 50% 0;
@@ -194,7 +194,7 @@ html .fast-card.fk2:not(#x) { --fc: #e9c77a; padding: 14px 14px 12px; border-rad
   border: 1px solid transparent; background: linear-gradient(160deg, #343d40, #1a2023) padding-box, var(--ax-metal, linear-gradient(135deg, #8886a3, #fff5d8, #e8b69c)) border-box; }
 .fk2-lit i { font-style: normal; color: #f1cc72; }
 .fk2-lit.great { background: linear-gradient(160deg, #a9302a, #6e1612) padding-box, var(--ax-metal, #e8b69c) border-box; }
-.fast-card.fk2 :is(.fk-note, .fk-sum, .fast-tip) { margin: 10px 0 0; font-size: 13.5px; color: rgba(246, 236, 216, .75); }
+.fast-card.fk2 .fk-note, .fast-card.fk2 .fk-sum, .fast-card.fk2 .fast-tip { margin: 10px 0 0; font-size: 13.5px; color: rgba(246, 236, 216, .75); }
 .tc3 .td-fast { padding: 0 !important; background: none !important; box-shadow: none !important; }
 .tc3 .td-fast .fast-card.fk2 { margin: 0; }
 html.fx .door.fx-nested, html.fx .v8-unit:has(> .door.fx-nested) { display: none !important; }
@@ -256,8 +256,8 @@ html.scrolling .radio-card .rc-wave i, html.scrolling .radio-card .rc-btn::befor
 .ax-veil.fm, .ax-sheet.fm .ax-sub, .ax-sheet.fm .ax-sh-h { transition: none !important; }
 .ax-sheet.fm { transition: filter .4s ease, opacity .4s ease !important; transform: none; will-change: clip-path; }
 .ax-sheet.fm.behind { transform: none; }
-.ax-necks { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; overflow: visible; }
-.ax-necks path { fill: var(--t3, #eca878); }
+/* fikur 4.12.2026 (klasa ax-necks s'përdoret askund): .ax-necks { position: absolute; left: 0; top: 0; pointer-events: none; z-index: 0; overflow: visible; } */
+/* fikur 4.12.2026 (klasa ax-necks s'përdoret askund): .ax-necks path { fill: var(--t3, #eca878); } */
 .ax-sheet.fm .ax-sub, .ax-sheet.fm .ax-sh-h { position: relative; z-index: 1; }
 /* ditët pa kreshmë: smerald i ndritshëm me dritë ari */
 html .fast-card.fk2.fk2-free:not(#x) { --fc: #f3d389;
@@ -333,7 +333,7 @@ html:not(#x) .miat-fab.on { color: #ff5c78; }
 /* shiriti prej xhami kudo (si te Kreu): faqet rrjedhin nën të, shiriti noton sipër */
 @media (max-width: 639px) {
   html .app:not(.flex-mode) .pane { grid-area: 1 / 1 / -1 / -1; }
-  html .app:not(.flex-mode) :is(.pane-list, .pane-main) { padding-bottom: calc(var(--safe-b) + 116px); }
+  html .app:not(.flex-mode) .pane-list, html .app:not(.flex-mode) .pane-main { padding-bottom: calc(var(--safe-b) + 116px); }
   html .app:not(.flex-mode) .nav { position: relative; z-index: 6; }
   html.fx:not(#x) .app:not(.flex-mode) .nav, html:not(#x) .app:not(.flex-mode) .nav {
     background: rgba(20, 14, 12, .3) !important; color: #fff6ec;
@@ -373,7 +373,7 @@ html:not(#x) .app .nav-btn[aria-current="page"], html:not(#x) .app .nav-btn[aria
 @media (max-width: 639px) {
   html.fx .app .nav, html .app .nav { margin-bottom: calc(var(--safe-b) + 3px) !important; padding-top: 2px !important; padding-bottom: 2px !important; }
   html .app .nav-btn { min-height: 46px; }
-  html .app:not(.flex-mode) :is(.pane-list, .pane-main) { padding-bottom: calc(var(--safe-b) + 128px) !important; }
+  html .app:not(.flex-mode) .pane-list, html .app:not(.flex-mode) .pane-main { padding-bottom: calc(var(--safe-b) + 128px) !important; }
 }
 /* shiriti pak më i tejdukshëm (turbullimi më i fortë e mban shkrimin të lexueshëm) */
 html:not(#x) .app .nav, html.fx:not(#x) .app .nav, html.fx:not(#x)[data-theme] .app .nav {
@@ -400,7 +400,7 @@ html:not(#x) .app .nav, html.fx:not(#x) .app .nav, html.fx:not(#x)[data-theme] .
     left: 50%; right: auto; top: auto; bottom: calc(var(--safe-b) + 3px); transform: translateX(-50%);
     width: min(440px, calc(100vw - 20px)); margin: 0 !important; padding: 2px 6px !important; }
   html .app:not(.flex-mode) .nav-btn { flex: 1 1 0; min-height: 46px; }
-  html .app:not(.flex-mode) :is(.pane-list, .pane-main) { padding-bottom: calc(var(--safe-b) + 128px) !important; }
+  html .app:not(.flex-mode) .pane-list, html .app:not(.flex-mode) .pane-main { padding-bottom: calc(var(--safe-b) + 128px) !important; }
   html .app:not(.flex-mode)[data-view="feed"] .reel-body { padding-bottom: calc(var(--safe-b) + 96px) !important; }
   html .app:not(.flex-mode)[data-view="feed"] .reel-rail { bottom: calc(var(--safe-b) + 110px) !important; }
 }
@@ -493,7 +493,13 @@ html body .vp-sheet .vp-nextb { margin: 8px auto calc(var(--safe-b) + 10px); }
 /* shpejtësia në telefon: kartat jashtë ekranit nuk vizatohen; sfondet e turbulluara mbahen si shtresë e gatshme */
 .feed > .reel, .nfeed > .nreel { content-visibility: auto; contain-intrinsic-size: auto 100vw auto 100vh; }
 .feed > .reel.active, .nfeed > .nreel.active { content-visibility: visible; }
-.reel.ic-gap .reel-fill, .nreel .nr-fill { will-change: transform; }
+/* shtresë e veçantë vetëm për kartën që shihet (aty sfondi lëviz); kartat e tjera e mbajnë turbullimin të vizatuar një herë, pa e rillogaritur në çdo kuadër gjatë rrëshqitjes */
+.reel.ic-gap.active .reel-fill, .nreel.active .nr-fill { will-change: transform; }
+/* Kreu si TikTok: një rrëshqitje = një kartë; pa scroll të butë që lufton me ngjitjen; kartat nuk shtyjnë faqen jashtë tyre */
+.feed { scroll-snap-type: y mandatory; scroll-behavior: auto; overscroll-behavior: contain; }
+.feed > .reel { scroll-snap-align: start; scroll-snap-stop: always; contain: strict; }
+/* karta e radhës përgatitet sa je te kjo (jo në mes të rrëshqitjes) */
+.feed > .reel.active + .reel { content-visibility: visible; }
 /* reels / shorts (video vertikale): mbushin gjithë ekranin portret që në nisje; titulli dhe butonat mbeten sipër */
 html body .nreel.vert .nr-vid { top: 0 !important; left: 0 !important; right: 0 !important; bottom: 0; width: 100% !important; height: 100%; aspect-ratio: auto; max-height: none !important; transform: none !important; }
 html body .nreel.vert .nr-vid .nr-tap { bottom: 0; }
@@ -560,7 +566,7 @@ html .fast-card.fk3:not(#x) { text-align: center; padding: 16px 12px 14px; borde
 .fk3-t { font: 600 20px/1.12 "EB Garamond", Georgia, serif; color: #fff4d6; letter-spacing: .01em; }
 .fk3-p { margin-top: 4px; font: 500 10.5px/1.2 "Cinzel", Georgia, serif; letter-spacing: .16em; text-transform: uppercase; color: var(--fc); }
 .fk3 .fk2-tags { justify-content: center; margin: 10px 0 0; }
-.fast-card.fk3 :is(.fk-note, .fk-sum, .fast-tip) { margin: 8px auto 0; max-width: 30ch; font-size: 13px; line-height: 1.35; color: rgba(246, 236, 216, .62); text-align: center; }
+.fast-card.fk3 .fk-note, .fast-card.fk3 .fk-sum, .fast-card.fk3 .fast-tip { margin: 8px auto 0; max-width: 30ch; font-size: 13px; line-height: 1.35; color: rgba(246, 236, 216, .62); text-align: center; }
 .fk3-sec { margin: 12px 0 0; }
 .fk3-cap { display: flex; align-items: center; gap: 10px; margin: 0 6px 8px; font: 500 9.5px/1 "Cinzel", Georgia, serif; letter-spacing: .2em; text-transform: uppercase; color: rgba(246, 236, 216, .5); }
 .fk3-cap::before, .fk3-cap::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 245, 216, .18)); }
@@ -598,19 +604,20 @@ html .fast-card.fk3.fk2-free:not(#x) { padding: 18px 12px; }
 .fk3-c.ok b { color: #fff8e8; font-weight: 600; }
 .fk3-c.no b { color: rgba(246, 236, 216, .7); }
 .fk3-c.no .fk3-i > img { filter: grayscale(1) brightness(.75); opacity: .85; }
-.fast-card.fk3 :is(.fk-note, .fk-sum, .fast-tip) { color: rgba(246, 236, 216, .78); margin-top: 7px; }
+.fast-card.fk3 .fk-note, .fast-card.fk3 .fk-sum, .fast-card.fk3 .fast-tip { color: rgba(246, 236, 216, .78); margin-top: 7px; }
 /* Kreu: «Thëniet · Lajmet · Video» zhduket gjatë rrëshqitjes dhe rikthehet shpejt kur ndalon (si butonat anësorë) */
 html .kr-tabs { transition: opacity .2s cubic-bezier(.2, .7, .2, 1), transform .26s cubic-bezier(.2, .8, .2, 1), filter .2s ease !important; }
 /* pa filter: blur (mbi xhamin e skedave kushtonte shumë gjatë rrëshqitjes) */
 html .feed-wrap.moving .kr-tabs { opacity: 0 !important; transform: translateY(-8px) scale(.96); transition-duration: .14s, .18s, .14s !important; }
-html .feed-wrap.moving .kr-tabs * { pointer-events: none !important; }
+/* pa «*» në fund: ndryshimi i .moving (në çdo rrëshqitje) rillogariste stilin e gjithë kartave; :where() mban të njëjtën peshë */
+html .feed-wrap.moving .kr-tabs :where(div, button, a, span, i, b, small, em, strong, img, svg, use, path, g, circle, rect, line, polyline, polygon, input, label, p) { pointer-events: none !important; }
 @media (prefers-reduced-motion: reduce) { html .feed-wrap.moving .kr-tabs { transform: none; filter: none; } }
 /* tekste më të qarta: referencat e leximeve dhe nëntitujt e kartave */
 html .td-read small { color: rgba(255, 246, 230, .86) !important; }
 html .py-gt small, html .qk small, html .door small { opacity: 1; color: rgba(255, 246, 230, .86) !important; }
 /* reels (video vertikale): titulli nuk mbulon titrat e videos; pa «Ekran i plotë» (është tashmë portret i plotë) */
 html .nreel.vert .nr-body, html .nreel.vert .nr-shade { display: none !important; }
-html .nreel.vert .rail-btn[data-nr="fs"] { display: none !important; }
+/* fikur 4.12.2026 (dyfish: i njëjti rregull përsëritet pak më poshtë): html .nreel.vert .rail-btn[data-nr="fs"] { display: none !important; } */
 /* medalionet e ushqimeve: mozaiku mbush gjithë rrethin (pa cepa bosh), më i madh dhe më i gjallë */
 .fk3-i { overflow: hidden; border-radius: 50%; width: 42px; height: 42px; }
 .fk3-i > img { width: 100% !important; height: 100% !important; transform: scale(1.2); }
@@ -687,8 +694,7 @@ html body .nreel.playing::after { background: radial-gradient(130% 85% at 50% 45
 html:has(.app[data-view="feed"] .feed-wrap.kr-news) #musicDisc { display: none !important; }
 html .app[data-view="feed"] .feed-wrap.kr-news .nreel .reel-rail { bottom: calc(var(--safe-b) + var(--kr-rail-b, 104px)) !important; }
 /* ekran i pastër (dy gishta): asnjë buton, tekst apo shirit mbi videon */
-html.kr-clean .app[data-view="feed"]:has(.feed-wrap.kr-news) :is(.nav, .kr-tabs, .kr-pl, .miat-fab),
-html.kr-clean .feed-wrap.kr-news .nreel :is(.reel-rail, .nr-body, .nr-shade, .nr-play, .nr-chips) { opacity: 0 !important; pointer-events: none !important; transition: opacity .25s ease !important; }
+html.kr-clean .app[data-view="feed"]:has(.feed-wrap.kr-news) .nav, html.kr-clean .app[data-view="feed"]:has(.feed-wrap.kr-news) .kr-tabs, html.kr-clean .app[data-view="feed"]:has(.feed-wrap.kr-news) .kr-pl, html.kr-clean .app[data-view="feed"]:has(.feed-wrap.kr-news) .miat-fab, html.kr-clean .feed-wrap.kr-news .nreel .reel-rail, html.kr-clean .feed-wrap.kr-news .nreel .nr-body, html.kr-clean .feed-wrap.kr-news .nreel .nr-shade, html.kr-clean .feed-wrap.kr-news .nreel .nr-play, html.kr-clean .feed-wrap.kr-news .nreel .nr-chips { opacity: 0 !important; pointer-events: none !important; transition: opacity .25s ease !important; }
 html.kr-clean .feed-wrap.kr-news .nreel::after { opacity: 0; }
 /* videoja shkrihet me ekranin si fotot: skajet treten butë te ngjyrat e turbullta përreth (pa ndryshuar ngjyrat e videos) */
 html:not(.vfs) body .nreel.horiz:not(.vert) .nr-vid:not(:fullscreen) { box-shadow: none;
@@ -796,9 +802,9 @@ html.kr-clean .kr-subs { display: none !important; }
 /* reel-i i radhës ngarkohet i fshehur (pa u parë ndërfaqja e YouTube-it) */
 .nreel .nr-vid[data-pre] { opacity: 0 !important; pointer-events: none !important; }
 /* Video/Reels në ekran të plotë: skedat, menuja dhe «Të miat» fshihen; prekja e videos (ose skeda) i nxjerr për pak */
-html body .app[data-view="feed"]:has(.feed-wrap.kr-vids:not(.pl-peek):not(.subs-on)) :is(.nav, .miat-fab) { opacity: 0 !important; pointer-events: none !important; transition: opacity .25s ease !important; }
+html body .app[data-view="feed"]:has(.feed-wrap.kr-vids:not(.pl-peek):not(.subs-on)) .nav, html body .app[data-view="feed"]:has(.feed-wrap.kr-vids:not(.pl-peek):not(.subs-on)) .miat-fab { opacity: 0 !important; pointer-events: none !important; transition: opacity .25s ease !important; }
 html body .feed-wrap.kr-vids:not(.pl-peek):not(.subs-on) .kr-tabs { opacity: 0 !important; transform: translateY(-10px); }
-html body .feed-wrap.kr-vids:not(.pl-peek):not(.subs-on) .kr-tabs * { pointer-events: none !important; }
+html body .feed-wrap.kr-vids:not(.pl-peek):not(.subs-on) .kr-tabs :where(div, button, a, span, i, b, small, em, strong, img, svg, use, path, g, circle, rect, line, polyline, polygon, input, label, p) { pointer-events: none !important; }
 
 /* Ylli: shifrat e orës në elemente të veta (rishkruhen vetëm kur ndryshojnë) */
 .py-clock b { font-weight: inherit; }
@@ -826,7 +832,7 @@ html body .nreel .nr-seek span { opacity: .95 !important; font-variant-numeric: 
 html.kr-clean .nreel .nr-seek span { opacity: .95 !important; }
 
 /* Video/Reels: asnjë buton mbi video (ekrani i plotë = dy prekje në mes) */
-html body .nreel.is-vid .reel-rail .rail-btn:is([data-nr="fs"], [data-nr="yt"]) { display: none !important; }
+html body .nreel.is-vid .reel-rail .rail-btn[data-nr="fs"], html body .nreel.is-vid .reel-rail .rail-btn[data-nr="yt"] { display: none !important; }
 
 /* Reels: asnjë tekst mbi video (si te YouTube Shorts / TikTok pa mbishkrime); burimi, titulli dhe teksti dalin te «Përshkrimi» */
 html body .feed-wrap.kr-reels .nreel.is-vid:not(.show-txt) .nr-body { display: none !important; }
@@ -874,3 +880,8 @@ html body .nreel:not(.is-vid):not(.no-ph) .nr-ph { max-height: 46%; }
 html body .nreel .nr-vid .nr-seek { opacity: 0 !important; pointer-events: none !important; transition: opacity .18s ease; }
 html body .nreel .nr-vid.paused .nr-seek { opacity: 1 !important; pointer-events: auto !important; }
 html body .nreel .nr-vid.paused .nr-seek span { opacity: .95 !important; }
+
+/* Kreu (Thëniet, Lajmet, Video, Reels): butonat anësorë vetëm me ikona; emri mbetet te aria-label; prekja ≥ 44px */
+.feed .reel-rail .rail-btn > span { display: none; }
+html .feed .reel-rail { gap: 14px !important; }
+.feed .reel-rail .rail-btn { min-width: 48px; min-height: 48px; justify-content: center; gap: 0; }

@@ -68,7 +68,7 @@
 @keyframes orbBreath { 50% { transform: scale(1.25); box-shadow: 0 0 30px #9fc6ff; } }
 
 /* ---------- Qiriri & Temjanica (një faqe) ---------- */
-#censerH { margin-top: 26px; }
+/* fikur 4.12.2026 (#censerH nuk ekziston askund në HTML/JS): #censerH { margin-top: 26px; } */
 
 /* ---------- Komboskini ---------- */
 .rope-ring { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 20px 50px rgba(60, 20, 8, .22); }
@@ -194,9 +194,9 @@
 /* ---------- Teksti i mprehtë: pa shkëlqim rreth shkronjave ----------
    teksti mbi sfonde të çelëta s'ka hije; mbi fotot dhe sfondet e errëta vetëm një hije e hollë e errët */
 body { text-shadow: none; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
-:is(.card.hero, .rr-hero, .ftile, .streak, .sp-hero, .qz-card, .name-hero, .today-card, .bap-invite, .nameday, .ch-hero, .kg-hero, .cd-hero, .sun-hero, .gr-card, .draw-stage, .match-ov) {
+.card.hero, .rr-hero.rr-hero, .ftile.ftile, .streak.streak, .sp-hero.sp-hero, .qz-card.qz-card, .name-hero.name-hero, .today-card.today-card, .bap-invite.bap-invite, .nameday.nameday, .ch-hero.ch-hero, .kg-hero.kg-hero, .cd-hero.cd-hero, .sun-hero.sun-hero, .gr-card.gr-card, .draw-stage.draw-stage, .match-ov.match-ov {
   text-shadow: 0 1px 2px rgba(0, 0, 0, .45) !important; }
-:is(.card.hero, .rr-hero, .ftile, .streak, .sp-hero, .qz-card, .name-hero, .today-card, .bap-invite, .nameday) * { text-shadow: inherit; }
+.card.hero *, .rr-hero.rr-hero *, .ftile.ftile *, .streak.streak *, .sp-hero.sp-hero *, .qz-card.qz-card *, .name-hero.name-hero *, .today-card.today-card *, .bap-invite.bap-invite *, .nameday.nameday * { text-shadow: inherit; }
 /* fusha që shkruhen dhe ikonat: pa kontur */
 input, textarea, select, svg, .rr-pin { text-shadow: none !important; }
 
@@ -1342,10 +1342,10 @@ html.ar-on .pfab { display: none !important; }
   box-shadow: 0 0 0 1px rgba(241,204,114,.4) inset, 0 10px 22px -14px rgba(30,10,5,.7); transition: transform var(--d-pop) var(--spring); }
 .gzc:active { transform: scale(.98); } .gzc:hover { transform: translateY(-2px); }
 .gzc::before { content: ""; position: absolute; inset: 0; z-index: -1; }
-.gzc-d::before { background: radial-gradient(130% 130% at 0% 0%, #4a4337 0%, #1e1c18 55%, #0d0c0a 100%); }
-.gzc-m::before { background: radial-gradient(130% 130% at 0% 0%, #2d4a6b 0%, #12233a 55%, #08101a 100%); }
-.gzc-k::before { background: radial-gradient(130% 130% at 0% 0%, #9e2424 0%, #5e1010 55%, #260505 100%); }
-.gzc-v::before { background: radial-gradient(130% 130% at 0% 0%, #8a6a1e 0%, #4a3608 55%, #1e1503 100%); }
+/* fikur 4.12.2026 (klasa gzc-d s'përdoret (karta gzc me cls është komentuar te app.js)): .gzc-d::before { background: radial-gradient(130% 130% at 0% 0%, #4a4337 0%, #1e1c18 55%, #0d0c0a 100%); } */
+/* fikur 4.12.2026 (klasa gzc-m s'përdoret): .gzc-m::before { background: radial-gradient(130% 130% at 0% 0%, #2d4a6b 0%, #12233a 55%, #08101a 100%); } */
+/* fikur 4.12.2026 (klasa gzc-k s'përdoret): .gzc-k::before { background: radial-gradient(130% 130% at 0% 0%, #9e2424 0%, #5e1010 55%, #260505 100%); } */
+/* fikur 4.12.2026 (klasa gzc-v s'përdoret): .gzc-v::before { background: radial-gradient(130% 130% at 0% 0%, #8a6a1e 0%, #4a3608 55%, #1e1503 100%); } */
 .gzc-paper { position: relative; flex: none; width: 50px; height: 62px; padding: 6px 5px 0; border-radius: 3px; display: flex; flex-direction: column; gap: 3px;
   background: linear-gradient(100deg, #f3ead6 0%, #fbf6ea 48%, #e6dbc1 52%, #f5eddb 100%); box-shadow: 0 6px 12px -4px rgba(0,0,0,.6); transform: rotate(-4deg); transition: transform var(--d-pop) var(--spring); }
 .gzc:hover .gzc-paper { transform: rotate(0) scale(1.05); }
@@ -2255,9 +2255,9 @@ section.ra-now { padding: 4px 6px; }
 :is(.ftile, .btn, .ra-go, .chip, .seg-a, .seg button, .game-cta, .list-item, .news-card, .note-card, .gzc, .kn-cta, .icon-banner, .cal-c, .nd-chip, .sb-ep, .profile-row, .lj-go, .today-geron, .sp-author):active {
   transition-duration: var(--d-press); transition-timing-function: var(--ease-in);
 }
-:is(.ra-go, .game-cta, .today-geron, .lj-go, .sp-author, .seg-a):active { scale: .965; }
+.ra-go:active, .game-cta:active, .today-geron:active, .lj-go:active, .sp-author:active, .seg-a:active { scale: .965; }
 @media (hover: hover) and (pointer: fine) {
-  :is(.ftile, .news-card, .gzc, .game-cta):hover { translate: 0 -2px; }
+  .ftile:hover, .news-card:hover, .gzc:hover, .game-cta:hover { translate: 0 -2px; }
 }
 
 /* fletët dhe dritaret që hapen nga poshtë: e njëjta sustë */
@@ -2268,7 +2268,7 @@ section.ra-now { padding: 4px 6px; }
 
 @media (prefers-reduced-motion: reduce) {
   :root { --spring: linear; --spring-soft: linear; --d-spring: .01s; --d-pop: .01s; }
-  :is(.ra-go, .game-cta, .today-geron, .lj-go, .sp-author, .seg-a):active { scale: 1; }
+  .ra-go:active, .game-cta:active, .today-geron:active, .lj-go:active, .sp-author:active, .seg-a:active { scale: 1; }
 }
 
 /* =====================================================================
@@ -2281,15 +2281,15 @@ section.ra-now { padding: 4px 6px; }
   --hl-top: inset 0 1px 0 rgba(255, 255, 255, .1);
 }
 :root[data-theme="dark"] { --sh-lift: 0 10px 28px rgba(0, 0, 0, .38); --sh-lift-hi: 0 16px 38px rgba(0, 0, 0, .48); --hl-top: inset 0 1px 0 rgba(255, 255, 255, .06); }
-:is(.tile, .radio-card, .lj-card, .game-cta, .ch-n, .icon-banner, .today-card, .kn-cta, .news-card) { border-radius: var(--r-card) !important; }
+.tile, .radio-card, .lj-card, .game-cta, .ch-n, .icon-banner, .today-card, .kn-cta, .news-card { border-radius: var(--r-card) !important; }
 :is(.ftile) { border-radius: var(--r-tile) !important; }
-:is(.fast-card, .today-geron) { border-radius: var(--r-inner) !important; }
-:is(.radio-card, .today-card, .ch-n, .icon-banner, .lj-card) { box-shadow: var(--hl-top), var(--sh-lift) !important; }
-:is(.game-cta, .kn-cta) { box-shadow: inset 0 0 0 1.5px #c9a24a, var(--sh-lift) !important; }
+.fast-card, .today-geron { border-radius: var(--r-inner) !important; }
+.radio-card, .today-card, .ch-n, .icon-banner, .lj-card { box-shadow: var(--hl-top), var(--sh-lift) !important; }
+.game-cta, .kn-cta { box-shadow: inset 0 0 0 1.5px #c9a24a, var(--sh-lift) !important; }
 .ftile { box-shadow: var(--hl-top), 0 8px 20px rgba(40, 18, 6, .16); }
 @media (hover: hover) and (pointer: fine) {
-  :is(.radio-card, .ch-n, .icon-banner, .lj-card):hover { box-shadow: var(--hl-top), var(--sh-lift-hi) !important; }
-  :is(.game-cta, .kn-cta):hover { box-shadow: inset 0 0 0 1.5px #c9a24a, var(--sh-lift-hi) !important; }
+  .radio-card:hover, .ch-n:hover, .icon-banner:hover, .lj-card:hover { box-shadow: var(--hl-top), var(--sh-lift-hi) !important; }
+  .game-cta:hover, .kn-cta:hover { box-shadow: inset 0 0 0 1.5px #c9a24a, var(--sh-lift-hi) !important; }
 }
 
 /* postimet e Facebook-ut (Radio Ngjallja, mitropolitë): emblema kur s'ka logo, shenja te karta */
@@ -2521,7 +2521,7 @@ button.set-link.nf-sys { width: 100%; font: inherit; font-size: 15px; background
 h1, h2, h3, h4 { text-wrap: balance; }
 /* titulli i faqes në qendër; kur majtas ka vetëm «Kthehu», djathtas lihet e njëjta hapësirë që titulli të jetë vërtet në mes */
 .page-head h1, .page-head h2 { text-align: center; }
-.app:not(.flex-mode) .page-head > .back-btn:first-child + :is(h1, h2):last-child { padding-right: 52px; }
+.app:not(.flex-mode) .page-head > .back-btn:first-child + h1:last-child, .app:not(.flex-mode) .page-head > .back-btn:first-child + h2:last-child { padding-right: 52px; }
 /* titujt e seksioneve: në qendër, me vija të arta nga të dy anët */
 .hub-h { justify-content: center; text-align: center; }
 .hub-h::before { content: ""; flex: 1; height: 1px; background: linear-gradient(270deg, color-mix(in srgb, var(--gold) 70%, transparent), transparent); }
@@ -2639,7 +2639,7 @@ h1, h2, h3, h4 { text-wrap: balance; }
     var(--bg) !important;
 }
 /* sipërfaqet e xhamit: mbushje e tejdukshme + kufi gradient me dritë + shkëlqim sipër + thellësi */
-:root[data-theme] :is(.btn:not(.primary), .chip, .seg, .glass, .list-item, .profile-chip, .card:not(.hero), .note-card, .news-card, .me-card, .set-link, .lj-card) {
+:root[data-theme] .btn:not(.primary), :root[data-theme] .chip.chip, :root[data-theme] .seg.seg, :root[data-theme] .glass.glass, :root[data-theme] .list-item.list-item, :root[data-theme] .profile-chip.profile-chip, :root[data-theme] .card:not(.hero), :root[data-theme] .note-card.note-card, :root[data-theme] .news-card.news-card, :root[data-theme] .me-card.me-card, :root[data-theme] .set-link.set-link, :root[data-theme] .lj-card.lj-card {
   background: linear-gradient(150deg, var(--gl-1), var(--gl-2)) padding-box,
     linear-gradient(150deg, var(--gl-b1), var(--gl-b2) 42%, color-mix(in srgb, var(--gt2) 50%, transparent)) border-box !important;
   border: 1px solid transparent !important;
@@ -2647,7 +2647,7 @@ h1, h2, h3, h4 { text-wrap: balance; }
   box-shadow: inset 0 1px 0 var(--gl-hi), inset 0 -1px 0 rgba(0, 0, 0, .06), var(--gl-sh) !important;
 }
 :root[data-theme] .chip.on { background: linear-gradient(135deg, var(--gt2), var(--gt)) !important; color: #fff !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 8px 18px -8px var(--gt) !important; }
-:root[data-theme] :is(.tile, .site-link) {
+:root[data-theme] .tile, :root[data-theme] .site-link {
   background: radial-gradient(90% 80% at 0% 0%, color-mix(in srgb, var(--gt) 24%, transparent), transparent 62%) padding-box,
     radial-gradient(70% 60% at 100% 100%, color-mix(in srgb, var(--gt2) 18%, transparent), transparent 65%) padding-box,
     linear-gradient(150deg, var(--gl-1), var(--gl-2)) padding-box,
@@ -2656,9 +2656,9 @@ h1, h2, h3, h4 { text-wrap: balance; }
   -webkit-backdrop-filter: blur(22px) saturate(175%); backdrop-filter: blur(22px) saturate(175%);
   box-shadow: inset 0 1px 0 var(--gl-hi), var(--gl-sh) !important;
 }
-:root[data-theme] :is(.tile, .site-link):active { transform: perspective(700px) rotateX(3deg) scale(.975); }
+:root[data-theme] .tile:active, :root[data-theme] .site-link:active { transform: perspective(700px) rotateX(3deg) scale(.975); }
 /* medaljonet: sfera 3D me dritë */
-:root[data-theme] :is(.tile, .site-link) > svg {
+:root[data-theme] .tile > svg, :root[data-theme] .site-link > svg {
   color: #fff !important;
   background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, .75) 0%, var(--gt2) 22%, var(--gt) 58%, color-mix(in srgb, var(--gt) 55%, #000) 100%) !important;
   box-shadow: inset 0 -3px 6px rgba(0, 0, 0, .35), inset 0 2px 3px rgba(255, 255, 255, .45), 0 0 0 4px color-mix(in srgb, var(--gt) 14%, transparent), 0 8px 16px -6px color-mix(in srgb, var(--gt) 80%, transparent) !important;
@@ -2694,7 +2694,7 @@ h1, h2, h3, h4 { text-wrap: balance; }
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), inset 0 -1px 0 rgba(0, 0, 0, .45), 0 34px 64px -30px color-mix(in srgb, var(--gt) 75%, #000), 0 12px 26px -14px rgba(0, 0, 0, .6) !important;
 }
 :root[data-theme] .today-card::after { background: radial-gradient(50% 40% at 85% 0%, color-mix(in srgb, var(--gt2) 30%, transparent), transparent 70%) !important; }
-:root[data-theme] .today-card :is(.fast-card, .today-geron) {
+:root[data-theme] .today-card .fast-card, :root[data-theme] .today-card .today-geron {
   background: linear-gradient(145deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .035)) padding-box,
     linear-gradient(145deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .06) 45%, color-mix(in srgb, var(--gt2) 60%, transparent)) border-box !important;
   border: 1px solid transparent !important; color: inherit !important;
@@ -2748,7 +2748,7 @@ h1, h2, h3, h4 { text-wrap: balance; }
 .gzb-ctl #gzInd { min-width: 150px; text-align: center; font: 600 .86rem/1.2 var(--font-ui); letter-spacing: .04em; color: var(--ink-2, inherit); }
 .gzb-ctl .gzb-next svg { transform: scaleX(-1); }
 .gzb-ctl .icon-btn[disabled] { opacity: .35; pointer-events: none; }
-.gzb-ctl.all :is(#gzPrev, #gzNext, #gzInd) { display: none; }
+.gzb-ctl.all #gzPrev, .gzb-ctl.all #gzNext, .gzb-ctl.all #gzInd { display: none; }
 .gzb-ctl .gzb-mode { min-height: 36px; padding: 0 16px; }
 /* PDF: fletë A2 horizontale (594 × 420 mm), një për çdo dy faqe, me radhën e gazetës */
 @page gzA2L { size: 594mm 420mm; margin: 0; }
@@ -2851,8 +2851,7 @@ h1, h2, h3, h4 { text-wrap: balance; }
    v3.5 — HARMONI: të gjitha kartat e errëta të aplikacionit (Shpirti, kalendari, kuizi, kanonet…)
    janë i njëjti xham i errët me dritat e temës së zgjedhur, si karta «Sot në Kishë»
    ===================================================================== */
-:root[data-theme] :is(.sp-hero, .card.hero, .rr-hero, .qz-card, .name-hero, .ch-hero, .kg-hero, .cd-hero, .sun-hero, .bap-hero, .gr-card, .bap-invite, .nameday, .game-cta, .soul-ask),
-:root[data-theme][data-palette] :is(.sp-hero, .card.hero, .rr-hero, .qz-card, .name-hero, .ch-hero, .kg-hero, .cd-hero, .sun-hero, .bap-hero, .gr-card, .bap-invite, .nameday, .game-cta, .soul-ask) {
+:root[data-theme] .sp-hero.sp-hero, :root[data-theme] .card.hero, :root[data-theme] .rr-hero.rr-hero, :root[data-theme] .qz-card.qz-card, :root[data-theme] .name-hero.name-hero, :root[data-theme] .ch-hero.ch-hero, :root[data-theme] .kg-hero.kg-hero, :root[data-theme] .cd-hero.cd-hero, :root[data-theme] .sun-hero.sun-hero, :root[data-theme] .bap-hero.bap-hero, :root[data-theme] .gr-card.gr-card, :root[data-theme] .bap-invite.bap-invite, :root[data-theme] .nameday.nameday, :root[data-theme] .game-cta.game-cta, :root[data-theme] .soul-ask.soul-ask, :root[data-theme][data-palette] .sp-hero.sp-hero, :root[data-theme][data-palette] .card.hero, :root[data-theme][data-palette] .rr-hero.rr-hero, :root[data-theme][data-palette] .qz-card.qz-card, :root[data-theme][data-palette] .name-hero.name-hero, :root[data-theme][data-palette] .ch-hero.ch-hero, :root[data-theme][data-palette] .kg-hero.kg-hero, :root[data-theme][data-palette] .cd-hero.cd-hero, :root[data-theme][data-palette] .sun-hero.sun-hero, :root[data-theme][data-palette] .bap-hero.bap-hero, :root[data-theme][data-palette] .gr-card.gr-card, :root[data-theme][data-palette] .bap-invite.bap-invite, :root[data-theme][data-palette] .nameday.nameday, :root[data-theme][data-palette] .game-cta.game-cta, :root[data-theme][data-palette] .soul-ask.soul-ask {
   background:
     radial-gradient(60% 70% at 0% 0%, color-mix(in srgb, var(--gt) 70%, transparent) 0%, transparent 70%),
     radial-gradient(55% 60% at 100% 100%, color-mix(in srgb, var(--gt2) 40%, transparent) 0%, transparent 72%),
@@ -2877,8 +2876,8 @@ h1, h2, h3, h4 { text-wrap: balance; }
     radial-gradient(70% 60% at 50% 110%, color-mix(in srgb, var(--gt) 60%, transparent) 0%, transparent 72%),
     linear-gradient(180deg, color-mix(in srgb, var(--gt) 26%, #0a0c16) 0%, #090a10 100%) !important; }
 :root[data-theme] .ftile > svg { color: color-mix(in srgb, var(--gt2) 60%, #fff) !important; filter: drop-shadow(0 0 8px color-mix(in srgb, var(--gt2) 55%, transparent)); }
-:root[data-theme] :is(.sp-hero, .game-cta, .ftile, .qz-card, .sun-hero) :is(small, .sp-verse small, .streak-sub) { color: rgba(246, 241, 230, .78) !important; }
-:root[data-theme] .sp-hero :is(.sp-greet, .eyebrow) { color: color-mix(in srgb, var(--gt2) 55%, #fff) !important; }
+:root[data-theme] .sp-hero :is(small, .sp-verse small, .streak-sub), :root[data-theme] .game-cta :is(small, .sp-verse small, .streak-sub), :root[data-theme] .ftile :is(small, .sp-verse small, .streak-sub), :root[data-theme] .qz-card :is(small, .sp-verse small, .streak-sub), :root[data-theme] .sun-hero :is(small, .sp-verse small, .streak-sub) { color: rgba(246, 241, 230, .78) !important; }
+:root[data-theme] .sp-hero .sp-greet, :root[data-theme] .sp-hero .eyebrow { color: color-mix(in srgb, var(--gt2) 55%, #fff) !important; }
 :root[data-theme] .sp-aura i { background: var(--gt) !important; }
 :root[data-theme] .sp-aura i:nth-child(2) { background: var(--gt2) !important; }
 :root[data-theme] .streak-bar i { background: linear-gradient(90deg, var(--gt), var(--gt2)) !important; box-shadow: 0 0 10px color-mix(in srgb, var(--gt2) 60%, transparent); }
@@ -2898,23 +2897,23 @@ h1, h2, h3, h4 { text-wrap: balance; }
 /* =====================================================================
    v3.5 — BUTONA 3D: dalin nga ekrani (buzë poshtë, dritë sipër, hije e thellë), shtypen si butona të vërtetë
    ===================================================================== */
-:root[data-theme] :is(.btn, .chip, .icon-btn, .seg-a, .set-link, .ra-go, .profile-chip, .th-btn, .back-btn) {
+:root[data-theme] .btn, :root[data-theme] .chip, :root[data-theme] .icon-btn, :root[data-theme] .seg-a, :root[data-theme] .set-link, :root[data-theme] .ra-go, :root[data-theme] .profile-chip, :root[data-theme] .th-btn, :root[data-theme] .back-btn {
   transition: transform .28s cubic-bezier(.3, 1.6, .5, 1), box-shadow .25s ease, filter .25s ease !important; will-change: transform; }
-:root[data-theme] :is(.btn:not(.primary), .chip:not(.on), .icon-btn, .set-link, .ra-go, .th-btn, .back-btn, .profile-chip) {
+:root[data-theme] .btn:not(.primary), :root[data-theme] .chip:not(.on), :root[data-theme] .icon-btn.icon-btn, :root[data-theme] .set-link.set-link, :root[data-theme] .ra-go.ra-go, :root[data-theme] .th-btn.th-btn, :root[data-theme] .back-btn.back-btn, :root[data-theme] .profile-chip.profile-chip {
   box-shadow: inset 0 1px 0 var(--gl-hi), inset 0 -2px 0 rgba(0, 0, 0, .08), 0 3px 0 -1px color-mix(in srgb, var(--gt) 30%, rgba(0, 0, 0, .35)), 0 10px 18px -10px color-mix(in srgb, var(--gt) 60%, rgba(0, 0, 0, .6)) !important; }
 :root[data-theme] .btn.primary, :root[data-theme] .chip.on {
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 -3px 6px rgba(0, 0, 0, .25), 0 4px 0 -1px color-mix(in srgb, var(--gt) 50%, #000), 0 16px 26px -12px color-mix(in srgb, var(--gt) 85%, transparent) !important; }
 @media (hover: hover) {
-  :root[data-theme] :is(.btn, .chip, .icon-btn, .set-link, .ra-go, .th-btn, .back-btn, .profile-chip):hover { transform: translateY(-2px); filter: brightness(1.04); }
+  :root[data-theme] .btn:hover, :root[data-theme] .chip:hover, :root[data-theme] .icon-btn:hover, :root[data-theme] .set-link:hover, :root[data-theme] .ra-go:hover, :root[data-theme] .th-btn:hover, :root[data-theme] .back-btn:hover, :root[data-theme] .profile-chip:hover { transform: translateY(-2px); filter: brightness(1.04); }
 }
-:root[data-theme] :is(.btn, .chip, .icon-btn, .seg-a, .set-link, .ra-go, .th-btn, .back-btn, .profile-chip):active {
+:root[data-theme] .btn:active, :root[data-theme] .chip:active, :root[data-theme] .icon-btn:active, :root[data-theme] .seg-a:active, :root[data-theme] .set-link:active, :root[data-theme] .ra-go:active, :root[data-theme] .th-btn:active, :root[data-theme] .back-btn:active, :root[data-theme] .profile-chip:active {
   transform: translateY(3px) scale(.98) !important; filter: brightness(.97);
   box-shadow: inset 0 2px 5px rgba(0, 0, 0, .22), 0 0 0 -1px transparent, 0 4px 8px -6px rgba(0, 0, 0, .5) !important; transition-duration: .08s !important; }
 /* pllakat dhe kartat: thellësi me buzë dhe ngritje kur preken */
-:root[data-theme] :is(.tile, .site-link, .ftile) { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1), box-shadow .3s !important; }
-:root[data-theme] :is(.tile, .site-link) { box-shadow: inset 0 1px 0 var(--gl-hi), 0 5px 0 -2px color-mix(in srgb, var(--gt) 35%, rgba(0, 0, 0, .3)), var(--gl-sh) !important; }
+:root[data-theme] .tile, :root[data-theme] .site-link, :root[data-theme] .ftile { transition: transform .35s cubic-bezier(.3, 1.6, .5, 1), box-shadow .3s !important; }
+:root[data-theme] .tile, :root[data-theme] .site-link { box-shadow: inset 0 1px 0 var(--gl-hi), 0 5px 0 -2px color-mix(in srgb, var(--gt) 35%, rgba(0, 0, 0, .3)), var(--gl-sh) !important; }
 :root[data-theme] .ftile { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 6px 0 -2px color-mix(in srgb, var(--gt) 45%, #000), 0 20px 34px -16px color-mix(in srgb, var(--gt) 70%, #000) !important; }
-:root[data-theme] :is(.tile, .site-link, .ftile):active { transform: perspective(700px) rotateX(4deg) translateY(4px) scale(.97) !important; }
+:root[data-theme] .tile:active, :root[data-theme] .site-link:active, :root[data-theme] .ftile:active { transform: perspective(700px) rotateX(4deg) translateY(4px) scale(.97) !important; }
 /* butoni kryesor: shkëlqim që kalon */
 :root[data-theme] .btn.primary { position: relative; overflow: hidden; isolation: isolate; }
 :root[data-theme] .btn.primary::after { content: ""; position: absolute; top: 0; bottom: 0; left: -70%; width: 45%; transform: skewX(-20deg); z-index: -1; pointer-events: none;
@@ -2927,14 +2926,14 @@ h1, h2, h3, h4 { text-wrap: balance; }
 @keyframes v35Rise { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
 @keyframes v35Pop { 0% { opacity: 0; transform: scale(.82) rotateX(18deg); } 70% { opacity: 1; transform: scale(1.03); } 100% { transform: none; } }
 @media (prefers-reduced-motion: no-preference) {
-  .pane.enter :is(.tile, .site-link, .ftile, .list-item, .news-card, .card, .set-link, .lj-card, .th-dot) { animation: v35Rise .55s cubic-bezier(.2, .9, .3, 1) both; }
-  .pane.enter :is(.tile, .site-link, .ftile, .th-dot):nth-child(1) { animation-delay: .02s; } .pane.enter :is(.tile, .site-link, .ftile, .th-dot):nth-child(2) { animation-delay: .06s; }
-  .pane.enter :is(.tile, .site-link, .ftile, .th-dot):nth-child(3) { animation-delay: .10s; } .pane.enter :is(.tile, .site-link, .ftile, .th-dot):nth-child(4) { animation-delay: .14s; }
-  .pane.enter :is(.tile, .site-link, .ftile, .th-dot):nth-child(5) { animation-delay: .18s; } .pane.enter :is(.tile, .site-link, .ftile, .th-dot):nth-child(6) { animation-delay: .22s; }
-  .pane.enter :is(.tile, .site-link, .ftile, .th-dot):nth-child(n+7) { animation-delay: .26s; }
+  .pane.enter .tile, .pane.enter .site-link, .pane.enter .ftile, .pane.enter .list-item, .pane.enter .news-card, .pane.enter .card, .pane.enter .set-link, .pane.enter .lj-card, .pane.enter .th-dot { animation: v35Rise .55s cubic-bezier(.2, .9, .3, 1) both; }
+  .pane.enter .tile:nth-child(1), .pane.enter .site-link:nth-child(1), .pane.enter .ftile:nth-child(1), .pane.enter .th-dot:nth-child(1) { animation-delay: .02s; } .pane.enter .tile:nth-child(2), .pane.enter .site-link:nth-child(2), .pane.enter .ftile:nth-child(2), .pane.enter .th-dot:nth-child(2) { animation-delay: .06s; }
+  .pane.enter .tile:nth-child(3), .pane.enter .site-link:nth-child(3), .pane.enter .ftile:nth-child(3), .pane.enter .th-dot:nth-child(3) { animation-delay: .10s; } .pane.enter .tile:nth-child(4), .pane.enter .site-link:nth-child(4), .pane.enter .ftile:nth-child(4), .pane.enter .th-dot:nth-child(4) { animation-delay: .14s; }
+  .pane.enter .tile:nth-child(5), .pane.enter .site-link:nth-child(5), .pane.enter .ftile:nth-child(5), .pane.enter .th-dot:nth-child(5) { animation-delay: .18s; } .pane.enter .tile:nth-child(6), .pane.enter .site-link:nth-child(6), .pane.enter .ftile:nth-child(6), .pane.enter .th-dot:nth-child(6) { animation-delay: .22s; }
+  .pane.enter .tile:nth-child(n+7), .pane.enter .site-link:nth-child(n+7), .pane.enter .ftile:nth-child(n+7), .pane.enter .th-dot:nth-child(n+7) { animation-delay: .26s; }
 }
 /* banerat e Lexo (Ikona e ditës, Kalendari, Gazetat): i njëjti xham i errët me ngjyrat e temës */
-:root[data-theme] :is(.pb, .icon-banner), :root[data-theme][data-palette] :is(.pb, .icon-banner) {
+:root[data-theme] .pb, :root[data-theme] .icon-banner, :root[data-theme][data-palette] .pb, :root[data-theme][data-palette] .icon-banner {
   background:
     radial-gradient(70% 80% at 0% 0%, color-mix(in srgb, var(--gt) 68%, transparent) 0%, transparent 70%),
     radial-gradient(60% 70% at 100% 100%, color-mix(in srgb, var(--gt2) 36%, transparent) 0%, transparent 72%),
@@ -2942,8 +2941,8 @@ h1, h2, h3, h4 { text-wrap: balance; }
   border: 1px solid rgba(255, 255, 255, .16) !important; color: #f6f1e6 !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), 0 6px 0 -2px color-mix(in srgb, var(--gt) 40%, #000), 0 22px 40px -20px color-mix(in srgb, var(--gt) 70%, #000) !important;
   transition: transform .35s cubic-bezier(.3, 1.6, .5, 1) !important; }
-:root[data-theme] :is(.pb, .icon-banner):active { transform: translateY(4px) scale(.98) !important; }
-:root[data-theme] :is(.pb, .icon-banner) :is(small) { color: rgba(246, 241, 230, .8) !important; }
+:root[data-theme] .pb:active, :root[data-theme] .icon-banner:active { transform: translateY(4px) scale(.98) !important; }
+:root[data-theme] .pb :is(small), :root[data-theme] .icon-banner :is(small) { color: rgba(246, 241, 230, .8) !important; }
 /* shiriti i navigimit: pa vijë drite të shkëputur nën emër; efekti «hover» vetëm me mi (në telefon mbetej i ngecur te butoni i prekur) */
 .nav-btn[aria-current="page"] span::after, :root[data-palette] .nav-btn[aria-current="page"] span::after { content: none !important; display: none !important; }
 @media (hover: none) { .nav-btn:hover:not([aria-current="page"]) svg, :root[data-palette] .nav-btn:hover:not([aria-current="page"]) svg { background: none !important; } }
@@ -2985,17 +2984,17 @@ html.gzfs-on, html.gzfs-on body { overflow: hidden; }
 :root[data-theme="light"] :is(.ks-cat > summary i, .mtf-open > i) { color: var(--gt) !important; }
 :root[data-theme] .ks-cat { box-shadow: 0 0 0 1px color-mix(in srgb, var(--gt2) 40%, transparent) inset, var(--gl-sh) !important; }
 :root[data-theme] .mtf-tx b { color: var(--head, var(--accent)) !important; }
-:root[data-theme] :is(.section-title, .lib-h, .mzw-year) { color: var(--head, var(--accent)) !important; }
-:root[data-theme] :is(.kn-badge.new, .kn-pos, .kn-dot, .mzw-ring.fresh) { background: linear-gradient(135deg, var(--gt2), var(--gt)) !important; }
+:root[data-theme] .section-title, :root[data-theme] .lib-h, :root[data-theme] .mzw-year { color: var(--head, var(--accent)) !important; }
+:root[data-theme] .kn-badge.new, :root[data-theme] .kn-pos.kn-pos, :root[data-theme] .kn-dot.kn-dot, :root[data-theme] .mzw-ring.fresh { background: linear-gradient(135deg, var(--gt2), var(--gt)) !important; }
 /* mbetjet: kuizi, kanonet, Shkolla, Kinemaja, Biblioteka, Etërit, skedat e Mitropolive, pllakat e Shpirtit */
 :root[data-theme] .qz-daily b { color: color-mix(in srgb, var(--gt2) 60%, #fff) !important; }
 :root[data-theme] .qz-medal i { background: linear-gradient(90deg, var(--gt) 0 33%, var(--gt2) 33% 66%, var(--gt) 66%) !important; }
 :root[data-theme] .qz-medal b { background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, .7) 0%, var(--gt2) 26%, var(--gt) 70%, color-mix(in srgb, var(--gt) 55%, #000) 100%) !important; color: #fff !important; }
-:root[data-theme] :is(.kn-badge, .kn-lang) { background: linear-gradient(135deg, var(--gt2), var(--gt)) !important; color: #fff !important; }
+:root[data-theme] .kn-badge, :root[data-theme] .kn-lang { background: linear-gradient(135deg, var(--gt2), var(--gt)) !important; color: #fff !important; }
 :root[data-theme] .sr-author { color: var(--head, var(--accent)) !important; }
 :root[data-theme] .lj-tabs a[aria-selected="true"], :root[data-theme] .lj-tabs [role="tab"][aria-selected="true"] {
   background: linear-gradient(180deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, 0) 55%), linear-gradient(135deg, var(--gt2), var(--gt)) !important; color: #fff !important; border-color: transparent !important; }
-:root[data-theme] :is(.mzw-vth, .mzw-ph) i { background: color-mix(in srgb, var(--gt) 85%, #000) !important; }
+:root[data-theme] .mzw-vth i, :root[data-theme] .mzw-ph i { background: color-mix(in srgb, var(--gt) 85%, #000) !important; }
 /* lajmet: lajmi kryesor, kategoritë, kartat e theksuara dhe të shkurtra */
 .lj-lead { position: relative; margin: 6px 0 18px; border-radius: 24px; overflow: hidden; cursor: pointer; isolation: isolate;
   background: linear-gradient(160deg, color-mix(in srgb, var(--gt, var(--accent)) 30%, #0a0c16), #08090f); color: #f6f1e6;
@@ -3931,7 +3930,7 @@ html .tc3 > .today-geron { display: flex; text-align: left; margin: 0 0 16px; bo
 .tc3.td-birth .td-read .td-md { animation: tdBloom .6s cubic-bezier(.3, 1.6, .5, 1) backwards; }
 .tc3.td-birth .td-read:nth-child(1) .td-md { animation-delay: .5s; } .tc3.td-birth .td-read:nth-child(2) .td-md { animation-delay: .57s; } .tc3.td-birth .td-read:nth-child(3) .td-md { animation-delay: .64s; }
 @keyframes tdBloom { from { transform: scale(0) rotate(-50deg); } }
-.tc3.td-birth .td-read :is(b, small) { animation: tdUp .5s cubic-bezier(.25, 1.25, .45, 1) .6s backwards; }
+.tc3.td-birth .td-read b, .tc3.td-birth .td-read small { animation: tdUp .5s cubic-bezier(.25, 1.25, .45, 1) .6s backwards; }
 .tc3.td-birth .td-svcs { animation: tdUp .55s cubic-bezier(.25, 1.25, .45, 1) .66s backwards; }
 /* prekja: medaljonet dhe butonat ulen e kthehen me sustë */
 .tc3 .td-md, .tc3 .td-svc, .tc3 .td-sa-img { transition: transform .45s cubic-bezier(.3, 1.6, .5, 1); }

@@ -1505,7 +1505,7 @@ button, a, .btn, .chip, .tile, .ftile, .list-item, .nav-btn, .medal, .cal-c, .se
   transform: scale(.955); opacity: .9; transition-duration: .08s; }
 .nav-btn[aria-current="page"] svg { animation: navPop .35s var(--spring); }
 @keyframes navPop { 40% { transform: scale(1.18) translateY(-2px); } }
-@media (hover: hover) { :is(.ftile, .tile, .news-card, .list-item):hover { filter: brightness(1.03); } }
+@media (hover: hover) { .ftile:hover, .tile:hover, .news-card:hover, .list-item:hover { filter: brightness(1.03); } }
 
 /* kursimi i baterisë: aktivizohet vetë kur bateria është e ulët (ose “Data Saver”) */
 @media (prefers-reduced-motion: reduce) { .enter > *, .reel-text, .reel-bg { animation: none !important; transition: none !important; filter: none !important; } }

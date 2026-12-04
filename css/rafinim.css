@@ -70,8 +70,8 @@ body { font-kerning: normal; font-variant-ligatures: common-ligatures; }
 /* ---------- 11. Paneli i autorit (stilet vijnë nga #au-css; :root u jep përparësi) ---------- */
 :root .au-sub, :root .au-editbar, :root .au-editbar button { font-family: var(--font-ui); }
 :root .au-q { padding-block: 8px; border-radius: 0 12px 12px 0; background: linear-gradient(90deg, rgba(201, 162, 74, .09), transparent 75%); }
-:root :is(.au-txf, .auc-paste) textarea { transition: border-color .2s, box-shadow .2s; }
-:root :is(.au-txf, .auc-paste) textarea:focus-visible { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201, 162, 74, .22); }
+:root .au-txf textarea, :root .auc-paste textarea { transition: border-color .2s, box-shadow .2s; }
+:root .au-txf textarea:focus-visible, :root .auc-paste textarea:focus-visible { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(201, 162, 74, .22); }
 
 /* ---------- 12. Fushat e formave: kursori dhe kutitë në ngjyrën e temës ---------- */
 :where(input, textarea) { caret-color: var(--accent); }
@@ -90,7 +90,7 @@ body { font-kerning: normal; font-variant-ligatures: common-ligatures; }
     linear-gradient(160deg, color-mix(in srgb, var(--gt) 30%, #0a0c16) 0%, #08090f 100%) !important;
 }
 /* panelet prej xhami brenda saj: pak hije poshtë xhamit, që teksti i bardhë të mos humbasë mbi dritë */
-:root[data-theme] .today-card :is(.fast-card, .today-geron) {
+:root[data-theme] .today-card .fast-card, :root[data-theme] .today-card .today-geron {
   background: linear-gradient(145deg, rgba(255, 255, 255, .08), rgba(10, 8, 6, .36)) padding-box,
     linear-gradient(145deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .06) 45%, color-mix(in srgb, var(--gt2) 60%, transparent)) border-box !important;
 }
@@ -129,11 +129,10 @@ body { font-kerning: normal; font-variant-ligatures: common-ligatures; }
 /* ---------- 18. Lëvizja e butë: vetëm opacity + transform, dhe pak elemente njëherësh ---------- */
 /* hyrja një nga një vetëm për 12 të parat; listat e gjata (Psaltiri, librat) shfaqen menjëherë, pa qindra animacione */
 @media (prefers-reduced-motion: no-preference) {
-  .pane.enter :is(.tile, .site-link, .ftile, .news-card, .card, .set-link, .lj-card, .th-dot):nth-child(n+13),
-  .pane.enter li:nth-child(n+13) > .list-item, .pane.enter .kl-i:nth-child(n+13), .pane.enter .fb-book:nth-child(n+13) { animation: none; }
+  .pane.enter .tile:nth-child(n+13), .pane.enter .site-link:nth-child(n+13), .pane.enter .ftile:nth-child(n+13), .pane.enter .news-card:nth-child(n+13), .pane.enter .card:nth-child(n+13), .pane.enter .set-link:nth-child(n+13), .pane.enter .lj-card:nth-child(n+13), .pane.enter .th-dot:nth-child(n+13), .pane.enter li:nth-child(n+13) > .list-item, .pane.enter .kl-i:nth-child(n+13), .pane.enter .fb-book:nth-child(n+13) { animation: none; }
 }
 /* shtypja: shkallëzim i shpejtë pa filter (filtri rivizaton gjithë elementin në çdo kuadër) */
-:root[data-theme] :is(.tile, .site-link, .ftile):active { filter: none; }
+:root[data-theme] .tile:active, :root[data-theme] .site-link:active, :root[data-theme] .ftile:active { filter: none; }
 
 /* ===================== Shiriti i navigimit (v3.5.15): medaljon që pluskon, ikona të reja, hapet/mbyllet ===================== */
 .nav { position: relative; }
@@ -344,7 +343,7 @@ img { object-position: 50% 0% !important; }
 /* ---------- Shpejtësia: faqja hyn menjëherë, një herë, pa pritje ---------- */
 .enter > * { animation: fsIn .2s cubic-bezier(.2, .8, .2, 1) both !important; animation-delay: 0s !important; }
 .pane-main.enter > .reader, .pane-main.enter > .page-head, .pane-main.art-open.enter > .article { animation: fsIn .2s cubic-bezier(.2, .8, .2, 1) both !important; animation-delay: 0s !important; }
-.pane.enter :is(.tile, .site-link, .ftile, .list-item, .news-card, .card, .set-link, .lj-card, .th-dot, .kl-i, .fb-book) { animation: none !important; }
+.pane.enter .tile, .pane.enter .site-link, .pane.enter .ftile, .pane.enter .list-item, .pane.enter .news-card, .pane.enter .card, .pane.enter .set-link, .pane.enter .lj-card, .pane.enter .th-dot, .pane.enter .kl-i, .pane.enter .fb-book { animation: none !important; }
 .greet { animation: none !important; }
 @keyframes fsIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 /* prekja: pa vonesën e zmadhimit me dy prekje, pa ndriçimin gri të sistemit */
@@ -463,7 +462,7 @@ a, button, [role="button"], [role="radio"], [role="tab"], summary, label, .tile,
 
 /* Dyert dhe hyrjet e shpejta marrin ngjyrën e temës së zgjedhur (pa temë: bordoja origjinale) */
 :root[data-palette] { --pm1: color-mix(in srgb, var(--sig) 56%, #12060a); --pm2: color-mix(in srgb, var(--sig) 26%, #0b0507); --pm3: color-mix(in srgb, var(--sig) 12%, #050304); }
-:root[data-palette] :is(.door, .qk) {
+:root[data-palette] .door, :root[data-palette] .qk {
   background: radial-gradient(130% 100% at 0% 0%, color-mix(in srgb, var(--sig-2) 22%, transparent), transparent 58%), linear-gradient(162deg, var(--pm1) 0%, var(--pm2) 58%, var(--pm3) 100%);
   border-color: color-mix(in srgb, var(--sig-2) 32%, transparent);
   box-shadow: inset 0 1px 0 rgba(255, 236, 200, .14), 0 12px 26px -14px color-mix(in srgb, var(--sig) 55%, #000); }

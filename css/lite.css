@@ -21,17 +21,17 @@ html.lite .ax-veil, html.lite .ax-veil.lite { -webkit-backdrop-filter: none !imp
 html.lite .ax-sheet .ax-x { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(16, 18, 20, .6); }
 html.lite .ax-sheet.behind, html.lite .ax-sheet.fm.behind { filter: none !important; opacity: .12; }
 html.lite .ax-under { filter: none !important; transform: none !important; transition: none !important; }
-html.lite .ax-necks { display: none; }
+/* fikur 4.12.2026 (klasa ax-necks s'përdoret askund): html.lite .ax-necks { display: none; } */
 /* materiali i gjallë mbetet me ngjyrat e veta, por pa lëvizje */
-html.lite i.fx-liquid::before, html.lite i.fx-liquid::after { animation: none !important; }
+/* fikur 4.12.2026 (i mbuluar: i njëjti përzgjedhës me të njëjtën deklaratë më poshtë): html.lite i.fx-liquid::before, html.lite i.fx-liquid::after { animation: none !important; } */
 /* hijet e vizatuara me filtër (drop-shadow) mbi forma organike: jashtë */
 html.lite .v8-unit.v8-budded, html.lite .fx-skin .fx-fills, html.lite .fx-xfer .fx-mat { filter: none !important; }
 html.lite .fx-xfer { display: none !important; }
 /* kartat jashtë ekranit të parë: qoshe organike statike në vend të formës së llogaritur */
 html.lite .fx-skin-lite:not(#x) { border-radius: 26px 19px 24px 21px / 22px 26px 19px 24px !important; }
 /* shtypja: ngjeshje e vogël pa sustë (zëvendëson shtresën e prekjes) */
-html.lite :is(.door, .qk, .tile, .list-item, .kn-card, .lj-card, .hub-card, .gzc, .nav-btn, .chip, .btn):active { scale: .97; }
-@media (prefers-reduced-motion: reduce) { html.lite :is(.door, .qk, .tile, .list-item, .kn-card, .lj-card, .hub-card, .gzc, .nav-btn, .chip, .btn):active { scale: none; } }
+html.lite .door:active, html.lite .qk:active, html.lite .tile:active, html.lite .list-item:active, html.lite .kn-card:active, html.lite .lj-card:active, html.lite .hub-card:active, html.lite .gzc:active, html.lite .nav-btn:active, html.lite .chip:active, html.lite .btn:active { scale: .97; }
+@media (prefers-reduced-motion: reduce) { html.lite .door:active, html.lite .qk:active, html.lite .tile:active, html.lite .list-item:active, html.lite .kn-card:active, html.lite .lj-card:active, html.lite .hub-card:active, html.lite .gzc:active, html.lite .nav-btn:active, html.lite .chip:active, html.lite .btn:active { scale: none; } }
 
 /* =====================================================================
    Telefonat (prekje): pa turbullim, pa përzierje, hije të vogla.
@@ -87,7 +87,7 @@ html.lite :is(.door, .qk, .tile, .list-item, .kn-card, .lj-card, .hub-card, .gzc
   html:not(#x) .ax-sheet.fm { will-change: auto; }
 
   /* kartat e mbyllura në vetvete: pa shtrirje vizatimi jashtë kutisë (medaljonet .v8-bud / [data-bud] përjashtohen) */
-  :is(.card, .list-item, .kn-card, .lj-card, .hub-card, .gzc):not(.v8-bud):not([data-bud]):not(.fx-skin-card):not(:has(.v8-bud, [data-bud])) {
+  .card:not(.v8-bud):not([data-bud]):not(.fx-skin-card):not(:has(.v8-bud, [data-bud])), .list-item:not(.v8-bud):not([data-bud]):not(.fx-skin-card):not(:has(.v8-bud, [data-bud])), .kn-card:not(.v8-bud):not([data-bud]):not(.fx-skin-card):not(:has(.v8-bud, [data-bud])), .lj-card:not(.v8-bud):not([data-bud]):not(.fx-skin-card):not(:has(.v8-bud, [data-bud])), .hub-card:not(.v8-bud):not([data-bud]):not(.fx-skin-card):not(:has(.v8-bud, [data-bud])), .gzc:not(.v8-bud):not([data-bud]):not(.fx-skin-card):not(:has(.v8-bud, [data-bud])) {
     contain: layout paint; }
 }
 
