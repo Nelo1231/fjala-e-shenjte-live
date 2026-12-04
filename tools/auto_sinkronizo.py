@@ -35,7 +35,7 @@ DONE = os.path.join(INBOX, "_perpunuar")
 DST = os.path.join(ROOT, "img", "apostujt")
 IMAZHET = os.path.join(ROOT, "data", "imazhet.json")
 LIVE = os.path.join(ROOT, "dist", "github_live")
-UPD = r"C:\Desktop\perditesime-app\update.json"
+UPD = r"C:\Desktop\Fjala e shenjtë\_materiale\perditesime-app\update.json"
 LOG = os.path.join(ROOT, "dist", "auto_sinkronizo.log")
 EXTS = (".jpg", ".jpeg", ".png", ".webp")
 IG_SCRIPT = r"C:\Users\MINUE\merr_sot.py"
@@ -419,7 +419,7 @@ def fetch_live():
     except Exception as exc:
         log(f"Playlistat: GABIM ({exc.__class__.__name__})")
     try:
-        import merr_reels               # reels: Shorts-et dhe videot e fundit të kanaleve zyrtare (çdo 6 orë)
+        import merr_reels               # reels: Shorts-et dhe videot e fundit të kanaleve zyrtare (çdo orë)
         log(merr_reels.main())
     except Exception as exc:
         log(f"Reels: GABIM ({exc.__class__.__name__})")
