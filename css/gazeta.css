@@ -1,0 +1,272 @@
+/* =====================================================================
+   GAZETA v4 — faqe gazete e shtypur që rrjedh sipas ekranit (#/gazeta, gazetat e javës) dhe kioska (#/gazetat).
+   Vetëm CSS: pa backdrop-filter, pa hije të mëdha, pa animacione të vazhdueshme. Faqet e gjata: content-visibility.
+   ===================================================================== */
+
+/* ---------- ngjyrat e letrës (e çelët / e errët) dhe të çdo gazete ---------- */
+.gzn-host, .gzs-p {
+  --np: #f4efe3; --np2: #e9e1cd; --ink: #1d1813; --ink2: #4b4034; --ink3: #7a6c5a;
+  --rule: #1d1813; --hair: rgba(29, 24, 19, .2); --acc: #8b1a1a; --mc: #15110c;
+  --mff: "UnifrakturMaguntia", "Old English Text MT", serif; --mfw: 400; --mlh: 1; --ms: 1; --mtt: none; --mls: 0;
+  --body: "Old Standard TT", "EB Garamond", Georgia, serif;
+  --head: "Playfair Display", "EB Garamond", Georgia, serif;
+}
+[data-paper="mitro"] { --acc: #23466e; --mc: #1c3a5e; --mff: "Playfair Display", Georgia, serif; --mfw: 900; --mlh: 1.04; --ms: .64; }
+[data-paper="fanar"] { --acc: #7d1222; --mc: #6e0f1d; --mff: "Cinzel", "Playfair Display", Georgia, serif; --mfw: 700; --mlh: 1.08; --ms: .56; }
+[data-paper="kishat"] { --acc: #1d5240; --mc: #174434; --mff: "Cinzel", "Playfair Display", Georgia, serif; --mfw: 700; --mlh: 1.08; --ms: .56; }
+[data-paper="vatikan"] { --acc: #84600f; --mc: #6d4f0b; --mff: "Old Standard TT", Georgia, serif; --mfw: 700; --mlh: 1.06; --ms: .56; --mtt: uppercase; --mls: .06em; }
+
+html[data-theme="dark"] :is(.gzn-host, .gzs-p) {
+  --np: #1f1c17; --np2: #2a261f; --ink: #ece4d3; --ink2: #cbbfa9; --ink3: #9e917c;
+  --rule: #d8cdb8; --hair: rgba(236, 228, 211, .2); --acc: #e2917f; --mc: #f1e8d6;
+}
+html[data-theme="dark"] [data-paper="mitro"] { --acc: #94b6e2; --mc: #a9c6ec; }
+html[data-theme="dark"] [data-paper="fanar"] { --acc: #eb9d8f; --mc: #f0b3a6; }
+html[data-theme="dark"] [data-paper="kishat"] { --acc: #8fd0b2; --mc: #a5dcc2; }
+html[data-theme="dark"] [data-paper="vatikan"] { --acc: #e4c46c; --mc: #ecd28a; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) :is(.gzn-host, .gzs-p) {
+    --np: #1f1c17; --np2: #2a261f; --ink: #ece4d3; --ink2: #cbbfa9; --ink3: #9e917c;
+    --rule: #d8cdb8; --hair: rgba(236, 228, 211, .2); --acc: #e2917f; --mc: #f1e8d6;
+  }
+  html:not([data-theme="light"]) [data-paper="mitro"] { --acc: #94b6e2; --mc: #a9c6ec; }
+  html:not([data-theme="light"]) [data-paper="fanar"] { --acc: #eb9d8f; --mc: #f0b3a6; }
+  html:not([data-theme="light"]) [data-paper="kishat"] { --acc: #8fd0b2; --mc: #a5dcc2; }
+  html:not([data-theme="light"]) [data-paper="vatikan"] { --acc: #e4c46c; --mc: #ecd28a; }
+}
+
+/* letra: ton gazete me kokërr të lehtë (vetëm gradientë, pa foto) */
+.gzn, .gzs-sheet {
+  background-color: var(--np);
+  background-image:
+    radial-gradient(120% 60% at 50% 0%, rgba(255, 255, 255, .22), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(90, 60, 20, .03) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(90, 60, 20, .022) 0 1px, transparent 1px 4px);
+  color: var(--ink);
+}
+html[data-theme="dark"] :is(.gzn, .gzs-sheet) { background-image: repeating-linear-gradient(0deg, rgba(255, 245, 220, .018) 0 1px, transparent 1px 3px); }
+@media (prefers-color-scheme: dark) { html:not([data-theme="light"]) :is(.gzn, .gzs-sheet) { background-image: repeating-linear-gradient(0deg, rgba(255, 245, 220, .018) 0 1px, transparent 1px 3px); } }
+
+/* ---------- mbajtësi ---------- */
+.gzn-host { container-type: inline-size; padding: 0 0 24px; }
+.gzn-host svg { width: 18px; height: 18px; }
+.gzn-wait { min-height: 50vh; display: grid; place-items: center; background: var(--np); color: var(--ink2); border-radius: 2px; font: italic 16px/1.4 var(--body); }
+.gzn-wait p { margin: 0; }
+
+/* ---------- gazetat e së njëjtës familje (mitropolitë, kishat) ---------- */
+.gzn-papers { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 8px; scrollbar-width: none; }
+.gzn-papers::-webkit-scrollbar { display: none; }
+.gzn-papers a { flex: none; padding: 8px 13px; border: 1px solid var(--hair); border-radius: 3px; background: var(--np); color: var(--ink); font: 700 13.5px/1.1 var(--head); text-decoration: none; }
+.gzn-papers a[aria-current] { background: var(--mc); border-color: var(--mc); color: var(--np); }
+
+/* ---------- shiriti i numrave ---------- */
+.gzn-ed { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; margin: 6px 0 10px; }
+.gzn-ed-b { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px 0 10px; border: 1px solid var(--hair); border-radius: 22px;
+  background: var(--np); color: var(--ink); font: 600 13px/1.2 var(--font-ui, system-ui, sans-serif); text-decoration: none; }
+.gzn-ed-b.r { justify-self: end; padding: 0 10px 0 14px; }
+.gzn-ed-b.r svg { transform: scaleX(-1); }
+.gzn-ed-b.off { opacity: .32; pointer-events: none; }
+.gzn-ed-c { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1.5px solid var(--acc); border-radius: 22px; background: var(--np); color: var(--ink); cursor: pointer; text-align: left; }
+.gzn-ed-c svg { color: var(--acc); }
+.gzn-ed-c span { display: flex; flex-direction: column; line-height: 1.15; }
+.gzn-ed-c b { font: 700 14px/1.1 var(--head); }
+.gzn-ed-c small { font: italic 11.5px/1.2 var(--body); color: var(--ink2); }
+@container (max-width: 470px) {
+  .gzn-ed-b span { display: none; }
+  .gzn-ed-b, .gzn-ed-b.r { width: 44px; padding: 0; justify-content: center; }
+}
+
+/* ---------- kalendari i numrave ---------- */
+.gzn-calbox { margin: 0 0 12px; padding: 12px; border: 1px solid var(--hair); border-radius: 12px; background: var(--np); color: var(--ink); }
+.gzn-cals { display: grid; gap: 14px 18px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
+.gzn-cal > b { display: block; margin: 0 0 6px; text-align: center; font: 700 15px/1.2 var(--head); text-transform: capitalize; }
+.gzn-cal-g { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; text-align: center; }
+.gzn-cal-g em { font: 700 10px/1.6 var(--font-ui, system-ui, sans-serif); font-style: normal; letter-spacing: .04em; color: var(--ink3); }
+.gzn-cal-g :is(span, a) { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; font: 13px/1 var(--font-ui, system-ui, sans-serif); }
+.gzn-cal-g span { color: var(--ink3); opacity: .45; }
+.gzn-cal-g a { color: var(--ink); font-weight: 700; text-decoration: none; background: color-mix(in srgb, var(--acc) 15%, transparent); }
+.gzn-cal-g a[aria-current] { background: var(--acc); color: var(--np); }
+.gzn-ark-go { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 12px 0 0; padding: 10px; border-top: 1px solid var(--hair); color: var(--acc); font: 700 13px/1.2 var(--font-ui, system-ui, sans-serif); text-decoration: none; }
+
+/* ---------- letra e gazetës ---------- */
+.gzn { margin: 0 0 12px; padding: 16px 14px 18px; border-radius: 2px; font: 400 17px/1.56 var(--body);
+  box-shadow: 0 0 0 1px var(--hair), 0 10px 18px -14px rgba(0, 0, 0, .5); }
+@container (min-width: 700px) { .gzn { padding: 26px 30px 28px; } }
+.gzn a { color: inherit; text-decoration: none; }
+.gzn-page { scroll-margin-top: 70px; }
+.gzn-page + .gzn-page { margin-top: 30px; }
+.gzn-page:not(.gzn-front) { content-visibility: auto; contain-intrinsic-size: auto 1600px; }
+.gzn-art, .gzn-lead { scroll-margin-top: 70px; }
+.gzn-hit { animation: gznHit 1.4s ease-out 1; }
+@keyframes gznHit { from { box-shadow: 0 0 0 4px color-mix(in srgb, var(--acc) 45%, transparent); } to { box-shadow: 0 0 0 4px transparent; } }
+
+/* koka */
+.gzn-mast { display: grid; grid-template-columns: 1fr 1fr; grid-template-areas: "t t" "tag tag" "l r" "f f"; gap: 8px 10px; text-align: center; }
+.gzn-title { grid-area: t; margin: 2px 0 0; color: var(--mc); font-family: var(--mff); font-weight: var(--mfw); line-height: var(--mlh); text-transform: var(--mtt); letter-spacing: var(--mls); font-size: calc(44px * var(--ms)); font-size: calc(clamp(36px, 12.6cqi, 92px) * var(--ms)); text-wrap: balance; overflow-wrap: anywhere; }
+[data-paper="dita"] .gzn-title { white-space: nowrap; overflow-wrap: normal; }
+.gzn-tag { grid-area: tag; margin: 0; padding: 4px 0; border-top: 1px solid var(--rule); font: italic 13px/1.35 var(--body); color: var(--ink2); }
+.gzn-ear { display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 7px 8px; border: 1px solid var(--hair); font-size: 12.5px; line-height: 1.3; }
+.gzn-ear.l { grid-area: l; } .gzn-ear.r { grid-area: r; }
+.gzn-ear b { font: 700 9.5px/1.2 var(--body); letter-spacing: .16em; text-transform: uppercase; color: var(--acc); }
+.gzn-ear span { font-style: italic; }
+.gzn-ear small { font-size: 11px; color: var(--ink3); }
+.gzn-folio { grid-area: f; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 5px 2px; border-top: 3px double var(--rule); border-bottom: 3px double var(--rule);
+  font: 700 10.5px/1.3 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--ink2); }
+@container (max-width: 520px) { .gzn-folio { justify-content: center; text-align: center; } }
+@container (min-width: 720px) {
+  .gzn-mast { grid-template-columns: minmax(150px, 1fr) auto minmax(150px, 1fr); grid-template-areas: "l t r" "tag tag tag" "f f f"; align-items: center; gap: 10px 18px; }
+  .gzn-title { font-size: calc(clamp(56px, 9.5cqi, 104px) * var(--ms)); }
+  .gzn-ear { min-height: 84px; }
+}
+.gzn-note { margin: 12px 0 0; padding: 7px 10px; border-left: 3px solid var(--acc); background: color-mix(in srgb, var(--acc) 8%, transparent); font: italic 14px/1.4 var(--body); }
+
+/* faqja 1 */
+.gzn-fp { display: grid; gap: 22px; margin-top: 16px; }
+@container (min-width: 780px) {
+  .gzn-fp { grid-template-columns: minmax(0, 2.3fr) minmax(220px, 1fr); gap: 26px; }
+  .gzn-rail { padding-left: 22px; border-left: 1px solid var(--hair); }
+}
+.gzn-main { min-width: 0; }
+.gzn-hl { margin: 2px 0 12px; font: 900 30px/1.08 var(--head); font-size: clamp(27px, 6.6cqi, 50px); text-wrap: balance; hyphens: none; }
+.gzn-lead .gzn-kick { margin-bottom: 4px; }
+.gzn-empty { margin: 10px 0; font: italic 17px/1.5 var(--body); color: var(--ink2); text-align: center; }
+
+.gzn-kick { display: flex; flex-wrap: wrap; gap: 0 8px; margin: 0 0 3px; font: 700 10.5px/1.45 var(--body); letter-spacing: .13em; text-transform: uppercase; color: var(--ink3); }
+.gzn-kick b { color: var(--acc); font-weight: 700; }
+.gzn-kick > * + *::before { content: "·"; margin-right: 8px; color: var(--ink3); }
+
+/* fotot: asnjë nuk pritet (contain); mbishkrimi poshtë */
+.gzn-fig { margin: 0 0 12px; break-inside: avoid; }
+.gzn-fig img { display: block; width: 100%; height: auto; max-height: 72vh; object-fit: contain; background: var(--np2); cursor: zoom-in; }
+.gzn-fig.big img { max-height: 78vh; }
+.gzn-fig.w img { max-height: 560px; }
+@container (min-width: 900px) { .gzn-fig.w { max-width: 760px; margin-left: auto; margin-right: auto; } }
+.gzn-fig figcaption { padding: 4px 0 5px; border-bottom: 1px solid var(--hair); font: italic 12px/1.3 var(--body); color: var(--ink3); }
+html[data-theme="dark"] .gzn-fig img { filter: brightness(.92); }
+.gzn-gal { display: flex; gap: 4px; overflow-x: auto; margin: 10px 0 4px; padding-bottom: 4px; scrollbar-width: thin; }
+.gzn-gal:empty { display: none; }
+.gzn-gal img { flex: none; height: 96px; width: auto; max-width: 70%; background: var(--np2); cursor: zoom-in; }
+.gzn-gal-n { flex: none; min-width: 64px; border: 1px solid var(--hair); background: var(--np2); color: var(--ink); font: 700 14px/1 var(--head); cursor: pointer; }
+
+/* teksti */
+.gzn-tx p { margin: 0 0 .55em; text-align: justify; hyphens: manual; overflow-wrap: break-word; }
+.gzn-tx p + p { text-indent: 1.2em; }
+.gzn-tx p.dc::first-letter { float: left; margin: .05em .08em 0 0; font: 900 3.35em/.8 var(--head); color: var(--acc); }
+.gzn-tx.cols { columns: 2 15em; column-gap: 24px; column-rule: 1px solid var(--hair); }
+.gzn-cs { columns: 3 16em; column-gap: 26px; column-rule: 1px solid var(--hair); }
+.gzn-sub { margin: .7em 0 .4em; font: 700 1.05em/1.25 var(--head); break-after: avoid; text-align: left; }
+.gzn-pq { margin: 16px auto; max-width: 34em; padding: 12px 6px 10px; border-top: 3px double var(--rule); border-bottom: 1px solid var(--rule); text-align: center; }
+.gzn-pq p { margin: 0; font: italic 400 1.28em/1.38 var(--body); color: var(--acc); text-wrap: balance; }
+.gzn-pq::before { content: "❦"; display: block; margin: -4px 0 4px; font-size: 14px; color: var(--ink3); }
+
+.gzn-j { display: inline-block; margin: 6px 0 0; padding: 6px 0; border: 0; background: none; color: var(--acc); cursor: pointer;
+  font: 700 12px/1.2 var(--body); letter-spacing: .1em; text-transform: uppercase; }
+
+/* tre shkrimet e tjera të faqes 1 */
+.gzn-tops { display: grid; gap: 16px 22px; margin-top: 20px; padding-top: 12px; border-top: 2px solid var(--rule); grid-template-columns: repeat(auto-fit, minmax(min(100%, 14em), 1fr)); }
+.gzn-teaser { min-width: 0; }
+.gzn-teaser .gzn-fig { margin-bottom: 8px; }
+.gzn-teaser .gzn-fig img { max-height: 260px; }
+.gzn-teaser p { margin: 0; font-size: .92em; line-height: 1.5; text-align: justify; hyphens: manual; }
+
+/* shtylla anësore: përmbajtja dhe shkurtimisht */
+.gzn-rail h3 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font: 700 10.5px/1.2 var(--body); letter-spacing: .18em; text-transform: uppercase; color: var(--acc); }
+.gzn-rail h3::before, .gzn-rail h3::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+.gzn-toc ol, .gzn-briefs ul { list-style: none; margin: 0; padding: 0; }
+.gzn-toc button { display: flex; align-items: baseline; gap: 6px; width: 100%; min-height: 36px; padding: 5px 0; border: 0; background: none; color: var(--ink); cursor: pointer; text-align: left; font: 400 15px/1.3 var(--body); }
+.gzn-toc i { flex: 1; border-bottom: 1px dotted var(--ink3); transform: translateY(-4px); min-width: 12px; }
+.gzn-toc b { font: 700 15px/1 var(--head); }
+.gzn-toc p { margin: 6px 0 18px; font: italic 12.5px/1.3 var(--body); color: var(--ink3); text-align: center; }
+.gzn-briefs li + li { border-top: 1px solid var(--hair); }
+.gzn-briefs button { display: flex; flex-direction: column; gap: 3px; width: 100%; padding: 9px 0; border: 0; background: none; color: var(--ink); cursor: pointer; text-align: left; }
+.gzn-briefs b { font: 700 15.5px/1.25 var(--head); text-wrap: pretty; }
+.gzn-briefs small { font: italic 12px/1.3 var(--body); color: var(--ink3); }
+
+/* faqet e brendshme */
+.gzn-run { display: grid; grid-template-columns: 1fr auto 1fr; align-items: baseline; gap: 10px; margin: 0 0 12px; padding: 0 0 5px; border-bottom: 1px solid var(--rule);
+  font: 700 10.5px/1.3 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--ink2); }
+.gzn-run span:last-child { text-align: right; }
+.gzn-run b { font-weight: 400; font-style: italic; text-transform: none; letter-spacing: .02em; }
+@container (max-width: 540px) { .gzn-run { grid-template-columns: 1fr 1fr; } .gzn-run b { display: none; } }
+.gzn-sec { margin: 0 0 16px; padding: 7px 0 6px; border-top: 3px double var(--rule); border-bottom: 1px solid var(--rule); text-align: center; }
+.gzn-sec span { display: block; font: 900 26px/1.1 var(--head); font-size: clamp(23px, 5cqi, 36px); text-wrap: balance; }
+.gzn-sec small { display: block; margin-top: 2px; font: italic 12.5px/1.3 var(--body); letter-spacing: .08em; color: var(--ink3); }
+
+.gzn-art { min-width: 0; }
+.gzn-art.w { margin: 0 0 22px; padding-top: 12px; border-top: 2px solid var(--rule); }
+.gzn-page > .gzn-sec + .gzn-art.w, .gzn-sec + .gzn-art.w { border-top: 0; padding-top: 0; }
+.gzn-h { margin: 0 0 8px; font: 700 21px/1.2 var(--head); text-wrap: balance; hyphens: none; }
+.gzn-art.w .gzn-h { font-size: 25px; font-size: clamp(23px, 4.2cqi, 34px); line-height: 1.14; }
+.gzn-art.cont .gzn-h { font-size: 19px; }
+.gzn-art.cont:not(.w) .gzn-tx { columns: 3 16em; column-gap: 26px; column-rule: 1px solid var(--hair); }
+.gzn-art.cont { margin: 0 0 22px; }
+.gzn-grid { display: grid; gap: 4px 24px; margin: 0 0 22px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16em), 1fr)); }
+.gzn-grid .gzn-art { padding-top: 12px; border-top: 1px solid var(--rule); }
+.gzn-grid .gzn-tx p { font-size: .95em; }
+.gzn-af { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0 0; padding-top: 5px; border-top: 1px dotted var(--hair); font: italic 12px/1.35 var(--body); color: var(--ink3); }
+.gzn-af a { text-decoration: underline dotted; text-underline-offset: 2px; }
+.gzn-share { flex: none; display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--hair); border-radius: 50%; background: none; color: var(--ink2); cursor: pointer; }
+.gzn-share svg { width: 16px; height: 16px; }
+
+/* mbyllja e numrit */
+.gzn-colo { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-top: 26px; padding-top: 7px; border-top: 3px double var(--rule);
+  font: 700 10.5px/1.3 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--ink2); }
+.gzn-sign { font-style: italic; text-transform: none; letter-spacing: .04em; }
+
+.gzn-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 12px 0 4px; }
+.gzn-acts .btn { display: inline-flex; align-items: center; gap: 8px; }
+
+/* telefon: tekst pak më i vogël, kolonat bien vetë në një */
+@container (max-width: 420px) {
+  .gzn { font-size: 16.5px; padding: 14px 12px 16px; }
+  .gzn-tx p { text-align: left; }
+}
+
+/* ---------- arkiva ---------- */
+.gzn-ark { display: flex; flex-direction: column; gap: 12px; }
+.gzn-q { display: flex; gap: 8px; }
+.gzn-q input { flex: 1; min-width: 0; min-height: 46px; padding: 0 14px; border: 1px solid var(--hair); border-radius: 23px; background: var(--np); color: var(--ink); font: 16px/1.2 var(--body); }
+.gzn-res { display: flex; flex-direction: column; gap: 8px; }
+.gzn-res-n { margin: 0; font: italic 13px/1.3 var(--body); color: var(--ink3); }
+.gzn-hit-r { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; border: 1px solid var(--hair); border-radius: 4px; background: var(--np); color: var(--ink); cursor: pointer; }
+.gzn-hit-r small { font: 700 10.5px/1.3 var(--body); letter-spacing: .1em; text-transform: uppercase; color: var(--ink3); }
+.gzn-hit-r b { font: 700 16px/1.25 var(--head); }
+.gzn-hit-r span { font: 14px/1.4 var(--body); color: var(--ink2); }
+.gzn-hit-r em { align-self: flex-start; font: 700 12px/1.3 var(--body); font-style: normal; color: var(--acc); }
+.gzn-ark-l { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+.gzn-ark-l a { display: flex; align-items: baseline; gap: 10px; padding: 10px 12px; border: 1px solid var(--hair); border-radius: 4px; background: var(--np); color: var(--ink); text-decoration: none; }
+.gzn-ark-l b { font: 700 15px/1.2 var(--head); color: var(--acc); }
+.gzn-ark-l span { flex: 1; font: 14px/1.3 var(--body); }
+.gzn-ark-l em { font: italic 12px/1.2 var(--body); color: var(--ink3); }
+
+/* =====================================================================
+   KIOSKA — #/gazetat
+   ===================================================================== */
+.gzs { display: grid; gap: 18px 16px; margin: 10px 0 22px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); }
+.gzs-p { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.gzs-p.big { grid-column: 1 / -1; }
+.gzs-sheet { position: relative; display: flex; flex-direction: column; gap: 7px; padding: 10px 14px 14px; border-top: 5px solid var(--mc); border-radius: 2px; text-decoration: none;
+  box-shadow: 0 0 0 1px var(--hair), 0 10px 16px -12px rgba(0, 0, 0, .5); transition: transform .18s ease; }
+.gzs-sheet:active { transform: scale(.985); }
+@media (hover: hover) { .gzs-sheet:hover { transform: translateY(-2px); } }
+.gzs-folio { display: flex; justify-content: space-between; gap: 8px; padding-bottom: 4px; border-bottom: 1px solid var(--hair); font: 700 9.5px/1.25 var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--ink2); }
+.gzs-mast { display: block; text-align: center; color: var(--mc); font-family: var(--mff); font-weight: var(--mfw); line-height: var(--mlh); text-transform: var(--mtt); letter-spacing: var(--mls); font-size: calc(46px * var(--ms)); text-wrap: balance; }
+.gzs-p.big .gzs-mast { font-size: calc(clamp(44px, 10vw, 78px) * var(--ms)); }
+.gzs-tag { display: block; padding: 4px 0; border-top: 3px double var(--rule); border-bottom: 1px solid var(--rule); text-align: center; font: italic 12.5px/1.35 var(--body); color: var(--ink2); }
+.gzs-head { display: block; font: 700 17px/1.22 var(--head); text-wrap: balance; text-align: center; color: var(--ink); }
+.gzs-p.big .gzs-head { font-size: clamp(18px, 3vw, 26px); }
+.gzs-lines { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; height: 34px; }
+.gzs-lines i { background: repeating-linear-gradient(180deg, var(--hair) 0 2px, transparent 2px 6px); }
+.gzs-new { position: absolute; top: 8px; right: 8px; padding: 4px 7px; border: 2px solid var(--acc); color: var(--acc); font: 800 10px/1 var(--font-ui, system-ui, sans-serif); letter-spacing: .14em; transform: rotate(6deg); background: var(--np); }
+.gzs-chips { display: flex; gap: 6px; overflow-x: auto; padding: 0 1px 2px; scrollbar-width: none; }
+.gzs-chips::-webkit-scrollbar { display: none; }
+.gzs-chips a { flex: none; padding: 7px 12px; border: 1px solid color-mix(in srgb, var(--mc) 40%, transparent); border-radius: 16px; background: var(--np); color: var(--ink); font: 600 12.5px/1.1 var(--font-ui, system-ui, sans-serif); text-decoration: none; }
+.gzs-ark { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--gold, #a07a2c) 45%, transparent); border-radius: 14px; color: inherit; text-decoration: none; }
+.gzs-ark > svg { color: var(--gold, #a07a2c); }
+.gzs-ark span { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.gzs-ark b { font-weight: 600; }
+.gzs-ark small { font-size: 12.5px; opacity: .75; }
+.gzs-ark i { font: 400 24px/1 Georgia, serif; font-style: normal; opacity: .7; }
+
+@media (prefers-reduced-motion: reduce) { .gzs-sheet, .gzn-hit { transition: none; animation: none; } }
+@media print { .gzn-ed, .gzn-calbox, .gzn-acts, .gzn-papers, .gzn-share { display: none !important; } .gzn { box-shadow: none; } .gzn-page:not(.gzn-front) { content-visibility: visible; } }

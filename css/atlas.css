@@ -869,3 +869,8 @@ html body .nreel:not(.is-vid):not(.no-ph) .nr-ph { flex: 0 1 auto; margin-top: 0
 /* Lajmet: grupi edhe më poshtë (kërkesa e autorit) */
 html body .nreel:not(.is-vid):not(.no-ph) { padding-top: calc(var(--safe-t) + 136px); }
 html body .nreel:not(.is-vid):not(.no-ph) .nr-ph { max-height: 46%; }
+
+/* Video/Reels: shiriti i kohës (vija + minutat) del VETËM kur videoja është e ndalur */
+html body .nreel .nr-vid .nr-seek { opacity: 0 !important; pointer-events: none !important; transition: opacity .18s ease; }
+html body .nreel .nr-vid.paused .nr-seek { opacity: 1 !important; pointer-events: auto !important; }
+html body .nreel .nr-vid.paused .nr-seek span { opacity: .95 !important; }

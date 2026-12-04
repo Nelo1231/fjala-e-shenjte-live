@@ -145,6 +145,9 @@ def main():
     except Exception as exc:
         print("Listat e YouTube nuk u lexuan:", exc.__class__.__name__)
         items.extend(v for k, v in old.items() if str(k).startswith("yt-") and k not in {x.get("id") for x in items})
+    # titujt e shtuar me dorë dhe të verifikuar (kuruar: true) ruhen edhe kur katalogu rindërtohet
+    have = {x.get("id") for x in items}
+    items.extend(v for k, v in old.items() if v.get("kuruar") and k not in have)
     doc = {"updated": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"), "items": items}
     tmp = OUT + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f:
