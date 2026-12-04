@@ -32,3 +32,77 @@ html.lite .fx-skin-lite:not(#x) { border-radius: 26px 19px 24px 21px / 22px 26px
 /* shtypja: ngjeshje e vogël pa sustë (zëvendëson shtresën e prekjes) */
 html.lite :is(.door, .qk, .tile, .list-item, .kn-card, .lj-card, .hub-card, .gzc, .nav-btn, .chip, .btn):active { scale: .97; }
 @media (prefers-reduced-motion: reduce) { html.lite :is(.door, .qk, .tile, .list-item, .kn-card, .lj-card, .hub-card, .gzc, .nav-btn, .chip, .btn):active { scale: none; } }
+
+/* =====================================================================
+   Telefonat (prekje): pa turbullim, pa përzierje, hije të vogla.
+   Vlen për @media (pointer: coarse) dhe për html.lite. Ngjyrat mbeten të njëjta, vetëm më të dendura.
+   ===================================================================== */
+@media (pointer: coarse) {
+  /* kokrra e gjithë ekranit (feTurbulence + overlay) */
+  html .fx-grain, html.fx .fx-grain { display: none !important; }
+
+  /* materiali i gjallë: pa mix-blend-mode, opacitet pak më i ulët që të mbetet afër pamjes */
+  html i.fx-liquid::before, html i.fx-liquid::after { mix-blend-mode: normal; }
+  html i.fx-liquid::before { opacity: .56; }
+  html i.fx-liquid::after { opacity: .46; }
+
+  /* shiriti i poshtëm: e njëjta errësirë (gradient 28,20,18 -> 16,11,10) por e dendur, pa backdrop-filter */
+  html:not(#x):not(#y) .app .nav,
+  html.fx:not(#x):not(#y) .app .nav,
+  html.fx:not(#x):not(#y)[data-theme] .app .nav,
+  html:not(#x):not(#y) .app[data-view="feed"] .nav {
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    background: linear-gradient(180deg, rgba(28, 20, 18, .86), rgba(16, 11, 10, .9)) !important;
+    box-shadow: 0 0 0 1px rgba(255, 246, 236, .18) inset, 0 -4px 12px -6px rgba(0, 0, 0, .5) !important; }
+  /* kokat e kreut mbi video / lajme */
+  html:not(#x):not(#y) .kr-seg { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(28, 20, 18, .72);
+    box-shadow: 0 0 0 1px rgba(255, 246, 236, .22) inset; }
+  /* butonat lundrues: Miat, Gjej, Lart */
+  html:not(#x):not(#y) .miat-fab { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(28, 20, 18, .72) !important;
+    box-shadow: 0 0 0 1px rgba(255, 246, 236, .3) inset, 0 4px 10px -6px rgba(0, 0, 0, .55) !important; }
+  html:not(#x) .pfab > button { -webkit-backdrop-filter: none; backdrop-filter: none;
+    background: color-mix(in srgb, var(--card) 96%, transparent); box-shadow: 0 3px 10px rgba(30, 15, 5, .2); }
+  /* titulli ngjitës i faqes kur zbret: pa turbullim brenda faqes që lëviz */
+  html .pane.scrolled > .page-head { -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    background: color-mix(in srgb, var(--card) 95%, transparent) !important;
+    box-shadow: 0 4px 12px rgba(30, 15, 5, .14), inset 0 0 0 1px color-mix(in srgb, var(--line) 70%, transparent) !important; }
+  /* kryqet, pins e hartës, kapakët e lojës */
+  html:not(#x) .ax-sheet .ax-x, html:not(#x) .hm-pin span, html:not(#x) .mzd-full { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  html:not(#x) .ax-sheet .ax-x { background: rgba(16, 18, 20, .6); }
+  html:not(#x) .hm-pin span { background: rgba(8, 10, 20, .8); }
+
+  /* hije të mëdha (blur >= 30px) te kartat: ≤ 14px */
+  html:not(#x) .tc3 > .today-geron { box-shadow: 0 8px 14px -10px rgba(30, 8, 14, .8); }
+  html:not(#x) .kn-hs { box-shadow: 0 8px 14px -12px #000a; }
+  html:not(#x) .bq-map { box-shadow: 0 0 0 1px color-mix(in srgb, var(--wc) 40%, transparent) inset, 0 6px 12px rgba(40, 22, 8, .16); }
+  html:not(#x) .pt-ic { box-shadow: 0 6px 12px rgba(0, 0, 0, .25); }
+  html:not(#x) .ur-cv, html:not(#x) .pc-preview canvas { box-shadow: 0 6px 14px rgba(0, 0, 0, .35); }
+  html:not(#x) .gz-wrap { box-shadow: 0 6px 14px #0005; }
+  html:not(#x) .td-kiot .ib-stack i:last-child { box-shadow: 0 0 0 1.5px #e8d9fe, 0 0 0 4px rgba(255, 245, 216, .16), 0 10px 14px -8px rgba(0, 0, 0, .8) !important; }
+  :root[data-theme] .ftile { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 5px 0 -2px color-mix(in srgb, var(--gt) 45%, #000), 0 10px 14px -10px color-mix(in srgb, var(--gt) 70%, #000) !important; }
+  .door:hover { box-shadow: inset 0 1px 0 rgba(255, 236, 200, .16), 0 0 0 1px rgba(233, 198, 124, .5), 0 8px 14px -10px rgba(48, 12, 14, .75); }
+
+  /* will-change: vetëm ku ka lëvizje të vazhdueshme (segcap, reel-fill, splash, today-saints.auto mbeten) */
+  html .pane > .page-head, html .east-ring, html .cs2 .cs-swing, html .reel .reel-bg, html .hm-pin,
+  html:not(#x) .ax-sheet.fm { will-change: auto; }
+
+  /* kartat e mbyllura në vetvete: pa shtrirje vizatimi jashtë kutisë (medaljonet .v8-bud / [data-bud] përjashtohen) */
+  :is(.card, .list-item, .kn-card, .lj-card, .hub-card, .gzc):not(.v8-bud):not([data-bud]):not(.fx-skin-card):not(:has(.v8-bud, [data-bud])) {
+    contain: layout paint; }
+}
+
+/* telefonat e dobët: njësoj si më sipër, pa asnjë animacion të materialit dhe pa përzierje */
+html.lite .fx-grain { display: none !important; }
+html.lite i.fx-liquid::before, html.lite i.fx-liquid::after { mix-blend-mode: normal; animation: none !important; }
+html.lite i.fx-liquid::before { opacity: .56; }
+html.lite i.fx-liquid::after { opacity: .46; }
+html.lite:not(#x):not(#y) .app .nav { -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  background: linear-gradient(180deg, rgba(28, 20, 18, .86), rgba(16, 11, 10, .9)) !important;
+  box-shadow: 0 0 0 1px rgba(255, 246, 236, .18) inset, 0 -4px 12px -6px rgba(0, 0, 0, .5) !important; }
+html.lite:not(#x):not(#y) :is(.kr-seg, .miat-fab, .pfab > button, .ax-sheet .ax-x, .hm-pin span, .sheet, .composer, .sheet-card, .match-ov.open) {
+  -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.lite:not(#x):not(#y) .miat-fab { background: rgba(28, 20, 18, .72) !important; }
+html.lite:not(#x):not(#y) .kr-seg { background: rgba(28, 20, 18, .72); }
+html.lite:not(#x) .pfab > button { background: color-mix(in srgb, var(--card) 96%, transparent); }
+html.lite .pane.scrolled > .page-head { -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  background: color-mix(in srgb, var(--card) 95%, transparent) !important; }

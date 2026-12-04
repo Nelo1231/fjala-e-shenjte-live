@@ -53,6 +53,7 @@
   const FM = window.FjalaMotion;
   const still = () => calm.matches || !FM;
   const lite = () => R.classList.contains("lite");
+  const coarse = matchMedia("(pointer: coarse)");   // telefonat: pa kopje të faqes së vjetër gjatë kalimit
   const OUT = "cubic-bezier(.2,.8,.25,1)", POUR = "cubic-bezier(.3,1.2,.45,1)", IN = "cubic-bezier(.55,0,.8,.35)";
   const anim = (el, kf, o) => { try { return el && el.animate ? el.animate(kf, o) : null; } catch (e) { return null; } };
   const live = new Set(); let raf = 0, last = 0;
@@ -101,7 +102,7 @@
     const r = P.getBoundingClientRect(), y = P.scrollTop;
     const w = D.createElement("div"); w.className = "ax-under ax-new"; w.inert = true; w.setAttribute("aria-hidden", "true");
     w.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
-    if (lite()) { w.classList.add("ax-ph"); w.append(D.createElement("div")); return { w, scroll: 0, r }; }
+    if (lite() || coarse.matches) { w.classList.add("ax-ph"); w.append(D.createElement("div")); return { w, scroll: 0, r }; }
     const c = slim(P, Math.max(r.top, 0) - 80, Math.min(r.bottom, innerHeight) + 80, innerWidth, 0);
     c.removeAttribute("id"); c.querySelectorAll("[id]").forEach((e) => e.removeAttribute("id"));
     w.append(c);
@@ -132,7 +133,7 @@
   function goBack() {
     const it = stack.pop(), P = pane();
     if (P && !calm.matches) {
-      if (lite()) backIn = true;                   // pa kopje: faqja e rikthyer ngrihet vetë (te arrive)
+      if (lite() || coarse.matches) backIn = true;   // pa kopje (telefonat, lite): faqja e rikthyer ngrihet vetë (te arrive)
       else {                                       // faqja që lihet tkurret mbrapsht në kartën nga lindi dhe zbulon atë që ishte pas
         const o = snap(P);
         if (o) {

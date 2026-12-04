@@ -7374,13 +7374,17 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       });
       {
         // kanalet shqiptare (Kisha jonë) dalin të parat te faqet dhe zënë vend të rregullt te «Të gjitha»
-        const ALB = new Set(["radio", "koash", "korce", "korce2", "elbasan", "muzika", "kori", "amerike"]);
+        const ALB = new Set(["radio", "koash", "korce", "korce2", "elbasan", "muzika", "kori", "amerike", "alb_orth", "alb_caca", "alb_korce", "alb_dimroci"]);
+        // çdo hapje e app-it sjell reels në radhë tjetër (si te TikTok): përzierje me farë të ndryshme për çdo nisje
+        let seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
+        const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+        const mix = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
         const ytv = (v, short, al) => ({ t: "yt", title: v.title, ex: "", img: ytImg(v.id), date: "", link: "https://youtu.be/" + v.id, yt: v.id, video: "yt", al: al !== false,
           short: short || (v.dur > 0 && v.dur <= 61), reel: !!short, src: v.ch || "YouTube", open() {} });
         const rr = (o) => { const q = Object.values((o && typeof o === "object") ? o : {}).filter(Array.isArray), r = []; for (let i = 0, n = Math.max(0, ...q.map((a) => a.length)); i < n; i++) q.forEach((a) => a[i] && r.push(a[i])); return r; };
         const part = (o, alb) => Object.fromEntries(Object.entries((o && typeof o === "object") ? o : {}).filter(([k]) => ALB.has(k) === alb));
         const okS = (v) => v.id && v.title && !/^\s*(sigla|xhingl|jingle|spot)\b/i.test(v.title);
-        const shA = rr(part(rl && rl.shorts, true)).filter(okS).map((v) => ytv(v, true, true)), shF = rr(part(rl && rl.shorts, false)).filter(okS).map((v) => ytv(v, true, false));
+        const shA = mix(rr(part(rl && rl.shorts, true)).filter(okS).map((v) => ytv(v, true, true))), shF = mix(rr(part(rl && rl.shorts, false)).filter(okS).map((v) => ytv(v, true, false)));
         // reels: 2 shqip, 3 nga bota orthodhokse (larmi, pa i humbur tonat)
         const sh = []; for (let a = 0, f = 0; a < shA.length || f < shF.length;) { for (let k = 0; k < 2 && a < shA.length; k++) sh.push(shA[a++]); for (let k = 0; k < 3 && f < shF.length; k++) sh.push(shF[f++]); }
         const lv = rr(rl && rl.videos).filter((v) => v.id && v.title && !ytJingle(v));
@@ -7839,26 +7843,47 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     // rrëshqitja majtas / djathtas mbi Kreu kalon te skeda tjetër: Thëniet ↔ Lajmet ↔ Video ↔ Reels
     {
       const ORDER = ["theniet", "lajmet", "video", "reels"];
-      let sx = null, sy = 0, st = 0;
+      let sx = null, sy = 0, st = 0, drag = 0, cur = null, raf = 0, dxNow = 0;
+      const feedNow = () => [...wrap.querySelectorAll(":scope > .feed")].find((f) => !f.hidden);
+      const paint = () => { raf = 0; if (cur) cur.style.transform = `translate3d(${dxNow.toFixed(1)}px,0,0)`; };
+      const release = (to, done) => {   // kthim / dalje e butë (vetëm transform, pa rillogaritje faqeje)
+        const f = cur; cur = null; if (!f) { if (done) done(); return; }
+        f.style.transition = "transform .16s cubic-bezier(.2,.8,.2,1)"; f.style.transform = `translate3d(${to}px,0,0)`;
+        setTimeout(() => { f.style.transition = ""; f.style.transform = ""; if (done) done(); }, 170);
+      };
       wrap.addEventListener("touchstart", (e) => {
-        sx = null;
+        sx = null; drag = 0;
         if (e.touches.length !== 1) return;
         const tg = e.target;
         if (tg.closest && tg.closest(".kr-subs, .nr-seek, input, textarea, select, .sheet, .ax-sheet")) return;
         if (document.fullscreenElement || document.webkitFullscreenElement) return;
         sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
       }, { passive: true });
-      wrap.addEventListener("touchend", (e) => {
+      wrap.addEventListener("touchmove", (e) => {
+        if (sx == null || e.touches.length !== 1) return;
+        const dx = e.touches[0].clientX - sx, dy = e.touches[0].clientY - sy;
+        if (!drag) { if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.6) { drag = 1; cur = feedNow(); } else if (Math.abs(dy) > 14) { sx = null; return; } else return; }
+        const i = ORDER.indexOf(mode), edge = (dx > 0 && i === 0) || (dx < 0 && i === ORDER.length - 1);
+        dxNow = edge ? dx * .25 : dx * .9;                  // te skedat e skajeve: rezistencë
+        if (!raf) raf = requestAnimationFrame(paint);
+      }, { passive: true });
+      const end = (e) => {
         if (sx == null) return;
         const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; sx = null;
-        if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.8 || Date.now() - st > 700) return;
-        const i = ORDER.indexOf(mode), j = i + (dx < 0 ? 1 : -1);
-        if (j < 0 || j >= ORDER.length) return;
+        if (!drag) return;
+        drag = 0; cancelAnimationFrame(raf); raf = 0;
+        const i = ORDER.indexOf(mode), j = i + (dx < 0 ? 1 : -1), W = wrap.clientWidth || innerWidth;
+        const go = j >= 0 && j < ORDER.length && (Math.abs(dx) > W * .22 || (Math.abs(dx) > 50 && Date.now() - st < 300)) && Math.abs(dx) > Math.abs(dy);
+        if (!go) { release(0); return; }
         haptic(8);
-        wrap.classList.remove("kr-sw-l", "kr-sw-r"); void wrap.offsetWidth; wrap.classList.add(dx < 0 ? "kr-sw-l" : "kr-sw-r");
-        clearTimeout(wrap._swT); wrap._swT = setTimeout(() => wrap.classList.remove("kr-sw-l", "kr-sw-r"), 420);
-        set(ORDER[j]);
-      }, { passive: true });
+        release(dx < 0 ? -W * .35 : W * .35, () => {
+          wrap.classList.remove("kr-sw-l", "kr-sw-r"); void wrap.offsetWidth; wrap.classList.add(dx < 0 ? "kr-sw-l" : "kr-sw-r");
+          clearTimeout(wrap._swT); wrap._swT = setTimeout(() => wrap.classList.remove("kr-sw-l", "kr-sw-r"), 420);
+          set(ORDER[j]);
+        });
+      };
+      wrap.addEventListener("touchend", end, { passive: true });
+      wrap.addEventListener("touchcancel", (e) => { if (drag) { drag = 0; sx = null; release(0); } }, { passive: true });
     }
     // lajmet dhe videot përgatiten në heshtje pak pas nisjes, që kalimi Thëniet → Lajmet → Video të jetë i menjëhershëm
     // ngrohja: lojtësi i YouTube-it ngarkohet një herë në sfond (pa zë, i padukshëm), që Video/Reels të nisin menjëherë
