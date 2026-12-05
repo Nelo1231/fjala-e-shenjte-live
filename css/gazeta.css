@@ -5,8 +5,8 @@
 
 /* ---------- ngjyrat e letrës (e çelët / e errët) dhe të çdo gazete ---------- */
 .gzn-host, .gzs-p {
-  --np: #f4efe3; --np2: #e9e1cd; --ink: #1d1813; --ink2: #4b4034; --ink3: #7a6c5a;
-  --rule: #1d1813; --hair: rgba(29, 24, 19, .2); --acc: #8b1a1a; --mc: #15110c;
+  --np: #e9e7e2; --np2: #dedbd4; --ink: #1d1d1b; --ink2: #45443f; --ink3: #6c6a64;
+  --rule: #1d1d1b; --hair: rgba(29, 29, 27, .2); --acc: #8b1a1a; --mc: #15110c;
   --mff: "UnifrakturMaguntia", "Old English Text MT", serif; --mfw: 400; --mlh: 1; --ms: 1; --mtt: none; --mls: 0;
   --body: "Old Standard TT", "EB Garamond", Georgia, serif;
   --head: "Playfair Display", "EB Garamond", Georgia, serif;
@@ -17,8 +17,8 @@
 [data-paper="vatikan"] { --acc: #84600f; --mc: #6d4f0b; --mff: "Old Standard TT", Georgia, serif; --mfw: 700; --mlh: 1.06; --ms: .56; --mtt: uppercase; --mls: .06em; }
 
 html[data-theme="dark"] :is(.gzn-host, .gzs-p) {
-  --np: #1f1c17; --np2: #2a261f; --ink: #ece4d3; --ink2: #cbbfa9; --ink3: #9e917c;
-  --rule: #d8cdb8; --hair: rgba(236, 228, 211, .2); --acc: #e2917f; --mc: #f1e8d6;
+  --np: #3b3a36; --np2: #34332f; --ink: #e8e5de; --ink2: #c9c5bc; --ink3: #a19d94;
+  --rule: #d9d5cc; --hair: rgba(232, 229, 222, .2); --acc: #e2917f; --mc: #f1e8d6;
 }
 html[data-theme="dark"] [data-paper="mitro"] { --acc: #94b6e2; --mc: #a9c6ec; }
 html[data-theme="dark"] [data-paper="fanar"] { --acc: #eb9d8f; --mc: #f0b3a6; }
@@ -26,8 +26,8 @@ html[data-theme="dark"] [data-paper="kishat"] { --acc: #8fd0b2; --mc: #a5dcc2; }
 html[data-theme="dark"] [data-paper="vatikan"] { --acc: #e4c46c; --mc: #ecd28a; }
 @media (prefers-color-scheme: dark) {
   html:not([data-theme="light"]) :is(.gzn-host, .gzs-p) {
-    --np: #1f1c17; --np2: #2a261f; --ink: #ece4d3; --ink2: #cbbfa9; --ink3: #9e917c;
-    --rule: #d8cdb8; --hair: rgba(236, 228, 211, .2); --acc: #e2917f; --mc: #f1e8d6;
+    --np: #3b3a36; --np2: #34332f; --ink: #e8e5de; --ink2: #c9c5bc; --ink3: #a19d94;
+    --rule: #d9d5cc; --hair: rgba(232, 229, 222, .2); --acc: #e2917f; --mc: #f1e8d6;
   }
   html:not([data-theme="light"]) [data-paper="mitro"] { --acc: #94b6e2; --mc: #a9c6ec; }
   html:not([data-theme="light"]) [data-paper="fanar"] { --acc: #eb9d8f; --mc: #f0b3a6; }
@@ -142,7 +142,8 @@ html[data-theme="dark"] :is(.gzn, .gzs-sheet) { background-image: repeating-line
 .gzn-fig.w img { max-height: 560px; }
 @container (min-width: 900px) { .gzn-fig.w { max-width: 760px; margin-left: auto; margin-right: auto; } }
 .gzn-fig figcaption { padding: 4px 0 5px; border-bottom: 1px solid var(--hair); font: italic 12px/1.3 var(--body); color: var(--ink3); }
-html[data-theme="dark"] .gzn-fig img { filter: brightness(.92); }
+.gzn-fig img, .gzn-gal img { filter: grayscale(.15) contrast(1.02); }
+html[data-theme="dark"] .gzn-fig img { filter: grayscale(.15) contrast(1.02) brightness(.92); }
 .gzn-gal { display: flex; gap: 4px; overflow-x: auto; margin: 10px 0 4px; padding-bottom: 4px; scrollbar-width: thin; }
 .gzn-gal:empty { display: none; }
 .gzn-gal img { flex: none; height: 96px; width: auto; max-width: 70%; background: var(--np2); cursor: zoom-in; }
@@ -270,3 +271,110 @@ html[data-theme="dark"] .gzn-fig img { filter: brightness(.92); }
 
 @media (prefers-reduced-motion: reduce) { .gzs-sheet, .gzn-hit { transition: none; animation: none; } }
 @media print { .gzn-ed, .gzn-calbox, .gzn-acts, .gzn-papers, .gzn-share { display: none !important; } .gzn { box-shadow: none; } .gzn-page:not(.gzn-front) { content-visibility: visible; } }
+
+/* ==== FAQET E SHTYPIT ==== */
+/* Pamja kryesore e #/gazeta dhe e gazetave javore: faqet 640 × 905 të faqosura si gazetë e shtypur (motori te gzDaily).
+   Letër gazete gri me fije të lehta (vetëm gradientë), bojë pothuajse e zezë, një ngjyrë për çdo gazetë (vetëm vija e kokës
+   dhe emrat e seksioneve). Fotot pak të zbehura si në shtyp, ikonat me ngjyrat e tyre. Pa hije të mëdha, pa backdrop-filter. */
+.gzd-page.gzd-page {
+  --gp: #e9e7e2; --gp2: #dedbd4; --gi: #1d1d1b; --gi2: #45443f; --gi3: #6c6a64; --gr: rgba(29, 29, 27, .55); --gh: rgba(29, 29, 27, .2); --ga: #8b1a1a;
+  --gmf: "UnifrakturMaguntia", "Old English Text MT", serif; --gmw: 400;
+  color: var(--gi);
+  background:
+    repeating-linear-gradient(93deg, rgba(0, 0, 0, .017) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(-4deg, rgba(255, 255, 255, .07) 0 1px, transparent 1px 5px),
+    radial-gradient(130% 90% at 50% 0%, var(--gp) 0%, var(--gp2) 100%) !important;
+  box-shadow: none;
+  font-size: 10.6px !important; line-height: 1.42 !important;
+}
+.gzd-page[data-paper="mitro"] { --ga: #23466e; --gmf: "Playfair Display", Georgia, serif; --gmw: 900; }
+.gzd-page[data-paper="fanar"] { --ga: #7d1222; --gmf: "Cinzel", "Playfair Display", Georgia, serif; --gmw: 700; }
+.gzd-page[data-paper="kishat"] { --ga: #1d5240; --gmf: "Cinzel", "Playfair Display", Georgia, serif; --gmw: 700; }
+.gzd-page[data-paper="vatikan"] { --ga: #84600f; --gmf: "Old Standard TT", Georgia, serif; --gmw: 700; }
+/* tema e errët: letër gri e zbehtë, jo e zezë */
+html[data-theme="dark"] .gzd-page.gzd-page { --gp: #3b3a36; --gp2: #34332f; --gi: #e8e5de; --gi2: #c9c5bc; --gi3: #a19d94; --gr: rgba(232, 229, 222, .5); --gh: rgba(232, 229, 222, .18); --ga: #e2917f; }
+html[data-theme="dark"] .gzd-page[data-paper="mitro"] { --ga: #94b6e2; }
+html[data-theme="dark"] .gzd-page[data-paper="fanar"] { --ga: #eb9d8f; }
+html[data-theme="dark"] .gzd-page[data-paper="kishat"] { --ga: #8fd0b2; }
+html[data-theme="dark"] .gzd-page[data-paper="vatikan"] { --ga: #e4c46c; }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .gzd-page.gzd-page { --gp: #3b3a36; --gp2: #34332f; --gi: #e8e5de; --gi2: #c9c5bc; --gi3: #a19d94; --gr: rgba(232, 229, 222, .5); --gh: rgba(232, 229, 222, .18); --ga: #e2917f; }
+  html:not([data-theme="light"]) .gzd-page[data-paper="mitro"] { --ga: #94b6e2; }
+  html:not([data-theme="light"]) .gzd-page[data-paper="fanar"] { --ga: #eb9d8f; }
+  html:not([data-theme="light"]) .gzd-page[data-paper="kishat"] { --ga: #8fd0b2; }
+  html:not([data-theme="light"]) .gzd-page[data-paper="vatikan"] { --ga: #e4c46c; }
+}
+/* PDF: gjithmonë letër e çelët */
+html #gzPrintRoot .gzd-page.gzd-page { --gp: #e9e7e2; --gp2: #dedbd4; --gi: #1d1d1b; --gi2: #45443f; --gi3: #6c6a64; --gr: rgba(29, 29, 27, .55); --gh: rgba(29, 29, 27, .2); --ga: #8b1a1a; }
+html #gzPrintRoot .gzd-page[data-paper="mitro"] { --ga: #23466e; }
+html #gzPrintRoot .gzd-page[data-paper="fanar"] { --ga: #7d1222; }
+html #gzPrintRoot .gzd-page[data-paper="kishat"] { --ga: #1d5240; }
+html #gzPrintRoot .gzd-page[data-paper="vatikan"] { --ga: #84600f; }
+
+/* pa kornizë të artë dhe pa lule në kënde: faqe e pastër gazete */
+.gzd-page.gzd-page::before { display: none; }
+/* koka e faqeve të brendshme dhe fundi */
+.gzd-page .gzd-run { border-bottom: 1.5px solid var(--gi); box-shadow: none; color: var(--gi2); }
+.gzd-page .gzd-run b { color: var(--ga); }
+.gzd-page .gzd-run b::before, .gzd-page .gzd-run b::after { color: var(--gi3); }
+.gzd-page .gzd-foot { border-top: 1px solid var(--gh); color: var(--gi2); font-variant-numeric: lining-nums; }
+.gzd-page .gzd-foot b { color: var(--gi); }
+.gzd-page .gzd-foot b::before, .gzd-page .gzd-foot b::after { color: var(--gi3); }
+/* kolonat: hapësira dhe vija të njëjta kudo; ndarja rrokjesore; pa rreshta të vetmuar */
+.gzd-page .gzd-body { column-gap: 16px !important; column-rule: 1px solid var(--gh); hyphens: auto; -webkit-hyphens: auto; orphans: 2; widows: 2; }
+.gzd-page .gzd-body > * { orphans: 2; widows: 2; }
+.gzd-page .gzd-p { text-indent: 1em; }
+.gzd-page .gzd-p.f, .gzd-page .gzd-p.cnt { text-indent: 0; }
+.gzd-page .gzd-dc { color: var(--gi); text-shadow: none; }
+.gzd-page .gzd-kick { color: var(--gi3); }
+.gzd-page .gzd-kick::before, .gzd-page .gzd-kick::after { color: var(--gi3); }
+.gzd-page .gzd-h { color: var(--gi); overflow-wrap: break-word; hyphens: manual; }
+.gzd-page .gzd-src { color: var(--gi3) !important; opacity: 1; }
+/* koka e seksionit: emri me ngjyrën e gazetës */
+.gzd-page .gzd-sh { border-top: 3px double var(--gi); border-bottom: 1px solid var(--gi); background: none; }
+.gzd-page .gzd-sh span { color: var(--ga); }
+.gzd-page .gzd-sh span::before, .gzd-page .gzd-sh span::after { color: var(--ga); opacity: .7; }
+.gzd-page .gzd-sh small { color: var(--gi3); }
+/* ndarësi mes shkrimeve: vijë e hollë */
+.gzd-page .gzd-rule { display: block; height: 0; margin: 3px 0 7px !important; border-top: 1px solid var(--gh) !important; background: none; }
+.gzd-page .gzd-rule::before, .gzd-page .gzd-rule::after { display: none; }
+/* fotot: me përmasat e tyre, asnjë nuk pritet (contain, nga lart); pak të zbehura si në shtyp; ikonat me ngjyrat e tyre */
+.gzd-page .gzd-gal { gap: 4px !important; }
+.gzd-page .gzd-gal.one { flex-wrap: wrap; }
+.gzd-page .gzd-ph { background: var(--gp2); outline: 0 !important; box-shadow: none; overflow: hidden; }
+.gzd-page .gzd-ph img { object-fit: contain; object-position: 50% 0% !important; filter: grayscale(.15) contrast(1.02); }
+.gzd-page .gzd-ph.ik img { filter: none; }
+.gzd-page .gzd-cap { flex: 0 0 100%; margin: 2px 0 0; font: italic 7.4px/1.25 "Old Standard TT", Georgia, serif; color: var(--gi3); text-align: left; text-indent: 0; hyphens: manual; }
+/* faqja 1: koka */
+.gzd-page .gzd-ears { grid-template-columns: 118px minmax(0, 1fr) 118px; }
+.gzd-page .gzd-title { min-width: 0; overflow: hidden; color: var(--gi); font-family: var(--gmf); font-weight: var(--gmw); line-height: 1.05; text-wrap: balance; }
+.gzd-page .gzd-ear { border: 1px solid var(--gh); }
+.gzd-page .gzd-ear b { color: var(--ga); }
+.gzd-page .gzd-ear small { color: var(--gi3); }
+.gzd-page .gzd-tag { color: var(--gi2); }
+.gzd-page .gzd-bar { border-top: 3px double var(--ga); border-bottom: 1px solid var(--gi); }
+.gzd-page .gzd-lead h2 { color: var(--gi); overflow-wrap: break-word; }
+.gzd-page .gzd-lead h2.l2 { font-size: 20px !important; }
+.gzd-page .gzd-lead h2.l3 { font-size: 17px !important; }
+.gzd-page .gzd-index { border-top: 3px double var(--gi); }
+.gzd-page .gzd-index h4 { color: var(--ga); }
+.gzd-page .gzd-index h4::before, .gzd-page .gzd-index h4::after { color: var(--gi3); }
+.gzd-page .gzd-index li i { border-bottom-color: var(--gr); }
+/* «→ faqe N» */
+.gzd-page .gzd-go { white-space: nowrap; font: italic 700 .92em/1 "Old Standard TT", Georgia, serif; color: var(--gi2); }
+.gzd-page .gzd-go b { font-style: normal; }
+/* prekja e një shkrimi e hap te lexuesi */
+.gz-pages.gzd .gzd-page [data-i] { cursor: pointer; }
+
+/* fletët: një faqe (telefon) ose dy krah për krah (ekran i gjerë); hije e vogël */
+.gz-wrap:has(.gz-pages.gzd) { box-shadow: none !important; border-radius: 2px; }
+.gz-pages.gzd .gzd-spread { background: #dedbd4; box-shadow: 0 1px 3px rgba(0, 0, 0, .22), 0 8px 16px -12px rgba(0, 0, 0, .4); }
+html[data-theme="dark"] .gz-pages.gzd .gzd-spread { background: #34332f; }
+.gz-pages.gzd .gzd-spread.one { width: 640px; }
+.gz-pages.gzd .gzd-spread.one::after { display: none; }
+.gz-pages.gzd .gzd-spread.in-r { animation: gzdInR .28s ease-out both; }
+.gz-pages.gzd .gzd-spread.in-l { animation: gzdInL .28s ease-out both; }
+@keyframes gzdInR { from { opacity: .35; transform: translateX(40px); } }
+@keyframes gzdInL { from { opacity: .35; transform: translateX(-40px); } }
+.gzfs-stage .gz-pages.gzd .gzd-spread { box-shadow: 0 2px 10px rgba(0, 0, 0, .5); }
+@media (prefers-reduced-motion: reduce) { .gz-pages.gzd .gzd-spread.in-r, .gz-pages.gzd .gzd-spread.in-l { animation: none; } }

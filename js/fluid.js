@@ -283,6 +283,19 @@
     const st = live.get(sh); if (!st) return;
     live.delete(sh); st.ro.disconnect();
     if (lite()) return;
+    // telefonat: mbyllje e shpejtë (160 ms, vetëm transform/opacity) — kopja me sustë dukej sikur karta ngec para se të zhduket
+    if (matchMedia("(pointer: coarse)").matches) {
+      const c = (removedCard || st.card).cloneNode(true);
+      c.removeAttribute("id"); $$("[id]", c).forEach((x) => x.removeAttribute("id"));
+      c.setAttribute("aria-hidden", "true"); c.inert = true;
+      c.style.cssText = `position:fixed;left:${st.R.x}px;top:${st.R.y}px;width:${st.R.w}px;height:${st.R.h}px;margin:0;z-index:999;pointer-events:none;--fx-c:1;`;
+      document.body.append(c);
+      const an = c.animate ? c.animate([{ transform: "none", opacity: 1 }, { transform: "translate3d(0,14px,0) scale(.97)", opacity: 0 }], { duration: 160, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" }) : null;
+      const end = () => c.remove();
+      if (an) an.finished.then(end, end); else end();
+      setTimeout(end, 400);
+      return;
+    }
     // kopje pa prekje: përmbajtja shuhet, sipërfaqja tkurret mbrapsht në buzë
     const ghost = document.createElement("div");
     ghost.className = "fx-ghost"; ghost.setAttribute("aria-hidden", "true"); ghost.inert = true;

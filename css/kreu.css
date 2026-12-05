@@ -1,0 +1,81 @@
+/* =====================================================================
+   KREU «premium» — Thëniet · Lajmet · Video · Reels (ngarkohet pas atlas.css)
+   Rregulla: në lëvizje vetëm transform / opacity; pa backdrop-filter mbi përmbajtjen që lëviz;
+   asnjë tekst yni mbi video (burimi vetëm te «Ndaj»); ikonat dhe fytyrat kurrë të prera te koka.
+   ===================================================================== */
+
+/* ---------- skedat: tekst i pastër, vijë e vogël e artë nën skedën aktive (pa xham mbi video) ---------- */
+html:not(#x):not(#y):not(#z) body .kr-seg { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; padding: 0 4px; }
+html body .kr-seg button { color: rgba(255, 248, 238, .64); font: 650 15px/1 var(--font-ui, system-ui); letter-spacing: .01em; padding: 10px 12px 13px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .6), 0 0 14px rgba(0, 0, 0, .35); transition: color .2s ease; }
+html body .kr-seg button[aria-selected="true"] { color: #fffaf2; }
+html body .kr-seg .kr-ind { top: auto; bottom: 2px; height: 3px; background: none; box-shadow: none; transition: transform .3s cubic-bezier(.2, .8, .2, 1); will-change: transform; }
+html body .kr-seg .kr-ind::after { content: ""; display: block; width: 22px; height: 3px; margin: 0 auto; border-radius: 3px; background: #f4d27a; box-shadow: 0 0 8px rgba(244, 210, 122, .5); }
+/* kapsulat sipër videos: të ngurta (pa turbullim mbi video që lëviz) */
+html body .kr-sub { background: rgba(16, 11, 8, .7); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html body .kr-sub[aria-pressed="true"] { background: #fbe3a6; }
+html body .kr-pl, html body .nr-chips button { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(16, 11, 8, .72); }
+html body .nr-chips button[aria-selected="true"] { background: rgba(251, 227, 166, .94); }
+
+/* ---------- shiriti anësor: vetëm ikona, rrathë të lehtë e të njëjtë kudo ---------- */
+html body .feed .reel-rail .rail-btn svg { width: 24px !important; height: 24px !important; padding: 11px !important; background: rgba(10, 7, 6, .3);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), 0 2px 8px rgba(0, 0, 0, .25); }
+html body .feed .reel-rail .rail-btn.on svg { color: #ff5a73; }
+html body .feed .reel-rail .rail-btn[data-nr="txt"] svg { color: #fffaf2; }
+html body .nreel.is-vid.show-txt .reel-rail .rail-btn[data-nr="txt"] svg { color: #f4d27a; }
+/* «Përshkrimi» (vetëm kur ka përshkrim) duket gjithmonë te Video dhe Reels, pa prekur videon */
+html body .feed-wrap.kr-vids .nreel.is-vid .rail-btn[data-nr="txt"] { opacity: 1; transform: none; pointer-events: auto; }
+
+/* ---------- gradientë vetëm ku ka tekst: lart (skedat) dhe poshtë (teksti, shiriti) ---------- */
+html body .nreel::after { background: linear-gradient(rgba(9, 6, 5, .36), transparent 15%), linear-gradient(transparent 58%, rgba(9, 6, 5, .42)); }
+html body .nreel.is-vid::after, html body .nreel.playing::after { background: linear-gradient(rgba(0, 0, 0, .26), transparent 12%); }
+html body .nr-play { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(10, 7, 6, .5); }
+
+/* ---------- Video / Reels: asnjë tekst yni mbi video (titulli dhe burimi vetëm te «Përshkrimi» / «Ndaj») ---------- */
+html body .feed-wrap .nreel.is-vid:not(.show-txt) .nr-body, html body .feed-wrap .nreel.is-vid:not(.show-txt) .nr-shade { display: none !important; }
+html body .feed-wrap .nreel.is-vid .nr-meta { display: none; }
+
+/* shtresa e prekjes mbi iframe gjithmonë (YouTube nuk merr kurrë prekje / hover); vija e kohës mbi të */
+html body .nreel .nr-vid .nr-tap { inset: 0; z-index: 2; }
+html body .nreel .nr-vid .nr-seek { z-index: 4; }
+
+/* ---------- kopertina: fotoja jonë mbi lojtësin derisa të luajë ≥ 1,2 s; pastaj kurrë më ---------- */
+.nreel .nr-vid .nr-cover { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: #000; opacity: 1; transition: opacity .16s ease, visibility 0s linear .16s; }
+.nreel .nr-vid .nr-cover::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; aspect-ratio: 16 / 9; transform: translateY(-50%); background: var(--pv) 50% 50% / cover no-repeat; }
+html body .nreel.vert .nr-vid .nr-cover::before { top: 0; bottom: 0; aspect-ratio: auto; transform: none; }   /* reels: kopertina mbush ekranin (shiritat e zinj anash priten) */
+.nreel .nr-vid .nr-cover::after { content: ""; position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; box-sizing: border-box;
+  border: 2.5px solid rgba(255, 255, 255, .22); border-top-color: rgba(255, 255, 255, .92); opacity: 0; animation: krSpin .8s linear infinite, krShow .2s ease .7s forwards; }
+.nreel .nr-vid.started .nr-cover { opacity: 0; visibility: hidden; }
+.nreel .nr-vid.started .nr-cover::after { animation: none; }
+html body .nr-vid:fullscreen > .nr-cover, html body .nr-vid:-webkit-full-screen > .nr-cover { display: block !important; }
+@keyframes krSpin { to { transform: rotate(360deg); } }
+@keyframes krShow { to { opacity: 1; } }
+
+/* ---------- Lajmet: fotoja sipër (e plotë, pa prerje), me cepa të butë; teksti poshtë i pastër ---------- */
+html body .nreel:not(.is-vid):not(.no-ph) .nr-ph { flex: none; align-self: center; width: auto !important; height: auto !important; max-width: calc(100% - 32px) !important;
+  object-fit: contain; border-radius: 18px; -webkit-mask-image: none !important; mask-image: none !important;
+  box-shadow: 0 22px 44px -22px rgba(0, 0, 0, .75), 0 0 0 1px rgba(255, 255, 255, .07); }
+html body .nreel:not(.is-vid):not(.no-ph) .nr-body { padding-top: 18px; padding-left: 22px; }
+html body .nreel:not(.is-vid) .nr-meta { margin-bottom: 8px; font-size: 11px; letter-spacing: .1em; }
+html body .nreel:not(.is-vid) .nr-t { font-size: var(--fs-nt, 25px); line-height: 1.16; -webkit-line-clamp: 3; }
+html body .nreel:not(.is-vid) .nr-ex { margin-top: 8px; font-size: 15px; line-height: 1.45; color: rgba(255, 246, 236, .8); }
+
+/* ---------- kalimi mes skedave si karusel: fqinja (pamje paraprake) hyn nga ana ---------- */
+html body .app[data-view="feed"] .feed-wrap { overflow: clip; }
+.feed-wrap > .kr-ghost { position: absolute; inset: 0; z-index: 6; overflow: hidden; pointer-events: none; transform: translate3d(100%, 0, 0); will-change: transform; contain: strict;
+  background: radial-gradient(90% 60% at 50% 38%, #2a1a12, #0d0907 70%); }
+.feed-wrap > .kr-ghost[hidden] { display: none; }
+.kr-ghost .kr-ghost-ph { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 46%; }
+.kr-ghost .kr-ghost-ph[hidden] { display: none; }
+.kr-ghost[data-m="theniet"] .kr-ghost-ph { object-fit: cover; object-position: 50% 0; }   /* ikonat: ngjitur lart, koka kurrë e prerë */
+.kr-ghost[data-m="reels"] .kr-ghost-ph { object-fit: cover; object-position: 50% 50%; }
+.kr-ghost[data-m="lajmet"] .kr-ghost-ph { top: calc(var(--safe-t) + 136px); height: 46%; padding: 0 16px; box-sizing: border-box; object-position: 50% 0; }
+@media (prefers-reduced-motion: reduce) { html body .kr-seg .kr-ind { transition: none; } }
+
+/* ---------- Thëniet: ikona mbush gjithmonë ekranin, e ngjitur lart; zmadhim i ngadaltë vetëm te karta aktive ----------
+   (madhësia / pozicioni vendosen nga fitIcon: cover, lart në qendër; zmadhimi nis nga lart-qendër, koka nuk del kurrë jashtë) */
+html body .feed > .reel.reel .reel-bg.icon.icon { transform-origin: 50% 0 !important; transform: none !important; animation: none !important; }
+html body .feed > .reel.reel.active .reel-bg.icon.icon { animation: krKB 12s ease-in-out infinite alternate !important; }
+html body .feed > .reel.reel .reel-fill { display: none !important; }
+@keyframes krKB { from { transform: scale(1); } to { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { html body .feed > .reel.reel.active .reel-bg.icon.icon { animation: none !important; } }

@@ -885,3 +885,6 @@ html body .nreel .nr-vid.paused .nr-seek span { opacity: .95 !important; }
 .feed .reel-rail .rail-btn > span { display: none; }
 html .feed .reel-rail { gap: 14px !important; }
 .feed .reel-rail .rail-btn { min-width: 48px; min-height: 48px; justify-content: center; gap: 0; }
+
+/* Shërbesat e ditës: data mbi kartën e errët — ari i lexueshëm */
+html body .sun-hero .eyebrow { color: rgba(241, 204, 114, .92) !important; letter-spacing: .14em; }

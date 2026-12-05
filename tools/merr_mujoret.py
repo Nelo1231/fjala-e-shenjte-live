@@ -21,6 +21,7 @@ from html.parser import HTMLParser
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "data", "mujoret.json")
+AUTORI = os.path.join(ROOT, "data", "mujoret_autori.json")   # shërbesat e autorit: zëvendësojnë gjithmonë ato nga burimi
 BASE = "https://orthodox-news.pages.dev"
 MONTHS = ["shtator", "tetor", "nentor", "dhjetor", "janar", "shkurt", "mars", "prill", "maj", "qershor", "korrik", "gusht"]
 UA = {"User-Agent": "Mozilla/5.0", "Accept-Language": "sq"}
@@ -128,12 +129,50 @@ def service(path):
 HIQ = {"11-09-sherbesa-e-shen-nektarit"}
 
 
+def autori():
+    """Shërbesat e shkruara nga autori (data/mujoret_autori.json, {"items":[...]}): kanë përparësi mbi çdo burim."""
+    try:
+        return [x for x in json.load(open(AUTORI, encoding="utf-8")).get("items", []) if x.get("id") and x.get("b")]
+    except Exception:
+        return []
+
+
+def zbato_autorin(have, mine):
+    """Fut/zëvendëson sipas id-së (dhe sipas m+d kur id-ja ndryshon). Kthen True nëse ndryshoi diçka."""
+    changed = False
+    for a in mine:
+        for k in [k for k, v in have.items() if k != a["id"] and (v.get("m"), v.get("d")) == (a.get("m"), a.get("d"))]:
+            del have[k]
+            changed = True
+        old = have.get(a["id"])
+        item = dict(a)
+        if old and old.get("b") == item["b"] and old.get("t") == item.get("t") and old.get("s") == item.get("s") and old.get("src") == item.get("src"):
+            item["at"] = old.get("at") or item.get("at")
+        else:
+            changed = True
+            item["at"] = item.get("at") or datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        have[a["id"]] = item
+    return changed
+
+
+def shkruaj(have):
+    items = sorted(have.values(), key=lambda x: (x["m"], x["d"], x["id"]))
+    doc = {"updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "items": items}
+    json.dump(doc, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    with open(OUT[:-5] + ".js", "w", encoding="utf-8") as f:
+        f.write('window.FS_DATA=window.FS_DATA||{};FS_DATA["mujoret"]=' + json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + ";")
+    return items
+
+
 def main():
     try:
         prev = json.load(open(OUT, encoding="utf-8"))
     except Exception:
         prev = {"items": []}
     have = {x["id"]: x for x in prev.get("items", []) if x.get("id") not in HIQ}
+    mine = autori()
+    mine_ids = {a["id"] for a in mine}
+    forced = zbato_autorin(have, mine)
     links = set()
     for mo in MONTHS:
         try:
@@ -146,12 +185,14 @@ def main():
     except Exception:
         pass
     if not links:
+        if forced:
+            shkruaj(have)
         return f"Mujoret: lista nuk u lexua sot; mbeten {len(have)} shërbesa"
     new = upd = skip = 0
     for path in sorted(links):
         y, mm, dd, slug = re.match(r"/troparet/(\d{4})-(\d\d)-(\d\d)-(.+)/", path).groups()
         sid = f"{mm}-{dd}-{slug}"
-        if sid in HIQ or "nektar" in slug:
+        if sid in HIQ or "nektar" in slug or sid in mine_ids:
             continue
         try:
             sv = service(path)
@@ -171,12 +212,11 @@ def main():
             item["at"] = have[sid].get("at")
         item["at"] = item.get("at") or datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
         have[sid] = item
+    # shërbesa që burimi e sjell me id tjetër për të njëjtën datë: e autorit mbetet
+    forced = zbato_autorin(have, mine) or forced
     items = sorted(have.values(), key=lambda x: (x["m"], x["d"], x["id"]))
-    doc = {"updated": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "items": items}
-    if new or upd or not os.path.exists(OUT):
-        json.dump(doc, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
-        with open(OUT[:-5] + ".js", "w", encoding="utf-8") as f:
-            f.write('window.FS_DATA=window.FS_DATA||{};FS_DATA["mujoret"]=' + json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + ";")
+    if new or upd or forced or not os.path.exists(OUT):
+        items = shkruaj(have)
     return f"Mujoret: {len(items)} shërbesa · {new} të reja · {upd} të përditësuara" + (f" · {skip} pa burim të Kishës, të anashkaluara" if skip else "")
 
 
