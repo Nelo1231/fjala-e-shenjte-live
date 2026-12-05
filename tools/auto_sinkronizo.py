@@ -593,7 +593,13 @@ def release_ready():
             head = r.read(4)
             if r.status not in (200, 206) or head[:2] != b"PK":       # APK = arkiv ZIP
                 return False
-        json.dump({"version": ver, "apk": url}, open(UPD, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+        doc = {"version": ver, "apk": url}
+        try:   # të rejat e versionit (tools/shenimet_versionit.json) dalin te njoftimi i përditësimit në app
+            notes = json.load(open(os.path.join(ROOT, "tools", "shenimet_versionit.json"), encoding="utf-8")).get(ver)
+            if notes: doc["notes"] = notes
+        except (OSError, ValueError):
+            pass
+        json.dump(doc, open(UPD, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
         log(f"update.json → {ver} (APK-ja te Releases u verifikua)")
         return True
     except Exception as e:
@@ -655,6 +661,12 @@ def sync_live():
         au = os.path.join(LIVE, "data", "autori")
         if os.path.isdir(au):
             shutil.copytree(au, os.path.join(data_dst, "autori"), dirs_exist_ok=True)
+        # Paneli i Adminit: shtresa (data/admin/shtresa.json) dhe fotot e autorit (data/admin/img/, të vjetrat te img/admin/)
+        # jetojnë vetëm në GitHub; pa këtë kopje, push-i i laptopit do t'i fshinte
+        for parts in (("data", "admin"), ("img", "admin")):
+            src = os.path.join(LIVE, *parts)
+            if os.path.isdir(src):
+                shutil.copytree(src, os.path.join(stage, *parts), dirs_exist_ok=True)
 
         release_ready()
         if os.path.exists(UPD):
@@ -726,11 +738,42 @@ def pull_cloud_data():
     if not cloud_sync_recent():
         return False
     n = 0
+    # titujt e kuruar me dorë (kuruar: true) të Kinemasë ruhen: kopja e resë mund të jetë më e vjetër
+    try:
+        kur = [x for x in json.load(open(os.path.join(ROOT, "data", "kinema.json"), encoding="utf-8")).get("items", []) if x.get("kuruar")]
+    except Exception:
+        kur = []
     for name in CLOUD_DATA:
         for ext in (".json", ".js"):
             src = os.path.join(LIVE, "data", name + ext)
             if os.path.exists(src):
                 shutil.copy2(src, os.path.join(ROOT, "data", name + ext)); n += 1
+    if kur:
+        try:
+            kp = os.path.join(ROOT, "data", "kinema.json")
+            doc = json.load(open(kp, encoding="utf-8"))
+            have = {x.get("id") for x in doc.get("items", [])}
+            add = [x for x in kur if x.get("id") not in have]
+            if add:
+                doc["items"] = doc.get("items", []) + add
+                txt = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
+                open(kp, "w", encoding="utf-8", newline="").write(txt)
+                open(os.path.join(ROOT, "data", "kinema.js"), "w", encoding="utf-8", newline="").write("window.FS_DATA=window.FS_DATA||{};window.FS_DATA.kinema=" + txt + ";\n")
+                log(f"Kinemaja: {len(add)} tituj të kuruar u ruajtën")
+        except Exception as exc:
+            log("Kinemaja: titujt e kuruar s'u ruajtën (" + exc.__class__.__name__ + ")")
+    # shërbesat e autorit (data/mujoret_autori.json) kanë gjithmonë përparësi mbi kopjen e resë
+    try:
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import merr_mujoret
+        mine = merr_mujoret.autori()
+        if mine:
+            have = {x["id"]: x for x in json.load(open(merr_mujoret.OUT, encoding="utf-8")).get("items", []) if x.get("id") not in merr_mujoret.HIQ}
+            if merr_mujoret.zbato_autorin(have, mine):
+                merr_mujoret.shkruaj(have)
+                log("Mujoret: shërbesat e autorit u rivendosën")
+    except Exception as exc:
+        log("Mujoret: shërbesat e autorit s'u rivendosën (" + exc.__class__.__name__ + ")")
     for parts in CLOUD_DIRS:
         src = os.path.join(LIVE, *parts)
         if os.path.isdir(src):
@@ -754,6 +797,9 @@ def push():
     run(["git", "checkout", "-q", "--", "data/programi_autori.json"], cwd=LIVE)
     run(["git", "reset", "-q", "HEAD", "--", "data/autori"], cwd=LIVE)
     run(["git", "checkout", "-q", "--", "data/autori"], cwd=LIVE)
+    for p in ("data/admin", "img/admin"):   # Paneli i Adminit (telefoni): PC-ja s'i prek kurrë
+        run(["git", "reset", "-q", "HEAD", "--", p], cwd=LIVE)
+        run(["git", "checkout", "-q", "--", p], cwd=LIVE)
     if run(["git", "diff", "--cached", "--quiet"], cwd=LIVE).returncode == 0:
         log("GitHub: asnjë ndryshim")
         return False

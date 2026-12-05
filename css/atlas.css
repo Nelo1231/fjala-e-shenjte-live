@@ -888,3 +888,7 @@ html .feed .reel-rail { gap: 14px !important; }
 
 /* Shërbesat e ditës: data mbi kartën e errët — ari i lexueshëm */
 html body .sun-hero .eyebrow { color: rgba(241, 204, 114, .92) !important; letter-spacing: .14em; }
+
+/* të rejat e versionit (njoftimi i përditësimit dhe pas instalimit) */
+.update-card .upd-list { text-align: left; margin: 0 0 18px; padding: 0 0 0 18px; display: grid; gap: 8px; font-size: 14.5px; line-height: 1.4; color: var(--ink-2); }
+.update-card .upd-list li::marker { color: #c9a45a; }

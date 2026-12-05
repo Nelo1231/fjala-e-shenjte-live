@@ -139,3 +139,22 @@ html[data-theme="dark"] .adm-nc { background: var(--ax-glass-dark, rgba(40, 46, 
 .adm-gal span button { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; border: 0; border-radius: 50%; background: rgba(20, 16, 14, .75); color: #fff; font: 600 18px/1 system-ui; }
 .adm-gal-add { display: grid; place-items: center; align-content: center; gap: 4px; aspect-ratio: 1; border-radius: 18px; cursor: pointer; color: var(--muted, #7a6f60); background: rgba(162, 104, 52, .12); }
 .adm-gal-add svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+
+/* butonat e formularëve: «Fshi» i kuqërremtë; disa «Shto» në një rresht */
+.adm-acts .adm-del { background: rgba(176, 64, 48, .14); color: #9a3a2a; }
+html[data-theme="dark"] .adm-acts .adm-del { background: rgba(255, 140, 120, .16); color: #ffc9b8; }
+.adm-add.adm-acts { margin: 0 0 14px; }
+
+/* Lidhja me GitHub */
+.adm-gh-st { margin: 0 0 14px; padding: 12px 16px; border-radius: 22px; font: 500 14.5px/1.4 system-ui, sans-serif; color: var(--muted, #7a6f60);
+  background: rgba(93, 90, 85, .12); overflow-wrap: anywhere; }
+.adm-gh-st.on { color: var(--ink, #2a2118); background: color-mix(in oklab, #396859 16%, var(--card, #fffaf0)); }
+.adm-gh-st.bad { color: #8a2f22; background: color-mix(in oklab, #BC563E 18%, var(--card, #fffaf0)); }
+html[data-theme="dark"] .adm-gh-st { color: #d6d2cb; background: rgba(255, 255, 255, .06); }
+html[data-theme="dark"] .adm-gh-st.bad { color: #ffc9b8; }
+.adm-how { margin-top: 16px; }
+.adm-how ol { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; line-height: 1.45; }
+
+/* parapamja e videos së YouTube-it */
+.adm-ytp { border-radius: 22px; overflow: hidden; background: #000; max-width: 360px; }
+.adm-ytp img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
