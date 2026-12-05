@@ -73,6 +73,11 @@ TERMS = [
     # Kryepiskop / Episkop (përfshi trajtat geg «ipeshkv»)
     (_rx(rf"{NB}(kryepeshkop|kryeipeshkv)", re.I), lambda m: _keep_case(m.group(0), "kryepiskop")),
     (_rx(rf"{NB}(peshkop|ipeshkv)", re.I), lambda m: _keep_case(m.group(0), "episkop")),
+    # Thesalonikasve (letrat e Pavlit), jo «Selanikasve»
+    (_rx(rf"{NB}selanikasve{NA}", re.I), lambda m: _keep_case(m.group(0), "thesalonikasve")),
+    # Pohues, jo «konfesor» (Shën Maksimi Pohuesi): konfesor/i/it/in/ë/ët/ëve → pohues/i/it/in/–/it/ve
+    (_rx(rf"{NB}(konfesor)(ëve|eve|ët|et|ja|es|en|it|in|ë|i|e)?{NA}", re.I),
+     lambda m: _keep_case(m.group(1), "pohues") + {"": "", "i": "i", "it": "it", "in": "in", "ë": "", "ët": "it", "et": "it", "ëve": "ve", "eve": "ve", "e": "e", "ja": "ja", "es": "es", "en": "en"}[(m.group(2) or "").lower()]),
     # Mitropolit
     (_rx(rf"{NB}metropolit", re.I), lambda m: _keep_case(m.group(0), "mitropolit")),
     # Jerondi

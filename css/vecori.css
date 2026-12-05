@@ -1,0 +1,226 @@
+/* Fjala e Shenjtë — VEÇORITË E LEXIMIT (js/vecori.js)
+   Plani i leximit · Vazhdo leximin · Kërko në Shkrime · Shenjuesit · Pamja e leximit */
+
+.vc-page { --vc-wine: #4a1420; --vc-wine-2: #2a0b12; --vc-gold: #e3c27a; padding-bottom: 12px; }
+
+/* ---------- Lexo: «Vazhdo leximin» dhe hyrjet e shpejta ---------- */
+.vc-lexo { margin: 4px 0 16px; display: grid; gap: 10px; }
+.vc-cont { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 14px 14px 12px; border-radius: 20px;
+  color: #f6e7c4; background: radial-gradient(120% 140% at 0% 0%, #6b2232 0%, #3b0f19 55%, #22080e 100%);
+  box-shadow: 0 10px 26px rgba(60, 12, 22, .28), inset 0 1px 0 rgba(255, 230, 180, .14); }
+.vc-cont-ic { flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
+  background: rgba(227, 194, 122, .14); box-shadow: inset 0 0 0 1px rgba(227, 194, 122, .35); color: #e3c27a; }
+.vc-cont-ic svg { width: 22px; height: 22px; }
+.vc-cont-b { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.vc-cont-b small { font: 600 11px/1.2 var(--font-cap); letter-spacing: .14em; text-transform: uppercase; color: #e3c27a; }
+.vc-cont-b b { font: 500 19px/1.25 var(--font); color: #fff4dc; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vc-cont-b em { font: italic 14px/1.3 var(--font); color: rgba(246, 231, 196, .72); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vc-bar { display: block; height: 3px; border-radius: 3px; margin-top: 7px; background: rgba(227, 194, 122, .18); overflow: hidden; }
+.vc-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #b98a35, #f4d58a); }
+.vc-chev { font-style: normal; font-size: 24px; color: #e3c27a; flex: none; }
+.vc-quick { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+.vc-quick::-webkit-scrollbar { display: none; }
+.vc-quick a { flex: 1 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 0 14px; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--line); color: var(--ink); text-decoration: none; font: 500 15px var(--font); white-space: nowrap; }
+.vc-quick a svg { width: 18px; height: 18px; color: var(--accent); }
+.vc-quick small { font: 600 11px var(--font-ui); color: var(--accent); margin-left: 2px; }
+.vc-quick a:active, .vc-cont:active { transform: scale(.97); }
+
+/* ---------- Kartat e përbashkëta ---------- */
+.vc-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 10px; margin: 0 0 4px; }
+.vc-chips::-webkit-scrollbar { display: none; }
+.vc-chip { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--card); color: var(--ink-2); font: 500 15px var(--font); }
+.vc-chip svg { width: 15px; height: 15px; }
+.vc-chip small { font: 600 11px var(--font-ui); color: var(--gold); }
+.vc-chip small:empty { display: none; }
+.vc-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.vc-chip[aria-pressed="true"] small { color: #f4d58a; }
+.vc-chip.vc-add { border-style: dashed; color: var(--accent); }
+.vc-stop { display: inline-flex; align-items: center; gap: 6px; margin: 14px auto 0; padding: 8px 14px; border-radius: 999px; font: italic 15px var(--font); color: var(--ink-2); }
+.vc-stop svg { width: 15px; height: 15px; }
+.vc-stop.arm { color: #b3261e; background: color-mix(in srgb, #b3261e 10%, transparent); font-style: normal; }
+.vc-src { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 18px 0 0; font-size: 13px; color: var(--ink-2); }
+.vc-src svg { width: 14px; height: 14px; }
+
+.vc-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.vc-rows li { display: flex; align-items: stretch; border-radius: 16px; background: var(--card); border: 1px solid var(--line); overflow: hidden; }
+.vc-row { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 12px 6px 12px 14px; text-align: left; }
+.vc-row-ic { flex: none; color: var(--accent); }
+.vc-row-ic svg { width: 20px; height: 20px; }
+.vc-row-b { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.vc-row-b small { font: 600 11px/1.3 var(--font-cap); letter-spacing: .1em; text-transform: uppercase; color: var(--gold); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vc-row-b b { font: 500 17px/1.3 var(--font); color: var(--ink); }
+.vc-row-b em { font: italic 14px/1.3 var(--font); color: var(--ink-2); }
+.vc-row .vc-bar { background: color-mix(in srgb, var(--gold) 18%, transparent); }
+.vc-row .vc-chev { color: var(--gold); font-size: 20px; }
+.vc-x { flex: none; width: 46px; display: grid; place-items: center; color: var(--ink-2); border-left: 1px solid var(--line); }
+.vc-x svg { width: 18px; height: 18px; }
+
+/* ---------- 1 · Plani i leximit ---------- */
+.vc-plan { position: relative; margin: 0 0 18px; padding: 18px 16px 10px; border-radius: 24px; color: #f6e7c4; text-align: center;
+  background: radial-gradient(130% 90% at 50% 0%, #6b2232 0%, #3b0f19 50%, #1f070d 100%);
+  box-shadow: 0 16px 36px rgba(60, 12, 22, .3), inset 0 1px 0 rgba(255, 230, 180, .14); }
+.vc-plan-top { display: flex; align-items: center; gap: 14px; text-align: left; margin-bottom: 14px; }
+.vc-ring { position: relative; flex: none; width: 74px; height: 74px; }
+.vc-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.vc-ring circle { fill: none; stroke: rgba(227, 194, 122, .18); stroke-width: 4.5; }
+.vc-ring circle.on { stroke: #e3c27a; stroke-linecap: round; transition: stroke-dashoffset .9s cubic-bezier(.2, .8, .2, 1); filter: drop-shadow(0 0 4px rgba(227, 194, 122, .55)); }
+.vc-ring b { position: absolute; inset: 0; display: grid; grid-auto-flow: column; place-content: center; align-items: baseline; font: 600 20px var(--font-cap); color: #fff1d2; }
+.vc-ring b small { font-size: 11px; opacity: .7; }
+.vc-plan-h { min-width: 0; }
+:root:not(#x) .vc-plan .vc-plan-h p.eyebrow { color: #e3c27a; margin: 0 0 2px; }
+.vc-plan-h h2 { font: 500 24px/1.15 var(--font-cap); color: #fff4dc; margin: 0; letter-spacing: .02em; }
+.vc-plan-h h2 small { font: italic 16px var(--font); color: rgba(246, 231, 196, .7); letter-spacing: 0; }
+.vc-plan-m { margin: 2px 0 0; font-size: 15px; color: rgba(246, 231, 196, .78); }
+.vc-cal { display: inline-block; margin-top: 4px; font: italic 13px var(--font); color: #f4d58a; }
+.vc-plan .btn.primary { min-height: 50px; border-radius: 16px; background: linear-gradient(180deg, #f1d48b, #c99a45); border: 0; color: #2a0b12; font-weight: 600; box-shadow: 0 8px 18px rgba(0, 0, 0, .25); }
+.vc-plan .btn.primary svg { color: #2a0b12; }
+.vc-day { margin: 14px 0 4px; padding: 12px; border-radius: 18px; background: rgba(255, 240, 210, .06); box-shadow: inset 0 0 0 1px rgba(227, 194, 122, .16); text-align: left; }
+.vc-day-h { display: flex; align-items: baseline; gap: 8px; margin: 0 2px 8px; }
+.vc-day-h b { font: 600 12px var(--font-cap); letter-spacing: .14em; text-transform: uppercase; color: #e3c27a; flex: none; }
+.vc-day-h span { font: italic 15px/1.3 var(--font); color: rgba(246, 231, 196, .78); }
+.vc-units { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.vc-units li { display: flex; align-items: center; gap: 10px; }
+.vc-chk { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; color: transparent;
+  box-shadow: inset 0 0 0 1.5px rgba(227, 194, 122, .55); transition: background .2s, color .2s; }
+.vc-chk svg { width: 18px; height: 18px; }
+.vc-units li.ok .vc-chk { background: #e3c27a; color: #2a0b12; box-shadow: none; }
+.vc-u { flex: 1; display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 14px; border-radius: 14px;
+  background: rgba(255, 240, 210, .08); color: #fff1d2; font: 500 17px var(--font); text-align: left; }
+.vc-u i { font-style: normal; color: #e3c27a; font-size: 20px; }
+.vc-units li.ok .vc-u span { opacity: .62; text-decoration: line-through; text-decoration-color: rgba(227, 194, 122, .6); }
+.vc-days { margin: 10px 0 0; text-align: left; }
+.vc-days summary { list-style: none; display: flex; align-items: center; justify-content: space-between; padding: 10px 4px; cursor: pointer; font: 600 12px var(--font-cap); letter-spacing: .14em; text-transform: uppercase; color: #e3c27a; }
+.vc-days summary::-webkit-details-marker { display: none; }
+.vc-days summary::after { content: "›"; font-size: 20px; transition: transform .25s; }
+.vc-days[open] summary::after { transform: rotate(90deg); }
+.vc-days summary small { margin-left: auto; margin-right: 10px; font: 500 12px var(--font-ui); color: rgba(246, 231, 196, .6); letter-spacing: 0; }
+.vc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 6px; padding: 2px 0 8px; max-height: 260px; overflow-y: auto; }
+.vc-grid button { aspect-ratio: 1; border-radius: 10px; font: 500 12.5px var(--font-ui); color: rgba(246, 231, 196, .75); background: rgba(255, 240, 210, .07); }
+.vc-grid button.part { background: rgba(227, 194, 122, .28); color: #fff1d2; }
+.vc-grid button.ok { background: #e3c27a; color: #2a0b12; font-weight: 700; }
+.vc-grid button.cur { box-shadow: inset 0 0 0 1.5px #f4d58a; }
+.vc-grid button.sel { outline: 2px solid #fff1d2; outline-offset: 1px; }
+.vc-plan .vc-stop { color: rgba(246, 231, 196, .62); margin-top: 4px; }
+.vc-plan .vc-stop.arm { color: #ffb4a8; background: rgba(255, 120, 100, .14); }
+.vc-rem { display: flex; align-items: center; gap: 10px; justify-content: space-between; margin: -4px 0 18px; padding: 10px 14px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); }
+.vc-rem input[type="time"] { font: 500 17px var(--font-ui); color: var(--ink); background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; padding: 6px 10px; }
+.vc-rem input[type="time"]:disabled { opacity: .45; }
+.vc-sw { display: flex; align-items: center; gap: 10px; cursor: pointer; font: 500 16px var(--font); color: var(--ink); }
+.vc-sw input { position: absolute; opacity: 0; pointer-events: none; }
+.vc-sw > i { flex: none; position: relative; width: 44px; height: 26px; border-radius: 99px; background: var(--line); transition: background .2s; }
+.vc-sw > i::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); transition: transform .22s cubic-bezier(.3, 1.3, .5, 1); }
+.vc-sw input:checked + i { background: var(--accent); }
+.vc-sw input:checked + i::after { transform: translateX(18px); }
+.vc-sw input:focus-visible + i { outline: 2px solid var(--gold); outline-offset: 2px; }
+.vc-sw span { display: inline-flex; align-items: center; gap: 6px; }
+.vc-sw span svg { width: 18px; height: 18px; color: var(--accent); }
+.vc-pick { display: grid; gap: 10px; }
+.vc-pcard { display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 14px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); box-shadow: var(--shadow); }
+.vc-pc-n { flex: none; width: 58px; height: 58px; border-radius: 16px; display: grid; place-content: center; text-align: center; color: #f6e7c4;
+  background: radial-gradient(120% 120% at 20% 0%, #6b2232, #2a0b12); }
+.vc-pc-n b { font: 600 20px/1 var(--font-cap); color: #f4d58a; }
+.vc-pc-n small { font: 500 11px var(--font-ui); opacity: .8; }
+.vc-pc-b { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.vc-pc-b b { font: 500 18px/1.2 var(--font); color: var(--ink); }
+.vc-pc-b small { font-size: 14px; color: var(--ink-2); }
+.vc-pcard .btn { flex: none; min-height: 40px; padding: 0 18px; }
+
+/* ---------- 3 · Kërko në Shkrime ---------- */
+.vc-sbox { position: sticky; top: 0; z-index: 2; box-shadow: 0 6px 16px rgba(60, 20, 10, .08); }
+.vc-sbox svg { width: 20px; height: 20px; }
+.vc-st { margin: 0 4px 8px; font: italic 14px var(--font); color: var(--ink-2); min-height: 1.2em; }
+.vc-hint { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 26px 8px; }
+.vc-hint span { font: 500 13px var(--font-cap); letter-spacing: .12em; text-transform: uppercase; color: var(--gold); opacity: .8; }
+.vc-hint span + span::before { content: "·"; margin-right: 8px; color: var(--line); }
+#vcRes { display: grid; gap: 8px; }
+.vc-hit { display: block; padding: 12px 14px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.vc-hit small { display: block; font: 600 11px/1.35 var(--font-cap); letter-spacing: .1em; text-transform: uppercase; color: var(--gold); margin-bottom: 4px; }
+.vc-hit p { margin: 0; font: 400 17px/1.5 var(--font); }
+.vc-hit mark, mark.vc-mark { background: color-mix(in srgb, #f4d58a 62%, transparent); color: inherit; border-radius: 4px; padding: 0 2px; }
+mark.vc-mark { animation: vcMark 2.4s ease-out 1; }
+@keyframes vcMark { 0%, 30% { box-shadow: 0 0 0 4px color-mix(in srgb, #f4d58a 55%, transparent); } }
+.vc-hit:active { transform: scale(.985); }
+.vc-more { margin-top: 6px; }
+
+/* ---------- 4 · Shenjuesit ---------- */
+.vc-facts { display: flex; gap: 8px; justify-content: center; margin: -4px 0 10px; }
+.vc-facts .vc-stop { margin: 0; font-style: normal; font-size: 14px; background: var(--bg-2); }
+.vc-bm .empty p svg { width: 18px; height: 18px; vertical-align: -3px; color: var(--accent); }
+.vc-tools { display: inline-flex; align-items: center; flex: none; }
+.vc-tools .icon-btn { width: 40px; height: 40px; }
+.vc-tools .icon-btn svg { width: 21px; height: 21px; }
+.vc-tools .vc-bmb[data-on="true"] { color: var(--accent); }
+.vc-tools .vc-bmb[data-on="true"] svg { animation: vcPop .35s cubic-bezier(.3, 1.4, .5, 1); }
+@keyframes vcPop { 40% { transform: scale(1.25); } }
+.page-head.vc-has [data-size] { display: none !important; }   /* «Aa» përmban madhësinë */
+.page-head.vc-has h1, .page-head.vc-has h2 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* fleta e poshtme */
+.vc-sheet { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(20, 6, 10, .38); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: vcFade .18s ease-out; }
+.vc-sheet.out { animation: vcFade .18s ease-in reverse forwards; }
+.vc-sheet-card { position: relative; width: min(560px, 100%); max-height: 88dvh; overflow: auto; background: var(--card); color: var(--ink);
+  border-radius: 26px 26px 0 0; padding: 22px 18px calc(var(--safe-b) + 18px); box-shadow: 0 -12px 40px rgba(0, 0, 0, .22); animation: vcUp .26s cubic-bezier(.2, .9, .3, 1.05); }
+.vc-sheet.out .vc-sheet-card { animation: vcUp .18s ease-in reverse forwards; }
+@keyframes vcFade { from { opacity: 0; } }
+@keyframes vcUp { from { transform: translateY(40px); opacity: 0; } }
+.vc-grip { position: absolute; top: 8px; left: 50%; width: 38px; height: 4px; margin-left: -19px; border-radius: 4px; background: var(--line); }
+.vc-sh-k { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font: 600 12px var(--font-cap); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.vc-sh-k svg { width: 18px; height: 18px; color: var(--accent); }
+.vc-sh-t { margin: 0; font: 500 20px/1.3 var(--font); color: var(--ink); }
+.vc-sh-s { margin: 2px 0 0; font: italic 15px var(--font); color: var(--ink-2); }
+.vc-sh-h { margin: 16px 0 8px; font: 600 11px var(--font-cap); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); }
+.vc-fchips { flex-wrap: wrap; overflow: visible; }
+.vc-newf { display: flex; gap: 8px; margin: 4px 0 6px; }
+.vc-newf input { flex: 1; min-width: 0; height: 46px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: 17px var(--font); outline: none; }
+.vc-newf input:focus { border-color: var(--gold); }
+.vc-newf .btn { width: 52px; padding: 0; justify-content: center; }
+.vc-sh-acts { display: flex; gap: 8px; margin-top: 16px; }
+.vc-sh-acts .btn { flex: 1; justify-content: center; min-height: 46px; text-decoration: none; font-size: 15px; }
+
+/* ---------- 5 · Pamja e leximit ---------- */
+.vc-rd-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.vc-rd-row > span { font: 500 16px var(--font); color: var(--ink-2); flex: none; }
+.vc-size { display: inline-flex; align-items: center; gap: 4px; padding: 3px; border-radius: 999px; background: var(--bg-2); border: 1px solid var(--line); }
+.vc-size button { width: 44px; height: 36px; border-radius: 999px; font: 600 16px var(--font); color: var(--ink); }
+.vc-size button:active { background: var(--card); }
+.vc-size b { min-width: 30px; text-align: center; font: 600 15px var(--font-ui); color: var(--accent); }
+.vc-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--bg-2); border: 1px solid var(--line); }
+.vc-seg button { min-height: 34px; padding: 0 12px; border-radius: 999px; font: 500 14.5px var(--font); color: var(--ink-2); }
+.vc-seg button[aria-checked="true"] { background: var(--accent); color: var(--accent-ink); }
+.vc-seg em { font-style: normal; }
+.vc-seg .ff-s { font-family: var(--font-ui); font-size: 13.5px; }
+.vc-paper { display: flex; gap: 8px; }
+.vc-paper button { display: grid; justify-items: center; gap: 4px; font: 500 12.5px var(--font-ui); color: var(--ink-2); }
+.vc-paper i { width: 40px; height: 40px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .12); }
+.vc-paper .pp-a i { background: linear-gradient(135deg, var(--bg) 50%, var(--card) 50%); }
+.vc-paper .pp-s i { background: #f3e7cc; }
+.vc-paper .pp-n i { background: #17130f; }
+.vc-paper button[aria-checked="true"] i { box-shadow: 0 0 0 2px var(--card), 0 0 0 4px var(--accent); }
+.vc-paper button[aria-checked="true"] { color: var(--accent); }
+
+/* rreshtat dhe shkronjat: vetëm te teksti i leximit */
+:root[data-vc-lh="s"] .app[data-mode="read"] .pane-main :is(.reader, .article) :is(p, li, .verse, .verses, .art-body, .sx-p, .sx-li, .okto-p, .mj-body) { line-height: 1.42 !important; }
+:root[data-vc-lh="w"] .app[data-mode="read"] .pane-main :is(.reader, .article) :is(p, li, .verse, .verses, .art-body, .sx-p, .sx-li, .okto-p, .mj-body) { line-height: 1.95 !important; }
+:root[data-vc-font="s"] .app[data-mode="read"] .pane-main :is(.reader, .article) :is(p, li, .verse, .verses, .art-body, .sx-p, .sx-li, .okto-p, .mj-body, blockquote) { font-family: var(--font-ui) !important; letter-spacing: 0 !important; }
+/* letra: sepia e ngrohtë ose natë, vetëm për faqen e leximit */
+:root[data-vc-paper="s"] .app[data-mode="read"] .pane-main {
+  --bg: #f3e7cc; --bg-2: #eadbb8; --card: #f8eed8; --ink: #3b2a1a; --ink-2: #6e5a43; --line: #dccaa4; --accent: #7a2a18; --gold: #9a7530;
+  background: #f3e7cc !important; color: #3b2a1a; }
+:root[data-vc-paper="n"] .app[data-mode="read"] .pane-main {
+  --bg: #15110d; --bg-2: #201a14; --card: #1d1712; --ink: #e8dcc6; --ink-2: #b4a68e; --line: #3a3026; --accent: #e0a776; --gold: #d2b06a; --rubric: #e58f7f;
+  background: #15110d !important; color: #e8dcc6; color-scheme: dark; }
+:root[data-vc-paper="n"] .app[data-mode="read"] .pane-main :is(.reader, .article, .art-body) { color: #e8dcc6; }
+
+@media (prefers-reduced-motion: reduce) { .vc-sheet, .vc-sheet-card, mark.vc-mark, .vc-tools svg { animation: none !important; } }
+
+/* ---------- Profili: Shenjuesit · Vazhdo leximin · Plani ---------- */
+.vc-pfrow { display: flex; gap: 8px; justify-content: center; margin: 2px 8px 14px; overflow-x: auto; scrollbar-width: none; }
+.vc-pfrow::-webkit-scrollbar { display: none; }
+.vc-pfrow a { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 36px; padding: 0 13px; border-radius: 999px; text-decoration: none; white-space: nowrap;
+  background: var(--card); border: 1px solid var(--line); color: var(--ink); font: 600 13px var(--font-ui); box-shadow: 0 2px 8px rgba(60, 20, 10, .06); }
+.vc-pfrow a svg { width: 16px; height: 16px; color: var(--accent); }
+.vc-pfrow small { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); font: 700 11px var(--font-ui); }
+.vc-pfrow a:active { transform: scale(.96); }

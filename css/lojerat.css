@@ -266,3 +266,174 @@
 html .lx-wd { color: #ffe9b0; background: linear-gradient(160deg, #4a1822, #2a0d13); border: 1px solid rgba(241, 204, 114, .55); box-shadow: 0 4px 10px -6px rgba(40, 10, 16, .6); font-weight: 600; }
 html .lx-wd.done { opacity: 1; color: #d8f5d2; background: linear-gradient(160deg, #1f5040, #0f2a22); border-color: rgba(127, 214, 122, .7); }
 html .lx-wd.miss { color: #ffd2c8; background: linear-gradient(160deg, #6e1612, #3a0a08); border-color: #e88a7a; }
+
+/* ================= PJESA 3 — dhjetë lojërat e tjera (vetëm transform/opacity në lëvizje) ================= */
+:root { --lx-p1: #f1cc72; --lx-p2: #8fd68a; --lx-p3: #8ab8f0; --lx-p4: #f09a8a; --lx-cap: linear-gradient(160deg, #3a1a24 0%, #1e0e14 100%); }
+.lx-capb { background: var(--lx-cap); border: 1px solid rgba(241, 204, 114, .38); box-shadow: 0 6px 14px rgba(8, 2, 4, .35), inset 0 1px 0 rgba(255, 240, 200, .14); color: var(--lx-ink); }
+
+/* ---------- Plotëso Ungjillin ---------- */
+.lx-fill { line-height: 2.05; }
+.lx-gap2 { display: inline-grid; place-items: center; min-width: 64px; height: 1.6em; margin: 0 2px; padding: 0 8px; vertical-align: middle; border-radius: 9px; cursor: pointer;
+  font: 500 .86em/1 "EB Garamond", Georgia, serif; color: var(--lx-gold); background: rgba(241, 204, 114, .08); border: 1.5px dashed rgba(241, 204, 114, .55); transition: background .2s, border-color .2s; }
+.lx-gap2.cur { border-style: solid; background: rgba(241, 204, 114, .18); }
+.lx-gap2.on { border-style: solid; color: #fff3d4; background: rgba(241, 204, 114, .16); }
+.lx-gap2.pop span { display: inline-block; animation: lxPop .35s var(--spring, cubic-bezier(.34, 1.56, .64, 1)); }
+.lx-gap2.ok { color: #d8f5d2; background: rgba(127, 214, 122, .2); border-color: var(--lx-ok); cursor: default; }
+.lx-gap2.bad { color: #ffd2c8; background: rgba(255, 141, 126, .2); border-color: var(--lx-bad); animation: lxShake .4s; }
+.lx-gap2.no { color: var(--lx-bad); border-color: var(--lx-bad); }
+.lx-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 9px; }
+.lx-tile2 { min-height: 46px; padding: 8px 16px; border-radius: 14px; cursor: pointer; font: 500 18px/1.1 "EB Garamond", Georgia, serif;
+  background: var(--lx-cap); border: 1px solid rgba(241, 204, 114, .42); box-shadow: 0 6px 14px rgba(8, 2, 4, .35), inset 0 1px 0 rgba(255, 240, 200, .14); color: var(--lx-ink);
+  transition: transform .25s var(--spring, cubic-bezier(.34, 1.56, .64, 1)), opacity .2s; animation: lxIn .42s var(--spring, cubic-bezier(.34, 1.56, .64, 1)) both; animation-delay: calc(var(--i, 0) * 50ms); }
+.lx-tile2:active:not(:disabled) { transform: scale(.93); }
+.lx-tile2.used { transform: scale(.6); opacity: 0; pointer-events: none; }
+
+/* ---------- Rafti i Librave ---------- */
+.lx-cur { padding: 20px 16px 14px; }
+.lx-book-now { margin: 4px 0 0; min-height: 52px; display: grid; place-items: center; }
+.lx-bk { display: inline-block; padding: 10px 22px; border-radius: 12px; font: 600 19px/1.2 var(--font-cap); letter-spacing: .03em; color: #2a1208; background: linear-gradient(135deg, #fff3d4, #e8cf93); box-shadow: 0 10px 22px rgba(0, 0, 0, .45), inset 0 0 0 2px rgba(255, 255, 255, .4); animation: lxDeal .45s var(--spring, cubic-bezier(.34, 1.56, .64, 1)) both; }
+.lx-bk.t-r { background: linear-gradient(135deg, #e6f0ff, #a9c4ee); }
+.lx-bk.done { color: #0f2a22; background: linear-gradient(135deg, #d8f5d2, #8fd68a); }
+.lx-shelf { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.lx-bkr { position: relative; display: flex; align-items: center; min-height: 40px; padding: 6px 14px 6px 18px; border-radius: 10px; font: 500 16px/1.2 "EB Garamond", Georgia, serif; color: var(--lx-ink);
+  background: linear-gradient(90deg, #5a1620 0 7px, #2c141b 7px, #1c0d12); border: 1px solid rgba(241, 204, 114, .3); box-shadow: 0 4px 10px rgba(8, 2, 4, .3); }
+.lx-bkr.t-r { background: linear-gradient(90deg, #2a4a7a 0 7px, #1a2436 7px, #111826); border-color: rgba(138, 184, 240, .4); }
+.lx-bkr.new { animation: lxIn .45s var(--spring, cubic-bezier(.34, 1.56, .64, 1)) both; }
+.lx-bkr.bad { border-color: var(--lx-bad); box-shadow: 0 0 0 1px var(--lx-bad), 0 4px 10px rgba(8, 2, 4, .3); }
+.lx-bkr.bad::after { content: "✕"; position: absolute; right: 12px; color: var(--lx-bad); font-size: 13px; }
+.lx-gapb { display: flex; }
+.lx-gapb button { flex: 1; height: 30px; margin: 3px 0; padding: 0; border-radius: 9px; cursor: pointer; border: 1.5px dashed rgba(241, 204, 114, .6); background: rgba(42, 18, 25, .55); color: var(--lx-gold); transition: transform .15s, background .2s; }
+.lx-gapb button i { font-style: normal; font-size: 15px; opacity: .8; }
+.lx-gapb button:active { transform: scaleY(1.15); background: rgba(90, 22, 32, .85); }
+@media (hover: hover) { .lx-gapb button:hover { background: rgba(90, 22, 32, .8); border-style: solid; } }
+
+/* ---------- Shkruaj Psalmin ---------- */
+.lx-typev { text-align: left; line-height: 1.7; }
+.lx-typev .lt { color: rgba(255, 246, 227, .42); transition: color .12s; }
+.lx-typev .lt.on { color: var(--lx-gold); }
+.lx-typev .lt.cur { color: var(--lx-ink); box-shadow: inset 0 -2px 0 var(--lx-gold); animation: lxCaret 1s steps(2) infinite; }
+.lx-typev .lt.bad { color: #fff; background: rgba(255, 90, 70, .45); border-radius: 3px; box-shadow: none; animation: none; }
+.lx-typebar { height: 4px; margin: 14px 0 0; border-radius: 4px; background: rgba(255, 255, 255, .1); overflow: hidden; }
+.lx-typebar i { display: block; height: 100%; background: linear-gradient(90deg, #f1cc72, #7aa35a); transform: scaleX(0); transform-origin: 0 50%; transition: transform .15s ease-out; }
+.lx-type input { width: 100%; height: 52px; padding: 0 18px; border-radius: 16px; font: 500 17px/1 "EB Garamond", Georgia, serif; color: var(--lx-ink); caret-color: var(--lx-gold);
+  background: var(--lx-cap); border: 1.5px solid rgba(241, 204, 114, .5); box-shadow: 0 6px 14px rgba(8, 2, 4, .35); outline: none; transition: border-color .15s, box-shadow .15s; }
+.lx-type input:focus { border-color: var(--lx-gold); box-shadow: 0 0 0 3px rgba(241, 204, 114, .2), 0 6px 14px rgba(8, 2, 4, .35); }
+.lx-type input.err { border-color: var(--lx-bad); box-shadow: 0 0 0 3px rgba(255, 90, 70, .25); animation: lxShake .3s; }
+.lx-type input::placeholder { color: rgba(255, 246, 227, .4); }
+.lx-type { border-radius: 16px; transition: box-shadow .15s; }
+.lx-type.err { box-shadow: 0 0 0 3px rgba(224, 69, 58, .7); animation: lxShake .3s; }
+
+/* ---------- Ungjilli i Ditës ---------- */
+.lx-anaq { padding: 22px 12px 20px; }
+.lx-slots, .lx-ana { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 46px)); justify-content: center; gap: 6px; }
+.lx-slots.won { animation: lxPop .45s var(--spring, cubic-bezier(.34, 1.56, .64, 1)); }
+.lx-ls { aspect-ratio: 1; display: grid; place-items: center; border-radius: 10px; font: 600 clamp(17px, 5vw, 22px) var(--font-cap); font-style: normal; color: var(--lx-gold); background: rgba(241, 204, 114, .07); border-bottom: 2px solid var(--lx-gold); }
+.lx-ls.on { color: #c9f5c4; background: rgba(127, 214, 122, .15); border-color: var(--lx-ok); animation: lxPop .35s var(--spring, cubic-bezier(.34, 1.56, .64, 1)); }
+.lx-ls.on.no { color: var(--lx-bad); background: rgba(255, 141, 126, .15); border-color: var(--lx-bad); }
+.lx-ana { margin-top: 4px; }
+.lx-lt { aspect-ratio: 1; padding: 0; border-radius: 12px; cursor: pointer; font: 600 clamp(17px, 5vw, 22px) var(--font-cap); color: #2a1208; background: linear-gradient(160deg, #fff3d4, #e8cf93); border: 1px solid #c9a24a;
+  box-shadow: 0 6px 12px rgba(8, 2, 4, .4), inset 0 0 0 2px rgba(255, 255, 255, .35); transition: transform .22s var(--spring, cubic-bezier(.34, 1.56, .64, 1)), opacity .18s;
+  animation: lxDeal .45s var(--spring, cubic-bezier(.34, 1.56, .64, 1)) both; animation-delay: calc(var(--i, 0) * 45ms); }
+.lx-lt:active:not(:disabled) { transform: scale(.88); }
+.lx-lt.used { transform: translateY(-30px) scale(.4); opacity: 0; }
+.lx-lt.wrong { animation: lxShake .35s; background: linear-gradient(160deg, #ffd6cf, #e69a8e); }
+.lx-versefull b { color: var(--lx-gold); }
+
+/* ---------- Kujtimet ---------- */
+.lx-match { display: grid; grid-template-columns: 1.35fr 1fr; gap: 10px; }
+.lx-mcol { display: grid; gap: 9px; align-content: start; }
+.lx-mt { --pc: var(--lx-gold); min-height: 62px; padding: 8px 10px; border-radius: 15px; cursor: pointer; text-align: center; font: 500 16px/1.2 "EB Garamond", Georgia, serif; color: var(--lx-ink);
+  background: var(--lx-cap); border: 1px solid rgba(241, 204, 114, .38); box-shadow: 0 6px 14px rgba(8, 2, 4, .35), inset 0 1px 0 rgba(255, 240, 200, .14);
+  transition: transform .2s var(--spring, cubic-bezier(.34, 1.56, .64, 1)), box-shadow .2s; animation: lxIn .42s var(--spring, cubic-bezier(.34, 1.56, .64, 1)) both; animation-delay: calc(var(--i, 0) * 45ms); }
+.lx-md { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.lx-md b { font: 600 22px/1 var(--font-cap); color: var(--lx-gold); }
+.lx-md small { font: 500 12px/1 var(--font-cap); letter-spacing: .12em; text-transform: uppercase; color: var(--lx-dim); }
+.lx-mt.sel { transform: scale(1.04); box-shadow: 0 0 0 2px var(--lx-gold), 0 0 22px rgba(241, 204, 114, .45); }
+.lx-mt.done { cursor: default; border-color: var(--pc); box-shadow: inset 0 0 0 1px var(--pc), 0 0 16px color-mix(in srgb, var(--pc) 40%, transparent); background: linear-gradient(160deg, color-mix(in srgb, var(--pc) 30%, #2a1219), #150a0d); animation: lxPop .4s var(--spring, cubic-bezier(.34, 1.56, .64, 1)); }
+.lx-mt.done b { color: var(--pc); }
+.lx-mt.wrong { animation: lxShake .4s; box-shadow: 0 0 0 2px var(--lx-bad); }
+.lx-links { width: 100%; display: grid; gap: 6px; }
+.lx-link { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 9px 14px; border-radius: 12px; text-decoration: none; color: var(--lx-ink); background: var(--lx-cap); border: 1px solid rgba(241, 204, 114, .25); font-size: 15px; }
+.lx-link b { flex: none; font: 600 12px var(--font-cap); color: #2a1208; background: linear-gradient(135deg, var(--lx-gold), #e0a93c); padding: 4px 9px; border-radius: 999px; }
+
+/* ---------- Kush është shenjtori? ---------- */
+.lx-clueq { text-align: left; padding: 24px 16px 16px; }
+.lx-clueq .eyebrow { text-align: center; }
+.lx-clues { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.lx-clue { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, .05); font: 400 16.5px/1.45 "EB Garamond", Georgia, serif; }
+.lx-clue b { flex: none; width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; display: grid; place-items: center; font: 600 12px var(--font-cap); color: #2a1208; background: linear-gradient(135deg, var(--lx-gold), #e0a93c); }
+.lx-clue.hid { display: none; }
+.lx-clue.show { animation: lxIn .45s var(--spring, cubic-bezier(.34, 1.56, .64, 1)) both; }
+.lx-clueq .lx-ask { text-align: center; }
+
+/* ---------- Kujtesa e Ikonave ---------- */
+.lx-igrid { max-width: 520px; margin: 0 auto; }
+.lx-igrid .lx-mc, .lx-mgrid.cols-4.lx-igrid .lx-mc { min-height: 0; aspect-ratio: 3 / 4; }
+.lx-igrid .lx-back { font-size: 24px; }
+.lx-front.lx-icf { padding: 0; background: #1c0d12; border: 1px solid #c9a24a; overflow: hidden; }
+.lx-icf img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; display: block; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.lx-mc.done .lx-front.lx-icf { background: #1c0d12; border-color: var(--lx-ok); box-shadow: 0 0 0 2px var(--lx-ok), 0 0 18px rgba(127, 214, 122, .5); }
+.lx-mc.bad .lx-front.lx-icf { background: #1c0d12; border-color: var(--lx-bad); box-shadow: 0 0 0 2px var(--lx-bad); }
+
+/* ---------- Radha e të Kremteve ---------- */
+.lx-dl { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; touch-action: none; user-select: none; -webkit-user-select: none; }
+.lx-di { position: relative; display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 8px 12px 8px 8px; border-radius: 16px; cursor: grab; font: 500 16.5px/1.25 "EB Garamond", Georgia, serif; color: var(--lx-ink);
+  background: var(--lx-cap); border: 1px solid rgba(241, 204, 114, .38); box-shadow: 0 6px 14px rgba(8, 2, 4, .35), inset 0 1px 0 rgba(255, 240, 200, .14); transition: transform .22s cubic-bezier(.2, .8, .2, 1); will-change: transform; }
+.lx-grip { flex: none; width: 22px; align-self: stretch; border-radius: 8px; background: radial-gradient(circle, rgba(241, 204, 114, .7) 1.4px, transparent 1.8px) 0 0 / 7px 7px; opacity: .75; }
+.lx-dn { flex: 1; min-width: 0; }
+.lx-dd { flex: none; font: 600 12px var(--font-cap); color: #2a1208; background: linear-gradient(135deg, var(--lx-gold), #e0a93c); padding: 4px 9px; border-radius: 999px; white-space: nowrap; }
+.lx-dd:empty { display: none; }
+.lx-di.drag { z-index: 3; cursor: grabbing; transition: none; box-shadow: 0 18px 36px rgba(0, 0, 0, .55), 0 0 0 2px var(--lx-gold); }
+.lx-di.sel { box-shadow: 0 0 0 2px var(--lx-gold), 0 0 20px rgba(241, 204, 114, .4); }
+.lx-di.ok { border-color: var(--lx-ok); background: linear-gradient(160deg, #1f5040, #0f2a22); }
+.lx-di.no { border-color: var(--lx-bad); background: linear-gradient(160deg, #6e1612, #3a0a08); }
+.lx-di.shk .lx-dn { display: inline-block; animation: lxShake .4s; }
+
+/* ---------- E vërtetë apo jo? ---------- */
+.lx-bar2 { transform-origin: 0 50%; transition: transform .1s linear; }
+.lx-tf { position: relative; height: 290px; margin: 6px 4px 4px; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.lx-tfc { --y: 0; --n: 0; position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; padding: 26px 22px; text-align: center; border-radius: 26px; cursor: grab;
+  background: var(--lx-surf); box-shadow: var(--lx-edge); color: var(--lx-ink); will-change: transform; animation: lxDeal .4s var(--spring, cubic-bezier(.34, 1.56, .64, 1)) both; }
+.lx-tfc.back { transform: translateY(12px) scale(.94); opacity: .7; animation: none; pointer-events: none; transition: transform .3s, opacity .3s; }
+.lx-tf-k { margin: 0; font: 500 12px/1 var(--font-cap); letter-spacing: .24em; text-transform: uppercase; color: var(--lx-gold2); }
+.lx-tfc h3 { margin: 6px 0 0; font: 500 23px/1.25 "EB Garamond", Georgia, serif; color: var(--lx-gold); text-wrap: balance; }
+.lx-tf-mid { margin: 0; font-size: 15px; color: var(--lx-dim); font-style: italic; }
+.lx-tf-b { margin: 0; font: 600 21px/1.25 var(--font-cap); letter-spacing: .03em; color: var(--lx-ink); text-wrap: balance; }
+.lx-tf-ok, .lx-tf-no { position: absolute; top: 18px; padding: 4px 12px; border-radius: 10px; font: 700 15px var(--font-cap); letter-spacing: .14em; text-transform: uppercase; border: 2px solid; pointer-events: none; }
+.lx-tf-ok { left: 18px; color: var(--lx-ok); opacity: var(--y); transform: rotate(-12deg); }
+.lx-tf-no { right: 18px; color: var(--lx-bad); opacity: var(--n); transform: rotate(12deg); }
+.lx-fact { min-height: 2.6em; margin: 8px 0 4px; text-align: center; font-size: 15px; color: var(--lx-dim); opacity: 0; transition: opacity .25s; }
+.lx-fact.show { opacity: 1; color: #ffd2c8; }
+.lx-tfb { display: flex; justify-content: center; gap: 28px; }
+.lx-tfb button { width: 76px; height: 76px; border-radius: 50%; cursor: pointer; display: grid; place-items: center; align-content: center; gap: 2px; font: 600 28px/1 var(--font-cap); transition: transform .15s; }
+.lx-tfb button small { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; }
+.lx-tfb button:active { transform: scale(.9); }
+.lx-no { color: #ffd2c8; background: linear-gradient(160deg, #6e1612, #3a0a08); border: 1px solid #e88a7a; box-shadow: 0 8px 18px rgba(110, 22, 18, .45); }
+.lx-yes { color: #d8f5d2; background: linear-gradient(160deg, #1f5040, #0f2a22); border: 1px solid rgba(127, 214, 122, .8); box-shadow: 0 8px 18px rgba(15, 42, 34, .5); }
+.lx-float.bad { color: var(--lx-bad); }
+
+/* ---------- Cila nuk përket? ---------- */
+.lx-odd { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.lx-oc { position: relative; min-height: 116px; padding: 14px 12px; border-radius: 20px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center;
+  font: 500 17px/1.25 "EB Garamond", Georgia, serif; color: var(--lx-ink); background: var(--lx-cap); border: 1px solid rgba(241, 204, 114, .38); box-shadow: 0 6px 14px rgba(8, 2, 4, .35), inset 0 1px 0 rgba(255, 240, 200, .14);
+  transition: transform .2s var(--spring, cubic-bezier(.34, 1.56, .64, 1)); animation: lxDeal .45s var(--spring, cubic-bezier(.34, 1.56, .64, 1)) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.lx-oc:active:not(:disabled) { transform: scale(.95); }
+.lx-cat { font: 500 10.5px/1.2 var(--font-cap); letter-spacing: .14em; text-transform: uppercase; color: var(--lx-gold); opacity: 0; transform: translateY(6px); transition: opacity .3s, transform .3s; }
+.lx-oc.shown .lx-cat { opacity: 1; transform: none; }
+.lx-oc.shown:not(.right):not(.wrong) { opacity: .6; }
+.lx-oc.right { border-color: var(--lx-ok); background: linear-gradient(160deg, #2f7a3a, #1c4a24); box-shadow: 0 0 24px rgba(127, 214, 122, .5); animation: lxPop .4s var(--spring, cubic-bezier(.34, 1.56, .64, 1)); }
+.lx-oc.wrong { border-color: var(--lx-bad); background: linear-gradient(160deg, #a02a22, #5e1612); animation: lxShake .4s; }
+
+@keyframes lxDeal { from { opacity: 0; transform: translateY(-18px) rotate(-4deg) scale(.85); } }
+@keyframes lxCaret { 50% { box-shadow: inset 0 -2px 0 transparent; } }
+@media (min-width: 700px) {
+  .lx-match, .lx-dl, .lx-shelf, .lx-odd, .lx-tf, .lx-tiles, .lx-type, .lx-fact, .lx-tfb { max-width: 560px; margin-left: auto; margin-right: auto; }
+  .lx-tf { height: 320px; }
+}
+@media (max-width: 380px) {
+  .lx-mt { font-size: 15px; min-height: 56px; } .lx-tile2 { font-size: 16.5px; padding: 7px 13px; } .lx-oc { font-size: 15.5px; min-height: 104px; }
+  .lx-tfc h3 { font-size: 21px; } .lx-tf { height: 270px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lx-tfc, .lx-tfc.back, .lx-di, .lx-lt, .lx-tile2 { transition-duration: .01s !important; }
+}

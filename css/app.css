@@ -1679,6 +1679,8 @@ button, a, .btn, .chip, .tile, .ftile, .list-item, .nav-btn, .medal, .cal-c, .se
 .pf-bar[hidden] { display: none; }
 .pf-bar input { flex: 1; min-width: 0; border: 0; background: transparent; font: inherit; color: var(--ink); outline: none; height: 44px; }
 .pf-n { font-size: 12px; color: var(--ink-2); }
+/* kërkimi në faqe ka butonin e vet «✕»: pa butonin e dytë (blu) të shfletuesit */
+.pf-bar input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }
 .pf-x { width: 34px; height: 34px; border-radius: 50%; color: var(--ink-2); }
 /* lupa poshtë majtas (jo lart, që të mos pengojë); «Në krye» mbi të */
 .pf-find { top: auto !important; }

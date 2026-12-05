@@ -1,0 +1,150 @@
+/* ---------- Qiriri: kandilari me rërë (js/qiri.js) ---------- */
+.qr { --qr-gold: #f1cc72; }
+.qr-stage { position: relative; overflow: hidden; isolation: isolate; border-radius: 24px; margin: 2px 0 14px; padding: 34px 10px 0;
+  background:
+    radial-gradient(90% 55% at 50% 100%, rgba(120, 70, 25, .35), transparent 70%),
+    radial-gradient(120% 90% at 50% 40%, #24140a 0%, #120a06 55%, #080406 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 220, 160, .08), inset 0 -30px 60px rgba(0, 0, 0, .45), 0 18px 40px -20px rgba(0, 0, 0, .7);
+  min-height: 250px; display: flex; flex-direction: column; justify-content: flex-end; user-select: none; -webkit-user-select: none; }
+.qr-amb { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; will-change: opacity;
+  background: radial-gradient(75% 60% at 50% 62%, rgba(255, 166, 72, .36), rgba(255, 120, 40, .1) 55%, transparent 78%); }
+.qr-cv { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+.qr-tiers { position: relative; z-index: 1; }
+.qr-tier { position: relative; padding-top: var(--fl, 60px); }
+/* kandilari i të gjallëve: tavë e rrumbullakët mbi një këmbë; të fjeturit: kutia me rërë poshtë */
+.qr-tier.live .qr-tray { width: min(calc(100% + 4px), var(--rw, 220px)); margin-left: auto; margin-right: auto; }
+.qr-tier.live .qr-tray::after { content: ""; position: absolute; left: 50%; top: 100%; width: 14px; height: 16px; margin-left: -7px; z-index: -1;
+  background: linear-gradient(90deg, #5a3d12, #c99b4c 45%, #7a5720); }
+.qr-tier.live:last-child .qr-tray::after { height: 10px; }
+.qr-tier + .qr-tier { margin-top: 4px; }
+.qr-row { position: relative; z-index: 1; display: flex; justify-content: center; align-items: flex-end; gap: var(--gap, 18px); padding: 0 8px; }
+
+/* tava prej bronzi me rërë; qirinjtë ngulen në rërë */
+.qr-tray { position: relative; z-index: 2; height: 34px; margin: -13px -2px 0; border-radius: 50% 50% 8px 8px / 12px 12px 8px 8px;
+  background:
+    radial-gradient(circle at 30% 40%, rgba(255, 250, 230, .16) 0 .8px, transparent 1.3px) 0 0 / 6px 5px,
+    radial-gradient(circle at 70% 70%, rgba(60, 35, 10, .25) 0 .8px, transparent 1.3px) 0 0 / 7px 6px,
+    linear-gradient(#e2c78f, #c3a066 18%, #a98345 30%, #b78e3e 31%, #d8b065 40%, #8a6223 72%, #5a3d12);
+  box-shadow: 0 12px 20px -8px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 240, 200, .55); }
+.qr-tray span { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font: 600 10.5px/1 var(--font-cap, serif);
+  letter-spacing: .16em; text-transform: uppercase; color: rgba(52, 30, 6, .72); text-shadow: 0 1px 0 rgba(255, 232, 180, .45); pointer-events: none; }
+.qr-tier.dead .qr-tray { background:
+    radial-gradient(circle at 30% 40%, rgba(255, 255, 255, .12) 0 .8px, transparent 1.3px) 0 0 / 6px 5px,
+    radial-gradient(circle at 70% 70%, rgba(20, 15, 10, .3) 0 .8px, transparent 1.3px) 0 0 / 7px 6px,
+    linear-gradient(#bdb19a, #9d907a 18%, #85765f 30%, #8a7448 31%, #a88d58 40%, #6b5428 72%, #3e2c10); }
+
+/* qiriri prej dylli bletësh: digjet nga maja, trupi shkurtohet sipas kohës */
+.qr-c { position: relative; flex: none; display: flex; align-items: flex-end; justify-content: center; width: calc(var(--w) + 8px); height: calc(var(--h) + 2px);
+  margin: 0; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.qr-c:focus-visible { outline: 2px solid var(--qr-gold); outline-offset: 4px; border-radius: 6px; }
+.qr-body { position: relative; display: block; width: var(--w); height: calc(16px + (var(--h) - 16px) * (1 - .93 * var(--burn, 0)));
+  clip-path: inset(-60px -8px 0 -8px); }   /* pikat nuk dalin poshtë rërës */
+.qr-wax { position: absolute; inset: 0; border-radius: 3px 3px 1px 1px; background: url("../img/qiri.webp") center bottom / 100% var(--h) no-repeat;
+  filter: drop-shadow(0 5px 6px rgba(0, 0, 0, .5)); }
+.qr-wax::after { content: ""; position: absolute; inset: 0; border-radius: inherit;
+  background: linear-gradient(90deg, rgba(60, 30, 0, .32), transparent 26%, rgba(255, 240, 200, .14) 44%, transparent 62%, rgba(50, 24, 0, .36)); }
+/* buza e majës: dylli i shkrirë e lë të gropëzuar */
+.qr-wax::before { content: ""; position: absolute; z-index: 1; left: 4%; right: 4%; top: -2px; height: max(3px, calc(var(--w) * .26)); border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 35%, #b78434, #e6bd66 62%, #f6d98e 80%); box-shadow: 0 1px 1px rgba(80, 40, 0, .35); }
+.qr-drip { position: absolute; z-index: 2; top: var(--y, 0); width: max(3px, calc(var(--w) * .2)); height: var(--len); border-radius: 2px 2px 4px 4px / 2px 2px 7px 7px;
+  background: linear-gradient(90deg, rgba(170, 110, 30, .85), rgba(255, 236, 170, .95) 42%, rgba(255, 250, 220, .98) 54%, rgba(200, 140, 45, .9));
+  box-shadow: 0 1px 1px rgba(90, 45, 0, .3); transform-origin: top; }
+.qr-drip.l { left: -1px; } .qr-drip.r { right: -1px; }
+.qr-drip::after { content: ""; position: absolute; left: -1px; right: -1px; bottom: -3px; height: 6px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fffbe0, #f2c25a 60%, #b9802a); }
+/* pika e gjallë që formohet te buza dhe rrëshqet poshtë */
+.qr-drop { position: absolute; z-index: 3; top: 1px; right: -2px; width: max(3px, calc(var(--w) * .2)); height: max(4px, calc(var(--w) * .28)); opacity: 0;
+  border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; background: radial-gradient(circle at 35% 30%, #fffde8, #f2c55e 60%, #c08428); }
+.qr-c.lit .qr-drop { animation: qrDrop 16s cubic-bezier(.55, 0, .9, .6) infinite; }
+.qr-c:nth-child(2n) .qr-drop { left: -2px; right: auto; animation-delay: -6s; animation-duration: 19s; }
+.qr-c:nth-child(3n) .qr-drop { animation-delay: -11s; }
+@keyframes qrDrop { 0%, 55% { opacity: 0; transform: translateY(0) scale(.3); } 63% { opacity: 1; transform: translateY(1px) scale(1, 1.1); }
+  72% { transform: translateY(4px) scale(.95, 1.25); } 95% { opacity: 1; transform: translateY(calc(var(--h) * .28)) scale(.85, 1.35); } 100% { opacity: 0; transform: translateY(calc(var(--h) * .31)) scale(.6); } }
+.qr-c.new { animation: qrPlant .5s cubic-bezier(.2, .9, .3, 1.15) both; }
+@keyframes qrPlant { from { transform: translateY(-34px); opacity: 0; } }
+.qr-c.dead .qr-wax { filter: drop-shadow(0 5px 6px rgba(0, 0, 0, .5)) saturate(.82) brightness(.93); }
+.qr-c.spent { height: auto; }
+.qr-tier.quiet { padding-top: 34px; }
+.qr-c.spent .qr-wax { filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .5)) brightness(.78) saturate(.8); }
+.qr-c.ghost .qr-wax, .qr-c.unlit .qr-wax { filter: drop-shadow(0 5px 6px rgba(0, 0, 0, .5)) brightness(.82); }
+.qr-stage.qr-empty .qr-c.ghost { animation: qrWait 3.2s ease-in-out infinite; }
+@keyframes qrWait { 50% { transform: translateY(-2px); } }
+
+/* qiri-ndezësi: i hollë, i gjatë, del nga skaji i kandilarit */
+.qr-taper { position: absolute; left: 0; top: 0; z-index: 3; width: 6px; height: 180px; margin-left: -3px; transform-origin: 50% 0; border-radius: 3px 3px 1px 1px;
+  background: linear-gradient(90deg, #8d5d1c, #e9c57a 40%, #fbe7b0 52%, #b78334); box-shadow: 4px 10px 14px rgba(0, 0, 0, .55);
+  opacity: 0; pointer-events: none; transition: opacity .45s; touch-action: none; cursor: grab; }
+.qr-taper.on { opacity: 1; pointer-events: auto; }
+.qr-taper.held { cursor: grabbing; }
+.qr-taper::before { content: ""; position: absolute; left: -22px; right: -22px; top: -34px; bottom: 30px; }
+.qr-taper i { position: absolute; left: 0; right: 0; top: 0; height: 9px; border-radius: 3px 3px 0 0; background: linear-gradient(90deg, #6f4612, #c99a4a); }
+
+.qr-hint { position: absolute; left: 0; right: 0; top: 10px; z-index: 5; margin: 0; text-align: center; pointer-events: none;
+  font: 600 12px/1.2 var(--font-cap, serif); letter-spacing: .14em; text-transform: uppercase; color: var(--qr-gold);
+  text-shadow: 0 0 12px rgba(255, 170, 60, .5); opacity: 0; transform: translateY(-4px); transition: opacity .5s, transform .5s; }
+.qr-hint.on { opacity: .92; transform: none; }
+
+/* forma */
+.qr-form { padding: 14px; margin: 0 0 14px; border-radius: 20px; background: var(--card); border: 1px solid var(--line);
+  box-shadow: 0 8px 24px -16px rgba(0, 0, 0, .4); }
+.qr-kind { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin: 0 0 12px; border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.qr-kind button { min-width: 0; padding: 9px 6px; border: 0; border-radius: 999px; background: none; color: var(--ink-2); font: 600 14.5px/1.15 var(--font-ui, inherit);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: background .25s, color .25s, box-shadow .25s; }
+.qr-kind button[aria-checked="true"] { color: #2a1a08; background: linear-gradient(#f6dc93, #e3b75a); box-shadow: 0 2px 8px rgba(160, 110, 20, .35); }
+.qr-kind button[data-k="fjetur"][aria-checked="true"] { color: #f4ecdd; background: linear-gradient(#6a5d72, #4a3f52); box-shadow: 0 2px 8px rgba(40, 30, 50, .4); }
+.qr-form label { display: block; font-family: var(--font-cap); color: var(--accent); letter-spacing: .05em; margin: 0 0 6px; font-size: 15px; }
+.qr-form textarea, .qr-card textarea { display: block; width: 100%; box-sizing: border-box; font: inherit; font-size: 17px; line-height: 1.4; color: var(--ink);
+  background: var(--bg, transparent); border: 1px solid var(--line); border-radius: 14px; padding: 11px 12px; margin: 0 0 12px; resize: vertical;
+  min-height: 84px; max-height: 40vh; white-space: pre-wrap; }
+.qr-form textarea:focus, .qr-card textarea:focus { outline: none; border-color: color-mix(in srgb, var(--gold, #c9a24a) 70%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold, #c9a24a) 22%, transparent); }
+.qr-go { width: 100%; justify-content: center; }
+.qr-note { margin: 8px 0 0; font-size: 13px; color: var(--ink-2); text-align: center; }
+
+/* lista e qirinjve që digjen */
+.qr-list { list-style: none; padding: 0; margin: 0 0 18px; }
+.qr-list li { display: flex; align-items: center; gap: 8px; padding: 10px 2px; border-bottom: 1px solid var(--line); }
+.qr-list li:last-child { border-bottom: 0; }
+.qr-li-main { flex: 1; min-width: 0; display: grid; gap: 4px; padding: 0; border: 0; background: none; color: inherit; text-align: left; font: inherit; cursor: pointer; }
+.qr-li-for { font-size: 16.5px; line-height: 1.3; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.qr-li-left { font-size: 13px; color: var(--ink-2); }
+.qr-li-bar { display: block; height: 4px; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--gold, #c9a24a) 18%, transparent); }
+.qr-li-bar i { display: block; height: 100%; border-radius: inherit; transform-origin: left; background: linear-gradient(90deg, #ff9a3c, #f1cc72); transition: transform 1s; }
+.qr-list li.dead .qr-li-bar i { background: linear-gradient(90deg, #a08a6a, #d8c7a8); }
+.qr-li-bar.big { height: 5px; margin: 0 0 14px; }
+.qr-list .icon-btn { flex: none; }
+
+/* flaka e vogël e listës (vetëm transform/opacity) */
+.qr-mf { position: relative; flex: none; width: 14px; height: 24px; }
+.qr-mf::after { content: ""; position: absolute; left: 6px; bottom: 0; width: 2px; height: 6px; border-radius: 1px; background: #3a2410; }
+.qr-mf i { position: absolute; left: 1px; right: 1px; top: 0; bottom: 5px; border-radius: 50% 50% 45% 45% / 62% 62% 38% 38%; transform-origin: 50% 100%;
+  background: radial-gradient(ellipse at 50% 78%, #fff 0, #ffe49a 30%, #ffa53a 62%, rgba(255, 110, 30, .1) 78%, transparent 80%);
+  animation: qrMf 2.3s ease-in-out infinite alternate; }
+.dead .qr-mf i, .qr-sheet.dead .qr-mf i { opacity: .75; }
+.qr-mf.off i { opacity: 0; animation: none; }
+@keyframes qrMf { 0% { transform: scale(1, 1) rotate(-1deg); } 35% { transform: scale(.94, 1.06) rotate(1.5deg); } 70% { transform: scale(1.04, .95) rotate(-1.5deg); } 100% { transform: scale(.97, 1.04) rotate(1deg); } }
+
+/* fleta e emrave */
+.qr-sheet.closing { opacity: 0; transition: opacity .2s; }
+.qr-card { padding-top: 16px; }
+.qr-sh-head { display: flex; align-items: center; gap: 12px; margin: 0 0 12px; }
+.qr-sh-head .qr-mf { width: 18px; height: 30px; }
+.qr-sh-t { flex: 1; min-width: 0; }
+.qr-sh-kind { margin: 0; font-family: var(--font-cap); letter-spacing: .08em; text-transform: uppercase; font-size: 13px; color: var(--accent); }
+.qr-sh-left { margin: 2px 0 0; font-size: 14px; color: var(--ink-2); }
+.qr-card label { display: block; font-family: var(--font-cap); color: var(--accent); letter-spacing: .05em; margin: 0 0 6px; font-size: 15px; }
+.qr-sh-act { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.qr-sh-act .btn { min-width: 0; justify-content: center; text-align: center; }
+.qr-sh-act .btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 360px) {
+  .qr-stage { padding: 30px 6px 0; }
+  .qr-kind button { font-size: 13.5px; padding: 9px 4px; }
+  .qr-sh-act { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .qr-c.lit .qr-drop, .qr-mf i, .qr-stage.qr-empty .qr-c.ghost, .qr-c.new { animation: none !important; }
+  .qr-hint, .qr-taper { transition: none; }
+}
+html.lite .qr-c.lit .qr-drop, html.lite .qr-stage.qr-empty .qr-c.ghost { animation: none; }
+html.lite .qr-wax { filter: none; }

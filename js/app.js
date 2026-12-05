@@ -1585,7 +1585,10 @@ function pickPhoto(it) {
   function candles() {
     const all = store.get("candles." + pid, []);
     const live = all.filter((c) => c && typeof c === "object" && +c.at > 0 && Date.now() - c.at < CANDLE_MS);
-    if (live.length !== all.length) store.set("candles." + pid, live);
+    if (live.length !== all.length) {
+      try { window.Qiri && Qiri.spent(all.filter((c) => !live.includes(c)), pid); } catch (e) { /* qirinjtë e shuar, për «Ndize përsëri» */ }
+      store.set("candles." + pid, live);
+    }
     return live;
   }
   // widget-i i qirinjve dhe njoftimet (shuhet pas 24 orësh)
@@ -1648,10 +1651,17 @@ function pickPhoto(it) {
     setMode("list");
   }
 
+  // js/qiri.js vizaton kandilarin (ndezja, flaka, djegia, shuarja); këtu mbeten ruajtja dhe njoftimet
+  function qiriHost() {
+    return { pid, store, list: candles, names: candleNames, sync: () => { try { syncCandles(); } catch (e) { /* */ } },
+      kind: () => candleKind, setKind: (k) => { candleKind = k === "fjetur" ? "fjetur" : "gjalle"; store.set("candleKind", candleKind); },
+      toast, haptic, esc, icon, sfx: Sfx };
+  }
   function renderCandles() {
     const box = $("#candleBody");
     if (!box) return;
     try { commitCandleAdds(); } catch (e) { /* */ }
+    try { if (window.Qiri && Qiri.render(box, qiriHost())) return; } catch (e) { console.error(e); }
     const list = candles();
     box.innerHTML = `
       <section class="candle-stand">
@@ -3404,7 +3414,7 @@ function pickPhoto(it) {
     ["1JN", "1 Joanit", 5], ["2JN", "2 Joanit", 1], ["3JN", "3 Joanit", 1], ["JUD", "Juda", 1], ["REV", "Zbulesa", 22],
   ];
   // Shoqëria Biblike Ndërkonfesionale e Shqipërisë · «Së bashku» 2020 me librat Deuterokanonikë (kanoni i plotë orthodhoks)
-  const BIBLE_BOOKS_DK = [["GEN", "Zanafilla", 50], ["EXO", "Dalja", 40], ["LEV", "Levitiku", 27], ["NUM", "Numrat", 36], ["DEU", "Ligji i përtërirë", 34], ["JOS", "Jozuehu", 24], ["JDG", "Gjyqtarët", 21], ["RUT", "Ruta", 4], ["1SA", "1 Samuelit", 31], ["2SA", "2 Samuelit", 24], ["1KI", "1 Mbretërve", 22], ["2KI", "2 Mbretërve", 25], ["1CH", "1 Kronikave", 29], ["2CH", "2 Kronikave", 36], ["EZR", "Ezra", 10], ["NEH", "Nehemia", 13], ["1ES", "1 Ezra", 9], ["TOB", "Tobia", 14], ["JDT", "Judita", 16], ["ESG", "Estera (Gr)", 10], ["1MA", "1 Makabenjve", 16], ["2MA", "2 Makabenjve", 15], ["3MA", "3 Makabenjve", 7], ["JOB", "Jobi", 42], ["PSA", "Psalmet", 150], ["PRO", "Fjalët e urta", 31], ["ECC", "Kuvendari", 12], ["SNG", "Kënga e këngëve", 8], ["WIS", "Urtia", 19], ["SIR", "Siraku", 51], ["ISA", "Isaia", 66], ["JER", "Jeremia", 52], ["LAM", "Vajtimet", 5], ["BAR", "Baruku", 7], ["EZK", "Ezekieli", 48], ["DAG", "Danieli (Gr)", 14], ["HOS", "Hosea", 14], ["JOL", "Joeli", 4], ["AMO", "Amosi", 9], ["OBA", "Abdia", 1], ["JON", "Jonai", 4], ["MIC", "Mikea", 7], ["NAM", "Naumi", 3], ["HAB", "Habakuku", 3], ["ZEP", "Sofonia", 3], ["HAG", "Hagai", 2], ["ZEC", "Zakaria", 14], ["MAL", "Malakia", 3], ["MAT", "Mateu", 28], ["MRK", "Marku", 16], ["LUK", "Luka", 24], ["JHN", "Gjoni", 21], ["ACT", "Veprat", 28], ["ROM", "Romakëve", 16], ["1CO", "1 Korintasve", 16], ["2CO", "2 Korintasve", 13], ["GAL", "Galatasve", 6], ["EPH", "Efesianëve", 6], ["PHP", "Filipianëve", 4], ["COL", "Kolosianëve", 4], ["1TH", "1 Selanikasve", 5], ["2TH", "2 Selanikasve", 3], ["1TI", "1 Timoteut", 6], ["2TI", "2 Timoteut", 4], ["TIT", "Titit", 3], ["PHM", "Filemonit", 1], ["HEB", "Hebrenjve", 13], ["JAS", "Jakobi", 5], ["1PE", "1 Pjetrit", 5], ["2PE", "2 Pjetrit", 3], ["1JN", "1 Gjonit", 5], ["2JN", "2 Gjonit", 1], ["3JN", "3 Gjonit", 1], ["JUD", "Juda", 1], ["REV", "Zbulesa", 22]];
+  const BIBLE_BOOKS_DK = [["GEN", "Zanafilla", 50], ["EXO", "Dalja", 40], ["LEV", "Levitiku", 27], ["NUM", "Numrat", 36], ["DEU", "Ligji i përtërirë", 34], ["JOS", "Jozuehu", 24], ["JDG", "Gjyqtarët", 21], ["RUT", "Ruta", 4], ["1SA", "1 Samuelit", 31], ["2SA", "2 Samuelit", 24], ["1KI", "1 Mbretërve", 22], ["2KI", "2 Mbretërve", 25], ["1CH", "1 Kronikave", 29], ["2CH", "2 Kronikave", 36], ["EZR", "Ezra", 10], ["NEH", "Nehemia", 13], ["1ES", "1 Ezra", 9], ["TOB", "Tobia", 14], ["JDT", "Judita", 16], ["ESG", "Estera (Gr)", 10], ["1MA", "1 Makabenjve", 16], ["2MA", "2 Makabenjve", 15], ["3MA", "3 Makabenjve", 7], ["JOB", "Jobi", 42], ["PSA", "Psalmet", 150], ["PRO", "Fjalët e urta", 31], ["ECC", "Kuvendari", 12], ["SNG", "Kënga e këngëve", 8], ["WIS", "Urtia", 19], ["SIR", "Siraku", 51], ["ISA", "Isaia", 66], ["JER", "Jeremia", 52], ["LAM", "Vajtimet", 5], ["BAR", "Baruku", 7], ["EZK", "Ezekieli", 48], ["DAG", "Danieli (Gr)", 14], ["HOS", "Hosea", 14], ["JOL", "Joeli", 4], ["AMO", "Amosi", 9], ["OBA", "Abdia", 1], ["JON", "Jonai", 4], ["MIC", "Mikea", 7], ["NAM", "Naumi", 3], ["HAB", "Habakuku", 3], ["ZEP", "Sofonia", 3], ["HAG", "Hagai", 2], ["ZEC", "Zakaria", 14], ["MAL", "Malakia", 3], ["MAT", "Mateu", 28], ["MRK", "Marku", 16], ["LUK", "Luka", 24], ["JHN", "Gjoni", 21], ["ACT", "Veprat", 28], ["ROM", "Romakëve", 16], ["1CO", "1 Korintasve", 16], ["2CO", "2 Korintasve", 13], ["GAL", "Galatasve", 6], ["EPH", "Efesianëve", 6], ["PHP", "Filipianëve", 4], ["COL", "Kolosianëve", 4], ["1TH", "1 Thesalonikasve", 5], ["2TH", "2 Thesalonikasve", 3], ["1TI", "1 Timoteut", 6], ["2TI", "2 Timoteut", 4], ["TIT", "Titit", 3], ["PHM", "Filemonit", 1], ["HEB", "Hebrenjve", 13], ["JAS", "Jakobi", 5], ["1PE", "1 Pjetrit", 5], ["2PE", "2 Pjetrit", 3], ["1JN", "1 Gjonit", 5], ["2JN", "2 Gjonit", 1], ["3JN", "3 Gjonit", 1], ["JUD", "Juda", 1], ["REV", "Zbulesa", 22]];
   const BIBLE_SOURCES = {
     al1: { label: "Shoqëria Biblike", note: "Bibla Shqip «Së bashku» 2020 (me DK) · Shoqëria Biblike Ndërkonfesionale e Shqipërisë", ver: 292, abbr: "AL1", books: BIBLE_BOOKS_DK },
   };
@@ -5146,6 +5156,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
             <button class="qz-mode2 glass" data-mode="${k}" style="--i:${i}"><span class="qz-m-e">${e}</span><b>${t}</b><small>${d}</small><em>🏆 ${best[k] || 0}</em></button>`).join("")}</div>
           ${window.FSGames ? FSGames.cards(store, GAME_GROUPS.psalm) : ""}
           ${window.FSGames ? `<h2 class="qz-sh"><span>Etërit dhe Shenjtorët</span></h2>${FSGames.cards(store, GAME_GROUPS.etr)}` : ""}
+          ${window.FSGames ? `<h2 class="qz-sh"><span>Viti kishtar</span></h2>${FSGames.cards(store, GAME_GROUPS.cal)}` : ""}
           <details class="qz-badges glass"${nb ? "" : " open"}><summary>Arritjet · ${nb}/${BADGES.length}</summary>
             <div class="qz-bgrid">${BADGES.map(([k, e, n, d]) => `<div class="qz-b${prof.badges[k] ? " on" : ""}"><span>${e}</span><b>${n}</b><small>${d}</small></div>`).join("")}</div></details>
           <p class="qz-stats">${prof.games} lojëra · ${prof.wins} vargje të gjetura · kombinimi më i gjatë ${prof.maxCombo}</p>
@@ -5419,6 +5430,9 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     if (want && window.FSGames && FSGames.has(want)) {
       FSGames.open(want, listPane, {
         listPane, icon, esc, haptic, toast, store, load, back: "#/kuiz",
+        // për lojërat e tjera: tingujt, librat e Shkrimit, të kremtet që vijnë, ikonat e paketuara
+        sfx: Sfx, feasts: nextFeasts, icons: MEDIA_ONLINE.keep.filter((f) => /ikonat_shqiptare\//.test(f)),
+        bible: { ot: BIBLE_BOOKS_DK.slice(0, BIBLE_BOOKS_DK.findIndex((b) => b[0] === "MAT")), nt: NT_KOASH },
         // XP + arritje, pa e prekur progresin e vjetër
         onFinish: (r) => {
           prof.xp += r.score; prof.games++; prof.played[r.key] = 1;
@@ -10114,6 +10128,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   const NOTIF_TYPES = [
     ["verse", "Vargu i ditës", "Çdo mëngjes në 8:00", "a", "lutja"],
     ["kanuni", "Kanuni im i lutjes", "Lutja e mëngjesit dhe e mbrëmjes, në orët që ke zgjedhur", "a", "lutja"],
+    ["plani", "Plani i leximit", "Leximi i ditës, në orën që ke zgjedhur", "a", "lutja"],
     ["candles", "Qirinjtë", "Kur shuhet një qiri që ke ndezur", "a", "lutja"],
     ["names", "Ditët e emrit", "Për ty dhe për njerëzit e tu (9:00, dhe një ditë më parë 19:00)", "a", "lutja"],
     ["perkujtimi", "Ditët e përkujtimit", "Mbrëmjen para (19:00): dita e 3-të, e 9-të, e 40-të dhe vjetori i të fjeturve të tu, e Shtuna e Shpirtrave", "a", "lutja"],
@@ -13941,6 +13956,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         ${D("#/mjekesia", icon("dove"), "Mjekësia e Shpirtit", "Si ndihesh sot?")}
         ${D("#/fjala", icon("quote"), "Fjala për ty", "3 fjalë në ditë")}
         ${D("#/sfida", `<em class="dm-n">${ch ? Object.keys(ch.done).length : 40}</em>`, "Sfida 40 ditëshe", ch ? `${Object.keys(ch.done).length}/40 · një hap në ditë` : "Një hap në ditë")}
+        ${D("#/plani", icon("calendar"), "Plani i leximit", window.FSVecori ? FSVecori.planSub() : "Ungjijtë në 40 ditë")}
       </div></div>`;
     $("#profileChip")?.addEventListener("click", Profiles.open);
     enter(listPane);
@@ -15946,6 +15962,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         vkSouls().slice(0, 2).forEach((d) => put(d, "✝ Nesër · E Shtuna e Shpirtrave", "Kujtojmë të fjeturit tanë"));
         pkNames().filter((x) => x.iso).forEach((x) => pkDates(x.iso).forEach((m) => put(m.d, "✝ Nesër · " + m.t, x.n)));
       } catch (e) { /* */ }
+      try { if (window.FSVecori) out.push(...FSVecori.reminders()); } catch (e) { /* */ }   // Plani i leximit
       try { android.scheduleReminders(JSON.stringify(out)); } catch (e) { /* */ }
     }
     return { all, add, addMany, remove, main, feasts, schedule };
@@ -16079,7 +16096,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   async function route() {
     try { const res = await routeRaw(); try { famBar(); } catch (e) { /* */ }
       if (axOpenAfter && navNorm(location.hash) === axOpenAfter.par) { const ax = axOpenAfter; axOpenAfter = null; setTimeout(() => { try { if (navNorm(location.hash) === ax.par) window.AxLayers.openRoute(ax.route); } catch (e) { /* */ } }, 120); }
-      else axOpenAfter = null; /* u shkua diku tjetër ndërkohë: shtresa nuk hapet me vonesë */ try { window.FX && FX.active && FX.arrive(location.hash, app.dataset.view); } catch (e) { console.warn("[fx]", e); } auAfterRoute(); try { window.FSAdmin?.after(); } catch (e) { console.warn("[admin]", e); } return res; }
+      else axOpenAfter = null; /* u shkua diku tjetër ndërkohë: shtresa nuk hapet me vonesë */ try { window.FX && FX.active && FX.arrive(location.hash, app.dataset.view); } catch (e) { console.warn("[fx]", e); } auAfterRoute(); try { window.FSAdmin?.after(); } catch (e) { console.warn("[admin]", e); } try { window.FSVecori?.after(); } catch (e) { console.warn("[vecori]", e); } return res; }
     catch (e) {
       try { const l = store.get("err.log", []); l.unshift({ at: Date.now(), h: location.hash, m: String((e && e.message) || e).slice(0, 200) }); store.set("err.log", l.slice(0, 30)); } catch (_) { /* */ }
       console.warn("[vetë-riparim]", location.hash, e);
@@ -16138,7 +16155,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     if (view === "kisha") document.querySelector('.nav-btn[data-go="kisha"]')?.classList.remove("has-new");
     if (view !== "lajm" && view !== "seksion") mainPane.classList.remove("art-open");
     if (view !== "lajme" && view !== "gazeta" && view !== "mitropolite" && view !== "fanari" && view !== "kishat" && view !== "vatikani" && view !== "shkolla") NewsImg.stop();
-    if (view !== "lutja") { clearInterval(candleTimer); Smoke.stop(); }
+    if (view !== "lutja") { clearInterval(candleTimer); Smoke.stop(); try { window.Qiri && Qiri.stop(); } catch (e) { /* */ } }
     if (view !== "rrefimi") Confess.lock();
     if (!/^(autori|au-preview$)/.test(view)) authorOpen = false;   // paneli i autorit mbyllet kur del
     if (view !== "ikona" && view !== "lexo") freeIcons();   // ikonat e parë fshihen nga memoria   // Rrëfimi mbyllet sapo del nga faqja
@@ -16242,6 +16259,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         return;
       }
       else if (/^au-[a-z0-9]+$/.test(view)) await viewAuBook(view, parts[1], parts[2]);
+      else if (window.FSVecori && FSVecori.has(view)) await FSVecori.view(view, parts);   // Plani i leximit, Kërko, Shenjuesit, Vazhdo (js/vecori.js)
       else if (window.FSAdmin && window.FSAdmin.has(view)) await window.FSAdmin.view(view, parts);   // #/autori-admin, #/lajmi/…
       else if (BOOKS[view]) await viewBook(view, parts[1], parts[2]);
       else location.hash = "#/";
@@ -16524,7 +16542,9 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       ["psaltiri", "lyre", "Psaltiri", "150 psalme · 20 kathizma"],
       ["ungjilli", "book", "Ungjilli", "Leximet e vitit kishtar"],
       ["apostulli", "letter", "Apostulli", "Veprat dhe Letrat"],
-      ["profecite", "scroll", "Libri i Profecive", "Leximet e Mbrëmësoreve"]]],
+      ["profecite", "scroll", "Libri i Profecive", "Leximet e Mbrëmësoreve"],
+      ["plani", "calendar", "Plani i leximit", "Ungjijtë në 40 ditë · Dhiata e Re"],
+      ["kerko", "search", "Kërko në Shkrime", "Psaltiri · Ungjilli · Apostulli · Sinaksari"]]],
     // pa «Shërbesat live» këtu: ato janë te Kisha (një vend i vetëm)
     sherbesat: ["Shërbesat", [
       ["sherbesa-dites", "candle", "Shërbesat e ditës", "Mbrëmësorja · Mëngjesorja · Liturgjia sipas Tipikosë", "Sot"],
@@ -16549,6 +16569,11 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     route: () => route(), tapEdit: () => { auTap = true; auEditSet(true); },
     iconUrl: (f) => iconUrl(f), dayIcons: async (day, all) => (await monthIcons(day.slice(5, 7), all)).groups[day] || [],
     reset: (names) => { names.forEach((n) => { delete data[n]; delete loading[n]; }); if (names.includes("lajme_bota")) newsDoc = null; } });
+  // ura për veçoritë e leximit (js/vecori.js): Plani, Vazhdo, Kërko, Shenjuesit, Pamja e leximit
+  window.FSVecoriHost = Object.freeze({ store, esc, toast, haptic, enter, setMode, emptyMain, navReplace, load, setNav: (g) => setNav(g),
+    panes: () => [listPane, mainPane], pid: () => pid, nt: () => NT_KOASH, openScripture: (b, c, v) => openScripture(b, c, v),
+    readSize: (d) => { if (d) { readSize = Math.max(15, Math.min(34, readSize + d * 2)); store.set("readSize", readSize); document.documentElement.style.setProperty("--read-size", readSize + "px"); } return readSize; },
+    android: () => !!(android && android.scheduleReminders), notifOn: (k) => notifOn(k), schedule: () => Persons.schedule() });
   // listat e titujve që hapen si shtresa (nënkategori); përmbajtja hapet më pas në ekran të plotë
   const sRoute = (u, base) => {
     const full = /^https?:/.test(u) ? u : base + u;
@@ -16611,7 +16636,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       children: { title: p.title, sym: icon("video"), items: p.videos.map((v) => ({ label: v.title, icon: icon("play"), invoke: () => playSchoolVideo(v.id, v.title, p.title) })) } })) };
   }
   // lojërat sipas temës: me Psaltirin → Lojërat e Psalmit; me thëniet e etërve dhe kujtimet e shenjtorëve → Etërit dhe Shenjtorët
-  const GAME_GROUPS = { psalm: ["kandilet", "ciftet", "kerko"], etr: ["kush", "vija"] };
+  const GAME_GROUPS = { psalm: ["kandilet", "ciftet", "kerko", "fjalet", "librat", "shkruaj", "ungjilli"], etr: ["kush", "vija", "kujtimi", "shenjtori", "ikonat"], cal: ["festat", "vertete", "huaja"] };
   window.AxLists = {
     // Dhiata e Re: Ungjijtë / Veprat dhe Letrat si nënkategori
     "#/dhiata-re": async () => {
@@ -16706,12 +16731,13 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       const psalm = Object.entries(QUIZ_MODES).map(([k, [t, , e]]) => ({ route: "#/kuiz/" + k, label: t, icon: `<em class="ax-emo">${e}</em>` }));
       const gm = (keys) => window.FSGames ? FSGames.list.filter((g) => keys.includes(g.key)).map((g) => ({ route: "#/kuiz/" + g.key, label: g.title, icon: `<em class="ax-emo">${g.emoji}</em>` })) : [];
       psalm.push(...gm(GAME_GROUPS.psalm));
-      const etr = gm(GAME_GROUPS.etr);
+      const etr = gm(GAME_GROUPS.etr), cal = gm(GAME_GROUPS.cal);
       return { title: "Argëtohu dhe Mëso", sym: icon("lyre"), items: [
         { route: "#/kuiz/daily", label: "Sfida e ditës", icon: `<em class="ax-emo">☀️</em>` },
         { route: "#/udhetimi", label: "Rruga e Fjalës", icon: `<em class="ax-emo">📖</em>` },
         { label: "Lojërat e Psalmit", icon: icon("music"), badge: String(psalm.length), children: { title: "Lojërat e Psalmit", sym: icon("music"), items: psalm } },
         ...(etr.length ? [{ label: "Etërit dhe Shenjtorët", icon: icon("church"), badge: String(etr.length), children: { title: "Etërit dhe Shenjtorët", sym: icon("church"), items: etr } }] : []),
+        ...(cal.length ? [{ label: "Viti kishtar", icon: icon("calendar"), badge: String(cal.length), children: { title: "Viti kishtar", sym: icon("calendar"), items: cal } }] : []),
         { route: "#/kuiz/medaljet", label: "Medaljet dhe arritjet", icon: icon("check") }] };
     },
   };
@@ -16721,7 +16747,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   // Dhiata e Re sipas tekstit të KOASH (orthodoxalbania.org/category/bibla/dhiata-e-re) — hapet te lexuesi ynë
   const NT_KOASH = [["MAT", 20185, "Ungjilli sipas Mattheut"], ["MRK", 20200, "Ungjilli sipas Markut"], ["LUK", 20219, "Ungjilli sipas Llukait"], ["JHN", 20241, "Ungjilli sipas Joanit"],
     ["ACT", 20221, "Veprat e Apostujve"], ["ROM", 20257, "Romanëve"], ["1CO", 20263, "I Korinthianëve"], ["2CO", 20266, "II Korinthianëve"], ["GAL", 20271, "Galatianëve"],
-    ["EPH", 20277, "Efesianëve"], ["PHP", 22801, "Filipianëve"], ["COL", 20291, "Kolosianëve"], ["1TH", 20296, "I Selanikasve"], ["2TH", 20406, "II Selanikasve"],
+    ["EPH", 20277, "Efesianëve"], ["PHP", 22801, "Filipianëve"], ["COL", 20291, "Kolosianëve"], ["1TH", 20296, "I Thesalonikasve"], ["2TH", 20406, "II Thesalonikasve"],
     ["1TI", 22476, "I Timotheut"], ["2TI", 22492, "II Timotheut"], ["TIT", 22496, "Titit"], ["PHM", 22536, "Filimonit"], ["HEB", 22540, "Hebrenjve"],
     ["JAS", 22776, "Jakovit"], ["1PE", 22779, "I Pjetrit"], ["2PE", 22782, "II Pjetrit"], ["1JN", 22785, "Letrat e Joanit I–III"], ["JUD", 22789, "Judës"], ["REV", 22792, "Zbulesa"]];
   function openScripture(book, ch, v) {
@@ -16840,6 +16866,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     listPane.innerHTML = `
       <header class="page-head"><h1>Lexo</h1></header>
       <p class="greet">${esc(greeting())}</p>
+      ${window.FSVecori ? FSVecori.lexoHtml() : ""}
       <div id="nameSlot">${nameDayBanner()}${myNameDayHtml()}</div>
       ${unbaptized() ? (() => { const [t, r] = INVITE[new Date().getDate() % INVITE.length]; return `<a class="bap-invite inv-card" href="#/biblioteka/pagezimi">${icon("cross")}<span><b>Krishti të fton${userName() ? ", " + esc(userName()) : ""}</b><q>${esc(t)}</q><small>${esc(r)} · Si të pagëzohem në Kishën Orthodhokse ›</small></span></a><button class="btn bap-done-btn wide" data-baptized>${icon("check")}<span>U pagëzova ☦</span></button>`; })() : ""}
       ${WebNotify.html()}
@@ -17589,6 +17616,11 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       <div class="tpk-list">${body}</div>`;
     enter(listPane);
     listPane.scrollTop = 0;
+    // butonat e shërbesave (Mëngjesorja, Liturgjia, Mbrëmësorja…) çojnë te pjesa e tyre në tekstin e ditës
+    $$(".tpk-day .tp-flow [data-jump]", listPane).forEach((b) => b.addEventListener("click", () => {
+      const t = $(".tpk-day > .verses #b" + b.dataset.jump, listPane);
+      if (t) { haptic(6); t.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    }));
     mainPane.innerHTML = emptyMain();
     setMode("list");
   }
