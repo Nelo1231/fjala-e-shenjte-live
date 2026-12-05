@@ -40,9 +40,15 @@ html body .nreel .nr-vid .nr-tap { inset: 0; z-index: 2; }
 html body .nreel .nr-vid .nr-seek { z-index: 4; }
 
 /* ---------- kopertina: fotoja jonë mbi lojtësin derisa të luajë ≥ 1,2 s; pastaj kurrë më ---------- */
-.nreel .nr-vid .nr-cover { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: #000; opacity: 1; transition: opacity .16s ease, visibility 0s linear .16s; }
-.nreel .nr-vid .nr-cover::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; aspect-ratio: 16 / 9; transform: translateY(-50%); background: var(--pv) 50% 50% / cover no-repeat; }
-html body .nreel.vert .nr-vid .nr-cover::before { top: 0; bottom: 0; aspect-ratio: auto; transform: none; }   /* reels: kopertina mbush ekranin (shiritat e zinj anash priten) */
+/* kopertina zë saktësisht kutinë ku del videoja (jo gjithë ekranin): 9:16 për shorts, 16:9 në qendër për videot horizontale
+   (si lojtësi i YouTube-it brenda iframe-it, me --rw / --rh të reel-it); kur nis videoja, del në të njëjtin vend pa kërcim */
+.nreel .nr-vid .nr-cover { position: absolute; z-index: 1; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; overflow: hidden;
+  width: min(100%, calc(var(--rh, 100vh) * 1.7778)); aspect-ratio: 16 / 9; max-height: 100%;
+  background: #000; opacity: 1; transition: opacity .12s ease, visibility 0s linear .12s; }
+html body .nreel.vert .nr-vid .nr-cover { width: min(100%, calc(var(--rh, 100vh) * .5625)); aspect-ratio: 9 / 16; }
+html body .nreel.horiz:not(.vert) .nr-vid .nr-cover { left: 0; top: 0; transform: none; width: 100%; height: 100%; aspect-ratio: auto; max-height: none; }   /* kutia 16:9 është vetë .nr-vid */
+.nreel .nr-vid .nr-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 50%; }
+html body .nreel.vert .nr-vid .nr-cover.img-v img, html body .nreel:not(.vert) .nr-vid .nr-cover.img-h img { object-fit: cover; }
 .nreel .nr-vid .nr-cover::after { content: ""; position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; box-sizing: border-box;
   border: 2.5px solid rgba(255, 255, 255, .22); border-top-color: rgba(255, 255, 255, .92); opacity: 0; animation: krSpin .8s linear infinite, krShow .2s ease .7s forwards; }
 .nreel .nr-vid.started .nr-cover { opacity: 0; visibility: hidden; }

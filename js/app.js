@@ -7541,14 +7541,38 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     }
     // kopertina jonë (fotoja e videos) mbi lojtësin derisa YouTube të luajë pa ndërprerje ≥ 1,2 s (fsheh ekranin e nisjes dhe shiritin e titullit);
     // pastaj zhduket dhe nuk e mbulon më kurrë lojtësin (as kur ndalet)
-    function coverState(fr) {
+    /* fikur 5.12.2026 (autori: hapet me vonesë): kopertina mbahej derisa gjendja 1 të zgjaste ≥ 1200 ms
+    function coverState(fr) { … setTimeout(…, 1200) … } */
+    // kopertina zhduket sapo lojtësi thotë që po luan (gjendja 1 ose koha > 0) dhe nuk e mbulon më kurrë
+    function coverState(fr, t) {
       const v = fr.parentElement; if (!v || v.classList.contains("started")) return;
-      if (fr._ps === 1) {
-        if (!fr._p1T) fr._p1T = setTimeout(() => { fr._p1T = 0; if (fr._ps === 1 && fr.isConnected) { v.classList.add("started"); if (fr._tracks) ccApply(fr); } }, 1200);
-      } else if (fr._p1T) { clearTimeout(fr._p1T); fr._p1T = 0; }
+      if (fr._ps === 1 || t > 0) { v.classList.add("started"); if (fr._tracks) ccApply(fr); }
     }
+    // videoja e parë nis pa zë (nis menjëherë) dhe merr zërin sapo luan; i radhësi krijohet i fshehur vetëm pasi ky luan
+    function onPlay(fr) {
+      if (fr._played) return; fr._played = true;
+      const v = fr.parentElement; if (fr._unmute && v) { fr._unmute = false; ytCmd(v, "unMute"); ytCmd(v, "setVolume", [100]); }
+      const i = active; clearTimeout(preT); idle(() => preload(i));
+    }
+    // kopertina e mprehtë: shorts → oardefault (vertikale) → maxres → sd → hq; videot e gjata → maxres → sd → hq
+    const coverMemo = {};
+    const coverList = (x) => (isReel(x) ? ["oardefault", "maxresdefault", "sddefault", "hqdefault"] : ["maxresdefault", "sddefault", "hqdefault"]).map((n) => `https://i.ytimg.com/vi/${x.yt}/${n}.jpg`);
+    // YouTube kthen një foto 120×90 kur madhësia mungon: kalohet te tjetra
+    function coverLoad(img, x, k) {
+      const L = coverList(x), next = () => { if (k + 1 < L.length) coverLoad(img, x, k + 1); };
+      img.onerror = next;
+      img.onload = () => { if (img.naturalWidth <= 120) return next(); coverMemo[x.yt] = img.src; coverFit(img); };
+      img.src = L[k];
+    }
+    // drejtimi i fotos shënohet te kopertina; kreu.css zgjedh cover (kur përputhet me kutinë e videos: 9:16 / 16:9) ose contain mbi të zezë.
+    // Kështu vlen edhe kur .vert / .horiz vendoset më vonë.
+    function coverFit(img) {
+      const c = img.parentElement; if (!c || !c.classList || !img.naturalWidth) return;
+      const v = img.naturalHeight > img.naturalWidth; c.classList.toggle("img-v", v); c.classList.toggle("img-h", !v);
+    }
+    function coverPick(x) { if (!x || !x.yt || coverMemo[x.yt]) return; const im = new Image(); im.decoding = "async"; im.referrerPolicy = "no-referrer"; coverLoad(im, x, 0); }
     // lojtësi që nuk flet me faqen (pa API): kopertina hiqet pas 8 s, që të mos mbulojë kurrë një video që luan
-    function coverGuard(fr) { setTimeout(() => { const v = fr.parentElement; if (v && fr.isConnected && fr._ps == null) v.classList.add("started"); }, 8000); }
+    function coverGuard(fr) { setTimeout(() => { const v = fr.parentElement; if (v && fr.isConnected && fr._ps == null) v.classList.add("started"); }, 2500); }
     // ekrani i plotë i telefonit (pa shiritat e sistemit) vetëm te Reels / Video, kur Kreu shihet
     let immOn = false;
     function immSet(on) { if (on === immOn) return; immOn = on; try { if (android && android.setImmersive) android.setImmersive(on); } catch (e) { /* */ } }
@@ -7596,7 +7620,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     }
     function unmount(...keep) { $$(".nr-vid", el).forEach((v) => { const r = v.closest(".nreel"); if (!keep.includes(r)) { r.classList.remove("playing"); v.remove(); } }); }
     // pre = lojtësi i reel-it të radhës ngarkohet që më parë (i fshehur, pa luajtur): kur mbërrin te ai, nis menjëherë
-    function mount(reel, sound, pre) {
+    function mount(reel, sound, pre, first) {
       const x = reel && list[+reel.dataset.i]; if (!x || !x.video) return;
       if (x.yt && ytBad.has(x.yt)) { drop(reel); return; }
       sound = sound || !!android || sndOk || !!(navigator.userActivation && navigator.userActivation.hasBeenActive);   // gjithmonë me zë (shfletuesi e lejon pas prekjes së parë)
@@ -7612,12 +7636,14 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       if (pre && (old || !x.yt)) return;
       if (old && (!sound || old.dataset.sound)) return;
       if (old) old.remove();
-      const src = x.yt ? `https://www.youtube-nocookie.com/embed/${x.yt}?autoplay=${pre ? 0 : 1}&mute=${sound ? 0 : 1}&controls=0&disablekb=1&fs=0&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`
+      const src = x.yt ? `https://www.youtube-nocookie.com/embed/${x.yt}?autoplay=${pre ? 0 : 1}&mute=${sound && !first ? 0 : 1}&controls=0&disablekb=1&fs=0&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&cc_load_policy=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`
         : `https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(fbVid(x.n))}&show_text=false&autoplay=${sound ? "true" : "false"}&mute=${sound ? 0 : 1}&width=1280`;
-      reel.insertAdjacentHTML("afterbegin", `<div class="nr-vid"${sound ? ' data-sound="1"' : ""}${pre ? ' data-pre="1"' : ""}><iframe${sound ? "" : ' data-quiet="1"'} src="${src}" title="${esc(x.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>${x.yt ? `<div class="nr-cover" aria-hidden="true" style="--pv:url('https://i.ytimg.com/vi/${escO(x.yt)}/hqdefault.jpg')"></div>` : ""}${x.yt ? '<button type="button" class="nr-tap" data-nr="tap" aria-label="Luaj ose ndal"></button><div class="nr-ctl"><button type="button" class="nr-skip" data-nr="rw" aria-label="10 sekonda mbrapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9l5 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 9H14a6 6 0 1 1-5.6 8.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>10</b></button><button type="button" class="nr-skip" data-nr="ff" aria-label="10 sekonda përpara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 5 5 4-5 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.5 9H10a6 6 0 1 0 5.6 8.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>10</b></button></div><div class="nr-seek"><span class="nr-tm">0:00</span><input type="range" min="0" max="1000" step="1" value="0" aria-label="Koha e videos"><span class="nr-du">0:00</span></div>' : ""}</div>`);
+      reel.insertAdjacentHTML("afterbegin", `<div class="nr-vid"${sound ? ' data-sound="1"' : ""}${pre ? ' data-pre="1"' : ""}><iframe${sound ? "" : ' data-quiet="1"'} src="${src}" title="${esc(x.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>${x.yt ? '<div class="nr-cover" aria-hidden="true"><img alt="" decoding="async" referrerpolicy="no-referrer"></div>' : ""}${x.yt ? '<button type="button" class="nr-tap" data-nr="tap" aria-label="Luaj ose ndal"></button><div class="nr-ctl"><button type="button" class="nr-skip" data-nr="rw" aria-label="10 sekonda mbrapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9l5 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 9H14a6 6 0 1 1-5.6 8.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>10</b></button><button type="button" class="nr-skip" data-nr="ff" aria-label="10 sekonda përpara"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m13 5 5 4-5 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.5 9H10a6 6 0 1 0 5.6 8.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><b>10</b></button></div><div class="nr-seek"><span class="nr-tm">0:00</span><input type="range" min="0" max="1000" step="1" value="0" aria-label="Koha e videos"><span class="nr-du">0:00</span></div>' : ""}</div>`);
       reelBox(reel);
+      const cimg = x.yt && $(".nr-cover img", reel);
+      if (cimg) { if (coverMemo[x.yt]) { cimg.onload = () => coverFit(cimg); cimg.src = coverMemo[x.yt]; } else coverLoad(cimg, x, 0); }
       const yfr = x.yt && $(".nr-vid iframe", reel);
-      if (yfr) { if (isReel(x)) yfr._noCC = true; yfr.addEventListener("load", () => { if (yfr._noCC) ytNoCC(yfr); else ccBoot(yfr); coverGuard(yfr); const h = () => { try { yfr.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*"); } catch (e) { /* */ } }; h(); setTimeout(h, 1500);
+      if (yfr) { if (isReel(x)) yfr._noCC = true; if (first && sound) yfr._unmute = true; yfr.addEventListener("load", () => { if (yfr._noCC) ytNoCC(yfr); else ccBoot(yfr); coverGuard(yfr); const h = () => { try { yfr.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*"); } catch (e) { /* */ } }; h(); setTimeout(h, 1500);
         // reel-i i radhës «përgatitet»: nis pa zë sa të mbushë të dhënat, pastaj ndalet në fillim; kur mbërrin, luan menjëherë
         if (pre && YT_PRIME) { yfr._prime = true; [400, 1200].forEach((t) => setTimeout(() => { const vv = yfr.parentElement; if (yfr._prime && vv && vv.dataset.pre) ytCmd(vv, "playVideo"); }, t)); }
       }); }
@@ -7688,7 +7714,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       const r = el.children[active], fr = r && $(".nr-vid iframe", r); if (!fr || e.source !== fr.contentWindow) return;
       let d; try { d = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch (x) { return; }
       const inf = d && d.info; if (!inf || typeof inf !== "object") return;
-      if (inf.playerState != null) { fr._ps = inf.playerState; coverState(fr); }
+      if (inf.playerState != null) fr._ps = inf.playerState;
+      if (inf.playerState === 1 || inf.currentTime > 0) { coverState(fr, inf.currentTime); onPlay(fr); }
       // përsëritja bëhet këtu (jo me «playlist» te YouTube, që nxirrte butonat ⏮ ⏭ mbi video)
       if (inf.playerState === 0) { const v = fr.parentElement; fr._t = 0; ytCmd(v, "seekTo", [0, true]); ytCmd(v, "playVideo"); }
       if (inf.duration) fr._dur = inf.duration;
@@ -7713,16 +7740,19 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       $$(".nreel.active", el).forEach((r) => r.classList.remove("active"));
       el.children[i]?.classList.add("active");
       clearTimeout(preT);
-      settle(() => {
+      const go = () => {
         if (active !== i || mode === "theniet" || !el) return;
         const cur = el.children[i], nx = el.children[i + 1];
         unmount(cur, nx); park(nx);   // asnjëherë më shumë se dy lojtës: ky dhe i radhësi
         const v0 = cur && $(".nr-vid:not([data-pre])", cur);
         if (v0) { if (!v0.classList.contains("paused")) ytCmd(v0, "playVideo"); }
-        else mount(cur, false);
+        else mount(cur, false, false, !prev);
+        if (nx) coverPick(list[+nx.dataset.i]);   // kopertina e radhës gati që tani
         if (i >= el.children.length - 4) more(8);
-        preT = setTimeout(() => idle(() => preload(i)), 300);
-      });
+        preT = setTimeout(() => idle(() => preload(i)), 1500);   // rezervë: zakonisht i radhësi krijohet sapo ky luan (onPlay)
+      };
+      // karta e parë (hapja e Kreut / e skedës): menjëherë, pa pritur ndalimin e rrëshqitjes
+      if (!prev) setTimeout(go, 0); else settle(go);
     }
     function chips() {
       return `<div class="nr-chips" role="tablist">${FLT.map(([k, t]) => `<button type="button" role="tab" data-nf="${k}" aria-selected="${k === flt}">${t}</button>`).join("")}</div>`;
