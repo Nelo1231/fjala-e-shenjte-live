@@ -99,3 +99,9 @@ html body .nreel.is-vid::after { background: linear-gradient(rgba(0, 0, 0, .42),
 
 /* 5.12.2026 (autori): videot horizontale kanë butonin «Ekran i plotë» te shiriti anësor (vetëm ikonë, poshtë «Ndaj»): hap ekranin e plotë horizontal */
 html body .nreel.is-vid:not(.vert) .reel-rail .rail-btn[data-nr="fs"] { display: flex !important; order: 9; }
+
+/* 5.12.2026 (autori): te Shërbesat e ditës titujt, nëntitujt, tingujt dhe shënimet në qendër; himnet mbeten të justifikuara */
+.reader.sun-body :is(.blk-h, .okto-sub, .okto-dox, .okto-gh, .okto-s2, .blk-rubric, .chant-tone, .blk-ref, .prof-ref, .blk-fast, .blk-saints, .lx-open) { text-align: center !important; text-align-last: center; }
+.reader.sun-body .okto-st > .okto-src, .reader.sun-body .tip-men > .okto-src { display: flex !important; justify-content: center; align-items: center; gap: 6px; text-align: center !important; width: 100%; }
+.reader.sun-body .tip-men, .reader.sun-body .tip-men p { text-align: center !important; text-align-last: center; }
+.reader.sun-body details.okto > summary, .reader.sun-body details.psg > summary { justify-content: center; text-align: center; }

@@ -1,0 +1,11 @@
+/* Shkarko A4: fleta me dy zgjedhjet (E plotë · Vetëm himnet) */
+.a4-card { display: grid; gap: 10px; }
+.a4-card h2 { font-family: var(--font-cap); font-weight: 500; font-size: 18px; color: var(--accent); text-align: center; margin: 2px 0 6px; letter-spacing: .04em; }
+.a4-card .a4-go { justify-content: flex-start; gap: 12px; min-height: 58px; padding: 10px 16px; text-align: left; }
+.a4-card .a4-go svg { width: 22px; height: 22px; flex: none; }
+.a4-card .a4-go span { display: grid; gap: 2px; }
+.a4-card .a4-go small { font-size: 12.5px; font-weight: 400; opacity: .78; }
+.a4-card .a4-go.busy { opacity: .6; pointer-events: none; }
+.a4-card .a4-msg { margin: 0; text-align: center; font-size: 14px; opacity: .85; }
+.a4-card .a4-x { justify-content: center; }
+.page-head .a4-btn svg { width: 22px; height: 22px; }

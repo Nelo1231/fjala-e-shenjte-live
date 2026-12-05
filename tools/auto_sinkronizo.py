@@ -482,6 +482,16 @@ def fetch_flipbooks():
     merr_flipbooks.main()
 
 
+def kontrollo_sherbesat():
+    """Kontrolli i shërbesave të ditës (Mujoret, Tipikoja, libri) → dist/kontrolli_sherbesave.json; nuk e ndal kurrë publikimin"""
+    try:
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import kontrollo_sherbesat
+        log(kontrollo_sherbesat.run())
+    except Exception as e:
+        log(f"Kontrolli i shërbesave: s'u krye ({e.__class__.__name__})")
+
+
 def fetch_mujoret():
     """Mujoret (shërbesat e shenjtorëve dhe të festave, tekste të Kishës) → data/mujoret.json; çdo 2 orë (shërbesat e reja dalin shpesh)"""
     stamp = os.path.join(ROOT, "data", ".mujoret_kontrolli")
@@ -887,7 +897,7 @@ def _main():
     except Exception as e:
         log(f"Të dhënat nga GitHub: GABIM {e}")
     for name, fn in (("Ikonat nga GitHub", pull_cloud), ("Instagram", lambda: fetch_instagram(dite, apify)), ("Ikonat e reja", import_new), ("Sinaksari", link_synaxarion), ("Lajmet", fetch_news), ("Mitropolitë", fetch_mitro), ("Shkolla", fetch_school), ("Transmetimet", fetch_live), ("Kinemaja", fetch_kinema), ("Titrat shqip", fetch_titra),
-                     ("Kërkim", fetch_kerkim), ("Tekste liturgjike", fetch_liturgjike), ("Këndi i Lutjes", fetch_kendi_lutjes), ("Librat e Kishës", fetch_flipbooks), ("Mujoret", fetch_mujoret), ("Kisha · të reja", fetch_koash_new), ("Faqja web", sync_live), ("GitHub", push)):
+                     ("Kërkim", fetch_kerkim), ("Tekste liturgjike", fetch_liturgjike), ("Këndi i Lutjes", fetch_kendi_lutjes), ("Librat e Kishës", fetch_flipbooks), ("Mujoret", fetch_mujoret), ("Kontrolli i shërbesave", kontrollo_sherbesat), ("Kisha · të reja", fetch_koash_new), ("Faqja web", sync_live), ("GitHub", push)):
         if cloud and name in CLOUD_STEPS:
             continue
         if name in ("Faqja web", "GitHub") and not ok:

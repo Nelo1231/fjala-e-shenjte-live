@@ -14099,10 +14099,10 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   const tipQ = (s) => [...(s || "").matchAll(/“\s*([^”]+?)\s*”/g)].map((m) => m[1].replace(/[\s.…]+$/, "")).filter((x) => x.length > 2);
   // numrat e vargëzimeve: «6 Vargëzime ngjallësore dhe 3 të së kremtes, që bëhen 4»
   function tipCount(cl) {
-    const R = /(\d+)\s+Vargëzim\w*\s+ngjallësore(?:,?\s*që bëhen\s+(\d+))?/i.exec(cl || "");
+    const R = /(\d+)\s+Vargëzim\w*\s+ngjallësore(?:,?\s*(?:që|të cilat|të cilët)\s+bëhen\s+(\d+))?/i.exec(cl || "");
     if (!R) return null;
     const res = +R[1], resSlots = R[2] ? +R[2] : res, rest = cl.slice(R.index + R[0].length);
-    const n = /(\d+)/.exec(rest), b = /që bëhen\s+(\d+)/i.exec(rest);
+    const n = /(\d+)/.exec(rest), b = /(?:që|të cilat|të cilët)\s+bëhen\s+(\d+)/i.exec(rest);
     const men = n ? +n[1] : 0;
     return { res, resSlots, men, menSlots: b ? +b[1] : men, who: tipWho(rest) };
   }
@@ -14197,6 +14197,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       ${bl.map((b) => b.t === "h" ? `<p class="okto-sub">${esc(b.x)}</p>` : b.t === "verse" ? `<p class="okto-p"><i>${esc(b.x)}</i></p>` : `<p class="okto-p">${versify(b.x)}</p>`).join("")}</details>`;
   }
 
+  const svcFix = (h) => String(h || "").replace(/(?<!\p{L})(K|k)ryepeshkop/gu, "$1ryepiskop").replace(/(?<!\p{L})(P|p)eshkop/gu, (m, a) => (a === "P" ? "Episkop" : "episkop"))
+    .replace(/(?<!\p{L})Ndjenjësor/gu, "Ndenjësor").replace(/(?<!\p{L})Tërt\.(?=\s)/gu, "Tërth.").replace(/(?<!\p{L})Ting\. R(?!\p{L})\.?/gu, "Ting. i Rëndë").replace(/(?<!\p{L})Psalnim(?!\p{L})/gu, "Psalmin");
   async function composeSunday(kind, sun, tone, T, kd) {
     const sh = await load("sherbesa");
     const find = (title) => { for (const s of sh.sections) { const it = s.items.find((x) => x.title === title); if (it) return it; } return null; };
@@ -14463,7 +14465,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const ev = /Sipas (Mattheut|Markut|Llukait|Joanit)(?![\p{L}])/u.exec(out);
     if (ev) out = out.replace(/sipas \(aksh\)/i, "sipas " + ev[1]);
     // etiketat e vargjeve si tituj
-    return out.replace(/<p class="verse para"[^>]*>(Vargjet e (?:Vargëzimeve të Lavdërimeve|Pasvargjeve))<\/p>/g, '<h3 class="blk-h">$1</h3>');
+    return svcFix(doxOnce(out).replace(/<p class="verse para"[^>]*>(Vargjet e (?:Vargëzimeve të Lavdërimeve|Pasvargjeve))<\/p>/g, '<h3 class="blk-h">$1</h3>'));
   }
 
   // ---------- Leximet profetike të Mbrëmësores: tekstet nga Libri i Profecive, sipas Tipikosë ----------
@@ -14564,9 +14566,46 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       if (/^Lavdia e /.test(label)) { const g = kind === "mbr" ? (mjQ.lavdia++ > 0 ? "pas" : "thir") : "lavd", it = M[g].lav[0]; return it ? subH("Lavdi…") + pick(g, it) : ""; }
       if (/^Hyjlindësorja (dogmatike|e Pasvargjeve|e lavdërimeve|e së kremtes)/.test(label)) { const g = /Pasvargjeve/.test(label) ? "pas" : /së kremtes/.test(label) && kind === "mbr" ? (mjQ.hy++ > 0 ? "pas" : "thir") : mainG, it = M[g].tani[0]; return it ? subH("Tani…") + stH(it.x, g === "pas" ? "Pasvargjet" : "Hyjlindësorja") : ""; }
       const rb = (st, stop, noRes) => { let r0 = M.reg(st, stop); if (noRes) { const f = r0.findIndex((x) => x[0] === "h"); if (f === 0 && /ngjall/i.test(r0[0][1])) { const k = r0.findIndex((x, i) => i > 0 && x[0] === "h" && !/ngjall|tingullit/i.test(x[1])); r0 = k > 0 ? r0.slice(k) : []; } } return r0.map((x) => x[0] === "t" ? subH(x[1]) : x[0] === "h" || x[0] === "g" ? subH(/^(Tani|Lavdi)$/.test(x[1]) ? x[1] + "…" : x[1]) : x[0] === "p" && !/^(Lavdi Atit|Me ndërmjetimet e |Mëshiromë, o Perëndi)/.test(x[1]) ? stH(x[1], "Mujoret") : "").join(""); };
-      if (kind === "men" && !q && /^Ndj?enjësor/.test(label)) { if (mjQ.nd++) return "<!---->"; return rb(/^Ndenjësoret/, /^(Shkallës|Parëvargu|Paravargu|Prokimeni|Ungjilli|Pas Psalmit|Shkurtorja|Zbritës|Kanon)/); }
-      if (kind === "men" && /^Shkurtorja dhe Shtëpia/.test(label)) { if (opt.sunday) return rb(/^Shkurtorja(?!.*(tingullit|ngjall))/, /^(Sinaksari|Zbritës)/); const a = rb(/^Shkurtorja/, /^(Shtëpia|Sinaksari|Zbritës)/), b = rb(/^Shtëpia/, /^(Sinaksari|Zbritës)/); return a || b ? a + (b ? subH("Shtëpia") + b : "") : ""; }
+      if (kind === "men" && !q && /^Ndj?enjësor/.test(label)) { if (mjQ.nd++) return "<!---->"; return rb(/^Ndenjësoret/, /^(Shkall[eë]s|Parëvargu|Paravargu|Prokimeni|Ungjilli|Pas Psalmit|Shkurtorja|Zbritës|Kanon)/); }
+      if (kind === "men" && /^Shkurtorja dhe Shtëpia/.test(label)) { if (opt.sunday) return rb(/^Shkurtorja(?!.*(tingullit|ngjall))/, /^(Sinaksari|Zbritës)/); const a = rb(/^Shkurtorja/, /^(Shtëpia|Sinaksari|Zbritës)/), b = rb(/^Shtëpia/, /^(Sinaksari|Zbritës)/); return a || b ? (a ? subH("Shkurtorja") + a : "") + (b ? subH("Shtëpia") + b : "") : ""; }
       if (kind === "men" && /^Hyjlindësorja e saj/.test(label)) return mjQ.dg ? "<!---->" : "";
+      // paravargu i shkruar te Mujori (ai i autorit ka përparësi mbi vargjet e kategorisë)
+      if (kind === "men" && /^Paravargu i Mujorit$/.test(label)) {
+        const a = B0.findIndex((x) => x[0] === "s" && /^Mëngjesor/.test(x[1])); if (a < 0) return "";
+        let z = B0.findIndex((x, j) => j > a && x[0] === "s"); if (z < 0) z = B0.length;
+        const qq = B0.slice(a, z).filter((x) => x[0] === "q"), p1 = qq.find((x) => /^Paravargu\s*:/.test(x[1])), v1 = qq.find((x) => /^Vargu?\s*:/.test(x[1]));
+        if (!p1 || !v1) return "";
+        const P1 = p1[1].replace(/^Paravargu\s*:\s*/, "").replace(/\s*\(\d+ herë\)\s*$/, ""), V1 = v1[1].replace(/^Vargu?\s*:\s*/, "");
+        return `<div class="okto-st sv-pv"><span class="okto-src">${icon("music")} Paravargu · Mujoret</span><p class="okto-p"><b>Paravargu</b> <small>(2 herë)</small>: ${esc(P1)}</p><p class="okto-p"><b>Vargu:</b> ${esc(V1)}</p><p class="okto-p"><b>Paravargu</b> <small>(1 herë)</small>: ${esc(P1)}</p></div>`;
+      }
+      if (kind === "men" && /^Ungjilli mëngjesor i Mujorit$/.test(label)) {
+        const a = B0.findIndex((x) => x[0] === "s" && /^Mëngjesor/.test(x[1])); if (a < 0) return "";
+        let z = B0.findIndex((x, j) => j > a && x[0] === "s"); if (z < 0) z = B0.length;
+        const h0 = B0.findIndex((x, j) => j > a && j < z && x[0] === "h" && /^Ungjilli (i Mëngjes|mëngjesor)/.test(x[1]) && !/ngjall/i.test(x[1])); if (h0 < 0) return "";
+        let ref = ""; const tx = [];
+        for (let j = h0 + 1; j < z && !(B0[j][0] === "h" || B0[j][0] === "s"); j++) { const x = B0[j]; if (x[0] !== "p") continue; if (!ref && !tx.length && /^\p{L}+\s+\d+:\d/u.test(x[1]) && x[1].length < 80) ref = x[1]; else tx.push(x[1]); }
+        return tx.length ? subH(`${B0[h0][1]}${ref ? " · " + ref : ""}`) + tx.map((x) => stH(x, "Ungjilli mëngjesor · Mujoret")).join("") : "";
+      }
+      // përlëshorja (ose përlëshoret) e Mujorit për ditën; opt.apTone: tingulli i së fundit, opt.apTani: Mujori jep vetë «Tani…»
+      if (/^Përlëshorja e Mujorit$/.test(label)) {
+        const a = B0.findIndex((x) => x[0] === "s" && (kind === "mbr" ? /^Mbrëmësor/ : /^Mëngjesor/).test(x[1])); if (a < 0) return "";
+        let z = B0.findIndex((x, j) => j > a && x[0] === "s"); if (z < 0) z = B0.length;
+        const h0 = B0.findIndex((x, j) => j > a && j < z && x[0] === "h" && /^Përlëshor/.test(x[1]) && !/ngjall|kremtes|festës/i.test(x[1])); if (h0 < 0) return "";
+        const rows = []; let tone = "", lav = false, tani = false;
+        for (let j = h0 + 1; j < z; j++) {
+          const x = B0[j];
+          if (x[0] === "h" && !/^(E |Të |Përlëshorja e )/.test(x[1])) break;
+          if (x[0] === "t") tone = x[1];
+          else if (x[0] === "g" && /^Lavdi/.test(x[1])) { lav = true; rows.push({ g: "Lavdi" }); if (/Tani/.test(x[1])) { tani = true; rows.push({ g: "Tani" }); } }
+          else if (x[0] === "g" && /^Tani/.test(x[1])) { tani = true; rows.push({ g: "Tani" }); }
+          else if (x[0] === "p") { rows.push({ tone, x: x[1] }); tone = ""; }
+        }
+        const hy = rows.filter((r) => r.x); if (!hy.length) return "";
+        // dy shenjtorë: «Lavdi…» para të dytit
+        if (!lav && hy.length === 2) rows.splice(rows.indexOf(hy[1]), 0, { g: "Lavdi" });
+        opt.apTone = (hy[hy.length - 1].tone || hy.map((r) => r.tone).filter(Boolean).pop() || ""); opt.apTani = tani; opt.apLav = rows.some((r) => r.g === "Lavdi");
+        return rows.map((r) => r.g ? subH(r.g + "…") : (r.tone ? subH(r.tone) : "") + stH(r.x, "Përlëshorja · Mujoret")).join("");
+      }
       if (kind === "men" && /^Dërgimsorja/.test(label)) return mjQ.dg = rb(/^Dërgimës/, /^(Vargëzimet e Lavdërim|Lavdërimet|Doksologji)/, opt.sunday);
       if (kind === "men" && /^Zbritësorja IX/.test(label)) { const r = M.reg(/^Zbritësorja e? ?IX/, /^(Dërgimës|Madhështim)/).filter((x) => x[0] === "p"); if (r.length) return r.map((x) => stH(x[1], "Zbritësorja IX")).join(""); const i = B0.findIndex((x) => /^(Kënga|Oda) IX/.test(x[1])); return i >= 0 && B0[i + 1] && B0[i + 1][0] === "p" ? stH(B0[i + 1][1], "Zbritësorja IX") : ""; }
       if (kind === "men" && /^Tropari/.test(label)) { const i = B0.findIndex((x) => (x[0] === "r" || x[0] === "h") && /psalm\w* 50/i.test(x[1])); if (i < 0) return ""; const o = []; for (let j = i + 1; j < B0.length && B0[j][0] !== "h" && B0[j][0] !== "s"; j++) o.push(B0[j]); const t = o.filter((x) => x[0] === "p" && !/^(Lavdi Atit|Me ndërmjetimet e |Mëshiromë)/.test(x[1])).pop(), tn = o.filter((x) => x[0] === "t").pop(); return t ? (tn ? subH(tn[1]) : "") + stH(t[1], "Tropari") : ""; }
@@ -14589,6 +14628,17 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     if (!base) return "";
     let B = base.blocks.slice();
     const pool = await hymnPool();
+    // pas Psalmit 50: «Me ndërmjetimet e …», «Përdëllyes…», «O Perëndi, shpëtoje popullin tënd…» (tekste të përhershme të Mëngjesores)
+    const KL50 = kind === "men" ? await load("kendi_lutjes").catch(() => null) : null;
+    const allP50 = sh.sections.flatMap((s) => s.items.flatMap((it) => it.blocks)).filter((b) => b.t === "p").map((b) => b.x);
+    const fix50 = (q) => {
+      if (kind !== "men") return "";
+      if (/^Përdëllyes\b/.test(q)) { const t = allP50.filter((x) => /^Përdëllyes, përdëllemë/.test(x)).sort((a, b) => a.length - b.length)[0]; return t ? stH(t, "Mëngjesorja") : ""; }
+      const m = /^Me ndërmjetimet e (\p{L}+)$/u.exec(q.trim());
+      if (m) { const t = allP50.find((x) => /^Me ndërmjetimet e Apostujve, /.test(x)); return t ? stH(t.replace(/^Me ndërmjetimet e Apostujve/, `Me ndërmjetimet e ${m[1]}`), "Mëngjesorja") : ""; }
+      if (/^O Perëndi, shpëtoje popullin/.test(q) && KL50) for (const it of KL50.items || []) { const mm = /<span class="spk">Dhjaku:<\/span>\s*<span>(O Perëndi, shpëtoje popullin tënd dhe bekoje trashëgimin tënd;[^<]+)<\/span>/.exec(it.html || ""); if (mm) return `<p class="verse blk-role"><span class="who">Dhjaku</span>${esc(mm[1])}</p>`; }
+      return "";
+    };
     const look = (inc) => { const w = nrmH(inc || "").split(" ").filter(Boolean); if (w.length < 2) return null; const k = w.slice(0, 4).join(" "); return k.length < 8 ? null : pool.find((h) => h.n.startsWith(k)) || null; };
     const menH0 = (label, q, src = "Nga Mujori") => `<div class="tip-men"><span class="okto-src">${icon("book")} ${esc(src)}</span><p>${label ? `<b>${esc(label)}</b>` : ""}${q ? `${label ? " · " : ""}<i>“${esc(q)}…”</i>` : ""}</p></div>`;
     const stH = (x, src) => `<div class="okto-st"><span class="okto-src">${icon("music")} ${esc(src)}</span><p class="okto-p">${versify(x)}</p></div>`;
@@ -14599,7 +14649,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const capW = (t) => capFirst(t.replace(/[A-ZËÇ]{3,}/gu, (w) => (/^[IVX]+$/.test(w) ? w : w.charAt(0) + w.slice(1).toLowerCase())));
     // një pjesë e Tipikosë → himnet e cituara (kur janë në aplikacion) ose vendi i tyre me fjalët e Tipikosë
     const tipH = (x, name) => {
-      const out = [], R = /“\s*([^”]+?)\s*”/g; let m, last = 0, lastH = "", pend = "", skip = false;
+      const out = [], R = /“\s*([^”]+?)\s*”/g; let m, last = 0, lastH = "", pend = "", skip = false, dox = "";
       // «… në vend të: “Më të nderuarën...”» → ai himn nuk psalet; «tropari i shenjtores. Më pas: “…”» → dy vende të ndryshme
       const chunk = (t0) => {
         if (/në vend të\s*:?\s*$/i.test(t0)) skip = true;
@@ -14619,8 +14669,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         chunk(x.slice(last, m.index));
         const q = m[1].replace(/[\s.…]+$/, "");
         if (skip) skip = false;
-        else if (/^(?:Lavdi|Tani)$/.test(q)) out.push(subH(q + "…"));
-        else { const h = look(q); lastH = h ? stH(h.x, h.src) : menH(pend, q); out.push(lastH); }
+        else if (/^(?:Lavdi|Tani)$/.test(q)) { dox = q === "Lavdi" && dox === "Lavdi" ? "Tani" : q; out.push(subH(dox + "…")); }
+        else { const h = look(q); lastH = h ? stH(h.x, h.src) : (mjF && mjF(pend, q)) || fix50(q) || menH0(pend, q); out.push(lastH); }
         pend = ""; last = R.lastIndex;
       }
       chunk((x || "").slice(last));
@@ -14632,7 +14682,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       const out = [];
       (cl || "").replace(/^[^”]*”\s*/, "").split(/\s+dhe\s+(?=(?:\.\.\.”\s*)?\d)/).forEach((part) => {
         const m = /(\d+)\s+Vargëzim/.exec(part); if (!m) return;
-        const n = +m[1], b = /që bëhen\s+(\d+)/.exec(part), res = /ngjallësor/i.test(part), w = whoOf(part) || "ditës";
+        const n = +m[1], b = /(?:që|të cilat|të cilët)\s+bëhen\s+(\d+)/.exec(part), res = /ngjallësor/i.test(part), w = whoOf(part) || "ditës";
         const one = Array.from({ length: n }, (_, i) => (res ? { l: `Vargëzimi ngjallësor ${i + 1}`, src: "Nga Tetëtingullshi" } : { l: `Vargëzimi ${i + 1} i ${w}`, src: "Nga Mujori" }));
         const extra = b ? Math.max(0, +b[1] - n) : 0;
         one.forEach((x, i) => { out.push(x); if (i < extra) out.push({ l: x.l + " (edhe një herë)", src: x.src }); });
@@ -14651,13 +14701,36 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       B.splice(a + 1, e - a - 1, ...out);
     };
     // përlëshoret sipas Tipikosë në vend të përmbledhjes së librit (kur Tipikoja i jep)
+    // ditë pa udhëzim të Tipikosë: nga përmbledhja e librit vetëm përlëshorja e shenjtorit të ditës (me emër), ose ajo e Mujorit;
+    // pastaj «Lavdi… Tani…» dhe Hyjlindësorja e tingullit të saj (të mërkurën dhe të premten: Kryqhyjlindësorja)
+    const apAuto = (cat) => {
+      const E = []; let th = false;
+      cat.forEach((b) => {
+        if (b.t === "h" && /^Ting\./.test(b.x)) { E.push({ th, tone: b.x, x: "" }); return; }
+        if (b.t !== "p") return;
+        let x = b.x.trim();
+        if (/^Hyjlindësoret e Tingullit/.test(x)) { th = true; return; }
+        if (x.length < 45 && /^Për\s/.test(x)) return;
+        x = x.replace(/\s+Për\s+[^.]{3,40}$/, "");   // etiketa e kategorisë tjetër e ngjitur në fund
+        const cur = E[E.length - 1]; if (cur) cur.x += (cur.x ? " " : "") + x;
+      });
+      const tk = (t) => ((/^Ting\.\s*((?:Tërth?\.\s*)?(?:IV|I{1,3})|R\b|i Rëndë)/.exec(String(t).replace(/^Ting\.\s*Tërt\./, "Ting. Tërth.")) || [])[1] || "").replace(/^R$/, "i Rëndë");
+      const seg0 = String((TD && TD.saints) || "").split(/\.\s+/)[0], nm = litNames(seg0)[0] || "";
+      let body = mjF ? mjF("Përlëshorja e Mujorit", "") : "", tone = body ? mjOpt.apTone : "", lav = !!body && !!mjOpt.apLav;
+      if (body && mjOpt.apTani) return body;
+      if (!body && nm) { const h = E.find((e) => !e.th && e.x && litN(e.x).split(" ").some((w) => w.startsWith(nm))); if (h) { body = subH(h.tone.replace(/,\s*/, " · ")) + stH(h.x, "Përlëshorja"); tone = h.tone; } }
+      if (!body) return "";
+      const stav = false, k = tone && tk(tone), hy = k ? E.find((e) => e.th && tk(e.tone) === k) : null;
+      return body + subH(lav ? "Tani…" : "Lavdi… Tani…") + (hy ? stH(hy.x, `Hyjlindësorja · ${hy.tone.replace(/,.*$/, "")}`) : menH0(stav ? "Kryqhyjlindësorja e tingullit të përlëshores" : "Hyjlindësorja e tingullit të përlëshores", "", "Sipas Tipikosë"));
+    };
     const apolyt = (cl, from, to) => {
       const html = cl ? tipH(cl.replace(/^PËRLËSHOR\w*\s*/, "Përlëshorja "), "Përlëshorja") : "";
-      if (!html) return;
       for (let a = 0; a < B.length; a++) {
         if (!(B[a].t === "rubric" && from.test(B[a].x))) continue;
         let e = B.findIndex((b, i) => i > a && b.t === "rubric" && (!to || to.test(b.x))); if (e < 0) e = B.length;
-        B.splice(a + 1, e - a - 1, { t: "html", html }); a++;
+        const h = html || (B.slice(a + 1, e).some((b) => b.t === "p" && /^Për Profetët/.test(b.x)) ? apAuto(B.slice(a + 1, e)) : "");
+        if (!h) continue;
+        B.splice(a + 1, e - a - 1, { t: "html", html: h }); a++;
       }
     };
     if (kind === "mbr") {
@@ -14720,6 +14793,15 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
           if (SVp) B = B.slice(0, B[v1 - 1] && /^Vargjet e pasvargjeve/.test(B[v1 - 1].x) ? v1 - 1 : v1).concat(B.slice(v4));
           else B = eve === 5 ? B.slice(0, v1).concat(B.slice(v2, v3), B.slice(v4)) : B.slice(0, v2).concat(B.slice(v4));
         }
+        if (false && !SVp && !pasCl) {
+          const w0 = B.findIndex((b) => b.t === "p" && /^Vargjet e pasvargjeve/.test(b.x)), w1 = B.findIndex((b) => b.t === "rubric" && /^Pastaj thuhet Lavdi dhe Tani e pasvargjeve/.test(b.x));
+          const vv = w0 >= 0 && w1 > w0 ? B.slice(w0, w1).filter((b, i, A) => b.t === "p" && A[i - 1] && A[i - 1].t === "h" && /^Vargu i /.test(A[i - 1].x)).map((b) => b.x) : [];
+          if (vv.length === 2) {
+            const src = "Nga Tetëtingullshi i ditës", vs = (n, v) => `<p class="verse para thv"><span class="vl"><b class="vlab">Vargu i ${n}:</b> ${esc(v)}</span></p>`;
+            B.splice(w0, w1 - w0);
+            pasH = menH0("Pasvargu i parë i ditës", "", src) + vs("parë", vv[0]) + menH0("Pasvargu i dytë i ditës", "", src) + vs("dytë", vv[1]) + menH0("Pasvargu i tretë i ditës", "", src) + subH("Lavdi… Tani…") + menH0("Hyjlindësorja e pasvargjeve", "", src);
+          }
+        }
         putAt((b) => b.t === "rubric" && /^Në vazhdim psalen pasvargjet e ditës/.test(b.x), pasH);
         if (g2) putAt((b) => b.t === "rubric" && /^Pastaj thuhet Lavdi dhe Tani e pasvargjeve/.test(b.x),
           g2.joint ? subH("Lavdi… Tani…") + tipH(g2.lavdi, "Lavdia") : subH("Lavdi…") + tipH(g2.lavdi, "Lavdia") + subH("Tani…") + tipH(g2.tani, "Hyjlindësorja"), true);
@@ -14741,11 +14823,13 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       const sk = tipSeg(tx, /SHKALLESAT/, /Le t/), pv = /Paravargu\s+(?:i\s+)?([^.]*)/i.exec(sk);
       // paravargu i shenjtorit pas Shkallësave: vargu i parë 2 herë, vargu i dytë, dhe përsëri vargu i parë 1 herë
       const SVm = pv && /shenjt|apostu|profet|ungjillor|shën\s/i.test(pv[1]) && !/tingullit|kremtes/i.test(pv[1]) ? svCat(TD && TD.saints, "e " + pv[1]) : null;
-      if (SVm) putAt((b) => b.t === "rubric" && /^Dhe psalet paravargu i të kremtes/.test(b.x), `<div class="okto-st sv-pv"><span class="okto-src">${icon("music")} Paravargu · ${esc(SVm.label)}</span>
+      const mjPv = pv && mjF ? mjF("Paravargu i Mujorit", "") : "";
+      if (mjPv) putAt((b) => b.t === "rubric" && /^Dhe psalet paravargu i të kremtes/.test(b.x), mjPv);
+      else if (SVm) putAt((b) => b.t === "rubric" && /^Dhe psalet paravargu i të kremtes/.test(b.x), `<div class="okto-st sv-pv"><span class="okto-src">${icon("music")} Paravargu · ${esc(SVm.label)}</span>
         <p class="okto-p"><b>Paravargu</b> <small>(2 herë)</small>: ${esc(SVm.v1)}</p><p class="okto-p"><b>Vargu:</b> ${esc(SVm.v2)}</p><p class="okto-p"><b>Paravargu</b> <small>(1 herë)</small>: ${esc(SVm.v1)}</p></div>`);
       else if (pv) putAt((b) => b.t === "rubric" && /^Dhe psalet paravargu i të kremtes/.test(b.x), menH(`Paravargu ${/^(?:e|i|të)\s/.test(pv[1]) ? pv[1] : "i " + pv[1]}`.replace(/\s+$/, ""), ""));
       const um = /UNGJILLI mëngjesor\s+([^.]*)/.exec(tx);
-      if (um) putAt((b) => b.t === "rubric" && /Prifti lexon Ungjillin e Mëngjesores/.test(b.x), menH(`Ungjilli mëngjesor ${um[1].replace(/,?\s*i cili lexohet.*$/, "").trim()}`, "", "Sipas Tipikosë"));
+      if (um) putAt((b) => b.t === "rubric" && /Prifti lexon Ungjillin e Mëngjesores/.test(b.x), (mjF && !/ngjall/i.test(um[1]) && mjF("Ungjilli mëngjesor i Mujorit", "")) || menH(`Ungjilli mëngjesor ${um[1].replace(/,?\s*i cili lexohet.*$/, "").trim()}`, "", "Sipas Tipikosë"));
       // pas Psalmit 50
       const p50 = tipSeg(tx, /PSALMI 50/, /SHKURTORJA/).replace(/^PSALMI 50\.?\s*/, "");
       if (p50) putAt((b) => b.t === "rubric" && /^kremtes nga Mujori/.test(b.x), tipH(p50, ""));
@@ -14771,7 +14855,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         dayGroups(/^Dhe kori psal dërgimsoret e përditshme/);
       } else putAt((b) => b.t === "rubric" && /^Pastaj lexohet shkurtorja, shtëpia dhe sinaksari/.test(b.x), kH + sxHtml + zH);
       // madhështimet (kënga IX)
-      const mg = tipSeg(tx, /MADHËSHTIMET/, /“\s*I shenjtë është Zoti|DËRGIMSOR/).replace(/^MADHËSHTIMET:?\s*/, "");
+      const mg = tipSeg(tx, /MADHËSHTIMET/, /“\s*I shenjtë është Zoti|DËRGIMSOR/).replace(/^MADHËSHTIMET:?\s*/, "").replace(/^“\s*Më të nderuarën[^”]*”\s*(?:dhe\s+)?/, "");
       const q9D = (/Zbritësor(?:ja|et) IX\s*:?\s*(“[^”]+”)/.exec(mg) || [])[1], ix9D = zbD ? zbHtml(zbD, "ix", q9D ? tipQ(q9D)[0] : "") : "";
       if (mg || ix9D) putAt((b) => /psal këngën e IX-të/.test(b.x), (mg ? tipH(mg, "") : "") + ix9D);
       // dërgimsorja
@@ -14795,7 +14879,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const segs = []; let cur = [];
     B.forEach((b) => { if (b.t === "html") { segs.push(cur, b.html); cur = []; } else cur.push(b); });
     segs.push(cur);
-    return doxOnce(segs.map((x) => (typeof x === "string" ? x : blocksHtml("sherbesa", x, { priest: true }))).join(""));
+    return svcFix(doxOnce(segs.map((x) => (typeof x === "string" ? x : blocksHtml("sherbesa", x, { priest: true }))).join("")));
   }
   // ---------- Liturgjia e ditës: leximet + pjesët që cakton Tipikoja + teksti i plotë i Liturgjisë ----------
   async function liturgyHtml(d, TD) {
@@ -14934,7 +15018,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     });
     const h1 = R.querySelector("h1");
     const box = document.createElement("div"); box.appendChild(R);
-    return `<div class="article klt lit-full">${box.innerHTML}
+    return `<div class="article klt lit-full">${svcFix(box.innerHTML)}
       <p class="art-src art-cite">${icon("globe")}<span>Burimi: <a href="${SITE}kendi-i-lutjes/#${x.slug}" target="_blank" rel="noopener">${esc(KOASH_CITE)} · Këndi i Lutjes</a></span></p></div>`;
   }
   // Pjesët që ndryshojnë në Liturgji sipas Tipikosë: andifonet, hyrtorja, përlëshoret e shkurtorja,
@@ -15191,7 +15275,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const day = P && P.days && P.days[md];
     if (day && day.h && day.h.length) {
       const kis = (h) => h.k === "pe" && /kishës/.test(h.l || "");
-      const hs = day.h.filter((h) => h.i || h.x || kis(h)), ord = (h) => h.k === "sh" ? 2 : kis(h) ? 1 : 0;
+      const hs = day.h.filter((h, j, A) => (h.i || h.x || kis(h)) && !(h.k === "pe" && litN(h.i || h.x || "") && A.slice(0, j).some((g) => g.k === "pe" && g.l === h.l && litN(g.i || g.x || "").startsWith(litN(h.i || h.x || ""))))), ord = (h) => h.k === "sh" ? 2 : kis(h) ? 1 : 0;
       const rows = hs.map((h, j) => [h, j]).sort((a, b) => ord(a[0]) - ord(b[0]) || a[1] - b[1]).map(([h]) => {
         if (kis(h)) return `<h5>Përlëshorja e shenjtit të kishës</h5>`;
         const t = (h.k === "pe" ? fixT(h) : h.x) || full(h.i) || (h.k === "pe" && /^e së kremtes$/.test(h.l) && feastTrop) || `${h.i}…`;
@@ -15358,7 +15442,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     }).join("") : `<div class="empty"><p>Tipikoja e kësaj të diele nuk është në aplikacion (vetëm viti 2026). Më poshtë janë himnet ngjallësore të tingullit.</p></div>
         ${T.sections.map((sc) => sectionHtml(sc.k, 0)).join("")}`;
     listPane.innerHTML = `
-      <header class="page-head"><a class="back-btn" href="${daily ? "#/" : "#/shpirti"}" aria-label="Kthehu">${icon("back")}</a><h1>${daily ? "Shërbesat e ditës" : "E Diela"}</h1></header>
+      <header class="page-head"><a class="back-btn" href="${daily ? "#/" : "#/shpirti"}" aria-label="Kthehu">${icon("back")}</a><h1>${daily ? "Shërbesat e ditës" : "E Diela"}</h1>${daily ? `<button class="icon-btn a4-btn" type="button" data-a4 aria-label="Shkarko A4" title="Shkarko A4">${icon("download")}</button>` : ""}</header>
       <section class="sun-hero">
         <p class="eyebrow">${sun.getDate()} ${MUAJ_G[sun.getMonth()]} ${sun.getFullYear()}</p>
         <h2>${esc(kd ? sunTitle(kd.x).replace(/(\d+) LLK\./, "E Diela e $1-të e Llukait") : f.feast || (it && (it.blocks.find((b) => b.t === "saints") || {}).x) || (daily ? capFirst(WD_FULL[sun.getDay()]) : "E Diela"))}</h2>
@@ -17067,7 +17151,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     return last < 0 ? html : out + html.slice(last);
   }
   function oktoSub(x) {
-    const t = String(x || "").trim(), m = t.match(/^[“"«]?(Lavdi)?(?:\.\.\.|…)?[”"»]?[,;]?\s*(?:dhe\s*)?[“"«]?(Tani)?(?:\.\.\.|…)?[”"»]?\.?$/);
+    const t = String(x || "").trim().replace(/^(Lavdi)\s*[–—-]\s*(Tani)$/, "$1 $2"), m = t.match(/^[“"«]?(Lavdi)?(?:\.\.\.|…)?[”"»]?[,;]?\s*(?:dhe\s*)?[“"«]?(Tani)?(?:\.\.\.|…)?[”"»]?\.?$/);
     if (t && m && (m[1] || m[2]) && (/(\.\.\.|…)/.test(t) || /^(Lavdi|Tani|Lavdi,? (dhe )?Tani)$/.test(t)))
       return (m[1] ? `<p class="okto-dox">${DOX_L}</p>` : "") + (m[2] ? `<p class="okto-dox">${DOX_T}</p>` : "");
     return `<p class="okto-sub">${esc(x)}</p>`;
@@ -17687,7 +17771,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   }, { passive: true });
 
   /* ---------- Përditësimet private të APK-së ---------- */
-  const APP_VERSION = "4.0.1";
+  const APP_VERSION = "4.0.2";
   const UPDATE_BASE = "https://nelo1231.github.io/fjala-e-shenjte-live";   // GitHub Pages; APK-ja te GitHub Releases
   // të rejat e çdo versioni: dalin te njoftimi i përditësimit (update.json → notes) dhe një herë pas instalimit
   const RELEASE_NOTES = { "4.0.1": ["Profili: faqe e re me pëlqimet, shënimet dhe foton tënde; Cilësimet janë brenda Profilit.", "Kreu: Reels dhe Video ortodokse që hapen menjëherë, në ekran të plotë.", "Rrëshqitje anash mes Thënieve, Lajmeve, Videove dhe Reels.", "Gazeta: faqosje e re si gazetë e shtypur.", "Shërbesat e ditës: andifonët sipas shenjtorit dhe himnet nga Mujori, edhe të dielave.", "Kinemaja: 42 filma e dokumentarë të rinj.", "Më i shpejtë dhe më i butë në çdo telefon."] };

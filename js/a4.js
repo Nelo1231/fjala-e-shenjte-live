@@ -1,0 +1,354 @@
+/* Shërbesat e ditës → A4 i faqosur (PDF), sipas modelit të Shërbesës së Shën Savës:
+   titulli në qendër, rubrikat dhe rolet me të kuq, tingujt me të kuq (kapitale të vogla), himnet të drejtuara.
+   Dy mënyra: «E plotë» (si në ekran, me pjesët e priftit dhe dhjakut) ose «Vetëm himnet» (pa litani, role, rubrika e dialog).
+   Burimi është vetë shërbesa e vizatuar në ekran (.sun-body .verses): asnjë tekst i shtuar.
+   Shfletuesi: dritare printimi → «Ruaj si PDF». Android: FSAndroid.savePdfHtml(html, emri) → PDF A4 te Download. */
+(() => {
+  "use strict";
+  const RED = "#b0120d";
+  const MUAJ = ["janar", "shkurt", "mars", "prill", "maj", "qershor", "korrik", "gusht", "shtator", "tetor", "nëntor", "dhjetor"];
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const tx = (el) => (el ? el.textContent : "").replace(/\s+/g, " ").trim();
+  const plain = (h) => String(h || "").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+  const isTone = (s) => /^(Ting\.|Ting\s|Tingulli\b)/.test(s);
+  const cap = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1).toLowerCase() : s);
+
+  // HTML i brendshëm i një paragrafi: vetëm theksimet dhe rreshtat e vargjeve, asgjë nga ndërfaqja
+  function inl(n) {
+    let out = "";
+    n.childNodes.forEach((c) => {
+      if (c.nodeType === 3) { out += esc(c.nodeValue); return; }
+      if (c.nodeType !== 1) return;
+      const t = c.tagName.toUpperCase(), cl = c.classList;
+      if (t === "SVG" || t === "BUTTON" || t === "IMG" || t === "SCRIPT" || cl.contains("who") || cl.contains("spk") || cl.contains("okto-src") || cl.contains("score-btn") || cl.contains("sun-full")) return;
+      if (t === "BR") { out += "<br>"; return; }
+      if (cl.contains("vl")) { out += `<span class="vl">${inl(c)}</span>`; return; }
+      if (cl.contains("vlab")) { out += `<b class="vlab">${inl(c)}</b>`; return; }
+      if (cl.contains("star")) { out += `<span class="st">*</span>`; return; }
+      if (t === "B" || t === "STRONG") { out += `<b>${inl(c)}</b>`; return; }
+      if (t === "I" || t === "EM") { out += `<i>${inl(c)}</i>`; return; }
+      if (t === "SUP") { out += `<sup>${inl(c)}</sup>`; return; }
+      out += inl(c);
+    });
+    return out;
+  }
+
+  // shërbesa e ekranit → radhë blloqesh {k: lloji, h: html, g: grupi}
+  // grupet: psg (psalmet e palosura), priv (uratat / «me zë të ulët»), read (leximet), var (pjesët e ndryshueshme të Liturgjisë), hy (himnet)
+  function collect(root) {
+    const B = [];
+    const add = (k, h, g, x) => { if (plain(h)) B.push(Object.assign({ k, h, g }, x || {})); };
+    const sumText = (sm, drop) => {
+      if (!sm) return "";
+      const s = sm.cloneNode(true);
+      s.querySelectorAll("svg, .psg-go, .psg-ic" + (drop ? ", " + drop : "")).forEach((x) => x.remove());
+      [...s.querySelectorAll("b, span")].forEach((x) => { if (/^(Shfaq|Fshih)$/.test(tx(x))) x.remove(); });
+      return tx(s);
+    };
+    const walk = (el, g) => {
+      for (const c of el.children) {
+        const t = c.tagName.toUpperCase(), cl = c.classList;
+        if (t === "SVG" || t === "BUTTON" || t === "SCRIPT" || t === "STYLE" || t === "IMG" || t === "AUDIO" || t === "VIDEO") continue;
+        if (cl.contains("okto-src") || cl.contains("score-btn") || cl.contains("sun-full")) continue;
+        if (t === "DETAILS") {
+          const sm = c.querySelector(":scope > summary");
+          if (cl.contains("psg")) {
+            const b = sm && sm.querySelector("b");
+            add("h3", esc(b ? tx(b) : sumText(sm, "small")), "psg");
+            const body = c.querySelector(":scope > .psg-body") || c;
+            walk(body, "psg");
+            continue;
+          }
+          if (cl.contains("lit-ur")) {
+            add("rubh", esc(sumText(sm)), "priv");
+            walk(c, "priv");
+            continue;
+          }
+          if (cl.contains("lit-read") || cl.contains("prof")) {
+            const ref = sm && sm.querySelector("small");
+            add("readh", `${esc(sumText(sm, "small"))}${ref ? ` <span class="rf">${esc(tx(ref))}</span>` : ""}`, "read");
+            walk(c, "read");
+            continue;
+          }
+          add("h3", esc(sumText(sm, "small")), g);
+          walk(c, g === "read" ? g : "hy");
+          continue;
+        }
+        if (t === "SUMMARY") continue;
+        if (cl.contains("urata-wrap")) { const ub = c.querySelector(".urata-body"); if (ub) walk(ub, "priv"); continue; }
+        if (cl.contains("tip-men")) { c.querySelectorAll("p").forEach((p) => add("ref", inl(p), g)); continue; }
+        if (/^H[1-6]$/.test(t)) {
+          const hc = c.cloneNode(true);
+          hc.querySelectorAll("small, svg").forEach((x) => x.remove());
+          const h = inl(hc).trim();
+          add(t === "H1" ? "h1" : t === "H2" ? "h2" : t === "H3" || t === "H4" ? (isTone(tx(hc)) ? "tone" : "h3") : "h4", h, g);
+          continue;
+        }
+        if (t !== "P") {
+          walk(c, cl.contains("okto-st") ? "hy" : cl.contains("lit-var") ? "var" : g);
+          continue;
+        }
+        const s = tx(c);
+        if (!s) continue;
+        if (cl.contains("okto-sub")) {
+          if (isTone(s)) { const i = s.indexOf(" · "); add("tone", esc(i > 0 ? s.slice(0, i) : s), g); if (i > 0) add("pros", esc(s.slice(i + 3)), g); }
+          else add("sub", esc(s), g);
+          continue;
+        }
+        if (cl.contains("rub") || cl.contains("chant-tone")) { add(isTone(s) ? "tone" : g === "var" ? "rubv" : "rubric", inl(c), g); continue; }
+        if (cl.contains("prok-h")) { add("prokh", inl(c), g); continue; }
+        if (cl.contains("prok-p")) { add("prok", inl(c), g); continue; }
+        if (cl.contains("prok-v")) { add("prokv", inl(c), g); continue; }
+        if (cl.contains("thv")) { add("verse", inl(c), g); continue; }
+        if (cl.contains("lit-vv")) { add("verse", inl(c).replace(/^(Varg(?:u)?(?:\s+[IVXL]+)?\s*:)/, '<b class="vlab">$1</b>'), g); continue; }
+        if (cl.contains("svc-dox") || cl.contains("okto-dox") || cl.contains("resp")) { add("dox", inl(c), g); continue; }
+        if (cl.contains("blk-role")) {
+          const w = c.querySelector(".who");
+          add("role", inl(c), g, { who: cl.contains("cont") ? "" : tx(w) });
+          continue;
+        }
+        const spk = c.firstElementChild && c.firstElementChild.classList.contains("spk") ? c.firstElementChild : null;
+        if (spk) { add("role", inl(c).replace(/^\s+/, ""), g, { who: tx(spk).replace(/:\s*$/, "") }); continue; }
+        if (cl.contains("dc")) { add("rubric", inl(c), g, { z: 1 }); continue; }
+        if (cl.contains("blk-rubric") || cl.contains("blk-fast") || cl.contains("blk-saints")) { add("rubric", inl(c), g); continue; }
+        if (cl.contains("blk-ref") || cl.contains("prof-ref")) { add("ref", inl(c), g); continue; }
+        if (s.length < 140 && /^(Lavdi Atit|Tani e përherë)/.test(s)) { add("dox", inl(c), g); continue; }
+        if (s.length < 50 && !/[.!?:;]$/.test(s) && /^(Përlëshoret|Përlëshorja|Hyjlindësoret|Hyjlindësorja|Bekimtoret|Ndenjësoret|Lavdërimet|Shkallësat|Vargëzimet|Stihirat|Kontaku|Shkurtorja)\b/.test(s)) { add("h3", inl(c), g); continue; }
+        if (cl.contains("okto-p")) { add(g === "read" ? "read" : "hymn", inl(c), g); continue; }
+        add(g === "read" ? "read" : g === "var" || g === "hy" ? "hymn" : "para", inl(c), g);
+      }
+    };
+    walk(root, "");
+    return B;
+  }
+
+  // «Vetëm himnet»: pa litanitë, rolet, rubrikat, dialogun e priftit/dhjakut/lexuesit, uratat, psalmet e lexuara dhe leximet.
+  // Ajo që psalet nga kori (Fos ilaron, Kerubiku, Trishenjtori, «Ti meriton»…) mbetet si himn, pa emrin e rolit.
+  const RESP = /^(Amin|Mëshiro, o Zot|Ty, o Zot|Falna, o Zot|Dhe në shpirtin|Dhe me shpirtin|Lavdi më Ty|I kemi te Zoti|I ka hije|Dhe të gjithë e të gjitha|E në jetë|Beko, o Atë|Aliluia)/i;
+  const LV = { h1: 1, h2: 2, h3: 3, readh: 3, h4: 4, rubh: 4, tone: 5, sub: 5, prokh: 5, pros: 6 };
+  function hymnsOnly(B) {
+    const out = [];
+    let zone = false;   // pas një roli: paragrafët e thjeshtë janë vazhdim i dialogut
+    let cur = null;     // titulli i fundit (1–4) dhe sa nga përmbajtja e tij e drejtpërdrejtë mbeti
+    let skipL = 0;      // leximet (Sinaksari, Ungjilli, Apostulli…) hiqen deri te titulli tjetër i po atij niveli
+    for (const b of B) {
+      const s = plain(b.h), L = LV[b.k];
+      if (skipL && L && L <= skipL) skipL = 0;
+      if (!skipL && L && L <= 4 && /^(Sinaksari|Ungjilli|Apostulli|Leximet|Leximi|Këndimi)/.test(s)) skipL = L;
+      if (skipL) continue;
+      if (cur && !(L && L <= 4)) cur.direct++;
+      const keep = (x) => { out.push(x); if (L && L <= 4) { x.direct = 0; x.kept = 0; cur = x; } else if (cur) cur.kept++; };
+      if (b.g === "psg" || b.g === "priv") { if (b.k === "role" || b.k === "para") zone = true; continue; }
+      if (b.g === "read" && !/^prok/.test(b.k)) continue;
+      switch (b.k) {
+        case "role": {
+          const kori = /^(Kori|Psalt|Populli)/i.test(b.who || "");
+          if (kori && s.length >= 30 && !RESP.test(s) && !/^.{0,45}…$/.test(s)) { keep({ k: "hymn", h: b.h, g: b.g }); zone = false; }
+          else zone = true;
+          continue;
+        }
+        case "rubric": if (b.z) zone = true; continue;
+        case "readh": case "read": case "rubh": continue;
+        case "para": case "dox": if (!zone) keep(b); continue;
+        default: zone = false; keep(Object.assign({}, b));
+      }
+    }
+    return prune(out);
+  }
+  // titujt pa asgjë poshtë tyre hiqen: kur e gjithë përmbajtja e tyre ishte litani/dialog, ose kur nuk mbeti asnjë himn deri te titulli tjetër.
+  // Titulli i madh pa përmbajtje të vetën (p.sh. «Vargjet e Pasvargjeve» → «Të shtunën në mbrëmje») mbetet kur pas tij vjen titull që mbetet.
+  function prune(B) {
+    const keep = new Array(B.length).fill(true);
+    for (let i = B.length - 1; i >= 0; i--) {
+      const b = B[i], L = LV[b.k];
+      if (!L || b.k === "h1") continue;
+      if (L <= 4 && b.direct > 0 && !b.kept) { keep[i] = false; continue; }
+      let ok = false;
+      for (let j = i + 1; j < B.length; j++) {
+        if (!keep[j]) continue;
+        const M = LV[B[j].k];
+        if (!M) { ok = true; break; }
+        if (M < L) break;
+        if (M === L) { ok = L <= 3 && !b.direct && j === nextKept(keep, i); break; }
+      }
+      keep[i] = ok;
+    }
+    return B.filter((b, i) => keep[i]);
+  }
+  const nextKept = (keep, i) => { for (let j = i + 1; j < keep.length; j++) if (keep[j]) return j; return -1; };
+
+  const ini = (h) => (/^\s*<b class="vlab"/.test(h) ? h : h.replace(/^((?:\s|<(?!b class="vlab")[^>]+>|[“"«(])*)(\p{L})/u, '$1<span class="ini">$2</span>'));
+  function render(B, hymns) {
+    let prev = "h";
+    return B.map((b) => {
+      let h;
+      switch (b.k) {
+        case "h1": h = `<h2 class="h1">${b.h}</h2>`; break;
+        case "h2": h = `<h2>${b.h}</h2>`; break;
+        case "h3": case "readh": h = `<h3>${b.h}</h3>`; break;
+        case "h4": h = `<h4>${b.h}</h4>`; break;
+        case "rubh": h = `<p class="rubh">${b.h}</p>`; break;
+        case "tone": h = `<p class="tone">${b.h}</p>`; break;
+        case "pros": h = `<p class="pros">${b.h}</p>`; break;
+        case "sub": h = `<p class="sub">${b.h}</p>`; break;
+        case "prokh": h = `<p class="prokh">${b.h}</p>`; break;
+        case "prok": h = `<p class="prok">${b.h}</p>`; break;
+        case "verse": case "prokv": h = `<p class="vs">${b.h}</p>`; break;
+        case "dox": h = `<p class="dox">${b.h}</p>`; break;
+        case "rubric": case "rubv": h = `<p class="rub">${b.h}</p>`; break;
+        case "ref": h = `<p class="ref">${b.h}</p>`; break;
+        case "role": h = `<p class="role${b.who ? "" : " cont"}">${b.who ? `<span class="who">${esc(cap(b.who))}:</span> ` : ""}${b.h.replace(/^\s+/, "")}</p>`; break;
+        case "hymn": h = `<p class="hy">${ini(b.h)}</p>`; break;
+        case "read": h = `<p class="rd">${b.h}</p>`; break;
+        default: h = `<p class="pa">${hymns || prev === "h" ? ini(b.h) : b.h}</p>`;
+      }
+      prev = LV[b.k] ? "h" : "p";
+      return h;
+    }).join("\n");
+  }
+
+  const cssStr = (s) => `"${String(s).replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, " ")}"`;
+  function css(run) {
+    return `@page { size: A4; margin: 20mm 19mm 18mm 21mm;
+  @top-right { content: ${cssStr(run)}; width: 100%; text-align: right; vertical-align: bottom; padding-bottom: 2.2mm; margin-bottom: 4mm; border-bottom: .6pt solid ${RED}; font: italic 9.5pt "EB Garamond", Garamond, Georgia, serif; color: ${RED}; }
+  @bottom-center { content: counter(page); font: 10pt "EB Garamond", Garamond, Georgia, serif; color: #222; }
+}
+@page :first { @top-right { content: none; border: 0; } }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font-family: "EB Garamond", Garamond, Georgia, "Times New Roman", serif; font-size: 12.5pt; line-height: 1.3; color: #111; hyphens: manual; -webkit-hyphens: manual; font-kerning: normal; font-variant-ligatures: common-ligatures; }
+@media screen { html { background: #7d7b78; } .sheet { background: #fff; width: 210mm; min-height: 297mm; margin: 14px auto; padding: 20mm 19mm 18mm 21mm; box-sizing: border-box; box-shadow: 0 3px 16px #0006; } }
+.tb { text-align: center; margin: 0 0 7mm; }
+.tb h1 { color: ${RED}; font-size: 17pt; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; line-height: 1.2; margin: 0 0 2.5mm; }
+.tb .sub { color: ${RED}; font-size: 13.5pt; font-weight: 700; margin: 0 0 1.5mm; line-height: 1.25; }
+.tb .meta { font-style: italic; font-size: 11pt; color: #333; margin: 0; }
+h2, h3, h4 { color: ${RED}; text-align: center; break-after: avoid; page-break-after: avoid; line-height: 1.22; }
+h2 { font-size: 14pt; font-weight: 700; margin: 7mm 0 2.5mm; }
+h2.h1 { font-size: 14.5pt; text-transform: uppercase; letter-spacing: .04em; margin-top: 2mm; }
+h3 { font-size: 13pt; font-weight: 700; margin: 5mm 0 2mm; }
+h3 .rf { font-weight: 400; font-style: italic; font-size: .85em; }
+h4 { font-size: 12pt; font-weight: 600; font-style: italic; margin: 3.5mm 0 1.2mm; }
+.tone { color: ${RED}; text-align: center; font-weight: 700; font-variant-caps: small-caps; letter-spacing: .04em; margin: 3mm 0 .8mm; break-after: avoid; page-break-after: avoid; }
+.pros, .sub, .rubh { color: ${RED}; text-align: center; font-style: italic; margin: 0 0 1.5mm; break-after: avoid; page-break-after: avoid; }
+.sub, .rubh { margin-top: 2.5mm; }
+.rubh { font-size: 11pt; }
+.prokh { color: ${RED}; text-align: center; font-weight: 700; font-variant-caps: small-caps; letter-spacing: .03em; margin: 3mm 0 1mm; break-after: avoid; page-break-after: avoid; }
+.prok { text-align: center; font-weight: 600; font-style: italic; margin: 1mm 0; }
+.hy, .pa, .rd, .role { text-align: justify; text-align-last: left; margin: 0 0 1.8mm; orphans: 3; widows: 3; }
+.hy, .pa { text-indent: 7mm; }
+.rd { font-size: 12pt; }
+.ini { color: ${RED}; font-weight: 700; font-size: 1.2em; line-height: 1; }
+.vl { display: block; text-indent: 0; }
+.hy .vl:first-child, .pa .vl:first-child { text-indent: 7mm; }
+.vl + .vl { margin-top: 1mm; }
+.vlab { color: ${RED}; font-style: italic; font-weight: 600; }
+.vs { font-style: italic; text-align: left; margin: 1mm 0 1.5mm 7mm; }
+.vs b { color: ${RED}; font-weight: 600; }
+.dox { text-align: center; font-style: italic; margin: 1.5mm 0 2mm; break-after: avoid; page-break-after: avoid; }
+.rub { color: ${RED}; font-style: italic; font-size: 11pt; margin: 1.5mm 0 2mm; }
+.ref { color: ${RED}; font-style: italic; text-align: center; margin: 1.5mm 0 2mm; }
+.ref b { font-weight: 600; }
+.role .who { color: ${RED}; font-weight: 700; font-variant-caps: small-caps; letter-spacing: .03em; }
+.st, sup { color: ${RED}; }
+sup { font-size: .62em; }
+`;
+  }
+
+  // titulli, data dhe emri i skedarit nga faqja e shërbesës
+  function meta() {
+    const m = /#\/sherbesa-dites\/(\d{4})-(\d{2})-(\d{2})(?:\/(\w+))?/.exec(location.hash) || [];
+    const iso = m[1] ? `${m[1]}-${m[2]}-${m[3]}` : new Date().toISOString().slice(0, 10);
+    const [y, mo, d] = iso.split("-").map(Number);
+    const seg = document.querySelector('.sun-seg .seg-a[aria-checked="true"]');
+    const tab = m[4] || "";
+    let svc = tx(seg) || "Shërbesa";
+    if (tab === "lit" || /^Liturgjia$/.test(svc)) svc = "Liturgjia Hyjnore";
+    const hero = document.querySelector(".sun-hero");
+    const sub = tab === "mbr" ? tx(hero && hero.querySelector(".sun-eve")) : tx(hero && hero.querySelector("h2"));
+    const tone = tab === "mbr" ? "" : tx(hero && hero.querySelector(".sun-tone b"));
+    const date = `${d} ${MUAJ[mo - 1]} ${y}`;
+    const fold = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+    return { iso, tab, svc, sub, tone, date, name: `Sherbesa-${fold(svc)}-${iso}` };
+  }
+
+  function build(mode) {
+    const root = document.querySelector(".sun-body .verses");
+    if (!root) return null;
+    const M = meta(), hymns = mode === "hymns";
+    let B = collect(root);
+    let title = M.svc;
+    const h1 = B.findIndex((b) => b.k === "h1");
+    if (h1 >= 0 && h1 < 3) { title = plain(B[h1].h); B.splice(h1, 1); }
+    if (hymns) B = hymnsOnly(B);
+    const run = `${M.svc}${hymns ? " · Himnet" : ""} — ${M.date}`;
+    const metaLine = [M.date, M.tone].filter(Boolean).join(" · ");
+    const html = `<!DOCTYPE html>
+<html lang="sq"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(M.name)}</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap">
+<style>${css(run)}</style></head>
+<body><div class="sheet">
+<header class="tb"><h1>${esc(title)}</h1>${M.sub ? `<p class="sub">${esc(M.sub)}</p>` : ""}${metaLine ? `<p class="meta">${esc(metaLine)}</p>` : ""}</header>
+<main lang="sq">
+${render(B, hymns)}
+</main></div></body></html>`;
+    return { html, name: M.name, title, blocks: B.length };
+  }
+
+  // shfletuesi: dritare më vete me faqen e faqosur dhe dialogu i printimit («Ruaj si PDF»)
+  function openBrowser(doc) {
+    const w = window.open("", "_blank");
+    if (!w) return false;
+    const auto = `<script>addEventListener("load",function(){var go=function(){setTimeout(function(){focus();print();},250)};(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go,go);});<\/script>`;
+    w.document.open();
+    w.document.write(doc.html.replace("</body>", auto + "</body>"));
+    w.document.close();
+    return true;
+  }
+
+  let sheet = null;
+  function close() { if (sheet) { sheet.remove(); sheet = null; } }
+  function open() {
+    close();
+    const ic = (n) => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
+    sheet = document.createElement("div");
+    sheet.className = "sheet a4-sheet";
+    sheet.innerHTML = `<div class="sheet-card a4-card" role="dialog" aria-modal="true" aria-labelledby="a4T">
+      <h2 id="a4T">Shkarko A4</h2>
+      <button class="btn primary a4-go" type="button" data-mode="full">${ic("cross")}<span>E plotë<small>me pjesët e priftit dhe dhjakut</small></span></button>
+      <button class="btn a4-go" type="button" data-mode="hymns">${ic("music")}<span>Vetëm himnet</span></button>
+      <p class="a4-msg" hidden></p>
+      <button class="btn a4-x" type="button">Anulo</button>
+    </div>`;
+    document.body.appendChild(sheet);
+    const msg = (t) => { const p = sheet && sheet.querySelector(".a4-msg"); if (p) { p.textContent = t; p.hidden = !t; } };
+    sheet.addEventListener("click", (e) => {
+      if (e.target === sheet || e.target.closest(".a4-x")) { close(); return; }
+      const b = e.target.closest(".a4-go");
+      if (!b || sheet.dataset.busy) return;
+      const doc = build(b.dataset.mode);
+      if (!doc) { msg("Shërbesa nuk u gjet"); return; }
+      const A = window.FSAndroid;
+      if (A && A.savePdfHtml) {
+        sheet.dataset.busy = "1";
+        b.classList.add("busy");
+        msg("Po përgatitet PDF-ja…");
+        const done = () => { window.__pdfDone = null; close(); };
+        window.__pdfDone = done;
+        setTimeout(() => { if (window.__pdfDone === done) done(); }, 90000);
+        A.savePdfHtml(doc.html, doc.name);
+      } else if (A) msg("Përditëso aplikacionin për PDF-në");
+      else if (openBrowser(doc)) close();
+      else msg("Lejo dritaret e reja (pop-up) për këtë faqe");
+    });
+  }
+
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("[data-a4]");
+    if (!b) return;
+    e.preventDefault();
+    open();
+  });
+
+  window.A4 = { build, open, close };
+})();
