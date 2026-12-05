@@ -14458,7 +14458,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       else { cur.push(b); segs.push(cur); cur = []; segs.push(hit[1]); }
     });
     segs.push(cur);
-    let out = segs.map((s) => (typeof s === "string" ? s : blocksHtml("sherbesa", s, { priest: true }))).join("");
+    let out = doxOnce(segs.map((s) => (typeof s === "string" ? s : blocksHtml("sherbesa", s, { priest: true }))).join(""));
     // «Këndimi i Ungjillit … sipas (aksh)»: me emrin e ungjillorit të ditës
     const ev = /Sipas (Mattheut|Markut|Llukait|Joanit)(?![\p{L}])/u.exec(out);
     if (ev) out = out.replace(/sipas \(aksh\)/i, "sipas " + ev[1]);
@@ -14795,7 +14795,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const segs = []; let cur = [];
     B.forEach((b) => { if (b.t === "html") { segs.push(cur, b.html); cur = []; } else cur.push(b); });
     segs.push(cur);
-    return segs.map((x) => (typeof x === "string" ? x : blocksHtml("sherbesa", x, { priest: true }))).join("");
+    return doxOnce(segs.map((x) => (typeof x === "string" ? x : blocksHtml("sherbesa", x, { priest: true }))).join(""));
   }
   // ---------- Liturgjia e ditës: leximet + pjesët që cakton Tipikoja + teksti i plotë i Liturgjisë ----------
   async function liturgyHtml(d, TD) {
@@ -17054,6 +17054,18 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   }
   // «Lavdi…» / «Tani…» / «Lavdi… Tani…» para himneve: dhoksologjia e plotë, në qendër (jo shenja të shkurtuara)
   const DOX_L = "Lavdi Atit e Birit edhe Shpirtit të Shenjtë.", DOX_T = "Tani e përherë e në jetë të jetëve. Amin.";
+  // rregull i fortë: «Lavdi Atit…» dhe «Tani e përherë…» nuk dalin kurrë dy herë radhazi
+  // (kuadri i shërbesës dhe himni i futur nga Mujori/Tetëtingullshi mund ta sjellin secili të vetin)
+  function doxOnce(html) {
+    const P = /<p class="(?:verse svc-dox[^"]*|okto-dox)"[^>]*>([^<]*)<\/p>/g, key = (t) => { const s = t.toLowerCase().replace(/[^\p{L}]+/gu, ""); return /^lavdiatit/.test(s) ? "L" : /^taniepërherë/.test(s) ? "T" : ""; };
+    let out = "", last = -1, lastK = "";
+    for (let m; (m = P.exec(html));) {
+      const k = key(m[1]);
+      if (k && k === lastK && !html.slice(last, m.index).trim()) { out += html.slice(last, m.index); last = m.index + m[0].length; continue; }
+      out += html.slice(last < 0 ? 0 : last, m.index + m[0].length); last = m.index + m[0].length; lastK = k;
+    }
+    return last < 0 ? html : out + html.slice(last);
+  }
   function oktoSub(x) {
     const t = String(x || "").trim(), m = t.match(/^[“"«]?(Lavdi)?(?:\.\.\.|…)?[”"»]?[,;]?\s*(?:dhe\s*)?[“"«]?(Tani)?(?:\.\.\.|…)?[”"»]?\.?$/);
     if (t && m && (m[1] || m[2]) && (/(\.\.\.|…)/.test(t) || /^(Lavdi|Tani|Lavdi,? (dhe )?Tani)$/.test(t)))
@@ -17159,7 +17171,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       out += `<div class="urata-wrap"><button type="button" class="urata-btn" aria-expanded="false">${icon("cross")}<span>Shfaq ${n > 1 ? "uratat (" + n + ")" : "uratën"}</span></button><div class="urata-body" hidden>${parts.slice(k, end).join("")}</div></div>`;
       k = end;
     }
-    return out;
+    return doxOnce(out);
   }
   let priestMode = store.get("priestMode", true);
 
