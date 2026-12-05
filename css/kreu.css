@@ -85,3 +85,17 @@ html body .feed > .reel.reel.active .reel-bg.icon.icon { animation: krKB 12s eas
 html body .feed > .reel.reel .reel-fill { display: none !important; }
 @keyframes krKB { from { transform: scale(1); } to { transform: scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { html body .feed > .reel.reel.active .reel-bg.icon.icon { animation: none !important; } }
+
+/* 5.12.2026 (autori): pa blur nën Reels dhe Video; fotoja e kartës ka të njëjtën madhësi dhe vend me videon,
+   kështu reel-i hapet menjëherë në madhësinë e plotë (pa u shfaqur i vogël e pastaj zmadhuar) */
+html body .nreel.is-vid .nr-fill { display: none !important; }
+html body .nreel.is-vid { background: #000; }
+html body .nreel.is-vid:not(.show-txt) .nr-ph { left: 50% !important; top: 50% !important; right: auto !important; bottom: auto !important; transform: translate(-50%, -50%) !important;
+  width: min(100%, calc(var(--rh, 100vh) * 1.7778)) !important; height: auto !important; aspect-ratio: 16 / 9; max-width: none !important; max-height: none !important;
+  padding: 0 !important; object-fit: contain !important; object-position: 50% 50% !important; -webkit-mask-image: none !important; mask-image: none !important; border-radius: 0 !important; }
+html body .nreel.is-vid.vert:not(.show-txt) .nr-ph { width: min(100%, calc(var(--rh, 100vh) * .5625)) !important; aspect-ratio: 9 / 16; object-fit: cover !important; }
+html body .nreel.vert .nr-vid .nr-cover img { object-fit: cover !important; }
+html body .nreel.is-vid::after { background: linear-gradient(rgba(0, 0, 0, .42), transparent 16%); }
+
+/* 5.12.2026 (autori): videot horizontale kanë butonin «Ekran i plotë» te shiriti anësor (vetëm ikonë, poshtë «Ndaj»): hap ekranin e plotë horizontal */
+html body .nreel.is-vid:not(.vert) .reel-rail .rail-btn[data-nr="fs"] { display: flex !important; order: 9; }

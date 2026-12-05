@@ -47,7 +47,7 @@
   }
   // YouTube: titrat (edhe ato automatike) fiken gjithmonë; lojtësi i rikthen ndonjëherë pas ngarkimit, prandaj komanda përsëritet
   function ytNoCC(f) {
-    const go = () => { try { if (f && f._ccOn) return; const w = f && f.contentWindow; if (!w) return;
+    const go = () => { try { const w = f && f.contentWindow; if (!w) return;
       [["unloadModule", ["captions"]], ["unloadModule", ["cc"]], ["setOption", ["captions", "track", {}]]].forEach(([func, args]) => w.postMessage(JSON.stringify({ event: "command", func, args }), "*")); } catch (e) { /* */ } };
     [300, 1200, 2500, 5000, 9000].forEach((t) => setTimeout(go, t));
   }
@@ -7549,7 +7549,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       const en = !!x.video && !/[ëçË]/.test(x.title || "") && /\b(the|is|why|how|what|who|did|does|you|your|would|could|should|of|and|God)\b/i.test(x.title || "");
       const E = en ? escO : esc;
       return `<article class="reel nreel${en ? " no-ortho" : ""}${x.img ? "" : " no-ph"}${x.video ? " is-vid" : ""}${x.video && vertNow(x) ? " vert" : ""}" data-i="${i}">
-        ${x.img ? `<div class="nr-fill" style="background-image:url('${esc(x.yt ? `https://i.ytimg.com/vi/${x.yt}/mqdefault.jpg` : x.img)}')"></div><img class="nr-ph" src="${esc(x.img)}" alt="" decoding="async" loading="lazy" referrerpolicy="no-referrer">` : `<div class="nr-sym" aria-hidden="true">${icon("church")}</div>`}
+        ${x.img ? `${x.video ? "" : `<div class="nr-fill" style="background-image:url('${esc(x.yt ? `https://i.ytimg.com/vi/${x.yt}/mqdefault.jpg` : x.img)}')"></div>`}<img class="nr-ph" src="${esc(x.yt && isReel(x) ? coverMemo[x.yt] || coverList(x)[0] : x.img)}"${x.yt && isReel(x) ? ` data-k="${coverMemo[x.yt] ? 9 : 0}"` : ""} alt="" decoding="async" loading="${x.video ? "eager" : "lazy"}" referrerpolicy="no-referrer">` : `<div class="nr-sym" aria-hidden="true">${icon("church")}</div>`}
         ${x.video ? `<button type="button" class="nr-play" data-nr="play" aria-label="Luaj videon">${icon("play")}</button>` : ""}
         <div class="nr-shade"></div>
         <div class="nr-body" data-nr="open">
@@ -7628,7 +7628,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     // kopertina zhduket sapo lojtësi thotë që po luan (gjendja 1 ose koha > 0) dhe nuk e mbulon më kurrë
     function coverState(fr, t) {
       const v = fr.parentElement; if (!v || v.classList.contains("started")) return;
-      if (fr._ps === 1 || t > 0) { v.classList.add("started"); if (fr._tracks) ccApply(fr); }
+      if (fr._ps === 1 || t > 0) { v.classList.add("started"); }
     }
     // videoja e parë nis pa zë (nis menjëherë) dhe merr zërin sapo luan; i radhësi krijohet i fshehur vetëm pasi ky luan
     function onPlay(fr) {
@@ -7652,6 +7652,28 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       const c = img.parentElement; if (!c || !c.classList || !img.naturalWidth) return;
       const v = img.naturalHeight > img.naturalWidth; c.classList.toggle("img-v", v); c.classList.toggle("img-h", !v);
     }
+    function phFix(e) {
+      const im = e.target; if (!im || !im.classList || !im.classList.contains("nr-ph") || im.dataset.k == null) return;
+      const r = im.closest(".nreel"), x = r && list[+r.dataset.i]; if (!x || !x.yt) return;
+      const k = +im.dataset.k, L = coverList(x);
+      if (e.type === "load" && im.naturalWidth > 120) { if (k < 9) coverMemo[x.yt] = im.src; return; }
+      if (k + 1 < L.length) { im.dataset.k = String(k + 1); im.src = L[k + 1]; }
+    }
+    // lojtësi i YouTube-it «ngrohet» një herë kur hapet Kreu (skriptet në cache), që reel-i i parë të nisë menjëherë
+    let warmed = false;
+    function warmYT() {
+      if (warmed) return; warmed = true;
+      try { if (navigator.connection && navigator.connection.saveData) return; } catch (e) { /* */ }
+      const R = (window.FS_DATA || {}).reels, s = R && R.shorts, a = s && Object.values(s).find((q) => Array.isArray(q) && q.length), id = a && a[0] && a[0].id;
+      if (!id) return;
+      const f = document.createElement("iframe");
+      f.setAttribute("aria-hidden", "true"); f.tabIndex = -1; f.title = "";
+      f.style.cssText = "position:fixed;left:-9999px;top:0;width:2px;height:2px;border:0;opacity:0;pointer-events:none";
+      f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=0&mute=1&controls=0&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+      const rm = () => f.remove();
+      f.addEventListener("load", () => setTimeout(rm, 4000)); setTimeout(rm, 20000);
+      document.body.append(f);
+    }
     function coverPick(x) { if (!x || !x.yt || coverMemo[x.yt]) return; const im = new Image(); im.decoding = "async"; im.referrerPolicy = "no-referrer"; coverLoad(im, x, 0); }
     // lojtësi që nuk flet me faqen (pa API): kopertina hiqet pas 8 s, që të mos mbulojë kurrë një video që luan
     function coverGuard(fr) { setTimeout(() => { const v = fr.parentElement; if (v && fr.isConnected && fr._ps == null) v.classList.add("started"); }, 2500); }
@@ -7660,65 +7682,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     function immSet(on) { if (on === immOn) return; immOn = on; try { if (android && android.setImmersive) android.setImmersive(on); } catch (e) { /* */ } }
     function immSync() { immSet(!!el && !el.hidden && vidMode() && app.dataset.view === "feed" && !document.hidden); }
     document.addEventListener("visibilitychange", () => immSync());
-    // ---- titrat e videove të gjata: shqip, përndryshe anglisht (zgjedhja ruhet); reels pa titra (ytNoCC) ----
-    const CC_SQ = { sq: "Shqip", en: "Anglisht", el: "Greqisht", ro: "Rumanisht", ru: "Rusisht", sr: "Serbisht", bg: "Bullgarisht", ka: "Gjeorgjisht", uk: "Ukrainisht", mk: "Maqedonisht",
-      it: "Italisht", fr: "Frëngjisht", de: "Gjermanisht", es: "Spanjisht", pt: "Portugalisht", ar: "Arabisht", pl: "Polonisht", cs: "Çekisht", tr: "Turqisht" };
-    const ccBase = (c) => String(c || "").toLowerCase().split(/[-_]/)[0];
-    const ccName = (t) => CC_SQ[ccBase(t.languageCode)] || t.languageName || t.displayName || t.languageCode;
-    // zgjedhja ruhet veçmas: Video (parazgjedhja: Shqip › Anglisht) dhe Reels (parazgjedhja: fikur)
-    const ccKey = (reel) => (reel ? "kr.ccR" : "kr.cc");
-    const ccPref = (reel) => store.get(ccKey(reel), reel ? "off" : "auto");
-    // «Shqip»: gjurma shqipe; po s'pati, përkthimi automatik i YouTube-it në shqip (kur lojtësi e jep); përndryshe anglisht
-    function ccWant(fr) {
-      const p = ccPref(!!fr._reel); if (p === "off") return null;
-      const tr = fr._tracks || [], has = (b) => tr.find((t) => ccBase(t.languageCode) === b);
-      if (p !== "auto" && p !== "sq") { const t = has(ccBase(p)); if (t) return { languageCode: t.languageCode }; }
-      if (p !== "en") {
-        const s = has("sq"); if (s) return { languageCode: s.languageCode };
-        const from = has("en") || tr[0], canT = !fr._tl || fr._tl.some((l) => l && ccBase(l.languageCode) === "sq");
-        if (from && canT) return { languageCode: from.languageCode, translationLanguage: { languageCode: "sq", languageName: "Shqip" } };
-      }
-      const e = has("en"); return e ? { languageCode: e.languageCode } : null;
-    }
-    function ccApply(fr) {
-      const v = fr.parentElement; if (!v) return;
-      const t = fr._noCC ? null : ccWant(fr);
-      fr._cc = t ? (t.translationLanguage ? "sq" : ccBase(t.languageCode)) : "";
-      if (t) { ytCmd(v, "loadModule", ["captions"]); ytCmd(v, "setOption", ["captions", "track", t]); }
-      else { ytCmd(v, "setOption", ["captions", "track", {}]); ytCmd(v, "unloadModule", ["captions"]); }
-    }
-    // moduli i titrave ngarkohet që lojtësi të dërgojë gjuhët (apiInfoDelivery → captions.tracklist / translationLanguages)
-    function ccBoot(fr) { [400, 1500, 3500, 7000].forEach((t) => setTimeout(() => { if (fr.isConnected && !fr._tracks && !fr._noCC && fr.parentElement) ytCmd(fr.parentElement, "loadModule", ["captions"]); }, t)); }
-    const findK = (o, key, d) => { if (!o || typeof o !== "object" || d > 4) return null; if (Array.isArray(o[key])) return o[key]; for (const k in o) { const r = findK(o[k], key, d + 1); if (r) return r; } return null; };
-    const findTl = (o, d) => findK(o, "tracklist", d);
-    function ccTracks(fr, tl, tls) {
-      const m = new Map();
-      tl.forEach((t) => { if (!t || !t.languageCode) return; const b = ccBase(t.languageCode), o = m.get(b); if (!o || (o.kind === "asr" && t.kind !== "asr")) m.set(b, t); });
-      if (Array.isArray(tls)) fr._tl = tls;
-      const n = fr._tracks ? fr._tracks.length : -1; fr._tracks = [...m.values()];
-      if (fr._tracks.length !== n && !fr._noCC) { ccApply(fr); setTimeout(() => { if (fr.isConnected) ccApply(fr); }, 1200); }
-    }
-    // «Ndaj» › «Titrat» (Reels dhe Video): «Fikur», «Shqip», «Anglisht» gjithmonë + gjuhët e tjera që jep lojtësi;
-    // kur gjuhët s'kanë ardhur ende, zgjedhja ruhet dhe zbatohet sapo të vijnë
-    function ccSheet(reel, x) {
-      if (!x.yt) return [];
-      const rl = isReel(x), fr = $(".nr-vid iframe", reel), tr = (fr && fr._tracks) || [];
-      const p = ccPref(rl), cur = fr && fr._cc != null ? (fr._cc || "off") : (p === "auto" ? "sq" : ccBase(p) || p);
-      const pick = (c, name) => () => {
-        store.set(ccKey(rl), c);
-        if (fr) {
-          if (c === "off") { fr._ccOn = false; if (rl) fr._noCC = true; ccApply(fr); }
-          else { fr._ccOn = true; fr._noCC = false; if (fr._tracks) ccApply(fr); else ccBoot(fr); }
-        }
-        toast(c === "off" ? "Titrat: fikur" : "Titrat: " + name);
-      };
-      const others = tr.filter((t) => !["sq", "en"].includes(ccBase(t.languageCode))).sort((a, b) => String(ccName(a)).localeCompare(String(ccName(b)), "sq"));
-      const it = (c, name, ic) => ({ label: name, icon: icon(ic), badge: cur === c ? "✓" : "", invoke: pick(c, name) });
-      return [{ label: "Titrat", icon: icon("list"), children: { title: "Titrat", sym: icon("list"), items: [
-        it("off", "Fikur", "close"), it("sq", "Shqip", "globe"), it("en", "Anglisht", "globe"),
-        ...others.map((t) => it(ccBase(t.languageCode), ccName(t), "globe")),
-      ] } }];
-    }
+    // titrat e YouTube-it fiken gjithmonë (ytNoCC); «Titrat» u hoq nga «Ndaj» (autori, 5.12.2026)
     function unmount(...keep) { $$(".nr-vid", el).forEach((v) => { const r = v.closest(".nreel"); if (!keep.includes(r)) { r.classList.remove("playing"); v.remove(); } }); }
     // pre = lojtësi i reel-it të radhës ngarkohet që më parë (i fshehur, pa luajtur): kur mbërrin te ai, nis menjëherë
     function mount(reel, sound, pre, first) {
@@ -7744,7 +7708,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       const cimg = x.yt && $(".nr-cover img", reel);
       if (cimg) { if (coverMemo[x.yt]) { cimg.onload = () => coverFit(cimg); cimg.src = coverMemo[x.yt]; } else coverLoad(cimg, x, 0); }
       const yfr = x.yt && $(".nr-vid iframe", reel);
-      if (yfr) { yfr._reel = isReel(x); if (yfr._reel) { if (ccPref(true) === "off") yfr._noCC = true; else yfr._ccOn = true; } if (first && sound) yfr._unmute = true; yfr.addEventListener("load", () => { if (yfr._noCC) ytNoCC(yfr); else ccBoot(yfr); coverGuard(yfr); const h = () => { try { yfr.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*"); } catch (e) { /* */ } }; h(); setTimeout(h, 1500);
+      if (yfr) { yfr._reel = isReel(x); if (first && sound) yfr._unmute = true; yfr.addEventListener("load", () => { ytNoCC(yfr); coverGuard(yfr); const h = () => { try { yfr.contentWindow.postMessage(JSON.stringify({ event: "listening", id: 1, channel: "widget" }), "*"); } catch (e) { /* */ } }; h(); setTimeout(h, 1500);
         // reel-i i radhës «përgatitet»: nis pa zë sa të mbushë të dhënat, pastaj ndalet në fillim; kur mbërrin, luan menjëherë
         if (pre && YT_PRIME) { yfr._prime = true; [400, 1200].forEach((t) => setTimeout(() => { const vv = yfr.parentElement; if (yfr._prime && vv && vv.dataset.pre) ytCmd(vv, "playVideo"); }, t)); }
       }); }
@@ -7771,7 +7735,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const fmtT = (t) => { t = Math.max(0, Math.floor(t || 0)); const m = Math.floor(t / 60), ss = t % 60; return m + ":" + String(ss).padStart(2, "0"); };
     function ctlPeek(reel) { if (!reel) return; reel.classList.add("ctl-on"); clearTimeout(reel._ctlT); reel._ctlT = setTimeout(() => reel.classList.remove("ctl-on"), 3500); }
     // reels / shorts: video vertikale → hapet drejt në ekran të plotë portret
-    const vertNow = (x) => !!x.short || (x.video === "fb" && /\/reels?\//i.test(fbVid(x.n) || "")) || /#shorts|\bshorts\b/i.test(x.title || "");
+    const vertNow = (x) => isReel(x) || !!x.short || (x.video === "fb" && /\/reels?\//i.test(fbVid(x.n) || "")) || /#shorts|\bshorts\b/i.test(x.title || "");
     const vertical = (x) => (vertNow(x) ? Promise.resolve(true) : x.yt ? ytVertical(x.yt, x.title) : Promise.resolve(false));
     async function full(reel) {
       sndOk = true; mount(reel, true);
@@ -7800,10 +7764,6 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     }
     addEventListener("message", (e) => {
       if (!el || active < 0) return;
-      if (typeof e.data === "string" && e.data.indexOf("tracklist") > 0) {
-        const f = $$(".nr-vid iframe", el).find((q) => q.contentWindow === e.source);
-        if (f) { let dd = null; try { dd = JSON.parse(e.data); } catch (x) { /* */ } const tl = dd && findTl(dd.info, 0); if (tl) ccTracks(f, tl, findK(dd.info, "translationLanguages", 0)); }
-      }
       // lojtësi i përgatitur i reel-it të radhës: mbahet mend gjendja; sapo nis, ndalet në fillim
       const rn = el.children[active + 1], frn = rn && $(".nr-vid[data-pre] iframe", rn);
       if (frn && e.source === frn.contentWindow) {
@@ -7865,6 +7825,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       wrap.append(el);
       io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting && e.intersectionRatio > .6) setActive([...el.children].indexOf(e.target)); }), { root: el, threshold: [.6] });
       el.addEventListener("scroll", () => { lastScroll = Date.now(); }, { passive: true });
+      el.addEventListener("error", phFix, true); el.addEventListener("load", phFix, true);
       el.addEventListener("scrollend", () => { lastScroll = 0; if (settleFn) runSettle(); }, { passive: true });
       el.addEventListener("touchstart", () => { touching = true; touchAt = Date.now(); }, { passive: true });
       const unTouch = () => { touching = false; if (settleFn) { clearTimeout(settleT); settleT = setTimeout(runSettle, 60); } };
@@ -7904,7 +7865,6 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
           AxLayers.sheet({ title: "Ndaj", sym: icon("send"), items: [
             { label: "Ndaj", icon: icon("send"), invoke: doShare },
             { label: "Kopjo lidhjen", icon: icon("copy"), invoke: copy },
-            ...ccSheet(reel, x),
             { label: "Autoscroll", icon: icon("next"), badge: autoOn ? "Ndezur" : "Fikur", invoke: () => { autoOn = !autoOn; store.set("kr.auto", autoOn); toast(autoOn ? "Autoscroll: ndezur" : "Autoscroll: fikur"); autoArm(active); } },
           ] }, b);
         } else if (b.dataset.nr === "tap") {
@@ -8099,6 +8059,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       else { if (el) { el.hidden = true; unmount(); } tFeed.hidden = false; Feed.refreshActive(); hush(); }
     }
     function arrive(want) {
+      setTimeout(() => idle(warmYT), 1200);
       if (!want) { try { want = sessionStorage.getItem("fs.kr.mode"); } catch (e) {} }
       return set(want || mode);
     }
@@ -17717,7 +17678,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   const APP_VERSION = "4.0.1";
   const UPDATE_BASE = "https://nelo1231.github.io/fjala-e-shenjte-live";   // GitHub Pages; APK-ja te GitHub Releases
   // të rejat e çdo versioni: dalin te njoftimi i përditësimit (update.json → notes) dhe një herë pas instalimit
-  const RELEASE_NOTES = { "4.0.1": ["Profili: faqe e re me pëlqimet, shënimet dhe foton tënde; Cilësimet janë brenda Profilit.", "Kreu: Reels dhe Video ortodokse që hapen menjëherë, në ekran të plotë; titrat te «Ndaj».", "Rrëshqitje anash mes Thënieve, Lajmeve, Videove dhe Reels.", "Gazeta: faqosje e re si gazetë e shtypur.", "Shërbesat e ditës: andifonët sipas shenjtorit dhe himnet nga Mujori, edhe të dielave.", "Kinemaja: 42 filma e dokumentarë të rinj.", "Më i shpejtë dhe më i butë në çdo telefon."] };
+  const RELEASE_NOTES = { "4.0.1": ["Profili: faqe e re me pëlqimet, shënimet dhe foton tënde; Cilësimet janë brenda Profilit.", "Kreu: Reels dhe Video ortodokse që hapen menjëherë, në ekran të plotë.", "Rrëshqitje anash mes Thënieve, Lajmeve, Videove dhe Reels.", "Gazeta: faqosje e re si gazetë e shtypur.", "Shërbesat e ditës: andifonët sipas shenjtorit dhe himnet nga Mujori, edhe të dielave.", "Kinemaja: 42 filma e dokumentarë të rinj.", "Më i shpejtë dhe më i butë në çdo telefon."] };
   const USED_BEFORE = (() => { try { let n = 0; for (let i = 0; i < localStorage.length; i++) if (/^fs\./.test(localStorage.key(i) || "")) n++; return n >= 8; } catch (e) { return false; } })();
   function notesHtml(n) {
     const L = Array.isArray(n) ? n : String(n || "").split(/\n+/).map((x) => x.replace(/^[-•·\s]+/, "").trim()).filter(Boolean);

@@ -116,7 +116,7 @@
         if (i >= 0) doc.lajme[i] = Object.assign({}, doc.lajme[i], op.v); else doc.lajme.unshift(Object.assign({ at: op.at }, op.v));
         break;
       }
-      case "lajmDel": doc.lajme = doc.lajme.filter((a) => a.id !== op.id); break;
+      case "lajmDel": doc.lajme = doc.lajme.filter((a) => a.id !== op.k); break;   // (op.id është id-ja e veprimit)
       // fshirja e një elementi të shtuar nga autori (jo i burimit: ato vetëm fshihen)
       case "rm": { const s = dsSlot(doc, op.n, op.p), key = keyOf(op.n, op.p); s.add = s.add.filter((x) => key(x) !== op.k); delete s.set[op.k]; s.hide = s.hide.filter((k) => k !== op.k); break; }
       case "set": {
@@ -641,7 +641,7 @@
     if (db) db.onclick = () => {
       if (!confirm(`Ta fshish lajmin «${short(a0.titulli, 60)}»? Hiqet për të gjithë, bashkë me fotot e tij.`)) return;
       dropImgs([a0.foto, ...(a0.fotot || [])]);
-      saveNow({ o: "lajmDel", id: a0.id, s: "Fshi lajmin: " + short(a0.titulli, 50) }, ROOT + "/lajme");
+      saveNow({ o: "lajmDel", k: a0.id, s: "Fshi lajmin: " + short(a0.titulli, 50) }, ROOT + "/lajme");
     };
   }
   // butonat e formularëve: «Publiko» (menjëherë) · «Ruaj në draft» · veprimet e tjera · «Fshi»

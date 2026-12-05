@@ -752,10 +752,12 @@ def pull_cloud_data():
         try:
             kp = os.path.join(ROOT, "data", "kinema.json")
             doc = json.load(open(kp, encoding="utf-8"))
-            have = {x.get("id") for x in doc.get("items", [])}
+            mine = {x.get("id"): x for x in kur}
+            items = [mine.pop(x.get("id"), x) if x.get("id") in mine and x != mine[x.get("id")] else x for x in doc.get("items", [])]
+            have = {x.get("id") for x in items}
             add = [x for x in kur if x.get("id") not in have]
-            if add:
-                doc["items"] = doc.get("items", []) + add
+            if add or items != doc.get("items", []):
+                doc["items"] = items + add
                 txt = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
                 open(kp, "w", encoding="utf-8", newline="").write(txt)
                 open(os.path.join(ROOT, "data", "kinema.js"), "w", encoding="utf-8", newline="").write("window.FS_DATA=window.FS_DATA||{};window.FS_DATA.kinema=" + txt + ";\n")
