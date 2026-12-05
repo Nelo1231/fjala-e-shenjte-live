@@ -123,6 +123,20 @@
  ],
  "posts": [
   {
+   "id": "fb_1165825836406021",
+   "title": "",
+   "text": "",
+   "date": "2026-12-05T10:37:34",
+   "link": "https://www.facebook.com/shkollaeartitpsaltik.al/posts/pfbid02vBYBLBsA25S4hU4rg93gwAoGHz8cMFBp1D7FFumsYQr435qkK47KrGmUpzeLmwzrl",
+   "img": "img/shkolla/fb_1165825836406021_0.webp",
+   "imgs": [
+    "img/shkolla/fb_1165825836406021_0.webp"
+   ],
+   "video": true,
+   "yt": "1jc4bqVOaVs",
+   "src": "Facebook · Shkolla"
+  },
+  {
    "id": "fb_1160205586968046",
    "title": "Patëm kënaqësinë e veçantë që të kishim në shkollën tonë z.Altin Hysi, sekretarin e përgjithshëm të Shoqërisë Biblike, i cili ligjëroi rreth Muzikës në kishën ungjillore, krijimi dhe etapat e zhvillimit të saj.",
    "text": "",
@@ -561,7 +575,7 @@
    "src": "Instagram · Shkolla"
   }
  ],
- "updated": "2026-12-05T15:19:19+00:00",
+ "updated": "2026-12-05T15:49:11+00:00",
  "kisha": [
   {
    "id": 127817,
