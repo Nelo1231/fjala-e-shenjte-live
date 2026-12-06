@@ -662,6 +662,8 @@
   const ding = (ctx, n, v) => { try { ctx.sfx && ctx.sfx.bells(n || 2, v || 0.45); } catch (e) { /* */ } };
   const livesH = (n) => `<span class="lx-lives">${"❤".repeat(Math.max(0, n))}<i>${"❤".repeat(Math.max(0, 3 - n))}</i></span>`;
   const fmtD = (d, y) => `${d.getDate()} ${MU[d.getMonth()]}${y ? " " + d.getFullYear() : ""}`;
+  // drejtshkrimi i autorit: «Thesalonikasve», «Pohuesi»
+  const spell = (s) => String(s).replace(/Selanikas/g, "Thesalonikas").replace(/(?<!\p{L})([Kk])onfesor(\p{L}*)/gu, (m, k, e) => (k === "K" ? "Pohues" : "pohues") + e);
   const nGab = (n) => n === 1 ? "1 gabim" : `${n} gabime`;
   const nextBtn = (last, txt) => `<button class="btn primary" id="lxNext">${last ? "Përfundo" : txt || "Tjetra ›"}</button>`;
   // FLIP: elementi rrëshqet nga vendi i vjetër te i riu (vetëm transform)
@@ -705,11 +707,11 @@
       (d.blocks || []).forEach((b) => {
         if (b.t === "li" || b.t === "h") all.push(b.x);
         if (b.t === "h") {
-          const name = b.x.split(/[,(]/)[0].replace(/\s+/g, " ").trim();
+          const name = spell(b.x.split(/[,(]/)[0].replace(/\s+/g, " ").trim());
           cur = { m, d: d.d, name, p: [] };
           // jo listat e emrave («Apostujt Stakis, Apeli…»): vetëm një shenjtor ose një kujtim me emër të plotë
           if (name.length >= 3 && name.length <= 34 && !NOT_SAINT.test(name) && !/^[^,]+,\s*\p{Lu}/u.test(b.x) && stemsOf(name).length) list.push(cur);
-        } else if (b.t === "p" && cur) cur.p.push(b.x);
+        } else if (b.t === "p" && cur) cur.p.push(spell(b.x));
       });
       day[d.d] = fold(all.join(" "));
     });
@@ -836,8 +838,8 @@
     const { ctx, esc } = X;
     const B = ctx.bible;
     if (!B || !B.ot || !B.nt) { X.render(`<p class="lx-empty">Teksti nuk u ngarkua.</p>`); return; }
-    const OT = B.ot.map((b, i) => ({ k: b[0], n: b[1], o: i, t: "v" }));
-    const NT = B.nt.map((b, i) => ({ k: b[0], n: b[2], o: 100 + i, t: "r" }));
+    const OT = B.ot.map((b, i) => ({ k: b[0], n: spell(b[1]), o: i, t: "v" }));
+    const NT = B.nt.map((b, i) => ({ k: b[0], n: spell(b[2]), o: 100 + i, t: "r" }));
     const ROUNDS = [{ src: NT, n: 6, name: "Dhiata e Re" }, { src: OT, n: 6, name: "Dhiata e Vjetër" }, { src: OT.concat(NT), n: 7, name: "Dhiata e Vjetër dhe e Re" }];
     X.intro(play);
     function play() {

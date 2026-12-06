@@ -228,7 +228,6 @@
   }
   let live = null, saveT = 0;
   function track() {
-    (W.__vcTrack = W.__vcTrack || []).push(location.hash + "@" + Date.now() % 100000);
     const M = readerOn(); if (!M) { live = null; return; }
     const i = info(M); if (!i.book) { live = null; return; }
     live = Object.assign(i, { y: M.scrollTop, p: 0, s: "", at: Date.now() });
@@ -243,11 +242,19 @@
     return true;
   }
   function save() {
-    if (!live) return;
-    pos(true); live.at = Date.now();
+    if (!live || !pos(true)) return;
+    live.at = Date.now();
     const l = histGet().filter((x) => x.key !== live.key);
     l.unshift(Object.assign({}, live));
     set(pk("vc.hist"), l.slice(0, 24));
+  }
+  // shkruan faqen e vjetër te lista dhe e mbyll gjurmimin e saj
+  function flush() {
+    if (!live) return;
+    const l = histGet().filter((x) => x.key !== live.key);
+    l.unshift(Object.assign({}, live, { at: Date.now() }));
+    set(pk("vc.hist"), l.slice(0, 24));
+    live = null;
   }
   let want = null;   // {h, y} ose {h, q} ose {h, find}: kryhet pasi hapet faqja
   function resume(i) {
@@ -602,8 +609,7 @@
     else if (v === "vazhdo") viewHist();
   }
   function after() {
-    (W.__vcAfter = W.__vcAfter || []).push(location.hash + "@" + Date.now() % 100000);
-    if (live && norm(location.hash) !== live.h) live = null;
+    if (live && norm(location.hash) !== live.h) flush();
     deco();
     arrive();
     clearTimeout(saveT);
@@ -620,7 +626,9 @@
     mo.observe(M, { childList: true }); mo.observe(L, { childList: true });
     addEventListener("pagehide", save);
     D.addEventListener("visibilitychange", () => { if (D.hidden) save(); });
-    addEventListener("hashchange", (e) => { clearTimeout(saveT); if (live) { try { pos(true, norm(new URL(e.oldURL).hash)); } catch (x) { /* */ } const l = histGet().filter((x) => x.key !== live.key); l.unshift(Object.assign({}, live, { at: Date.now() })); set(pk("vc.hist"), l.slice(0, 24)); } live = null; }, true);
+    // kur ndërrohet faqja: vendi i fundit i faqes së vjetër ruhet (nga lëvizja e fundit, ose nga faqja nëse ende shihet);
+    // ky dëgjues mund të vijë edhe pasi faqja e re është hapur, ndaj nuk prek gjurmimin e saj
+    addEventListener("hashchange", (e) => { let was = ""; try { was = norm(new URL(e.oldURL).hash); } catch (x) { /* */ } if (live && live.h === was) { pos(true, was); flush(); } }, true);
     D.addEventListener("click", (e) => {
       const r = e.target.closest("[data-vc-resume]");
       if (r) { const v = r.dataset.vcResume; e.preventDefault(); resume(/^\d+$/.test(v) ? +v : v); return; }
@@ -635,7 +643,6 @@
     };
   }
 
-  W.__vcDbg = { live: () => live, info: () => { const M = readerOn(); return M ? info(M) : "noreader"; }, track };
   W.FSVecori = Object.freeze({ has, view, after, lexoHtml, planSub, reminders, resume });
   // app.js (që krijon urën) ngarkohet pas këtij skedari: nis sapo ura të jetë gati
   let tries = 0;
