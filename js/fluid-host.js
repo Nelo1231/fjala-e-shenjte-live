@@ -418,9 +418,9 @@
     // leximet para shkrimeve: pozicioni (për materialin) dhe cilat karta janë në ekranin e parë.
     // Kartat e ekranit të parë marrin formën përfundimtare menjëherë (para vizatimit), edhe në faqet me shumë karta.
     const tops=L||lazy?all.map(n=>n.getBoundingClientRect().top):null;
-    const now1=i=>!lazy||tops[i]<innerHeight*1.5;
-    const pos=all.map((n,i)=>!now1(i)||n.matches(LQ_OFF)?'':getComputedStyle(n).position);
     const first=L?tops.map(t=>t<innerHeight*1.1):null;
+    const now1=i=>L?first[i]:!lazy||tops[i]<innerHeight*1.5;
+    const pos=all.map((n,i)=>!now1(i)||n.matches(LQ_OFF)?'':getComputedStyle(n).position);
     const made=[];
     all.forEach((n,i)=>{
       const k=(n.className||'')+'|'+(n.getAttribute('href')||'')+'|'+(n.textContent||'').trim().slice(0,40);const c=(seen.get(k)||0)+1;seen.set(k,c);
