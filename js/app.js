@@ -16061,7 +16061,10 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     if (!a || e.button || e.ctrlKey || e.metaKey) return;
     e.preventDefault(); e.stopPropagation();
     const t = navNorm(a.getAttribute("href"));
-    if (navPrev != null && (navNorm(navPrev) === t || a.classList.contains("art-back"))) history.back();
+    // erdhi nga një pjesë tjetër (një skedë, Kreu, një faqe tjetër): «Kthehu» kthen aty ku ishte, jo te prindi i shkruar te butoni
+    const sec = (h) => navNorm(h).split("?")[0].split("/")[1] || "kreu";
+    const cross = navPrev != null && sec(navPrev) !== sec(location.hash);
+    if (navPrev != null && (navNorm(navPrev) === t || a.classList.contains("art-back") || cross)) history.back();
     else navReplace(t);
   }, true);
   const NAV_TOP = new Set(["#/", "#/lexo", "#/biblioteka", "#/shpirti", "#/kisha", "#/pelqyerat", "#/profili"]);

@@ -17,6 +17,8 @@
   const E = (s) => { const h = H(); return h ? h.esc(String(s == null ? "" : s)) : at(s); };
   const fold = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   const txt = (el) => (el ? el.textContent.replace(/\s+/g, " ").trim() : "");
+  // titulli pa shenjat e vogla brenda tij («SOT», numra, ikona)
+  const ttl = (el) => { if (!el) return ""; const c = el.cloneNode(true); c.querySelectorAll('[class*="badge"], small, sup, svg, button').forEach((x) => x.remove()); return txt(c); };
   const norm = (h) => { h = String(h || "").replace(/^#?\/?/, "#/").split("?")[0]; return h === "#/kreu" ? "#/" : h.replace(/\/$/, "") || "#/"; };
   const get = (k, d) => H().store.get(k, d);
   const set = (k, v) => H().store.set(k, v);
@@ -205,8 +207,8 @@
     const L = H().panes()[0];
     const listT = txt($(":scope > .page-head h1, :scope > .page-head h2", L));
     const headT = txt($(":scope > .page-head h1, :scope > .page-head h2", M));
-    let t = txt($(".reading-title, .art-title", M));
-    if (!t) { const x = $$("h1, h2, h3", M).find((n) => !n.closest(".page-head") && txt(n)); t = txt(x); }
+    let t = ttl($(".reading-title, .art-title", M));
+    if (!t) { const x = $$("h1, h2, h3", M).find((n) => !n.closest(".page-head") && txt(n)); t = ttl(x); }
     let k = listT && listT !== t ? listT : headT, key = seg[0];
     if (seg[0] === "lajm") {
       const nt = seg[1] === "kisha" && ntOf(seg[2]);
@@ -288,7 +290,7 @@
         <span class="vc-bar" aria-hidden="true"><i style="width:${Math.max(3, e.p || 0)}%"></i></span></span><i class="vc-chev">›</i></button>` : ""}
       <nav class="vc-quick" aria-label="Leximi im">
         <a href="#/kerko">${ic("search")}<span>Kërko</span></a>
-        <a href="#/plani">${ic("calendar")}<span>${P ? (s.end ? "Plani ✓" : "Dita " + (s.cur + 1)) : "Plani"}</span></a>
+        <a href="#/plani">${ic("calendar")}<span>${P ? (s.end ? "Plani ✓" : `Plani ${s.cur + 1}/${P.days}`) : "Plani"}</span></a>
         <a href="#/shenjuesit">${ic("bookmark")}<span>Shenjuesit${nb ? ` <small>${nb}</small>` : ""}</span></a>
         ${hs.length > 1 ? `<a href="#/vazhdo">${ic("clock")}<span>Leximet</span></a>` : ""}
       </nav></section>`;

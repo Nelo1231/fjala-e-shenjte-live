@@ -416,7 +416,9 @@
     return null;};
   const lumOf=c=>{if(c.lin)return c.r;const f=v=>v<=.03928?v/12.92:((v+.055)/1.055)**2.4;return .2126*f(c.r)+.7152*f(c.g)+.0722*f(c.b);};
   const layersOf=v=>{const out=[];let d=0,cur='';for(const ch of v){if(ch==='(')d++;else if(ch===')')d--;if(ch===','&&!d){out.push(cur);cur='';}else cur+=ch;}out.push(cur);return out;};
-  const PAGE=.86;   // faqja e çelët
+  // ndriçimi i faqes sipas temës (më parë ishte gjithmonë «e çelët», ndaj në temën e errët titujt dilnin kafe mbi kafe)
+  const isDark=()=>{const R=document.documentElement;return R.dataset.theme==='dark'||(!R.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches);};
+  let PAGE=isDark()?.03:.86;
   function bgLum(el){let e=el,acc=null,cov=0;
     while(e&&e!==document.body){const cs=getComputedStyle(e);
       if(cs.backgroundImage&&cs.backgroundImage!=='none'){if(/url\(/.test(cs.backgroundImage))return null;
@@ -442,11 +444,18 @@
       const fl=lumOf(fg)*fg.a+bl*(1-fg.a),cr=(Math.max(fl,bl)+.05)/(Math.min(fl,bl)+.05);
       // vetëm rastet e qarta: tekst i çelët mbi të çelët, ose i errët mbi të errët (ngjyrat e mesme s'preken)
       const lightOnLight=fl>.42&&bl>.55, darkOnDark=fl<.12&&bl<.08;
-      if(cr<3.2&&(lightOnLight||darkOnDark)){el.style.setProperty('color',darkOnDark?'#fff4de':'#3a1610','important');el.style.setProperty('opacity','1','important');}
+      if(cr<3.2&&(lightOnLight||darkOnDark)){el.style.setProperty('color',darkOnDark?'#fff4de':'#3a1610','important');el.style.setProperty('opacity','1','important');el.dataset.lg='1';}
     }};
     step(null);
   }
   FX.legible=legible;
+  // kur ndërrohet tema: hiqen ngjyrat e vendosura më parë dhe kontrolli bëhet nga e para
+  const relegible=()=>{PAGE=isDark()?.03:.86;
+    document.querySelectorAll('[data-lg]').forEach(el=>{el.style.removeProperty('color');el.style.removeProperty('opacity');delete el.dataset.lg;});
+    document.querySelectorAll('#paneList *, #paneMain *').forEach(el=>{if(el._lg)el._lg=0;});
+    for(const id of ['paneList','paneMain'])legible(document.getElementById(id));};
+  new MutationObserver(()=>{const d=isDark()?.03:.86;if(d!==PAGE)relegible();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+  try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{const d=isDark()?.03:.86;if(d!==PAGE)relegible();});}catch(e){}
   {let q=0;const mo=new MutationObserver(()=>{if(q)return;q=requestAnimationFrame(()=>{q=0;for(const id of ['paneList','paneMain']){const el=document.getElementById(id);skinAll(el);(window.requestIdleCallback||setTimeout)(()=>legible(el),{timeout:600});}});});
     for(const id of ['paneList','paneMain']){const el=document.getElementById(id);if(el)mo.observe(el,{childList:true,subtree:true});}}
   const svgNS='http://www.w3.org/2000/svg';
