@@ -16,12 +16,14 @@
   const stack = [];
   // listat e titujve (window.AxLists): hapen si shtresë; përmbajtja e tyre hapet më pas në ekran të plotë
   const listOf = (route) => { if (!route) return null; const L = window.AxLists, k = norm(route); return L && L[k] ? L[k] : window.AxListFor ? window.AxListFor(route) : null; };
+  // burimi i çdo hapjeje/mbylljeje: rrethi i kartës (simboli), nëse ka; përndryshe vetë karta
+  const srcBox = (n) => { const c = n && n.querySelector && n.querySelector(".v8-sym, [data-bud]"); const r = (c && c.getClientRects().length ? c : n).getBoundingClientRect(); return r; };
   const toneOf = (n) => { const cs = getComputedStyle(n), v = (k) => cs.getPropertyValue(k).trim(), o = {};
     o["--t0"] = v("--t0") || "#5a1c28"; o["--t1"] = v("--t1") || "#33101a"; o["--t2"] = v("--t2") || "#1d0a0f"; o["--t3"] = v("--t3") || "rgb(236,170,120)"; return o; };
   // lista hapet si shtresë; nëse doli faqe (jo listë), hapet si faqe në ekran të plotë mbi këtë
   const goPage = (route, from) => {
     window.__axPageOK = norm(route);   // kjo listë s'ka shtresë: faqja hapet e plotë (app.js nuk e kthen në shtresë)
-    if (single.matches) { const rr = from && from.isConnected ? from.getBoundingClientRect() : null;
+    if (single.matches) { const rr = from && from.isConnected ? srcBox(from) : null;
       pending = { at: performance.now() + 400, from: location.hash, to: route, snap: snap(), rect: rr ? { x: rr.left, y: rr.top, w: rr.width, h: rr.height } : null, sheets: from && from.closest(".ax-sheet") ? sheets.map((q) => q.spec) : null }; }
     location.hash = route;
   };
@@ -102,7 +104,7 @@
     const r = P.getBoundingClientRect(), y = P.scrollTop;
     const w = D.createElement("div"); w.className = "ax-under ax-new"; w.inert = true; w.setAttribute("aria-hidden", "true");
     w.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
-    if (lite() || coarse.matches) { w.classList.add("ax-ph"); w.append(D.createElement("div")); return { w, scroll: 0, r }; }
+    if (lite() || coarse.matches) { w.classList.add("ax-ph"); w.append(D.createElement("div")); return { w, scroll: y, r }; }
     const c = slim(P, Math.max(r.top, 0) - 80, Math.min(r.bottom, innerHeight) + 80, innerWidth, 0);
     c.removeAttribute("id"); c.querySelectorAll("[id]").forEach((e) => e.removeAttribute("id"));
     w.append(c);
@@ -187,7 +189,7 @@
   const UNDER = "translateY(-14px) scale(.94)";
   const keep = (me, a) => { if (a) me.anims.push(a); return a; };
   function openSheet(spec, card, instant) {
-    const lvl = sheets.length, cr = card && card.isConnected ? card.getBoundingClientRect() : null;   // lexim para shkrimeve
+    const lvl = sheets.length, cr = card && card.isConnected ? srcBox(card) : null;   // lexim para shkrimeve (rrethi i kartës, nëse ka)
     const veil = D.createElement("div"); veil.className = "ax-veil on fm" + (lvl ? " lite" : "");
     const el = D.createElement("section"); el.className = "ax-sheet on fm";
     el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", spec.title);
@@ -248,7 +250,7 @@
       frag.append(x);
     });
     g.append(frag);
-    if (!me.pushed) { me.pushed = true; history.pushState({ axs: sheets.indexOf(me) + 1 }, "", location.href); }
+    if (!me.pushed) { me.pushed = true; history.pushState(Object.assign({}, history.state, { axs: sheets.indexOf(me) + 1 }), "", location.href); }
     const top0 = me.top; center(me);
     if (!instant && !still()) {
       if (!first && top0 != null && Math.abs(top0 - me.top) > 1) keep(me, anim(el, [{ translate: `0 ${(top0 - me.top).toFixed(1)}px` }, { translate: "0 0" }], { duration: 160, easing: OUT }));
@@ -273,7 +275,7 @@
     const el = me.el, c = me.cr, L = lite();
     me.veilA = keep(me, anim(me.veil, [{ opacity: 0 }, { opacity: 1 }], { duration: L ? 120 : 180, easing: "ease-out" }));
     if (L) { me.main = keep(me, anim(el, [{ transform: "translateY(16px) scale(.94)" }, { transform: "none" }], { duration: 150, easing: OUT })); return; }
-    el.style.transformOrigin = c ? `${(c.left + c.width / 2 - 12).toFixed(0)}px ${(c.top + c.height / 2 - me.top).toFixed(0)}px` : "50% 30%";
+    el.style.transformOrigin = c ? `${(c.left + c.width / 2 - 12).toFixed(0)}px ${(c.top + c.height / 2 - me.top).toFixed(0)}px` : "50% 30%";   // qendra e rrethit (srcBox)
     me.main = keep(me, anim(el, [{ transform: "scale(.9)" }, { transform: "none" }], { duration: 200, easing: OUT }));
   }
   // kapsula që s'u bë listë hiqet pa gjurmë (nuk ka hyrë në histori)
@@ -323,7 +325,7 @@
       else if (stack.length && stack[stack.length - 1].sheets && stack[stack.length - 1].sheets.length) { e.preventDefault(); e.stopImmediatePropagation(); history.back(); }   // faqja u hap nga një shtresë nënkategorish: «Kthehu» kthen aty, me shtresat siç ishin (jo te faqja e vjetër)
       return;                                       // «Kthehu» nuk hap kurrë shtresë të re
     }
-    const src = a.closest(".v8-bud, .door, .ax-sub, .list-item, .lj-card, .kn-card, .tile, li, article") || a, rr = src.getBoundingClientRect();
+    const src = a.closest(".v8-bud, .door, .ax-sub, .list-item, .lj-card, .kn-card, .tile, li, article") || a, rr = srcBox(src);
     pending = { at: performance.now(), from: location.hash, to, snap: snap(), rect: rr.width ? { x: rr.left, y: rr.top, w: rr.width, h: rr.height } : null, sheets: a.closest(".ax-sheet") ? sheets.map((x) => x.spec) : null };
   }, true);
 

@@ -221,7 +221,7 @@
   function toggleLike(item, quiet) {
     if (likes[item.id]) delete likes[item.id];
     else likes[item.id] = { text: item.text, ref: item.ref, link: item.link || "", at: Date.now(),
-      kind: item.kind || (item.id.startsWith("ps:") ? "psaltiri" : item.id.split(":")[0]), photo: item.photo || "", photoCat: item.photoCat || "", img: item.img || "" };
+      kind: item.kind || (item.id.startsWith("ps:") ? "psaltiri" : item.id.split(":")[0]), photo: item.photo || (item.bg && okPhoto(item.bg.url) ? item.bg.url : ""), photoCat: item.photoCat || "", img: item.img || "" };
     store.set("likes." + pid, likes);
     MiatFab.sync(!!likes[item.id]);
     window.FX?.learn?.favorite?.(location.hash.replace(/^#\//, "").split("/")[0], !!likes[item.id]);
@@ -2092,6 +2092,19 @@ function pickPhoto(it) {
     if (!seen) { store.set("kl.seen", keys); return new Set(); }
     return new Set(keys.filter((k) => !seen.includes(k)));
   }
+  // medalioni i Eukaristisë, i ndryshëm për çdo Liturgji:
+  // Gojarti = Potiri me Kryqin · Vasili i Madh = Potiri me Qengjin · Parashenjtëruarat = Disqosi me Qengjin nën Yllin
+  function eucMedal(slug) {
+    const cup = (y) => `<path d="M21 ${y}h22c0 9.5-4.6 16.4-11 17.4C25.6 ${y + 16.4} 21 ${y + 9.5} 21 ${y}z" class="eu-f"/><path d="M21 ${y}h22" class="eu-l"/><rect x="30.8" y="${y + 17.2}" width="2.4" height="8.6" class="eu-f"/><circle cx="32" cy="${y + 21}" r="2.6" class="eu-f"/><path d="M23.5 ${y + 30.4}c2.6-3.3 14.4-3.3 17 0z" class="eu-f"/>`;
+    const lamb = (x, y, s) => `<rect x="${x}" y="${y}" width="${s}" height="${s}" rx="1.6" class="eu-f"/><path d="M${x + s / 2} ${y + 2}v${s - 4}M${x + 2} ${y + s / 2}h${s - 4}" class="eu-c"/>`;
+    const S = {
+      "liturgjia-joan": `<path d="M32 6v10M27.5 9.6h9" class="eu-l" stroke-width="2.4"/>${cup(19)}`,
+      "liturgjia-vasili": `${lamb(25, 5, 14)}${cup(22)}`,
+      "liturgjia-parashenjteruara": `<path d="M18 37c0-12 6-21 14-25 8 4 14 13 14 25M18 37c4-14 24-14 28 0" class="eu-l"/><path d="M32 9.5l1.3 2.7 3 .3-2.2 2 .6 2.9-2.7-1.5-2.7 1.5.6-2.9-2.2-2 3-.3z" class="eu-f"/>${lamb(25.5, 26, 13)}<ellipse cx="32" cy="45" rx="16" ry="3.6" class="eu-f"/><path d="M28 48.6l-2 6h12l-2-6" class="eu-f"/>`,
+    };
+    const g = S[slug]; if (!g) return "";
+    return `<div class="euc-medal" aria-hidden="true"><svg viewBox="0 0 64 64">${g}</svg></div>`;
+  }
   async function viewKendiLutjes(slug, inKisha) {
     setNav(inKisha ? "kisha" : "lexo");
     const D = await load("kendi_lutjes");
@@ -2108,7 +2121,7 @@ function pickPhoto(it) {
     const x = L.find((i) => i.slug === slug && i.ok);
     if (!x) { setMode("list"); if (mainPane && !mainPane.textContent.trim()) mainPane.innerHTML = emptyMain(); return; }
     mainPane.innerHTML = `<header class="page-head art-head"><a class="back-btn art-back" href="${R}" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">Këndi i Lutjes</h2></header>
-      <article class="article klt" lang="sq">${x.html ? doxHtml(x.html.replace(/\son\w+="[^"]*"/g, "")) : `<h1>${esc(x.t)}</h1>${String(x.text || "").split(/\n{1,}/).filter(Boolean).map((l) => `<p>${esc(l)}</p>`).join("")}`}
+      <article class="article klt" lang="sq">${eucMedal(x.slug)}${x.html ? doxHtml(x.html.replace(/\son\w+="[^"]*"/g, "")) : `<h1>${esc(x.t)}</h1>${String(x.text || "").split(/\n{1,}/).filter(Boolean).map((l) => `<p>${esc(l)}</p>`).join("")}`}
         <p class="art-src art-cite">${icon("globe")}<span>Burimi: <a href="${SITE}kendi-i-lutjes/#${x.slug}" target="_blank" rel="noopener">${esc(KOASH_CITE)} · Këndi i Lutjes</a></span></p></article>`;
     mainPane.classList.add("art-open"); enter(mainPane); setMode("read"); mainPane.scrollTop = 0;
     // lidhjet brenda tekstit (#psalmi-142 …) lëvizin brenda shërbesës
@@ -2461,6 +2474,25 @@ function pickPhoto(it) {
      (lejohen / jo sot) që lexohen menjëherë. E njëjta kartë kudo në aplikacion. */
   /* Kreshma e ditës si foto (9:16, 3:4, 4:3, 16:9): e njëjta kartë e vizatuar qartë, me emrin e aplikacionit poshtë; ruhet në telefon ose ndahet */
   const FK_EXP = new Map(); let fkSeq = 0;
+  // butonat e shkarkimit (karta e kreshmës, A4 i shërbesave) janë të fshehur; dy prekje mbi medalionin
+  // e kreshmës hapin menjëherë dritaren «Ruaje / Ndaj», dy prekje mbi kokën e shërbesës hapin «Shkarko A4»
+  (() => {
+    let lastT = 0, lastEl = null;
+    document.addEventListener("click", (e) => {
+      const t = e.target.closest && e.target.closest(".fast-card .fk2-ring, .sun-hero, .euc-medal");
+      if (!t || e.target.closest("a, button")) { lastEl = null; return; }
+      const now = Date.now();
+      if (lastEl === t && now - lastT < 380) {
+        lastEl = null;
+        try { navigator.vibrate && navigator.vibrate(12); } catch (er) { /* */ }
+        if (t.classList.contains("sun-hero") || t.classList.contains("euc-medal")) { if (window.A4) window.A4.open(); return; }
+        const card = t.closest(".fast-card"), sv = card && card.querySelector(".fk3-save");
+        if (sv) sv.click();   // dy prekjet e kartës e hapin dhe e mbyllin: karta mbetet si ishte
+        return;
+      }
+      lastEl = t; lastT = now;
+    }, true);
+  })();
   const FK_FMTS = [["story", "9:16"], ["port34", "3:4"], ["land43", "4:3"], ["wide", "16:9"]];
   const fkImg = (src) => new Promise((res) => { if (!src) return res(null); const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
   function fkRound(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
@@ -5538,7 +5570,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const el = document.createElement("div");
     el.className = "icv";
     el.innerHTML = `<div class="icv-bg"></div><div class="icv-card"><div class="icv-img"></div><span class="icv-spin"></span></div>
-      <div class="icv-top"><span class="icv-date"></span><button class="icv-x" aria-label="Mbyll">${icon("close")}</button></div>
+      <div class="icv-top"><span class="icv-date"></span><button class="icv-lk" type="button" aria-label="Pëlqej" aria-pressed="false">${icon("heart")}</button><button class="icv-x" aria-label="Mbyll">${icon("close")}</button></div>
       <div class="icv-bar"></div><p class="icv-hint">Prek për ikonën tjetër</p>`;
     document.body.appendChild(el);
     const show = async (dir) => {
@@ -5560,12 +5592,16 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       card.classList.remove("in", "next"); void card.offsetWidth; card.classList.add(dir ? "next" : "in");
       $(".icv-img", el).style.backgroundImage = u ? `url('${u}')` : "";
       $(".icv-img", el).dataset.auFile = it.file || "";
+      lkMark();
       $(".icv-bg", el).style.backgroundImage = u ? `url('${u}')` : "";
       el.classList.remove("loading");
       const prev = cur; cur = u;
       if (prev) { URL.revokeObjectURL(prev); blobs.delete(prev); }          // e mëparshmja fshihet nga memoria
       nextU = seq[i + 1] ? { i: i + 1, p: iconBlob(seq[i + 1].file).catch(() => null) } : null;   // tjetra paraprakisht
     };
+    // ikona e pëlqyer ruhet si ikonë (Profili › Ikona), me datën e saj
+    function lkItem(it) { return { id: "ikd:" + it.file, text: "", ref: fmtDay(dayKey), link: "#/ikona", kind: "ikona", img: iconUrl(it.file) }; }
+    function lkMark() { const b = $(".icv-lk", el), it = seq[i]; if (!b || !it) return; const on = isLiked("ikd:" + it.file); b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on)); const u = b.querySelector("use"); if (u) u.setAttribute("href", "#i-" + (on ? "heart-fill" : "heart")); }
     const close = (toDates) => {
       el.classList.remove("open");
       setTimeout(() => { el.remove(); freeIcons(); }, 320);
@@ -5576,6 +5612,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     show(false);
     el.addEventListener("click", (e) => {
       if (e.target.closest(".icv-x")) return close(false);
+      if (e.target.closest(".icv-lk")) { const it = seq[i]; if (it) { toggleLike(lkItem(it)); lkMark(); haptic(10); } return; }
       haptic(12);
       if (i < seq.length - 1) { i++; show(true); } else close(true);
     });
@@ -7293,7 +7330,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         $(".ar-alb", el).innerHTML = albumHtml(n);
       });
       document.documentElement.classList.add("ar-on");
-      if (!(history.state && history.state.ar)) history.pushState({ ar: 1 }, "");
+      if (!(history.state && history.state.ar)) history.pushState(Object.assign({}, history.state, { ar: 1 }), "");
       const pg = $(".ar-page", el); pg.scrollTop = 0; requestAnimationFrame(() => (pg.scrollTop = 0));
       el.addEventListener("click", (e) => {
         if (e.target.closest("[data-x]")) { e.preventDefault(); close(); return; }
@@ -8913,7 +8950,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         $(".gzfs-stage", fs).appendChild(pages);
         document.documentElement.classList.add("gzfs-on");
         if (mode !== "book") { mode = "book"; pages.classList.add("book"); pages.classList.remove("scroll"); }
-        history.pushState({ gzfs: 1 }, "");
+        history.pushState(Object.assign({}, history.state, { gzfs: 1 }), "");
         $(".gzfs-back", fs).onclick = () => closeFs(false);
         $(".gzfs-prev", fs).onclick = () => flip(-1);
         $(".gzfs-next", fs).onclick = () => flip(1);
@@ -13081,7 +13118,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   ];
   const FULL_RX = new RegExp(`(^|[\\s(;,«])(${FULL_ABBR.map(([a]) => a.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&")).join("|")})(?=\\s+(?:[A-ZÇËÉ]|i ri\\b|e ungj))`, "gu");
   const FULL_MANY = /[,;]\s*(?:\d|[A-ZÇË])|\bdhe\s+[A-ZÇË\d]|\betj\b|\se\s+[A-ZÇË]/u;   // «Andrea, i Parëthirruri» mbetet njëjës
-  const FULL_Q = /(?:Osh\w*|Dësh\w*|Hierod|Omol|Anargj|Ap|Pr|Ep|Sh|LLK|dësh|sh|ungj|patrup|lips|Transf)\.|\/(?:sha|e|engj|poj)|(?:Oshënar|Apostull|Hierodëshmor|Dëshmor|Profet|Episkop) [A-ZÇË]/;
+  const FULL_Q = /(?:Osh\w*|Dësh\w*|Hierod|Omol|Anargj|Ap|Pr|Ep|Sh|LLK|dësh|sh|ungj|patrup|lips|Transf)\.|\bLLK\b|\/(?:sha|e|engj|poj)|(?:Oshënar|Apostull|Hierodëshmor|Dëshmor|Profet|Episkop) [A-ZÇË]/;
+  const romanN = (r) => { const V = { I: 1, V: 5, X: 10, L: 50 }; let n = 0; for (let i = 0; i < r.length; i++) { const a = V[r[i]], b = V[r[i + 1]] || 0; n += a < b ? -a : a; } return n; };
   // titulli i pashquar para emrit («Profet Naum», «Oshënar Makari») merr trajtën e shquar, ose gjinoren pas «i/e/të/së»
   const TITLE_RX = /(^|[\s(;,«:·—–-])(Oshënar|Apostull|Hierodëshmor|Dëshmor|Profet|Episkop)(?= [A-ZÇË])/gu;
   const TITLE_GEN = /(?:^|\s)(?:i|e|të|së)\s*$/u;
@@ -13095,7 +13133,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       return pre + row[(gen ? 3 : 1) + (many ? 1 : 0)];
     });
     s = s.replace(TITLE_RX, (m, pre, t, off, str) => pre + t + (TITLE_GEN.test(str.slice(0, off) + pre) ? "it" : "i"));
-    return s.replace(/(\d+)\s*LLK\./g, "E Diela e $1-të e Llukait")
+    // «10 LLK.», «10 LLK» (pa pikë, te titujt e shkurtuar) dhe «XII LLK.» → «E Diela e 10-të e Llukait»
+    return s.replace(/\b(\d+|[IVXL]+)\s*LLK\b\.?/g, (m, n) => `E Diela e ${/\d/.test(n) ? n : romanN(n)}-të e Llukait`)
       .replace(/(\d+)\s+dësh\.(?=\s+[a-zë])/g, "$1 dëshmorë").replace(/(\d+)\s+dësh\./g, "$1 dëshmorë.")
       .replace(/(^|\s)(e|të)\s+sh\.\s+(?=[A-ZÇË])/gu, "$1$2 shën ")
       .replace(/(^|\s)e\s+ungj\./g, "$1e ungjilltar")
@@ -14928,7 +14967,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const V = await litVar(d, lt, TD && TD.saints).catch(() => ({}));
     if (vesp) V.andif = V.hyr = V.perl = null;
     const T = document.createElement("template");
-    T.innerHTML = doxHtml(x.html.replace(/\son\w+="[^"]*"/g, ""));
+    T.innerHTML = eucMedal(slug) + doxHtml(x.html.replace(/\son\w+="[^"]*"/g, ""));
     const R = T.content, txt = (el) => (el.textContent || "").replace(/\s+/g, " ").trim();
     const ps = () => [...R.querySelectorAll("p")];
     const findP = (rx) => ps().find((el) => rx.test(txt(el)));
@@ -15845,9 +15884,9 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         const nid = 100000 + i * 200 + j * 2;   // pa kufi personash e datash: çdo person ka hapësirën e vet të numrave
         const why = m.label || m.saints[0] || "";
         const at = new Date(m.next); at.setHours(9, 0, 0, 0);
-        if (at > Date.now()) out.push({ id: nid, at: at.getTime(), title: x.me ? `🎉 Gëzuar ditën e emrit, ${x.name}!` : `🎉 Sot feston ${x.name}`, text: x.me ? `${why}. Zoti të bekoftë!` : `Dita e emrit: ${why}. Uroje me dashuri!` });
+        if (at > Date.now()) out.push({ id: nid, at: at.getTime(), route: "/emri", title: x.me ? `🎉 Gëzuar ditën e emrit, ${x.name}!` : `🎉 Sot feston ${x.name}`, text: x.me ? `${why}. Zoti të bekoftë!` : `Dita e emrit: ${why}. Uroje me dashuri!` });
         const pre = new Date(m.next); pre.setDate(pre.getDate() - 1); pre.setHours(19, 0, 0, 0);
-        if (pre > Date.now() && !x.me) out.push({ id: nid + 1, at: pre.getTime(), title: `Nesër feston ${x.name}`, text: `${why} — mos harro ta urosh.` });
+        if (pre > Date.now() && !x.me) out.push({ id: nid + 1, at: pre.getTime(), route: "/emri", title: `Nesër feston ${x.name}`, text: `${why} — mos harro ta urosh.` });
       }));
       if (notifOn("verse")) {
         const pool = [];
@@ -15858,14 +15897,14 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
           const di = Math.floor(Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate()) / 86400000);
           const [p, vi] = pool[(di * 7919) % pool.length];
           const f = Fast.info(dt);
-          out.push({ id: 6000 + k, at: dt.getTime(), title: `${userName() ? userName() + ", v" : "V"}argu i ditës · ${psalmRef(p.n, vi + 1)}`,
+          out.push({ id: 6000 + k, at: dt.getTime(), route: "/psaltiri/" + p.n, title: `${userName() ? userName() + ", v" : "V"}argu i ditës · ${psalmRef(p.n, vi + 1)}`,
             text: ortho(p.v[vi]) + (f.feast ? `\n✝ ${f.feast}` : "") + (f.level && f.level.cls !== "free" ? `\n${f.level.name}` : "") });
         }
       }
       // qirinjtë: njoftim kur shuhen
       if (notifOn("candles")) candles().filter((c) => c.at + CANDLE_MS > Date.now()).forEach((c, k) => {
         const end = c.at + CANDLE_MS;
-        if (end > Date.now()) out.push({ id: 4000 + k, at: end, title: c.kind === "fjetur" ? "🕯 Qiriri për të fjeturin u shua" : "🕯 Qiriri u shua",
+        if (end > Date.now()) out.push({ id: 4000 + k, at: end, route: "/lutja", title: c.kind === "fjetur" ? "🕯 Qiriri për të fjeturin u shua" : "🕯 Qiriri u shua",
           text: `${c.for || "Për të gjithë"} · 24 orë lutje. Ndize përsëri?` });
       });
       // përgatitja për Kungim: 3 ditë para (kreshmë e vetëpërmbajtje), mbrëmja para (Shërbesa), pas Kungimit (falënderimi)
@@ -15876,7 +15915,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         [[3900, at(-3, 19, 0), "Përgatitja për Kungim", "Pas 3 ditësh kungohesh. Nis kreshmën, vetëpërmbajtjen dhe lutjen; rrëfehu nëse ke nevojë."],
          [3901, at(-1, 12, 0), "Nesër kungohesh", "Ruaj paqen me të gjithë, fal dhe kërko falje. Sonte lexo Shërbesën para Kungimit."],
          [3902, at(-1, 21, 0), "Shërbesa para Kungimit", "Lexo tani Kanonin dhe Uratat para Kungimit. Pas mesnate mos ha e mos pi asgjë."],
-         [3903, at(0, 12, 30), "Lavdi Perëndisë për të gjitha!", "Lexo Uratat e falënderimit pas Kungatës së Shenjtë."]].forEach(([id, t, title, text]) => { if (t > Date.now()) out.push({ id, at: t, title, text }); });
+         [3903, at(0, 12, 30), "Lavdi Perëndisë për të gjitha!", "Lexo Uratat e falënderimit pas Kungatës së Shenjtë."]].forEach(([id, t, title, text]) => { if (t > Date.now()) out.push({ id, at: t, route: id === 3902 ? "/kungata/0/0" : id === 3903 ? "/kungata/1/0" : "/kungimi", title, text }); });
       }
       // Liturgjia Hyjnore dhe të kremtet e mëdha: në mbrëmje një ditë më parë (20:00) dhe në mëngjes (7:00)
       if (notifOn("liturgy") || notifOn("kgpyet")) {
@@ -16001,7 +16040,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   /* Historia: «Back» i telefonit shkon gjithmonë një hap mbrapa, deri te Kreu.
      Butonat «Kthehu» dhe shiriti i poshtëm nuk shtojnë hapa të rinj në histori (më parë Back të çonte te faqet e hapura më herët). */
   var _navRepl = false, navCurHash = location.hash || "#/", navPrev = null;
-  function navNorm(h) { h = String(h || "").replace(/^#?\/?/, "#/"); return h === "#/kreu" ? "#/" : h.replace(/\/$/, "") || "#/"; }
+  // Kreu = "#/" (më parë "#/" bëhej "#": «Mbrapa» nga Kreu nuk dilte kurrë dhe butoni Kreu shtonte hap të ri)
+  function navNorm(h) { h = String(h || "").replace(/^#?\/?/, "#/"); if (h === "#/kreu") return "#/"; h = h.replace(/\/$/, ""); return h === "#" || !h ? "#/" : h; }
   function navReplace(h) { _navRepl = true; location.replace(h); }
   /* Veprimet brenda së njëjtës faqe (dita ose muaji te Kalendari, numri i gazetës, kapitulli, skeda, një shkrim tjetër
      nga i njëjti seksion) zëvendësojnë hapin aktual: «Mbrapa» kthen gjithmonë te faqja e mëparshme, jo te veprimet e saj. */
@@ -16037,35 +16077,63 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         return "ok";
       }
       if (navPrev != null) { history.back(); return "ok"; }
-      if (navNorm(location.hash) !== "#/") { navReplace("#/"); return "ok"; }
+      if (navNorm(location.hash) !== "#/") {
+        // faqja u hap drejtpërdrejt: si «Kthehu» i saj → te prindi; pa buton → te Kreu
+        const vis = (x) => x && x.getClientRects().length && getComputedStyle(x).visibility !== "hidden";
+        const bb = [...document.querySelectorAll(".pane-main a.back-btn[href^='#/'], .pane-list a.back-btn[href^='#/']")].find(vis);
+        if (bb) navUp(bb.getAttribute("href")); else navReplace("#/");
+        return "ok";
+      }
     } catch (e) { /* */ }
     return "exit";
   };
+  /* Njoftimet (Android: onNewIntent / nisja; web: service worker): hap pikërisht faqen e njoftimit.
+     Mbyll më parë lexuesin/gazetën në ekran të plotë dhe panelet; po faqja është ajo e hapur, rindërtohet. */
+  window.FSOpen = (r) => {
+    try {
+      const h = "#/" + String(r || "").replace(/^[#/]+/, "");
+      const go = () => {
+        try { document.querySelector(".match-ov")?.remove(); } catch (e) { /* */ }
+        try { if (app.classList.contains("ctx-open") || [...document.querySelectorAll("#musicSheet")].some((x) => !x.hidden)) document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })); } catch (e) { /* */ }
+        try { if (window.Music && Music.closeSheet) Music.closeSheet(); } catch (e) { /* */ }
+        if (navNorm(h) === navNorm(location.hash)) { document.querySelectorAll(".sheet").forEach((s) => (s.hidden = true)); route(); }
+        else location.hash = h;
+      };
+      const st = history.state || {};
+      if (st.ar || st.gzfs) { addEventListener("popstate", () => setTimeout(go, 40), { once: true }); history.back(); }
+      else go();
+      return "ok";
+    } catch (e) { location.hash = "#/" + String(r || "").replace(/^[#/]+/, ""); return "err"; }
+  };
+  try { if ("serviceWorker" in navigator) navigator.serviceWorker.addEventListener("message", (e) => { if (e.data && typeof e.data.fsOpen === "string") window.FSOpen(e.data.fsOpen); }); } catch (e) { /* */ }
+  const navKey = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   try {
-    if (history.state && "fsPrev" in history.state) navPrev = history.state.fsPrev;
-    else history.replaceState(Object.assign({}, history.state || {}, { fsPrev: null }), "");
+    if (history.state && "fsPrev" in history.state) { navPrev = history.state.fsPrev; if (!history.state.fsK) history.replaceState(Object.assign({}, history.state, { fsK: navKey() }), ""); }
+    else history.replaceState(Object.assign({}, history.state || {}, { fsPrev: null, fsK: navKey() }), "");
   } catch (_) { /* */ }
+  let navCurKey = (history.state && history.state.fsK) || location.hash || "#/";
   addEventListener("hashchange", () => {
+    try { scrollLeave(navCurKey); } catch (_) { /* */ }       // faqja që po lihet: vendi i saj (Kreu)
     const st = history.state;
     if (st && "fsPrev" in st) navPrev = st.fsPrev;              // u kthye / u shty nëpër histori
     else {                                                       // faqe e re (ose zëvendësim i faqes së tanishme)
       if (!_navRepl) navPrev = navCurHash;
-      try { history.replaceState(Object.assign({}, st || {}, { fsPrev: navPrev }), ""); } catch (_) { /* */ }
+      try { history.replaceState(Object.assign({}, st || {}, { fsPrev: navPrev, fsK: navKey() }), ""); } catch (_) { /* */ }
     }
     _navRepl = false;
     navCurHash = location.hash || "#/";
+    navCurKey = (history.state && history.state.fsK) || navCurHash;
   });
-  // «Kthehu» brenda aplikacionit: po faqja e mëparshme është ajo ku të çon butoni → një hap mbrapa; përndryshe zëvendëson faqen (pa hap të ri)
+  /* «Kthehu» brenda aplikacionit: kur ka një faqe të mëparshme brenda aplikacionit, kthen GJITHMONË aty (një hap mbrapa:
+     e njëjta faqe, i njëjti vend i scroll-it, shtresa siç ishte). Vetëm kur faqja u hap drejtpërdrejt (nisja, njoftimi,
+     widget-i, lidhja nga jashtë) çon te prindi i shkruar te butoni, pa shtuar hap të ri. */
+  const navUp = (href) => { const t = navNorm(href); navReplace(t !== navNorm(location.hash) ? t : "#/"); };
   document.addEventListener("click", (e) => {
     const a = e.target.closest && e.target.closest("a.back-btn[href^='#']");
     if (!a || e.button || e.ctrlKey || e.metaKey) return;
     e.preventDefault(); e.stopPropagation();
-    const t = navNorm(a.getAttribute("href"));
-    // erdhi nga një pjesë tjetër (një skedë, Kreu, një faqe tjetër): «Kthehu» kthen aty ku ishte, jo te prindi i shkruar te butoni
-    const sec = (h) => navNorm(h).split("?")[0].split("/")[1] || "kreu";
-    const cross = navPrev != null && sec(navPrev) !== sec(location.hash);
-    if (navPrev != null && (navNorm(navPrev) === t || a.classList.contains("art-back") || cross)) history.back();
-    else navReplace(t);
+    if (navPrev != null) history.back();
+    else navUp(a.getAttribute("href"));
   }, true);
   const NAV_TOP = new Set(["#/", "#/lexo", "#/biblioteka", "#/shpirti", "#/kisha", "#/pelqyerat", "#/profili"]);
   // shiriti: medaljoni pluskues dhe vala e shtypjes (pa buton zgjerimi)
@@ -16236,6 +16304,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       else if (view === "pagezimi") navReplace("#/biblioteka/pagezimi");
       else if (view === "lavdi") { navReplace("#/shpirti"); return; }
       else if (view === "emri") await viewNames();
+      else if (view === "perditesimi") { navReplace("#/"); setTimeout(checkAppUpdate, 500); return; }   // nga njoftimi «Përditësim i ri»
       else if (view === "arkiv") await viewArkiv(parts[1], parts[2] ? decodeURIComponent(parts.slice(2).join("/")) : "");
       else if (view === "seksion") await viewSection(parts[1] === "ngj" ? "ngj" : "kisha", decodeURIComponent(parts.slice(2).join("/")));
       else if (view === "postim") await viewFbPost(parts[1], decodeURIComponent(parts[2] || ""));
@@ -16276,7 +16345,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   window.addEventListener("hashchange", async () => {
     $$(".sheet").forEach((s) => (s.hidden = true));
     $("#musicDisc").classList.remove("big");
-    const run = async () => { await route(); restoreScroll(); };
+    const want = scrollWant();
+    const run = async () => { await route(); restoreScroll(want); };
     const calm = TOUCH || matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (document.startViewTransition && !calm) {
       let p;
@@ -16899,7 +16969,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const on = isLiked(item.id);
     return `<article data-fluid-kind="article" class="card${hero ? " hero" : ""}" data-id="${esc(item.id)}">
       ${eyebrow ? `<p class="eyebrow">${esc(eyebrow)}</p>` : ""}
-      ${item.img ? `<img class="card-ph" src="${esc(item.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ""}
+      ${item.img || item.photo ? `<img class="card-ph${item.photo && !item.img ? " card-ic" : ""}" src="${esc(item.img || item.photo)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ""}
       <blockquote>${esc(item.text)}</blockquote>
       <cite>${esc(item.ref)}</cite>
       <div class="card-actions">
@@ -18159,7 +18229,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
           pane.__idle = setTimeout(() => { pane.classList.remove("scrolling"); if (pane.scrollTop > 40) pane.classList.add("hdr-hide"); }, 1300);
         } else { pane.classList.remove("hdr-hide", "scrolling"); clearTimeout(pane.__idle); }
         last = y;
-        const k = location.hash || "#/";
+        const k = scrollKey();
         scrollPos[k] = scrollPos[k] || {};
         scrollPos[k][pane === listPane ? "l" : "m"] = y;
       });
@@ -18280,14 +18350,38 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     return { onScroll, provide };
   })();
   [listPane, mainPane].forEach((P) => P.addEventListener("scroll", () => Fab.onScroll(P), { passive: true }));
-  function restoreScroll() {
-    const p = scrollPos[location.hash || "#/"];
+  // çelësi: hyrja e historisë (fsK); kthimi rikthen vendin e saktë, kurse një hapje e re e së njëjtës faqe nis nga lart
+  function scrollKey() { const st = history.state; return (st && st.fsK) || location.hash || "#/"; }
+  function scrollWant() { const p = scrollPos[scrollKey()]; return p ? Object.assign({}, p) : null; }
+  let scrollUserAt = 0;
+  ["touchstart", "wheel", "keydown"].forEach((ev) => document.addEventListener(ev, () => { scrollUserAt = performance.now(); }, { passive: true, capture: true }));
+  // Kreu (Thëniet / Lajmet / Video / Reels): kur largohesh, mbahet skeda dhe vendi te rrjedha për atë hyrje të historisë,
+  // që «Kthehu» të të sjellë aty ku ishe (thirret nga navigimi para se faqja e re të ndërtohet)
+  function scrollLeave(k) {
+    if (!k || app.dataset.view !== "feed") return;
+    const f = [...document.querySelectorAll("#feed, #nfeed")].find((x) => !x.hidden && x.clientHeight);
+    if (!f) return;
+    scrollPos[k] = Object.assign(scrollPos[k] || {}, { f: [f.id, f.scrollTop] });
+    try { scrollPos[k].km = KrNews.mode; } catch (_) { /* */ }
+  }
+  function restoreScroll(p) {
+    if (p === undefined) p = scrollWant();
     listPane.classList.remove("hdr-hide"); mainPane.classList.remove("hdr-hide");
     if (!p) { requestAnimationFrame(() => { listPane.scrollTop = 0; }); return; }
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      if (p.l != null) listPane.scrollTop = p.l;
-      if (p.m != null) mainPane.scrollTop = p.m;
-    }));
+    // përmbajtja mund të vijë pak më vonë (të dhëna, imazhe): provohet sërish deri në 2.5 s, po përdoruesi s'ka lëvizur vetë
+    const t0 = performance.now(), k = scrollKey();
+    const put = () => {
+      if (scrollUserAt > t0 || scrollKey() !== k) return;
+      let short = false;
+      if (p.l != null) { listPane.scrollTop = p.l; if (Math.abs(listPane.scrollTop - p.l) > 2) short = true; }
+      if (p.m != null) { mainPane.scrollTop = p.m; if (Math.abs(mainPane.scrollTop - p.m) > 2) short = true; }
+      if (p.f && app.dataset.view === "feed") { const fe = document.getElementById(p.f[0]); if (fe && !fe.hidden && Math.abs(fe.scrollTop - p.f[1]) > 2) { fe.scrollTop = p.f[1]; if (Math.abs(fe.scrollTop - p.f[1]) > 2) short = true; } }
+      if (short && performance.now() - t0 < 2500) setTimeout(put, 120);
+    };
+    const go = () => requestAnimationFrame(() => requestAnimationFrame(put));
+    // Kreu: rikthehet edhe skeda ku ishe (Thëniet / Lajmet / Video / Reels), jo vetëm vendi
+    let km = null; try { km = p.km && app.dataset.view === "feed" && KrNews.mode !== p.km ? p.km : null; } catch (_) { /* */ }
+    if (km) Promise.resolve().then(() => KrNews.set(km)).catch(() => {}).then(go); else go();
   }
 
   document.addEventListener("click", (e) => {

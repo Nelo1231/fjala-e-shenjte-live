@@ -274,6 +274,8 @@ html .fast-card.fk2.fk2-free:not(#x) { --fc: #f3d389;
 .ax-sheet.wide .ax-sh-g { grid-template-columns: 1fr; }
 .ax-sheet.wide .ax-sub { min-height: 0; flex-direction: row; align-items: center; padding: 14px 40px 14px 14px; }
 .ax-sub.ax-wait, .door.ax-wait, a.ax-wait { animation: axWait 1s ease-in-out infinite; }
+/* kartat me rreth-burim nuk shkallëzohen kurrë (rrethi mbetet i palëvizur) */
+.v8-bud.ax-wait, .fx-skin-bud.ax-wait, a.ax-wait:has(.v8-sym, [data-bud]) { animation: none; }
 @keyframes axWait { 50% { transform: scale(.97); } }
 .ch-all-w { text-align: center; margin: 14px 0 6px; }
 /* shtresa pa panel: vetëm kartelat notojnë mbi sfondin kryesor të turbulluar (velloja) */
@@ -892,3 +894,17 @@ html body .sun-hero .eyebrow { color: rgba(241, 204, 114, .92) !important; lette
 /* të rejat e versionit (njoftimi i përditësimit dhe pas instalimit) */
 .update-card .upd-list { text-align: left; margin: 0 0 18px; padding: 0 0 0 18px; display: grid; gap: 8px; font-size: 14.5px; line-height: 1.4; color: var(--ink-2); }
 .update-card .upd-list li::marker { color: #c9a45a; }
+
+/* 6.12.2026 (autori): butonat e shkarkimit nuk shfaqen; dy prekje mbi medalionin / kokën e shërbesës hapin ruajtjen */
+.fast-card .fk3-save, .page-head .a4-btn { display: none !important; }
+.fast-card .fk2-ring, .sun-hero { touch-action: manipulation; }
+
+/* 6.12.2026: medalioni i Eukaristisë në krye të çdo Liturgjie (Gojarti · Vasili · Parashenjtëruarat) */
+.euc-medal { width: 92px; height: 92px; margin: 6px auto 14px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, #8e2232, #5a1020 62%, #3a0913);
+  box-shadow: 0 0 0 3px #c9a45a, 0 0 0 5px rgba(201, 164, 90, .35), 0 8px 22px rgba(0, 0, 0, .35), inset 0 2px 10px rgba(255, 220, 160, .18); }
+.euc-medal svg { width: 74px; height: 74px; overflow: visible; }
+.euc-medal .eu-f { fill: #f1cc72; }
+.euc-medal .eu-l { fill: none; stroke: #f1cc72; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.euc-medal .eu-c { fill: none; stroke: #5a1020; stroke-width: 1.6; stroke-linecap: round; }
+.euc-medal { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }

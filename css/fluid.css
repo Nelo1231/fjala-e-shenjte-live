@@ -295,8 +295,7 @@ html.fx .v8-bud .v8-medal { flex: none; width: 42px !important; height: 42px !im
 html.fx .v8-bud .v8-medal svg { width: 21px; height: 21px; }
 html.fx .v8-unit > .v8-bud.kn-cta, html.fx .v8-unit > .v8-bud.game-cta, html.fx .v8-unit > .v8-bud.ch-n { text-align: left; gap: 0 !important; width: 100%; }
 html.fx .doors.fx-solo { margin: 10px 0; }
-/* para kompozimit grupi pret i padukshëm (pa shfaqur formën e vjetër), pastaj kartat lindin nga simboli */
-html.fx [data-fluid-pending] > * { visibility: hidden !important; }
+/* (hequr: grupi nuk fshihet më para kompozimit — kartat marrin formën përfundimtare para vizatimit të parë, te fluid-host.js dress()) */
 /* vetëm titulli: shigjetat, miniaturat dhe shënimet e tjera hiqen; shenjat «E RE» poshtë titullit, pa mbivendosje */
 html.fx .v8-bud :is(.gzc-go, .kl-new + i, .mtf-th, .mtf-ch), html.fx .v8-bud img:not(.v8-sym img) { display: none !important; }
 html.fx .v8-bud .pb-new, html.fx .v8-bud .kl-new { position: static !important; inset: auto !important; transform: none !important; display: inline-block !important;
@@ -312,6 +311,11 @@ html.fx .v8-unit > .v8-bud .dm { flex: none; grid-row: auto !important; }
 html.fx .v8-unit > .v8-bud > span { display: block; min-width: 0; line-height: 1.22; }
 html.fx .v8-unit > .v8-bud b { display: block; margin-top: 0 !important; padding-top: 10px !important; line-height: 1.22 !important; }
 html.fx .v8-unit > .v8-bud:active, html.fx .v8-unit > .v8-bud:hover { transform: none !important; }
+/* rrethi (simboli/medaljoni) është burimi i kartës dhe nuk lëviz kurrë: as karta që e mban nuk shkallëzohet/zhvendoset nga prekja;
+   ngjeshja dhe hapjet ndodhin rreth tij (forma, te fluid-host.js) */
+html .v8-bud:active, html .v8-bud:hover, html .fx-skin-bud:active, html .fx-skin-bud:hover { scale: none !important; translate: none !important; transform: none !important; }
+html.fx .v8-bud .v8-sym, html.fx .fx-skin-bud [data-bud], html.fx [data-bud] { translate: none !important; scale: none !important; rotate: none !important; animation: none !important; transition: none !important; }
+html.fx .v8-bud.gzc .gzc-paper, html.fx .v8-bud.gzc:hover .gzc-paper { transform: rotate(-4deg) !important; }
 /* nënfaqet: ikona e tyre në ari, para emrit */
 html.fx .v8-context a { gap: 9px; }
 html.fx .v8-ci { display: inline-grid; place-items: center; width: 22px; height: 22px; flex: none; color: #f1cc72; font-style: normal; }

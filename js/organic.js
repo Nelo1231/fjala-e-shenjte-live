@@ -159,6 +159,8 @@
     if (e.button || !e.isPrimary || R.classList.contains("lite")) return;
     const t = e.target.closest && e.target.closest(TOUCH_SEL);
     if (!t || t.closest(NOTOUCH) || t.matches(NOTOUCH) || t.disabled || t.getAttribute("aria-disabled") === "true") return;
+    // kartat me rreth-burim (simboli/medaljoni): rrethi nuk lëviz kurrë, ndaj karta nuk ngjeshet dhe nuk merr dritë drejtkëndore
+    if (t.matches(".v8-bud, .fx-skin-bud, .v8-sym, [data-bud]") || t.closest(".v8-unit") || t.querySelector(".v8-sym, [data-bud]")) return;
     cur = t; sx = e.clientX; sy = e.clientY;
     startTouch(t, e);
   }, { capture: true, passive: true });

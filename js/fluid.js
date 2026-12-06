@@ -351,7 +351,7 @@
   const NOX = ".nav, .feed, .back-btn, .seg, .sheet, [data-noxfer]";
   const hostOf = (a) => {
     // kartat me formë lindin vetë nga simboli: pa sipërfaqen drejtkëndore të kalimit (që sillte formën e vjetër)
-    if (!a || a.closest(NOX) || a.closest("[data-fluid-preserve], [data-probe], .v8-budded")) return null;
+    if (!a || a.closest(NOX) || a.closest("[data-fluid-preserve], [data-probe], .v8-budded, .fx-skin-bud") || a.querySelector(".v8-sym, [data-bud]")) return null;
     const h = a.matches(XFER_SEL) ? a : a.closest(XFER_SEL);
     if (h) return h;
     const r = a.getBoundingClientRect();

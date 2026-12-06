@@ -89,7 +89,7 @@ async function notifyRun() {
       const seen = new Set(st.newsSeen);
       // vetëm lajme vërtet të reja: të papara dhe (kur kanë datë) jo më të vjetra se 2 ditë
       const fresh = sq.filter((n) => !seen.has(n.link) && (!n.date || Date.now() - Date.parse(n.date) < 2 * 864e5 || isNaN(Date.parse(n.date))));
-      if (fresh.length && on("news")) await show("lajme", "📰 Lajm i ri", fresh[0].title + (fresh.length > 1 ? ` (+${fresh.length - 1})` : ""), "#/kisha");
+      if (fresh.length && on("news")) await show("lajme", "📰 Lajm i ri", fresh[0].title + (fresh.length > 1 ? ` (+${fresh.length - 1})` : ""), "#/kreu/lajmet");
     }
     st.newsSeen = remember(st.newsSeen || (st.news ? [st.news] : []), sq.map((n) => n.link), 600);
   }
@@ -132,7 +132,7 @@ self.addEventListener("notificationclick", (e) => {
   const route = (e.notification.data && e.notification.data.route) || "#/";
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => {
     const c = cs.find((x) => "focus" in x);
-    if (c) { c.navigate ? c.navigate(new URL("./" + route, self.registration.scope).href) : null; return c.focus(); }
+    if (c) { c.postMessage({ fsOpen: String(route).replace(/^#/, "") }); return c.focus(); }
     return self.clients.openWindow("./?n=1" + route);   // nga njoftimi: hapet te faqja e tij, jo te Kreu
   }));
 });

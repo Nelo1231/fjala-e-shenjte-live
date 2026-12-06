@@ -92,7 +92,6 @@
   const ro=new ResizeObserver(entries=>{for(const e of entries){const st=groups.get(e.target);if(st&&Math.abs(st.width-e.contentRect.width)>1)invalidate(e.target);}});
   function mountGroup(box){
     if(!groups.has(box)){
-      box.dataset.fluidPending='';setTimeout(()=>{delete box.dataset.fluidPending;},1500);
       groups.set(box,{width:0,cache:null,selected:null,last:0,near:false});ro.observe(box);
       const mo=new MutationObserver(changes=>{
         if(changes.some(m=>!m.target.parentElement?.closest('[data-fluid-decoration],[data-probe]')&&
@@ -101,9 +100,21 @@
       mo.observe(box,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','src','open','aria-expanded']});
       groups.get(box).observer=mo;
       near.observe(box);   // kompozohet vetëm kur është pranë ekranit (faqet hapen pa matje të panevojshme)
+      dress(box);
       return;
     }
     schedule(box);
+  }
+  /* Pamja përfundimtare që në kuadrin e parë: qelizat me simbol (forma, ngjyra) dhe faqosja e kujtuar vendosen
+     menjëherë, para vizatimit (thirret nga mount, brenda të njëjtës detyrë me ndërtimin e faqes). Vetëm faqosja e
+     panjohur (hera e parë në këtë gjerësi) pret matjet e plota më vonë. Asnjë formë e vjetër, asnjë grup i fshehur. */
+  function dress(box){
+    const st=groups.get(box);
+    try{
+      if(privateRoute(route())||box.closest('[data-fluid-preserve],article,[role="dialog"]'))return;
+      const r=box.getBoundingClientRect();st.near=r.bottom>-600&&r.top<innerHeight+600;
+      composeGroup(box,true);
+    }catch(e){}finally{st.observer?.takeRecords();}
   }
   const near=new IntersectionObserver(es=>es.forEach(e=>{const st=groups.get(e.target);
     if(!st||!e.target.isConnected){near.unobserve(e.target);return;}
@@ -132,7 +143,7 @@
     });return es;
   }
   function compose(box){try{composeGroup(box);}finally{delete box.dataset.fluidPending;groups.get(box)?.observer?.takeRecords();}}
-  function composeGroup(box){
+  function composeGroup(box,memoOnly){
     if(privateRoute(route())||box.closest('[data-fluid-preserve],article,[role="dialog"]'))return;
     const st=groups.get(box);if(!st)return;let nodes=members(box);
     if(!nodes.length||nodes.length>18||panels.get(box)?._fluid?.running)return;
@@ -152,6 +163,7 @@
         skinBatch(nodes,memo.items);return;
       }
     }
+    if(memoOnly)return;
     const es=measuredEntities(box,nodes,width,gap);
     es.forEach(e=>{if(!e.material)e.material=e.kind==='book'||e.kind==='reader'?'paper':e.kind==='media'?'smoked-glass':e.artwork?'image-glass':'satin';});
     if(es.some(e=>!e.id)||new Set(es.map(e=>e.id)).size!==es.length)return;
@@ -275,9 +287,9 @@
      asnjë lexim pas shkrimit, asnjë rillogaritje e detyruar për çdo kartë. */
   const budRO=new ResizeObserver(es=>{
     const sts=es.map(e=>e.target._budSt).filter(st=>st&&st.cell.isConnected);
-    const vis=sts.map(st=>{st.read();if(st.born)return false;const r=st.cell.getBoundingClientRect();return r.bottom>-60&&r.top<innerHeight+60;});
-    sts.forEach((st,i)=>{st.write();
-      if(!st.born){st.born=true;if(FX.reduced()||lite()||!vis[i])st.G.set(1);else setTimeout(()=>{st.G.to(1);st.go();},Math.min(240,st.idx*40));}
+    sts.forEach(st=>st.read());
+    sts.forEach(st=>{st.write();
+      if(!st.born){st.born=true;st.G.set(1);}   // forma e plotë që në kuadrin e parë (pa «lindje» pas shfaqjes)
       st.draw();});
   });
   /* Forma e kartës: simboli del jashtë buzës së sipërme dhe e çan/fryn kartën rreth vetes, si lëng i shtyrë nga brenda.
@@ -316,7 +328,8 @@
       bd:2+rnd()*2,bA:rnd()*2.6,bf:rnd()*.6};
     o.top=Math.ceil(o.A+o.tw+3);
     node.classList.add('v8-bud');cell.classList.add('v8-budded');
-    const S=new FX.Spring(1,{k:150,c:15,m:1}),G=new FX.Spring(0,{k:230,c:25,m:1}),st={o,S,G,open:false,run:false,cell,node};cell._bud=st;
+    // S: ngjeshja e formës rreth simbolit (1 = e plotë). Amortizim kritik: pa kërcim, pa dridhje kur prekja bëhet rrëshqitje.
+    const S=new FX.Spring(1,{k:260,c:33,m:1}),G=new FX.Spring(1,{k:230,c:25,m:1}),st={o,S,G,open:false,run:false,cell,node};cell._bud=st;
     const idx=Math.max(0,[...cell.parentNode.children].indexOf(cell));
     // ngjyra: çdo kartë e errët merr tonin e vet nga një gamë e qetë kishtare (fqinjët kurrë të njëjtë)
     {node.classList.add('v8-toned');const base=Math.floor(seeded('tone:'+(location.hash.split('/')[1]||'')+':'+(cell.parentNode.className||''))()*TONES.length),t=TONES[(base+idx)%TONES.length];
@@ -332,11 +345,11 @@
     const draw=()=>{
       const {w,h,sw,sh}=M;if(!w||!h)return;
       const R=sw/2,pad=o.top-o.A+o.gap;
-      dm.style.translate='0 '+f1(-(S.x-1)*o.A)+'px';
-      // lindja: nga një pikë rreth simbolit deri te karta e plotë (anash pak më shpejt se poshtë: derdhje)
-      const g=Math.min(1,Math.max(0,G.x)),half=Math.max(R,sh/2)+o.gap+2,cy=pad+sh/2;
-      const X0=lerp(o.cx-half,0,Math.min(1,g*1.08)),X1=lerp(o.cx+half,w,Math.min(1,g*1.08)),Y1=lerp(Math.min(h,cy+half),h,g);
-      node.style.clipPath="path('"+budPath(o,S.x,X0,X1,Y1)+"')";
+      // simboli (rrethi) është burimi dhe nuk lëviz kurrë: asnjë zhvendosje, shkallëzim apo ngritje e tij.
+      // Çdo ngjeshje/hapje ndodh rreth tij: anët dhe fundi i formës mblidhen drejt rrethit, buza e sipërme mbetet.
+      const g=Math.min(1,Math.max(0,Math.min(G.x,S.x))),half=Math.max(R,sh/2)+o.gap+2,cy=pad+sh/2;
+      const X0=lerp(o.cx-half,0,g),X1=lerp(o.cx+half,w,g),Y1=lerp(Math.min(h,cy+half),h,g);
+      const cp="path('"+budPath(o,1,X0,X1,Y1)+"')";if(node.__cp!==cp){node.__cp=cp;node.style.clipPath=cp;}
     };
     const run=()=>{if(st.run)return;st.run=true;
       FX.clock.add(dt=>{const a=S.step(dt),b=G.step(dt);draw();if((a&&b)||!cell.isConnected){st.run=false;return false;}return true;});};
@@ -344,9 +357,15 @@
     // te html.lite: forma ndryshon menjëherë (pa sustë)
     st.aim=t=>{S.to(t);if(FX.reduced()||lite()){S.set(t);draw();return;}run();};
     // lindin vetëm kartat që shihen (vendoset te budRO); të tjerat janë gati kur u afrohesh
-    const rest=()=>st.aim(st.open?1.16:1);
-    node.addEventListener('pointerdown',()=>st.aim(.78),{passive:true});
-    for(const t of ['pointerup','pointercancel','pointerleave'])node.addEventListener(t,rest,{passive:true});
+    // shtypja vetëm pas një çasti të qetë (prekja që kthehet në rrëshqitje nuk e lëviz formën); prekja e shkurtër jep një puls të butë
+    let pt=0,pt2=0,down=false,px=0,py=0;
+    const cancel=()=>{down=false;clearTimeout(pt);clearTimeout(pt2);pt=pt2=0;st.aim(1);};
+    node.addEventListener('pointerdown',e=>{if(e.button)return;clearTimeout(pt);clearTimeout(pt2);down=true;px=e.clientX;py=e.clientY;pt=setTimeout(()=>{pt=0;if(down)st.aim(.94);},90);},{passive:true});
+    node.addEventListener('pointermove',e=>{if(down&&Math.abs(e.clientX-px)+Math.abs(e.clientY-py)>8)cancel();},{passive:true});
+    node.addEventListener('pointerup',()=>{if(!down)return;down=false;
+      if(pt){clearTimeout(pt);pt=0;st.aim(.94);pt2=setTimeout(()=>{pt2=0;st.aim(1);},110);}else st.aim(1);},{passive:true});
+    node.addEventListener('pointercancel',cancel,{passive:true});
+    node.addEventListener('pointerleave',()=>{if(down)cancel();},{passive:true});
     node._budSt=st;budRO.observe(node);
   }
   /* Çdo kartelë përmbajtjeje merr të njëjtën formë të lëngshme si dyert (buzë të buta që valëzojnë, qoshe organike);
@@ -396,14 +415,17 @@
     if(!root?.querySelectorAll)return;
     const seen=new Map(),all=[...root.querySelectorAll(SKIN_SEL)].filter(n=>!n._skin&&n._skinKey==null);if(!all.length)return;
     const L=lite(),lazy=!L&&all.length>16;
-    // leximet para shkrimeve: pozicioni (për materialin) dhe, te html.lite, cilat karta janë në ekranin e parë
-    const pos=lazy?null:all.map(n=>n.matches(LQ_OFF)?'':getComputedStyle(n).position);
-    const first=L?all.map(n=>n.getBoundingClientRect().top<innerHeight*1.1):null;
+    // leximet para shkrimeve: pozicioni (për materialin) dhe cilat karta janë në ekranin e parë.
+    // Kartat e ekranit të parë marrin formën përfundimtare menjëherë (para vizatimit), edhe në faqet me shumë karta.
+    const tops=L||lazy?all.map(n=>n.getBoundingClientRect().top):null;
+    const now1=i=>!lazy||tops[i]<innerHeight*1.5;
+    const pos=all.map((n,i)=>!now1(i)||n.matches(LQ_OFF)?'':getComputedStyle(n).position);
+    const first=L?tops.map(t=>t<innerHeight*1.1):null;
     const made=[];
     all.forEach((n,i)=>{
       const k=(n.className||'')+'|'+(n.getAttribute('href')||'')+'|'+(n.textContent||'').trim().slice(0,40);const c=(seen.get(k)||0)+1;seen.set(k,c);
       if(L&&!first[i]){n._skinKey='lite';n.classList.add('fx-skin-lite');return;}
-      if(lazy){n._skinKey=k+'|'+c;skinIO.observe(n);}else made.push(skin(n,k+'|'+c,pos[i]));});
+      if(!now1(i)){n._skinKey=k+'|'+c;skinIO.observe(n);}else made.push(skin(n,k+'|'+c,pos[i]));});
     for(const n of made)if(n)skinRO.observe(n);
   }
   FX.skinAll=skinAll;
@@ -493,7 +515,7 @@
       state={button,node:e.node,phase:new C.Phase(),layer,paths,grad,stops};pane._fluid=state;
     }
     button.setAttribute('aria-expanded',String(open));e.node.setAttribute('aria-expanded',String(open));state.phase.aim(open?1:0);
-    const bc=button.parentNode;if(bc?._bud){bc._bud.open=open;bc._bud.aim(open?1.16:1);}
+    const bc=button.parentNode;if(bc?._bud){bc._bud.open=open;bc._bud.aim(1);}
     bc?.classList.toggle('v8-open',open);
     if(!open&&pane.contains(document.activeElement))e.node.focus({preventScroll:true});
     if(open){pane.hidden=false;if(!privateRoute(e.key))FX.learn?.pref(scopeOf(),e.key,1);}

@@ -173,3 +173,9 @@ html .pf-ava > img.pf-ph, .avatar > img.pf-ph { width: 100%; height: 100%; objec
 .pf-as-card button + button { border-top: 1px solid var(--line, #e0d2ba); border-radius: 0; }
 .pf-as-card button svg { width: 20px; height: 20px; color: var(--gold, #a8812f); }
 .pf-as-card button:active { background: color-mix(in srgb, currentColor 7%, transparent); }
+
+/* 6.12.2026: thënia e pëlqyer bashkë me ikonën e saj; ikona pa prerë kokën */
+.card .card-ph.card-ic { width: 100%; max-height: 340px; object-fit: contain; object-position: 50% 0; background: rgba(0, 0, 0, .25); border-radius: 12px; }
+.icv .icv-lk { margin-left: auto; margin-right: 8px; width: 40px; height: 40px; border-radius: 50%; border: 0; display: grid; place-items: center; background: rgba(0, 0, 0, .35); color: #fff4de; cursor: pointer; }
+.icv .icv-lk svg { width: 20px; height: 20px; }
+.icv .icv-lk.on { color: #ff6b81; }

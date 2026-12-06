@@ -96,15 +96,16 @@
       .map(([id, v]) => Object.assign({ id }, v));
   }
   const isVideo = (x) => x.kind === "video" || /^kr:yt:/.test(x.id);
-  const photoOf = (x) => (x.photo && typeof x.photo === "string" ? x.photo : "");
+  const photoOf = (x) => (x.photo && typeof x.photo === "string" ? x.photo : x.kind === "ikona" && typeof x.img === "string" ? x.img : "");
+  const isIcon = (x) => x.kind === "ikona" || ICON_RX.test(photoOf(x));
   function groups(H) {
     const L = all(H);
     return {
       video: L.filter(isVideo),
-      ikona: L.filter((x) => !isVideo(x) && ICON_RX.test(photoOf(x))),
+      ikona: L.filter((x) => !isVideo(x) && !x.text && isIcon(x)),
       tekste: L.filter((x) => !isVideo(x) && x.text),
       shenime: (H.notes() || []).filter((n) => n && typeof n === "object"),
-      foto: L.filter((x) => !isVideo(x) && photoOf(x) && !ICON_RX.test(photoOf(x))),
+      foto: L.filter((x) => !isVideo(x) && !x.text && photoOf(x) && !isIcon(x)),
       total: L.length,
     };
   }

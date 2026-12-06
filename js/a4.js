@@ -263,6 +263,12 @@ sup { font-size: .62em; }
     let svc = tx(seg) || "Shërbesa";
     if (tab === "lit" || /^Liturgjia$/.test(svc)) svc = "Liturgjia Hyjnore";
     const hero = document.querySelector(".sun-hero");
+    // Këndi i Lutjes (Liturgjitë): pa datë dhe pa tingull, emri i shërbesës nga lista
+    if (!document.querySelector(".sun-body .verses") && document.querySelector(".klt")) {
+      const t = tx(document.querySelector(".kl-i.on span")) || "Liturgjia Hyjnore";
+      const fk = (x) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+      return { iso: "", tab: "", svc: t, sub: "", tone: "", date: "", name: fk(t) };
+    }
     const sub = tab === "mbr" ? tx(hero && hero.querySelector(".sun-eve")) : tx(hero && hero.querySelector("h2"));
     const tone = tab === "mbr" ? "" : tx(hero && hero.querySelector(".sun-tone b"));
     const date = `${d} ${MUAJ[mo - 1]} ${y}`;
@@ -271,7 +277,7 @@ sup { font-size: .62em; }
   }
 
   function build(mode) {
-    const root = document.querySelector(".sun-body .verses");
+    const root = document.querySelector(".sun-body .verses") || document.querySelector(".klt");
     if (!root) return null;
     const M = meta(), hymns = mode === "hymns";
     let B = collect(root);
@@ -279,7 +285,7 @@ sup { font-size: .62em; }
     const h1 = B.findIndex((b) => b.k === "h1");
     if (h1 >= 0 && h1 < 3) { title = plain(B[h1].h); B.splice(h1, 1); }
     if (hymns) B = hymnsOnly(B);
-    const run = `${M.svc}${hymns ? " · Himnet" : ""} — ${M.date}`;
+    const run = `${M.svc}${hymns ? " · Himnet" : ""}${M.date ? " — " + M.date : ""}`;
     const metaLine = [M.date, M.tone].filter(Boolean).join(" · ");
     const html = `<!DOCTYPE html>
 <html lang="sq"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
