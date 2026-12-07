@@ -17164,7 +17164,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       <cite>${esc(item.ref)}</cite>
       <div class="card-actions">
         <button class="chip${on ? " on" : ""}" data-act="like" aria-label="Pëlqej">${icon(on ? "heart-fill" : "heart")}<span>Pëlqej</span></button>
-        ${item.link ? (/^https?:/.test(item.link) ? `<button class="chip" data-act="open" aria-label="Hape">${icon(item.kind === "video" ? "play" : "book")}<span>${item.kind === "video" ? "Shiko" : "Lexo"}</span></button>` : `<a class="chip" href="${item.link}" aria-label="Lexo">${icon("book")}<span>Lexo</span></a>`) : ""}
+        ${item.link && item.kind !== "ikona" ? (/^https?:/.test(item.link) ? `<button class="chip" data-act="open" aria-label="Hape">${icon(item.kind === "video" ? "play" : "book")}<span>${item.kind === "video" ? "Shiko" : "Lexo"}</span></button>` : `<a class="chip" href="${item.link}" aria-label="Lexo">${icon("book")}<span>Lexo</span></a>`) : ""}
         ${item.kind === "ikona" || /\/(ikonat_shqiptare|hyjlindesja|krishti|apostujt|eterit|festat)\//.test(item.img || item.photo || "") ? "" : `<button class="chip" data-act="share" aria-label="Ndaj">${icon("send")}<span>Ndaj</span></button>`}
       </div></article>`;
   }
@@ -17547,6 +17547,13 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       if (el.classList.contains("rub") && svcRubKeep((el.textContent || "").replace(/\s+/g, " ").trim())) return;
       el.classList.add("svc-nt");
     });
+    // etiketa e burimit («Nga Mujori», «Përlëshorja · Ting. IV»…) vetëm një herë për një varg himnesh me të njëjtin burim; titujt e rinisin
+    { let last = "";
+      $$(".okto-src, h2, h3, h4, h5, .okto-sub, .okto-gh, .lit-btn", root).forEach((el) => {
+        if (!el.classList.contains("okto-src")) { last = ""; return; }
+        const t = (el.textContent || "").replace(/\s+/g, " ").trim();
+        el.classList.toggle("src-dup", !!t && t === last); last = t;
+      }); }
     const kids = () => [...root.children];
     const tag = (lbl) => { const h = document.createElement("h3"); h.className = "blk-h svc-tone"; h.textContent = lbl; return h; };
     const prevReal = (el) => { let p = el.previousElementSibling; while (p && p.classList.contains("svc-nt")) p = p.previousElementSibling; return p; };

@@ -1727,3 +1727,6 @@ button, a, .btn, .chip, .tile, .ftile, .list-item, .nav-btn, .medal, .cal-c, .se
 
 /* 7.12.2026: vargu i hapur nga njoftimi / kërkimi theksohet qartë */
 .reader .verse.focus { background: color-mix(in srgb, var(--gold) 24%, transparent) !important; box-shadow: inset 3px 0 0 var(--gold); border-radius: 8px; }
+
+/* etiketa e burimit e përsëritur te himnet e njëpasnjëshme: vetëm e para duket */
+html:not(#x) body .svc-root .okto-src.src-dup { display: none !important; }
