@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Ikonat e ditës, vetë, në GitHub (pa laptop): e nis .github/workflows/ikonat.yml sipas orarit.
 
-1. Merr postimet e fundit të @_saintsoforthodoxy me Apify (sekreti APIFY_TOKEN te GitHub → Settings → Secrets).
+1. Merr postimet e fundit të @apostle_icons me Apify (sekreti APIFY_TOKEN te GitHub → Settings → Secrets).
 2. Çdo foto e re → img/apostujt/ig_<data>_UTC[_n].webp (i njëjti emër dhe kompresim si sinkronizimi në laptop).
 3. Çdo ikonë lidhet me ditën (ora e Shqipërisë), me shenjtorin e Sinaksarit dhe shënimin e Kalendarit,
    dhe shtohet te data/imazhet_MM.json, që aplikacioni e lexon drejt nga faqja.
@@ -22,7 +22,9 @@ DST = os.path.join(ROOT, "img", "apostujt")
 DATA = os.path.join(ROOT, "data")
 STATE = os.path.join(ROOT, "cloud", "gjendja_ikonat.json")
 BLOCK = os.path.join(ROOT, "cloud", "ikonat_hequra.json")   # ikona të hequra me dorë: nuk rikthehen
-PROFILES = ["_saintsoforthodoxy"]
+# @_saintsoforthodoxy u fshi nga Instagram-i (6.12.2026, «Profile does not exist"); ikonat e ditës vijnë nga @apostle_icons
+PROFILES = ["apostle_icons"]
+OLD_STATE = "_saintsoforthodoxy"   # vazhdohet nga postimi i fundit i marrë atje, pa dyfishime
 TOKEN = os.environ.get("APIFY_TOKEN", "").strip()
 UA = {"User-Agent": "Mozilla/5.0 (FjalaEShenjte; GitHub Actions)"}
 
@@ -144,7 +146,11 @@ def fetch(state, captions):
         except Exception as e:
             say(f"Apify @{prof}: {e.__class__.__name__} {getattr(e, 'code', '')}")
             continue
-        last = state.get(prof, "")
+        bad = [x for x in items if x.get("error")]
+        if bad and not any(x.get("timestamp") for x in items):
+            say(("::warning::" if os.environ.get("GITHUB_ACTIONS") else "") + f"Apify @{prof}: {bad[0].get('error')} · {bad[0].get('errorDescription', '')}")
+            continue
+        last = state.get(prof) or state.get(OLD_STATE, "")
         for it in sorted((x for x in items if x.get("timestamp")), key=lambda x: x["timestamp"]):
             ts = datetime.datetime.fromisoformat(it["timestamp"].replace("Z", "+00:00")).astimezone(datetime.timezone.utc).replace(tzinfo=None)
             iso = ts.isoformat()

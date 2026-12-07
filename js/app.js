@@ -727,7 +727,7 @@ function pickPhoto(it) {
         <div class="reel-rail">
           <button class="rail-btn${on ? " on" : ""}" data-act="like" aria-pressed="${on}" aria-label="Pëlqej">${icon(on ? "heart-fill" : "heart")}<span>Pëlqej</span></button>
           ${it.kind === "ungjilli" || it.kind === "psaltiri" ? `<a class="rail-btn" data-act="read" href="${it.link}" aria-label="Lexo të plotë">${icon("book")}<span>Lexo</span></a>` : ""}
-          <button class="rail-btn" data-act="share" aria-label="Ndaj">${icon("send")}<span>Ndaj</span></button>
+          ${/\/(ikonat_shqiptare|hyjlindesja|krishti|apostujt|eterit|festat)\//.test(it.photo || it.bg.url || "") ? "" : `<button class="rail-btn" data-act="share" aria-label="Ndaj">${icon("send")}<span>Ndaj</span></button>`}
         </div>
         <div class="burst" aria-hidden="true">${icon("heart-fill")}</div>
       </article>`;
@@ -910,7 +910,9 @@ function pickPhoto(it) {
       return Share.canvasBlob(c);
     }
 
+    const ICN_SH = /\/(ikonat_shqiptare|hyjlindesja|krishti|apostujt|eterit|festat)\//;
     async function open(it) {
+      if (ICN_SH.test(it.photo || "")) it = Object.assign({}, it, { photo: null });   // ikonat nuk ndahen
       item = it;
       $("#shareText").textContent = `“${it.text}”`;
       $("#shareRef").textContent = it.ref;
@@ -922,7 +924,8 @@ function pickPhoto(it) {
         it.photo = null;
         await load("imazhet");
         if (sharedPick) it.photo = sharedPick(it);
-        if (!it.photo) { const ims = ((data.imazhet && data.imazhet.images) || []).filter((im) => !isDayIcon(im) && okPhoto(im.file)); if (ims.length) it.photo = ims[rand(ims.length)].file; }
+        if (!it.photo) { const ims = ((data.imazhet && data.imazhet.images) || []).filter((im) => !isDayIcon(im) && okPhoto(im.file) && !ICN_SH.test(im.file)); if (ims.length) it.photo = ims[rand(ims.length)].file; }
+        if (it.photo && ICN_SH.test(it.photo)) it.photo = null;
       }
       photoReady = loadPhoto(it.photo);
       photoImg = await photoReady;
@@ -6964,7 +6967,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     if (!newsDoc || force || newsStale) { newsStale = false; newsDoc = normNews(await liveJson("lajme_bota", force)) || { items: [], sources: [] }; }
     return newsDoc;
   }
-  const domainOf = (u) => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
+  const domainOf = (u) => { try { const h = new URL(u).hostname.replace(/^www\./, ""); return /github\.io$|nelo1231|fjala-e-shenjte/i.test(h) ? "" : h; } catch (e) { return ""; } };
   const ago = (iso) => {
     if (!iso) return "";
     const m = Math.round((Date.now() - new Date(iso)) / 6e4);
@@ -7006,7 +7009,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const citeOf = (u) => {
       if (cite) return cite;
       let h = ""; try { h = new URL(u, location.href).hostname.replace(/^www\./, ""); } catch (_) {}
-      if (!h || h === location.hostname) return "";
+      if (!h || h === location.hostname || /github\.io$|nelo1231|fjala-e-shenjte|^(localhost|127\.0\.0\.1)$|androidplatform\.net$/i.test(h)) return "";
       return /orthodoxalbania|ngjallja/.test(h) ? KOASH_CITE : h;
     };
     const show = (dir) => {
@@ -18012,7 +18015,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   }, { passive: true });
 
   /* ---------- Përditësimet private të APK-së ---------- */
-  const APP_VERSION = "4.0.3";
+  const APP_VERSION = "4.0.4";
   const UPDATE_BASE = "https://nelo1231.github.io/fjala-e-shenjte-live";   // GitHub Pages; APK-ja te GitHub Releases
   // të rejat e çdo versioni: dalin te njoftimi i përditësimit (update.json → notes) dhe një herë pas instalimit
   const RELEASE_NOTES = { "4.0.1": ["Profili: faqe e re me pëlqimet, shënimet dhe foton tënde; Cilësimet janë brenda Profilit.", "Kreu: Reels dhe Video ortodokse që hapen menjëherë, në ekran të plotë.", "Rrëshqitje anash mes Thënieve, Lajmeve, Videove dhe Reels.", "Gazeta: faqosje e re si gazetë e shtypur.", "Shërbesat e ditës: andifonët sipas shenjtorit dhe himnet nga Mujori, edhe të dielave.", "Kinemaja: 42 filma e dokumentarë të rinj.", "Më i shpejtë dhe më i butë në çdo telefon."] };
@@ -18342,7 +18345,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   // datat e emrave të zgjedhura nga Sinaksari duhen edhe te urimet në Lexo
   if (Persons.all().length) setTimeout(() => loadSynaxAll().then(() => { const ns = $("#nameSlot"); if (ns && data.tipikoja) ns.innerHTML = nameDayBanner() + myNameDayHtml(); }), 2500);
   // fotot nuk ruhen dot veçmas (pa menu "Ruaj imazhin" / tërheqje): ndahen vetëm si foto + tekst + logo
-  const PHOTO_SEL = ".reel-bg, .reel, .ic-frame, .ic-img, .dc-photo, #sharePreview, img";
+  const PHOTO_SEL = ".reel-bg, .reel-fill, .reel, .ic-frame, .ic-img, .dc-photo, #sharePreview, img, .icv, .icv-img, .icv-bg, .icv-card, [data-ic], .icd-img, .ics-card, .jx-ic-img";
   document.addEventListener("contextmenu", (e) => { if (e.target.closest && e.target.closest(PHOTO_SEL)) e.preventDefault(); });
   document.addEventListener("dragstart", (e) => { if (e.target.closest && e.target.closest(PHOTO_SEL)) e.preventDefault(); });
   /* ---------- Lëvizja e butë dhe kujtimi i pozicionit ---------- */

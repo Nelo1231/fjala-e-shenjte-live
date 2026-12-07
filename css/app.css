@@ -1721,3 +1721,6 @@ button, a, .btn, .chip, .tile, .ftile, .list-item, .nav-btn, .medal, .cal-c, .se
 .lx-read + .lx-read { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); }
 .lx-read .eyebrow { text-align: center; }
 .lx-src {font-weight: 600; color: var(--ink-2); margin: 0 0 12px; font-size: 14px; }
+
+/* ikonat nuk ruhen e nuk ndahen: pa menu të gjatë të imazhit, pa përzgjedhje, pa tërheqje */
+.icv, .icv-img, .icv-bg, .icv-card, .icd-img, .ics-card, .jx-ic-img, [data-ic], .reel-bg, .reel-fill, .ic-img, .ic-frame, .dc-photo { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
