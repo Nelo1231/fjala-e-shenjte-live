@@ -4790,7 +4790,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     if (tok) {
       try { const [g, n] = await Promise.all([ghGet(AU_IDX), ghGet(AU_ND)]); auSetIdx(JSON.parse(g.text || '{"items":[]}')); auSetNd(JSON.parse(n.text || '{"items":[]}')); } catch (e) { /* mbetet kopja */ }
     } else await auSync(true);
-    if (auRoute() !== "autori-permbajtja") return;
+    if (auRoute().split("/")[0] !== "autori-permbajtja") return;
     const items = auItems().slice().sort((a, b) => String(b.at || "").localeCompare(String(a.at || ""))), nd = auNdItems().slice().reverse();
     const when = (x) => { const d = new Date(x); return isNaN(d) ? "" : d.toLocaleDateString("sq-AL"); };
     const opN = { fshi: "Fshehur", tekst: "Tekst i ndryshuar", shto: "Tekst i shtuar" };
@@ -4818,10 +4818,11 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       ${nd.length ? `<ul class="rr-list auc-list">${nd.map((a) => `<li class="glass"><span class="rr-dot au-dot"></span><span><b>${esc(opN[a.op] || a.op)}${a.r === "*" ? " · kudo" : ""}</b><small>${esc(a.s || "")}${a.x ? " → " + esc(shortText(a.x, 60)) : ""}</small><small>${a.r === "*" ? "" : `<a href="#/${esc(a.r)}">#/${esc(a.r)}</a> · `}${esc(when(a.at))}</small></span>
           ${tok ? `<button class="icon-btn small" type="button" data-audel="${esc(a.id)}" aria-label="Rikthe">${icon("refresh")}</button>` : ""}</li>`).join("")}</ul>` : ""}`;
     const F = $("#aucF"), st = $(".auc-stat", F), pv = $("#aucPv"), sb = $("button[type=submit]", F), ti = $("#aucTi");
+    { const want = auRoute().split("/")[1], fu = $("#aucFu"); if (want && AU_FUSHA.some((x) => x[0] === want)) fu.value = want; }   // #/autori-permbajtja/veprat → «Ku del» i zgjedhur
     const show = (doc, err) => {
       auDoc = doc || null;
       st.hidden = !doc && !err;
-      st.innerHTML = err ? `<p class="auc-warn">${esc(err)}</p>` : doc ? `<p>✓ ${doc.stats.items} kapituj · ${doc.stats.blocks} paragrafë${doc.stats.sections > 1 ? ` · ${doc.stats.sections} pjesë` : ""}</p>${(doc.warn || []).map((w) => `<p class="auc-warn">${esc(w)}</p>`).join("")}` : "";
+      st.innerHTML = err ? `<p class="auc-warn">${esc(err)}</p>` : doc ? `<p>✓ ${doc.stats.items} kapituj · ${doc.stats.blocks} paragrafë${doc.stats.hymns > 0 ? ` · ${doc.stats.hymns} himne` : ""}${doc.stats.sections > 1 ? ` · ${doc.stats.sections} pjesë` : ""}</p>${(doc.warn || []).map((w) => `<p class="auc-warn">${esc(w)}</p>`).join("")}` : "";
       if (doc && doc.title && !ti.value.trim()) ti.value = doc.title;
       pv.disabled = !doc; sb.disabled = !doc || !tok;
     };
@@ -5649,7 +5650,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   async function viewIcon(sub, mmArg) {
     freeIcons();
     const today = isoDay2(new Date());
-    const head = (extra) => `<header class="page-head"><a class="back-btn" href="${sub === "datat" ? "#/ikona" : "#/lexo"}" aria-label="Kthehu">${icon("back")}</a><h1>${sub === "datat" ? "Të gjitha ditët" : "Ikona e ditës"}</h1>${extra || ""}</header>`;
+    const head = (extra) => `<header class="page-head"><a class="back-btn" href="${sub === "datat" ? "#/ikona" : "#/lexo"}" aria-label="Kthehu">${icon("back")}</a><h1>${sub === "datat" ? "Të gjitha ditët" : "Ikona e ditës"}</h1>${authorOK() ? `<a class="icon-btn" href="#/autori-admin/ikonat/${today}" aria-label="Posto ikona">${icon("plus")}</a>` : ""}${extra || ""}</header>`;
     listPane.innerHTML = head() + `<div class="icv-wait"><span class="icv-spin"></span></div>`;
     mainPane.innerHTML = emptyMain();
     setMode("list");
@@ -5675,7 +5676,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       enter(listPane); return;
     }
     const k = L.days[0], dayList = L.groups[k];
-    listPane.innerHTML = head(`<a class="icon-btn" href="#/ikona/datat/${L.mm}" aria-label="Të gjitha ditët">${icon("calendar")}</a>`) + `
+    listPane.innerHTML = head() + `
       <section class="ics-wrap">
         <p class="ic-date ic-date-top">${esc(fmtDay(k))}${k === today ? " · sot" : ""}</p>
         <button data-fluid-stack data-artwork="sacred" data-fluid-kind="gallery" class="ics" id="icStack" aria-label="Hap ikonat">
@@ -13365,7 +13366,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const marks = kd ? [kd.lit ? "✝ Liturgji Hyjnore" : "", kd.f === "#" ? "# Vaj, verë, peshk" : kd.f === "*" ? "* Vaj e verë" : kd.k ? "Ditë kreshme" : "", kd.free ? "Hahen të gjitha" : ""].filter(Boolean) : [];
     listPane.innerHTML = `
       <header class="page-head"><a class="back-btn" href="#/shpirti" aria-label="Kthehu">${icon("back")}</a><h1>Kalendari</h1>
-        <a class="icon-btn" href="#/viti" aria-label="Rrota e vitit">${pcSvg("ixstar", "ib-pc")}</a><a class="icon-btn" href="#/kalendari" aria-label="Sot">${icon("calendar")}</a></header>
+        <a class="icon-btn" href="#/viti" aria-label="Rrota e vitit">${pcSvg("ixstar", "ib-pc")}</a>${!mStr || date.toDateString() === now.toDateString() ? "" : `<a class="icon-btn" href="#/kalendari" aria-label="Sot">${icon("calendar")}</a>`}</header>
       <section class="cal kal-cal">
         <header class="cal-head">${mo > 0 ? `<a class="icon-btn" href="#/kalendari/${mo}/1" aria-label="Muaji i mëparshëm">${icon("back")}</a>` : "<span></span>"}
           <h3>${MUAJ[mo]} ${y}</h3>${mo < 11 ? `<a class="icon-btn" href="#/kalendari/${mo + 2}/1" aria-label="Muaji tjetër"><svg style="transform:scaleX(-1)"><use href="#i-back"/></svg></a>` : "<span></span>"}</header>
@@ -17029,7 +17030,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       const b = await load(file);
       return [who, sub, ((b && b.sections[0] && b.sections[0].items) || []).map((it, k) => { const [n, t] = it.title.split(" · "); return [`${file}/0/${k}`, t || n, t ? n.replace(/^Mësimi\s+/, "") : ""]; })];
     }));
-    listPane.innerHTML = `<header class="page-head"><a class="back-btn" href="#/lexo" aria-label="Kthehu">${icon("back")}</a><h1>Veprat e Etërve</h1></header>
+    listPane.innerHTML = `<header class="page-head"><a class="back-btn" href="#/lexo" aria-label="Kthehu">${icon("back")}</a><h1>Veprat e Etërve</h1>${authorOK() ? `<a class="icon-btn" href="#/autori-permbajtja/veprat" aria-label="Shto tekst">${icon("plus")}</a>` : ""}</header>
       ${rows.map(([who, sub, ls], i) => `<details class="vp-auth vp-fold" data-vp="${i}"${store.get("vp.open", -1) === i ? " open" : ""}><summary class="vp-h"><i>☦</i><span><b>${esc(who)}</b><small>${esc(sub)} · ${ls.length} ${ls.length === 1 ? "pjesë" : "pjesë"}</small></span><em class="vp-chev">›</em></summary>
         <nav class="kl-list" data-fluid-group>${ls.map(([k, t, n]) => `<a class="kl-i${n ? " vp-n" : ""}" href="#/${k}">${n ? `<em>${esc(n)}</em>` : icon("book")}<span>${esc(t)}</span><i>›</i></a>`).join("")}</nav></details>`).join("")}`;
     enter(listPane); mainPane.innerHTML = emptyMain(); setMode("list");
@@ -17076,7 +17077,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     setNav("lexo");
     if (!$(".svc-hub", listPane)) {
       const [title, list] = LEXO_GROUPS.sherbesat;
-      listPane.innerHTML = `<header class="page-head"><a class="back-btn" href="#/lexo" aria-label="Kthehu">${icon("back")}</a><h1>${esc(title)}</h1></header>
+      listPane.innerHTML = `<header class="page-head"><a class="back-btn" href="#/lexo" aria-label="Kthehu">${icon("back")}</a><h1>${esc(title)}</h1>${authorOK() ? `<a class="icon-btn" href="#/autori-permbajtja/sherbesat" aria-label="Shto tekst">${icon("plus")}</a>` : ""}</header>
         <div class="svc-hub">${["Sot", "Shërbesat", "Librat"].map((g) => `<h2 class="hub-h">${{ Sot: "Sot", Shërbesat: "Shërbesat e përhershme", Librat: "Librat e Kishës" }[g]}</h2>${doorsHtml(list.filter((x) => x[4] === g))}`).join("")}
         <h2 class="section-title lib-h">Librat liturgjikë</h2>
         <form class="fb-find" onsubmit="return false"><input type="search" placeholder="Kërko një libër ose shërbesë…" aria-label="Kërko te librat liturgjikë"></form>
@@ -17628,6 +17629,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       .replace(/\bPrelati ose Prifti\b/g, "Prifti").replace(/\bprelati ose prifti\b/g, "prifti");
     const parts = blocks.map((b, i) => {
       if (b.t === "ap") return auParaHtml(b, `data-i="${i}" tabindex="0" role="button"`);   // tekstet e autorit, ashtu siç janë
+      if (b.t === "rb") return `<p class="blk-rubric">${esc(b.x)}</p>`;   // rubrikë himni (Tropari, Tingulli 4…) nga Word-i
+      if (b.t === "vg") return `<p class="verse blk-verse" data-i="${i}" tabindex="0" role="button">${esc(b.x)}</p>`;   // «Varg: …» nga Word-i
       if (b.pr && !priest) return "";          // vetëm kur ka prift
       if (b.np && priest) return "";           // vetëm kur nuk ka prift
       if (!priest && b.t === "rubric" && /prift|dhjak|prelat/i.test(b.x)) return "";   // pa prift: pa shënimet për klerikët
@@ -18215,7 +18218,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   }, { passive: true });
 
   /* ---------- Përditësimet private të APK-së ---------- */
-  const APP_VERSION = "4.0.5";
+  const APP_VERSION = "4.0.6";
   const UPDATE_BASE = "https://nelo1231.github.io/fjala-e-shenjte-live";   // GitHub Pages; APK-ja te GitHub Releases
   // të rejat e çdo versioni: dalin te njoftimi i përditësimit (update.json → notes) dhe një herë pas instalimit
   const RELEASE_NOTES = { "4.0.1": ["Profili: faqe e re me pëlqimet, shënimet dhe foton tënde; Cilësimet janë brenda Profilit.", "Kreu: Reels dhe Video ortodokse që hapen menjëherë, në ekran të plotë.", "Rrëshqitje anash mes Thënieve, Lajmeve, Videove dhe Reels.", "Gazeta: faqosje e re si gazetë e shtypur.", "Shërbesat e ditës: andifonët sipas shenjtorit dhe himnet nga Mujori, edhe të dielave.", "Kinemaja: 42 filma e dokumentarë të rinj.", "Më i shpejtë dhe më i butë në çdo telefon."] };

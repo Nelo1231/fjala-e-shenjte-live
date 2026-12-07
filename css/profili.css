@@ -117,7 +117,9 @@ html .pf-ndate a { color: var(--pf-gold); }
 /* =====================================================================
    CILËSIMET — lista të grupuara, rreshta kompaktë me ikonë dhe vlerë
    ===================================================================== */
-html .pfs { display: grid; gap: 18px; padding-bottom: 12px; }
+html .pfs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding-bottom: 12px; }
+/* asnjë rresht i gjatë nuk e zgjeron faqen përtej ekranit: anët nuk priten */
+html .pfs > *, html .pfs-list, html .pfs-row, html .pfs-fold-in { min-width: 0; max-width: 100%; }
 html .pfs-h { margin: 0 0 6px 6px; font: 600 12px/1 var(--pf-ui); letter-spacing: .09em; text-transform: uppercase; color: var(--pf-gold); }
 html .pfs-list { border-radius: 16px; background: var(--pf-card); border: 1px solid var(--pf-line); overflow: hidden; }
 html .pfs-list > * + * { border-top: 1px solid var(--pf-line); }

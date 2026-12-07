@@ -85,7 +85,7 @@
     ["ikonat", "Ikonat e ditës", "image", "#9a6b2f"],
     ["kartat", "Kartat dhe titujt", "list", "#8a5a83"],
     ["programi", "Programi dhe njoftimet", "calendar", "#2f6f86"],
-    ["permbajtja", "Libra · Redakto kudo", "book", "#4f6b3a"],
+    ["permbajtja", "Tekste nga Word · Redakto kudo", "book", "#4f6b3a"],
     ["fshehur", "Të fshehurat", "lock", "#5d5a55"],
     ["historiku", "Historiku", "refresh", "#7b6a3a"],
     ["github", "Lidhja me GitHub", "gear", "#33383d"],
@@ -573,7 +573,7 @@
     if (id === "ikonat") { const k = cur().ikona || {}; const n = (k.add || []).length; return n ? `${n} të shtuara` : "Posto, rendit, fshih"; }
     if (id === "historiku") return "Rikthe një version";
     if (id === "programi") return "Shërbesat, ndryshimet, njoftimet";
-    if (id === "permbajtja") return "Libra, njoftime, tekste kudo";
+    if (id === "permbajtja") return "Etërit, himne, libra";
     if (id === "github") { const w = ls(K_WHO); return !tok() ? "Vendos tokenin" : w && w.login ? "Lidhur si " + w.login : "Tokeni i ruajtur"; }
     const ns = Object.keys(DS).filter((n) => DS[n].sec === id);
     let a = 0, e = 0;
@@ -891,8 +891,8 @@
       <div id="ikL"><p class="adm-empty">Po lexohen…</p></div>
       <form class="adm-ik-add" id="ikF"><h3>Shto një ikonë</h3>
         <label class="adm-f"><span>Shenjtori / festa</span><input id="ikT" type="text" placeholder="p.sh. Profeti Sofonia" required></label>
-        <label class="adm-f"><span>Foto</span><input id="ikP" type="file" accept="image/*" required></label>
-        <button class="btn primary" type="submit">${icon("plus")}<span>Shto te kjo ditë</span></button></form>`);
+        <label class="adm-f"><span>Fotot</span><input id="ikP" type="file" accept="image/*" multiple required></label>
+        <button class="btn primary" type="submit">${icon("plus")}<span>Posto te kjo ditë</span></button></form>`);
     lp.querySelector("#ikD").onchange = (e) => { location.hash = `${ROOT}/ikonat/${e.target.value}`; };
     const box = lp.querySelector("#ikL");
     let L = [];
@@ -915,14 +915,21 @@
     paint();
     lp.querySelector("#ikF").onsubmit = async (e) => {
       e.preventDefault();
-      const f = lp.querySelector("#ikP").files[0], t = lp.querySelector("#ikT").value.trim(); if (!f || !t) return;
+      // disa foto njëherësh, të gjitha me të njëjtin titull; publikohen menjëherë
+      const fs = [...lp.querySelector("#ikP").files], t = lp.querySelector("#ikT").value.trim(); if (!fs.length || !t) return;
       const btn = e.target.querySelector("button"); btn.disabled = true;
+      let n = 0;
       try {
-        const file = await takePhoto(f), v = { id: "ik" + uid(), file, dita, shenjtori: t };
-        pushOp({ o: "ikShto", v, s: `Shto ikonën: ${short(t, 40)} (${fmtDate(dita)})` });
-        L.unshift({ file: imgUrl(file), adm: v.id, dita, shenjtori: t }); pushOp({ o: "ikRend", dita, ids: L.map(ikId), s: `Renditja e ikonave: ${fmtDate(dita)}` });
-        e.target.reset(); toast("U shtua në draft"); paint();
-      } catch (er) { toast("Foto nuk u lexua"); } finally { btn.disabled = false; }
+        for (const f of fs) {
+          try {
+            const file = await takePhoto(f), v = { id: "ik" + uid(), file, dita, shenjtori: t };
+            pushOp({ o: "ikShto", v, s: `Shto ikonën: ${short(t, 40)} (${fmtDate(dita)})` });
+            L.splice(n, 0, { file: imgUrl(file), adm: v.id, dita, shenjtori: t }); n++;
+          } catch (er) { toast("Një foto nuk u lexua"); }
+        }
+        if (n) { pushOp({ o: "ikRend", dita, ids: L.map(ikId), s: `Renditja e ikonave: ${fmtDate(dita)}` }); e.target.reset(); paint(); haptic(12); }
+        if (n && tok()) publish(false); else if (n) toast("U ruajt në draft · për ta publikuar vendos tokenin te «Lidhja me GitHub»");
+      } finally { btn.disabled = false; }
     };
   }
 

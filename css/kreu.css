@@ -148,3 +148,6 @@ html.kr-clean body .nreel .nr-ctl > button { pointer-events: none !important; }
 /* vija e kohës poshtë: vetëm bashkë me kontrollet; djathtas e lirë (logoja e YouTube-it, shiriti anësor) */
 html:not(#x) body .nreel .nr-vid .nr-seek { opacity: 0 !important; pointer-events: none !important; transition: opacity .18s ease; padding-right: 60px; }
 html:not(#x) body .nreel.ctl-on .nr-vid .nr-seek { opacity: 1 !important; pointer-events: auto !important; }
+
+/* një buton play i vetëm: YouTube-i ka të vetin në mes; prekja e videos e ndal/nis */
+html:not(#x) body .nreel .nr-ctl > .nr-pp { display: none !important; }

@@ -343,7 +343,7 @@
 
   function renderSrc() {
     const names = state.mode === "mix" ? Object.values(STATIONS) : [STATIONS[state.mode]];
-    $("musicSrc").innerHTML = names.map((st) => `<a href="https://www.youtube.com/channel/${st.channel}" target="_blank" rel="noopener">${st.name}</a>`).join(" · ");
+    $("musicSrc").innerHTML = names.map((st) => st.channel ? `<a href="https://www.youtube.com/channel/${st.channel}" target="_blank" rel="noopener">${st.name}</a>` : `<span>${st.name}</span>`).join(" · ");
   }
 
   function openSheet() { $("musicSheet").hidden = false; $("musicDisc").classList.add("big"); loadApi(); emit(); }
