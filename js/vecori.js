@@ -289,7 +289,6 @@
         <span class="vc-cont-b"><small>Vazhdo leximin</small><b>${E(e.t)}</b><em>${E([e.k, e.s].filter(Boolean).join(" · "))}</em>
         <span class="vc-bar" aria-hidden="true"><i style="width:${Math.max(3, e.p || 0)}%"></i></span></span><i class="vc-chev">›</i></button>` : ""}
       <nav class="vc-quick" aria-label="Leximi im">
-        <a href="#/kerko">${ic("search")}<span>Kërko</span></a>
         <a href="#/plani">${ic("calendar")}<span>${P ? (s.end ? "Plani ✓" : `Plani ${s.cur + 1}/${P.days}`) : "Plani"}</span></a>
         <a href="#/shenjuesit">${ic("bookmark")}<span>Shenjuesit${nb ? ` <small>${nb}</small>` : ""}</span></a>
         ${hs.length > 1 ? `<a href="#/vazhdo">${ic("clock")}<span>Leximet</span></a>` : ""}

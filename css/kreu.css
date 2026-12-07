@@ -105,3 +105,35 @@ html body .nreel.is-vid:not(.vert) .reel-rail .rail-btn[data-nr="fs"] { display:
 .reader.sun-body .okto-st > .okto-src, .reader.sun-body .tip-men > .okto-src { display: flex !important; justify-content: center; align-items: center; gap: 6px; text-align: center !important; width: 100%; }
 .reader.sun-body .tip-men, .reader.sun-body .tip-men p { text-align: center !important; text-align-last: center; }
 .reader.sun-body details.okto > summary, .reader.sun-body details.psg > summary { justify-content: center; text-align: center; }
+
+/* ===== 7.12.2026 (autori): Video / Reels — videoja e mprehtë, sfondi me ngjyrat e saj; kontrollet me një prekje ===== */
+/* sfondi pas lojtësit: kopertina e videos e turbullt (një shtresë statike, pa animacion); videoja vetë pa maskë, pa filtër */
+html body .nreel.is-vid .nr-amb { position: absolute; inset: -20%; z-index: 0; pointer-events: none; background: #000 50% 50% / cover no-repeat;
+  filter: blur(40px) saturate(1.3) brightness(.55); }
+html:not(#x) body .nreel.is-vid:not(.horiz) .nr-vid { background: transparent; }
+html:not(.vfs):not(#x) body .nreel.horiz:not(.vert) .nr-vid:not(:fullscreen) { -webkit-mask-image: none !important; mask-image: none !important; box-shadow: 0 18px 60px rgba(0, 0, 0, .45); }
+/* reels: lojtësi zë vetëm kutinë 9:16 (si kopertina), rreth saj duken ngjyrat e videos */
+html:not(.vfs) body .nreel.vert .nr-vid:not(:fullscreen) iframe { position: absolute; left: 0; right: 0; top: 0; bottom: 0; margin: auto;
+  width: min(100%, calc(var(--rh, 100vh) * .5625)); height: min(100%, calc(var(--rw, 100vw) * 1.7778)); }
+/* pa kërcim: butoni «luaj» i kartës, kopertina dhe videoja kanë të njëjtën qendër (mesi i ekranit) që në kuadrin e parë */
+html body .nreel.is-vid:not(.show-txt) .nr-play { top: 50%; }
+html:not(.vfs) body .nreel.horiz:not(.vert):not(.show-txt) .nr-vid:not(:fullscreen) { top: 50% !important; }
+/* shtypja e përgjithshme e butonave (scale .92 me sustë) nuk vlen mbi video: butoni «luaj» nuk lëviz, shtresa e prekjes nuk ngec */
+html body .nreel .nr-play, html body .nreel .nr-play:active { transform: translate(-50%, -50%) !important; transition: none !important; }
+html body .nreel .nr-vid .nr-tap, html body .nreel .nr-vid .nr-tap:active { transform: none !important; transition: background-color .18s ease !important; }
+/* kontrollet: luaj/ndalo në mes, ±10 s anash; dalin me një prekje (ctl-on, 3 s); kur videoja është ndalur mbetet vetëm «Luaj» */
+html:not(#x) body .nreel .nr-ctl, html:not(#x) body .nr-vid:fullscreen > .nr-ctl, html:not(#x) body .nr-vid:-webkit-full-screen > .nr-ctl { display: flex !important; }
+html body .nreel .nr-ctl { align-items: center; gap: 30px; opacity: 1; pointer-events: none; transition: none; }
+html body .nreel .nr-ctl > button { opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .08s ease; }
+html body .nreel.ctl-on .nr-ctl > button, html body .nreel .nr-vid.paused .nr-ctl > .nr-pp { opacity: 1; pointer-events: auto; }
+html body .nreel .nr-ctl > button:active { transform: scale(.92); }
+html body .nreel .nr-ctl .nr-skip, .nreel .nr-pp { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(0, 0, 0, .4); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
+.nreel .nr-pp { position: relative; width: 70px; height: 70px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #fff; -webkit-tap-highlight-color: transparent; }
+.nreel .nr-pp svg { grid-area: 1 / 1; width: 34px; height: 34px; }
+.nreel .nr-pp .i-pa, .nreel .nr-vid.pl .nr-pp .i-pl { display: none; }
+.nreel .nr-vid.pl .nr-pp .i-pa { display: block; }
+html body .nreel.ctl-on .nr-vid .nr-tap { background-color: rgba(0, 0, 0, .16); }
+html.kr-clean body .nreel .nr-ctl > button { pointer-events: none !important; }
+/* vija e kohës poshtë: vetëm bashkë me kontrollet; djathtas e lirë (logoja e YouTube-it, shiriti anësor) */
+html:not(#x) body .nreel .nr-vid .nr-seek { opacity: 0 !important; pointer-events: none !important; transition: opacity .18s ease; padding-right: 60px; }
+html:not(#x) body .nreel.ctl-on .nr-vid .nr-seek { opacity: 1 !important; pointer-events: auto !important; }

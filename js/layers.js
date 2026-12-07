@@ -142,8 +142,8 @@
           o.w.classList.remove("ax-new"); o.w.classList.add("ax-out"); o.w.style.animation = "none"; place(o);
           const kf = it.rect ? [{ clipPath: "inset(0px 0px 0px 0px round 0px)", opacity: 1 }, { clipPath: insetTo(it.rect, o.r), opacity: 1, offset: .8 }, { clipPath: insetTo(it.rect, o.r), opacity: 0 }]
             : [{ transform: "none" }, { transform: "translateY(100%)" }];
-          const a = anim(o.w, kf, { duration: 200, easing: IN, fill: "forwards" });
-          const t = setTimeout(() => o.w.remove(), 450);
+          const a = anim(o.w, kf, { duration: 170, easing: IN, fill: "forwards" });
+          const t = setTimeout(() => o.w.remove(), 360);
           if (a) a.finished.then(() => { clearTimeout(t); o.w.remove(); }, () => {});
         }
       }
@@ -155,13 +155,13 @@
   function pageIn(P, r) {
     if (pin) { try { pin.cancel(); } catch (e) { /* */ } }
     const pr = P.getBoundingClientRect();          // një lexim i vetëm, para çdo shkrimi
-    if (lite()) {
+    if (lite() || coarse.matches) {   // telefonat: vetëm transform (pa clip-path që rivizaton faqen në çdo kuadër)
       const ox = r ? r.x + r.w / 2 - pr.left : pr.width / 2, oy = r ? Math.min(r.y + r.h / 2 - pr.top, innerHeight - pr.top) : pr.height * .7, o = `${ox.toFixed(0)}px ${oy.toFixed(0)}px`;
-      pin = anim(P, [{ transform: "scale(.93)", transformOrigin: o }, { transform: "none", transformOrigin: o }], { duration: 160, easing: OUT });
+      pin = anim(P, [{ transform: "scale(.94)", transformOrigin: o }, { transform: "none", transformOrigin: o }], { duration: 150, easing: OUT });
     } else {
       const H = Math.min(pr.height, innerHeight - pr.top);
       const b = r || { x: pr.left + pr.width * .1, y: pr.top + H * .7, w: pr.width * .8, h: H * .3 };
-      pin = anim(P, [{ clipPath: insetTo(b, pr) }, { clipPath: "inset(0px 0px 0px 0px round 0px)" }], { duration: 220, easing: OUT });
+      pin = anim(P, [{ clipPath: insetTo(b, pr) }, { clipPath: "inset(0px 0px 0px 0px round 0px)" }], { duration: 190, easing: OUT });
     }
     const a = pin;
     if (a) a.finished.then(() => { if (pin === a) pin = null; rest(); }, () => {}); else rest();
@@ -176,8 +176,8 @@
     want = false;
     if (backTo) {
       const it = backTo; backTo = null;
-      if (P) requestAnimationFrame(() => { P.scrollTop = it.scroll; });
-      if (P && backIn) anim(P, [{ transform: "translateY(-8px) scale(.97)", transformOrigin: "50% 0" }, { transform: "none", transformOrigin: "50% 0" }], { duration: 150, easing: OUT });
+      if (P) { if (it.scroll) P.scrollTop = it.scroll; requestAnimationFrame(() => { P.scrollTop = it.scroll; }); }
+      if (P && backIn) anim(P, [{ transform: "translateY(-6px) scale(.975)", transformOrigin: "50% 0" }, { transform: "none", transformOrigin: "50% 0" }], { duration: 130, easing: OUT });
       if (it.sheets && it.sheets.length) { const n = Math.min(depthOf(), it.sheets.length); for (let i = 0; i < n; i++) openSheet(it.sheets[i], null, true); }
     }
     backIn = false;
@@ -206,9 +206,9 @@
     el.querySelector(".ax-x").addEventListener("click", dismiss);
     const moving = !instant && !still();
     if (spec.items) fill(me, spec, instant, true); else center(me);
-    if (under) { under.el.style.transform = UNDER; if (moving) anim(under.el, [{ transform: "none" }, { transform: UNDER }], { duration: 200, easing: OUT }); }
+    if (under) { under.el.style.transform = UNDER; if (moving) anim(under.el, [{ transform: "none" }, { transform: UNDER }], { duration: 160, easing: OUT }); }
     if (moving) pour(me);
-    setTimeout(() => focusFirst(me), 220);
+    setTimeout(() => focusFirst(me), 170);
     return me;
   }
   const focusFirst = (me) => { const f = me.el.querySelector(".ax-sub"); if (f && !me.dead && sheets[sheets.length - 1] === me && !me.el.contains(D.activeElement)) f.focus({ preventScroll: true }); };
@@ -253,30 +253,30 @@
     if (!me.pushed) { me.pushed = true; history.pushState(Object.assign({}, history.state, { axs: sheets.indexOf(me) + 1 }), "", location.href); }
     const top0 = me.top; center(me);
     if (!instant && !still()) {
-      if (!first && top0 != null && Math.abs(top0 - me.top) > 1) keep(me, anim(el, [{ translate: `0 ${(top0 - me.top).toFixed(1)}px` }, { translate: "0 0" }], { duration: 160, easing: OUT }));
+      if (!first && top0 != null && Math.abs(top0 - me.top) > 1) keep(me, anim(el, [{ translate: `0 ${(top0 - me.top).toFixed(1)}px` }, { translate: "0 0" }], { duration: 130, easing: OUT }));
       subsIn(me, first);
     }
     if (!first) focusFirst(me);
   }
   // nënkategoritë lindin nga karta njëra pas tjetrës (vetëm transform); te html.lite lëviz vetëm grupi si një
   function subsIn(me, first) {
-    if (lite()) { if (!first) keep(me, anim(me.el.querySelector(".ax-sh-g"), [{ transform: "translateY(10px) scale(.97)" }, { transform: "none" }], { duration: 140, easing: OUT })); return; }
+    if (lite()) { if (!first) keep(me, anim(me.el.querySelector(".ax-sh-g"), [{ transform: "translateY(10px) scale(.97)" }, { transform: "none" }], { duration: 120, easing: OUT })); return; }
     const subs = [...me.el.querySelectorAll(".ax-sub")].slice(0, 16), c = me.cr;
     const rs = subs.map((x) => x.getBoundingClientRect());     // të gjitha leximet bashkë, pastaj vetëm animacione
     const sx = c ? c.left + c.width / 2 : innerWidth / 2, sy = c ? c.top + c.height / 2 : me.top + 40;
     subs.forEach((x, i) => {
       const r = rs[i]; if (r.top > innerHeight) return;
       const dx = (sx - r.left - r.width / 2) * .85, dy = (sy - r.top - r.height / 2) * .85;
-      keep(me, anim(x, [{ transform: `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(.4)` }, { transform: "none" }], { duration: 180, delay: Math.min(40, i * 8), easing: POUR, fill: "backwards" }));
+      keep(me, anim(x, [{ transform: `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(.4)` }, { transform: "none" }], { duration: 150, delay: Math.min(24, i * 6), easing: POUR, fill: "backwards" }));
     });
   }
   // shtresa lind nga karta: velloja errësohet, sipërfaqja rritet nga pika e kartës
   function pour(me) {
     const el = me.el, c = me.cr, L = lite();
-    me.veilA = keep(me, anim(me.veil, [{ opacity: 0 }, { opacity: 1 }], { duration: L ? 120 : 180, easing: "ease-out" }));
-    if (L) { me.main = keep(me, anim(el, [{ transform: "translateY(16px) scale(.94)" }, { transform: "none" }], { duration: 150, easing: OUT })); return; }
+    me.veilA = keep(me, anim(me.veil, [{ opacity: 0 }, { opacity: 1 }], { duration: L ? 110 : 140, easing: "ease-out" }));
+    if (L) { me.main = keep(me, anim(el, [{ transform: "translateY(16px) scale(.94)" }, { transform: "none" }], { duration: 140, easing: OUT })); return; }
     el.style.transformOrigin = c ? `${(c.left + c.width / 2 - 12).toFixed(0)}px ${(c.top + c.height / 2 - me.top).toFixed(0)}px` : "50% 30%";   // qendra e rrethit (srcBox)
-    me.main = keep(me, anim(el, [{ transform: "scale(.9)" }, { transform: "none" }], { duration: 200, easing: OUT }));
+    me.main = keep(me, anim(el, [{ transform: "scale(.9)" }, { transform: "none" }], { duration: 170, easing: OUT }));
   }
   // kapsula që s'u bë listë hiqet pa gjurmë (nuk ka hyrë në histori)
   function drop(me) {
@@ -291,17 +291,17 @@
     if (prev) {
       prev.el.classList.remove("behind");
       const t = prev.el.style.transform; prev.el.style.transform = "";
-      if (t && !instant && !still()) anim(prev.el, [{ transform: t }, { transform: "none" }], { duration: 170, easing: OUT });
+      if (t && !instant && !still()) anim(prev.el, [{ transform: t }, { transform: "none" }], { duration: 140, easing: OUT });
     }
     const kill = () => { s.el.remove(); s.veil.remove(); };
     if (instant || still()) { kill(); return; }
     s.el.style.pointerEvents = "none"; s.veil.style.pointerEvents = "none";
     const outs = [];
-    for (const a of s.anims) if (a.playState === "running") { a.playbackRate = -1.6; outs.push(a); }   // në mes të hapjes: kthehet nga aty ku është
-    const L = lite(), ms = L ? 120 : 170;
+    for (const a of s.anims) if (a.playState === "running") { a.playbackRate = -2; outs.push(a); }   // në mes të hapjes: kthehet nga aty ku është
+    const L = lite(), ms = L ? 110 : 130;
     if (!s.main || s.main.playState !== "running") outs.push(anim(s.el, [{ transform: "none", opacity: 1 }, { transform: L ? "translateY(12px) scale(.96)" : "scale(.9)", opacity: 0 }], { duration: ms, easing: IN, fill: "forwards" }));
     if (!s.veilA || s.veilA.playState !== "running") outs.push(anim(s.veil, [{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: "linear", fill: "forwards" }));
-    const t = setTimeout(kill, 420);
+    const t = setTimeout(kill, 320);
     Promise.all(outs.filter(Boolean).map((a) => a.finished.catch(() => {}))).then(() => { clearTimeout(t); kill(); });
   }
   function closeAll(instant) { while (sheets.length) closeTop(instant); }
