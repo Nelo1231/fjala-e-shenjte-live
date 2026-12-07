@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-07T21:06:41.625Z",
+ "updated": "2026-12-07T21:09:53.281Z",
  "lajme": [],
  "ds": {},
  "karta": {},
@@ -18,10 +18,17 @@
     "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxdrgbpli6vc.jpg",
     "dita": "2026-12-07",
     "shenjtori": "Shën Ambrozi"
+   },
+   {
+    "id": "ikmxdrkfrn9f50",
+    "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxdrkfrkf635.jpg",
+    "dita": "2026-12-07",
+    "shenjtori": "Shën Ambrozi"
    }
   ],
   "order": {
    "2026-12-07": [
+    "ikmxdrkfrn9f50",
     "ikmxdrgbqch8as",
     "ikmxdrflmsa0gh"
    ]
