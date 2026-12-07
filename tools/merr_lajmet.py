@@ -277,6 +277,13 @@ SOURCES = [
      "url": "https://www.archons.org/feed", "per": 20},
     {"id": "goa_2", "name": "Kryepiskopata e Amerikës · Orthodox Times", "home": "https://orthodoxtimes.com/category/archdiocese-of-america/", "grp": "patr", "lang": "en", "kind": "rss",
      "url": "https://orthodoxtimes.com/category/archdiocese-of-america/feed/", "per": 30},
+    # të shtuara 7.12.2026: faqe zyrtare kanonike me RSS (anglisht: përkthehen offline si të tjerat)
+    {"id": "ant_na", "name": "Antiochian Orthodox Christian Archdiocese of North America", "home": "https://www.antiochian.org/", "grp": "patr", "lang": "en", "kind": "rss",
+     "url": "https://www.antiochian.org/api/antiochian/HomePageNewsRss", "per": 25, "pages": 1},
+    {"id": "oca_south", "name": "OCA · Diocese of the South", "home": "https://www.dosoca.org/", "grp": "bota", "lang": "en", "kind": "rss",
+     "url": "https://www.dosoca.org/feed", "per": 15},
+    {"id": "ocn", "name": "Orthodox Christian Network (myOCN)", "home": "https://www.myocn.com/", "grp": "studime", "lang": "en", "kind": "rss",
+     "url": "https://www.myocn.com/feed/", "per": 20},
     {"id": "ot_main", "name": "Orthodox Times · Kryesore", "home": "https://orthodoxtimes.com/", "grp": "bota", "lang": "en", "kind": "rss",
      "url": "https://orthodoxtimes.com/feed/", "per": 30},
     {"id": "orthinfo_main", "name": "Orthodoxia.info · Kryesore", "home": "https://orthodoxia.info/", "grp": "bota", "lang": "en", "kind": "rss",
@@ -396,7 +403,13 @@ def parse_date(val):
             dt = dt.replace(tzinfo=datetime.timezone.utc)
         return dt.astimezone(datetime.timezone.utc).isoformat()
     except Exception:
-        return s
+        pass
+    for fmt in ("%A, %B %d, %Y", "%B %d, %Y"):   # p.sh. «MONDAY, DECEMBER 7, 2026» (antiochian.org)
+        try:
+            return datetime.datetime.strptime(s, fmt).replace(tzinfo=datetime.timezone.utc).isoformat()
+        except ValueError:
+            pass
+    return s
 
 def fetch_url(url, timeout=25):
     req = urllib.request.Request(
@@ -580,9 +593,11 @@ def from_rss(src):
             continue
         desc_el = _first(el, "description", "{http://purl.org/rss/1.0/modules/content/}encoded", "{http://www.w3.org/2005/Atom}summary")
         summary = shorten(clean_text(desc_el.text if desc_el is not None else ""))
+        if not summary:
+            summary = shorten(clean_text(el.findtext("ShortDescription") or ""))
         enc_el = el.find("{http://purl.org/rss/1.0/modules/content/}encoded")
         body_html = enc_el.text if enc_el is not None and enc_el.text else ""
-        pub_el = _first(el, "pubDate", "{http://www.w3.org/2005/Atom}updated", "{http://www.w3.org/2005/Atom}published")
+        pub_el = _first(el, "pubDate", "{http://www.w3.org/2005/Atom}updated", "{http://www.w3.org/2005/Atom}published", "PublishDate")
         date_iso = parse_date(pub_el.text if pub_el is not None else "")
         img = ""
         for m_el in el.findall(".//{http://search.yahoo.com/mrss/}content") + el.findall(".//{http://search.yahoo.com/mrss/}thumbnail") + el.findall(".//enclosure"):
@@ -590,6 +605,8 @@ def from_rss(src):
             if cand:
                 img = cand
                 break
+        if not img and (el.findtext("pictureUrl") or "").strip().startswith("http"):
+            img = el.findtext("pictureUrl").strip()
         if src.get("only_en") and (NONLAT.search(title + " " + summary) or RO.search(title + " " + summary)):
             continue
         out.append({

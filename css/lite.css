@@ -106,3 +106,20 @@ html.lite:not(#x):not(#y) .kr-seg { background: rgba(28, 20, 18, .72); }
 html.lite:not(#x) .pfab > button { background: color-mix(in srgb, var(--card) 96%, transparent); }
 html.lite .pane.scrolled > .page-head { -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
   background: color-mix(in srgb, var(--card) 95%, transparent) !important; }
+/* ---------- Hapja dhe mbyllja: shpejt, vetëm transform/opacity ---------- */
+/* faqja pas si sfond i thjeshtë (telefonat): pa turbullim/shkallëzim që vizatohet kot nën faqen e re */
+.ax-under.ax-ph, .ax-under.ax-ph[data-d] { filter: none !important; transform: none !important; transition: none !important; }
+html .ax-sheet.fm { transition: filter .16s ease, opacity .16s ease !important; }
+/* fletët nga poshtë: hyrja 0.22 s (jo 0.36 s) */
+.sheet .sheet-card { animation-duration: .22s !important; }
+/* ikona / fotoja në ekran të plotë: hapja 0.18 s, mbyllja 0.16 s; gjatë mbylljes nuk merr prekje */
+.icv { transition-duration: .18s; }
+.icv:not(.open) { transition-duration: .16s; pointer-events: none; }
+.icv-card.in { animation-duration: .28s; } .icv-card.next { animation-duration: .3s; }
+/* telefonat: asnjë backdrop-filter mbi gjithë ekranin (rivizatohet në çdo kuadër të hapjes/mbylljes); ngjyra e kategorisë më e dendur */
+@media (pointer: coarse) {
+  html:not(#x) .ax-veil { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in oklab, var(--t0, #5a1c28) 30%, rgba(10, 12, 14, .66)); }
+  html:not(#x) .ax-sheet.behind, html:not(#x) .ax-sheet.fm.behind { filter: none !important; opacity: .14; }
+  html:not(#x) .sheet, html:not(#x) .composer { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
+@media (prefers-reduced-motion: reduce) { .icv, .icv:not(.open) { transition: none !important; } .icv-card.in, .icv-card.next { animation: none !important; } }

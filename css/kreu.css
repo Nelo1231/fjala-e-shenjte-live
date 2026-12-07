@@ -112,9 +112,20 @@ html body .nreel.is-vid .nr-amb { position: absolute; inset: -20%; z-index: 0; p
   filter: blur(40px) saturate(1.3) brightness(.55); }
 html:not(#x) body .nreel.is-vid:not(.horiz) .nr-vid { background: transparent; }
 html:not(.vfs):not(#x) body .nreel.horiz:not(.vert) .nr-vid:not(:fullscreen) { -webkit-mask-image: none !important; mask-image: none !important; box-shadow: 0 18px 60px rgba(0, 0, 0, .45); }
-/* reels: lojtësi zë vetëm kutinë 9:16 (si kopertina), rreth saj duken ngjyrat e videos */
-html:not(.vfs) body .nreel.vert .nr-vid:not(:fullscreen) iframe { position: absolute; left: 0; right: 0; top: 0; bottom: 0; margin: auto;
-  width: min(100%, calc(var(--rh, 100vh) * .5625)); height: min(100%, calc(var(--rw, 100vw) * 1.7778)); }
+/* si TikTok / Shorts: reels (9:16) mbushin ekranin (prerje anash vetëm deri në 12%); videot horizontale zënë gjithë gjerësinë, në mes,
+   pa u prerë anash; ngjyrat e turbullta të videos lart e poshtë. Kopertina, fotoja e kartës dhe lojtësi kanë të njëjtën kuti që në kuadrin e parë.
+   Përmasat merren nga vetë karta (njësitë cq), jo nga një matje e vjetër. */
+html body .feed > .nreel.is-vid { container-type: size; }
+html:not(.vfs) body .nreel.vert:not(.show-txt) .nr-vid:not(:fullscreen) iframe { position: absolute; left: 50%; top: 50%; right: auto; bottom: auto; margin: 0; transform: translate(-50%, -50%);
+  width: min(100%, calc(var(--rh, 100vh) * .5625)); height: auto; aspect-ratio: 9 / 16; }
+html:not(.vfs) body .nreel.horiz:not(.vert):not(.show-txt) .nr-vid:not(:fullscreen) { width: min(100%, calc(var(--rh, 100vh) * var(--ar, 1.7778))) !important; height: auto !important; aspect-ratio: var(--ar, 1.7778); }
+@supports (width: 1cqh) {
+  html:not(.vfs) body .nreel.vert:not(.show-txt) .nr-vid:not(:fullscreen) iframe,
+  html body .nreel.vert:not(.show-txt) .nr-vid .nr-cover,
+  html body .nreel.is-vid.vert:not(.show-txt) .nr-ph { width: min(56.25cqh, 112cqw) !important; max-width: none !important; height: auto !important; max-height: none !important; aspect-ratio: 9 / 16; }
+  html:not(.vfs) body .nreel.horiz:not(.vert):not(.show-txt) .nr-vid:not(:fullscreen) { width: min(100cqw, calc(100cqh * var(--ar, 1.7778))) !important; }
+  html body .nreel.is-vid:not(.vert):not(.show-txt) .nr-ph, html body .nreel:not(.vert):not(.horiz) .nr-vid .nr-cover { width: min(100cqw, 177.78cqh) !important; }
+}
 /* pa kërcim: butoni «luaj» i kartës, kopertina dhe videoja kanë të njëjtën qendër (mesi i ekranit) që në kuadrin e parë */
 html body .nreel.is-vid:not(.show-txt) .nr-play { top: 50%; }
 html:not(.vfs) body .nreel.horiz:not(.vert):not(.show-txt) .nr-vid:not(:fullscreen) { top: 50% !important; }

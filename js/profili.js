@@ -224,8 +224,8 @@
         <div class="pf-lb-img"><img src="${attr(photoOf(it))}" alt="" decoding="async"></div>
         <div class="pf-lb-txt">${it.text ? `<blockquote>${H.esc(it.text)}</blockquote>` : ""}${it.ref ? `<cite>${H.esc(it.ref)}</cite>` : ""}
           <div class="pf-lb-act">${heartBtn(H, it.id)}
-            ${it.link ? `<button type="button" class="pf-lb-b" data-lb="read">${svg("i-book")}<span>Lexo</span></button>` : ""}
-            <button type="button" class="pf-lb-b" data-lb="share">${svg("i-send")}<span>Ndaj</span></button></div></div>
+            ${it.link && it.text ? `<button type="button" class="pf-lb-b" data-lb="read">${svg("i-book")}<span>Lexo</span></button>` : ""}
+            ${icons || isIcon(it) ? "" : `<button type="button" class="pf-lb-b" data-lb="share">${svg("i-send")}<span>Ndaj</span></button>`}</div></div>
         ${L.length > 1 ? `<button type="button" class="pf-lb-n prev" data-lb="prev" aria-label="Para">‹</button><button type="button" class="pf-lb-n next" data-lb="next" aria-label="Pas">›</button>` : ""}`;
     };
     draw();

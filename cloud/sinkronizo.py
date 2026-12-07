@@ -31,7 +31,7 @@ def mitro():
     A.fetch_mitro()
 
 
-STEPS = [("Lajmet", A.fetch_news), ("Mitropolitë", mitro), ("Shkolla", A.fetch_school), ("Transmetimet", A.fetch_live),
+STEPS = [("Lajmet", A.fetch_news), ("Mitropolitë", mitro), ("Shkolla", A.fetch_school), ("Transmetimet", A.fetch_live), ("Video · Reels", A.fetch_videot),
          ("Kinemaja", A.fetch_kinema), ("Titrat shqip", A.fetch_titra), ("Kërkim", A.fetch_kerkim),
          ("Tekste liturgjike", A.fetch_liturgjike), ("Këndi i Lutjes", A.fetch_kendi_lutjes),
          ("Librat e Kishës", A.fetch_flipbooks), ("Mujoret", A.fetch_mujoret), ("Kisha · të reja", A.fetch_koash_new)]

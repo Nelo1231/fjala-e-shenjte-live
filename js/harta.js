@@ -407,6 +407,21 @@
     });
     const mkChurch = (c, cls) => { const d = document.createElement("button"); d.type = "button"; d.className = "hm-pin " + cls; d.innerHTML = `<i></i><span><b>${c.n}</b></span>`; d.addEventListener("click", (e) => { e.stopPropagation(); opt.onPick && opt.onPick(c); }); pinsEl.appendChild(d); return d; };
     const cathEls = cathedrals.map((c) => mkChurch(c, "cath")), chEls = churches.map((c) => mkChurch(c, "church"));
+    // kishat dhe manastiret (OSM): grumbuj me numër kur janë ngjitur në ekran, pikë më vete kur afrohesh
+    const parishes = (opt.parishes || []).map((c) => { const [u, v] = uv(c.lat, c.lon); return Object.assign({}, c, { X: (u - 0.5) * KMW, Y: hAt(u, v) / 1000 * EX + 0.03, Z: (v - 0.5) * KMH, kind: "parish" }); });
+    let pFilter = null, me = null, focus = null;
+    const put = (d, x, y) => { const tf = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`; if (d._tf !== tf) { d._tf = tf; d.style.transform = tf; } if (d.hidden) d.hidden = false; };
+    const setCls = (d, c) => { if (d._cls !== c) { d._cls = c; d.className = c; } };
+    const ppool = [];
+    const pEl = (i) => {
+      if (!ppool[i]) {
+        const d = document.createElement("button"); d.type = "button"; d.innerHTML = "<i></i><span><b></b></span>";
+        d.addEventListener("click", (e) => { e.stopPropagation(); const x = d._p; if (!x) return; if (x.cl) api.flyTo(x.lat, x.lon, Math.max(1.6, C.d * 0.33)); else opt.onPick && opt.onPick(x); });
+        pinsEl.appendChild(d); ppool[i] = d;
+      }
+      return ppool[i];
+    };
+    const meEl = document.createElement("div"); meEl.className = "hm-pin hm-me"; meEl.hidden = true; meEl.innerHTML = "<i></i>"; pinsEl.appendChild(meEl);
     let hi = null;   // vendbanimi i kërkuar
     function resize() { const r = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(el.clientWidth * r); cv.height = Math.round(el.clientHeight * r); C.dirty = true; }
     const ro = new ResizeObserver(resize); ro.observe(el); resize();
@@ -448,6 +463,34 @@
       sacred.forEach((p, i) => { const s = M.proj(mvp, p.X, p.Y, p.Z, Wc, Hc); if (!s) { sacredEls[i].hidden = true; return; } items.push({ el: sacredEls[i], x: s[0], y: s[1], pr: p.hot ? -2 : -1, lw: 120 }); });
       cathedrals.forEach((c, i) => { const s = showM && M.proj(mvp, c.X, c.Y + msc * 7.5, c.Z, Wc, Hc); if (!s) { cathEls[i].hidden = true; return; } items.push({ el: cathEls[i], x: s[0], y: s[1], pr: -1.5, lw: c.n.length * 6.4 + 20 }); });
       churches.forEach((c, i) => { const s = C.d < 40 && M.proj(mvp, c.X, c.Y, c.Z, Wc, Hc); if (!s) { chEls[i].hidden = true; return; } items.push({ el: chEls[i], x: s[0], y: s[1], pr: 0.5, lw: c.n.length * 6.2 + 18 }); });
+      let pn = 0;
+      if (parishes.length) {
+        const RG = C.d < 2.5 ? 0 : C.d > 150 ? 46 : 40, groups = [];
+        for (const c of parishes) {
+          if (pFilter && !pFilter(c)) continue;
+          const s = M.proj(mvp, c.X, c.Y, c.Z, Wc, Hc); if (!s || s[0] < -24 || s[0] > Wc + 24 || s[1] < -24 || s[1] > Hc + 24) continue;
+          const g = RG && c !== focus ? groups.find((q) => !q.f && Math.abs(q.x - s[0]) < RG && Math.abs(q.y - s[1]) < RG) : null;
+          if (g) { g.list.push(c); g.sx += s[0]; g.sy += s[1]; } else groups.push({ x: s[0], y: s[1], sx: s[0], sy: s[1], list: [c], f: c === focus });
+        }
+        for (const g of groups) {
+          if (pn >= 240) break;
+          const d = pEl(pn++), n = g.list.length;
+          if (n > 1) {
+            let la = 0, lo = 0; for (const c of g.list) { la += c.lat; lo += c.lon; }
+            d._p = { cl: true, lat: la / n, lon: lo / n }; setCls(d, "hm-pin hm-cl" + (n >= 20 ? " big" : ""));
+            const t = n > 99 ? "99+" : String(n); if (d.firstChild.textContent !== t) { d.firstChild.textContent = t; d.setAttribute("aria-label", n + " kisha"); }
+            put(d, g.sx / n, g.sy / n);
+          } else {
+            const c = g.list[0]; d._p = c;
+            setCls(d, "hm-pin par t-" + c.t + (c.n ? "" : " anon") + (c === focus ? " hi" : ""));
+            if (d.firstChild.textContent) d.firstChild.textContent = "";
+            const b = d.lastChild.firstChild; if (b.textContent !== c.n) { b.textContent = c.n; d.setAttribute("aria-label", c.n || "Kishë"); }
+            items.push({ el: d, x: g.x, y: g.y, pr: c === focus ? -3 : c.t === "m" || c.t === "c" ? 0.4 : 0.8, lw: c.n ? c.n.length * 6.2 + 18 : 0 });
+          }
+        }
+      }
+      for (let i = pn; i < ppool.length; i++) if (!ppool[i].hidden) ppool[i].hidden = true;
+      if (me) { const s = M.proj(mvp, me.X, me.Y, me.Z, Wc, Hc); if (s) put(meEl, s[0], s[1]); else meEl.hidden = true; }
       let n = 0;
       for (let i = 0; i < towns.length && n < 260; i++) {
         const t = towns[i]; if (t[3] > maxr && i !== hi) continue;
@@ -478,7 +521,10 @@
       flyTo(lat, lon, d) { const [u, v] = uv(lat, lon); C.anim = { t0: performance.now(), ms: 1200, f: { ...C }, to: { tx: (u - 0.5) * KMW, tz: (v - 0.5) * KMH, d: d ?? 38, pitch: d != null && d < 6 ? 42 : 38 } }; },
       find(name) { const k = towns.findIndex((t) => t[0] === name); if (k < 0) return; hi = k; api.flyTo(towns[k][1], towns[k][2], towns[k][3] <= 2 ? 60 : 28); },
       reset() { hi = null; C.anim = { t0: performance.now(), ms: 900, f: { ...C }, to: { tx: 0, tz: 25, d: 430, pitch: 48 } }; C.yaw = 0; },
-      towns, cathedrals, churches,
+      towns, cathedrals, churches, parishes,
+      setFilter(f) { pFilter = f; C.dirty = true; },
+      setFocus(c) { focus = c || null; C.dirty = true; },
+      setMe(lat, lon) { if (lat == null) { me = null; meEl.hidden = true; } else { const [u, v] = uv(lat, lon); me = { X: (u - 0.5) * KMW, Y: hAt(u, v) / 1000 * EX + 0.3, Z: (v - 0.5) * KMH }; } C.dirty = true; },
       destroy() { C.alive = false; ro.disconnect(); const lose = gl.getExtension("WEBGL_lose_context"); lose && lose.loseContext(); live.delete(api); },
     };
     live.add(api);

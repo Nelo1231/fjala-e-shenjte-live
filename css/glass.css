@@ -540,6 +540,36 @@ body.bible-full .nav { display: none; }
 .hm-alb button { display: block; width: 100%; text-align: left; padding: 7px 0; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; line-height: 1.35; cursor: pointer; }
 .hm-alb button b { color: #b0761c; margin-right: 4px; }
 .hm-alb button small { display: block; opacity: .7; font-size: 12px; }
+/* Shqipëria 3D: filtrat, grumbujt e kishave, «Afër meje», karta e kishës */
+.hm-filt { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: none; }
+.hm-filt::-webkit-scrollbar { display: none; }
+.hm-filt .chip { flex: none; gap: 6px; padding: 7px 12px; }
+.hm-filt .chip small { font-size: 11px; opacity: .65; }
+.hm-qk .chip { padding: 5px 11px; font-size: 13px; }
+.hm-near { margin: 0 0 10px; padding: 4px; }
+.hm-near button { padding: 7px 10px; font-size: 15px; line-height: 1.25; gap: 10px; }
+.hm-near small { flex: none; }
+.hm-pin.hm-cl { margin-top: -15px; }
+.hm-pin.hm-cl i { width: 30px; height: 30px; margin-left: -15px; display: grid; place-items: center; border-radius: 50%; background: rgba(60, 34, 6, .84); border: 1.5px solid rgba(243, 207, 122, .85);
+  color: #ffe29a; font: 700 12px/1 var(--font-ui); font-style: normal; box-shadow: 0 0 0 4px rgba(243, 207, 122, .18), 0 4px 14px rgba(0, 0, 0, .45); }
+.hm-pin.hm-cl.big { margin-top: -19px; }
+.hm-pin.hm-cl.big i { width: 38px; height: 38px; margin-left: -19px; font-size: 13px; }
+.hm-pin.hm-cl span { display: none; }
+.hm-pin.par i { width: 9px; height: 9px; margin-left: -4.5px; border-radius: 2px; background: #fff; border: 1.5px solid #7a1d17; box-shadow: 0 0 6px rgba(255, 255, 255, .6); }
+.hm-pin.par.t-m i { width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%; background: #f3cf7a; border-color: #3a2208; }
+.hm-pin.par.t-c i { background: #f3cf7a; }
+.hm-pin.par.t-r i { background: #c9c3b8; border-style: dashed; }
+.hm-pin.par span { padding: 2px 6px; font-size: 10.5px; }
+.hm-pin.par.anon span { display: none; }
+.hm-pin.par.hi i { transform: scale(1.5); box-shadow: 0 0 0 4px rgba(243, 207, 122, .35), 0 0 14px rgba(243, 207, 122, .9); }
+.hm-pin.hm-me { pointer-events: none; }
+.hm-pin.hm-me i { width: 14px; height: 14px; margin-left: -7px; background: #3d8bff; border: 2.5px solid #fff; box-shadow: 0 0 0 6px rgba(61, 139, 255, .25); }
+.hm-facts { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 7px; }
+.hm-facts li { display: flex; gap: 10px; font-size: 14.5px; line-height: 1.35; }
+.hm-facts span { flex: none; min-width: 78px; padding-top: 2px; font-family: var(--font-cap); letter-spacing: .04em; color: var(--accent); font-size: 12.5px; }
+.hm-facts a { color: inherit; }
+.hm-acts { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 10px; }
+.hm-acts .btn { flex: 1 1 auto; justify-content: center; }
 
 /* =====================================================================
    v2.7.6 — 3 ngjyra: Pergamenë · Kafe · Blu bizantine

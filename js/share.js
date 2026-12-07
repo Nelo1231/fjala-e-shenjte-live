@@ -402,8 +402,7 @@
   }
 
   // ngarko kryqet paraprakisht, që të jenë gati në imazhin e parë
-  BACKGROUNDS.forEach((b) => crossImg(b.accent));
-  ["#f1cc72", "#7a1c16", "#f3dfb0"].forEach(crossImg);
+  (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => { BACKGROUNDS.forEach((b) => crossImg(b.accent)); ["#f1cc72", "#7a1c16", "#f3dfb0"].forEach(crossImg); }, { timeout: 3000 });
 
   window.Share = { FORMATS, BACKGROUNDS, render, recordVideo, canvasBlob, shareBlob, download, pickMime, cross };
 })();

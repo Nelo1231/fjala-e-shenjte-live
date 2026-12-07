@@ -368,8 +368,15 @@
         navigator.mediaSession.setActionHandler("nexttrack", next);
       } catch (e) { /* */ }
     }
-    // API e YouTube (~1 MB) nuk bllokon nisjen: ngarkohet kur shfletuesi është i lirë
-    (window.requestIdleCallback || ((f) => setTimeout(f, 2500)))(() => loadApi(), { timeout: 4000 });
+    // API e YouTube (~1 MB) nuk bllokon nisjen: ngarkohet pasi kopertina ka zbritur te Kreu dhe shfletuesi është i lirë
+    // (prekja e parë e nis vetë muzikën, edhe më herët, përmes play() → loadApi())
+    {
+      let went = false, mo = null, tm = 0;
+      const go = () => { if (went) return; went = true; if (mo) mo.disconnect(); clearTimeout(tm); (window.requestIdleCallback || ((f) => setTimeout(f, 600)))(() => loadApi(), { timeout: 2500 }); };
+      const sp = document.getElementById("splash");
+      if (!sp || !sp.isConnected || !window.MutationObserver) go();
+      else { mo = new MutationObserver(() => { if (!sp.isConnected) go(); }); mo.observe(sp.parentNode || document.body, { childList: true }); tm = setTimeout(go, 7000); }
+    }
     const first = () => { window.removeEventListener("pointerdown", first, true); if (!userPaused && !suspended) play(); };
     window.addEventListener("pointerdown", first, true);
     if (location.protocol === "file:") emit("Për muzikën hape me “Nis aplikacionin.bat”");

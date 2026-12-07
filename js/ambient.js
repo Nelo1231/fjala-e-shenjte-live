@@ -40,6 +40,21 @@
   const savePal = () => { clearTimeout(saveT); saveT = setTimeout(() => { const ks = Object.keys(palStore); if (ks.length > PAL_MAX) ks.sort((a, b) => palStore[a].u - palStore[b].u).slice(0, ks.length - PAL_MAX).forEach((k) => delete palStore[k]); FX.set("pal", palStore); }, 1500); };
   const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 900 }) : (f) => setTimeout(f, 60);
   const keyOf = (url) => String(url).replace(/^https?:\/\/[^/]+\//, "").split("?")[0].slice(-140);
+  // dekodimi i fotos së plotë (deri në disa MP) bëhej në thread-in kryesor te drawImage: tani dekodohet jashtë tij,
+  // drejt e në 32×32; po s'mundet (CORS, shfletues i vjetër), përdoret fotoja e ngarkuar si më parë
+  async function extractFrom(url, im) {
+    if (window.createImageBitmap && window.fetch && !/^blob:/.test(url)) {
+      try {
+        const same = !/^https?:/.test(url) || url.startsWith(location.origin);
+        const r = await fetch(url, same ? {} : { mode: "cors", credentials: "omit" });
+        if (r.ok) {
+          const bmp = await createImageBitmap(await r.blob(), { resizeWidth: 32, resizeHeight: 32, resizeQuality: "low" });
+          try { return extract(bmp); } finally { if (bmp.close) bmp.close(); }
+        }
+      } catch (e) { /* bie te rruga e vjetër */ }
+    }
+    return extract(im);
+  }
   function extract(img) {
     const cv = document.createElement("canvas"); cv.width = cv.height = 32;
     const cx = cv.getContext("2d", { willReadFrequently: true });
@@ -71,7 +86,7 @@
       const im = new Image();
       if (/^https?:/.test(url) && !url.startsWith(location.origin)) im.crossOrigin = "anonymous";
       im.decoding = "async";
-      im.onload = () => idle(() => { try { const p = extract(im); if (p) { palStore[key] = p; savePal(); } res(p); } catch (e) { res(null); } });   // CORS i bllokuar → pa paletë (përdoret ajo e modulit)
+      im.onload = () => idle(async () => { try { const p = await extractFrom(url, im); if (p) { palStore[key] = p; savePal(); } res(p); } catch (e) { res(null); } });   // CORS i bllokuar → pa paletë (përdoret ajo e modulit)
       im.onerror = () => res(null);
       im.src = url;
     });
@@ -83,7 +98,7 @@
   /* ---------- Skena ---------- */
   const cv = document.getElementById("fxScene");
   if (!cv) return;
-  const ctx = cv.getContext("2d", { alpha: false });
+  let ctx = null;   // krijohet te size(): kanavaca pa kontekst mbetet e tejdukshme (sfondi fx-boot), pa blic të zi
   const DIV = 5;   // rezolucion i ulët + interpolim bilinear = gradientë të butë
   let W = 0, H = 0;
   const dark = () => R.dataset.theme === "dark" || (!R.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
@@ -116,6 +131,7 @@
   const botS = [new Spring(bot[0], { k: 40, c: 13 }), new Spring(bot[1], { k: 40, c: 13 }), new Spring(bot[2], { k: 40, c: 13 })];
   function size() {
     const w = Math.max(48, Math.round(innerWidth / DIV)), h = Math.max(48, Math.round(innerHeight / DIV));
+    if (!ctx) ctx = cv.getContext("2d", { alpha: false });
     if (w !== W || h !== H) { W = cv.width = w; H = cv.height = h; draw(); }
   }
   const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -165,7 +181,8 @@
   matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", retheme);
   setInterval(() => { const b = basePal(); if (b !== base && b.top !== base.top) retheme(); }, 10 * 60e3);
   addEventListener("resize", size);
-  size();
+  // vizatimi i parë pas kuadrit të parë (nisja e Kreut nuk e pret), por shpejt: kopertina e mbulon gjithsesi
+  requestAnimationFrame(() => setTimeout(size, 0));
   // ruaj themelin për frame-in e parë të hapjes tjetër (skripti te <head>)
   const remember = () => { try { const t = toRgb(topS.map((s) => s.x)), b = toRgb(botS.map((s) => s.x)), f = fields.map((x) => x.col); localStorage.setItem("fs.fx.amb", JSON.stringify({ d: dark() ? 1 : 0, t: rgba(t, 1), b: rgba(b, 1), f: f.map((c) => rgba(c, 0.75)) })); } catch (e) { /* */ } };
   setTimeout(remember, 4000); addEventListener("pagehide", remember);

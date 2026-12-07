@@ -38,6 +38,9 @@
     if (document.readyState === "complete") start(); else addEventListener("load", start, { once: true });
   })();
   const lite = () => R.classList.contains("lite");
+  // telefonat (prekje) / një panel: kalimet e faqeve i bën js/layers.js; sipërfaqja SVG e kalimit këtu do të ishte animacion i dytë
+  const coarseQ = matchMedia("(pointer: coarse)"), singleQ = matchMedia("(max-width: 639px)");
+  const noXfer = () => coarseQ.matches || (singleQ.matches && !!window.AxLayers);
   if (!R.classList.contains("fx")) { FX.active = false; return; }
   FX.active = true;
 
@@ -236,7 +239,7 @@
   function sheetOpen(sh) {
     const card = $(".sheet-card", sh);
     if (!card || live.has(sh)) return;
-    const st = { sh, card, p: new Spring(0, { k: 230, c: 30 }), pw: new Spring(0, { k: 300, c: 34 }) };
+    const st = { sh, card, p: new Spring(0, { k: 400, c: 40 }), pw: new Spring(0, { k: 520, c: 45 }) };
     live.set(sh, st);
     card.classList.add("fx-liquid");
     const skin = makeSkin(sh, "fx-sheet-skin");
@@ -253,8 +256,8 @@
     const ring = src && src.el.matches(".disc, .radio-pill, .icon-btn, .rail-btn");
     if (!st.edge || ring) {   // dialog në mes ose burim rrethor: lind nga kontrolli i prekur (ose nga qendra)
       const o = src ? { ...src, r: ring ? Math.min(src.w, src.h) / 2 : src.r } : { x: innerWidth / 2 - 20, y: innerHeight / 2 - 20, w: 40, h: 40, r: 20 };
-      st.S = rectSprings(o, { k: 240, c: 30 });
-      st.S.y.k = 290; st.S.h.k = 215;
+      st.S = rectSprings(o, { k: 410, c: 39 });
+      st.S.y.k = 490; st.S.h.k = 365;
       RECT.forEach((k) => st.S[k].to(st.R[k]));
     } else if (src) { st.ox = src.x + src.w / 2; st.ow = src.w; }
     st.p.to(1); st.pw.to(1);
@@ -290,7 +293,7 @@
       c.setAttribute("aria-hidden", "true"); c.inert = true;
       c.style.cssText = `position:fixed;left:${st.R.x}px;top:${st.R.y}px;width:${st.R.w}px;height:${st.R.h}px;margin:0;z-index:999;pointer-events:none;--fx-c:1;`;
       document.body.append(c);
-      const an = c.animate ? c.animate([{ transform: "none", opacity: 1 }, { transform: "translate3d(0,14px,0) scale(.97)", opacity: 0 }], { duration: 160, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" }) : null;
+      const an = c.animate ? c.animate([{ transform: "none", opacity: 1 }, { transform: "translate3d(0,14px,0) scale(.97)", opacity: 0 }], { duration: 130, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" }) : null;
       const end = () => c.remove();
       if (an) an.finished.then(end, end); else end();
       setTimeout(end, 400);
@@ -306,7 +309,7 @@
     clone.classList.add("fx-liquid"); clone.style.cssText = `position:fixed;left:${st.R.x}px;top:${st.R.y}px;width:${st.R.w}px;height:${st.R.h}px;margin:0;--fx-c:1;`;
     ghost.append(clone); document.body.append(ghost);
     if (FX.reduced()) { ghost.remove(); return; }
-    const p = new Spring(st.p.x, { k: 300, c: 36 }); p.to(0);
+    const p = new Spring(st.p.x, { k: 480, c: 44 }); p.to(0);
     const S = st.S;
     // mbyllja: kthehet te burimi nga lindi (nëse ekziston ende), përndryshe te prekja e fundit
     let back = null;
@@ -391,9 +394,10 @@
   }
   document.addEventListener("click", (e) => {
     if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey) return;
+    if (FX.reduced() || lite() || noXfer()) return;
     const a = e.target.closest && e.target.closest("a[href^='#/']");
     const host = hostOf(a);
-    if (!host || FX.reduced() || lite()) return;
+    if (!host) return;
     // ngjyrat e kartës përhapen në atmosferë ndërsa ajo bëhet faqe
     try { const u = imgOf(host); if (u && FX.ambient && FX.ambient.focus) FX.ambient.focus(u, host.getBoundingClientRect()); } catch (er) { /* */ }
     const r = host.getBoundingClientRect();
@@ -465,7 +469,7 @@
 
   /* ---------- Kthimi: faqja tkurret mbrapsht në derën nga erdhi ---------- */
   function backXfer(fromHash) {
-    if (!fromHash || FX.reduced() || lite()) return false;
+    if (!fromHash || FX.reduced() || lite() || noXfer()) return false;
     const want = fromHash.replace(/\/$/, "");
     const host = $$(`a[href="${CSS.escape(want)}"]`, $(".pane-list") || document).map(hostOf).find(Boolean);
     if (!host) return false;
@@ -533,13 +537,16 @@
   function unclip(root) {
     // tekstet e gjata të leximit nuk kanë «…»; kontrolli bëhet vetëm në faqet me kartë (kosto e ulët)
     if (root.getElementsByTagName("*").length > 2500) return;
-    const els = root.querySelectorAll("small, span, b, strong, em, p, h1, h2, h3, h4, a, label, i, div");
+    const els = root.querySelectorAll("small, span, b, strong, em, p, h1, h2, h3, h4, a, label, i, div"), hit = [];
     for (const el of els) {
       if (el.dataset.fxu || !el.clientWidth || el.scrollWidth <= el.clientWidth + 1) continue;
       if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim().length > 2)) continue;
       if (el.closest(UNCLIP_SKIP)) continue;
       const cs = getComputedStyle(el);
       if (!(cs.textOverflow === "ellipsis" || ((cs.overflowX === "hidden" || cs.overflowX === "clip") && cs.whiteSpace.includes("nowrap")))) continue;
+      hit.push(el);
+    }
+    for (const el of hit) {
       el.dataset.fxu = "1";
       el.style.whiteSpace = "normal"; el.style.textOverflow = "clip"; el.style.overflow = "visible"; el.style.webkitLineClamp = "unset";
       Guard.note("fix", el, "tekst i prerë → disa rreshta");
@@ -636,7 +643,7 @@
     if (Xfer.pending) {   // dera u bë faqe: sipërfaqja tretet ndërsa përmbajtja shfaqet nga origjina
       origin = Xfer.pending.origin; Xfer.pending = null;
       setTimeout(() => { Xfer.a.to(0); xferRun(); }, 60);
-    } else if (view !== "feed") {
+    } else if (view !== "feed" && !noXfer() && !lite()) {
       // kthimi: pritet rikthimi i pozicionit të leximit, pastaj faqja tkurret në derën nga erdhi
       const ph = prevHash;
       requestAnimationFrame(() => requestAnimationFrame(() => backXfer(ph)));
@@ -677,7 +684,9 @@
       L.to(t.l); Rr.to(t.r); T.to(t.t); B.to(t.b);
       Clock.add((dt) => { const a = L.step(dt), b = Rr.step(dt), c = T.step(dt), d = B.step(dt); draw(); return !(a && b && c && d); });
     };
-    new MutationObserver(() => go(false)).observe(nav, { subtree: true, attributes: true, attributeFilter: ["aria-current"] });
+    // kapsula matet në kuadrin pasues (pas faqes së re), jo menjëherë mbi faqen e vjetër: një faqosje e vetme
+    let goT = 0;
+    new MutationObserver(() => { if (!goT) goT = requestAnimationFrame(() => { goT = 0; go(false); }); }).observe(nav, { subtree: true, attributes: true, attributeFilter: ["aria-current"] });
     new ResizeObserver(() => go(true)).observe(nav);
     addEventListener("resize", () => go(true));
     requestAnimationFrame(() => go(true));
@@ -690,7 +699,8 @@
      i lëngshëm që tkurret (kartë → kapsulë) në kapsulën e navigimit; kryqi udhëton i paprekur (vetëm shkallëzim
      uniform) drejt vendit të tij; titulli dhe autori shuhen pa u deformuar. Pa blic të bardhë, pa pritje të shtuar. */
   const Cover = (() => {
-    const t0 = performance.now(), MIN = 2300;
+    // 7.12.2026: kopertina rri sa të hyjë kryqi (1.1 s) e pak më shumë, jo 2.3 s: Kreu del më shpejt
+    const t0 = performance.now(), MIN = 1400;
     let sp = null, ready = false, owned = false, gone = false;
     const later = () => { if (!owned || gone || !ready) return; gone = true; setTimeout(exit, Math.max(0, MIN * Clock.factor - (performance.now() - t0))); };
     function exit() {

@@ -413,6 +413,12 @@ def fetch_live():
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     import merr_transmetimet
     log(merr_transmetimet.main())
+
+
+def fetch_videot():
+    """Video · Reels: playlistat (një herë në ditë, me yt_dlp) dhe reels/videot e kanaleve zyrtare (RSS çdo orë, yt_dlp çdo 6 orë).
+    Hap më vete (jo te «Transmetimet»): PC-ja e bën edhe kur GitHub-i ka sinkronizuar, sepse reja s'ka yt_dlp (aty vetëm RSS)."""
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
     try:
         import merr_playlistat          # playlistat e Radios dhe të Shkollës (një herë në ditë)
         log(merr_playlistat.main())
@@ -702,7 +708,7 @@ def sync_live():
 
 
 CLOUD_TOOLS = ("auto_sinkronizo.py", "merr_lajmet.py", "merr_mitropolite.py", "merr_shkollen.py", "merr_ngjallja_shkolla.py",
-               "merr_ig_shkolla.py", "merr_transmetimet.py", "merr_playlistat.py", "yt_kanali.py", "merr_kinema.py", "kinema_burimet.py", "titra_shqip.py",
+               "merr_ig_shkolla.py", "merr_transmetimet.py", "merr_playlistat.py", "merr_reels.py", "yt_kanali.py", "merr_kinema.py", "kinema_burimet.py", "titra_shqip.py",
                "ortografia_orthodhokse.py", "merr_kerkim.py", "merr_liturgjike.py", "merr_kendi_lutjes.py", "merr_flipbooks.py", "merr_mujoret.py",
                "kinema_katalogu.json", "_kinema_cache.json", "_perkthime.json", "_perkthime_titra.json")
 
@@ -723,7 +729,7 @@ def copy_cloud_tools(dst):
 
 # ---------------- Reja: kur GitHub Actions sinkronizon, PC-ja merr të dhënat prej saj dhe nuk i rimerr ----------------
 CLOUD_SYNC_STATE = os.path.join(LIVE, "cloud", "gjendja_sinkronizimi.json")
-CLOUD_DATA = ("lajme_bota", "mitropolite", "shkolla", "transmetimet", "kinema", "kerkim", "liturgjike", "kendi_lutjes", "flipbooks", "koash_te_reja", "vatikan", "meta_shkolla", "mujoret", "playlistat")
+CLOUD_DATA = ("lajme_bota", "mitropolite", "shkolla", "transmetimet", "kinema", "kerkim", "liturgjike", "kendi_lutjes", "flipbooks", "koash_te_reja", "vatikan", "meta_shkolla", "mujoret", "playlistat", "reels")
 CLOUD_DIRS = (("data", "gazeta"), ("img", "shkolla"), ("img", "mitropolite"), ("subtitles",), ("pdf",))
 CLOUD_STEPS = {"Lajmet", "Mitropolitë", "Shkolla", "Transmetimet", "Kinemaja", "Titrat shqip", "Kërkim", "Tekste liturgjike",
                "Këndi i Lutjes", "Librat e Kishës", "Mujoret", "Kisha · të reja"}
@@ -896,7 +902,7 @@ def _main():
         cloud = pull_cloud_data()
     except Exception as e:
         log(f"Të dhënat nga GitHub: GABIM {e}")
-    for name, fn in (("Ikonat nga GitHub", pull_cloud), ("Instagram", lambda: fetch_instagram(dite, apify)), ("Ikonat e reja", import_new), ("Sinaksari", link_synaxarion), ("Lajmet", fetch_news), ("Mitropolitë", fetch_mitro), ("Shkolla", fetch_school), ("Transmetimet", fetch_live), ("Kinemaja", fetch_kinema), ("Titrat shqip", fetch_titra),
+    for name, fn in (("Ikonat nga GitHub", pull_cloud), ("Instagram", lambda: fetch_instagram(dite, apify)), ("Ikonat e reja", import_new), ("Sinaksari", link_synaxarion), ("Lajmet", fetch_news), ("Mitropolitë", fetch_mitro), ("Shkolla", fetch_school), ("Transmetimet", fetch_live), ("Video · Reels", fetch_videot), ("Kinemaja", fetch_kinema), ("Titrat shqip", fetch_titra),
                      ("Kërkim", fetch_kerkim), ("Tekste liturgjike", fetch_liturgjike), ("Këndi i Lutjes", fetch_kendi_lutjes), ("Librat e Kishës", fetch_flipbooks), ("Mujoret", fetch_mujoret), ("Kontrolli i shërbesave", kontrollo_sherbesat), ("Kisha · të reja", fetch_koash_new), ("Faqja web", sync_live), ("GitHub", push)):
         if cloud and name in CLOUD_STEPS:
             continue
@@ -918,7 +924,7 @@ def _main():
                 for f, old in snap.items():
                     open(f, "wb").write(old)
                 log(f"Vetë-riparim te {name}: të dhënat e mëparshme u ruajtën")
-            if name in ("Instagram", "Sinaksari", "Lajmet", "Shkolla", "Mitropolitë", "Kërkim", "Tekste liturgjike", "Këndi i Lutjes", "Kisha · të reja"):
+            if name in ("Instagram", "Sinaksari", "Lajmet", "Shkolla", "Mitropolitë", "Video · Reels", "Kërkim", "Tekste liturgjike", "Këndi i Lutjes", "Kisha · të reja"):
                 continue
     log("=== Mbaroi " + ("me sukses ✓" if ok else "me gabime (shih më sipër)") + " ===")
     return 0 if ok else 1
