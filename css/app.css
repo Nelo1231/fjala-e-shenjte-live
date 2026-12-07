@@ -1436,6 +1436,19 @@ html.has-qiri .rc-pool { left: 6%; right: 6%; }
 .urata-btn svg { width: 14px; height: 18px; }
 .urata-btn[aria-expanded="true"] { border-style: solid; }
 .urata-body { margin-top: 10px; padding-left: 12px; border-left: 2px solid color-mix(in srgb, var(--accent) 30%, transparent); }
+/* shërbesat: shënimet të fshehura pas butonit «Shfaq shënimet»; litanitë në grupe */
+.svc-nt { display: none !important; }
+.nt-on .svc-nt { display: block !important; }
+.nt-bar { display: flex; justify-content: center; margin: 2px 0 12px; }
+.nt-btn { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 99px; border: 1px dashed color-mix(in srgb, var(--rubric, #b3261e) 50%, transparent);
+  background: transparent; color: var(--rubric, #b3261e); font: inherit; font-size: 13px; cursor: pointer; }
+.nt-btn svg { width: 14px; height: 14px; }
+.nt-btn[aria-pressed="true"] { border-style: solid; }
+.lit-wrap { margin: 6px 0 10px; text-align: center; }
+.lit-wrap > .urata-body { text-align: left; }
+.lit-wrap > .urata-body > .lit-hd { display: none; }
+.lit-btn::after { content: "▸"; font-size: 11px; opacity: .7; }
+.lit-btn[aria-expanded="true"]::after { content: "▾"; }
 .okto.again { opacity: .8; border-left-style: dashed; }
 .okto.again summary { font-size: 14px; }
 

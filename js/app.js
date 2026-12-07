@@ -2124,6 +2124,7 @@ function pickPhoto(it) {
       <article class="article klt" lang="sq">${eucMedal(x.slug)}${x.html ? doxHtml(x.html.replace(/\son\w+="[^"]*"/g, "")) : `<h1>${esc(x.t)}</h1>${String(x.text || "").split(/\n{1,}/).filter(Boolean).map((l) => `<p>${esc(l)}</p>`).join("")}`}
         <p class="art-src art-cite">${icon("globe")}<span>Burimi: <a href="${SITE}kendi-i-lutjes/#${x.slug}" target="_blank" rel="noopener">${esc(KOASH_CITE)} · Këndi i Lutjes</a></span></p></article>`;
     mainPane.classList.add("art-open"); enter(mainPane); setMode("read"); mainPane.scrollTop = 0;
+    svcTidy($(".klt", mainPane), {});
     // lidhjet brenda tekstit (#psalmi-142 …) lëvizin brenda shërbesës
     $(".klt", mainPane).addEventListener("click", (e) => {
       const a = e.target.closest('a[href^="#"]'); if (!a || a.getAttribute("href").startsWith("#/")) return;
@@ -15053,7 +15054,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       if (el.classList.contains("rub")) {
         // «Me zë të ulët» vlen për rreshtat deri te shënimi tjetër
         low = /me zë të ulët/i.test(t) && !/me zë të lartë/i.test(t); ur = null;
-        el.remove(); return;
+        el.classList.add("svc-nt"); return;
       }
       if (/^Dhjaku: O apostull i shenjtë dhe ungjillor/.test(t)) { el.remove(); return; }
       if (low) {
@@ -15061,14 +15062,14 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         const nx = AL[i + 1], loud = /^Psaltët:/.test(t) || /(Mëshiro|Falna), o Zot/.test(t) || (nx && nx.tagName === "P" && !nx.classList.contains("rub") && /^Psaltët:/.test(txt(nx)));
         if (loud) { low = false; ur = null; }
         else {
-          const pv = el.previousElementSibling;
-          if (!ur && pv && pv.matches("details.lit-ur") && txt(pv.querySelector("summary span")) === urLbl(urName)) ur = pv;   // uratat e njëpasnjëshme bashkë
+          let pv = el.previousElementSibling; while (pv && pv.classList.contains("svc-nt")) pv = pv.previousElementSibling;
+          if (!ur && pv && pv.matches("details.lit-ur") && txt(pv.querySelector("summary span")) === urLbl(urName)) { ur = pv; for (let n = pv.nextElementSibling; n && n !== el;) { const nx = n.nextElementSibling; ur.appendChild(n); n = nx; } }   // uratat e njëpasnjëshme bashkë
           if (!ur) { ur = document.createElement("details"); ur.className = "lit-ur"; ur.innerHTML = `<summary><span>${esc(urLbl(urName))}</span><b>Shfaq</b></summary>`; el.before(ur); }
           ur.appendChild(el); return;
         }
       }
       const g = /^Dhjaku: Përsëri dhe përsëri me paqe/.test(t) ? "Litania e vogël" : /^Dhjaku: Le t[’']i plotësojmë/.test(t) ? "Plotësoret" : "";
-      const pv = el.previousElementSibling;
+      let pv = el.previousElementSibling; while (pv && pv.classList.contains("svc-nt")) pv = pv.previousElementSibling;
       if (g && !(pv && /^H[23]$/.test(pv.tagName))) el.before(frag(`<h3 class="lit-grp">${g}</h3>`));
     });
     const h1 = R.querySelector("h1");
@@ -15514,6 +15515,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         return vD.getDay() === 0 ? composeSunday("mbr", vD, vt, vT, vkd) : composeDay("mbr", vD, vt, vT, vkd);
       })() : sun.getDay() === 0 ? await composeSunday(tab, sun, tone, T, kd) : await composeDay(tab, sun, tone, T, kd)}</div></article>`;
     enter(listPane);
+    svcTidy($(".sun-body .verses", listPane), { matins: tab === "men", tip: ((tipDay(sun) || {}).men) || "", saints: ((tipDay(sun) || {}).saints) || "" });
     mainPane.innerHTML = emptyMain();
     setMode("list");
   }
@@ -17245,7 +17247,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     let out = "", last = -1, lastK = "";
     for (let m; (m = P.exec(html));) {
       const k = key(m[1]);
-      if (k && k === lastK && !html.slice(last, m.index).trim()) { out += html.slice(last, m.index); last = m.index + m[0].length; continue; }
+      if (k && k === lastK && !html.slice(last, m.index).replace(/<p class="blk-rubric svc-nt">[^<]*<\/p>/g, "").trim()) { out += html.slice(last, m.index); last = m.index + m[0].length; continue; }
       out += html.slice(last < 0 ? 0 : last, m.index + m[0].length); last = m.index + m[0].length; lastK = k;
     }
     return last < 0 ? html : out + html.slice(last);
@@ -17269,7 +17271,139 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     });
     return `<section class="okto-grp"><h4 class="okto-gh">${icon("music")} Ndenjësoret${src ? ` <small>${src}</small>` : ""}</h4>${body}</section>`;
   }
-  // Shërbesat lexohen të pastra: pa shënimet (rubrikat), vargjet e psalmeve një nga një
+  // ---------- Shërbesat praktike: shënimet të fshehura, litanitë në grupe, tingulli i «Perëndia është Zoti» dhe i Madhërimeve ----------
+  // Shënime = rubrikat/udhëzimet (.blk-rubric, .rub e Këndit të Lutjes); NUK janë shënime: tingujt, etiketat e alternativave
+  // («Ditën e Krishtlindjes:», «Irmosi», «Për stiharin»…), rolet dhe tekstet. Të gjitha fshihen me CSS, jo hiqen (A4 i lexon sipas gjendjes).
+  const SVC_RUB_KEEP = /^(Irmosi|Troparet|Tropar\b|Hyjlindësore|Shkurtore|Shkurtorja|Ode\s|Qëndrimi|Përlëshorja|Shkallesa|Lavdërimet|Lumërimet|Ndenjësorja|Dërgimësore|Sipas irmosit|Refren|Ditën e|Të (?:[Dd]ielën|[Hh]ënën|[Mm]artën|[Mm]ërkurën|[Ee]njten|[Pp]remten|[Ss]htunën)\b|E (?:së|Krishtlindjes|Fjetjes|Parakremtes)\b|Nëse është (?:grua|foshnjë|moshë)|Kur janë|Kur është|Po të|Në qoftë se marrin|Nga |Prej |Të Joan|Uratë e|URATË|Vargje |Ose urata|Lavdi…|Tani…|Në mbarim|Para fillimit|Në mëngjes:|\(Nga e hëna)/;
+  const svcRubKeep = (t) => (t.length < 90 && /\bTing(?:ulli|ull)?\.?\s/.test(t)) || (t.length < 60 && SVC_RUB_KEEP.test(t)) || /^Për \S+(?: \S+)?(?: \([^)]*\))?:?$/.test(t);
+  // «Ting. IV», «Ting. Tërth. I», «Ting. i Rëndë» nga çdo trajtë e emrit të tingullit
+  function toneLbl(s) {
+    const W = { Parë: "I", Parit: "I", Dytë: "II", Dytit: "II", Tretë: "III", Tretit: "III", Katërt: "IV", Katërtit: "IV" };
+    const m = /\bTing(?:ulli|ull)?\.?\s+(Tërt(?:hor|h)?\.?\s+)?(?:i\s+(?:të\s+)?)?(IV|III|II|I|Rëndë|Parë|Parit|Dytë|Dytit|Tretë|Tretit|Katërtit|Katërt)(?![\p{L}])/u.exec(String(s || "").replace(/\s+/g, " "));
+    if (!m) return "";
+    return m[2] === "Rëndë" ? "Ting. i Rëndë" : "Ting. " + (m[1] ? "Tërth. " : "") + (W[m[2]] || m[2]);
+  }
+  // folësi dhe teksti i një rreshti (shërbesat e ditës: .who; Këndi i Lutjes: .spk)
+  function svcLine(el) {
+    if (!el || el.tagName !== "P") return { who: "", t: "" };
+    const w = el.querySelector(":scope > .who") || (el.firstElementChild && el.firstElementChild.classList.contains("spk") ? el.firstElementChild : null);
+    const all = (el.textContent || "").replace(/\s+/g, " ").trim();
+    if (!w) return { who: "", t: all };
+    const who = (w.textContent || "").replace(/[:\s]+$/, "").trim();
+    return { who, t: all.slice((w.textContent || "").replace(/\s+/g, " ").trim().length).trim() };
+  }
+  const LIT_START = [
+    [/^(?:Me|Në) paqe,? le t[’']i lutemi Zotit/, "Paqësoret"],
+    [/^Përsëri (?:dhe|e) përsëri me paqe/, "Litania e vogël"],
+    [/^Le t[’']?a plotësojmë lutjen|^Le t[’']i plotësojmë lutjen/, "Plotësoret"],
+    [/^(?:Le të themi të gjithë|Thuajmë të gjithë|Mëshirona, o Perëndi, sipas mëshirës sate të madhe)/, "Litania e gjerë"],
+  ];
+  const litStart = (el) => { const l = svcLine(el); if (!/^(Dhjaku|Prifti)\b/.test(l.who)) return ""; const h = LIT_START.find(([rx]) => rx.test(l.t)); return h ? h[1] : ""; };
+  const LIT_RESP = /^(Mëshiro, o Zot|Ty, o Zot|Falna, o Zot|Fali, o Zot)/;
+  const LIT_PRIEST = /^(Lutemi|Mëshirona|Le t|Me paqe|Në paqe|Për |Përsëri|Përkrahna|Të Tërëshenjtën|Që të|Tërë ditën|Ditën të tërë|Engjëll|Ndjesë|Të mirat|Mbarim|O Zot i gjithëpushtetshëm)/;
+  const LIT_HEAD = /^(Paqësoret|Plotësoret|Litania e vogël|Litania e gjerë|Lutja e gjerë)$/i;
+  // një litani: thirrjet e dhjakut (ose të priftit kur s'ka dhjak) me përgjigjet; thirrja e fundit e priftit («Se Ty…», «Amin») mbetet jashtë, e dukshme
+  function litFold(box) {
+    const K = [...box.children];
+    for (let i = 0; i < K.length; i++) {
+      const name = litStart(K[i]); if (!name || !K[i].parentNode) continue;
+      let e = i + 1, pet = 1;
+      while (e < K.length) {
+        const el = K[e];
+        if (el.classList.contains("svc-nt")) { e++; continue; }
+        const l = svcLine(el);
+        if (/^(Kori|Psaltët|Psalt|Lexuesi|Populli)/.test(l.who) && LIT_RESP.test(l.t)) { e++; continue; }
+        if (/^Dhjaku\b/.test(l.who) && !/^(Urtësi|Kryet tanë|Le të vëmë re)/.test(l.t)) { const s2 = e > i + 1 && litStart(el); if (s2 && s2 !== name) break; pet++; e++; continue; }
+        if (/^Prifti\b/.test(l.who) && LIT_PRIEST.test(l.t) && !litStart(el)) { pet++; e++; continue; }
+        break;
+      }
+      while (e > i + 1 && K[e - 1].classList.contains("svc-nt")) e--;
+      if (pet < 2) continue;
+      // titulli i litanisë (vetëm emri i saj) hyn brenda grupit
+      let hd = K[i].previousElementSibling;
+      while (hd && hd.classList.contains("svc-nt")) hd = hd.previousElementSibling;
+      if (!(hd && /^H[2-4]$/.test(hd.tagName) && LIT_HEAD.test((hd.textContent || "").trim()))) hd = null;
+      const wrap = document.createElement("div");
+      wrap.className = "urata-wrap lit-wrap";
+      wrap.innerHTML = `<button type="button" class="urata-btn lit-btn" aria-expanded="false" data-lbl="${esc(name)}">${icon("cross")}<span>${esc(name)}</span></button><div class="urata-body" hidden></div>`;
+      const body = wrap.lastElementChild;
+      (hd || K[i]).before(wrap);
+      if (hd) { hd.classList.add("lit-hd"); body.appendChild(hd); }
+      for (let j = i; j < e; j++) body.appendChild(K[j]);
+      i = e - 1;
+    }
+  }
+  function svcTidy(root, ctx) {
+    if (!root) return;
+    ctx = ctx || {};
+    root.classList.add("svc-root");
+    // (1) shënimet
+    $$(".blk-rubric, p.rub, .svc-note", root).forEach((el) => {
+      if (el.closest(".lit-var, .lit-read, .okto, .okto-st")) return;
+      if (el.classList.contains("rub") && svcRubKeep((el.textContent || "").replace(/\s+/g, " ").trim())) return;
+      el.classList.add("svc-nt");
+    });
+    const kids = () => [...root.children];
+    const tag = (lbl) => { const h = document.createElement("h3"); h.className = "blk-h svc-tone"; h.textContent = lbl; return h; };
+    const prevReal = (el) => { let p = el.previousElementSibling; while (p && p.classList.contains("svc-nt")) p = p.previousElementSibling; return p; };
+    if (ctx.matins) {
+      // (2) «Perëndia është Zoti»: në tingullin e përlëshores së parë që e ndjek
+      const K = kids(), a = K.findIndex((el) => /^Perëndi(?:a)? është Zoti/.test(svcLine(el).t));
+      if (a >= 0) {
+        let lbl = "";
+        for (let j = a + 1; j < K.length && j < a + 16 && !lbl; j++) {
+          const el = K[j];
+          if (litStart(el)) break;
+          if (/^Perëndi(?:a)? është Zoti/.test(svcLine(el).t) || el.classList.contains("svc-nt")) continue;
+          // përmbledhja e librit (përlëshoret sipas kategorive, «Për Apostujt»…): tingulli i kategorisë së shenjtorit të ditës, ose asnjë
+          if (el.matches("p.para") && /^Për [A-ZËÇ][^.]{2,40}$/.test(svcLine(el).t)) {
+            const s0 = String(ctx.saints || "").split(/\.\s+/)[0].trim();
+            const c = [[/^Profet/i, /Profet/], [/^Apostu/i, /Apostuj/], [/^Dëshmore\b/i, /Dëshmore/], [/^Dëshmor\b/i, /Dëshmor burrë/], [/^Oshënar/i, /Oshënar|Murgj/], [/^Teolog/i, /Teolog/]].find(([rx]) => rx.test(s0));
+            const lb = c ? K.slice(j).find((x) => x.matches("p.para") && /^Për /.test(svcLine(x).t) && c[1].test(svcLine(x).t)) : null;
+            let tn = lb && lb.nextElementSibling;
+            while (tn && tn.classList.contains("svc-nt")) tn = tn.nextElementSibling;
+            lbl = tn && tn.tagName === "H3" ? toneLbl(tn.textContent) : "";
+            break;
+          }
+          const src = el.matches("p.okto-sub, h3, h4, .chant-tone") ? el : el.querySelector(".okto-sub, .okto-src, .chant-tone, summary small, h3, h4");
+          lbl = src ? toneLbl(src.textContent) : "";
+        }
+        const pv = prevReal(K[a]);
+        if (lbl && !(pv && pv.classList.contains("svc-tone"))) K[a].before(tag(lbl));
+      }
+      // (3) Madhërimet: në tingullin e Zbritësoreve të ditës, përveç kur Tipikoja thotë tjetër
+      const mh = kids().find((el) => /^H[34]$/.test(el.tagName) && /^Madhërimet\b/.test((el.textContent || "").trim()));
+      if (mh) {
+        const mg = /MADHËSHTIM[\s\S]*?(?=DËRGIMS|“\s*I shenjtë është Zoti|$)/.exec(ctx.tip || "");
+        const zb = $(".zb-box > summary small", root);
+        const lbl = (mg && toneLbl(mg[0])) || (zb ? toneLbl(zb.textContent) : "");
+        if (lbl) {
+          let at = mh.nextElementSibling;
+          for (let n = 0; at && n < 4 && !/^Kori\b/.test(svcLine(at).who); n++) at = at.nextElementSibling;
+          if (!(at && /^Kori\b/.test(svcLine(at).who))) at = mh.nextElementSibling;
+          if (at && !(prevReal(at) && prevReal(at).classList.contains("svc-tone"))) at.before(tag(lbl));
+        }
+      }
+    }
+    // (4) litanitë në grupe
+    [root, ...$$(".klt", root)].forEach(litFold);
+    // (5) një buton i vetëm për shënimet (gjendja ruhet për seancën)
+    if (!$(".svc-nt", root)) return;
+    const on = sessionStorage.getItem("fs.svc.nt") === "1";
+    root.classList.toggle("nt-on", on);
+    const bar = document.createElement("div");
+    bar.className = "nt-bar";
+    bar.innerHTML = `<button type="button" class="nt-btn" aria-pressed="${on}">${icon("book")}<span>${on ? "Fshih shënimet" : "Shfaq shënimet"}</span></button>`;
+    root.prepend(bar);
+    bar.firstElementChild.addEventListener("click", (ev) => {
+      const v = !root.classList.contains("nt-on");
+      root.classList.toggle("nt-on", v);
+      try { sessionStorage.setItem("fs.svc.nt", v ? "1" : "0"); } catch (e) { /* */ }
+      ev.currentTarget.setAttribute("aria-pressed", String(v));
+      ev.currentTarget.querySelector("span").textContent = v ? "Fshih shënimet" : "Shfaq shënimet";
+    });
+  }
+  // Shërbesat lexohen të pastra: shënimet (rubrikat) të fshehura pas butonit «Shfaq shënimet», vargjet e psalmeve një nga një
   const SVC_CLEAN = new Set(["sherbesa", "pasdarka", "akathisti", "kungimi"]);
   function blocksHtml(key, blocks, opts) {
     let lastRef = "", inPsalm = false;
@@ -17303,7 +17437,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       else if (b.t === "rubric" && !clean && !/^Dhe përsëri/.test(b.x)) inPsalm = false;
       // «“Lavdi...” dhe “Tani...”» = mbetje e shënimit të prerë: hiqet (dhoksologjia e plotë del vetëm aty ku e vendos Tipikoja)
       if ((b.t === "p" || b.t === "role") && /^[“"«]?Lavdi(\.\.\.|…)[”"»]?,?\s*(dhe\s*)?[“"«]?Tani(\.\.\.|…)[”"»]?\.?$/.test(String(blocks[i].x || "").trim())) return "";
-      if (clean && (b.t === "rubric" || cutNote(b, i) || (b.t === "h" && /^Kori\b/.test(b.x)))) return "";
+      if (clean && b.t === "h" && /^Kori\b/.test(b.x)) return "";
+      if (clean && (b.t === "rubric" || cutNote(b, i))) return `<p class="blk-rubric svc-nt">${esc(b.x)}</p>`;
       if (b.t === "p" && /^(Bekimtoret|Ndenjësoret|Përlëshoret|Hyjlindësoret|Lavdërimet|Shkallësat|Vargëzimet|Stihirat)( [A-ZËÇ][a-zëç]+)?$/.test(b.x.trim()))
         return `<h3 class="blk-h" id="b${i}">${esc(b.x.trim())}</h3>`;
       // dhoksologjia e vogël («Lavdi Atit…», «Tani e përherë…») gjithmonë në qendër
@@ -17760,6 +17895,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
           </nav></article>`;
       enter(mainPane);
       if (key === "tipikoja") tpReveal(mainPane);
+      if (SVC_CLEAN.has(key)) svcTidy($(".verses", mainPane), {});
       $$("[data-size]", mainPane).forEach((b) => b.addEventListener("click", () => {
         readSize = Math.max(15, Math.min(34, readSize + +b.dataset.size * 2));
         store.set("readSize", readSize);
@@ -17876,7 +18012,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   }, { passive: true });
 
   /* ---------- Përditësimet private të APK-së ---------- */
-  const APP_VERSION = "4.0.2";
+  const APP_VERSION = "4.0.3";
   const UPDATE_BASE = "https://nelo1231.github.io/fjala-e-shenjte-live";   // GitHub Pages; APK-ja te GitHub Releases
   // të rejat e çdo versioni: dalin te njoftimi i përditësimit (update.json → notes) dhe një herë pas instalimit
   const RELEASE_NOTES = { "4.0.1": ["Profili: faqe e re me pëlqimet, shënimet dhe foton tënde; Cilësimet janë brenda Profilit.", "Kreu: Reels dhe Video ortodokse që hapen menjëherë, në ekran të plotë.", "Rrëshqitje anash mes Thënieve, Lajmeve, Videove dhe Reels.", "Gazeta: faqosje e re si gazetë e shtypur.", "Shërbesat e ditës: andifonët sipas shenjtorit dhe himnet nga Mujori, edhe të dielave.", "Kinemaja: 42 filma e dokumentarë të rinj.", "Më i shpejtë dhe më i butë në çdo telefon."] };
@@ -18390,6 +18526,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const body = b.nextElementSibling, open = body.hidden;
     body.hidden = !open;
     b.setAttribute("aria-expanded", String(open));
+    if (b.dataset.lbl) { if (open) enter(body); return; }
     const n = body.querySelectorAll(".blk-h").length;
     b.querySelector("span").textContent = open ? (n > 1 ? "Fshih uratat" : "Fshih uratën") : (n > 1 ? `Shfaq uratat (${n})` : "Shfaq uratën");
     if (open) enter(body);

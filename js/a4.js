@@ -37,6 +37,7 @@
   // grupet: psg (psalmet e palosura), priv (uratat / «me zë të ulët»), read (leximet), var (pjesët e ndryshueshme të Liturgjisë), hy (himnet)
   function collect(root) {
     const B = [];
+    const notesOn = !!root.closest(".nt-on");   // shënimet e fshehura në ekran nuk dalin as në A4
     const add = (k, h, g, x) => { if (plain(h)) B.push(Object.assign({ k, h, g }, x || {})); };
     const sumText = (sm, drop) => {
       if (!sm) return "";
@@ -50,6 +51,7 @@
         const t = c.tagName.toUpperCase(), cl = c.classList;
         if (t === "SVG" || t === "BUTTON" || t === "SCRIPT" || t === "STYLE" || t === "IMG" || t === "AUDIO" || t === "VIDEO") continue;
         if (cl.contains("okto-src") || cl.contains("score-btn") || cl.contains("sun-full")) continue;
+        if (cl.contains("svc-nt") && !notesOn) continue;
         if (t === "DETAILS") {
           const sm = c.querySelector(":scope > summary");
           if (cl.contains("psg")) {
