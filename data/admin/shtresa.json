@@ -1,1 +1,26 @@
-{"v":1,"updated":"2026-12-07T21:01:32.467Z","lajme":[],"ds":{},"karta":{},"kartaShto":[],"ikona":{"add":[],"order":{},"hide":[]}}
+{
+ "v": 1,
+ "updated": "2026-12-07T21:06:08.516Z",
+ "lajme": [],
+ "ds": {},
+ "karta": {},
+ "kartaShto": [],
+ "ikona": {
+  "add": [
+   {
+    "id": "ikmxdrflmsa0gh",
+    "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxdrflmknykj.jpg",
+    "dita": "2026-12-07",
+    "shenjtori": "Shën Ambrozi"
+   }
+  ],
+  "order": {
+   "2026-12-07": [
+    "ikmxdrflmsa0gh"
+   ]
+  },
+  "hide": [
+   "ikmxdr9p4ib358"
+  ]
+ }
+}
