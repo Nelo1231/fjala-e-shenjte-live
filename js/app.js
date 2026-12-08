@@ -674,7 +674,8 @@ function pickPhoto(it) {
 
     let made = 0;
     function likedReminder() {
-      const ids = Object.keys(likes).filter((id) => likes[id].text);
+      // vetëm tekstet tona (Shkrimi, Etërit): videot, lajmet dhe ikonat e pëlqyera (Optiko, Roots of Orthodoxy…) nuk hyjnë te Thëniet
+      const ids = Object.keys(likes).filter((id) => likes[id].text && !/^(video|lajm|ikona|reel|kinema|lajme|news)$/.test(likes[id].kind || "") && !/ytimg|youtube/.test(likes[id].img || ""));
       if (ids.length < 3) return null;
       const id = ids[rand(ids.length)];
       const l = likes[id];
