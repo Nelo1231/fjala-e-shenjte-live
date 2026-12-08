@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-07T21:09:53.281Z",
+ "updated": "2026-12-08T06:56:08.826Z",
  "lajme": [],
  "ds": {},
  "karta": {},
@@ -24,6 +24,12 @@
     "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxdrkfrkf635.jpg",
     "dita": "2026-12-07",
     "shenjtori": "Shën Ambrozi"
+   },
+   {
+    "id": "ikmxecid7sk2yg",
+    "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxecid7okfl0.jpg",
+    "dita": "2026-12-08",
+    "shenjtori": "Apostull Qesari i Durrësit"
    }
   ],
   "order": {
@@ -31,6 +37,9 @@
     "ikmxdrkfrn9f50",
     "ikmxdrgbqch8as",
     "ikmxdrflmsa0gh"
+   ],
+   "2026-12-08": [
+    "ikmxecid7sk2yg"
    ]
   },
   "hide": [
