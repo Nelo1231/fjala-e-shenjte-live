@@ -18226,7 +18226,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   }, { passive: true });
 
   /* ---------- Përditësimet private të APK-së ---------- */
-  const APP_VERSION = "4.0.6";
+  const APP_VERSION = "4.0.7";
   const UPDATE_BASE = "https://nelo1231.github.io/fjala-e-shenjte-live";   // GitHub Pages; APK-ja te GitHub Releases
   // të rejat e çdo versioni: dalin te njoftimi i përditësimit (update.json → notes) dhe një herë pas instalimit
   const RELEASE_NOTES = { "4.0.1": ["Profili: faqe e re me pëlqimet, shënimet dhe foton tënde; Cilësimet janë brenda Profilit.", "Kreu: Reels dhe Video ortodokse që hapen menjëherë, në ekran të plotë.", "Rrëshqitje anash mes Thënieve, Lajmeve, Videove dhe Reels.", "Gazeta: faqosje e re si gazetë e shtypur.", "Shërbesat e ditës: andifonët sipas shenjtorit dhe himnet nga Mujori, edhe të dielave.", "Kinemaja: 42 filma e dokumentarë të rinj.", "Më i shpejtë dhe më i butë në çdo telefon."] };
