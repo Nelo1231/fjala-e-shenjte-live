@@ -1389,7 +1389,7 @@ function pickPhoto(it) {
     listPane.innerHTML = `${churchTop("hub", "")}
       <div class="doors ch-doors" data-fluid-group>
         ${dr("#/kisha/k", icon("church"), "Kisha")}${dr("#/sherbesat", icon("candle"), "Shërbesat")}${dr("#/biblioteka", icon("scroll"), "Biblioteka e Kishës")}
-        ${dr("#/gazetat", icon("news"), "Gazetat")}${dr("#/kisha/r", icon("radio"), "Radio Ngjallja")}${dr("#/programi", icon("calendar"), "Programi i Kishës")}${dr("#/transmetime", icon("video"), "Shërbesat live")}
+        ${dr("#/programi", icon("calendar"), "Programi i Kishës")}
       </div>`;   // lajmet (të Kishës, të Radios, të botës) janë te Kreu → «Lajmet»
     enter(listPane);
     mainPane.innerHTML = emptyMain();
@@ -7688,7 +7688,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       { const ns = out.filter((x) => !x.video), all = ns.concat(vidOrder(out.filter((x) => x.video && !isReel(x)), "bonus"), vidOrder(out.filter((x) => isReel(x)), "2:3"));
         out.length = 0; for (const x of all) out.push(x); }
       // si reels: vetëm lajmet me foto ose video (ato pa foto mbeten te Gazetat)
-      return out.filter((x) => (x.img || x.video) && !(x.yt && ytBad.has(x.yt)));
+      return out.filter((x) => (x.t === "adm" || x.img || x.video) && !(x.yt && ytBad.has(x.yt)));
     }
     // Lajmet: vetëm ato të 24 orëve të fundit; Video: të gjitha videot (edhe playlistat)
     // Lajmet nuk mbarojnë: së pari 24 orët e fundit (radha sipas datës), pastaj 3 ditët; kur janë pak, dritarja zgjerohet (7, 30 ditë, të gjitha)
@@ -7703,7 +7703,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const fresh = (x) => { const w = newsWin(); return w === Infinity || Date.parse(x.date || "") > Date.now() - w * 864e5; };
     const isReel = (x) => !!(x.video && (x.reel || x.short));
     // i njëjti kanal (UC57U8…) del me dy emra: playlistat «Kori bizantin», reels «Kori bizantin «Shën Joan Kukuzeli»»
-    const PG_ALIAS = { "Kori bizantin": "Kori bizantin «Shën Joan Kukuzeli»", "KOASH": "Kisha Orthodhokse Autoqefale e Shqipërisë", "KOASh": "Kisha Orthodhokse Autoqefale e Shqipërisë" };
+    const PG_ALIAS = { "Media Ngjallja": "Radio Ngjallja", "Kori bizantin": "Kori bizantin «Shën Joan Kukuzeli»", "KOASH": "Kisha Orthodhokse Autoqefale e Shqipërisë", "KOASh": "Kisha Orthodhokse Autoqefale e Shqipërisë" };
     const pg = (x) => { const k = String(x.src || "").split(" · ")[0].trim() || "Të tjera"; return PG_ALIAS[k] || k; };
     const passMode = (x) => flt === "reels" ? isReel(x) : flt === "video" ? !!x.video && !isReel(x) : !x.video && (mode !== "lajmet" || !!sub || fresh(x)) && (flt === "all" || (flt === "al" ? x.al : !x.al));
     const pass = (x) => plSel ? true : passMode(x) && (sub ? pg(x) === sub : !x.old);
@@ -16435,7 +16435,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       }
       KrNews.leave();
       // lajmet jetojnë te Kreu (Lajmet): lidhjet e vjetra të lajmeve të Kishës, të Radios dhe të botës hapen aty
-      if (view === "lajme" || (view === "kisha" && (parts[1] === "lajmet" || parts[1] === "radio"))) { navReplace("#/kreu/lajmet"); return; }
+      if (view === "lajme" || (view === "kisha" && (["lajmet", "radio", "l"].includes(parts[1])))) { navReplace("#/kreu/lajmet"); return; }
       app.dataset.view = "read";
       listPane.onclick = null; mainPane.onclick = null;
       const navOf = { pelqyerat: "pelqyerat", profili: "pelqyerat", shenime: "pelqyerat", kisha: "kisha", lajm: "kisha", postim: "kisha", seksion: "kisha", arkiv: "kisha", lajme: "kisha", gazeta: "kisha", mitropolite: "kisha", fanari: "kisha", vatikani: "kisha", gazetat: "kisha", kishat: "kisha", sherbesat: "kisha", biblioteka: "kisha", shkolla: "kisha", shpirti: "shpirti", lutja: "shpirti", fjala: "shpirti", emri: "shpirti",
@@ -16948,24 +16948,17 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     "#/mitropolite": mtSheet,
     "#/kishat": ksSheet,
     "#/kisha/k": async () => {
-      const d = await load("koash_te_reja").catch(() => null);
-      const fresh = ((d && d.items) || []).filter((x) => x.p && !SITE_LINKS.some((l) => l[1] === x.p) && !isReadPath(x.p));
       const G = (t) => SITE_GROUPS.find(([gt]) => gt === t);
-      const newG = fresh.length ? { label: "Të reja nga Kisha", icon: icon("news"), children: { title: "Të reja nga Kisha", sym: icon("news"),
-        items: fresh.map((x) => ({ route: "#/seksion/kisha/" + encodeURIComponent(x.p), label: x.t.replace(/["“”]/g, ""), icon: icon(x.k === "faqe" ? "scroll" : "news") })) } } : null;
       const arch = G("Arkivi"), main = G("Kisha jonë");
       const items = SITE_GROUPS.filter(([gt]) => gt !== "Arkivi" && gt !== "Kisha jonë").map(([gt, ls]) => sGroup(gt, ls));
-      if (main) items.unshift(sGroup(main[0], main[1], [newG, arch && sGroup(arch[0], arch[1])].filter(Boolean)));
+      const archiveItems = arch && arch[1].filter((x) => x[1] !== "video-arkivi/");
+      if (main) items.unshift(sGroup(main[0], main[1], archiveItems?.length ? [sGroup(arch[0], archiveItems)] : []));
       return { title: "Kisha", sym: icon("church"), items: [...items,
         { route: "#/programi", label: "Programi i Kishës", icon: icon("calendar") },
-        { route: "#/transmetime", label: "Shërbesat live", icon: icon("video") },
         { route: "#/shkolla", label: "Shkolla e Muzikës Bizantine", icon: icon("music") }] };
     },
     "#/kisha/r": async () => ({ title: "Radio Ngjallja", sym: icon("radio"), items: [
-      { label: window.Radio && Radio.playing ? "Ndal radion" : "Dëgjo drejtpërdrejt", icon: icon(window.Radio && Radio.playing ? "stop" : "play"), invoke: () => window.Radio && Radio.toggle() },
-      ...NGJ_LINKS.map((x) => sItem(x, NGJ)),
-      { route: "#/transmetime", label: "Shërbesat live", icon: icon("video") },
-      ...[await plSheet("radio")].filter(Boolean).map((s) => ({ label: "Playlistat në YouTube", icon: icon("video"), badge: String(s.items.length), children: s }))] }),
+      { label: window.Radio && Radio.playing ? "Ndal radion" : "Dëgjo drejtpërdrejt", icon: icon(window.Radio && Radio.playing ? "stop" : "play"), invoke: () => window.Radio && Radio.toggle() }] }),
     // Biblioteka e Kishës: çdo kategori e leximit me nënkategoritë e saj (si te faqja), plus «Të reja për lexim»
     "#/biblioteka": async () => {
       const d = await load("koash_te_reja").catch(() => null);

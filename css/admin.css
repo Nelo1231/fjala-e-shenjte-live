@@ -158,3 +158,12 @@ html[data-theme="dark"] .adm-gh-st.bad { color: #ffc9b8; }
 /* parapamja e videos së YouTube-it */
 .adm-ytp { border-radius: 22px; overflow: hidden; background: #000; max-width: 360px; }
 .adm-ytp img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+
+/* Lajmet: titulli, nëntitulli, fotografia dhe teksti në hierarki të veçuar. */
+.adm-art-news { max-width: 42rem; margin-inline: auto; padding-inline: clamp(18px, 4.5vw, 36px); }
+.adm-art-news .adm-art-t { margin: .28em 0 .48em; font-size: clamp(29px, 6.8vw, 45px); line-height: 1.12; text-wrap: balance; }
+.adm-art-news .adm-art-lead { margin: 0 0 1em; font: 600 clamp(19px, 4.6vw, 24px)/1.43 "EB Garamond", Georgia, serif; }
+.adm-art-news .adm-art-ph { margin: .85rem 0 1.4rem; border-radius: 18px; }
+.adm-art-news .adm-art-ph img { max-height: 55svh; object-fit: contain; }
+.adm-art-news .adm-art-x .adm-art-p { text-indent: 1.22em; margin: 0 0 .9em; line-height: 1.58; }
+.adm-art-news .adm-art-x .adm-art-meta { text-indent: 0; font: 400 .91rem/1.48 system-ui, sans-serif; margin: .65rem 0; overflow-wrap: anywhere; }

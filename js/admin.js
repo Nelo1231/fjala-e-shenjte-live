@@ -265,17 +265,17 @@
   /* ---------- Pamja për të gjithë: lajmet tona, kartat ---------- */
   const news = () => (cur().lajme || []).filter((a) => a && a.id && a.titulli && !a.hid && due(a.nga)).sort((a, b) => String(b.nga || b.data || b.at || "").localeCompare(String(a.nga || a.data || a.at || "")));
   const paras = (t) => String(t || "").replace(/\r/g, "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
-  function articleText(a) {
+  function articleParts(a) {
     let url;
     try { url = new URL(a.urlBurimi); } catch (_) {}
-    if (!url || url.protocol !== "https:" || url.username || url.password) return paras(a.teksti);
-    const body = String(a.teksti || "").split("\n").filter((x) => x.trim() !== a.urlBurimi).join("\n");
-    return paras(body) + `<p><a class="btn" href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">Shih njoftimin dhe materialet te burimi zyrtar</a></p>`;
-  }
-  function newsCard(a) {
-    const img = a.foto ? imgUrl(a.foto) : "";
-    return `<a class="adm-nc" href="#/lajmi/${encodeURIComponent(a.id)}">${img ? `<span class="adm-nc-ph"><img src="${esc(img)}" alt="" loading="lazy" decoding="async"></span>` : ""}
-      <span class="adm-nc-b"><small>${esc(fmtDate(a.nga || a.data || a.at))}${(a.fotot || []).length ? ` · ${(a.fotot || []).length + (a.foto ? 1 : 0)} foto` : ""}</small><b>${esc(a.titulli)}</b>${a.teksti ? `<span>${esc(short(a.teksti, 150))}</span>` : ""}</span></a>`;
+    if (!url || url.protocol !== "https:" || url.username || url.password) url = null;
+    const plain = String(a.teksti || "").replace(/\r/g, "").split("\n")
+      .filter((x) => !url || x.trim() !== a.urlBurimi).join("\n");
+    const blocks = plain.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+    const lead = blocks.length > 1 && !/^(Foto|Burimi):/i.test(blocks[0]) ? blocks.shift() : "";
+    const body = blocks.map((p) => `<p class="${/^(Foto|Burimi):/i.test(p) ? "adm-art-meta" : "adm-art-p"}">${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
+    const source = url ? `<p class="adm-art-meta"><a class="btn" href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">Hap njoftimin zyrtar</a></p>` : "";
+    return { lead, body: body + source };
   }
   let dueT = 0;
   function wakeAtNext() {
@@ -284,30 +284,22 @@
       .map((x) => Date.parse(x || "")).filter((x) => x > Date.now()).sort((a, b) => a - b)[0];
     if (t && t - Date.now() < 864e5) dueT = setTimeout(() => refreshApp(Object.keys(DS)), t - Date.now() + 500);
   }
-  function injectNews() {
-    const h = H(); if (!h) return;
-    const [lp] = h.panes(), v = location.hash.replace(/^#\/?/, "").split("/")[0] || "kreu";
-    lp.querySelectorAll(".adm-news").forEach((x) => x.remove());
-    if (v !== "kisha" && v !== "lajme") return;
-    const L = news(); if (!L.length) return;
-    const sec = document.createElement("section");
-    sec.className = "adm-news";
-    sec.innerHTML = `<h2 class="section-title">Lajmet tona</h2><div class="adm-nl">${L.slice(0, 6).map(newsCard).join("")}</div>`;
-    const t = [...lp.querySelectorAll(".section-title")].find((x) => /Lajmet e fundit/.test(x.textContent));
-    if (t) t.before(sec);
-    else { let at = lp.querySelector(".page-head"); while (at && at.nextElementSibling && at.nextElementSibling.matches(".lj-tabs, .seg, [role=tablist]")) at = at.nextElementSibling; if (at) at.after(sec); else lp.prepend(sec); }
-  }
   async function viewNews(id) {
     const h = H(), [lp, mp] = h.panes();
     const a = (cur().lajme || []).find((x) => x.id === id && ((!x.hid && due(x.nga)) || h.authorOK()));
-    const back = `<header class="page-head"><a class="back-btn" href="#/kisha" aria-label="Kthehu">${icon("back")}</a><h1>${esc(a ? a.titulli : "Lajmi")}</h1></header>`;
+    const back = `<header class="page-head"><a class="back-btn" href="#/kreu/lajmet" aria-label="Kthehu">${icon("back")}</a><span>Lajmet</span></header>`;
     if (!a) {
       lp.innerHTML = back + `<div class="empty">${icon("news")}<h3>${navigator.onLine ? "Po vjen" : "Pa internet"}</h3><p>${navigator.onLine ? "Lajmi sapo u publikua: hapet pas rreth një minute." : "Lajmi hapet me internet herën e parë."}</p></div>`;
       if (navigator.onLine) sync(true).then(() => { if ((cur().lajme || []).some((x) => x.id === id)) h.route(); });
     } else {
       const img = a.foto ? imgUrl(a.foto) : "";
-      lp.innerHTML = back + `<article class="adm-art">${img ? `<figure class="adm-art-ph"><img src="${esc(img)}" alt=""></figure>` : ""}
-        <p class="adm-art-d">${esc(fmtDate(a.nga || a.data || a.at))}</p><h2 class="adm-art-t">${esc(a.titulli)}</h2><div class="adm-art-x">${articleText(a)}</div>
+      const { lead, body } = articleParts(a);
+      lp.innerHTML = back + `<article class="adm-art adm-art-news">
+        <p class="adm-art-d">${esc(fmtDate(a.nga || a.data || a.at))}</p>
+        <h1 class="adm-art-t">${esc(a.titulli)}</h1>
+        ${lead ? `<p class="adm-art-lead">${esc(lead).replace(/\n/g, " ")}</p>` : ""}
+        ${img ? `<figure class="adm-art-ph"><img src="${esc(img)}" alt="" referrerpolicy="no-referrer"></figure>` : ""}
+        <div class="adm-art-x">${body}</div>
         ${(a.fotot || []).length ? `<div class="adm-gal">${a.fotot.map((u) => `<img src="${esc(imgUrl(u))}" alt="" loading="lazy" decoding="async">`).join("")}</div>` : ""}
         ${h.authorOK() ? `<a class="btn adm-art-ed" href="#/autori-admin/lajme/${encodeURIComponent(a.id)}">${icon("pen")}<span>Ndrysho</span></a>` : ""}</article>`;
     }
@@ -359,7 +351,7 @@
   function after() {
     if (busy) return;
     busy = true;
-    try { addCards(); injectNews(); paintCards(); wakeAtNext(); } catch (e) { console.warn("[admin]", e); } finally { busy = false; }
+    try { addCards(); paintCards(); wakeAtNext(); } catch (e) { console.warn("[admin]", e); } finally { busy = false; }
     if (!mo && Object.keys(cur().karta || {}).length) {
       mo = new MutationObserver(() => { clearTimeout(moT); moT = setTimeout(() => { if (!busy) { busy = true; try { paintCards(); } finally { busy = false; } } }, 90); });
       mo.observe(document.body, { childList: true, subtree: true });
