@@ -1,8 +1,38 @@
 {
  "v": 1,
- "updated": "2026-12-08T06:56:08.826Z",
+ "updated": "2026-12-09T07:53:03.186Z",
  "lajme": [],
- "ds": {},
+ "ds": {
+  "lajme_bota": {
+   "items": {
+    "add": [],
+    "set": {
+     "d414ebe614fb": {
+      "title": "Ngjizja e Hyjlindëses nga Shën Ana",
+      "ex": "Më 9 dhjetor, Kisha kujton ngjizjen e Hyjlindëses Mari nga Shën Ana.",
+      "sum": "Më 9 dhjetor, Kisha kujton ngjizjen e Hyjlindëses Mari nga Shën Ana. Shën Joakimi dhe Shën Ana, prindërit e Marisë, e kishin pritur për shumë vjet lindjen e një fëmije. Sipas traditës kishtare, Anës iu shfaq një engjëll, i cili i njoftoi se lutja e saj ishte dëgjuar dhe se do të lindte Marinë.",
+      "summary": "Më 9 dhjetor, Kisha kujton ngjizjen e Hyjlindëses Mari nga Shën Ana.",
+      "text": ""
+     },
+     "1f621ee48a8c": {
+      "title": "Patriarku Ekumenik në Ankara: Kisha Nënë nuk i harron besimtarët e Ukrainës",
+      "ex": "Në shenjtërimin e një kishe të vogël në Ankara, Patriarku Ekumenik Vartholomeu shprehu mbështetjen e Kishës Nënë për besimtarët orthodhoksë të Ukrainës.",
+      "sum": "Më 6 dhjetor, në mjediset e Ambasadës së Ukrainës në Ankara, u shenjtërua një kishë e vogël kushtuar Shën Andreas të Parëthirrur, Shën Nikollës dhe Shën Gjergjit. Kishën e shenjtëroi Mitropoliti Grigor i Ankarasë, në prani të Patriarkut Ekumenik Vartholomeu dhe të Mitropolitit Epifani të Kievit.\n\nNë fjalën drejtuar Mitropolitit Epifani, Patriarku tha se Kisha Nënë nuk i harron besimtarët orthodhoksë të Ukrainës. Ai kujtoi familjet e goditura nga lufta dhe u lut për një paqe të drejtë e të qëndrueshme.",
+      "summary": "Në shenjtërimin e një kishe të vogël në Ankara, Patriarku Ekumenik Vartholomeu shprehu mbështetjen e Kishës Nënë për besimtarët orthodhoksë të Ukrainës.",
+      "text": ""
+     },
+     "1bccf47b7c9c": {
+      "title": "Në Jerusalem u kremtua kujtimi i Shën Katerinës",
+      "ex": "Patriarkana e Jerusalemit kremtoi më 8 dhjetor kujtimin e Shën Katerinës në manastirin që mban emrin e saj.",
+      "sum": "Patriarkana e Jerusalemit kremtoi më 8 dhjetor kujtimin e Shën Katerinës në manastirin që mban emrin e saj, në Qytetin e Vjetër. Kjo datë përkon me 25 nëntorin sipas kalendarit që ndjek Patriarkana.\n\nTradita kishtare e kujton Shën Katerinën si një të re nga Aleksandria, të njohur për diturinë dhe qëndresën në besim.",
+      "summary": "Patriarkana e Jerusalemit kremtoi më 8 dhjetor kujtimin e Shën Katerinës në manastirin që mban emrin e saj.",
+      "text": ""
+     }
+    },
+    "hide": []
+   }
+  }
+ },
  "karta": {},
  "kartaShto": [],
  "ikona": {
