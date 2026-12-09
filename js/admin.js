@@ -213,7 +213,17 @@
     });
     return out;
   }
-  const apply = (name, src) => { try { return applyTo(cur(), name, src); } catch (e) { console.warn("[admin]", e); return src; } };
+  const unofficialNews = (x) => {
+    if (x?.src_id === "koash_kisha" || x?.id === "koash_kisha") return true;
+    try { return new URL(x?.link || x?.home || "").hostname === "orthodox-news.pages.dev"; } catch (_) { return false; }
+  };
+  const apply = (name, src) => {
+    try {
+      if (name === "lajme_bota" && Array.isArray(src?.items)) src = { ...src, items: src.items.filter((x) => !unofficialNews(x)),
+        ...(Array.isArray(src.sources) ? { sources: src.sources.filter((x) => !unofficialNews(x)) } : {}) };
+      return applyTo(cur(), name, src);
+    } catch (e) { console.warn("[admin]", e); return src; }
+  };
 
   /* ---------- Leximi i shtresës për të gjithë: pa cache kur ka rrjet; kopja e fundit për offline ---------- */
   let syncAt = 0;
@@ -239,6 +249,8 @@
     pub = j; ls(K_PUB, j); memo = null;
     const names = Object.keys(DS).filter((n) => JSON.stringify((before.ds || {})[n] || null) !== JSON.stringify((j.ds || {})[n] || null));
     refreshApp(names);
+    if (names.includes("lajme_bota") || JSON.stringify(before.lajme) !== JSON.stringify(j.lajme))
+      window.dispatchEvent(new CustomEvent("fs-live", { detail: { name: "lajme_bota" } }));
   }
   // pas çdo ndryshimi: të dhënat e prekura rilexohen; faqja që shihet rivizatohet vetëm po varet prej tyre
   const VIEWS = { kinema: ["kinema"], lajme_bota: ["lajme", "gazeta", "kisha"], vatikan: ["vatikani", "gazeta"], shkolla: ["shkolla", "kisha"], transmetimet: ["transmetime"], reels: [] };
@@ -253,6 +265,13 @@
   /* ---------- Pamja për të gjithë: lajmet tona, kartat ---------- */
   const news = () => (cur().lajme || []).filter((a) => a && a.id && a.titulli && !a.hid && due(a.nga)).sort((a, b) => String(b.nga || b.data || b.at || "").localeCompare(String(a.nga || a.data || a.at || "")));
   const paras = (t) => String(t || "").replace(/\r/g, "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
+  function articleText(a) {
+    let url;
+    try { url = new URL(a.urlBurimi); } catch (_) {}
+    if (!url || url.protocol !== "https:" || url.username || url.password) return paras(a.teksti);
+    const body = String(a.teksti || "").split("\n").filter((x) => x.trim() !== a.urlBurimi).join("\n");
+    return paras(body) + `<p><a class="btn" href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">Shih njoftimin dhe materialet te burimi zyrtar</a></p>`;
+  }
   function newsCard(a) {
     const img = a.foto ? imgUrl(a.foto) : "";
     return `<a class="adm-nc" href="#/lajmi/${encodeURIComponent(a.id)}">${img ? `<span class="adm-nc-ph"><img src="${esc(img)}" alt="" loading="lazy" decoding="async"></span>` : ""}
@@ -288,7 +307,7 @@
     } else {
       const img = a.foto ? imgUrl(a.foto) : "";
       lp.innerHTML = back + `<article class="adm-art">${img ? `<figure class="adm-art-ph"><img src="${esc(img)}" alt=""></figure>` : ""}
-        <p class="adm-art-d">${esc(fmtDate(a.nga || a.data || a.at))}</p><h2 class="adm-art-t">${esc(a.titulli)}</h2><div class="adm-art-x">${paras(a.teksti)}</div>
+        <p class="adm-art-d">${esc(fmtDate(a.nga || a.data || a.at))}</p><h2 class="adm-art-t">${esc(a.titulli)}</h2><div class="adm-art-x">${articleText(a)}</div>
         ${(a.fotot || []).length ? `<div class="adm-gal">${a.fotot.map((u) => `<img src="${esc(imgUrl(u))}" alt="" loading="lazy" decoding="async">`).join("")}</div>` : ""}
         ${h.authorOK() ? `<a class="btn adm-art-ed" href="#/autori-admin/lajme/${encodeURIComponent(a.id)}">${icon("pen")}<span>Ndrysho</span></a>` : ""}</article>`;
     }

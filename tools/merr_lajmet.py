@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 r"""Lajme Orthodhokse + Zyrtarët e Kishave: mbledh lajme nga burime shqip (UGO.al, KOASH)
 dhe ndërkombëtare (2-3 linqe për kishë), pa dublikime, dhe ruan zyrtarët/primatët te data\zyrtaret_kishave.json (+ .js)."""
-import datetime, email.utils, hashlib, html, json, os, re, sys, time, unicodedata, urllib.request
+import datetime, email.utils, hashlib, html, json, os, re, sys, time, unicodedata, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -174,8 +174,6 @@ SOURCES = [
     {"id": "koash_rss", "name": "KOASH · RSS", "home": "https://orthodoxalbania.org/2026/", "grp": "koash", "lang": "sq", "kind": "rss",
      "url": "https://orthodoxalbania.org/2026/feed/", "per": 30},
 
-    {"id": "koash_kisha", "name": "KOASH", "home": "https://orthodox-news.pages.dev/", "grp": "koash", "lang": "sq", "kind": "pages",
-     "url": "https://orthodox-news.pages.dev", "per": 30},
 
     # UGO.al për Kishat e tjera & Bota
     {"id": "ugo_bota", "name": "UGO.al · Bota Orthodhokse", "home": "https://ugo.al/al/", "grp": "ugo", "lang": "sq", "kind": "rss", "url": "https://ugo.al/al/category/bota/feed/", "per": 40},
@@ -1017,6 +1015,18 @@ def main():
             old_items = previous.get("items", [])
     except (OSError, ValueError, TypeError):
         pass
+
+    # Mos rikthe në botim artikujt e burimit jozyrtar të hequr nga lista.
+    def retained(x):
+        if not isinstance(x, dict) or x.get("src_id") == "koash_kisha":
+            return False
+        try:
+            host = (urllib.parse.urlsplit(x.get("link") or "").hostname or "").lower()
+        except (TypeError, ValueError):
+            return True
+        return host != "orthodox-news.pages.dev"
+    old_items = [x for x in old_items if retained(x)]
+    all_items = [x for x in all_items if retained(x)]
 
     if not all_items and old_items:
         unique_items = deduplicate_articles(old_items)
