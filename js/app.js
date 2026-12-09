@@ -18658,7 +18658,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     // çdo kutie kërkimi të faqes i zë vendin lupa: kutia fshihet, lupa i përcjell asaj atë që shkruan
     const ownOf = (P) => P && P.querySelector('input[type="search"][data-pfown]');
     const adopt = () => [listPane, mainPane].forEach((P) => P.querySelectorAll('input[type="search"]:not([data-pfown])').forEach((i) => {
-      if (i.closest(".pfab")) return;
+      if (i.closest(".pfab, .vp-find")) return; // kërkimi i katalogut rri i dukshëm
       i.dataset.pfown = "1";
       const c = i.closest("form, label") || i.parentElement;
       if (c && c !== P) c.classList.add("pf-own-hide");
