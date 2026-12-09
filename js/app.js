@@ -4545,16 +4545,18 @@ function pickPhoto(it) {
   function auHubSection(f) {
     $$(".au-from", listPane).forEach((x) => x.remove());
     const L = auItems().filter((a) => a.fusha === f).sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
-    if (!L.length || !listPane.textContent.trim()) return;
+    if (!L.length || !listPane.textContent.trim()) { if (f === "veprat") vpFilter(); return; }
     const sec = document.createElement("section");
     sec.className = "au-from";
     sec.innerHTML = AU_LLOJI.map(([k, t]) => {
       const G = L.filter((a) => (a.lloji || "liber") === k);
+      if (f === "veprat" && k === "liber") return G.length ? '<section class="vp-imported"><h2 class="hub-h">Libra</h2><nav aria-label="Librat e shtuar">' + G.map(vpBookCard).join("") + "</nav></section>" : "";
       return G.length ? `<h2 class="hub-h">${esc(t)}</h2><nav class="kl-list" data-fluid-group>${G.map((a) => `<a class="kl-i" href="#/au-${a.id}">${icon(k === "njoftim" ? "bell" : "book")}<span>${esc(a.title)}${a.author || a.desc ? `<small class="au-sub">${esc([a.author, a.desc].filter(Boolean).join(" · "))}</small>` : ""}</span><i>›</i></a>`).join("")}</nav>` : "";
     }).join("");
     const head = $(".page-head", listPane);
     if (head && f !== "shpirti" && f !== "veprat") { let at = head; while (at.nextElementSibling && at.nextElementSibling.matches(".sec-intro, .pg-intro")) at = at.nextElementSibling; at.after(sec); }
     else listPane.appendChild(sec);
+    if (f === "veprat") vpFilter();
   }
   function auAfterRoute() {
     try {
@@ -17056,6 +17058,25 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   // [autori, nëntitulli, [[lidhja, titulli]]] ose, për librat me mësime, [autori, nëntitulli, null, skedari] (lista vjen nga libri)
   const VEPRAT = [["Shën Maksim Pohuesi", "Katër vepra", [["maksim-mistagogjia", "Mistagogjia"], ["maksim-dashuria", "Kapituj mbi dashurinë"], ["maksim-fjala-asketike", "Fjala asketike"], ["maksim-teologjia", "Kapituj mbi teologjinë"]]],
     ["Ava Dorotheu i Gazës", "Shtatëmbëdhjetë mësime", null, "dorotheu"]];
+  function vpBookCard(a) {
+    const title = a.title || "Libër";
+    const sub = [a.author, a.desc, Number.isSafeInteger(a.n) && a.n > 0 ? a.n + " pjesë" : ""].filter(Boolean).join(" · ");
+    const q = escO(nrm([title, a.author, a.desc].filter(Boolean).join(" ")));
+    return '<div class="vp-auth vp-fold" data-vp-q="' + q + '"><a class="vp-h" href="#/au-' + escO(a.id) + '"><i aria-hidden="true">☦</i><span><b>' + esc(title) + '</b>' + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span><em class="vp-chev" aria-hidden="true">›</em></a></div>';
+  }
+  function vpFilter() {
+    const input = $(".vp-find input", listPane);
+    if (!input) return;
+    const terms = nrm(input.value).trim().split(/\s+/).filter(Boolean);
+    let any = false;
+    $$("[data-vp-q]", listPane).forEach((row) => {
+      row.hidden = !terms.every((word) => row.dataset.vpQ.includes(word));
+      if (!row.hidden) any = true;
+    });
+    const imports = $(".vp-imported", listPane);
+    if (imports) imports.hidden = !$("[data-vp-q]:not([hidden])", imports);
+    $(".vp-no-results", listPane).hidden = !terms.length || any;
+  }
   async function viewVeprat() {
     const rows = await Promise.all(VEPRAT.map(async ([who, sub, ls, file]) => {
       if (ls) return [who, sub, ls.map(([k, t]) => [k, t, ""])];
@@ -17063,11 +17084,16 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       return [who, sub, ((b && b.sections[0] && b.sections[0].items) || []).map((it, k) => { const [n, t] = it.title.split(" · "); return [`${file}/0/${k}`, t || n, t ? n.replace(/^Mësimi\s+/, "") : ""]; })];
     }));
     listPane.innerHTML = `<header class="page-head"><a class="back-btn" href="#/lexo" aria-label="Kthehu">${icon("back")}</a><h1>Veprat e Etërve</h1>${authorOK() ? `<a class="icon-btn" href="#/autori-permbajtja/veprat" aria-label="Shto tekst">${icon("plus")}</a>` : ""}</header>
-      ${rows.map(([who, sub, ls], i) => `<details class="vp-auth vp-fold" data-vp="${i}"${store.get("vp.open", -1) === i ? " open" : ""}><summary class="vp-h"><i>☦</i><span><b>${esc(who)}</b><small>${esc(sub)} · ${ls.length} ${ls.length === 1 ? "pjesë" : "pjesë"}</small></span><em class="vp-chev">›</em></summary>
-        <nav class="kl-list" data-fluid-group>${ls.map(([k, t, n]) => `<a class="kl-i${n ? " vp-n" : ""}" href="#/${k}">${n ? `<em>${esc(n)}</em>` : icon("book")}<span>${esc(t)}</span><i>›</i></a>`).join("")}</nav></details>`).join("")}`;
+      <form class="fb-find vp-find" role="search" aria-label="Kërko te Veprat e Etërve"><input type="search" placeholder="Kërko sipas titullit ose autorit…" aria-label="Titulli ose autori"></form>
+      <p class="vp-no-results" role="status" hidden>Nuk u gjet asnjë libër.</p>
+      <div class="vp-classic">${rows.map(([who, sub, ls], i) => `<details class="vp-auth vp-fold" data-vp="${i}" data-vp-q="${escO(nrm([who, sub, ...ls.map(([, title]) => title)].join(" ")))}"${store.get("vp.open", -1) === i ? " open" : ""}><summary class="vp-h"><i>☦</i><span><b>${esc(who)}</b><small>${esc(sub)} · ${ls.length} ${ls.length === 1 ? "pjesë" : "pjesë"}</small></span><em class="vp-chev">›</em></summary>
+        <nav class="kl-list" data-fluid-group>${ls.map(([k, t, n]) => `<a class="kl-i${n ? " vp-n" : ""}" href="#/${k}">${n ? `<em>${esc(n)}</em>` : icon("book")}<span>${esc(t)}</span><i>›</i></a>`).join("")}</nav></details>`).join("")}</div>`;
+    const form = $(".vp-find", listPane);
+    form.addEventListener("submit", (e) => e.preventDefault());
+    form.addEventListener("input", vpFilter);
     enter(listPane); mainPane.innerHTML = emptyMain(); setMode("list");
     // dosjet: hapet vetëm njëra; e fundit e hapur mbahet mend
-    listPane.addEventListener("toggle", (e) => {
+    $(".vp-classic", listPane).addEventListener("toggle", (e) => {
       const d = e.target; if (!d.classList || !d.classList.contains("vp-fold")) return;
       if (d.open) { $$(".vp-fold[open]", listPane).forEach((x) => x !== d && (x.open = false)); store.set("vp.open", +d.dataset.vp); haptic(8); }
       else if (store.get("vp.open", -1) === +d.dataset.vp) store.set("vp.open", -1);
