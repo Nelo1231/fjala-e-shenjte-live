@@ -400,6 +400,45 @@
   /* =====================================================================
      REELS — gjithmonë të përziera; "inteligjente": mësojnë nga ♥ dhe ora e ditës
      ===================================================================== */
+  // Vetëm ditët që po kontrollojmë në Tipikonin e dhjetorit 2026.
+  function decemberTypikonDay(d) {
+    return d.getFullYear() === 2026 && d.getMonth() === 11 && d.getDate() >= 9 && d.getDate() <= 31;
+  }
+  const DEC_GOSPEL_NAME = { MAT: "Mattheu", MRK: "Marku", LUK: "Lluka", JHN: "Joani" };
+  function decemberReadingNumbers(groups, input) {
+    if (!groups.length || !Array.isArray(input)) return null;
+    const result = [];
+    for (const g of groups) for (const p of g.parts) {
+      const a = input.filter((x) => x.code === g.code && x.t &&
+        (x.c > p.c || (x.c === p.c && x.v >= p.v)) && (x.c < p.c2 || (x.c === p.c2 && x.v <= p.v2)));
+      if (!a.length || a[0].c !== p.c || a[0].v !== p.v || a.at(-1).c !== p.c2 || a.at(-1).v !== p.v2) return null;
+      if (a.some((x, i) => i && !(x.c === a[i - 1].c ? x.v === a[i - 1].v + 1 : x.c === a[i - 1].c + 1 && x.v === 1))) return null;
+      result.push(...a);
+    }
+    return result.length ? result : null;
+  }
+  function decemberApiGospel(r, rd) {
+    if (!r || !rd || !Array.isArray(rd.verses)) return null;
+    const k = String(rd.book || "").toLowerCase().trim();
+    const id = String(rd.id || "").toUpperCase();
+    const code = DEC_GOSPEL_NAME[id] ? id : /^(?:mattheu|mateu)/.test(k) ? "MAT" :
+      /^mark/.test(k) ? "MRK" : /^(?:lluk|luk)/.test(k) ? "LUK" : /^(?:joan|gjon)/.test(k) ? "JHN" : "";
+    const groups = Vargjet.segs(r, true);
+    if (!code || groups.some((g) => g.code !== code)) return null;
+    const verses = decemberReadingNumbers(groups, rd.verses.map((v) => ({ ...v, c: +v.c, v: +v.v, code })));
+    return verses ? { ...rd, verses } : null;
+  }
+  async function decemberFeedToday(d) {
+    const [lx, t] = await Promise.all([tipikonReadings(d).catch(() => null), Today.load().catch(() => null)]);
+    const r = lx?.gospel?.[0];
+    if (!r) return null;
+    const same = decemberApiGospel(r, t?.gospel);
+    if (same) return { gospel: { book: DEC_GOSPEL_NAME[same.verses[0].code], verses: same.verses } };
+    const groups = Vargjet.segs(r, true);
+    const verses = decemberReadingNumbers(groups, await Vargjet.get(groups));
+    return verses ? { gospel: { book: DEC_GOSPEL_NAME[verses[0].code], verses } } : null;
+  }
+
   const Feed = (() => {
     const WEIGHTS = { eterit: 0.44, psaltiri: 0.31, ungjilli: 0.15, apostulli: 0.10 };   // Apostulli: me referencë të saktë, si Ungjilli
     // vetëm fjalë të fuqishme e të plota (jo pjesë rrëfimi): fjalë kyçe shpirtërore, pa lidhëza në fillim
@@ -873,12 +912,12 @@ function pickPhoto(it) {
         const rd = td && td.gospel && td.gospel.verses.map((v) => Object.assign({}, v, { t: strip(v.t) })).filter((v) => pithy(v.t));
         if (!rd || !rd.length) return null;
         const v = rd[rand(rd.length)];
-        const it = { kind: "ungjilli", id: `dita:ungjilli:${v.c}:${v.v}`, text: v.t, ref: `${td.gospel.book} ${v.c}:${v.v}`, link: "#/dita/ungjilli", today: true };
+        const it = { kind: "ungjilli", id: `dita:ungjilli:${v.c}:${v.v}`, text: v.t, ref: `${DEC_GOSPEL_NAME[v.code] || td.gospel.book} ${v.c}:${v.v}`, link: "#/dita/ungjilli", today: true };
         it.bg = backgrounds()[0]; it.photo = pickPhoto(it);
         return it;
       };
       // e ruajtura e sotme vjen menjëherë; ndryshe kartat nuk presin rrjetin (pa internet / rrjet i ngadaltë: Kreu del pa vonesë)
-      const t0 = Date.now(), tdP = Promise.resolve().then(() => Today.load()).catch(() => null);
+      const t0 = Date.now(), day = new Date(t0), tdP = Promise.resolve().then(() => decemberTypikonDay(day) ? decemberFeedToday(day) : Today.load()).catch(() => null);
       let td = null, late = false;
       try { td = await Promise.race([tdP, new Promise((r) => setTimeout(() => r(undefined), 40))]); } catch (e) { td = null; }
       if (td === undefined) { td = null; late = true; }
@@ -3080,7 +3119,7 @@ function pickPhoto(it) {
               vsel: here ? (c, v) => `.lx-read[data-k="${k}"] .verse[data-cv="${sg.code}:${c}:${v}"]` : null });
           });
         });
-      } else if (api && api.verses.length) {
+      } else if (api && api.verses.length && !(w === "ungjilli" && decemberTypikonDay(new Date()))) {
         const code = window.Lexime ? Lexime.bookOfData(api.book) : "";
         const b = ReadAloud.audioId(api.id) || ReadAloud.audioId(code);
         out.push({ b, code, name: api.book, label, parts: api.verses.map((x) => ({ c: x.c, v: x.v, c2: x.c, v2: x.v })),
@@ -3251,7 +3290,7 @@ function pickPhoto(it) {
      shenjtorët si galeri ikonash me hark, Ungjilli si citat, leximet si triptik, pastaj shërbesat, kreshma dhe historia. */
   function todayCardHtml(t) {
     if (!t) { let fd = ""; try { fd = Fast.info(new Date()).feast || ""; } catch (e) { /* */ } t = { title: fd, saints: [], commemorations: [], epistle: null, gospel: null }; }
-    const ep = t.epistle, gs = t.gospel, d = new Date();
+    const ep = t.epistle, d = new Date(), gs = decemberTypikonDay(d) ? decemberApiGospel(tipikonRefs(d)?.gospel?.[0], t.gospel) : t.gospel;
     const M = ["Janar", "Shkurt", "Mars", "Prill", "Maj", "Qershor", "Korrik", "Gusht", "Shtator", "Tetor", "Nëntor", "Dhjetor"], W = ["E diel", "E hënë", "E martë", "E mërkurë", "E enjte", "E premte", "E shtunë"];
     const lx = tipikonRefs(d), ar = lx && lx.apostle.length ? lx.apostle.map((r) => r.ref).join(" · ") : "", gr = lx && lx.gospel.length ? lx.gospel.map((r) => r.ref).join(" · ") : "";
     const nb = (x) => esc(x).replace(/-/g, "&#8209;");
@@ -3343,10 +3382,13 @@ function pickPhoto(it) {
   }
   // Kur teksti i gjetur nuk është ai i referencës së Tipikosë (ose mungon), vendoset teksti i KOASh varg pas vargu,
   // që të përputhet me zërin; kur përputhet, mbetet teksti i Ungjillorit.
-  async function officialVerses(list, which, kind, head) {
+  async function officialVerses(list, which, kind, head, exactGospel) {
     const book = (code) => (BIBLE_BOOKS.find((b) => b[0] === code) || [])[1] || "";
     for (const [k, r] of list.entries()) {
-      const vs = await Vargjet.get(Vargjet.segs(r, which === "ungjilli"));
+      if (exactGospel && r.verifiedTipikon) continue;
+      const groups = Vargjet.segs(r, which === "ungjilli");
+      const fetched = await Vargjet.get(groups);
+      const vs = exactGospel ? decemberReadingNumbers(groups, fetched) : fetched;
       if (head !== mainPane.firstElementChild) return;
       const sec = $(`.lx-read[data-k="${k}"]`, mainPane);
       if (!vs || !sec) continue;
@@ -3427,6 +3469,8 @@ function pickPhoto(it) {
   // Ungjijtë e ditës: të Dielën, Ungjilli i Mëngjesores dhe pastaj ai i Liturgjisë
   async function dayGospels(d, list) {
     const mg = await matinsGospel(d).catch(() => null);
+    // Tri Mëngjesoret e së dielës: VI, VII e VIII më 13, 20 e 27 dhjetor.
+    if (mg?.item && decemberTypikonDay(d) && ({13:"Llk. 24:36-53",20:"Jn. 20:1-10",27:"Jn. 20:11-18"})[d.getDate()] === mg.ref) mg.verifiedTipikon = true;
     return mg ? [mg, ...list.map((r) => Object.assign({}, r, { desc: "i Liturgjisë · " + r.desc.replace(/^i\s+/, "") }))] : list;
   }
 
@@ -3444,11 +3488,12 @@ function pickPhoto(it) {
       enter(mainPane); setMode("read"); mainPane.scrollTop = 0;
       return;
     }
-    const lx = which === "apostulli" || which === "ungjilli" ? await tipikonReadings(new Date()) : null;
-    const list = lx ? (which === "apostulli" ? lx.apostle : await dayGospels(new Date(), lx.gospel)) : [];
-    const t = Today.data || (list.some((r) => r.item) ? null : await Today.load());
+    const d = new Date(), exactGospel = which === "ungjilli" && decemberTypikonDay(d);
+    const lx = which === "apostulli" || which === "ungjilli" ? await tipikonReadings(d) : null;
+    const list = lx ? (which === "apostulli" ? lx.apostle : await dayGospels(d, lx.gospel)) : [];
+    const t = exactGospel ? null : (Today.data || (list.some((r) => r.item) ? null : await Today.load()));
     setNav("lexo");
-    if (list.length && (list.some((r) => r.item) || navigator.onLine)) {
+    if (list.length && (exactGospel || list.some((r) => r.item) || navigator.onLine)) {
       const api = t ? (which === "apostulli" ? t.epistle : t.gospel) : null;
       const kind = which === "apostulli" ? "apostulli" : "ungjilli";
       const word = which === "apostulli" ? "Apostulli" : "Ungjilli";
@@ -3459,7 +3504,7 @@ function pickPhoto(it) {
           <p class="super ref-exact">${esc(r.ref)}</p>
           ${prokHtml(r.pre)}
           ${r.item ? `${ngaHtml(r.item.ref, "lx-src")}
-          <div class="verses" lang="sq"><div class="verse para para-all" data-k="${k}" tabindex="0" role="button">${r.item.v.map((x) => `<p class="vp">${esc(x)}</p>`).join("")}</div></div>`
+          <div class="verses" lang="sq"><div class="verse para para-all" data-k="${k}" tabindex="0" role="button">${(r.verifiedTipikon ? [r.item.v.join(" ")] : r.item.v).map((x) => `<p class="vp">${esc(x)}</p>`).join("")}</div></div>`
           : !r.matins && k === list.findIndex((x) => !x.matins) && api && api.verses.length ? `<div class="verses" lang="sq">${api.verses.map((v, i) => `<p class="verse" data-api="${i}" data-cv="${v.c}:${v.v}" tabindex="0" role="button"><sup>${v.v}</sup>${esc(v.t)}</p>`).join("")}</div>`
           : `<p class="bible-note">Teksti i këtij leximi lexohet në kishë sipas referencës së mësipërme.</p>`}
         </section>`).join("")}</article>`;
@@ -3472,9 +3517,10 @@ function pickPhoto(it) {
       enter(mainPane);
       setMode("read");
       mainPane.scrollTop = 0;
-      officialVerses(list, which, kind, mainPane.firstElementChild);
+      officialVerses(list, which, kind, mainPane.firstElementChild, exactGospel);
       return;
     }
+    if (exactGospel) { mainPane.innerHTML = `<div class="empty">${icon("calendar")}<h3>Referenca e Tipikosë nuk u ngarkua</h3><a class="btn" href="#/tipikoja-ditet">Hap Tipikonë</a></div>`; setMode("read"); return; }
     if (!t) { mainPane.innerHTML = `<div class="empty">${icon("calendar")}<h3>Pa internet</h3><p>Leximet e ditës shfaqen kur ka internet.</p></div>`; setMode("read"); return; }
     {
       const rd = which === "apostulli" ? t.epistle : t.gospel;
@@ -15278,9 +15324,14 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     for (const [w, ic, r, g] of rd) {
       if (!g && apB) { const sp = litSaintPre(d, apB, TD && TD.saints, r); if (sp) r.pre = sp; }
       let vs = null;
-      try { vs = await Vargjet.get(Vargjet.segs(r, g)); } catch (e) { /* pa internet */ }
+      if (!r.verifiedTipikon) {
+        try {
+          const groups = Vargjet.segs(r, g), fetched = await Vargjet.get(groups);
+          vs = g && decemberTypikonDay(d) ? decemberReadingNumbers(groups, fetched) : fetched;
+        } catch (e) { /* pa internet */ }
+      }
       const own = r.item && r.item.v && r.item.v.length && (!vs || !vs.length || Vargjet.same(r.item.v.join(" "), vs));
-      const body = own ? r.item.v.map((v) => `<p class="okto-p">${esc(v)}</p>`).join("")
+      const body = own ? (r.verifiedTipikon ? [r.item.v.join(" ")] : r.item.v).map((v) => `<p class="okto-p">${esc(v)}</p>`).join("")
         : vs && vs.length ? `<p class="okto-p">${vs.map((v) => `<sup>${v.v}</sup>${esc(v.t)}`).join(" ")}</p>` : "";
       rCards.push([g, `<details class="okto lit-read" open><summary>${icon(ic)} ${esc(w)} ${esc(r.desc || "")} <small>${esc(r.ref)}</small></summary>
         ${prokHtml(r.pre)}${body}</details>`]);

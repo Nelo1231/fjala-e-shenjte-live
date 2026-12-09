@@ -245,12 +245,62 @@
   }
 
   /** Leximet e Liturgjisë për datën, sipas Tipikosë. */
+  // Lidhjet e verifikuara për 9–31 dhjetor 2026 në Ungjillorin e përfshirë në app.
+  const G26 = [
+    ["Llk. 8:16-21",10,2,"e2zmyx"],
+    ["Llk. 21:28-33",2,77,"1mmo84j"],
+    ["Llk. 21:37-22:8",2,78,"1gowama"],
+    ["Jn. 10:9-16",7,0,"ng64zr"],
+    ["Llk. 14:16-24, Mt. 22:14",2,73,"17g8fan"],
+    ["Mk. 8:11-21",2,81,"1gkf11q"],
+    ["Mk. 2:23-3:5",10,6,"oars7t"],
+    ["Mk. 8:30-34",2,83,"ou3ee3"],
+    ["Mk. 9:10-15",2,84,"qiw4gp"],
+    ["Mk. 9:33-41",2,85,"2pqmal"],
+    ["Llk. 13:19-29",2,79,"15mswlx"],
+    ["Mt. 1:1-25",10,12,"k934k9"],
+    ["Mk. 9:42-10:1",2,88,"18m8o3i"],
+    ["Mk. 10:2-12",2,89,"s7w8mf"],
+    ["Mk. 10:11-16",2,90,"19xccbq"],
+    ["Lk. 2:1-20",10,14,"1lqgk4c"],
+    ["Mt. 2:1-12",10,19,"1ciu7je"],
+    ["Mt. 12:15-21",10,24,"1kdy2e9"],
+    ["Mt. 2:13-23",10,16,"46d6n9"],
+    ["Mk. 10:46-52",2,95,"1fm6qmb"],
+    ["Mt. 2:13-23",10,16,"46d6n9"],
+    ["Mk. 11:22-26",2,97,"zzh0ym"],
+    ["Mk. 11:27-33",2,98,"azmmw2"]
+  ];
+  function gospelTextKey(v) {
+    let h = 2166136261;
+    for (const ch of v.join(" ").normalize("NFD").toLowerCase().replace(/[^\p{L}\p{N}]/gu, ""))
+      h = Math.imul(h ^ ch.codePointAt(0), 16777619);
+    return (h >>> 0).toString(36);
+  }
+  function verifiedG26(d, ref, ug) {
+    const [raw, si, ii, key] = G26[d.getDate() - 9];
+    if (!ref || ref.raw !== raw) return null;
+    const section = ug?.sections?.[si], it = section?.items?.[ii];
+    if (!it?.v?.length || gospelTextKey(it.v) !== key) return null;
+    let v = it.v;
+    // Fundi Mt. 1:24–25 ruhet te Mëngjesorja e Lindjes në po këtë Ungjillor.
+    if (d.getDate() === 20) {
+      const end = ug?.sections?.[10]?.items?.[18]?.v?.slice(-1);
+      if (!end?.length || gospelTextKey(end) !== "1060lpa") return null;
+      v = v.concat(end);
+    }
+    const src = {LUK:"Sipas Llukait",MRK:"Sipas Markut",MAT:"Sipas Mattheut",JHN:"Sipas Joanit"};
+    return {item:{...it,ref:src[ref.book]+(d.getDate()===13?" dhe Mattheut":""),v},section:section.title};
+  }
+
   function forDate(date, tp, ap, ug) {
     const e = entryOf(tp, date);
     if (!e) return null;
     const blocks = e.blocks || [];
     const lit = blocks.findIndex((b) => b.t === "h" && /Liturgji/i.test(b.x));
-    const end = lit >= 0 ? blocks.findIndex((b, i) => i > lit && b.t === "h") : -1;
+    const verifiedWindow = date.getFullYear() === 2026 && date.getMonth() === 11 && date.getDate() >= 9 && date.getDate() <= 31;
+    const christmasContinuation = verifiedWindow && date.getDate() === 24 && lit >= 0 && blocks[lit+1]?.t === "h" && /^E SHËN VASILIT TË MADH$/i.test(blocks[lit+1].x.trim());
+    const end = lit >= 0 ? blocks.findIndex((b, i) => i > lit + (christmasContinuation ? 1 : 0) && b.t === "h") : -1;
     const part = lit >= 0 ? blocks.slice(lit + 1, end > 0 ? end : undefined) : blocks;
     const text = part.filter((b) => b.t !== "h").map((b) => b.x).join(" ").replace(/(\w)- (\w)/g, "$1$2");
     const head = blocks.filter((b) => b.t === "fast").map((b) => b.x).join(" ");
@@ -261,12 +311,19 @@
     let m;
     while ((m = re.exec(text))) {
       const isG = /^UNGJ/.test(m[1]);
+      if (christmasContinuation && !isG) continue;
       const desc = m[2].trim();
       if (/m[eë]ngjesor/i.test(desc)) continue;
       const ref = parseRef(m[3], isG);
       let hit = find(index(isG ? ug : ap), ref, desc + " " + m[3], day, isG);
       if (!hit && !isG) { const nd = norm(desc), sp = SPEC_TEXT.find(([dr]) => dr.test(nd)); if (sp) hit = index(ap).find((x) => sp[1].test(x.t) && !/^shih/i.test(x.it.ref || "")) || null; }
       const r = { desc, ref: ref ? ref.raw : m[3].trim(), book: (ref && ref.book) || (hit && hit.book) || "", item: hit ? hit.it : null, section: hit ? hit.s : "" };
+      if (isG && verifiedWindow) {
+        const exact = verifiedG26(date, ref, ug);
+        r.item = exact?.item || null;
+        r.section = exact?.section || "";
+        r.verifiedTipikon = Boolean(exact);
+      }
       if (!isG) {
         // paravargu: i vetë leximit (të kremtet, shenjtorët); pa të, i ditës së javës
         const nd = norm(desc), wd = date.getDay();
