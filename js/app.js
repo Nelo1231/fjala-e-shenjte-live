@@ -4,16 +4,32 @@
 
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
-  // Emrat sipas traditës ortodokse: Joani, Jisui, Pavli (edhe në tekstet që vijnë nga faqet e tjera)
+  // Fjalori i shqipes së app-it. Preken vetëm fjalët e dukshme, jo lidhjet.
   const L = "\\p{L}";
+  const namePairs = {};
+  const nameForms = (sets, values) => sets.forEach((keys, i) => keys.split(" ").forEach((k) => { namePairs[k] = values[i]; }));
+  nameForms([
+    "jezu jezus jesu jesus jisus",
+    "jezui jezusi jesui jesusi jisusi jesuj",
+    "jezuit jezusit jesuit jesusit jisusit jesujt",
+    "jezuin jezusin jesuin jesusin jisusin jesune jesunë jesun",
+    "pal", "pali", "palit", "palin", "gjon", "gjoni", "gjonit", "gjonin", "gjona",
+    "famulli", "famullia", "famullisë", "famullinë", "famullie", "famullitë", "famullit", "famullive"
+  ], ["Jisu", "Jisui", "Jisuit", "Jisuin", "Pavël", "Pavli", "Pavlit", "Pavlin",
+    "Joan", "Joani", "Joanit", "Joanin", "Joana",
+    "enori", "enoria", "enorisë", "enorinë", "enorie", "enoritë", "enorit", "enorive"]);
+  const sameCase = (a, b) => a === a.toUpperCase() ? b.toUpperCase()
+    : a[0] === a[0].toLowerCase() ? b[0].toLowerCase() + b.slice(1)
+    : b[0].toUpperCase() + b.slice(1);
+  const nameRx = new RegExp(`(?<![${L}\\p{N}_])(?:${Object.keys(namePairs).sort((a,b) => b.length-a.length).join("|")})(?![${L}\\p{N}_])`, "giu");
+  const protectedTerm = /((?:(?:https?|ftp|file|content|blob):\/\/|mailto:|www\.|#\/)[^\s<>"“”«»]+|[\p{L}\p{N}_.%+-]+@[\p{L}\p{N}.-]+\.[\p{L}]{2,}|(?:(?<![\p{L}\p{N}])\/|(?:\.?\.?\/)?(?:data|img|images|assets|pdf|js|subtitles)\/)[\p{L}\p{N}_.%/-]+|\b[\p{L}\p{N}_.%-]+\.(?:json|vtt|txt|pdf|jpe?g|webp|png|mp[34]|html)\b|\bGjon(?:i|it|in)?[ \t]+(?:Buzuk\p{L}*|Kastriot\p{L}*|Berish\p{L}*|Karm\p{L}*|Gazull\p{L}*|Bakërxhi\p{L}*)\b|\bPal(?:i|it|in)?[ \t]+(?:Engjëll\p{L}*|Dukagjin\p{L}*|Emil\p{L}*|Qose\p{L}*)\b|\bSpiro[ \t]+Gjoni\b|\b(?:Papa\p{L}*[ \t]+Pal(?:i|it|in)?[ \t]+[IVX]+|Gjon(?:i|it|in)?[ \t]+Pal(?:i|it|in)?[ \t]+[IVX]+)\b)/giu;
   const ORTHO = [
-    [new RegExp(`(?<!${L})Gjon(?=(i|it|in|a|)(?!${L}))`, "gu"), "Joan"], [new RegExp(`(?<!${L})GJON(?=(I|IT|IN|)(?!${L}))`, "gu"), "JOAN"],
-    [new RegExp(`(?<!${L})Jezu(?=(s|si|sit|sin)(?!${L}))`, "gu"), "Jisu"], [new RegExp(`(?<!${L})JEZU(?=(S|SI|SIT|SIN)(?!${L}))`, "gu"), "JISU"],
-    [new RegExp(`(?<!${L})Jisus(?=(i|it|in|)(?!${L}))`, "gu"), "Jisu"], [new RegExp(`(?<!${L})JISUS`, "gu"), "JISU"],
-    [new RegExp(`(?<!${L})Pal(i|it|in)(?!${L})`, "gu"), "Pavl$1"], [new RegExp(`(?<!${L})Pal(?!${L})`, "gu"), "Pavël"],
-    [new RegExp(`(?<!${L})PAL(I|IT|IN)(?!${L})`, "gu"), "PAVL$1"], [new RegExp(`(?<!${L})PAL(?!${L})`, "gu"), "PAVËL"],
-    // forma e vjetër «Jesu, Jesunë, Jesujt …» → Jisu
-    [new RegExp(`(?<!${L})Jesus?(?=(i|it|in|ne|në|n|j|jt|)(?!${L}))`, "gu"), "Jisu"], [new RegExp(`(?<!${L})JESUS?(?=(I|IT|IN|NE|NË|N|J|JT|)(?!${L}))`, "gu"), "JISU"],
+    [nameRx, (m) => sameCase(m, namePairs[m.toLowerCase()])],
+    [/(?<![\p{L}\p{N}_])kryepiskop(?=(?:i|it|in|ë|ët|ëve|atë|ate|ata|atën|atës|al|ale)?(?!\p{L}))/giu, m => sameCase(m,"kryepeshkop")],
+    [/(?<![\p{L}\p{N}_])metropolit(?:an)?(?=(?:i|it|in|ë|ët|ëve)?(?!\p{L}))/giu, m => sameCase(m,"mitropolit")],
+    [/(?<![\p{L}\p{N}_])psalmodi(?=(?:a|së|në|e|të|ve)?(?!\p{L}))/giu, m => sameCase(m,"psalmodhi")],
+    [/\bDioqeza e Korçës\b/giu, m => sameCase(m,"Mitropolia e Korçës")],
+    // Rregullat e tjera ekzistuese mbeten.
     // Shpërfytyrimi → Shndërrimi (në çdo trajtë)
     [/♫/g, "–"], [/♪/g, ""],
     [/shpërfytyr/g, "shndërr"], [/Shpërfytyr/g, "Shndërr"], [/SHPËRFYTYR/g, "SHNDËRR"],
@@ -22,20 +38,35 @@
     // gjithmonë «Orthodhoks…»: ortodokse, ortodoksë, Ortodoksia, Orthodokse … → orthodhokse, orthodhoksë, Orthodhoksia
     [/(?<![\p{L}.\/-])([Oo])rth?odh?oks/gu, "$1rthodhoks"], [/(?<![\p{L}.\/-])ORTH?ODH?OKS/gu, "ORTHODHOKS"],
   ];
-  const ortho = (s) => { let t = String(s == null ? "" : s); for (const [re, to] of ORTHO) t = t.replace(re, to); return t; };
-  // zbatoje kudo: edhe te tekstet që vijnë si HTML (artikuj, sinaksar, harta, kërkim …)
-  const ORTHO_TEST = /♫|♪|Gjon|GJON|Jezu|JEZU|Jisus|JISUS|Pal|PAL|Jesu|JESU|fytyr|FYTYR|[Oo]rtodh?oks|[Oo]rthodoks|ORTH?ODOKS|ORTODHOKS|Perëndi është Zoti|PERËNDI ËSHTË ZOTI/;
-  // «.no-ortho»: emrat origjinalë (titulli origjinal i filmit, emri i burimit) mbeten siç janë
-  const orthoNode = (n) => { const v = n.nodeValue; if (v && ORTHO_TEST.test(v) && !(n.parentNode && n.parentNode.closest && n.parentNode.closest(".no-ortho"))) { const w = ortho(v); if (w !== v) n.nodeValue = w; } };
+  const ORTHO_TEST = /♫|♪|gjon|je[sz]u|jisus|pal|fytyr|orth?odh?oks|Perëndi është Zoti|kryepiskop|metropolit|famulli|psalmodi|dioqeza e korçës/iu;
+  const ortho = (s) => {
+    const t = String(s == null ? "" : s);
+    if (!ORTHO_TEST.test(t)) return t;
+    return t.split(protectedTerm).map((part, i) => {
+      if (i % 2) return part;
+      for (const [re,to] of ORTHO) part = part.replace(re,to);
+      return part;
+    }).join("");
+  };
+  // Përkthimi zbatohet te teksti, jo te HTML-i, linket, redaktori ose emrat origjinalë.
+  const ORTHO_SKIP = ".no-ortho, [contenteditable], script, style, textarea, input, code, pre";
+  const orthoSkip = (e) => !!(e && e.closest && e.closest(ORTHO_SKIP));
+  const orthoNode = (n) => {
+    const v = n.nodeValue;
+    if (v && ORTHO_TEST.test(v) && !orthoSkip(n.parentElement)) { const w = ortho(v); if (w !== v) n.nodeValue = w; }
+  };
   function orthoTree(root) {
     if (!root) return;
-    if (root.nodeType === 3) { if (!root.parentNode || !/^(SCRIPT|STYLE|TEXTAREA)$/.test(root.parentNode.nodeName)) orthoNode(root); return; }
-    if (root.nodeType !== 1 || /^(SCRIPT|STYLE|TEXTAREA|INPUT)$/.test(root.nodeName) || root.isContentEditable) return;
-    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => n.parentNode && /^(SCRIPT|STYLE|TEXTAREA)$/.test(n.parentNode.nodeName) ? 2 : 1 });
+    if (root.nodeType === 3) { orthoNode(root); return; }
+    if (root.nodeType !== 1 || orthoSkip(root)) return;
+    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => orthoSkip(n.parentElement) ? 2 : 1 });
     for (let n; (n = tw.nextNode());) orthoNode(n);
-    [root, ...root.querySelectorAll("[title],[alt],[aria-label]")].forEach((e) => ["title", "alt", "aria-label"].forEach((a) => {
-      const v = e.getAttribute && e.getAttribute(a); if (v && ORTHO_TEST.test(v)) { const w = ortho(v); if (w !== v) e.setAttribute(a, w); }
-    }));
+    [root, ...root.querySelectorAll("[title],[alt],[aria-label]")].forEach((e) => {
+      if (orthoSkip(e)) return;
+      for (const a of ["title", "alt", "aria-label"]) {
+        const v = e.getAttribute(a); if (v && ORTHO_TEST.test(v)) { const w = ortho(v); if (w !== v) e.setAttribute(a, w); }
+      }
+    });
   }
   if (typeof MutationObserver !== "undefined") {
     const startOrtho = () => {
@@ -1881,7 +1912,7 @@ function pickPhoto(it) {
   async function loadArticle(src, id) {
     const key = `art4.${src}.${id}`;      // art4: ruhet me zbukurimet e Kishës (versionet e vjetra i kishin hequr)
     const cached = store.get(key, null) || (!navigator.onLine && store.get(`art.${src}.${id}`, null));
-    if (cached) return { ...cached, html: ortho(cleanHtml(cached.html, cached.link)) };
+    if (cached) return { ...cached, html: cleanHtml(cached.html, cached.link) };
     let art;
     if (src === "kisha") {
       const r = await fetch(`${SITE}wp-json/wp/v2/posts/${id}?_embed=wp:featuredmedia&_fields=title,content,date,link,_links,_embedded`, { credentials: "omit" });
@@ -1912,7 +1943,7 @@ function pickPhoto(it) {
         img: img ? (img.getAttribute("data-src") || img.getAttribute("src")) : "", html: cleanHtml(body.innerHTML, url) };
     }
     try { store.set(key, art); } catch (e) { /* hapësira */ }
-    return { ...art, html: ortho(art.html) };
+    return art;   // orthoTree pas vendosjes në DOM
   }
 
   // Seksionet e faqes së Kishës (Besimi ynë, Katekizmi, Historia…) dhe të Radio Ngjallja, brenda aplikacionit:
@@ -2174,7 +2205,7 @@ function pickPhoto(it) {
       if (!location.hash.startsWith("#/seksion/")) return;
       const title = (name && name[0]) || d.title;
       if (d.kind === "page") {
-        mainPane.innerHTML = head(title) + `<article class="article"><h1 class="art-title">${esc(d.title || title)}</h1><div class="art-body" lang="sq">${ortho(d.html)}</div>
+        mainPane.innerHTML = head(title) + `<article class="article"><h1 class="art-title">${esc(d.title || title)}</h1><div class="art-body" lang="sq">${d.html}</div>
           ${(d.items || []).length ? `<div class="sec-list in">${d.items.map(secItem).join("")}</div>` : ""}
           ${d.kids.length ? `<nav class="sec-kids">${d.kids.map((k) => `<a class="sec-kid" href="#/seksion/kisha/${encodeURIComponent(k.path)}"><span>${esc(k.title)}</span>${icon("next")}</a>`).join("")}</nav>` : ""}
           <p class="art-src art-cite">${icon("globe")}<span>Burimi: <a href="${esc(d.link)}" target="_blank" rel="noopener">${esc(src === "kisha" ? KOASH_CITE : "Ngjallja · media.ngjallja.org")}</a></span></p></article>`;
@@ -3093,7 +3124,7 @@ function pickPhoto(it) {
     }
     async function load(force) {
       const cached = store.get("today", null);
-      if (!force && cached && cached.key === dkey()) { data = JSON.parse(ortho(JSON.stringify(cached))); return data; }
+      if (!force && cached && cached.key === dkey()) { data = cached; return data; }
       if (loading) return loading;
       loading = (async () => {
         try {
@@ -3106,7 +3137,6 @@ function pickPhoto(it) {
             saints: ((j.saints_posts_i18n && j.saints_posts_i18n.sq) || j.saints_posts || []).map((p) => ({ title: p.title, link: p.permalink, img: p.image })),
             epistle: parseReading(j.epistle), gospel: parseReading(j.gospel),
           };
-          data = JSON.parse(ortho(JSON.stringify(data)));
           store.set("today", data);
         } catch (e) { data = cached || null; }
         loading = null;
@@ -10395,6 +10425,12 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   const ytId = (u) => { const m = /(?:youtu\.be\/|[?&]v=|\/embed\/|\/live\/|\/shorts\/)([\w-]{11})/.exec(String(u || "")); return m ? m[1] : /^[\w-]{11}$/.test(String(u || "")) ? u : ""; };
   const fmtT = (s) => { s = Math.max(0, Math.floor(s || 0)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); };
   const srtToVtt = (t) => /^\s*WEBVTT/.test(t) ? t : "WEBVTT\n\n" + String(t).replace(/\r/g, "").replace(/^\d+\s*\n(?=\d\d:\d\d)/gm, "").replace(/(\d\d:\d\d:\d\d),(\d{3})/g, "$1.$2");
+  const orthoVtt = (text) => text.split(/(\r?\n[ \t]*\r?\n)/).map((chunk) => {
+    if (/^\s*(?:WEBVTT|NOTE|STYLE|REGION)\b/i.test(chunk)) return chunk;
+    const lines = chunk.split(/(\r?\n)/);
+    const cue = lines.findIndex((line) => /^\s*(?:\d+:)?\d{2}:\d{2}\.\d{3}\s+-->/.test(line));
+    return cue < 0 ? chunk : lines.map((line, i) => i <= cue ? line : line.split(/(<[^>]+>)/).map((part, j) => j % 2 ? part : ortho(part)).join("")).join("");
+  }).join("");
   const VidPos = {
     get: (k) => (store.get("kn.pos", {})[k] || null),
     set(k, t, d) { const all = store.get("kn.pos", {}); if (d && t > d - 25) delete all[k]; else all[k] = { t: Math.floor(t), d: Math.floor(d || 0), at: Date.now() }; const ks = Object.keys(all).sort((a, b) => all[b].at - all[a].at); ks.slice(80).forEach((x) => delete all[x]); store.set("kn.pos", all); },
@@ -10528,7 +10564,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     dog = setTimeout(() => { if (v.readyState < 2) fail(); }, 25000);
     if (o.subs) fetch(o.subs, { credentials: "omit" }).then((r) => (r.ok ? r.text() : "")).then((t) => {
       if (!t || gone) return;
-      cueUrl = URL.createObjectURL(new Blob([srtToVtt(t)], { type: "text/vtt" }));
+      cueUrl = URL.createObjectURL(new Blob([orthoVtt(srtToVtt(t))], { type: "text/vtt" }));
       const tr = document.createElement("track"); tr.kind = "subtitles"; tr.srclang = "sq"; tr.label = "Shqip"; tr.default = true; tr.src = cueUrl; v.appendChild(tr);
       setTimeout(() => { if (v.textTracks[0]) v.textTracks[0].mode = "showing"; }, 50);
     }).catch(() => {});

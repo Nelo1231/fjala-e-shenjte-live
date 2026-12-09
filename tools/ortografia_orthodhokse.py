@@ -7,7 +7,7 @@ Të njëjtat rregulla si ORTHO në js/app.js (që zbatohet kudo në aplikacion),
   · Jezus / Jezusi / Jezusit / Jezusin, Jesu  → Jisu / Jisui / Jisuit / Jisuin
   · Nëna e Zotit / Nënës së Zotit, Theotokos  → Hyjlindësja / Hyjlindëses
   · Mesha Hyjnore, Liturgjia e Shenjtë         → Liturgjia Hyjnore
-  · peshkop / ipeshkv, kryepeshkop             → episkop, kryepiskop
+  · peshkop / ipeshkv, kryepiskop             → episkop, kryepeshkop
   · metropolit                                 → mitropolit
   · jeront                                     → jerond
 Përdorimi:
@@ -39,22 +39,26 @@ def _rx(pat, flags=0):
 
 
 # (rregulli, zëvendësimi) · zëvendësimi mund të jetë funksion
+FORMS = {'jezu': 'Jisu', 'jezus': 'Jisu', 'jesu': 'Jisu', 'jesus': 'Jisu', 'jisus': 'Jisu', 'jezui': 'Jisui', 'jezusi': 'Jisui', 'jesui': 'Jisui', 'jesusi': 'Jisui', 'jisusi': 'Jisui', 'jesuj': 'Jisui', 'jezuit': 'Jisuit', 'jezusit': 'Jisuit', 'jesuit': 'Jisuit', 'jesusit': 'Jisuit', 'jisusit': 'Jisuit', 'jesujt': 'Jisuit', 'jezuin': 'Jisuin', 'jezusin': 'Jisuin', 'jesuin': 'Jisuin', 'jesusin': 'Jisuin', 'jisusin': 'Jisuin', 'jesune': 'Jisuin', 'jesunë': 'Jisuin', 'jesun': 'Jisuin', 'pal': 'Pavël', 'pali': 'Pavli', 'palit': 'Pavlit', 'palin': 'Pavlin', 'gjon': 'Joan', 'gjoni': 'Joani', 'gjonit': 'Joanit', 'gjonin': 'Joanin', 'gjona': 'Joana', 'famulli': 'enori', 'famullia': 'enoria', 'famullisë': 'enorisë', 'famullinë': 'enorinë', 'famullie': 'enorie', 'famullitë': 'enoritë', 'famullit': 'enorit', 'famullive': 'enorive'}
+
+PROTECTED = re.compile(
+    r"((?:(?:https?|ftp|file|content|blob)://|mailto:|www\.|#/)[^\s<>\"“”«»]+"
+    r"|[\w.+%-]+@[\w.-]+\.[^\W\d_]{2,}"
+    r"|(?:(?<!\w)/|(?:\.?\.?/)?(?:data|img|images|assets|pdf|js|subtitles)/)[\w.%/-]+"
+    r"|\b[\w.%-]+\.(?:json|vtt|txt|pdf|jpe?g|webp|png|mp[34]|html)\b"
+    r"|\bGjon(?:i|it|in)?[ \t]+(?:Buzuk\w*|Kastriot\w*|Berish\w*|Karm\w*|Gazull\w*|Bakërxhi\w*)\b"
+    r"|\bPal(?:i|it|in)?[ \t]+(?:Engjëll\w*|Dukagjin\w*|Emil\w*|Qose\w*)\b"
+    r"|\bSpiro[ \t]+Gjoni\b"
+    r"|\b(?:Papa\w*[ \t]+Pal(?:i|it|in)?[ \t]+[IVX]+|Gjon(?:i|it|in)?[ \t]+Pal(?:i|it|in)?[ \t]+[IVX]+)\b)", re.I)
 NAMES = [
-    # Joan
-    (_rx(rf"{NB}(Gjon|GJON)(i|it|in|a|I|IT|IN|A)?{NA}"), lambda m: ("JOAN" if m.group(1).isupper() else "Joan") + (m.group(2) or "")),
-    # Jisu: Jezus/Jezusi/Jezusit/Jezusin, «Jezu Krisht», Jisus…
-    (_rx(rf"{NB}Jezus(i|it|in)?{NA}"), lambda m: "Jisu" + (m.group(1) or "")),
-    (_rx(rf"{NB}JEZUS(I|IT|IN)?{NA}"), lambda m: "JISU" + (m.group(1) or "")),
-    (_rx(rf"{NB}Jezu(i|it|in)?(?=\s+Krisht|{NA})"), lambda m: "Jisu" + (m.group(1) or "")),
-    (_rx(rf"{NB}JEZU(I|IT|IN)?(?=\s+KRISHT|{NA})"), lambda m: "JISU" + (m.group(1) or "")),
-    (_rx(rf"{NB}Jisus(i|it|in)?{NA}"), lambda m: "Jisu" + (m.group(1) or "")),
-    (_rx(rf"{NB}Jesus?(i|it|in|ne|në|n|j|jt)?{NA}"), lambda m: "Jisu" + (m.group(1) or "")),
-    (_rx(rf"{NB}JESUS?(I|IT|IN|NE|NË|N|J|JT)?{NA}"), lambda m: "JISU" + (m.group(1) or "")),
-    # Pavël / Pavli
-    (_rx(rf"{NB}Pal(i|it|in){NA}"), lambda m: "Pavl" + m.group(1)),
-    (_rx(rf"{NB}Pal{NA}"), "Pavël"),
-    (_rx(rf"{NB}PAL(I|IT|IN){NA}"), lambda m: "PAVL" + m.group(1)),
-    (_rx(rf"{NB}PAL{NA}"), "PAVËL"),
+    (_rx(r"(?<!\w)(?:" + "|".join(sorted(FORMS, key=len, reverse=True)) + r")(?!\w)", re.I),
+     lambda m: _keep_case(m.group(0), FORMS[m.group(0).lower()])),
+    (_rx(r"\bkryepiskop(?=(?:i|it|in|ë|ët|ëve|atë|ate|ata|atën|atës|al|ale)?(?!\w))", re.I),
+     lambda m: _keep_case(m.group(0), "kryepeshkop")),
+    (_rx(r"\bmetropolit(?:an)?(?=(?:i|it|in|ë|ët|ëve)?(?!\w))", re.I),
+     lambda m: _keep_case(m.group(0), "mitropolit")),
+    (_rx(r"\bpsalmodi(?=(?:a|së|në|e|të|ve)?(?!\w))", re.I), lambda m: _keep_case(m.group(0), "psalmodhi")),
+    (_rx(r"\bDioqeza e Korçës\b", re.I), lambda m: _keep_case(m.group(0), "Mitropolia e Korçës")),
 ]
 
 TERMS = [
@@ -70,16 +74,13 @@ TERMS = [
     (_rx(rf"{NB}Liturgjia e Shenjtë{NA}"), "Liturgjia Hyjnore"),
     (_rx(rf"{NB}Liturgjinë e Shenjtë{NA}"), "Liturgjinë Hyjnore"),
     (_rx(rf"{NB}Liturgjisë së Shenjtë{NA}"), "Liturgjisë Hyjnore"),
-    # Kryepiskop / Episkop (përfshi trajtat geg «ipeshkv»)
-    (_rx(rf"{NB}(kryepeshkop|kryeipeshkv)", re.I), lambda m: _keep_case(m.group(0), "kryepiskop")),
+    # Episkop (përfshi trajtat geg «ipeshkv»)
     (_rx(rf"{NB}(peshkop|ipeshkv)", re.I), lambda m: _keep_case(m.group(0), "episkop")),
     # Thesalonikasve (letrat e Pavlit), jo «Selanikasve»
     (_rx(rf"{NB}selanikasve{NA}", re.I), lambda m: _keep_case(m.group(0), "thesalonikasve")),
     # Pohues, jo «konfesor» (Shën Maksimi Pohuesi): konfesor/i/it/in/ë/ët/ëve → pohues/i/it/in/–/it/ve
     (_rx(rf"{NB}(konfesor)(ëve|eve|ët|et|ja|es|en|it|in|ë|i|e)?{NA}", re.I),
      lambda m: _keep_case(m.group(1), "pohues") + {"": "", "i": "i", "it": "it", "in": "in", "ë": "", "ët": "it", "et": "it", "ëve": "ve", "eve": "ve", "e": "e", "ja": "ja", "es": "es", "en": "en"}[(m.group(2) or "").lower()]),
-    # Mitropolit
-    (_rx(rf"{NB}metropolit", re.I), lambda m: _keep_case(m.group(0), "mitropolit")),
     # Jerondi
     (_rx(rf"{NB}jeront", re.I), lambda m: _keep_case(m.group(0), "jerond")),
     # Perëndia (përkthyesit automatikë japin «All-llahu» nga korpuset islame)
@@ -96,9 +97,11 @@ def orthodox(text, terms=True):
     """Kthen tekstin me ortografinë orthodhokse. E sigurt për t'u zbatuar disa herë (idempotente)."""
     if not text or not isinstance(text, str):
         return text
-    t = text
-    for rx, to in NAMES + (TERMS if terms else []):
-        t = rx.sub(to, t)
+    parts = PROTECTED.split(text)
+    for i in range(0, len(parts), 2):
+        for rx, to in NAMES + (TERMS if terms else []):
+            parts[i] = rx.sub(to, parts[i])
+    t = "".join(parts)
     return re.sub(r"[ \t]{2,}", " ", t) if "♪" in text else t
 
 
@@ -140,8 +143,12 @@ def _selftest():
         "Jezui shkoi me Jezuin": "Jisui shkoi me Jisuin",
         "me Pavlin dhe nënën e Zotit": "me Pavlin dhe Hyjlindësen",
         "Nëna e Zotit dhe ikona e Nënës së Zotit": "Hyjlindësja dhe ikona e Hyjlindëses",
-        "Mesha Hyjnore u kremtua nga Kryepeshkopi dhe peshkopët": "Liturgjia Hyjnore u kremtua nga Kryepiskopi dhe episkopët",
+        "Mesha Hyjnore u kremtua nga Kryepeshkopi dhe peshkopët": "Liturgjia Hyjnore u kremtua nga Kryepeshkopi dhe episkopët",
         "Metropoliti dhe jeronti": "Mitropoliti dhe jerondi",
+        "Gjon Buzuku dhe Pal Engjëlli": "Gjon Buzuku dhe Pal Engjëlli",
+        "Kryepiskopi, Metropolitani dhe famullia": "Kryepeshkopi, Mitropoliti dhe enoria",
+        "https://example.org/Gjon/Pal": "https://example.org/Gjon/Pal",
+        "Psalmodia dhe psalmodisë": "Psalmodhia dhe psalmodhisë",
         "Palma, Gjonaj, Jezusalem": "Palma, Gjonaj, Jezusalem",
         "♪ Lavdi ♪": " Lavdi ",
     }
