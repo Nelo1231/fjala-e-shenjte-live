@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-09T10:41:43.585Z",
+ "updated": "2026-12-09T10:44:46.476Z",
  "lajme": [
   {
    "id": "red-202612-oca-aleksandri-sofje",
@@ -343,6 +343,12 @@
     "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxg00ah4fneb.jpg",
     "dita": "2026-12-09",
     "shenjtori": "Ngjizja e shën Anës"
+   },
+   {
+    "id": "ikmxg0488ugoau",
+    "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxg0488j1g60.jpg",
+    "dita": "2026-12-09",
+    "shenjtori": "Ngjizja e shën Anës"
    }
   ],
   "order": {
@@ -355,6 +361,7 @@
     "ikmxecid7sk2yg"
    ],
    "2026-12-09": [
+    "ikmxg0488ugoau",
     "ikmxg00ahh0vzk",
     "ikmxfz9060wzah"
    ]
