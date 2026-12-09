@@ -23,7 +23,12 @@
     : b[0].toUpperCase() + b.slice(1);
   const nameRx = new RegExp(`(?<![${L}\\p{N}_])(?:${Object.keys(namePairs).sort((a,b) => b.length-a.length).join("|")})(?![${L}\\p{N}_])`, "giu");
   const protectedTerm = /((?:(?:https?|ftp|file|content|blob):\/\/|mailto:|www\.|#\/)[^\s<>"“”«»]+|[\p{L}\p{N}_.%+-]+@[\p{L}\p{N}.-]+\.[\p{L}]{2,}|(?:(?<![\p{L}\p{N}])\/|(?:\.?\.?\/)?(?:data|img|images|assets|pdf|js|subtitles)\/)[\p{L}\p{N}_.%/-]+|\b[\p{L}\p{N}_.%-]+\.(?:json|vtt|txt|pdf|jpe?g|webp|png|mp[34]|html)\b|\bGjon(?:i|it|in)?[ \t]+(?:Buzuk\p{L}*|Kastriot\p{L}*|Berish\p{L}*|Karm\p{L}*|Gazull\p{L}*|Bakërxhi\p{L}*)\b|\bPal(?:i|it|in)?[ \t]+(?:Engjëll\p{L}*|Dukagjin\p{L}*|Emil\p{L}*|Qose\p{L}*)\b|\bSpiro[ \t]+Gjoni\b|\b(?:Papa\p{L}*[ \t]+Pal(?:i|it|in)?[ \t]+[IVX]+|Gjon(?:i|it|in)?[ \t]+Pal(?:i|it|in)?[ \t]+[IVX]+)\b)/giu;
+  // Vetëm gabimet e verifikuara të teksteve; referencat dhe burimet mbeten të paprekura.
+  const BIBLE_TYPO = new Map([["dotë jem","do të jem"],["dotë merrni","do të merrni"],["brumiiFarisenjve","brumi i Farisenjve"],["biriiJosifit","biri i Josifit"],["ështëPerëndi","është Perëndi"],["siç është është shkruar","siç është shkruar"],["Kur të thirra,më dëgjove","Kur të thirra, më dëgjove"],["Nëqoftëse nuk ka të kremte","Në qoftë se nuk ka të kremte"],["Jisui, pra,itha","Jisui, pra, i tha"],["grua,a bij","grua, a bij"],["pimë,a ç'të","pimë, a ç'të"],["Simoni,i quajtur","Simoni, i quajtur"],["në qytet,e lajmëruan","në qytet, e lajmëruan"],["Ngrihu,sepse","Ngrihu, sepse"],["e dëgjuat,u tha","e dëgjuat, u tha"],["Në ato ditë,Pavli","Në ato ditë, Pavli"],["kthehen,e ishëroj","kthehen, e ishëroj"],["Abrahamit,janë","Abrahamit, janë"],["kush jep,le të","kush jep, le të"]]);
+  const BIBLE_TYPO_PATTERN = "Nëqoftëse nuk ka të kremte|Kur të thirra,më dëgjove|siç është është shkruar|në qytet,e lajmëruan|Në ato ditë,Pavli|kthehen,e ishëroj|brumiiFarisenjve|Simoni,i quajtur|Jisui, pra,itha|e dëgjuat,u tha|Abrahamit,janë|kush jep,le të|biriiJosifit|ështëPerëndi|Ngrihu,sepse|dotë merrni|pimë,a ç'të|grua,a bij|dotë jem";
+  const BIBLE_TYPO_RE = new RegExp("(?<![\\p{L}\\p{N}_])(?:" + BIBLE_TYPO_PATTERN + ")(?![\\p{L}\\p{N}_])", "gu");
   const ORTHO = [
+    [BIBLE_TYPO_RE, (m) => BIBLE_TYPO.get(m)],
     [/(?<=(?<![\p{L}\p{N}_])Shën\s)kliment(i|it|in)?(?![\p{L}\p{N}_])/giu, (m, end) => sameCase(m, "klement" + (end || "").toLowerCase())],
     [/(?<![\p{L}\p{N}_])(?:vartholome|bartolome)(ut|un|u)?(?![\p{L}\p{N}_])/giu, (m, end) => sameCase(m, "bartholome" + (end && end.toLowerCase() !== "u" ? end.toLowerCase() : ""))],
     [nameRx, (m) => sameCase(m, namePairs[m.toLowerCase()])],
@@ -40,7 +45,7 @@
     // gjithmonë «Orthodhoks…»: ortodokse, ortodoksë, Ortodoksia, Orthodokse … → orthodhokse, orthodhoksë, Orthodhoksia
     [/(?<![\p{L}.\/-])([Oo])rth?odh?oks/gu, "$1rthodhoks"], [/(?<![\p{L}.\/-])ORTH?ODH?OKS/gu, "ORTHODHOKS"],
   ];
-  const ORTHO_TEST = /♫|♪|gjon|je[sz]u|jisus|pal|fytyr|orth?odh?oks|Perëndi është Zoti|kryepiskop|metropolit|famulli|psalmodi|vartholome|bartolome|kliment|dioqeza e korçës/iu;
+  const ORTHO_TEST = new RegExp(/♫|♪|gjon|je[sz]u|jisus|pal|fytyr|orth?odh?oks|Perëndi është Zoti|kryepiskop|metropolit|famulli|psalmodi|vartholome|bartolome|kliment|dioqeza e korçës/iu.source + "|" + BIBLE_TYPO_PATTERN, "iu");
   const ortho = (s) => {
     const t = String(s == null ? "" : s);
     if (!ORTHO_TEST.test(t)) return t;
