@@ -185,5 +185,14 @@ article.mz-art > p:not(.mz-art-by,.mz-verse,.mz-play,.art-src),
   line-height: 1.58;
   margin-block: 0 .9em;
 }
-.adm-art-news .adm-art-t,
-.adm-art-news .adm-art-lead { text-align: start; }
+/* Artikujt e redaksisë: justify për hyrjen dhe çdo paragraf, jo për titullin apo burimin. */
+.adm-art-news > .adm-art-lead,
+.adm-art-news > .adm-art-x > p:not(.adm-art-meta) {
+  text-align: justify !important;
+  text-align-last: start !important;
+  text-justify: inter-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  overflow-wrap: break-word;
+}
+.adm-art-news .adm-art-t { text-align: start; }
