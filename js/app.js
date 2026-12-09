@@ -24,6 +24,7 @@
   const nameRx = new RegExp(`(?<![${L}\\p{N}_])(?:${Object.keys(namePairs).sort((a,b) => b.length-a.length).join("|")})(?![${L}\\p{N}_])`, "giu");
   const protectedTerm = /((?:(?:https?|ftp|file|content|blob):\/\/|mailto:|www\.|#\/)[^\s<>"“”«»]+|[\p{L}\p{N}_.%+-]+@[\p{L}\p{N}.-]+\.[\p{L}]{2,}|(?:(?<![\p{L}\p{N}])\/|(?:\.?\.?\/)?(?:data|img|images|assets|pdf|js|subtitles)\/)[\p{L}\p{N}_.%/-]+|\b[\p{L}\p{N}_.%-]+\.(?:json|vtt|txt|pdf|jpe?g|webp|png|mp[34]|html)\b|\bGjon(?:i|it|in)?[ \t]+(?:Buzuk\p{L}*|Kastriot\p{L}*|Berish\p{L}*|Karm\p{L}*|Gazull\p{L}*|Bakërxhi\p{L}*)\b|\bPal(?:i|it|in)?[ \t]+(?:Engjëll\p{L}*|Dukagjin\p{L}*|Emil\p{L}*|Qose\p{L}*)\b|\bSpiro[ \t]+Gjoni\b|\b(?:Papa\p{L}*[ \t]+Pal(?:i|it|in)?[ \t]+[IVX]+|Gjon(?:i|it|in)?[ \t]+Pal(?:i|it|in)?[ \t]+[IVX]+)\b)/giu;
   const ORTHO = [
+    [/(?<=(?<![\p{L}\p{N}_])Shën\s)kliment(i|it|in)?(?![\p{L}\p{N}_])/giu, (m, end) => sameCase(m, "klement" + (end || "").toLowerCase())],
     [/(?<![\p{L}\p{N}_])(?:vartholome|bartolome)(ut|un|u)?(?![\p{L}\p{N}_])/giu, (m, end) => sameCase(m, "bartholome" + (end && end.toLowerCase() !== "u" ? end.toLowerCase() : ""))],
     [nameRx, (m) => sameCase(m, namePairs[m.toLowerCase()])],
     [/(?<![\p{L}\p{N}_])kryepiskop(?=(?:i|it|in|ë|ët|ëve|atë|ate|ata|atën|atës|al|ale)?(?!\p{L}))/giu, m => sameCase(m,"kryepeshkop")],
@@ -39,7 +40,7 @@
     // gjithmonë «Orthodhoks…»: ortodokse, ortodoksë, Ortodoksia, Orthodokse … → orthodhokse, orthodhoksë, Orthodhoksia
     [/(?<![\p{L}.\/-])([Oo])rth?odh?oks/gu, "$1rthodhoks"], [/(?<![\p{L}.\/-])ORTH?ODH?OKS/gu, "ORTHODHOKS"],
   ];
-  const ORTHO_TEST = /♫|♪|gjon|je[sz]u|jisus|pal|fytyr|orth?odh?oks|Perëndi është Zoti|kryepiskop|metropolit|famulli|psalmodi|vartholome|bartolome|dioqeza e korçës/iu;
+  const ORTHO_TEST = /♫|♪|gjon|je[sz]u|jisus|pal|fytyr|orth?odh?oks|Perëndi është Zoti|kryepiskop|metropolit|famulli|psalmodi|vartholome|bartolome|kliment|dioqeza e korçës/iu;
   const ortho = (s) => {
     const t = String(s == null ? "" : s);
     if (!ORTHO_TEST.test(t)) return t;

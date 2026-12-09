@@ -51,6 +51,8 @@ PROTECTED = re.compile(
     r"|\bSpiro[ \t]+Gjoni\b"
     r"|\b(?:Papa\w*[ \t]+Pal(?:i|it|in)?[ \t]+[IVX]+|Gjon(?:i|it|in)?[ \t]+Pal(?:i|it|in)?[ \t]+[IVX]+)\b)", re.I)
 NAMES = [
+    (_rx(r"\b(shën[ \t]+)(kliment(?:i|it|in)?)(?!\w)", re.I),
+     lambda m: m.group(1) + _keep_case(m.group(2), "klement" + m.group(2)[7:].lower())),
     (_rx(r"\b(?:vartholome|bartolome)(ut|un|u)?(?!\w)", re.I),
      lambda m: _keep_case(m.group(0), "bartholome" + (m.group(1).lower() if m.group(1) and m.group(1).lower() != "u" else ""))),
     (_rx(r"(?<!\w)(?:" + "|".join(sorted(FORMS, key=len, reverse=True)) + r")(?!\w)", re.I),
@@ -150,6 +152,7 @@ def _selftest():
         "Gjon Buzuku dhe Pal Engjëlli": "Gjon Buzuku dhe Pal Engjëlli",
         "Kryepiskopi, Metropolitani dhe famullia": "Kryepeshkopi, Mitropoliti dhe enoria",
         "https://example.org/Gjon/Pal": "https://example.org/Gjon/Pal",
+        "Shën Klimenti; i Shën Klimentit; Episkopi Kliment": "Shën Klementi; i Shën Klementit; Episkopi Kliment",
         "Patriarku Bartolomeu; fjalimi i Bartolomeut": "Patriarku Bartholome; fjalimi i Bartholomeut",
         "Patriarku Vartholomeu; njoftimi i Vartholomeut": "Patriarku Bartholome; njoftimi i Bartholomeut",
         "Psalmodia dhe psalmodisë": "Psalmodhia dhe psalmodhisë",
