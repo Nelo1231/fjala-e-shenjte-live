@@ -317,13 +317,24 @@
     if (book && ch) return `${book} ${ch}`;
     return ref || "";
   }
-  const psalmRef = (n, v) => (v ? `Psalmi ${n}:${v}` : `Psalmi ${n}`);
+  // Septuaginta, Rahlfs–Hanhart: numrat e kontrolluar kundrejt rreshtit shqip.
+  // Pozicioni në v[] nuk ndryshon: ruan rrugët, shenjuesit, pëlqimet dhe zërin.
+  const PS_LXX_FULL = {"50":[3,4,5,6,7,8,9,10,11,12,13,"14–15",16,17,18,19,20,21,21],"150":[1,2,3,4,"5–6"],"151":["1–3",4,5,6,7]};
+  const PS_LXX_CHECKED = {"2":{"8":8},"5":{"7":9},"9":{"13":14,"30":31},"13":{"2":2},"17":{"25":25},"19":{"5":6},"21":{"9":12},"23":{"1":1},"24":{"11":12},"25":{"8":"9–10"},"30":{"9":10},"32":{"8":8},"34":{"21":21},"35":{"8":9},"36":{"18":18},"37":{"6":9},"39":{"9":7},"41":{"4":5},"46":{"2":3},"48":{"8":"8–10"},"49":{"11":10},"53":{"3":5,"4":6},"54":{"20":21},"60":{"6":7},"67":{"14":15,"24":25},"68":{"24":24,"29":29},"73":{"7":6},"76":{"6":7},"77":{"13":11,"36":34,"37":35},"79":{"18":19},"82":{"1":2},"87":{"15":15},"88":{"11":12,"14":"15–16"},"89":{"11":13},"92":{"3":"3–4"},"93":{"12":12},"101":{"6":7,"20":21},"103":{"16":17},"104":{"23":24,"31":32,"34":35},"106":{"31":31},"108":{"4":5,"22":23},"113":{"6":6,"9":9},"115":{"8":8},"117":{"19":19},"118":{"34":34,"64":64,"126":126,"129":129,"160":160,"174":174},"131":{"11":11},"136":{"3":3},"138":{"19":22},"139":{"6":7},"143":{"9":8},"144":{"1":1},"145":{"6":"6–7"}};
+  const psalmLxxNo = (n, v) => PS_LXX_FULL[n]?.[v - 1] ?? PS_LXX_CHECKED[n]?.[v] ?? null;
+  const psalmRef = (n, v) => {
+    if (!v) return `Psalmi ${n}`;
+    const exact = psalmLxxNo(n, v);
+    return exact == null ? `Psalmi ${n} · pjesa ${v}` : `Psalmi ${n}:${exact}`;
+  };
   // Një perikopë mund të bashkojë disa lexime. Etiketa e saj nuk është referencë e vargut të shkëputur.
   function excerptRef(kind, text) {
     if (kind === "ungjilli" && /\bzot,\s*edhe demonët na nënshtrohen në emrin tënd\b/iu.test(text)) return "Lluka 10:17";
     return kind === "ungjilli" ? "Nga Ungjilli" : "Nga Apostulli";
   }
   function safeExcerptCard(it) {
+    const ps = /^ps:(\d+):(\d+)$/.exec(it?.id || "");
+    if (ps) return { ...it, ref: psalmRef(+ps[1], +ps[2]) };
     if (!it || !/^(ungjilli|apostulli):\d+:\d+:\d+:\d+$/.test(it.id || "")) return it;
     return { ...it, ref: excerptRef(it.kind || it.id.split(":")[0], it.text) };
   }
@@ -480,7 +491,7 @@
       if (!psPool) { psPool = []; ps.psalms.forEach((p) => p.v.forEach((t, vi) => { if (pithy(t) && t.length <= 125 && GODWARD.test(t)) psPool.push([p, vi]); })); }
       if (!psPool.length) return null;
       const [p, vi] = psPool[rand(psPool.length)];
-      return { kind: "psaltiri", id: `ps:${p.n}:${vi + 1}`, text: p.v[vi], ref: psalmRef(p.n, vi + 1), link: `#/psaltiri/${p.n}`, ctx: { n: p.n, vi } };
+      return { kind: "psaltiri", id: `ps:${p.n}:${vi + 1}`, text: p.v[vi], ref: psalmRef(p.n, vi + 1), link: `#/psaltiri/${p.n}/${vi + 1}`, ctx: { n: p.n, vi } };
     }
 
     function sentences(t) { return t.match(/[^.!?;:]+[.!?;:]+["'”»]?\s*|[^.!?;:]+$/g) || [t]; }
@@ -3794,7 +3805,7 @@ function pickPhoto(it) {
     for (let k = 0; k < 40 && ps; k++) {
       const p = ps.psalms[rand(ps.psalms.length)], vi = rand(p.v.length), t = p.v[vi];
       if (t.length < 45 || t.length > 200) continue;
-      out.push({ kind: "psaltiri", id: `ps:${p.n}:${vi + 1}`, text: t, ref: psalmRef(p.n, vi + 1), link: `#/psaltiri/${p.n}`, label: "Psaltiri" });
+      out.push({ kind: "psaltiri", id: `ps:${p.n}:${vi + 1}`, text: t, ref: psalmRef(p.n, vi + 1), link: `#/psaltiri/${p.n}/${vi + 1}`, label: "Psaltiri" });
       break;
     }
     if (et) {
@@ -16743,7 +16754,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const pool = [];
     ps.psalms.forEach((p) => p.v.forEach((v, i) => { if (v.length > 50 && v.length < 210) pool.push([p, i]); }));
     const [p, vi] = pool[(dayIndex() * 7919) % pool.length];
-    return { kind: "psaltiri", id: `ps:${p.n}:${vi + 1}`, text: p.v[vi], ref: psalmRef(p.n, vi + 1), link: `#/psaltiri/${p.n}`, n: p.n, vi };
+    return { kind: "psaltiri", id: `ps:${p.n}:${vi + 1}`, text: p.v[vi], ref: psalmRef(p.n, vi + 1), link: `#/psaltiri/${p.n}/${vi + 1}`, n: p.n, vi };
   }
 
   // Gazeta: kartë e madhe te Lexo; “E RE” derisa të hapet numri i sotëm
@@ -17521,7 +17532,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         <h2>Psalmi ${p.n}</h2>
         <p class="super">${esc(p.title || "")}</p>
         ${p.n <= 150 ? `<button type="button" class="ra-go" data-listen="psalm:${p.n}">${icon("play")}<span>Dëgjo psalmin</span></button>` : ""}
-        <div class="verses" lang="sq">${p.v.map((v, i) => `${marks[i] ? `<p class="stasis">✣ ${esc(marks[i])} ✣</p>` : ""}<p class="verse${isLiked(`ps:${p.n}:${i + 1}`) ? " liked" : ""}" data-i="${i}" data-cv="${p.n}:${i + 1}" tabindex="0" role="button"><sup>${i + 1}</sup>${esc(v)}</p>`).join("")}</div>
+        <div class="verses" lang="sq">${p.v.map((v, i) => `${marks[i] ? `<p class="stasis">✣ ${esc(marks[i])} ✣</p>` : ""}<p class="verse${isLiked(`ps:${p.n}:${i + 1}`) ? " liked" : ""}" data-i="${i}" data-cv="${p.n}:${i + 1}" tabindex="0" role="button"><sup title="${psalmLxxNo(p.n, i + 1) == null ? "Radha në tekstin shqip" : "Vargu në Septuagintë"}">${psalmLxxNo(p.n, i + 1) ?? (i + 1)}</sup>${esc(v)}</p>`).join("")}</div>
         ${p.doxa ? `<p class="doxa">Lavdi Atit e Birit edhe Shpirtit të Shenjtë.<br>Tani e përherë e në jetë të jetëve. Amin.<br>Aliluia, aliluia, aliluia. Lavdi më ty, o Perëndi. <small>(3 herë)</small></p>` : ""}
         <nav class="pager">
           ${prev ? `<a class="btn" href="#/psaltiri/${prev.n}">${icon("back")} Psalmi ${prev.n}</a>` : "<span></span>"}
@@ -17537,7 +17548,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     $$(".verse", mainPane).forEach((el) => {
       const open = () => {
         const i = +el.dataset.i;
-        VerseSheet.open({ kind: "psaltiri", id: `ps:${p.n}:${i + 1}`, text: p.v[i], ref: psalmRef(p.n, i + 1), link: `#/psaltiri/${p.n}` }, el);
+        VerseSheet.open({ kind: "psaltiri", id: `ps:${p.n}:${i + 1}`, text: p.v[i], ref: psalmRef(p.n, i + 1), link: `#/psaltiri/${p.n}/${i + 1}` }, el);
       };
       el.addEventListener("click", open);
       el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
@@ -19003,7 +19014,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         const feast = f.feast || (k === 0 && td && td.title) || (sb ? sb.x.split(/[.;]/)[0] : "");
         const names = Persons.all().filter((x) => Persons.feasts(x, tp).some((m) => m.inDays === k)).map((x) => x.name).join(", ");
         days.push({ d: dkey(dt), date: `${["E DIEL", "E HËNË", "E MARTË", "E MËRKURË", "E ENJTE", "E PREMTE", "E SHTUNË"][dt.getDay()]} · ${dt.getDate()} ${MUAJ_G[dt.getMonth()].toUpperCase()}`,
-          verse: ortho(p.v[vi]), ref: psalmRef(p.n, vi + 1), link: `/psaltiri/${p.n}`, feast: ortho(feast),
+          verse: ortho(p.v[vi]), ref: psalmRef(p.n, vi + 1), link: `/psaltiri/${p.n}/${vi + 1}`, feast: ortho(feast),
           lit: litDay(f, it), great: f.great,
           fast: f.level && f.level.cls !== "free" ? `${f.level.name}${f.period ? " · " + f.period : ""}` : (f.period || "Pa kreshmë"), names });
       }
