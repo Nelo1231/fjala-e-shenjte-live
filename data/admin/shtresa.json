@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-09T08:59:57.531Z",
+ "updated": "2026-12-09T09:02:28.618Z",
  "lajme": [
   {
    "id": "red-202612-oca-aleksandri-sofje",
@@ -136,7 +136,26 @@
    }
   }
  },
- "karta": {},
+ "karta": {
+  "#/lajmi/red-202612-oca-aleksandri-sofje": {
+   "hid": true
+  },
+  "#/lajmi/red-202612-finlande-koret-krishtlindje": {
+   "hid": true
+  },
+  "#/lajmi/red-202612-berat-kujtimi-spiridhonit": {
+   "hid": true
+  },
+  "#/lajmi/red-202612-gjirokaster-permet-shen-nikolla": {
+   "hid": true
+  },
+  "#/lajmi/red-202612-elbasan-shen-nikolla": {
+   "hid": true
+  },
+  "#/lajmi/red-202612-fier-shen-nikolla": {
+   "hid": true
+  }
+ },
  "kartaShto": [],
  "ikona": {
   "add": [
