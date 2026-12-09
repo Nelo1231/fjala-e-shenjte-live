@@ -273,8 +273,10 @@
       .filter((x) => !url || x.trim() !== a.urlBurimi).join("\n");
     const blocks = plain.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
     const lead = blocks.length > 1 && !/^(Foto|Burimi):/i.test(blocks[0]) ? blocks.shift() : "";
-    const body = blocks.map((p) => `<p class="${/^(Foto|Burimi):/i.test(p) ? "adm-art-meta" : "adm-art-p"}">${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
-    const source = url ? `<p class="adm-art-meta"><a class="btn" href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">Hap njoftimin zyrtar</a></p>` : "";
+    const credit = typeof a.burimi === "string" ? a.burimi.trim() : "";
+    const canLink = !!(url && credit);
+    const body = blocks.filter((p) => !canLink || !/^Burimi:/i.test(p)).map((p) => `<p class="${/^(Foto|Burimi):/i.test(p) ? "adm-art-meta" : "adm-art-p"}">${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
+    const source = canLink ? `<p class="adm-art-meta adm-art-source"><span>Burimi:</span> <a class="btn" href="${esc(url.href)}" target="_blank" rel="noopener noreferrer">${esc(credit)}</a></p>` : "";
     return { lead, body: body + source };
   }
   let dueT = 0;
@@ -298,7 +300,7 @@
         <p class="adm-art-d">${esc(fmtDate(a.nga || a.data || a.at))}</p>
         <h1 class="adm-art-t">${esc(a.titulli)}</h1>
         ${lead ? `<p class="adm-art-lead">${esc(lead).replace(/\n/g, " ")}</p>` : ""}
-        ${img ? `<figure class="adm-art-ph"><img src="${esc(img)}" alt="" referrerpolicy="no-referrer"></figure>` : ""}
+        ${img ? `<figure class="adm-art-ph"><img src="${esc(img)}" alt="" referrerpolicy="no-referrer">${a.fotoKredi ? `<figcaption>${esc(a.fotoKredi)}</figcaption>` : ""}</figure>` : ""}
         <div class="adm-art-x">${body}</div>
         ${(a.fotot || []).length ? `<div class="adm-gal">${a.fotot.map((u) => `<img src="${esc(imgUrl(u))}" alt="" loading="lazy" decoding="async">`).join("")}</div>` : ""}
         ${h.authorOK() ? `<a class="btn adm-art-ed" href="#/autori-admin/lajme/${encodeURIComponent(a.id)}">${icon("pen")}<span>Ndrysho</span></a>` : ""}</article>`;

@@ -167,3 +167,6 @@ html[data-theme="dark"] .adm-gh-st.bad { color: #ffc9b8; }
 .adm-art-news .adm-art-ph img { max-height: 55svh; object-fit: contain; }
 .adm-art-news .adm-art-x .adm-art-p { text-indent: 1.22em; margin: 0 0 .9em; line-height: 1.58; }
 .adm-art-news .adm-art-x .adm-art-meta { text-indent: 0; font: 400 .91rem/1.48 system-ui, sans-serif; margin: .65rem 0; overflow-wrap: anywhere; }
+.adm-art-news .adm-art-ph figcaption { padding: .5em .65em; color: var(--muted, #7a6f60); font: .78rem/1.4 system-ui, sans-serif; }
+.adm-art-news .adm-art-source { display: flex; align-items: baseline; flex-wrap: wrap; gap: .45em; }
+.adm-art-news .adm-art-source .btn { padding: .35em .65em; font-size: .9rem; }
