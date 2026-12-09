@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-09T17:46:01.383Z",
+ "updated": "2026-12-09T20:07:36.869Z",
  "lajme": [
   {
    "id": "red-202612-bigorski-shen-klimenti",
@@ -359,6 +359,12 @@
     "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxg0488j1g60.jpg",
     "dita": "2026-12-09",
     "shenjtori": "Ngjizja e shën Anës"
+   },
+   {
+    "id": "ikmxgk80suwwe2",
+    "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxgk80sdu08m.jpg",
+    "dita": "2026-12-09",
+    "shenjtori": "Ngjizja e shën Anës"
    }
   ],
   "order": {
@@ -371,9 +377,16 @@
     "ikmxecid7sk2yg"
    ],
    "2026-12-09": [
+    "ikmxgk80suwwe2",
     "ikmxg0488ugoau",
-    "ikmxg00ahh0vzk",
-    "ikmxfz9060wzah"
+    "img/apostujt/ig_2026-12-09_14-01-13_UTC_1.webp",
+    "img/apostujt/ig_2026-12-09_14-01-13_UTC_2.webp",
+    "img/apostujt/ig_2026-12-09_14-01-13_UTC_3.webp",
+    "img/apostujt/ig_2026-12-09_14-01-13_UTC_4.webp",
+    "img/apostujt/ig_2026-12-09_14-01-13_UTC_5.webp",
+    "img/apostujt/ig_2026-12-09_14-01-13_UTC_6.webp",
+    "img/apostujt/ig_2026-12-09_14-01-13_UTC_7.webp",
+    "img/apostujt/ig_2026-12-09_14-01-13_UTC_8.webp"
    ]
   },
   "hide": [
