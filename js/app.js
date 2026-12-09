@@ -15333,7 +15333,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const rCards = [];
     const apB = rd.some((x) => !x[3]) ? await load("apostulli").catch(() => null) : null;
     for (const [w, ic, r, g] of rd) {
-      if (!g && apB) { const sp = litSaintPre(d, apB, TD && TD.saints, r); if (sp) r.pre = sp; }
+      if (!g && apB && !r.pairedPre) { const sp = litSaintPre(d, apB, TD && TD.saints, r); if (sp) r.pre = sp; }
       let vs = null;
       if (!r.verifiedTipikon) {
         try {

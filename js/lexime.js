@@ -293,6 +293,32 @@
     return {item:{...it,ref:src[ref.book]+(d.getDate()===13?" dhe Mattheut":""),v},section:section.title};
   }
 
+  // Referenca e Tipikosë dhe gjurma e çiftit të verifikuar në Apostull.
+  const AP26_PRE = {
+    9:["Gal. 4:22-27",7,19,"1df0753"], 12:["Efes. 5:8-19",10,11,"1d7c2wx"],
+    15:["2 Tim. 1:8-18",10,15,"19ep56u"], 17:["Heb. 11:33-12:2",2,6,"1f2upcn"],
+    24:["Heb. 1:1-12",10,25,"1abagkl"], 25:["Gal. 4:4-7",10,26,"qyz5u1"],
+    26:["1 Tim. 6:11-16",10,30,"1iijkho"],
+  };
+  function pairedPre26(ap, date, raw) {
+    const dd=date.getDate(), wd=date.getDay(), spec=AP26_PRE[dd];
+    if (spec && raw===spec[0]) {
+      const lines=goodPre(ap?.sections?.[spec[1]]?.items?.[spec[2]]?.pre);
+      if (lines && gospelTextKey(lines)===spec[3]) {
+        const [heading,...body]=lines;
+        const parts = dd===15 ? body[0]?.split(/(?<=\.)\s+(?=Ç'shpagim\b)/)
+          : dd===24 ? body[0]?.split(/(?<=\.)\s+(?=Kërko\b)/) : body;
+        if (parts?.length===2 && parts.every(Boolean)) {
+          // «Psalmi 12» në Mbrëmësoren e Lindjes është gabim shtypi: të dy rreshtat janë nga Psalmi 2.
+          return [dd===24 ? heading.replace("Psalmi 12","Psalmi 2") : heading,
+            parts[0], "Varg: "+parts[1].replace(/^Varg(?:u)?\s*:\s*/i, "")];
+        }
+      }
+    }
+    // Çifti i zakonshëm i së shtunës, jo rubrika e një kremteje tjetër.
+    if (wd===6) return ["Paravargu (Psalmi 31)","Gëzohuni më Zotin dhe ngazëllohuni o të drejtë.","Varg: Lum kujt iu falën paudhësitë."];
+    return ap ? weekProkeimenon(ap,wd,-1) : null;
+  }
   function forDate(date, tp, ap, ug) {
     const e = entryOf(tp, date);
     if (!e) return null;
@@ -311,7 +337,6 @@
     let m;
     while ((m = re.exec(text))) {
       const isG = /^UNGJ/.test(m[1]);
-      if (christmasContinuation && !isG) continue;
       const desc = m[2].trim();
       if (/m[eë]ngjesor/i.test(desc)) continue;
       const ref = parseRef(m[3], isG);
@@ -324,7 +349,10 @@
         r.section = exact?.section || "";
         r.verifiedTipikon = Boolean(exact);
       }
-      if (!isG) {
+      if (!isG && verifiedWindow && date.getDay() !== 0) {
+        r.pairedPre = true;
+        r.pre = pairedPre26(ap, date, r.ref);
+      } else if (!isG) {
         // paravargu: i vetë leximit (të kremtet, shenjtorët); pa të, i ditës së javës
         const nd = norm(desc), wd = date.getDay();
         r.pre = goodPre(hit && hit.it.pre);
