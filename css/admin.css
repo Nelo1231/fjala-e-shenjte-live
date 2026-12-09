@@ -158,3 +158,41 @@ html[data-theme="dark"] .adm-gh-st.bad { color: #ffc9b8; }
 /* parapamja e videos së YouTube-it */
 .adm-ytp { border-radius: 22px; overflow: hidden; background: #000; max-width: 360px; }
 .adm-ytp img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+
+/* Lajmet: titulli, nëntitulli, fotografia dhe teksti në hierarki të veçuar. */
+.adm-art-news { max-width: 42rem; margin-inline: auto; padding-inline: clamp(18px, 4.5vw, 36px); }
+.adm-art-news .adm-art-t { margin: .28em 0 .48em; font-size: clamp(29px, 6.8vw, 45px); line-height: 1.12; text-wrap: balance; }
+.adm-art-news .adm-art-lead { margin: 0 0 1em; font: 600 clamp(19px, 4.6vw, 24px)/1.43 "EB Garamond", Georgia, serif; }
+.adm-art-news .adm-art-ph { margin: .85rem 0 1.4rem; border-radius: 18px; }
+.adm-art-news .adm-art-ph img { max-height: 55svh; object-fit: contain; }
+.adm-art-news .adm-art-x .adm-art-p { text-indent: 1.22em; margin: 0 0 .9em; line-height: 1.58; }
+.adm-art-news .adm-art-x .adm-art-meta { text-indent: 0; font: 400 .91rem/1.48 system-ui, sans-serif; margin: .65rem 0; overflow-wrap: anywhere; }
+.adm-art-news .adm-art-ph figcaption { padding: .5em .65em; color: var(--muted, #7a6f60); font: .78rem/1.4 system-ui, sans-serif; }
+.adm-art-news .adm-art-source { display: flex; align-items: baseline; flex-wrap: wrap; gap: .45em; }
+.adm-art-news .adm-art-source .btn { padding: .35em .65em; font-size: .9rem; }
+
+/* Teksti i plotë i lajmeve: pa prekur kartat, titujt, nëntitujt dhe burimet. */
+.adm-art-news .adm-art-x .adm-art-p,
+.ar-sheet .ar-text p:not(.ar-fn,.sm-lead,.sm-q,.sm-verses,.art-src),
+article.mz-art > p:not(.mz-art-by,.mz-verse,.mz-play,.art-src),
+.article:has(> .news-date):not(.ar-arch) > .art-body p:not(.sm-lead,.sm-q,.sm-verses,.art-src) {
+  text-align: justify;
+  text-align-last: start;
+  text-justify: inter-word;
+  text-indent: 1.22em;
+  hyphens: auto;
+  overflow-wrap: break-word;
+  line-height: 1.58;
+  margin-block: 0 .9em;
+}
+/* Artikujt e redaksisë: justify për hyrjen dhe çdo paragraf, jo për titullin apo burimin. */
+.adm-art-news > .adm-art-lead,
+.adm-art-news > .adm-art-x > p:not(.adm-art-meta) {
+  text-align: justify !important;
+  text-align-last: start !important;
+  text-justify: inter-word;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  overflow-wrap: break-word;
+}
+.adm-art-news .adm-art-t { text-align: start; }
