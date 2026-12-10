@@ -7640,20 +7640,15 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         && /\bPap|Ati i Shenjt|Selia e Shenjt|Vatikan|Patriark|orthodh|ekumen|Bartolome|Leoni/i.test(n.title + " " + (n.ex || ""))).slice(0, 40)
         .forEach((n) => put({ t: "n", title: n.title, ex: String(n.ex || "").replace(/\s+/g, " ").trim(), img: n.img, date: n.date, link: n.link, al: false, vat: true,
           src: "Vatican News", n, open: () => { Reader.add([n]); openSite(n.link); } }));
-      // radha: brenda çdo dite së pari Kisha jonë (KOASh, Mitropolitë, Radio / Media Ngjallja, UGO, Kori),
-      // pastaj Patriarkana Ekumenike dhe patriarkanat sipas Diptikëve; Vatikani pas Jerusalemit; bota katolike në fund
-      const RANK = [[/ecp|ekumenik|arch_1|arkond|thy_|thiatir|aus_|australi|goa|amerik/, 1], [/alx|aleksandri/, 2], [/ant_|antioki/, 3], [/jer_|jerusalem/, 4],
-        [/mos_|moskë/, 6], [/srb|serbi/, 7], [/rom_|basil|rumun/, 8], [/bul_|bullgari/, 9], [/geo_|gjeorgji/, 10], [/cyp|qipro/, 11], [/gre_|greqi/, 12],
-        [/pol_|poloni/, 13], [/cze|çeki/, 14], [/oca/, 15], [/katolik/, 30]];
-      const rank = (x) => {
-        if (x.t === "fb" || x.t === "yt" || x.al) return 0;
-        if (x.vat) return 5;
-        const k = ((x.n && x.n.src_id) || "") + " " + String((x.n && x.n.src) || x.src || "").toLowerCase();
-        const r = RANK.find(([rx]) => rx.test(k));
-        return r ? r[1] : x.n && x.n.grp === "studime" ? 20 : 16;
+      // Lajmet: më të rejat të parat, sipas çastit të publikimit, pa përparësi për burimin.
+      const newsTime = (x) => {
+        const t = Date.parse(x.date || "");
+        return Number.isFinite(t) ? t : -Infinity;
       };
-      out.forEach((x) => { x.rk = rank(x); x.day = String(x.date || "").slice(0, 10); });
-      out.sort((a, b) => b.day.localeCompare(a.day) || a.rk - b.rk || String(b.date || "").localeCompare(String(a.date || "")));
+      out.sort((a, b) => {
+        const ta = newsTime(a), tb = newsTime(b);
+        return ta === tb ? 0 : ta < tb ? 1 : -1;
+      });
       // Video dhe Reels: të fundit përpara, të përziera ndryshe në çdo hapje, të parat herën e kaluar pas (vidOrder)
       { const ns = out.filter((x) => !x.video), all = ns.concat(vidOrder(out.filter((x) => x.video && !isReel(x)), "bonus"), vidOrder(out.filter((x) => isReel(x)), "2:3"));
         out.length = 0; for (const x of all) out.push(x); }
