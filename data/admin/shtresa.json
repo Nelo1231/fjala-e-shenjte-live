@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-09T20:07:36.869Z",
+ "updated": "2026-12-10T07:33:43.153Z",
  "lajme": [
   {
    "id": "red-202612-bigorski-shen-klimenti",
@@ -373,6 +373,12 @@
     "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxgk80sdu08m.jpg",
     "dita": "2026-12-09",
     "shenjtori": "Ngjizja e shën Anës"
+   },
+   {
+    "id": "ikmxh8qdm8ue6q",
+    "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxh8qdm4bhjq.jpg",
+    "dita": "2026-12-10",
+    "shenjtori": "Shën Minai..."
    }
   ],
   "order": {
@@ -395,6 +401,9 @@
     "img/apostujt/ig_2026-12-09_14-01-13_UTC_6.webp",
     "img/apostujt/ig_2026-12-09_14-01-13_UTC_7.webp",
     "img/apostujt/ig_2026-12-09_14-01-13_UTC_8.webp"
+   ],
+   "2026-12-10": [
+    "ikmxh8qdm8ue6q"
    ]
   },
   "hide": [
