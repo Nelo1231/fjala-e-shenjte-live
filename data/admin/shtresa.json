@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-10T07:33:43.153Z",
+ "updated": "2026-12-10T12:14:26.109Z",
  "lajme": [
   {
    "id": "red-202612-bigorski-shen-klimenti",
@@ -379,6 +379,12 @@
     "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxh8qdm4bhjq.jpg",
     "dita": "2026-12-10",
     "shenjtori": "Shën Minai..."
+   },
+   {
+    "id": "ikmxhirdg14wg7",
+    "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxhirdftc7zh.jpg",
+    "dita": "2026-12-12",
+    "shenjtori": "Shën Spiridhoni"
    }
   ],
   "order": {
@@ -404,6 +410,9 @@
    ],
    "2026-12-10": [
     "ikmxh8qdm8ue6q"
+   ],
+   "2026-12-12": [
+    "ikmxhirdg14wg7"
    ]
   },
   "hide": [
