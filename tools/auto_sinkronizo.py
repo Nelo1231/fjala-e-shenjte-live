@@ -13,7 +13,8 @@ r"""Sinkronizimi automatik i "Fjala e Shenjtë" (punon vetë, pa ndërhyrje):
      Regjistrohet te data\imazhet.json me "date", "sinaksari": true, "cat": "apostujt". Ikonat e vjetra nuk fshihen:
      çdo vit, në atë datë, dalin të gjitha bashkë te "Ikona e ditës" (jo te shprehjet).
   2b) Lajmet: tools\merr_lajmet.py merr titujt e fundit nga UGO.al, KOASH dhe Orthodox Times → data\lajme_bota.json
-  3) GitHub Pages: përditëson vetëm përmbajtjen e gjeneruar. Kodi dhe APK-ja publikohen veçmas.
+  3) GitHub Pages: përditëson dist\github_live me versionin e plotë web + update.json + .nojekyll
+     (pa .apk e .zip) dhe, po pati ndryshime, bën commit dhe push (pa pyetur në terminal).
 
 Në re: .github\workflows\ikonat.yml + cloud\ikonat.py marrin ikonat vetë në GitHub 4 herë në ditë (edhe me laptopin
 të fikur). Këtu, hapi "Ikonat nga GitHub" i tërheq ato te img\apostujt dhe Apify-ja e laptopit anashkalohet kur reja
@@ -26,7 +27,7 @@ Përdorimi:  pythonw tools\\auto_sinkronizo.py      (në sfond, pa dritare; 1 di
             py -X utf8 tools\\auto_sinkronizo.py --dite 7   (provë: 7 ditët e fundit)
             py -X utf8 tools\\auto_sinkronizo.py    (me shënime në ekran)
 Shënimet ruhen te dist\\auto_sinkronizo.log"""
-import datetime, filecmp, json, os, re, shutil, subprocess, sys, time, traceback
+import datetime, json, os, re, shutil, subprocess, sys, time, traceback
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INBOX = os.path.join(ROOT, "ikonat_e_reja")
@@ -622,61 +623,88 @@ def release_ready():
         return False
 
 
-def _git_checked(args):
-    q = run(["git", *args], cwd=LIVE, timeout=600)
-    if q.returncode:
-        raise RuntimeError("Git: " + (q.stderr or q.stdout).strip()[-250:])
-    return q.stdout.strip()
-
-
-def _sync_path_allowed(rel):
-    name = rel.rsplit("/", 1)[-1]
-    if "/" not in rel or name.startswith("."):
-        return False
-    # Mos lejo ndryshime të kodit, workflow-ve apo të dhënave të autorit.
-    if rel.startswith(("img/apostujt/", "img/shkolla/", "img/mitropolite/")):
-        return name.lower().endswith(EXTS)
-    if rel.startswith("subtitles/"):
-        return name.lower().endswith((".vtt", ".srt"))
-    if rel.startswith("pdf/"):
-        return name.lower().endswith(".pdf")
-    if rel.startswith("data/gazeta/"):
-        return name.lower().endswith((".json", ".js", ".pdf"))
-    if not rel.startswith("data/") or rel.count("/") != 1:
-        return False
-    stems = set(CLOUD_DATA) | {"imazhet", *(f"imazhet_{i:02d}" for i in range(1, 13))}
-    return name.endswith((".json", ".js")) and name.rsplit(".", 1)[0] in stems
-
-
 def sync_live():
-    """Kopjon vetëm përmbajtjen e gjeneruar; kodin e mban GitHub."""
+    """Ndërton versionin e ri veçmas dhe e vendos vetëm pasi kopjimi përfundon."""
     if not os.path.isdir(os.path.join(LIVE, ".git")):
-        raise RuntimeError("Kopja e publikimit nuk është repo Git")
-    if _git_checked(["status", "--porcelain"]):
-        raise RuntimeError("Kopja e publikimit ka ndryshime lokale; nuk u mbishkrua")
-    _git_checked(["fetch", "-q", "origin", "main"])
-    _git_checked(["merge", "-q", "--ff-only", "FETCH_HEAD"])
-    if _git_checked(["rev-parse", "HEAD"]) != _git_checked(["rev-parse", "FETCH_HEAD"]):
-        raise RuntimeError("Kopja e publikimit ka commit-e lokale; nuk u publikuan")
-    for folder in ("data", "img/apostujt", "img/shkolla", "img/mitropolite", "subtitles", "pdf"):
-        origin = os.path.join(ROOT, *folder.split("/"))
-        for here, dirs, files in os.walk(origin, followlinks=False):
-            if folder == "data":
-                dirs[:] = [d for d in dirs if d == "gazeta"] if here == origin else dirs
-            for name in files:
-                src = os.path.join(here, name)
-                rel = os.path.relpath(src, ROOT).replace(os.sep, "/")
-                if not _sync_path_allowed(rel) or os.path.islink(src):
-                    continue
-                dst = os.path.join(LIVE, *rel.split("/"))
-                if os.path.commonpath([os.path.realpath(dst), os.path.realpath(LIVE)]) != os.path.realpath(LIVE):
-                    raise RuntimeError("Shtegu del jashtë kopjes së publikimit")
-                if os.path.isfile(dst) and filecmp.cmp(src, dst, shallow=False):
-                    continue
-                # Shkruaj vetëm këtë skedar, pa fshirë skedarë nga kopja online.
-                os.makedirs(os.path.dirname(dst), exist_ok=True)
-                shutil.copy2(src, dst)
-    return True
+        raise RuntimeError("dist\\github_live nuk është repo git")
+
+    stage = LIVE + ".__stage__"
+    backup = LIVE + ".__backup__"
+    for path in (stage, backup):
+        if os.path.exists(path):
+            shutil.rmtree(path, ignore_errors=True)
+    os.makedirs(stage, exist_ok=True)
+
+    try:
+        for f in ("index.html", "manifest.webmanifest", "sw.js"):
+            shutil.copy2(os.path.join(ROOT, f), stage)
+        for d in ("css", "js", "icons", "img"):
+            shutil.copytree(os.path.join(ROOT, d), os.path.join(stage, d),
+                            ignore=shutil.ignore_patterns("*.apk", "*.zip", "__pycache__"))
+        data_src = os.path.join(ROOT, "data")
+        data_dst = os.path.join(stage, "data")
+        os.makedirs(data_dst, exist_ok=True)
+        for f in os.listdir(data_src):
+            if f.endswith((".js", ".json")):   # edhe JSON-et: sinkronizimi në GitHub (cloud/sinkronizo.py) nis prej tyre
+                shutil.copy2(os.path.join(data_src, f), os.path.join(data_dst, f))
+        subs = os.path.join(ROOT, "subtitles")   # titrat shqip të Kinemasë
+        if os.path.isdir(subs):
+            shutil.copytree(subs, os.path.join(stage, "subtitles"))
+        pdfs = os.path.join(ROOT, "pdf")   # librat e Kishës (me lejen e saj), që lexuesi i web-it t'i hapë si tonat
+        if os.path.isdir(pdfs):
+            shutil.copytree(pdfs, os.path.join(stage, "pdf"), ignore=shutil.ignore_patterns("*.part"))
+        gazeta = os.path.join(data_src, "gazeta")
+        if os.path.isdir(gazeta):
+            shutil.copytree(gazeta, os.path.join(data_dst, "gazeta"))
+
+        copy_cloud_tools(os.path.join(stage, "tools"))
+        # automatizimi në GitHub (pa të, push-i i radhës do e fshinte workflow-n)
+        for d in (".github", "cloud"):
+            if os.path.isdir(os.path.join(ROOT, d)):
+                shutil.copytree(os.path.join(ROOT, d), os.path.join(stage, d), ignore=shutil.ignore_patterns("__pycache__", "gjendja_*.json"))
+        # gjendja që shkruan GitHub-i (kur punoi për herë të fundit, kur thirri Apify-n) mbetet: pa të,
+        # push-i i laptopit e fshinte dhe GitHub-i e thërriste Apify-n sikur s'kishte punuar kurrë
+        lc = os.path.join(LIVE, "cloud")
+        for f in (os.listdir(lc) if os.path.isdir(lc) else []):
+            if f.startswith("gjendja_") and f.endswith(".json"):
+                os.makedirs(os.path.join(stage, "cloud"), exist_ok=True)
+                shutil.copy2(os.path.join(lc, f), os.path.join(stage, "cloud", f))
+        # ndryshimet e Programit të Kishës që autori i publikon nga telefoni jetojnë vetëm në GitHub
+        pa = os.path.join(LIVE, "data", "programi_autori.json")
+        if os.path.exists(pa):
+            shutil.copy2(pa, os.path.join(data_dst, "programi_autori.json"))
+        # librat, materialet dhe «Redakto kudo» që autori i publikon nga telefoni (data/autori/) gjithashtu
+        au = os.path.join(LIVE, "data", "autori")
+        if os.path.isdir(au):
+            shutil.copytree(au, os.path.join(data_dst, "autori"), dirs_exist_ok=True)
+        # Paneli i Adminit: shtresa (data/admin/shtresa.json) dhe fotot e autorit (data/admin/img/, të vjetrat te img/admin/)
+        # jetojnë vetëm në GitHub; pa këtë kopje, push-i i laptopit do t'i fshinte
+        for parts in (("data", "admin"), ("img", "admin")):
+            src = os.path.join(LIVE, *parts)
+            if os.path.isdir(src):
+                shutil.copytree(src, os.path.join(stage, *parts), dirs_exist_ok=True)
+
+        release_ready()
+        if os.path.exists(UPD):
+            shutil.copy2(UPD, os.path.join(stage, "update.json"))
+        open(os.path.join(stage, ".nojekyll"), "w").close()
+        with open(os.path.join(stage, "README.md"), "w", encoding="utf-8") as f:
+            f.write("# Fjala e Shenjtë\n\nVersioni web (GitHub Pages) dhe `update.json`. APK-ja është te **Releases**.\n")
+
+        # Ruaj repo-n .git, ndërsa përmbajtja e faqes ndërrohet atomikisht.
+        os.replace(LIVE, backup)
+        try:
+            os.replace(stage, LIVE)
+            os.replace(os.path.join(backup, ".git"), os.path.join(LIVE, ".git"))
+        except Exception:
+            if os.path.isdir(LIVE):
+                shutil.rmtree(LIVE, ignore_errors=True)
+            os.replace(backup, LIVE)
+            raise
+        shutil.rmtree(backup, ignore_errors=True)
+    except Exception:
+        shutil.rmtree(stage, ignore_errors=True)
+        raise
 
 
 CLOUD_TOOLS = ("auto_sinkronizo.py", "merr_lajmet.py", "merr_mitropolite.py", "merr_shkollen.py", "merr_ngjallja_shkolla.py",
@@ -777,35 +805,36 @@ def pull_cloud_data():
 
 
 def push():
-    # Nuk zgjidh konflikte me forcë dhe nuk dërgon commit-e të pambikëqyrura.
-    _git_checked(["fetch", "-q", "origin", "main"])
-    if _git_checked(["rev-parse", "HEAD"]) != _git_checked(["rev-parse", "FETCH_HEAD"]):
-        raise RuntimeError("GitHub ndryshoi ndërkohë; ndryshimet lokale u ruajtën")
-    paths = []
-    q = run(["git", "status", "--porcelain=v1", "-z", "--untracked-files=all"], cwd=LIVE)
-    if q.returncode:
-        raise RuntimeError("Nuk u lexua gjendja e Git-it")
-    for item in q.stdout.split("\0"):
-        if not item:
-            continue
-        state, rel = item[:2], item[3:]
-        if state not in (" M", "??") or not _sync_path_allowed(rel):
-            raise RuntimeError("Ndryshim jashtë sinkronizimit të të dhënave; nuk u publikua")
-        paths.append(rel)
-    if not paths:
+    run(["git", "config", "core.autocrlf", "false"], cwd=LIVE)
+    if run(["git", "config", "user.email"], cwd=LIVE).returncode:
+        run(["git", "config", "user.name", "Minuel"], cwd=LIVE)
+        run(["git", "config", "user.email", "minuelkaso@gmail.com"], cwd=LIVE)
+    run(["git", "add", "-A"], cwd=LIVE)
+    # PC-ja nuk e prek kurrë skedarin e Programit që shkruan telefoni (as kur kopja e saj është e vjetër)
+    run(["git", "reset", "-q", "HEAD", "--", "data/programi_autori.json"], cwd=LIVE)
+    run(["git", "checkout", "-q", "--", "data/programi_autori.json"], cwd=LIVE)
+    run(["git", "reset", "-q", "HEAD", "--", "data/autori"], cwd=LIVE)
+    run(["git", "checkout", "-q", "--", "data/autori"], cwd=LIVE)
+    for p in ("data/admin", "img/admin"):   # Paneli i Adminit (telefoni): PC-ja s'i prek kurrë
+        run(["git", "reset", "-q", "HEAD", "--", p], cwd=LIVE)
+        run(["git", "checkout", "-q", "--", p], cwd=LIVE)
+    if run(["git", "diff", "--cached", "--quiet"], cwd=LIVE).returncode == 0:
         log("GitHub: asnjë ndryshim")
         return False
-    if run(["git", "config", "user.email"], cwd=LIVE).returncode:
-        raise RuntimeError("Git-it i mungon email-i i këtij projekti")
-    for i in range(0, len(paths), 50):
-        _git_checked(["--literal-pathspecs", "add", "--", *paths[i:i + 50]])
-    affected = _git_checked(["diff", "--cached", "--name-only", "-z"]).split("\0")
-    if set(filter(None, affected)) != set(paths):
-        raise RuntimeError("Lista e skedarëve për publikim nuk përputhet")
-    _git_checked(["commit", "-q", "-m", f"Sinkronizim i përmbajtjes {datetime.datetime.now():%Y-%m-%d %H:%M}"])
-    _git_checked(["push", "-q", "origin", "HEAD:main"])
-    log("GitHub: vetëm përmbajtja u sinkronizua ✓")
-    return True
+    r = run(["git", "commit", "-q", "-m", f"Sinkronizim automatik {datetime.datetime.now():%Y-%m-%d %H:%M}"], cwd=LIVE)
+    if r.returncode:
+        raise RuntimeError("commit: " + (r.stderr or r.stdout)[-300:])
+    for attempt in range(3):
+        pr = run(["git", "pull", "--rebase", "-X", "theirs", "origin", "main"], cwd=LIVE, timeout=300)
+        if pr.returncode != 0:
+            run(["git", "rebase", "--abort"], cwd=LIVE)
+            run(["git", "pull", "--no-rebase", "-X", "ours", "--no-edit", "origin", "main"], cwd=LIVE, timeout=300)
+        r = run(["git", "push", "-u", "origin", "main"], cwd=LIVE, timeout=1200)
+        if r.returncode == 0:
+            log("GitHub: push u krye ✓")
+            return True
+        log(f"GitHub: push dështoi (prova {attempt + 1}): {(r.stderr or r.stdout).strip()[-200:]}")
+    raise RuntimeError("push dështoi (pa internet ose pa hyrje në GitHub)")
 
 
 def _single():

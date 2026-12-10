@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 r"""Lajme Orthodhokse + Zyrtarët e Kishave: mbledh lajme nga burime shqip (UGO.al, KOASH)
 dhe ndërkombëtare (2-3 linqe për kishë), pa dublikime, dhe ruan zyrtarët/primatët te data\zyrtaret_kishave.json (+ .js)."""
-import datetime, email.utils, hashlib, html, json, os, re, sys, time, unicodedata, urllib.parse, urllib.request
+import datetime, email.utils, hashlib, html, json, os, re, sys, time, unicodedata, urllib.request
 import xml.etree.ElementTree as ET
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -174,6 +174,8 @@ SOURCES = [
     {"id": "koash_rss", "name": "KOASH · RSS", "home": "https://orthodoxalbania.org/2026/", "grp": "koash", "lang": "sq", "kind": "rss",
      "url": "https://orthodoxalbania.org/2026/feed/", "per": 30},
 
+    {"id": "koash_kisha", "name": "KOASH", "home": "https://orthodox-news.pages.dev/", "grp": "koash", "lang": "sq", "kind": "pages",
+     "url": "https://orthodox-news.pages.dev", "per": 30},
 
     # UGO.al për Kishat e tjera & Bota
     {"id": "ugo_bota", "name": "UGO.al · Bota Orthodhokse", "home": "https://ugo.al/al/", "grp": "ugo", "lang": "sq", "kind": "rss", "url": "https://ugo.al/al/category/bota/feed/", "per": 40},
@@ -987,65 +989,17 @@ def save_officials():
     with open(OFFICIALS_JS, "w", encoding="utf-8") as f:
         f.write("window.CHURCH_OFFICIALS = " + json.dumps(payload, ensure_ascii=False, indent=2) + ";\n")
 
-
-# I njëjti klasifikim si te lista publike; emërtimet e furnizuesit nuk janë provë.
-OFFICIAL_NEWS_HOSTS = frozenset(["antiochian.org","antiochpatriarchate.org","basilica.ro","bg-patriarshia.bg","bigorski.org.mk","churchofcyprus.org.cy","dosoca.org","ec-patr.org","ecclesia.gr","en.jerusalem-patriarchate.info","goarch.org","greekorthodox.org.au","jerusalem-patriarchate.info","media.ngjallja.org","oca.org","orthodox.pl","orthodoxalbania.org","patriarchate.ge","patriarchateofalexandria.com","patriarchia.ru","pravoslavnacirkev.cz","spc.rs","thyateira.org.uk"])
-
-def official_news_link(link):
-    try:
-        u = urllib.parse.urlsplit(link or "")
-        host = (u.hostname or "").removeprefix("www.")
-        return u.scheme == "https" and u.username is None and u.password is None and u.port in (None, 443) and host in OFFICIAL_NEWS_HOSTS
-    except (TypeError, ValueError, AttributeError):
-        return False
-
-def news_keys(item):
-    keys = []
-    try:
-        url = urllib.parse.urlsplit(item.get("link") or "")
-        if url.hostname:
-            params = sorted((k, v) for k, v in urllib.parse.parse_qsl(url.query, keep_blank_values=True)
-                            if not re.fullmatch(r"utm_.*|fbclid|gclid|igshid", k, re.I))
-            keys.append(("url", url.hostname.removeprefix("www."), url.path.rstrip("/"), tuple(params)))
-    except (TypeError, ValueError, AttributeError):
-        pass
-    if item.get("event_id"):
-        keys.append(("event", str(item["event_id"])))
-    body = unicodedata.normalize("NFC", str(item.get("text") or item.get("sum") or "")).lower()
-    body = re.sub(r"[\W_]+", " ", body, flags=re.UNICODE).strip()
-    date = str(item.get("date") or "")[:10]
-    if len(body) >= 320 and re.fullmatch(r"\d{4}-\d\d-\d\d", date):
-        keys.append(("body", date, body))
-    return keys
-
-def new_official_news(old_items, incoming):
-    known = {k for item in old_items if official_news_link(item.get("link")) for k in news_keys(item)}
-    old_ids = {x["id"] for x in old_items if x.get("id")}
-    fresh = []
-    for item in sorted(incoming, key=lambda x: x.get("date") or "", reverse=True):
-        if not official_news_link(item.get("link")) or item.get("id") in old_ids:
-            continue
-        keys = news_keys(item)
-        if any(k in known for k in keys):
-            continue
-        known.update(keys)
-        if item.get("id"):
-            old_ids.add(item["id"])
-        fresh.append(item)
-    return fresh
-
 def main():
     save_officials()
     all_items = []
     counts = []
     successes = 0
-    sources = [s for s in SOURCES if official_news_link(s.get("url"))]
-    for src in sources:
+    for src in SOURCES:
         try:
             items = from_wp(src) if src.get("kind") == "wp" else from_pages(src) if src.get("kind") == "pages" else from_rss(src)
             if src.get("lang") == "sq":   # versionet anglisht/greqisht të faqeve shqip nuk hyjnë në gazeta
                 items = [x for x in items if not re.search(r"/(en|el|fr|it|de|es|ro|sr|bg|ar|ko|ru)/20\d\d/", x.get("link") or "")]
-            all_items.extend(x for x in items if official_news_link(x.get("link")))
+            all_items.extend(items)
             successes += 1
             counts.append(f"{src['name']}: {len(items)}")
         except Exception as exc:
@@ -1064,8 +1018,15 @@ def main():
     except (OSError, ValueError, TypeError):
         pass
 
-    # Mos fshi arkivin, lidhjet e ruajtura ose redaktimet kur një burim dështon.
-    old_items = [x for x in old_items if isinstance(x, dict)]
+    if not all_items and old_items:
+        unique_items = deduplicate_articles(old_items)
+        print("KUJDES: asnjë burim lajmesh nuk u lexua; u ruajt arkivi ekzistues.")
+    else:
+        unique_items = deduplicate_articles(all_items + old_items)
+
+    unique_items.sort(key=lambda x: x.get("date") or "", reverse=True)
+    # arkivi mban vetëm lajmet që aplikacioni i shfaq: shqip, ose anglisht të freskëta që përkthehen
+    # (rumanishtja dhe greqishtja s'kanë model përkthimi; më parë zinin një të katërtën e vendeve)
     since_tr = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=TR_DAYS)).isoformat()
     def shown(x):
         lang = x.get("lang") or "sq"
@@ -1073,24 +1034,23 @@ def main():
             return True
         probe = (x.get("title") or "") + " " + (x.get("summary") or x.get("ex") or "")
         return lang == "en" and (x.get("date") or "") >= since_tr and not NONLAT.search(probe) and not RO.search(probe)
-    fresh = new_official_news(old_items, [x for x in all_items if shown(x)])[:MAX_ITEMS]
-    if not fresh and old_items:
-        print("Nuk u gjet lajm i ri zyrtar; u ruajt arkivi ekzistues.")
-        return f"Lajmet: {len(old_items)} artikuj; {successes}/{len(sources)} burime zyrtare të lexuara"
+    unique_items = [x for x in unique_items if shown(x)][:MAX_ITEMS]
 
-    for it in fresh:
+    # formati që lexon aplikacioni: {updated, sources, items}; çdo lajm ka edhe "ex" dhe burimin e shkurtër
+    for it in unique_items:
         if not it.get("ex"):
             it["ex"] = it.get("summary", "")
-    fill_images(fresh)
-    enrich(fresh)
-    for it in fresh:
-        it.pop("text_orig", None)
-    # Kufiri ekzistues i arkivit zbatohet vetëm në një përditësim të vërtetë.
-    unique_items = sorted(fresh + old_items, key=lambda x: x.get("date") or "", reverse=True)[:max(MAX_ITEMS, len(old_items))]
+    fill_images(unique_items)  # fotoja e artikullit kur RSS s'e ka: pa foto lajmi s'del te Kreu
+    try:
+        ugo_body(unique_items)  # UGO.al: paragrafët, nëntitujt, shënimet dhe fotot nga faqja e artikullit
+    except Exception as exc:
+        print("UGO: faqet e artikujve nuk u lexuan", exc.__class__.__name__)
+    enrich(unique_items)       # përmbledhja 1/3 + përkthimi i lajmeve të kishave të tjera
+    for it in unique_items:
+        it.pop("text_orig", None)  # origjinali anglisht s'shfaqet: skedari mbetet më i lehtë
     doc = {
         "updated": iso_now(),
-        "sources": [{k: s.get(k, "") for k in ("id", "name", "home", "grp", "lang")} for s in sources],
-        "official_hosts": sorted(OFFICIAL_NEWS_HOSTS),
+        "sources": [{k: s.get(k, "") for k in ("id", "name", "home", "grp", "lang")} for s in SOURCES],
         "items": unique_items,
     }
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
@@ -1102,9 +1062,9 @@ def main():
         f.write("window.FS_DATA=window.FS_DATA||{};window.FS_DATA.lajme_bota=" + json.dumps(doc, ensure_ascii=False, separators=(",", ":")) + ";window.LAJME_BOTA=window.FS_DATA.lajme_bota.items;\n")
 
     print(" | ".join(counts[:12]))
-    print(f"Burime zyrtare funksionale: {successes}/{len(sources)}")
+    print(f"Burime funksionale: {successes}/{len(SOURCES)}")
     print(f"Gjithsej lajme unike: {len(unique_items)} | Zyrtarë kishash: {len(CHURCH_OFFICIALS)}")
-    return f"Lajmet: {len(unique_items)} artikuj; burime zyrtare funksionale {successes}/{len(sources)}"
+    return f"Lajmet: {len(unique_items)} artikuj; burime funksionale {successes}/{len(SOURCES)}"
 
 if __name__ == "__main__":
     main()
