@@ -126,7 +126,7 @@ html[data-theme="dark"] .adm-nc { background: var(--ax-glass-dark, rgba(40, 46, 
 .adm-art-ph img { width: 100%; display: block; max-height: 62vh; object-fit: cover; }
 .adm-art-d { margin: 0; color: var(--muted, #7a6f60); font-size: 14px; }
 .adm-art-t { margin: 4px 0 12px; font: 600 26px/1.2 "EB Garamond", Georgia, serif; }
-.adm-art-x p { font: var(--read-size, 20px)/1.6 "EB Garamond", Georgia, serif; margin: 0 0 .8em; }
+.adm-art-x p { font: var(--read-size, 20px)/1.6 "EB Garamond", Georgia, serif; margin: 0 0 .8em; text-align: justify; text-align-last: left; }
 .adm-art-ed { margin-top: 10px; }
 
 /* programimi dhe galeria e fotove */
