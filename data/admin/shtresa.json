@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-11T00:11:25.440Z",
+ "updated": "2026-12-11T14:27:28.384Z",
  "lajme": [
   {
    "id": "red-20261211-ikonat-kishtare-me-ia",
@@ -457,6 +457,12 @@
     "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxh8qdm4bhjq.jpg",
     "dita": "2026-12-10",
     "shenjtori": "Shën Minai..."
+   },
+   {
+    "id": "ikmxj2yayn1owv",
+    "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxj2yaylmafb.jpg",
+    "dita": "2026-12-11",
+    "shenjtori": "Shën Daniel Stiliti"
    }
   ],
   "order": {
@@ -485,6 +491,9 @@
    ],
    "2026-12-12": [
     "ikmxhirdg14wg7"
+   ],
+   "2026-12-11": [
+    "ikmxj2yayn1owv"
    ]
   },
   "hide": [
