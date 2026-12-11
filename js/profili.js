@@ -281,6 +281,9 @@
           ${stat(cn, "Qirinj", { href: "#/lutja" })}
         </div>
       </section>
+      <div class="pfs-list">
+        <a class="pfs-row" href="#/cilesimet/leximi">${row(svg("i-download"), "Ruaj / Rikthe leximin", null, chev)}</a>
+      </div>
       <nav class="pf-tabs" role="tablist" aria-label="Skedat">${TABS.map(([k, ic, l]) => `
         <button type="button" role="tab" class="pf-tab" data-pt="${k}" aria-selected="${k === tab}">${svg(ic)}<span>${H.esc(l)}</span>${G[k].length ? `<small>${G[k].length}</small>` : ""}</button>`).join("")}
       </nav>
@@ -320,10 +323,74 @@
   // vlera e Muzikës rifreskohet kur ndërrohet gjuha te fleta e saj
   document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#musicSheet [data-lang]")) setTimeout(() => { const v = $("#pfsMusic .pfs-v"); if (v) v.textContent = musicNow(); }, 0); });
 
-  function settings() {
+  function backupControls(H, box) {
+    const last = H.store.get("author.lastBackup", 0);
+    const save = document.createElement("button");
+    save.type = "button";
+    save.className = "pfs-row";
+    save.innerHTML = row(svg("i-download"), "Ruaj kopjen", last ? fmtDay(last) : null);
+    box.append(save);
+    save.addEventListener("click", () => {
+      H.haptic && H.haptic([15, 30, 15]);
+      H.saveBackup();
+      setTimeout(() => {
+        const t = H.store.get("author.lastBackup", 0);
+        let v = $(".pfs-v", save);
+        if (t) {
+          if (!v) { v = document.createElement("em"); v.className = "pfs-v"; save.append(v); }
+          v.textContent = fmtDay(t);
+        }
+      }, 300);
+    });
+    const restore = document.createElement("button");
+    restore.type = "button";
+    restore.className = "pfs-row";
+    restore.innerHTML = row(svg("i-refresh"), "Rikthe nga kopja");
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".json,application/json";
+    input.hidden = true;
+    box.append(restore, input);
+    restore.addEventListener("click", () => input.click());
+    input.addEventListener("change", async () => {
+      const f = input.files && input.files[0];
+      input.value = "";
+      if (!f) return;
+      try {
+        const j = JSON.parse(await f.text());
+        if (!j || j.app !== "Fjala e Shenjtë" || !j.data || typeof j.data !== "object" || Array.isArray(j.data)) throw new Error("skedar i panjohur");
+        const entries = Object.entries(j.data).filter(([k]) => k.startsWith("fs."));
+        if (entries.some(([, v]) => typeof v !== "string")) throw new Error("kopje e pavlefshme");
+        if (!confirm(`Të rikthehen të dhënat nga kopja e ${new Date(j.at).toLocaleString("sq-AL")}? Vlerat e tanishme për të dhënat që gjenden në kopje zëvendësohen.`)) return;
+        const before = entries.map(([k]) => [k, localStorage.getItem(k)]);
+        // Në rast se hapësira nuk mjafton, mos lër një restaurim të pjesshëm.
+        let applied = 0;
+        try {
+          for (const [k, v] of entries) { localStorage.setItem(k, v); applied++; }
+        } catch (err) {
+          for (const [k] of before.slice(0, applied)) localStorage.removeItem(k);
+          for (const [k, v] of before.slice(0, applied)) if (v !== null) localStorage.setItem(k, v);
+          throw err;
+        }
+        H.toast("U rikthye ✓");
+        setTimeout(() => location.reload(), 600);
+      } catch (err) { H.toast("Kopja nuk u rikthye"); }
+    });
+  }
+
+  function settings(target) {
     const H = host();
     if (!H) return;
-    const [list] = H.panes();
+    const [list, main] = H.panes();
+    if (target === "leximi") {
+      list.innerHTML = `<header class="page-head pfs-head"><a class="back-btn" href="#/profili" aria-label="Kthehu">${svg("i-back")}</a><h1>Ruaj / Rikthe leximin</h1></header>
+        <div class="pfs"><section class="pfs-g"><p class="pfs-h">Kopja e plotë përfshin shenjuesit, vendet ku e le leximin dhe të dhënat e tjera të ruajtura në aplikacion. Skedari mbetet te ti; aplikacioni nuk e ngarkon në internet.</p><div class="pfs-list"></div></section></div>`;
+      backupControls(H, $(".pfs-list", list));
+      main.innerHTML = H.emptyMain();
+      H.setMode("list");
+      H.enter(list);
+      return;
+    }
     H.legacySettings();                       // faqja e vjetër: krijon dhe lidh çdo cilësim
     const q = (s) => $(s, list);
     const used = new Set();
@@ -393,26 +460,8 @@
       const b = add(box, "button", "", row(svg("i-music"), "Muzika bizantine", H.esc(musicNow()), chev), { type: "button", id: "pfsMusic" });
       b.addEventListener("click", () => Music.openSheet());
     }
-    // Të dhënat: kopja rezervë (e njëjta si te paneli i autorit)
-    {
-      const box = sec("Të dhënat");
-      const last = H.store.get("author.lastBackup", 0);
-      const s = add(box, "button", "", row(svg("i-download"), "Ruaj kopjen", last ? fmtDay(last) : null), { type: "button" });
-      s.addEventListener("click", () => { H.haptic && H.haptic([15, 30, 15]); H.saveBackup(); setTimeout(() => { const v = H.store.get("author.lastBackup", 0); let e = $(".pfs-v", s); if (v) { if (!e) { e = document.createElement("em"); e.className = "pfs-v"; s.append(e); } e.textContent = fmtDay(v); } }, 300); });
-      const r = add(box, "label", "", row(svg("i-refresh"), "Rikthe nga kopja", null, `<input type="file" accept=".json,application/json" hidden>`));
-      $("input", r).addEventListener("change", async (e) => {
-        const f = e.target.files && e.target.files[0];
-        if (!f) return;
-        try {
-          const j = JSON.parse(await f.text());
-          if (!j || j.app !== "Fjala e Shenjtë" || !j.data) throw new Error("skedar i panjohur");
-          if (!confirm(`Të rikthehen të dhënat nga kopja e ${new Date(j.at).toLocaleString("sq-AL")}? Të dhënat e tanishme zëvendësohen.`)) return;
-          Object.entries(j.data).forEach(([k, v]) => { if (k.startsWith("fs.")) localStorage.setItem(k, v); });
-          H.toast("U rikthye ✓"); setTimeout(() => location.reload(), 600);
-        } catch (err) { H.toast("Kopja nuk u lexua"); }
-        e.target.value = "";
-      });
-    }
+    // E njëjta kopje lokale si te hyrja «Ruaj / Rikthe leximin» te Profili.
+    backupControls(H, sec("Të dhënat"));
     // Autori (vetëm kur është ndezur mënyra e autorit)
     if (auTap) {
       const box = sec("Autori");
