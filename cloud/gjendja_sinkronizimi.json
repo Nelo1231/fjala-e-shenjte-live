@@ -1,5 +1,5 @@
 {
- "kontrolli": "2026-12-10T23:39:41Z",
+ "kontrolli": "2026-12-11T00:09:54Z",
  "apify": "2026-12-10T23:09:51Z",
  "hapat": [
   "Lajmet",
@@ -12,10 +12,10 @@
   "Tekste liturgjike",
   "Këndi i Lutjes",
   "Librat e Kishës",
-  "Mujoret",
-  "Kisha · të reja"
+  "Mujoret"
  ],
  "gabime": [
-  "Shkolla"
+  "Shkolla",
+  "Kisha · të reja"
  ]
 }
