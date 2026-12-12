@@ -1,7 +1,8 @@
 /* Fjala e Shenjtë — leximi i një dokumenti Word (.docx) ose teksti (.txt) në librin e aplikacionit.
    Pa asnjë bibliotekë: .docx është një ZIP me XML; zbërthehet me DecompressionStream të shfletuesit.
    Dalja: { title, sections: [{ title, items: [{ title, blocks }] }], stats, warn }
-   Blloqet: { t: "h", x } për nëntitujt; { t: "ap", x, r?, al?, li?, q? } për paragrafët (r = [[tekst, "bi u"]]). */
+   Blloqet: { t: "h", x } për nëntitujt; { t: "ap", x, r?, al?, li?, q? } për paragrafët (r = [[tekst, "bi u"]]);
+   { t: "rb", x } për rubrikat e himneve (Tropari, Kondaki, Tingulli 4, Lavdi Atit…); { t: "vg", x } për rreshtat «Varg: …». */
 (function (root) {
   "use strict";
   const TD = new TextDecoder("utf-8");
@@ -125,13 +126,33 @@
     return out;
   }
 
+  // ---------- Himnet: rubrikat dhe vargjet ----------
+  // Rreshti i shkurtër më vete që është rubrikë liturgjike (me/pa ë, ç; çdo shkronjë e madhe/e vogël; pikësim në fund).
+  // Teksti nuk ndryshohet kurrë: vetëm shënohet lloji i bllokut.
+  const rbNorm = (x) => x.toLowerCase().replace(/ë/g, "e").replace(/ç/g, "c").replace(/\s+/g, " ").trim();
+  const RB_ORD = "(?:\\d{1,2}|[ivx]{1,4}|i pare|i dyte|i trete|i katert|i peste|i gjashte|i shtate|i tete|pare|dyte|trete|katert|peste|gjashte|shtate|tete)";
+  const RB_TING = "ting(?:ulli|ull)?\\.?\\s+(?:i\\s+)?" + RB_ORD + "(?:\\s+(?:plagal|plagjal))?";
+  const RB_NAMES = "tropari|troparet|kondaki|kondaket|ikosi|ikosat|stihira|stihirat|irmosi|irmosat|kanoni|teotokioni|teotokiat|kryqhyjlindesorja|hyjlindesorja|perleshorja|perleshoret|doksologjia|dhoksologjia|apolitiki|prokimeni|aliluia|madherimi|madherimet";
+  const RB_KW = "(?:" + RB_NAMES + "|pasvargje|paravarg|paravargu|varg|vargu|stih|stihu)";
+  const RB_RX = [
+    new RegExp("^" + RB_KW + "(?:\\s+\\d{1,2})?\\s*[:.;,\\-–—]*$"),                                       // Tropari · Kondaki 2 · Varg:
+    new RegExp("^" + RB_KW + "(?:\\s+\\d{1,2})?\\s*[:.;,\\-–—]*\\s*" + RB_TING + "\\s*[:.;,]*$"),         // Tropari, Tingulli 4
+    new RegExp("^" + RB_TING + "\\s*[:.;,\\-–—]*$"),                                                      // Tingulli 4
+    /^(?:oda|ode|kenga|kendi)\s+(?:e\s+|i\s+)?\d{1,2}\s*[:.;,\-–—]*$/,                                    // Oda 3 · Kënga 5
+    /^(?:lavdi atit|edhe tani)\b.{0,50}$/,                                                               // Lavdi Atit… · Edhe tani…
+  ];
+  const HYMN_RX = new RegExp("^(?:" + RB_NAMES + ")\\b");
+  const isRubric = (p) => p.lvl == null && !p.li && !p.q && p.x.length <= 60 && !/\n/.test(p.x) && RB_RX.some((r) => r.test(rbNorm(p.x)));
+  const isVerse = (p) => p.lvl == null && !p.li && !p.q && /^(?:varg|vargu|stih|stihu)\s*\d{0,2}\s*:\s*\S/.test(rbNorm(p.x));
+
   // ---------- Ndërtimi i librit ----------
   function build(paras, fallbackTitle, ctx) {
     let title = "";
+    paras.forEach((p) => { if (isRubric(p)) p.rb = true; else if (isVerse(p)) p.vg = true; });
     // pa stile titujsh: rreshtat e shkurtër krejt me shkronja të trasha (pa pikë në fund) janë tituj
     if (!paras.some((p) => p.lvl != null && p.lvl > 0)) {
       paras.forEach((p) => {
-        if (p.lvl == null && p.allB && p.x.length <= 90 && !/[.,;:]$/.test(p.x) && !p.li)
+        if (p.lvl == null && !p.rb && !p.vg && p.allB && p.x.length <= 90 && !/[.,;:]$/.test(p.x) && !p.li)
           p.lvl = p.al === "c" && p.x === p.x.toUpperCase() ? 1 : 2;
       });
     }
@@ -140,7 +161,7 @@
     paras.filter((p) => p.lvl === 0 && !p.skip).forEach((p) => { p.lvl = 1; });
     const L = [...new Set(paras.filter((p) => !p.skip && p.lvl != null && p.lvl > 0).map((p) => p.lvl))].sort((a, b) => a - b);
     const secL = L.length >= 2 ? L[0] : null, itL = L.length >= 2 ? L[1] : L.length ? L[0] : null;
-    const block = (p) => (p.lvl != null && p.lvl > (itL || 0) ? { t: "h", x: p.x.replace(/\s+/g, " ") }
+    const block = (p) => (p.rb ? { t: "rb", x: p.x } : p.vg ? { t: "vg", x: p.x } : p.lvl != null && p.lvl > (itL || 0) ? { t: "h", x: p.x.replace(/\s+/g, " ") }
       : Object.assign({ t: "ap", x: p.x }, p.r ? { r: p.r } : {}, p.al ? { al: p.al } : {}, p.li ? { li: 1 } : {}, p.q ? { q: 1 } : {}));
     title = title || fallbackTitle;
     const sections = [];
@@ -163,10 +184,11 @@
       for (let k = 0; k < B.length; k += 60) items.push({ title: `Pjesa ${items.length + 1}`, blocks: B.slice(k, k + 60) });
       out = [{ title, items }];
     }
+    const hymns = paras.filter((p) => p.rb && HYMN_RX.test(rbNorm(p.x))).length;
     const nBlocks = out.reduce((n, s) => n + s.items.reduce((m, x) => m + x.blocks.length, 0), 0);
     const warn = [];
     if (ctx.img) warn.push(`${ctx.img} foto brenda dokumentit nuk përfshihen (vetëm teksti).`);
-    return { title, sections: out, stats: { sections: out.length, items: out.reduce((n, s) => n + s.items.length, 0), blocks: nBlocks }, warn };
+    return { title, sections: out, stats: { sections: out.length, items: out.reduce((n, s) => n + s.items.length, 0), blocks: nBlocks, hymns }, warn };
   }
 
   async function parseDocx(buf, name) {

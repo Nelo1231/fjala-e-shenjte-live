@@ -1,7 +1,7 @@
 /* Punon pa internet: ruan aplikacionin dhe tekstet në telefon. */
-const VERSION = "fs-v184";
+const VERSION = "fs-v298";
 const SHELL = [
-  "./", "index.html", "css/app.css", "css/glass.css", "css/rafinim.css", "css/fluid.css", "js/fluid.js", "js/ambient.js", "js/learn.js", "js/organic.js", "js/urtesia.js", "css/urtesia.css", "js/app.js", "js/lexime.js", "js/word.js", "js/share.js", "js/music.js",
+  "./", "index.html", "img/kryqi.svg", "css/app.css", "css/glass.css", "css/rafinim.css", "css/fluid.css", "css/atlas.css", "css/kreu.css", "css/profili.css", "css/gazeta.css", "css/atlasx.css", "js/fluid.js", "js/ambient.js", "js/learn.js", "js/lojerat.js", "css/lojerat.css", "js/organic.js", "js/generator.js", "js/contours.js", "js/fluid-host.js", "js/fjala-motion.js", "js/layers.js", "js/admin.js", "css/admin.css", "css/kopertina.css", "css/lite.css", "js/profili.js", "js/a4.js", "css/a4.css", "js/vecori.js", "css/vecori.css", "js/app.js", "js/coins.js", "css/coins.css", "js/qiri.js", "css/qiri.css", "js/lexime.js", "js/word.js", "js/share.js", "js/music.js",
   "data/psaltiri.js", "data/kuizi.js", "data/eterit.js", "data/ungjilli.js", "data/apostulli.js", "data/profecite.js", "data/flipbooks.js", "data/tipikoja.js", "data/sherbesa.js", "data/imazhet.js", "data/jerontikoni.js", "data/himnet.js", "data/pasdarka.js", "data/perleshoret.js", "data/zbritesoret.js", "data/liturgjia.js", "js/cross.js", "js/radio.js", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png",
 ];
@@ -12,10 +12,25 @@ self.addEventListener("install", (e) => {
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION).map((k) => caches.delete(k))))
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== "fs-live-v1").map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
+
+// cache-i nuk rritet pa fund (adresa me ?t=… ose ?x=… bëhen hyrje të reja): mbahen më së shumti MAXC, më të vjetrat dalin, guaska mbetet
+const MAXC = 450;
+let trimN = 0, trimBusy = false;
+function trimSoon() {
+  if (++trimN % 20 || trimBusy) return;
+  trimBusy = true;
+  caches.open(VERSION).then(async (c) => {
+    const ks = await c.keys();
+    if (ks.length <= MAXC) return;
+    const keep = new Set(SHELL.map((x) => new URL(x, self.registration.scope).href));
+    let extra = ks.length - MAXC;
+    for (const k of ks) { if (extra <= 0) break; if (keep.has(k.url)) continue; await c.delete(k); extra--; }
+  }).catch(() => {}).finally(() => { trimBusy = false; });
+}
 
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
@@ -47,7 +62,7 @@ self.addEventListener("fetch", (e) => {
       .then((res) => {
         if (res.ok || res.type === "opaque") {
           const copy = res.clone();
-          caches.open(VERSION).then((c) => c.put(e.request, copy));
+          if (res.status === 200 || res.type === "opaque") caches.open(VERSION).then((c) => c.put(e.request, copy)).then(trimSoon).catch(() => {});
         }
         return res;
       })
@@ -89,7 +104,7 @@ async function notifyRun() {
       const seen = new Set(st.newsSeen);
       // vetëm lajme vërtet të reja: të papara dhe (kur kanë datë) jo më të vjetra se 2 ditë
       const fresh = sq.filter((n) => !seen.has(n.link) && (!n.date || Date.now() - Date.parse(n.date) < 2 * 864e5 || isNaN(Date.parse(n.date))));
-      if (fresh.length && on("news")) await show("lajme", "📰 Lajm i ri", fresh[0].title + (fresh.length > 1 ? ` (+${fresh.length - 1})` : ""), "#/kisha");
+      if (fresh.length && on("news")) await show("lajme", "📰 Lajm i ri", fresh[0].title + (fresh.length > 1 ? ` (+${fresh.length - 1})` : ""), "#/kreu/lajmet");
     }
     st.newsSeen = remember(st.newsSeen || (st.news ? [st.news] : []), sq.map((n) => n.link), 600);
   }
@@ -132,8 +147,8 @@ self.addEventListener("notificationclick", (e) => {
   const route = (e.notification.data && e.notification.data.route) || "#/";
   e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => {
     const c = cs.find((x) => "focus" in x);
-    if (c) { c.navigate ? c.navigate(new URL("./" + route, self.registration.scope).href) : null; return c.focus(); }
-    return self.clients.openWindow("./" + route);
+    if (c) { c.postMessage({ fsOpen: String(route).replace(/^#/, "") }); return c.focus(); }
+    return self.clients.openWindow("./?n=1" + route);   // nga njoftimi: hapet te faqja e tij, jo te Kreu
   }));
 });
 

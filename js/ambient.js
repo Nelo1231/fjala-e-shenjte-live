@@ -40,6 +40,21 @@
   const savePal = () => { clearTimeout(saveT); saveT = setTimeout(() => { const ks = Object.keys(palStore); if (ks.length > PAL_MAX) ks.sort((a, b) => palStore[a].u - palStore[b].u).slice(0, ks.length - PAL_MAX).forEach((k) => delete palStore[k]); FX.set("pal", palStore); }, 1500); };
   const idle = window.requestIdleCallback ? (f) => requestIdleCallback(f, { timeout: 900 }) : (f) => setTimeout(f, 60);
   const keyOf = (url) => String(url).replace(/^https?:\/\/[^/]+\//, "").split("?")[0].slice(-140);
+  // dekodimi i fotos së plotë (deri në disa MP) bëhej në thread-in kryesor te drawImage: tani dekodohet jashtë tij,
+  // drejt e në 32×32; po s'mundet (CORS, shfletues i vjetër), përdoret fotoja e ngarkuar si më parë
+  async function extractFrom(url, im) {
+    if (window.createImageBitmap && window.fetch && !/^blob:/.test(url)) {
+      try {
+        const same = !/^https?:/.test(url) || url.startsWith(location.origin);
+        const r = await fetch(url, same ? {} : { mode: "cors", credentials: "omit" });
+        if (r.ok) {
+          const bmp = await createImageBitmap(await r.blob(), { resizeWidth: 32, resizeHeight: 32, resizeQuality: "low" });
+          try { return extract(bmp); } finally { if (bmp.close) bmp.close(); }
+        }
+      } catch (e) { /* bie te rruga e vjetër */ }
+    }
+    return extract(im);
+  }
   function extract(img) {
     const cv = document.createElement("canvas"); cv.width = cv.height = 32;
     const cx = cv.getContext("2d", { willReadFrequently: true });
@@ -71,7 +86,7 @@
       const im = new Image();
       if (/^https?:/.test(url) && !url.startsWith(location.origin)) im.crossOrigin = "anonymous";
       im.decoding = "async";
-      im.onload = () => idle(() => { try { const p = extract(im); if (p) { palStore[key] = p; savePal(); } res(p); } catch (e) { res(null); } });   // CORS i bllokuar → pa paletë (përdoret ajo e modulit)
+      im.onload = () => idle(async () => { try { const p = await extractFrom(url, im); if (p) { palStore[key] = p; savePal(); } res(p); } catch (e) { res(null); } });   // CORS i bllokuar → pa paletë (përdoret ajo e modulit)
       im.onerror = () => res(null);
       im.src = url;
     });
@@ -83,7 +98,7 @@
   /* ---------- Skena ---------- */
   const cv = document.getElementById("fxScene");
   if (!cv) return;
-  const ctx = cv.getContext("2d", { alpha: false });
+  let ctx = null;   // krijohet te size(): kanavaca pa kontekst mbetet e tejdukshme (sfondi fx-boot), pa blic të zi
   const DIV = 5;   // rezolucion i ulët + interpolim bilinear = gradientë të butë
   let W = 0, H = 0;
   const dark = () => R.dataset.theme === "dark" || (!R.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
@@ -116,6 +131,7 @@
   const botS = [new Spring(bot[0], { k: 40, c: 13 }), new Spring(bot[1], { k: 40, c: 13 }), new Spring(bot[2], { k: 40, c: 13 })];
   function size() {
     const w = Math.max(48, Math.round(innerWidth / DIV)), h = Math.max(48, Math.round(innerHeight / DIV));
+    if (!ctx) ctx = cv.getContext("2d", { alpha: false });
     if (w !== W || h !== H) { W = cv.width = w; H = cv.height = h; draw(); }
   }
   const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -134,8 +150,13 @@
       ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
     }
     // ngjyra kryesore e çastit → tokenat e materialeve (navigimi, flluskat)
+    // shkruhet në rrënjë vetëm kur sfondi qetësohet: ndryshimi i saj në çdo kuadër rillogariste stilin e gjithë faqes (~65 ms) gjatë scroll-it
+    if (!running) setTint();
+  }
+  let tintS = "";
+  function setTint() {
     const lead = contrib.filter((f) => f.a.x > 0.05).sort((p, q) => q.a.x - p.a.x)[0] || fields[0];
-    R.style.setProperty("--fx-tint", rgba(lead.col, 1));
+    const v = rgba(lead.col, 1); if (v !== tintS) { tintS = v; R.style.setProperty("--fx-tint", v); }
   }
   let running = false;
   function animate() {
@@ -144,8 +165,8 @@
       let done = true;
       for (const f of [...fields, ...contrib]) done = f.step(dt) && done;
       for (const s of [...topS, ...botS]) done = s.step(dt) && done;
-      if (cv.offsetParent !== null || R.classList.contains("fx")) draw();
-      if (done) running = false;
+      if (R.classList.contains("fx") || cv.offsetParent !== null) draw();
+      if (done) { running = false; setTint(); }
       return !done;
     });
   }
@@ -160,13 +181,15 @@
   matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", retheme);
   setInterval(() => { const b = basePal(); if (b !== base && b.top !== base.top) retheme(); }, 10 * 60e3);
   addEventListener("resize", size);
-  size();
+  // vizatimi i parë pas kuadrit të parë (nisja e Kreut nuk e pret), por shpejt: kopertina e mbulon gjithsesi
+  requestAnimationFrame(() => setTimeout(size, 0));
   // ruaj themelin për frame-in e parë të hapjes tjetër (skripti te <head>)
   const remember = () => { try { const t = toRgb(topS.map((s) => s.x)), b = toRgb(botS.map((s) => s.x)), f = fields.map((x) => x.col); localStorage.setItem("fs.fx.amb", JSON.stringify({ d: dark() ? 1 : 0, t: rgba(t, 1), b: rgba(b, 1), f: f.map((c) => rgba(c, 0.75)) })); } catch (e) { /* */ } };
   setTimeout(remember, 4000); addEventListener("pagehide", remember);
 
   /* ---------- Kontribuesit: imazhet e dukshme në faqe (maksimumi 3) ---------- */
   const imgUrl = (el) => {
+    if (el.dataset.ic) return el.dataset.ic;
     if (el.tagName === "IMG") return el.currentSrc || el.src;
     const m = /url\(["']?([^"')]+)["']?\)/.exec(el.style.backgroundImage || getComputedStyle(el).backgroundImage || "");
     return m ? m[1] : "";
@@ -177,27 +200,29 @@
     seen = new Map();
     if (!colorsOn()) { contrib.forEach((f) => f.to(null, null, null, null, 0)); animate(); return; }
     const roots = [$(".pane-list"), $(".pane-main")].filter(Boolean);
-    const els = roots.flatMap((r) => $$("img, .ic-card .ic-img, .kn-poster, .news-img, .hero-img", r)).filter((el) => { const r = el.getBoundingClientRect(); return r.width > 60 && r.height > 60; }).slice(0, 24);
+    const els = roots.flatMap((r) => $$("img, [data-ic], [style*=background-image]", r)).filter((el) => { const r = el.getBoundingClientRect(); return r.width > 60 && r.height > 60; });
     io = new IntersectionObserver((es) => { es.forEach((e) => seen.set(e.target, e.isIntersecting ? e.intersectionRatio : 0)); place(); }, { threshold: [0, 0.25, 0.5, 0.75, 1] });
     els.forEach((el) => io.observe(el));
     if (!els.length) place();
   }
-  let placeT = 0;
+  let placeT = 0, revision = 0;
   function place() {
+    const generation = ++revision;
     cancelAnimationFrame(placeT);
     placeT = requestAnimationFrame(async () => {
-      const top3 = [...seen.entries()].filter(([, v]) => v > 0.05).sort((a, b) => b[1] - a[1]).slice(0, 3);
+      const top3 = [...seen.entries()].filter(([, v]) => v > 0.05).map(([el,ratio])=>{const r=el.getBoundingClientRect();return [el,ratio,ratio*r.width*r.height*(el.contains(document.activeElement)?1.3:1)];}).sort((a,b)=>b[2]-a[2]).slice(0, 3);
       const L = lim();
       for (let i = 0; i < 3; i++) {
         const f = contrib[i], e = top3[i];
         if (!e) { f.to(null, null, null, null, 0); continue; }
         const [el, vis] = e, r = el.getBoundingClientRect();
         const p = await palette(imgUrl(el));
+        if (generation !== revision || !el.isConnected) return;
         if (!p) { f.to(null, null, null, null, 0); continue; }
         // fusha ndjek gjeometrinë reale të kartës: qendra, përmasa dhe dukshmëria
         const x = (r.left + r.width / 2) / innerWidth, y = (r.top + r.height / 2) / innerHeight;
         const rad = clamp(Math.max(r.width, r.height) / Math.max(innerWidth, innerHeight) * 1.35, 0.22, 0.85);
-        f.to(x, y, rad, fit(fromHex(i === 1 ? p.s : p.d), L.L - 0.03, L.C * 1.25), L.a * clamp(vis, 0.2, 1) * (i ? 0.7 : 1));
+        f.to(x, y, rad, (() => { const c=fromHex(i === 1 ? p.s : p.d); return [clamp(c[0],.23,.84),c[1],c[2]]; })(), L.a * clamp(vis, 0.2, 1) * (i ? 0.7 : 1));
       }
       animate();
     });
@@ -231,25 +256,32 @@
     if (!feed || app.dataset.view !== "feed" || !colorsOn()) return;
     const h = Math.max(1, feed.clientHeight), pos = feed.scrollTop / h, i = Math.floor(pos), t = pos - i;
     const a = feed.children[i], b = feed.children[i + 1];
-    for (let k = -1; k <= 3; k++) prepReel(feed.children[i + k]);
+    // ngjyrat e kartave përreth nxirren kur telefoni është i lirë, jo gjatë rrëshqitjes
+    idle(() => { for (let k = -1; k <= 3; k++) prepReel(feed.children[i + k]); });
     const [pa, pb] = await Promise.all([prepReel(a), prepReel(b)]);
     const A = pa || pb, B = pb || pa;
     if (!A) return;
     const mix = (key) => mixLab(A[key], B[key], t);
     const k1 = fit(mix("d"), dark() ? 0.36 : 0.62, 0.11), k2 = fit(mix("s"), dark() ? 0.28 : 0.55, 0.09), kd = fit(mix("k"), 0.16, 0.05);
+    // vetëm kur ndryshojnë vërtet: çdo shkrim te .app rillogarit stilin e gjithë aplikacionit
+    const kv = hex(k1) + hex(k2) + hex(kd); if (kv === feedKV) return; feedKV = kv;
     app.style.setProperty("--fx-k1", hex(k1)); app.style.setProperty("--fx-k2", hex(k2)); app.style.setProperty("--fx-kd", hex(kd));
     R.style.setProperty("--fx-tint", hex(k1));
   }
+  let feedKV = "", feedT = 0;
   if (feed) {
-    feed.addEventListener("scroll", () => { if (!feedRAF) feedRAF = requestAnimationFrame(feedMix); }, { passive: true });
+    // ngjyrat e menysë ndjekin kartën kur rrëshqitja ndalon (jo në çdo kuadër: ajo e bënte rrëshqitjen nga reel në reel të ngecë)
+    feed.addEventListener("scroll", () => { clearTimeout(feedT); feedT = setTimeout(() => { if (!feedRAF) feedRAF = requestAnimationFrame(feedMix); }, 140); }, { passive: true });
     new MutationObserver(() => { if (!feedRAF) feedRAF = requestAnimationFrame(feedMix); }).observe(feed, { childList: true });
   }
 
   FX.ambient = {
     arrive(view) {
-      if (view === "feed") { feedMix(); return; }
+      if (view === "feed") { ++revision; io?.disconnect(); seen.clear(); feedMix(); return; }
+      // ekranet private: asnjë matje e përmbajtjes personale
+      if (FX.learn?.privateRoute?.(location.hash)) { ++revision; io?.disconnect(); seen.clear(); place(); return; }
       // lutja dhe leximi i shenjtë: atmosferë e qetë, pa ngjyra që lëvizin
-      if (R.classList.contains("fx-calm")) { if (io) io.disconnect(); contrib.forEach((f) => f.to(null, null, null, null, 0)); animate(); return; }
+      if (R.classList.contains("fx-calm")) { ++revision; if (io) io.disconnect(); contrib.forEach((f) => f.to(null, null, null, null, 0)); animate(); return; }
       scanContrib();
     },
     // karta që po bëhet faqe: ngjyrat e saj përhapen nga vendi i saj në gjithë ekranin
@@ -261,7 +293,7 @@
       f.to(0.5, 0.42, 0.9, fit(fromHex(p.d), L.L - 0.04, L.C * 1.35), L.a);
       animate();
     },
-    refresh: retheme,
+    moved: place, refresh: retheme,
     get fields() { return { fields, contrib }; },
   };
   animate();

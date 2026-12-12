@@ -267,6 +267,8 @@
       let s = Math.max(w / iw, h / ih);
       if (1 - w / (iw * s) > 0.42) s = w / (iw * 0.58);
       if (1 - h / (ih * s) > 0.3) s = h / (ih * 0.7);
+      // ikona si sfond mbulon gjithë kartën (scale-to-cover, e ngjitur lart që koka të mos priret kurrë)
+      if (/\/(ikonat_shqiptare|hyjlindesja|krishti|apostujt|eterit|festat)\//.test(photo.src || "")) s = Math.max(w / iw, h / ih);
       const pw = iw * s, ph = ih * s, gap = pw < w - 2 || ph < h - 2;
       if (gap) {
         const k = Math.max(w / iw, h / ih), t = document.createElement("canvas");
@@ -402,8 +404,7 @@
   }
 
   // ngarko kryqet paraprakisht, që të jenë gati në imazhin e parë
-  BACKGROUNDS.forEach((b) => crossImg(b.accent));
-  ["#f1cc72", "#7a1c16", "#f3dfb0"].forEach(crossImg);
+  (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => { BACKGROUNDS.forEach((b) => crossImg(b.accent)); ["#f1cc72", "#7a1c16", "#f3dfb0"].forEach(crossImg); }, { timeout: 3000 });
 
   window.Share = { FORMATS, BACKGROUNDS, render, recordVideo, canvasBlob, shareBlob, download, pickMime, cross };
 })();

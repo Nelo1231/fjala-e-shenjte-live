@@ -15,16 +15,33 @@
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Cinzel:wght@500;700&display=swap">
-  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Cinzel:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <noscript><link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Cinzel:wght@500;700&display=swap" rel="stylesheet"></noscript>
+  <link rel="preconnect" href="https://www.youtube-nocookie.com">
+  <link rel="preconnect" href="https://www.youtube.com">
+  <link rel="preconnect" href="https://i.ytimg.com">
+  <link rel="dns-prefetch" href="https://www.google.com">
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Cinzel:wght@500;700&display=swap">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Cinzel:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Cinzel:wght@500;700&display=swap" rel="stylesheet"></noscript>
   <script>/* tema e zgjedhur, para vizatimit të parë (pa ndezje) */try{var t=JSON.parse(localStorage.getItem("fs.theme")||'"auto"'),r=document.documentElement;if(t==="light")r.dataset.theme="light";else if(t==="dark"||t==="blu"){r.dataset.theme="dark";if(t==="blu")r.dataset.palette="blu";}}catch(e){}</script>
-  <link rel="stylesheet" href="css/app.css?v=3.6.3">
-  <link rel="stylesheet" href="css/glass.css?v=3.6.3">
-  <link rel="stylesheet" href="css/rafinim.css?v=3.6.3">
-  <link rel="stylesheet" href="css/fluid.css?v=3.6.3">
-  <link rel="stylesheet" href="css/urtesia.css?v=3.6.3">
-  <script>/* Fluid: çelësi dhe atmosfera e fundit e ruajtur, para vizatimit të parë (pa blic të bardhë) */try{var R=document.documentElement,g=function(k,d){var v=localStorage.getItem("fs.fx."+k);return v==null?d:JSON.parse(v)};if(g("fluid",true)!==false){R.classList.add("fx");if(g("reduce",false))R.classList.add("fx-reduce");var a=g("amb",null),dk=R.dataset.theme==="dark"||(!R.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches);if(a&&a.f&&!!a.d===dk)R.style.setProperty("--fx-boot","radial-gradient(70% 50% at 85% 5%,"+a.f[0]+",transparent 70%),radial-gradient(60% 50% at 10% 45%,"+a.f[1]+",transparent 70%),radial-gradient(70% 50% at 70% 95%,"+a.f[2]+",transparent 70%),linear-gradient("+a.t+","+a.b+")")}}catch(e){}</script>
+  <script>/* OTA: gabim JS para gatishmërisë → Java kthen versionin e ri te i mëparshmi (nuk bën asgjë në APK-në e rregullt) */addEventListener("error",function(e){if(window.__fsReady||!window.FSAndroid||!window.FSAndroid.otaFail)return;try{window.FSAndroid.otaFail(String(e.message||"").slice(0,160))}catch(x){}});</script>
+  <link rel="stylesheet" href="css/app.css?v=4.1.1.0">
+  <link rel="stylesheet" href="css/glass.css?v=4.1.1.0">
+  <link rel="stylesheet" href="css/rafinim.css?v=4.1.1.0">
+  <link rel="stylesheet" href="css/lojerat.css?v=4.1.1.0">
+  <link rel="stylesheet" href="css/fluid.css?v=4.1.1.0">
+  <link rel="stylesheet" href="css/atlas.css?v=4.1.1.0">
+  <link rel="stylesheet" href="css/kreu.css?v=4.1.1.0">
+  <link rel="stylesheet" href="css/profili.css?v=4.1.1.0">
+  <link rel="stylesheet" href="css/a4.css?v=4.1.1.0">
+  <link rel="stylesheet" href="css/gazeta.css?v=4.1.1.0">
+  <link rel="stylesheet" href="css/atlasx.css?v=4.1.1.0">
+  <link rel="stylesheet" href="css/admin.css?v=4.1.1.0">
+  <link rel="stylesheet" href="css/kopertina.css?v=4.1.1.0">
+<link rel="stylesheet" href="css/qiri.css?v=4.1.1.0">
+  <link rel="stylesheet" href="css/coins.css?v=4.1.1.0">
+<link rel="stylesheet" href="css/lite.css?v=4.1.1.0">
+  <link rel="stylesheet" href="css/vecori.css?v=4.1.1.0">
+  <script>/* Fluid: çelësi dhe atmosfera e fundit e ruajtur, para vizatimit të parë (pa blic të bardhë) */try{var R=document.documentElement,g=function(k,d){var v=localStorage.getItem("fs.fx."+k);return v==null?d:JSON.parse(v)};["fluid","reduce","quality","auto"].forEach(function(k){localStorage.removeItem("fs.fx."+k)});{if(!/[?&]safe=1/.test(location.search))R.classList.add("fx");var a=g("amb",null),dk=R.dataset.theme==="dark"||(!R.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches);if(a&&a.f&&!!a.d===dk)R.style.setProperty("--fx-boot","radial-gradient(70% 50% at 85% 5%,"+a.f[0]+",transparent 70%),radial-gradient(60% 50% at 10% 45%,"+a.f[1]+",transparent 70%),radial-gradient(70% 50% at 70% 95%,"+a.f[2]+",transparent 70%),linear-gradient("+a.t+","+a.b+")")}}catch(e){}</script>
   <style>html.fx,html.fx #fxBoot .fx-boot-veil{background:var(--fx-boot,radial-gradient(70% 50% at 85% 5%,#f8d3c1,transparent 70%),radial-gradient(60% 50% at 10% 45%,#ece4f8,transparent 70%),linear-gradient(#fffdf8,#fff9f5))}@media (prefers-color-scheme:dark){html.fx:not([data-theme=light]),html.fx:not([data-theme=light]) #fxBoot .fx-boot-veil{background:var(--fx-boot,radial-gradient(70% 50% at 85% 5%,#4a2216,transparent 70%),radial-gradient(60% 50% at 10% 45%,#251a3c,transparent 70%),linear-gradient(#120c0b,#1a100e))}}html.fx[data-theme=dark],html.fx[data-theme=dark] #fxBoot .fx-boot-veil{background:var(--fx-boot,radial-gradient(70% 50% at 85% 5%,#4a2216,transparent 70%),radial-gradient(60% 50% at 10% 45%,#251a3c,transparent 70%),linear-gradient(#120c0b,#1a100e))}#fxBoot svg{animation:fxBreath 2.4s ease-in-out infinite}@keyframes fxBreath{50%{transform:translate(-50%,-50%) scale(1.05)}}@media (prefers-reduced-motion:reduce){#fxBoot svg{animation:none}}</style>
 </head>
 <body>
@@ -35,8 +52,14 @@
     <div class="splash-rays"></div>
     <div class="splash-dust" aria-hidden="true"><i style="--x:0%;--d:0.00s;--s:2px;--t:2.60s"></i><i style="--x:37%;--d:0.23s;--s:5px;--t:2.91s"></i><i style="--x:74%;--d:0.46s;--s:4px;--t:3.22s"></i><i style="--x:11%;--d:0.69s;--s:3px;--t:3.53s"></i><i style="--x:48%;--d:0.92s;--s:2px;--t:3.84s"></i><i style="--x:85%;--d:1.15s;--s:5px;--t:4.15s"></i><i style="--x:22%;--d:1.38s;--s:4px;--t:2.66s"></i><i style="--x:59%;--d:1.61s;--s:3px;--t:2.97s"></i><i style="--x:96%;--d:1.84s;--s:2px;--t:3.28s"></i><i style="--x:33%;--d:2.07s;--s:5px;--t:3.59s"></i><i style="--x:70%;--d:2.30s;--s:4px;--t:3.90s"></i><i style="--x:7%;--d:0.13s;--s:3px;--t:4.21s"></i><i style="--x:44%;--d:0.36s;--s:2px;--t:2.72s"></i><i style="--x:81%;--d:0.59s;--s:5px;--t:3.03s"></i><i style="--x:18%;--d:0.82s;--s:4px;--t:3.34s"></i><i style="--x:55%;--d:1.05s;--s:3px;--t:3.65s"></i><i style="--x:92%;--d:1.28s;--s:2px;--t:3.96s"></i><i style="--x:29%;--d:1.51s;--s:5px;--t:4.27s"></i><i style="--x:66%;--d:1.74s;--s:4px;--t:2.78s"></i><i style="--x:3%;--d:1.97s;--s:3px;--t:3.09s"></i><i style="--x:40%;--d:2.20s;--s:2px;--t:3.40s"></i><i style="--x:77%;--d:0.03s;--s:5px;--t:3.71s"></i></div>
     <div class="splash-inner">
-      <svg class="splash-cross" viewBox="-14 -14 348 448"><use href="#i-cross"/></svg>
+      <div class="splash-crown">
+        <i class="splash-halo"></i>
+        <svg class="splash-ring" viewBox="0 0 240 240" aria-hidden="true"><defs><linearGradient id="sgr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0b8"/><stop offset=".5" stop-color="#b98a35"/><stop offset="1" stop-color="#f4d58a"/></linearGradient></defs><g fill="none" stroke="url(#sgr)"><circle class="r1" cx="120" cy="120" r="112" stroke-width="1.4" pathLength="1"/><circle class="r2" cx="120" cy="120" r="105" stroke-width="3" stroke-dasharray=".8 5.2" opacity=".55"/><circle class="r3" cx="120" cy="120" r="97" stroke-width=".7" opacity=".5" pathLength="1"/></g><g fill="url(#sgr)" class="rd"><path id="kd" d="M0-6l3.6 6-3.6 6-3.6-6z" transform="translate(120 8)"/><use href="#kd" transform="rotate(90 120 120)"/><use href="#kd" transform="rotate(180 120 120)"/><use href="#kd" transform="rotate(270 120 120)"/></g></svg>
+        <svg class="splash-cross" viewBox="-14 -14 348 448"><use href="#i-cross"/></svg>
+        <i class="splash-sheen"></i>
+      </div>
       <h1 class="splash-title" aria-label="Fjala e Shenjtë"><span style="--i:0">F</span><span style="--i:1">j</span><span style="--i:2">a</span><span style="--i:3">l</span><span style="--i:4">a</span><span style="--i:5">&nbsp;</span><span style="--i:6">e</span><span style="--i:7">&nbsp;</span><span style="--i:8">S</span><span style="--i:9">h</span><span style="--i:10">e</span><span style="--i:11">n</span><span style="--i:12">j</span><span style="--i:13">t</span><span style="--i:14">ë</span></h1>
+      <i class="splash-rule" aria-hidden="true"></i>
     </div>
     <p class="splash-by">Minuel Çollaku</p>
     <div class="splash-pc" aria-hidden="true"><svg style="--i:0"><use href="#pc-vine"/></svg><svg style="--i:1"><use href="#pc-peacock"/></svg><svg style="--i:2"><use href="#pc-anchor"/></svg><svg style="--i:3"><use href="#pc-ichthys"/></svg><svg style="--i:4"><use href="#pc-chirho"/></svg><svg style="--i:5"><use href="#pc-dove"/></svg><svg style="--i:6"><use href="#pc-phoenix"/></svg><svg style="--i:7"><use href="#pc-wheat"/></svg><svg style="--i:8"><use href="#pc-ixstar"/></svg></div>
@@ -45,7 +68,7 @@
   <div class="app" id="app" data-view="feed">
     <!-- REELS: rrjedha vertikale si Instagram Reels / TikTok -->
     <section class="feed-wrap" id="feedWrap" aria-label="Reels">
-      <div class="feed" id="feed"></div>
+      <div class="feed" id="feed" data-fluid-preserve="snap"></div>
     </section>
 
     <!-- Biblioteka (Lexo): lista majtas, leximi djathtas në Fold/Duo -->
@@ -59,12 +82,12 @@
       <button class="nav-btn" data-go="shpirti"><svg><use href="#n-shpirti"/></svg><span>Shpirti</span></button>
       <button class="nav-btn" data-go="kreu" aria-current="page"><svg><use href="#n-kreu"/></svg><span>Kreu</span></button>
       <button class="nav-btn" data-go="kisha"><svg><use href="#n-kisha"/></svg><span>Kisha</span></button>
-      <button class="nav-btn" data-go="pelqyerat"><svg><use href="#n-miat"/></svg><span>Të miat</span></button>
+      <button class="nav-btn nav-miat" data-go="pelqyerat" aria-label="Profili"><svg><use href="#n-profili"/></svg><span>Profili</span></button>
     </nav>
   </div>
 
   <!-- Disku i muzikës (luajtësi i YouTube brenda tij, gjithmonë i dukshëm) -->
-  <button class="disc" id="musicDisc" aria-label="Muzika bizantine">
+  <button class="disc" id="musicDisc" data-fluid-kind="media" data-fluid-preserve="disc" aria-label="Muzikë bizantine">
     <div class="disc-inner"><div id="ytPlayer"></div></div>
   </button>
 
@@ -94,6 +117,8 @@
         <button role="radio" data-lang="athos" aria-checked="false">Athos</button>
         <button role="radio" data-lang="ro" aria-checked="false">Română</button>
         <button role="radio" data-lang="ru" aria-checked="false">Русский</button>
+        <button role="radio" data-lang="ka" aria-checked="false">ქართული</button>
+        <button role="radio" data-lang="ar" aria-checked="false">العربية</button>
         <button role="radio" data-lang="gr" aria-checked="false">Gregoriane</button>
       </div>
       <p class="music-src" id="musicSrc"></p>
@@ -191,6 +216,7 @@
       <symbol id="n-kreu" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.8 10.8 12 4.3l8.2 6.5V20a1 1 0 0 1-1 1h-4.6v-4.4a2.6 2.6 0 0 0-5.2 0V21H4.8a1 1 0 0 1-1-1z" fill="currentColor" fill-opacity=".12"/><path d="M12 .9v2.4M10.9 1.9h2.2" stroke-width="1.3"/><circle cx="12" cy="10.6" r="1.3" fill="currentColor" fill-opacity=".5"/></g></symbol>
       <symbol id="n-kisha" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 1.4v3.1M10.6 2.6h2.8" stroke-width="1.3"/><path d="M12 4.6c-2.3 1.6-3.3 3-3.3 4.4h6.6c0-1.4-1-2.8-3.3-4.4z" fill="currentColor" fill-opacity=".3"/><path d="M9.3 9h5.4v3H9.3z"/><path d="M4.8 21v-7.4L9.3 12h5.4l4.5 1.6V21z" fill="currentColor" fill-opacity=".1"/><path d="M3.5 21h17M10.4 21v-3a1.6 1.6 0 0 1 3.2 0v3M7.3 15.5v2M16.7 15.5v2"/></g></symbol>
       <symbol id="n-miat" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.2s-7.6-4.6-9.1-9.3C1.9 7.6 4.2 4.5 7.4 4.5c2 0 3.6 1.1 4.6 2.7 1-1.6 2.6-2.7 4.6-2.7 3.2 0 5.5 3.1 4.5 6.4-1.5 4.7-9.1 9.3-9.1 9.3z" fill="currentColor" fill-opacity=".14"/><path d="M12 9.3v5.6M10 11.2h4" stroke-width="1.4"/></g></symbol>
+      <symbol id="n-profili" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.3" r="3.9" fill="currentColor" fill-opacity=".14"/><path d="M4.4 20.4c.9-3.9 4-6.1 7.6-6.1s6.7 2.2 7.6 6.1" fill="currentColor" fill-opacity=".12"/></g></symbol>
       <symbol id="i-home" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
       <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
       <symbol id="i-music" viewBox="0 0 24 24"><path fill="currentColor" d="M2.6 16.4c4.6-1.3 10-2.1 17.3-2.3.9 0 1.6.5 1.6 1.2 0 .8-.7 1.3-1.6 1.3-6.6-.1-11.7.4-16.9 1.4-.9.2-1.4-1.3-.4-1.6z"/><path fill="currentColor" d="M9.2 11.6c.7-2 2-3.6 3.4-4.6.5-.3 1 .2.8.7-.6 1.6-1.6 3.1-3 4.3-.6.5-1.4.2-1.2-.4zM14.6 11.2c.7-2 2-3.6 3.4-4.6.5-.3 1 .2.8.7-.6 1.6-1.6 3.1-3 4.3-.6.5-1.4.2-1.2-.4z"/></symbol>
@@ -239,17 +265,28 @@
     </defs>
   </svg>
 
-  <script defer src="js/cross.js?v=3.6.3"></script>
-  <script defer src="js/share.js?v=3.6.3"></script>
-  <script defer src="js/music.js?v=3.6.3"></script>
-  <script defer src="js/radio.js?v=3.6.3"></script>
-  <script defer src="js/lexime.js?v=3.6.3"></script>
-  <script defer src="js/fluid.js?v=3.6.3"></script>
-  <script defer src="js/ambient.js?v=3.6.3"></script>
-  <script defer src="js/learn.js?v=3.6.3"></script>
-  <script defer src="js/organic.js?v=3.6.3"></script>
-  <script defer src="js/app.js?v=3.6.3"></script>
-  <script defer src="js/urtesia.js?v=3.6.3"></script>
+  <script defer src="js/cross.js?v=4.1.1.0"></script>
+  <script defer src="js/share.js?v=4.1.1.0"></script>
+  <script defer src="js/music.js?v=4.1.1.0"></script>
+  <script defer src="js/radio.js?v=4.1.1.0"></script>
+  <script defer src="js/lexime.js?v=4.1.1.0"></script>
+  <script defer src="js/fluid.js?v=4.1.1.0"></script>
+  <script defer src="js/ambient.js?v=4.1.1.0"></script>
+  <script defer src="js/learn.js?v=4.1.1.0"></script>
+  <script defer src="js/organic.js?v=4.1.1.0"></script>
+  <script defer src="js/generator.js?v=4.1.1.0"></script>
+  <script defer src="js/contours.js?v=4.1.1.0"></script>
+  <script defer src="js/fluid-host.js?v=4.1.1.0"></script>
+  <script defer src="js/fjala-motion.js?v=4.1.1.0"></script>
+  <script defer src="js/layers.js?v=4.1.1.0"></script>
+  <script defer src="js/admin.js?v=4.1.1.0"></script>
+  <script defer src="js/lojerat.js?v=4.1.1.0"></script>
+  <script defer src="js/profili.js?v=4.1.1.0"></script>
+  <script defer src="js/a4.js?v=4.1.1.0"></script>
+  <script defer src="js/coins.js?v=4.1.1.0"></script>
+  <script defer src="js/qiri.js?v=4.1.1.0"></script>
+  <script defer src="js/vecori.js?v=4.1.1.0"></script>
+  <script defer src="js/app.js?v=4.1.1.0"></script>
 </body>
 </html>
 

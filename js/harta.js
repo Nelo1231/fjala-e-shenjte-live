@@ -96,12 +96,13 @@
     const boxes = []; let n = 0;
     for (const it of items) {
       const vis = it.x > -40 && it.x < W + 40 && it.y > -20 && it.y < H + 20;
-      it.el.style.transform = `translate3d(${it.x.toFixed(1)}px,${it.y.toFixed(1)}px,0)`;
-      if (!vis) { it.el.hidden = true; continue; }
-      it.el.hidden = false;
+      const tf = `translate3d(${it.x.toFixed(1)}px,${it.y.toFixed(1)}px,0)`;
+      if (it.el._tf !== tf) { it.el._tf = tf; it.el.style.transform = tf; }   // shkruhet vetëm kur lëviz vërtet (pa stil kot në çdo kuadër)
+      if (!vis) { if (!it.el.hidden) it.el.hidden = true; continue; }
+      if (it.el.hidden) it.el.hidden = false;
       const lw = it.lw || 90, lh = 18, bx = [it.x + 8, it.y - lh / 2, it.x + 8 + lw, it.y + lh / 2];
       const free = n < budget && !boxes.some((b) => !(bx[2] < b[0] || bx[0] > b[2] || bx[3] < b[1] || bx[1] > b[3]));
-      it.el.classList.toggle("nolbl", !free);
+      if (it.el.classList.contains("nolbl") === free) it.el.classList.toggle("nolbl", !free);
       if (free) { boxes.push(bx); n++; }
     }
   }
@@ -176,9 +177,9 @@
     function frame() {
       if (!G.alive) return;
       if (G.anim) { const a = G.anim, t = Math.min(1, (performance.now() - a.t0) / a.ms), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; let dl = a.lon1 - a.lon0; if (dl > 180) dl -= 360; if (dl < -180) dl += 360; G.lat = a.lat0 + (a.lat1 - a.lat0) * e; G.lon = a.lon0 + dl * e; G.dist = a.d0 + (a.d1 - a.d0) * e - Math.sin(Math.PI * e) * (a.hop || 0); if (t >= 1) G.anim = null; G.dirty = true; }
-      else if (G.spin) { G.lon += 0.03; G.dirty = true; }
+      else if (G.spin) { if (!el.closest(".scrolling")) { G.lon += 0.03; G.dirty = true; } }
       else if (Math.abs(G.vlat) + Math.abs(G.vlon) > 0.002) { G.lat += G.vlat; G.lon += G.vlon; G.vlat *= 0.92; G.vlon *= 0.92; G.dirty = true; }
-      if (G.dirty && texBase) { G.dirty = false; draw(); }
+      if (G.dirty && texBase && G.vis !== false) { G.dirty = false; draw(); }
       requestAnimationFrame(frame);
     }
     function draw() {
@@ -212,7 +213,7 @@
       for (const q of pins) {
         const vis = (q.pos[0] * eye[0] + q.pos[1] * eye[1] + q.pos[2] * eye[2]) / ed > 1.0 / ed + 0.02;
         const s = vis && M.proj(mvp, q.pos[0], q.pos[1], q.pos[2], Wc, Hc);
-        if (!s) { q.el.hidden = true; continue; }
+        if (!s) { if (!q.el.hidden) q.el.hidden = true; continue; }
         items.push({ el: q.el, x: s[0], y: s[1], pr: q.pr, lw: q.lw });
       }
       placeLabels(pinsEl, items, Wc, Hc, G.dist < 1.6 ? 60 : 26);
@@ -226,10 +227,12 @@
       dbl() { G.anim = { t0: performance.now(), ms: 600, lat0: G.lat, lon0: G.lon, lat1: G.lat, lon1: G.lon, d0: G.dist, d1: 1 + (G.dist - 1) * 0.45 }; },
     });
     requestAnimationFrame(frame);
+    // jashtë ekranit (faqja u rrëshqit poshtë): globi pushon, që scroll-i të mbetet i lirë
+    const vio = new IntersectionObserver((es) => { G.vis = es[es.length - 1].isIntersecting; if (G.vis) G.dirty = true; }); vio.observe(el);
     const api = {
       setPins,
       flyTo(lat, lon, dist) { G.spin = false; G.anim = { t0: performance.now(), ms: 1600, lat0: G.lat, lon0: G.lon, lat1: lat, lon1: lon, d0: G.dist, d1: dist ?? 1.35, hop: Math.max(0, 0.6 - Math.abs(G.dist - (dist ?? 1.35)) * 0.3) }; },
-      destroy() { G.alive = false; ro.disconnect(); const lose = gl.getExtension("WEBGL_lose_context"); lose && lose.loseContext(); live.delete(api); },
+      destroy() { G.alive = false; ro.disconnect(); vio.disconnect(); const lose = gl.getExtension("WEBGL_lose_context"); lose && lose.loseContext(); live.delete(api); },
     };
     live.add(api);
     return api;
@@ -404,6 +407,21 @@
     });
     const mkChurch = (c, cls) => { const d = document.createElement("button"); d.type = "button"; d.className = "hm-pin " + cls; d.innerHTML = `<i></i><span><b>${c.n}</b></span>`; d.addEventListener("click", (e) => { e.stopPropagation(); opt.onPick && opt.onPick(c); }); pinsEl.appendChild(d); return d; };
     const cathEls = cathedrals.map((c) => mkChurch(c, "cath")), chEls = churches.map((c) => mkChurch(c, "church"));
+    // kishat dhe manastiret (OSM): grumbuj me numër kur janë ngjitur në ekran, pikë më vete kur afrohesh
+    const parishes = (opt.parishes || []).map((c) => { const [u, v] = uv(c.lat, c.lon); return Object.assign({}, c, { X: (u - 0.5) * KMW, Y: hAt(u, v) / 1000 * EX + 0.03, Z: (v - 0.5) * KMH, kind: "parish" }); });
+    let pFilter = null, me = null, focus = null;
+    const put = (d, x, y) => { const tf = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`; if (d._tf !== tf) { d._tf = tf; d.style.transform = tf; } if (d.hidden) d.hidden = false; };
+    const setCls = (d, c) => { if (d._cls !== c) { d._cls = c; d.className = c; } };
+    const ppool = [];
+    const pEl = (i) => {
+      if (!ppool[i]) {
+        const d = document.createElement("button"); d.type = "button"; d.innerHTML = "<i></i><span><b></b></span>";
+        d.addEventListener("click", (e) => { e.stopPropagation(); const x = d._p; if (!x) return; if (x.cl) api.flyTo(x.lat, x.lon, Math.max(1.6, C.d * 0.33)); else opt.onPick && opt.onPick(x); });
+        pinsEl.appendChild(d); ppool[i] = d;
+      }
+      return ppool[i];
+    };
+    const meEl = document.createElement("div"); meEl.className = "hm-pin hm-me"; meEl.hidden = true; meEl.innerHTML = "<i></i>"; pinsEl.appendChild(meEl);
     let hi = null;   // vendbanimi i kërkuar
     function resize() { const r = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(el.clientWidth * r); cv.height = Math.round(el.clientHeight * r); C.dirty = true; }
     const ro = new ResizeObserver(resize); ro.observe(el); resize();
@@ -445,6 +463,34 @@
       sacred.forEach((p, i) => { const s = M.proj(mvp, p.X, p.Y, p.Z, Wc, Hc); if (!s) { sacredEls[i].hidden = true; return; } items.push({ el: sacredEls[i], x: s[0], y: s[1], pr: p.hot ? -2 : -1, lw: 120 }); });
       cathedrals.forEach((c, i) => { const s = showM && M.proj(mvp, c.X, c.Y + msc * 7.5, c.Z, Wc, Hc); if (!s) { cathEls[i].hidden = true; return; } items.push({ el: cathEls[i], x: s[0], y: s[1], pr: -1.5, lw: c.n.length * 6.4 + 20 }); });
       churches.forEach((c, i) => { const s = C.d < 40 && M.proj(mvp, c.X, c.Y, c.Z, Wc, Hc); if (!s) { chEls[i].hidden = true; return; } items.push({ el: chEls[i], x: s[0], y: s[1], pr: 0.5, lw: c.n.length * 6.2 + 18 }); });
+      let pn = 0;
+      if (parishes.length) {
+        const RG = C.d < 2.5 ? 0 : C.d > 150 ? 46 : 40, groups = [];
+        for (const c of parishes) {
+          if (pFilter && !pFilter(c)) continue;
+          const s = M.proj(mvp, c.X, c.Y, c.Z, Wc, Hc); if (!s || s[0] < -24 || s[0] > Wc + 24 || s[1] < -24 || s[1] > Hc + 24) continue;
+          const g = RG && c !== focus ? groups.find((q) => !q.f && Math.abs(q.x - s[0]) < RG && Math.abs(q.y - s[1]) < RG) : null;
+          if (g) { g.list.push(c); g.sx += s[0]; g.sy += s[1]; } else groups.push({ x: s[0], y: s[1], sx: s[0], sy: s[1], list: [c], f: c === focus });
+        }
+        for (const g of groups) {
+          if (pn >= 240) break;
+          const d = pEl(pn++), n = g.list.length;
+          if (n > 1) {
+            let la = 0, lo = 0; for (const c of g.list) { la += c.lat; lo += c.lon; }
+            d._p = { cl: true, lat: la / n, lon: lo / n }; setCls(d, "hm-pin hm-cl" + (n >= 20 ? " big" : ""));
+            const t = n > 99 ? "99+" : String(n); if (d.firstChild.textContent !== t) { d.firstChild.textContent = t; d.setAttribute("aria-label", n + " kisha"); }
+            put(d, g.sx / n, g.sy / n);
+          } else {
+            const c = g.list[0]; d._p = c;
+            setCls(d, "hm-pin par t-" + c.t + (c.n ? "" : " anon") + (c === focus ? " hi" : ""));
+            if (d.firstChild.textContent) d.firstChild.textContent = "";
+            const b = d.lastChild.firstChild; if (b.textContent !== c.n) { b.textContent = c.n; d.setAttribute("aria-label", c.n || "Kishë"); }
+            items.push({ el: d, x: g.x, y: g.y, pr: c === focus ? -3 : c.t === "m" || c.t === "c" ? 0.4 : 0.8, lw: c.n ? c.n.length * 6.2 + 18 : 0 });
+          }
+        }
+      }
+      for (let i = pn; i < ppool.length; i++) if (!ppool[i].hidden) ppool[i].hidden = true;
+      if (me) { const s = M.proj(mvp, me.X, me.Y, me.Z, Wc, Hc); if (s) put(meEl, s[0], s[1]); else meEl.hidden = true; }
       let n = 0;
       for (let i = 0; i < towns.length && n < 260; i++) {
         const t = towns[i]; if (t[3] > maxr && i !== hi) continue;
@@ -458,7 +504,7 @@
     function frame() {
       if (!C.alive) return;
       if (C.anim) { const a = C.anim, t = Math.min(1, (performance.now() - a.t0) / a.ms), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; for (const k of ["tx", "tz", "d", "pitch"]) C[k] = a.f[k] + (a.to[k] - a.f[k]) * e; if (t >= 1) C.anim = null; C.dirty = true; }
-      if (C.dirty) { C.dirty = false; draw(); DET.t = performance.now(); }
+      if (C.dirty && C.vis !== false) { C.dirty = false; draw(); DET.t = performance.now(); }
       else if (DET.t && performance.now() - DET.t > 350) { DET.t = 0; wantDetail(); }
       requestAnimationFrame(frame);
     }
@@ -470,11 +516,15 @@
       dbl() { C.anim = { t0: performance.now(), ms: 500, f: { ...C }, to: { tx: C.tx, tz: C.tz, d: C.d * 0.45, pitch: C.pitch } }; },
     });
     requestAnimationFrame(frame);
+    new IntersectionObserver((es) => { C.vis = es[es.length - 1].isIntersecting; if (C.vis) C.dirty = true; }).observe(el);
     const api = {
       flyTo(lat, lon, d) { const [u, v] = uv(lat, lon); C.anim = { t0: performance.now(), ms: 1200, f: { ...C }, to: { tx: (u - 0.5) * KMW, tz: (v - 0.5) * KMH, d: d ?? 38, pitch: d != null && d < 6 ? 42 : 38 } }; },
       find(name) { const k = towns.findIndex((t) => t[0] === name); if (k < 0) return; hi = k; api.flyTo(towns[k][1], towns[k][2], towns[k][3] <= 2 ? 60 : 28); },
       reset() { hi = null; C.anim = { t0: performance.now(), ms: 900, f: { ...C }, to: { tx: 0, tz: 25, d: 430, pitch: 48 } }; C.yaw = 0; },
-      towns, cathedrals, churches,
+      towns, cathedrals, churches, parishes,
+      setFilter(f) { pFilter = f; C.dirty = true; },
+      setFocus(c) { focus = c || null; C.dirty = true; },
+      setMe(lat, lon) { if (lat == null) { me = null; meEl.hidden = true; } else { const [u, v] = uv(lat, lon); me = { X: (u - 0.5) * KMW, Y: hAt(u, v) / 1000 * EX + 0.3, Z: (v - 0.5) * KMH }; } C.dirty = true; },
       destroy() { C.alive = false; ro.disconnect(); const lose = gl.getExtension("WEBGL_lose_context"); lose && lose.loseContext(); live.delete(api); },
     };
     live.add(api);

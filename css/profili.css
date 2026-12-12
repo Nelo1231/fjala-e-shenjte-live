@@ -1,0 +1,212 @@
+/* Fjala e Shenjtë — PROFILI (js/profili.js) dhe Cilësimet e rigrupuara.
+   Ridizajnuar nga themelet (11.12.2026): kokë me avatar, rrip numrash, 3 pllaka, një kartë rreshtash, skeda që rrëshqasin.
+   I lehtë për telefonin: pa backdrop-filter, pa animacione pa fund. Çdo rregull është nën .pf ose .pfs. */
+
+.pf, .pfs {
+  --pf-gold: var(--gold, #a8812f);
+  --pf-gold-2: var(--gold-2, #d9b45a);
+  --pf-ink: var(--ink, #2b1d14);
+  --pf-ink-2: var(--ink-2, #6a5646);
+  --pf-card: var(--card, #fbf6ec);
+  --pf-line: var(--line, #e0d2ba);
+  --pf-bg: var(--bg, #f5eee2);
+  --pf-tile: #14100e;
+  --pf-ui: var(--font-ui, system-ui, sans-serif);
+  --pf-cap: var(--font-cap, "Cinzel", Georgia, serif);
+  --pf-surf: linear-gradient(160deg, var(--glass, var(--pf-card)), var(--glass-2, var(--pf-card)));
+  --pf-brd: var(--glass-brd, var(--pf-line));
+}
+html[data-theme="dark"] .pf, html[data-theme="dark"] .pfs { --pf-tile: #0c0908; }
+html .pf { max-width: 640px; margin: 0 auto; min-width: 0; }
+html .pf *, html .pf *::before, html .pf *::after { min-width: 0; }
+
+/* ---------- kreu: avatari, emri ▾, ingranazhi; poshtë rrip me 3 numra ---------- */
+html .pf-hero { display: block; padding: 6px 6px 4px; margin: 2px 0 12px; border-radius: 22px; background: var(--pf-surf); border: 1px solid var(--pf-brd);
+  box-shadow: inset 0 1px 0 var(--glass-hi, transparent), var(--glass-sh, 0 8px 22px -14px rgba(40, 10, 5, .4)); }
+html .pf-id { display: flex; align-items: center; gap: 12px; padding: 10px 6px 12px 10px; }
+html .pf-ava { flex: none; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; overflow: hidden;
+  font: 500 28px/1 var(--pf-cap); color: #fff6e3; background: radial-gradient(120% 120% at 30% 20%, #9a2c27, #4a1512 70%);
+  box-shadow: 0 0 0 2px var(--pf-gold-2), 0 0 0 4px color-mix(in srgb, var(--pf-gold-2) 28%, transparent), 0 8px 18px -10px rgba(0, 0, 0, .6); }
+html .pf-who { flex: 1 1 auto; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 10px; border-radius: 14px; text-align: left;
+  font: 600 20px/1.2 var(--pf-cap); letter-spacing: .02em; color: var(--pf-ink); }
+html .pf-who span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html .pf-who i { flex: none; font-style: normal; font-size: 13px; color: var(--pf-gold); }
+html .pf-gear { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; color: var(--pf-ink-2); text-decoration: none;
+  background: color-mix(in srgb, var(--pf-ink) 7%, transparent); }
+html .pf-gear svg { width: 22px; height: 22px; }
+html .pf-gear:active, html .pf-who:active { background: color-mix(in srgb, var(--pf-ink) 10%, transparent); }
+
+html .pf-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 0 4px 6px; border-top: 1px solid var(--pf-brd); }
+html .pf-stat { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 64px; padding: 10px 4px; border-radius: 12px;
+  color: var(--pf-ink); text-decoration: none; font-family: var(--pf-ui); position: relative; }
+html .pf-stat b { font: 600 22px/1 var(--pf-cap); color: var(--pf-gold-2); font-variant-numeric: tabular-nums; }
+html .pf-stat small { font: 500 12.5px/1.1 var(--pf-ui); color: var(--pf-ink-2); letter-spacing: .02em; }
+html .pf-stat + .pf-stat::before { content: ""; position: absolute; left: 0; top: 22%; bottom: 22%; width: 1px; background: var(--pf-brd); }
+html .pf-stat:active { background: color-mix(in srgb, var(--pf-ink) 7%, transparent); }
+
+/* ---------- 3 pllaka të barabarta (Shenjuesit · Vazhdo · Plani; i fut vecori.js) ---------- */
+html .pf .vc-pfrow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0 0 12px; overflow: visible; justify-content: stretch; }
+html .pf .vc-pfrow a { position: relative; flex-direction: column; justify-content: center; gap: 6px; min-height: 76px; padding: 10px 6px; border-radius: 18px;
+  background: var(--pf-surf); border: 1px solid var(--pf-brd); box-shadow: var(--glass-sh, none); color: var(--pf-ink); font: 600 13.5px/1.2 var(--pf-ui); white-space: normal; text-align: center; }
+html .pf .vc-pfrow a svg { width: 24px; height: 24px; color: var(--pf-gold-2); }
+html .pf .vc-pfrow a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html .pf .vc-pfrow small { position: absolute; top: 6px; right: 8px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--pf-gold-2); color: #2b1d14; font: 700 11px/1 var(--pf-ui); display: grid; place-items: center; }
+html .pf .vc-pfrow a:active { transform: scale(.97); }
+
+/* ---------- një kartë me rreshta: ikonë + emër + shigjetë ---------- */
+html .pf-list { margin: 0 0 14px; border-radius: 18px; overflow: hidden; background: var(--pf-surf); border: 1px solid var(--pf-brd); box-shadow: var(--glass-sh, none); }
+html .pf-row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 6px 14px 6px 12px; color: var(--pf-ink); text-decoration: none; font: 500 16px/1.25 var(--pf-ui); }
+html .pf-row + .pf-row { border-top: 1px solid var(--pf-brd); }
+html .pf-row:active { background: color-mix(in srgb, var(--pf-ink) 7%, transparent); }
+html .pf-row-ic { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; color: var(--pf-gold-2); background: color-mix(in srgb, var(--pf-gold-2) 16%, transparent); }
+html .pf-row-ic svg { width: 19px; height: 19px; }
+html .pf-row-l { flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html .pf-row-ch { flex: none; font-style: normal; font-size: 22px; line-height: 1; color: var(--pf-ink-2); opacity: .7; }
+html .pf-row.admin { background: linear-gradient(90deg, color-mix(in srgb, var(--pf-gold-2) 20%, transparent), color-mix(in srgb, var(--pf-gold-2) 5%, transparent)); }
+html .pf-row.admin .pf-row-ic { background: var(--pf-gold-2); color: #2b1d14; }
+html .pf-row.admin .pf-row-l { color: var(--pf-gold-2); font-weight: 700; }
+html .pf-row.admin .pf-row-ch { color: var(--pf-gold-2); opacity: 1; }
+
+/* ---------- skedat: kontroll i segmentuar që rrëshqet, pa u prerë; ngjitur sipër ---------- */
+html .pf-tabs { position: sticky; top: 0; z-index: 5; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; overscroll-behavior-x: contain;
+  margin: 0 -16px 12px; padding: calc(var(--safe-t, 0px) + 6px) 16px 8px; background: color-mix(in srgb, var(--pf-bg) 94%, transparent);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 16px, #000 calc(100% - 16px), transparent 100%); }
+html .pf-tabs::-webkit-scrollbar { display: none; }
+html .pf-tab { flex: none; scroll-snap-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px; padding: 0 14px; border-radius: 999px;
+  font: 600 14px/1 var(--pf-ui); color: var(--pf-ink-2); white-space: nowrap; background: color-mix(in srgb, var(--pf-ink) 7%, transparent); border: 1px solid transparent; }
+html .pf-tab svg { width: 17px; height: 17px; }
+html .pf-tab small { font: 700 11px/1 var(--pf-ui); opacity: .75; font-variant-numeric: tabular-nums; }
+html .pf-tab[aria-selected="true"] { color: #2b1d14; background: var(--pf-gold-2); box-shadow: 0 6px 14px -8px rgba(0, 0, 0, .6); }
+html .pf-tab[aria-selected="true"] svg { color: inherit; }
+@media (min-width: 900px) { html .pf-tabs { margin: 0 0 12px; padding-left: 0; padding-right: 0; -webkit-mask-image: none; mask-image: none; } }
+
+/* ---------- rrjetat ---------- */
+html .pf-body { min-height: 40vh; }
+html .pf-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 0; }
+@media (min-width: 640px) { html .pf-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+html .pf-tile { position: relative; overflow: hidden; background: var(--pf-tile); border-radius: 12px; border: 1px solid var(--pf-brd); cursor: pointer; contain: content; }
+html .pf-g916 .pf-tile { aspect-ratio: 9 / 16; }
+html .pf-g34 .pf-tile { aspect-ratio: 3 / 4; }
+html .pf-g11 .pf-tile { aspect-ratio: 1; }
+html .pf-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+/* ikonat: kurrë të prera (kokat e plota), mbi sfond të errët */
+html .pf-icons .pf-tile img { object-fit: contain; padding: 4px; }
+html .pf-tile.off { opacity: .45; }
+html .pf-vid::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(0, 0, 0, .78)); pointer-events: none; }
+html .pf-play { position: absolute; left: 6px; top: 6px; z-index: 1; color: #fff; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .6)); }
+html .pf-play svg { width: 16px; height: 16px; }
+html .pf-cap { position: absolute; left: 7px; right: 7px; bottom: 7px; z-index: 1; color: #fff8ec; font: 500 11.5px/1.25 var(--pf-ui);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 1px 2px rgba(0, 0, 0, .7); }
+html .pf-heart { position: absolute; right: 2px; top: 2px; z-index: 2; width: 36px; height: 36px; display: grid; place-items: center; color: #fff; }
+html .pf-heart svg { width: 18px; height: 18px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .7)); }
+html .pf-heart.on { color: #ff5c78; }
+html .pf-empty { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 44px 16px; margin: 0; text-align: center; color: var(--pf-ink-2); font: 15px/1.4 var(--pf-ui); }
+html .pf-empty svg { width: 52px; height: 52px; padding: 14px; border-radius: 50%; color: var(--pf-gold-2); background: color-mix(in srgb, var(--pf-gold-2) 14%, transparent); }
+
+/* ---------- tekstet: çipat e llojit; kartat ---------- */
+html .pf-kinds { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; margin: 0 0 12px; padding: 2px 0; }
+html .pf-kinds::-webkit-scrollbar { display: none; }
+html .pf-kind { flex: none; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--pf-brd); background: transparent;
+  font: 600 13px/1 var(--pf-ui); color: var(--pf-ink-2); }
+html .pf-kind[aria-pressed="true"] { background: color-mix(in srgb, var(--pf-gold-2) 22%, transparent); border-color: var(--pf-gold-2); color: var(--pf-ink); }
+html .pf-cards { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+html .pf-cards > * { margin: 0; max-width: 100%; }
+
+/* ---------- shënimet ---------- */
+html .pf-new { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin: 0 0 12px; border-radius: 16px;
+  border: 1px dashed color-mix(in srgb, var(--pf-gold-2) 70%, transparent); color: var(--pf-gold-2); font: 600 15px/1 var(--pf-ui); }
+html .pf-new svg { width: 18px; height: 18px; }
+html .pf-notes { display: grid; gap: 10px; }
+html .pf-note { padding: 14px 16px; border-radius: 18px; background: var(--pf-surf); border: 1px solid var(--pf-brd); box-shadow: var(--glass-sh, none); cursor: pointer; overflow-wrap: anywhere; }
+html .pf-note blockquote { margin: 0 0 4px; font-style: italic; color: var(--pf-ink-2); font-size: 15px; line-height: 1.45; }
+html .pf-nref { margin: 0 0 8px; font: 600 12px/1.3 var(--pf-ui); color: var(--pf-gold-2); }
+html .pf-ntext { margin: 0 0 6px; color: var(--pf-ink); white-space: pre-wrap; }
+html .pf-ndate { margin: 0; font: 12px/1.3 var(--pf-ui); color: var(--pf-ink-2); }
+html .pf-ndate a { color: var(--pf-gold-2); }
+
+/* ---------- pamja e plotë (ikona / foto) ---------- */
+.pf-lb { position: fixed; inset: 0; z-index: 200; background: #0b0807; color: #fff6ec; display: flex; flex-direction: column;
+  padding: calc(env(safe-area-inset-top, 0px) + 52px) 0 calc(env(safe-area-inset-bottom, 0px) + 14px); }
+.pf-lb-img { flex: 1; min-height: 0; display: grid; place-items: center; padding: 0 10px; }
+.pf-lb-img img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 6px; }
+.pf-lb:not(.icon) .pf-lb-img img { border-radius: 10px; }
+.pf-lb-txt { padding: 14px 18px 0; max-height: 38vh; overflow-y: auto; }
+.pf-lb-txt blockquote { margin: 0 0 6px; font-size: 18px; line-height: 1.5; }
+.pf-lb-txt cite { display: block; font: normal 600 13px/1.3 var(--font-ui, system-ui, sans-serif); color: #e9c877; }
+.pf-lb-act { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+.pf-lb-act .pf-heart { position: static; width: 42px; height: 42px; border-radius: 50%; background: rgba(255, 255, 255, .1); }
+.pf-lb-b { display: inline-flex; align-items: center; gap: 6px; min-height: 42px; padding: 0 16px; border-radius: 999px; background: rgba(255, 255, 255, .1); color: #fff6ec;
+  font: 600 14px/1 var(--font-ui, system-ui, sans-serif); }
+.pf-lb-b svg { width: 18px; height: 18px; }
+.pf-lb-x { position: absolute; right: 10px; top: calc(env(safe-area-inset-top, 0px) + 6px); width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%; color: #fff6ec; background: rgba(255, 255, 255, .1); }
+.pf-lb-n { position: absolute; top: 40%; width: 40px; height: 56px; display: grid; place-items: center; font-size: 34px; line-height: 1; color: #fff6ec; opacity: .55; }
+.pf-lb-n.prev { left: 0; } .pf-lb-n.next { right: 0; }
+@media (pointer: coarse) { .pf-lb-n { display: none; } }
+
+/* =====================================================================
+   CILËSIMET — lista të grupuara, rreshta kompaktë me ikonë dhe vlerë
+   ===================================================================== */
+html .pfs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; padding-bottom: 12px; }
+/* asnjë rresht i gjatë nuk e zgjeron faqen përtej ekranit: anët nuk priten */
+html .pfs > *, html .pfs-list, html .pfs-row, html .pfs-fold-in { min-width: 0; max-width: 100%; }
+html .pfs-h { margin: 0 0 6px 6px; font: 600 12px/1 var(--pf-ui); letter-spacing: .09em; text-transform: uppercase; color: var(--pf-gold); }
+html .pfs-list { border-radius: 16px; background: var(--pf-card); border: 1px solid var(--pf-line); overflow: hidden; }
+html .pfs-list > * + * { border-top: 1px solid var(--pf-line); }
+html .pfs .pfs-row { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; margin: 0; padding: 8px 14px; border: 0; border-radius: 0; background: none;
+  color: var(--pf-ink); text-decoration: none; text-align: left; font: 15.5px/1.3 var(--pf-ui); cursor: pointer; box-shadow: none; }
+html .pfs .pfs-row:active { background: color-mix(in srgb, var(--pf-ink) 6%, transparent); }
+html .pfs-ic { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; color: var(--pf-gold); background: color-mix(in srgb, var(--pf-gold) 14%, transparent); }
+html .pfs-ic svg { width: 18px; height: 18px; color: inherit; }
+html .pfs-l { flex: 1; min-width: 0; }
+html .pfs-v { flex: none; max-width: 48%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-style: normal; font-size: 14px; color: var(--pf-ink-2); }
+html .pfs-chev { flex: none; font-style: normal; font-size: 20px; line-height: 1; color: var(--pf-ink-2); opacity: .6; transition: transform .2s; }
+
+/* rreshtat e palosshëm (emri, ngjyrat) */
+html .pfs .pfs-fold { margin: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; }
+html .pfs .pfs-fold > summary { list-style: none; }
+html .pfs .pfs-fold > summary::-webkit-details-marker { display: none; }
+html .pfs .pfs-fold[open] > summary .pfs-chev, html .pfs .pfs-fold[open] > summary .sf-arr { transform: rotate(90deg); }
+html .pfs-fold-in { padding: 4px 14px 14px; }
+html .pfs .th-fold > summary { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 14px; }
+html .pfs .th-fold .sf-sw { flex: none; width: 30px; height: 30px; border-radius: 9px; }
+html .pfs .th-fold .sf-t { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+html .pfs .th-fold .sf-t b { flex: 1; font: 15.5px/1.3 var(--pf-ui); color: var(--pf-ink); }
+html .pfs .th-fold .sf-t small { max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 14px/1.3 var(--pf-ui); color: var(--pf-ink-2); }
+html .pfs .th-fold .th-opts { padding: 0 12px 12px; }
+
+/* çelësi i atmosferës (fx-row) si rresht */
+html .pfs .pfs-fx { margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+html .pfs .pfs-fx .fx-row { padding: 8px 14px; border-bottom: 0; }
+html .pfs .pfs-fx .fx-row b { font: 400 15.5px/1.3 var(--pf-ui); }
+
+/* madhësia e shkrimit */
+html .pfs-step { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 999px; background: color-mix(in srgb, var(--pf-ink) 7%, transparent); }
+html .pfs-step button { min-width: 40px; height: 32px; border-radius: 999px; font: 600 14px/1 var(--pf-ui); color: var(--pf-ink); }
+html .pfs-step button:active { background: var(--pf-card); }
+html .pfs-step b { min-width: 28px; text-align: center; font: 600 14px/1 var(--pf-ui); font-variant-numeric: tabular-nums; }
+
+/* versioni (5 prekje → paneli i autorit) */
+html .pfs .pfs-ver { text-align: left; font-size: 15.5px; color: var(--pf-ink); margin: 0; }
+
+/* seksionet e tjera (të shtuara më vonë nga app.js) ruajnë stilin e tyre, me hapësirën e listave */
+html .pfs > .set-sec { margin: 0; }
+
+@media (prefers-reduced-motion: reduce) { html .pfs-chev { transition: none; } }
+
+/* ---------- fotoja e profilit ---------- */
+html .pf-ava, .avatar { overflow: hidden; }
+html .pf-ava > img.pf-ph, .avatar > img.pf-ph { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.pf-as { position: fixed; inset: 0; z-index: 210; background: rgba(10, 6, 5, .55); display: flex; align-items: flex-end; justify-content: center; }
+.pf-as-card { width: min(100%, 420px); margin: 0 10px calc(env(safe-area-inset-bottom, 0px) + 10px); padding: 6px; border-radius: 20px;
+  background: var(--card, #fbf6ec); color: var(--ink, #2b1d14); box-shadow: 0 -8px 30px -12px rgba(0, 0, 0, .5); display: grid; }
+.pf-as-card button { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px; border-radius: 14px; text-align: left;
+  font: 600 15.5px/1.2 var(--font-ui, system-ui, sans-serif); color: inherit; }
+.pf-as-card button + button { border-top: 1px solid var(--line, #e0d2ba); border-radius: 0; }
+.pf-as-card button svg { width: 20px; height: 20px; color: var(--gold, #a8812f); }
+.pf-as-card button:active { background: color-mix(in srgb, currentColor 7%, transparent); }
+
+/* 6.12.2026: thënia e pëlqyer bashkë me ikonën e saj; ikona pa prerë kokën */
+.card .card-ph.card-ic { width: 100%; max-height: 340px; object-fit: contain; object-position: 50% 0; background: rgba(0, 0, 0, .25); border-radius: 12px; }
+.icv .icv-lk { margin-left: auto; margin-right: 8px; width: 40px; height: 40px; border-radius: 50%; border: 0; display: grid; place-items: center; background: rgba(0, 0, 0, .35); color: #fff4de; cursor: pointer; }
+.icv .icv-lk svg { width: 20px; height: 20px; }
+.icv .icv-lk.on { color: #ff6b81; }

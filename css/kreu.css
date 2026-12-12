@@ -1,0 +1,153 @@
+/* =====================================================================
+   KREU «premium» — Thëniet · Lajmet · Video · Reels (ngarkohet pas atlas.css)
+   Rregulla: në lëvizje vetëm transform / opacity; pa backdrop-filter mbi përmbajtjen që lëviz;
+   asnjë tekst yni mbi video (burimi vetëm te «Ndaj»); ikonat dhe fytyrat kurrë të prera te koka.
+   ===================================================================== */
+
+/* ---------- skedat: tekst i pastër, vijë e vogël e artë nën skedën aktive (pa xham mbi video) ---------- */
+html:not(#x):not(#y):not(#z) body .kr-seg { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: none; padding: 0 4px; }
+html body .kr-seg button { color: rgba(255, 248, 238, .64); font: 650 15px/1 var(--font-ui, system-ui); letter-spacing: .01em; padding: 10px 12px 13px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .6), 0 0 14px rgba(0, 0, 0, .35); transition: color .2s ease; }
+html body .kr-seg button[aria-selected="true"] { color: #fffaf2; }
+html body .kr-seg .kr-ind { top: auto; bottom: 2px; height: 3px; background: none; box-shadow: none; transition: transform .3s cubic-bezier(.2, .8, .2, 1); will-change: transform; }
+html body .kr-seg .kr-ind::after { content: ""; display: block; width: 22px; height: 3px; margin: 0 auto; border-radius: 3px; background: #f4d27a; box-shadow: 0 0 8px rgba(244, 210, 122, .5); }
+/* kapsulat sipër videos: të ngurta (pa turbullim mbi video që lëviz) */
+html body .kr-sub { background: rgba(16, 11, 8, .7); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html body .kr-sub[aria-pressed="true"] { background: #fbe3a6; }
+html body .kr-pl, html body .nr-chips button { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(16, 11, 8, .72); }
+html body .nr-chips button[aria-selected="true"] { background: rgba(251, 227, 166, .94); }
+
+/* ---------- shiriti anësor: vetëm ikona, rrathë të lehtë e të njëjtë kudo ---------- */
+html body .feed .reel-rail .rail-btn svg { width: 24px !important; height: 24px !important; padding: 11px !important; background: rgba(10, 7, 6, .3);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), 0 2px 8px rgba(0, 0, 0, .25); }
+html body .feed .reel-rail .rail-btn.on svg { color: #ff5a73; }
+html body .feed .reel-rail .rail-btn[data-nr="txt"] svg { color: #fffaf2; }
+html body .nreel.is-vid.show-txt .reel-rail .rail-btn[data-nr="txt"] svg { color: #f4d27a; }
+/* «Përshkrimi» (vetëm kur ka përshkrim) duket gjithmonë te Video dhe Reels, pa prekur videon */
+html body .feed-wrap.kr-vids .nreel.is-vid .rail-btn[data-nr="txt"] { opacity: 1; transform: none; pointer-events: auto; }
+
+/* ---------- gradientë vetëm ku ka tekst: lart (skedat) dhe poshtë (teksti, shiriti) ---------- */
+html body .nreel::after { background: linear-gradient(rgba(9, 6, 5, .36), transparent 15%), linear-gradient(transparent 58%, rgba(9, 6, 5, .42)); }
+html body .nreel.is-vid::after, html body .nreel.playing::after { background: linear-gradient(rgba(0, 0, 0, .26), transparent 12%); }
+html body .nr-play { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(10, 7, 6, .5); }
+
+/* ---------- Video / Reels: asnjë tekst yni mbi video (titulli dhe burimi vetëm te «Përshkrimi» / «Ndaj») ---------- */
+html body .feed-wrap .nreel.is-vid:not(.show-txt) .nr-body, html body .feed-wrap .nreel.is-vid:not(.show-txt) .nr-shade { display: none !important; }
+html body .feed-wrap .nreel.is-vid .nr-meta { display: none; }
+
+/* shtresa e prekjes mbi iframe gjithmonë (YouTube nuk merr kurrë prekje / hover); vija e kohës mbi të */
+html body .nreel .nr-vid .nr-tap { inset: 0; z-index: 2; }
+html body .nreel .nr-vid .nr-seek { z-index: 4; }
+
+/* ---------- kopertina: fotoja jonë mbi lojtësin derisa të luajë ≥ 1,2 s; pastaj kurrë më ---------- */
+/* kopertina zë saktësisht kutinë ku del videoja (jo gjithë ekranin): 9:16 për shorts, 16:9 në qendër për videot horizontale
+   (si lojtësi i YouTube-it brenda iframe-it, me --rw / --rh të reel-it); kur nis videoja, del në të njëjtin vend pa kërcim */
+.nreel .nr-vid .nr-cover { position: absolute; z-index: 1; left: 50%; top: 50%; transform: translate(-50%, -50%); pointer-events: none; overflow: hidden;
+  width: min(100%, calc(var(--rh, 100vh) * 1.7778)); aspect-ratio: 16 / 9; max-height: 100%;
+  background: #000; opacity: 1; transition: opacity .12s ease, visibility 0s linear .12s; }
+html body .nreel.vert .nr-vid .nr-cover { width: min(100%, calc(var(--rh, 100vh) * .5625)); aspect-ratio: 9 / 16; }
+html body .nreel.horiz:not(.vert) .nr-vid .nr-cover { left: 0; top: 0; transform: none; width: 100%; height: 100%; aspect-ratio: auto; max-height: none; }   /* kutia 16:9 është vetë .nr-vid */
+.nreel .nr-vid .nr-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 50%; }
+html body .nreel.vert .nr-vid .nr-cover.img-v img, html body .nreel:not(.vert) .nr-vid .nr-cover.img-h img { object-fit: cover; }
+.nreel .nr-vid .nr-cover::after { content: ""; position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; box-sizing: border-box;
+  border: 2.5px solid rgba(255, 255, 255, .22); border-top-color: rgba(255, 255, 255, .92); opacity: 0; animation: krSpin .8s linear infinite, krShow .2s ease .7s forwards; }
+.nreel .nr-vid.started .nr-cover { opacity: 0; visibility: hidden; }
+.nreel .nr-vid.started .nr-cover::after { animation: none; }
+html body .nr-vid:fullscreen > .nr-cover, html body .nr-vid:-webkit-full-screen > .nr-cover { display: block !important; }
+@keyframes krSpin { to { transform: rotate(360deg); } }
+@keyframes krShow { to { opacity: 1; } }
+
+/* ---------- Lajmet: fotoja sipër (e plotë, pa prerje), me cepa të butë; teksti poshtë i pastër ---------- */
+html body .nreel:not(.is-vid):not(.no-ph) .nr-ph { flex: none; align-self: center; width: auto !important; height: auto !important; max-width: calc(100% - 32px) !important;
+  object-fit: contain; border-radius: 18px; -webkit-mask-image: none !important; mask-image: none !important;
+  box-shadow: 0 22px 44px -22px rgba(0, 0, 0, .75), 0 0 0 1px rgba(255, 255, 255, .07); }
+html body .nreel:not(.is-vid):not(.no-ph) .nr-body { padding-top: 18px; padding-left: 22px; }
+html body .nreel:not(.is-vid) .nr-meta { margin-bottom: 8px; font-size: 11px; letter-spacing: .1em; }
+html body .nreel:not(.is-vid) .nr-t { font-size: var(--fs-nt, 25px); line-height: 1.16; -webkit-line-clamp: 3; }
+html body .nreel:not(.is-vid) .nr-ex { margin-top: 8px; font-size: 15px; line-height: 1.45; color: rgba(255, 246, 236, .8); }
+
+/* ---------- kalimi mes skedave si karusel: fqinja (pamje paraprake) hyn nga ana ---------- */
+html body .app[data-view="feed"] .feed-wrap { overflow: clip; }
+.feed-wrap > .kr-ghost { position: absolute; inset: 0; z-index: 6; overflow: hidden; pointer-events: none; transform: translate3d(100%, 0, 0); will-change: transform; contain: strict;
+  background: radial-gradient(90% 60% at 50% 38%, #2a1a12, #0d0907 70%); }
+.feed-wrap > .kr-ghost[hidden] { display: none; }
+.kr-ghost .kr-ghost-ph { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 46%; }
+.kr-ghost .kr-ghost-ph[hidden] { display: none; }
+.kr-ghost[data-m="theniet"] .kr-ghost-ph { object-fit: cover; object-position: 50% 0; }   /* ikonat: ngjitur lart, koka kurrë e prerë */
+.kr-ghost[data-m="reels"] .kr-ghost-ph { object-fit: cover; object-position: 50% 50%; }
+.kr-ghost[data-m="lajmet"] .kr-ghost-ph { top: calc(var(--safe-t) + 136px); height: 46%; padding: 0 16px; box-sizing: border-box; object-position: 50% 0; }
+@media (prefers-reduced-motion: reduce) { html body .kr-seg .kr-ind { transition: none; } }
+
+/* ---------- Thëniet: ikona mbush gjithmonë ekranin, e ngjitur lart; zmadhim i ngadaltë vetëm te karta aktive ----------
+   (madhësia / pozicioni vendosen nga fitIcon: cover, lart në qendër; zmadhimi nis nga lart-qendër, koka nuk del kurrë jashtë) */
+html body .feed > .reel.reel .reel-bg.icon.icon { transform-origin: 50% 0 !important; transform: none !important; animation: none !important; }
+html body .feed > .reel.reel.active .reel-bg.icon.icon { animation: krKB 12s ease-in-out infinite alternate !important; }
+html body .feed > .reel.reel .reel-fill { display: none !important; }
+@keyframes krKB { from { transform: scale(1); } to { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { html body .feed > .reel.reel.active .reel-bg.icon.icon { animation: none !important; } }
+
+/* 5.12.2026 (autori): pa blur nën Reels dhe Video; fotoja e kartës ka të njëjtën madhësi dhe vend me videon,
+   kështu reel-i hapet menjëherë në madhësinë e plotë (pa u shfaqur i vogël e pastaj zmadhuar) */
+html body .nreel.is-vid .nr-fill { display: none !important; }
+html body .nreel.is-vid { background: #000; }
+html body .nreel.is-vid:not(.show-txt) .nr-ph { left: 50% !important; top: 50% !important; right: auto !important; bottom: auto !important; transform: translate(-50%, -50%) !important;
+  width: min(100%, calc(var(--rh, 100vh) * 1.7778)) !important; height: auto !important; aspect-ratio: 16 / 9; max-width: none !important; max-height: none !important;
+  padding: 0 !important; object-fit: contain !important; object-position: 50% 50% !important; -webkit-mask-image: none !important; mask-image: none !important; border-radius: 0 !important; }
+html body .nreel.is-vid.vert:not(.show-txt) .nr-ph { width: min(100%, calc(var(--rh, 100vh) * .5625)) !important; aspect-ratio: 9 / 16; object-fit: cover !important; }
+html body .nreel.vert .nr-vid .nr-cover img { object-fit: cover !important; }
+html body .nreel.is-vid::after { background: linear-gradient(rgba(0, 0, 0, .42), transparent 16%); }
+
+/* 5.12.2026 (autori): videot horizontale kanë butonin «Ekran i plotë» te shiriti anësor (vetëm ikonë, poshtë «Ndaj»): hap ekranin e plotë horizontal */
+html body .nreel.is-vid:not(.vert) .reel-rail .rail-btn[data-nr="fs"] { display: flex !important; order: 9; }
+
+/* 5.12.2026 (autori): te Shërbesat e ditës titujt, nëntitujt, tingujt dhe shënimet në qendër; himnet mbeten të justifikuara */
+.reader.sun-body :is(.blk-h, .okto-sub, .okto-dox, .okto-gh, .okto-s2, .blk-rubric, .chant-tone, .blk-ref, .prof-ref, .blk-fast, .blk-saints, .lx-open) { text-align: center !important; text-align-last: center; }
+.reader.sun-body .okto-st > .okto-src, .reader.sun-body .tip-men > .okto-src { display: flex !important; justify-content: center; align-items: center; gap: 6px; text-align: center !important; width: 100%; }
+.reader.sun-body .tip-men, .reader.sun-body .tip-men p { text-align: center !important; text-align-last: center; }
+.reader.sun-body details.okto > summary, .reader.sun-body details.psg > summary { justify-content: center; text-align: center; }
+
+/* ===== 7.12.2026 (autori): Video / Reels — videoja e mprehtë, sfondi me ngjyrat e saj; kontrollet me një prekje ===== */
+/* sfondi pas lojtësit: kopertina e videos e turbullt (një shtresë statike, pa animacion); videoja vetë pa maskë, pa filtër */
+html body .nreel.is-vid .nr-amb { position: absolute; inset: -20%; z-index: 0; pointer-events: none; background: #000 50% 50% / cover no-repeat;
+  filter: blur(40px) saturate(1.3) brightness(.55); }
+html:not(#x) body .nreel.is-vid:not(.horiz) .nr-vid { background: transparent; }
+html:not(.vfs):not(#x) body .nreel.horiz:not(.vert) .nr-vid:not(:fullscreen) { -webkit-mask-image: none !important; mask-image: none !important; box-shadow: 0 18px 60px rgba(0, 0, 0, .45); }
+/* si TikTok / Shorts: reels (9:16) mbushin ekranin (prerje anash vetëm deri në 12%); videot horizontale zënë gjithë gjerësinë, në mes,
+   pa u prerë anash; ngjyrat e turbullta të videos lart e poshtë. Kopertina, fotoja e kartës dhe lojtësi kanë të njëjtën kuti që në kuadrin e parë.
+   Përmasat merren nga vetë karta (njësitë cq), jo nga një matje e vjetër. */
+html body .feed > .nreel.is-vid { container-type: size; }
+html:not(.vfs) body .nreel.vert:not(.show-txt) .nr-vid:not(:fullscreen) iframe { position: absolute; left: 50%; top: 50%; right: auto; bottom: auto; margin: 0; transform: translate(-50%, -50%);
+  width: min(100%, calc(var(--rh, 100vh) * .5625)); height: auto; aspect-ratio: 9 / 16; }
+html:not(.vfs) body .nreel.horiz:not(.vert):not(.show-txt) .nr-vid:not(:fullscreen) { width: min(100%, calc(var(--rh, 100vh) * var(--ar, 1.7778))) !important; height: auto !important; aspect-ratio: var(--ar, 1.7778); }
+@supports (width: 1cqh) {
+  html:not(.vfs) body .nreel.vert:not(.show-txt) .nr-vid:not(:fullscreen) iframe,
+  html body .nreel.vert:not(.show-txt) .nr-vid .nr-cover,
+  html body .nreel.is-vid.vert:not(.show-txt) .nr-ph { width: min(56.25cqh, 112cqw) !important; max-width: none !important; height: auto !important; max-height: none !important; aspect-ratio: 9 / 16; }
+  html:not(.vfs) body .nreel.horiz:not(.vert):not(.show-txt) .nr-vid:not(:fullscreen) { width: min(100cqw, calc(100cqh * var(--ar, 1.7778))) !important; }
+  html body .nreel.is-vid:not(.vert):not(.show-txt) .nr-ph, html body .nreel:not(.vert):not(.horiz) .nr-vid .nr-cover { width: min(100cqw, 177.78cqh) !important; }
+}
+/* pa kërcim: butoni «luaj» i kartës, kopertina dhe videoja kanë të njëjtën qendër (mesi i ekranit) që në kuadrin e parë */
+html body .nreel.is-vid:not(.show-txt) .nr-play { top: 50%; }
+html:not(.vfs) body .nreel.horiz:not(.vert):not(.show-txt) .nr-vid:not(:fullscreen) { top: 50% !important; }
+/* shtypja e përgjithshme e butonave (scale .92 me sustë) nuk vlen mbi video: butoni «luaj» nuk lëviz, shtresa e prekjes nuk ngec */
+html body .nreel .nr-play, html body .nreel .nr-play:active { transform: translate(-50%, -50%) !important; transition: none !important; }
+html body .nreel .nr-vid .nr-tap, html body .nreel .nr-vid .nr-tap:active { transform: none !important; transition: background-color .18s ease !important; }
+/* kontrollet: luaj/ndalo në mes, ±10 s anash; dalin me një prekje (ctl-on, 3 s); kur videoja është ndalur mbetet vetëm «Luaj» */
+html:not(#x) body .nreel .nr-ctl, html:not(#x) body .nr-vid:fullscreen > .nr-ctl, html:not(#x) body .nr-vid:-webkit-full-screen > .nr-ctl { display: flex !important; }
+html body .nreel .nr-ctl { align-items: center; gap: 30px; opacity: 1; pointer-events: none; transition: none; }
+html body .nreel .nr-ctl > button { opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .08s ease; }
+html body .nreel.ctl-on .nr-ctl > button, html body .nreel .nr-vid.paused .nr-ctl > .nr-pp { opacity: 1; pointer-events: auto; }
+html body .nreel .nr-ctl > button:active { transform: scale(.92); }
+html body .nreel .nr-ctl .nr-skip, .nreel .nr-pp { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(0, 0, 0, .4); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
+.nreel .nr-pp { position: relative; width: 70px; height: 70px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #fff; -webkit-tap-highlight-color: transparent; }
+.nreel .nr-pp svg { grid-area: 1 / 1; width: 34px; height: 34px; }
+.nreel .nr-pp .i-pa, .nreel .nr-vid.pl .nr-pp .i-pl { display: none; }
+.nreel .nr-vid.pl .nr-pp .i-pa { display: block; }
+html body .nreel.ctl-on .nr-vid .nr-tap { background-color: rgba(0, 0, 0, .16); }
+html.kr-clean body .nreel .nr-ctl > button { pointer-events: none !important; }
+/* vija e kohës poshtë: vetëm bashkë me kontrollet; djathtas e lirë (logoja e YouTube-it, shiriti anësor) */
+html:not(#x) body .nreel .nr-vid .nr-seek { opacity: 0 !important; pointer-events: none !important; transition: opacity .18s ease; padding-right: 60px; }
+html:not(#x) body .nreel.ctl-on .nr-vid .nr-seek { opacity: 1 !important; pointer-events: auto !important; }
+
+/* një buton play i vetëm: YouTube-i ka të vetin në mes; prekja e videos e ndal/nis */
+html:not(#x) body .nreel .nr-ctl > .nr-pp { display: none !important; }
