@@ -1730,3 +1730,18 @@ button, a, .btn, .chip, .tile, .ftile, .list-item, .nav-btn, .medal, .cal-c, .se
 
 /* etiketa e burimit e përsëritur te himnet e njëpasnjëshme: vetëm e para duket */
 html:not(#x) body .svc-root .okto-src.src-dup { display: none !important; }
+
+/* Lexim i vazhdueshëm për një perikopë; ruhen shenjuesit e zërit dhe pëlqimeve. */
+.reader > .lx-read > .verses > .para-all > p.vp,
+.reader > .lx-read > .verses.lx-off > p.verse[data-cv],
+.page-head:has(> a.back-btn:is([href="#/ungjilli"], [href="#/apostulli"])) + article.reader > .verses > p.verse.para[data-i] {
+  display: inline;
+  margin: 0;
+  padding: 0;
+}
+.reader > .lx-read > .verses > .para-all > p.vp + p.vp::before,
+.reader > .lx-read > .verses.lx-off > p.verse[data-cv] + p.verse[data-cv]::before,
+.page-head:has(> a.back-btn:is([href="#/ungjilli"], [href="#/apostulli"])) + article.reader > .verses > p.verse.para[data-i] + p.verse.para[data-i]::before {
+  content: " ";
+  white-space: pre-wrap;
+}
