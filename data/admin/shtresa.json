@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-12T10:15:24.082Z",
+ "updated": "2026-12-12T12:27:13.501Z",
  "lajme": [
   {
    "id": "red-20261211-ikonat-kishtare-me-ia",
@@ -604,7 +604,6 @@
     "ikmxh8qdm8ue6q"
    ],
    "2026-12-12": [
-    "ikmxk8hx75vkeg",
     "ik20261212spiridhoni01",
     "ik20261212spiridhoni02",
     "ik20261212spiridhoni03",
@@ -621,6 +620,7 @@
     "ik20261212spiridhoni14",
     "ik20261212spiridhoni15",
     "ik20261212spiridhoni16",
+    "ikmxk8hx75vkeg",
     "ik20261212spiridhoni17"
    ],
    "2026-12-11": [
@@ -631,7 +631,13 @@
   "hide": [
    "ikmxdr9p4ib358",
    "img/apostujt/ig_2026-12-08_14-05-40_UTC_2.webp",
-   "img/apostujt/ig_2026-12-08_14-05-40_UTC_4.webp"
+   "img/apostujt/ig_2026-12-08_14-05-40_UTC_4.webp",
+   "img/apostujt/ig_2026-12-12_05-57-38_UTC_19.webp",
+   "img/apostujt/ig_2026-12-12_05-57-38_UTC_18.webp",
+   "img/apostujt/ig_2026-12-12_05-57-38_UTC_15.webp",
+   "img/apostujt/ig_2026-12-12_05-57-38_UTC_9.webp",
+   "img/apostujt/ig_2026-12-12_05-57-38_UTC_8.webp",
+   "img/apostujt/ig_2026-12-12_05-57-38_UTC_14.webp"
   ]
  }
 }
