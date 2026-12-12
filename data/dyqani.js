@@ -1,0 +1,1 @@
+window.FS_DATA=window.FS_DATA||{};FS_DATA["dyqani"]={"v":1,"prices":{"qiri_thjeshte":5,"qiri_premium":8,"ikona":10},"rewards":{"start":30,"dhurata":10,"loje_pergjigje":1,"loje_mbarim":3,"loje_yll":2,"loje_max":100,"lexim":4,"kathizma":4,"kanuni":4,"lexim_max":40,"rruga":3,"kungimi":50},"discount":{"percent":0,"from":"","to":""},"sale":{}};
