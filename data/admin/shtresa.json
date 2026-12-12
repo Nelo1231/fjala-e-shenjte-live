@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-12T09:49:18.075Z",
+ "updated": "2026-12-12T09:50:27.200Z",
  "lajme": [
   {
    "id": "red-20261211-ikonat-kishtare-me-ia",
@@ -469,6 +469,12 @@
     "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxjjkny5s0w0.jpg",
     "dita": "2026-12-11",
     "shenjtori": "Shën Niqifori"
+   },
+   {
+    "id": "ikmxk8hx75vkeg",
+    "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxk8hx71hbvk.jpg",
+    "dita": "2026-12-12",
+    "shenjtori": "Shën Spiridhoni"
    }
   ],
   "order": {
@@ -496,7 +502,7 @@
     "ikmxh8qdm8ue6q"
    ],
    "2026-12-12": [
-    "ikmxhirdg14wg7"
+    "ikmxk8hx75vkeg"
    ],
    "2026-12-11": [
     "ikmxj2yayn1owv",
