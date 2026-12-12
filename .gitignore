@@ -1,0 +1,18 @@
+# materiale dhe mjete jashtë aplikacionit (nuk publikohen)
+_materiale/
+dist/
+build/
+build.log
+pdf/
+burimet_liturgjike/
+ikonat_e_reja/
+titrat_e_reja/
+shkolla_e_re/
+__pycache__/
+*.pyc
+# sekrete
+.env
+android/*.keystore
+android/*.jks
+android/keystore.properties
+tools/merr_ig_shkolla.py

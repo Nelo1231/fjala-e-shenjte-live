@@ -1,0 +1,44 @@
+name: Roja (përditësimet çdo 30 minuta)
+
+# GitHub-i i nis oraret (cron) vetëm 2-3 herë në ditë te depot e vogla. Roja punon pa pushim:
+# çdo 30 minuta nis Sinkronizimin dhe Ikonat e ditës, dhe në fund nis një Rojë të re (zinxhiri nuk ndalet).
+# Apify-ja mbetet e kufizuar: ikonat një herë në 5 orë, sinkronizimi një herë në 5,5 orë.
+# Orari më poshtë vetëm e rinis Rojën nëse zinxhiri ndalet ndonjëherë.
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/roja.yml'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: roja
+  cancel-in-progress: false
+
+jobs:
+  roja:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Çdo 30 minuta, sinkronizimi dhe ikonat
+        run: |
+          end=$(( $(date +%s) + 5*3600 + 30*60 ))
+          while [ "$(date +%s)" -lt "$end" ]; do
+            echo "$(date -u +%H:%M) nis sinkronizimin dhe ikonat"
+            gh workflow run sinkronizimi.yml -f apify=0 -f roja=1 || echo "Sinkronizimi s'u nis"
+            gh workflow run ikonat.yml -f roja=1 || echo "Ikonat s'u nisën"
+            sleep 1800
+          done
+
+      - name: Roja e radhës
+        if: always()
+        run: gh workflow run roja.yml || echo "Roja e re s'u nis (e rinis orari)"
