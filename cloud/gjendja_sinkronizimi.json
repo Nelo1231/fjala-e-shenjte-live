@@ -1,9 +1,10 @@
 {
- "kontrolli": "2026-12-12T04:14:16Z",
+ "kontrolli": "2026-12-12T04:44:11Z",
  "apify": "2026-12-12T02:43:44Z",
  "hapat": [
   "Lajmet",
   "Mitropolitë",
+  "Shkolla",
   "Transmetimet",
   "Video · Reels",
   "Kinemaja",
@@ -15,7 +16,5 @@
   "Mujoret",
   "Kisha · të reja"
  ],
- "gabime": [
-  "Shkolla"
- ]
+ "gabime": []
 }
