@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="horizontal" android:gravity="center_vertical" android:padding="12dp" android:background="@drawable/w_bg">
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center_horizontal|bottom" android:layout_marginEnd="12dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="🔥" android:textSize="14sp" />
+        <ImageView android:id="@+id/w_img" android:layout_width="16dp" android:layout_height="0dp" android:layout_weight="1"
+            android:src="@drawable/w_qiri" android:scaleType="fitEnd" android:adjustViewBounds="false" />
+    </LinearLayout>
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+        <TextView android:id="@+id/w_title" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="QIRINJTË" android:textColor="#F1CC72" android:textSize="11sp" android:letterSpacing="0.15" android:textStyle="bold" />
+        <TextView android:id="@+id/w_list" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+            android:text="Prek për të ndezur një qiri" android:textColor="#FFF6E3" android:textSize="13sp" android:fontFamily="serif"
+            android:lineSpacingMultiplier="1.2" android:maxLines="4" android:ellipsize="end" />
+    </LinearLayout>
+</LinearLayout>

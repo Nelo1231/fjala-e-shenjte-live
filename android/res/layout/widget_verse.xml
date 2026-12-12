@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center" android:padding="16dp" android:background="@drawable/w_bg">
+    <TextView android:id="@+id/w_label" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="✝  VARGU I DITËS" android:textColor="#F1CC72" android:textSize="11sp" android:letterSpacing="0.15" android:textStyle="bold" />
+    <TextView android:id="@+id/w_text" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:gravity="center" android:layout_marginTop="6dp" android:text="Zoti është bariu im dhe asgjë nuk do të më mungojë."
+        android:textColor="#FFF6E3" android:textSize="16sp" android:fontFamily="serif" android:lineSpacingMultiplier="1.15"
+        android:ellipsize="end" android:maxLines="6" />
+    <TextView android:id="@+id/w_ref" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="Psalmi 22:1" android:textColor="#F1CC72" android:textSize="12sp" android:fontFamily="serif" />
+</LinearLayout>

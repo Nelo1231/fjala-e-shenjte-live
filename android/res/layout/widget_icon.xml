@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/w_bg">
+    <ImageView android:id="@+id/w_img" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:scaleType="centerCrop" android:contentDescription="Ikona e ditës" android:visibility="gone" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom"
+        android:orientation="vertical" android:padding="12dp" android:background="@drawable/w_shade">
+        <TextView android:id="@+id/w_date" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="IKONA E DITËS" android:textColor="#F1CC72" android:textSize="10sp" android:letterSpacing="0.12" android:textStyle="bold" />
+        <TextView android:id="@+id/w_name" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Ikonat e sotme vijnë së shpejti ☦" android:textColor="#FFF6E3" android:textSize="13sp" android:fontFamily="serif"
+            android:maxLines="2" android:ellipsize="end" />
+    </LinearLayout>
+</FrameLayout>
