@@ -12131,15 +12131,6 @@
 "b": 1
 },
 {
-"id": "lQL0aoj2ZBw",
-"t": "أناشيد بيزنطية ومارونية من زمن الصوم الكبير وأسبوع الآلام - الأب ماركوس ديب",
-"l": "ar",
-"x": 1,
-"p": "javaemadhe",
-"c": "Father Markos Dib",
-"b": 1
-},
-{
 "id": "vQGPAm5UXSI",
 "t": "بروصوميات من خدمة آحاد الصوم الكبير || Prosomia from the services of Lent's Sundays.",
 "l": "ar",
@@ -12219,36 +12210,12 @@
 "b": 1
 },
 {
-"id": "bh_L87Q9Bms",
-"t": "youtube YouTube Jesus is Risen song ترنيمة المسيح قام",
-"l": "ar",
-"x": 1,
-"p": "pashka",
-"c": "meterkwb"
-},
-{
 "id": "OSlnJtaCgKM",
 "t": "المسيح قام",
 "l": "ar",
 "x": 1,
 "p": "pashka",
 "c": "ترتيل ارثوذكسي"
-},
-{
-"id": "FmBh6fcqT4c",
-"t": "المسيح قام - Almassih qam",
-"l": "ar",
-"x": 1,
-"p": "pashka",
-"c": "Tartileh - ترتيلة"
-},
-{
-"id": "VDq0gQTQ46Q",
-"t": "ترنيمة المسيح قام من بين الاموات",
-"l": "ar",
-"x": 1,
-"p": "pashka",
-"c": "dolagy ezzat"
 },
 {
 "id": "IAOU-xaJboA",
@@ -12299,14 +12266,6 @@
 "x": 1,
 "p": "javaemadhe",
 "c": "Orthodox Christian"
-},
-{
-"id": "6HTJByPFl78",
-"t": "Christ is Risen - Fairouz | المسيح قام - فيروز",
-"l": "ar",
-"x": 1,
-"p": "pashka",
-"c": "ܝܘܣܦ ܓܘܪܓܝܣ"
 },
 {
 "id": "f_30tflYe2A",
@@ -12445,30 +12404,6 @@
 "c": "Orthodoxmou"
 },
 {
-"id": "nypqnSEr2gI",
-"t": "تراتيل الجمعة العظيمة - تراتيل آلام المسيح - Good Friday",
-"l": "ar",
-"x": 1,
-"p": "javaemadhe",
-"c": "tune ch"
-},
-{
-"id": "_OvB5dBd0-E",
-"t": "ترتيلة من طقس الكنيسة السريانية الأرثوذكسية الخاص بالجمعة العظيمة (جمعة الآلام) - أديب نعيم",
-"l": "ar",
-"x": 1,
-"p": "javaemadhe",
-"c": "Saleem Abdelmasih"
-},
-{
-"id": "lbNRNuB5Tqo",
-"t": "مديح الاحد الاول من الصوم الكبير للقس فيلوباتير كمال والشماس مينا بولس",
-"l": "ar",
-"x": 1,
-"p": "triodi",
-"c": "Mina Bouls"
-},
-{
 "id": "ui9rlcWT2G8",
 "t": "المسيح قام... حقّا قام ........ ترتيل Gabriella Najem",
 "l": "ar",
@@ -12500,13 +12435,6 @@
 "x": 1,
 "c": "الى عشاق الترتيل البيزنطي",
 "b": 1
-},
-{
-"id": "rv_4NTYZD5M",
-"t": "ترنيمة الصوم والصلاة",
-"l": "ar",
-"x": 1,
-"c": "ANA MASEE7Y - أنا مسيحي"
 },
 {
 "id": "gykIQkYCijs",
@@ -12949,13 +12877,6 @@
 "b": 1
 },
 {
-"id": "hRiZUUSD70U",
-"t": "aghapy choir ترنيمة الأن ياسيدى من اوبريت اسمه يسوع كورال اغابى",
-"l": "ar",
-"x": 1,
-"c": "Aghapy choir كورال اغابى"
-},
-{
 "id": "Mkw-Z6TqB8E",
 "t": "الشيروبيكون على اللحن الاول ,, اداء جوقة القديس جوارجيوس للروم الارثوذوكس ,, شطنا",
 "l": "ar",
@@ -13062,14 +12983,6 @@
 "c": "ChantingMatt"
 },
 {
-"id": "WM9mLhA_k4Y",
-"t": "لحن غولغوثا - من برنامج ما وراء الألحان",
-"l": "ar",
-"x": 1,
-"c": "David Ensemble",
-"b": 1
-},
-{
 "id": "zgHlKb3kVHI",
 "t": "Wir sind die Kirche von Antiochie .نحن كنيسة انطاكيا",
 "l": "ar",
@@ -13118,21 +13031,6 @@
 "l": "ar",
 "x": 1,
 "c": "Gulf Orthodox Church"
-},
-{
-"id": "iw5Gx5k1qP8",
-"t": "لحن راشى نى - الفرح لك يا والدة الإله - Rashi ne",
-"l": "ar",
-"x": 1,
-"c": "Hanan Gobran",
-"b": 1
-},
-{
-"id": "HAiG6QBApJ4",
-"t": "O sinner - Penitential Hymn of the Syrian Orthodox Church of Antioch | With english subtitles.",
-"l": "ar",
-"x": 1,
-"c": "Holy Rus"
 },
 {
 "id": "fQ22pTwA05Y",
@@ -13365,13 +13263,6 @@
 "c": "St. Mary's Orthodox Church, Berkley MI, USA"
 },
 {
-"id": "vI99ZLuscOU",
-"t": "اليوم يوم القيامة - Alyawm yawmou alqiamah",
-"l": "ar",
-"x": 1,
-"c": "Tartileh - ترتيلة"
-},
-{
 "id": "ey-x_5bAimM",
 "t": "المجدلة الكبرى (يوناني-عربي) حجاز كار / كورال الكنارة الروحية",
 "l": "ar",
@@ -13386,13 +13277,6 @@
 "c": "Theotokos Orthodox Choir"
 },
 {
-"id": "F2GKY8jBjR0",
-"t": "الى الارثوذكس الانطاكيين /To Antiochian Orthodox",
-"l": "ar",
-"x": 1,
-"c": "Word Truth"
-},
-{
 "id": "Zh4CMalTNXA",
 "t": "Orthodox Divine Liturgy (Arabic & Greek) P3",
 "l": "ar",
@@ -13400,35 +13284,11 @@
 "c": "amandia008"
 },
 {
-"id": "J7pC0gqRkXI",
-"t": "لحن اي جينسيس - قداس عيد الميلاد المجيد 2015 - خورس الاكليريكية بقيادة المعلم ابراهيم عياد",
-"l": "ar",
-"x": 1,
-"c": "efnoti",
-"b": 1
-},
-{
 "id": "twl50X3TpPA",
 "t": "البراكليسي الصغير...ابتهال لوالدة الاله....من هول التجارب يا عذراء",
 "l": "ar",
 "x": 1,
 "c": "living in faith....orthodox"
-},
-{
-"id": "ZBISf-A9y0E",
-"t": "لحن راشي ني راشي ني (الفرحه لك يا والده الاله)",
-"l": "ar",
-"x": 1,
-"c": "أجمل مدايح العدراء مريم",
-"b": 1
-},
-{
-"id": "w5la0Ecu2eg",
-"t": "سوريا مهد اللحن البيزنطي | تراتيل الإيمان والتراث تصدح في حلب",
-"l": "ar",
-"x": 1,
-"c": "أنا سوريا",
-"b": 1
 },
 {
 "id": "tfE_pGIqthQ",
@@ -15084,14 +14944,6 @@
 "l": "el",
 "x": 1,
 "c": "Ormylia Monastery Nuns",
-"b": 1
-},
-{
-"id": "e-3Bt4620Lw",
-"t": "Fairouz - Agni Parthene | Φεϊρούζ, Αγνή Παρθένε | فيروز - عذراء يا أم الإله",
-"l": "el",
-"x": 1,
-"c": "Orthodox Adherence",
 "b": 1
 },
 {
@@ -16835,13 +16687,6 @@
 "x": 1,
 "c": "Light of Mount Athos",
 "b": 1
-},
-{
-"id": "hzzjiqM1FaI",
-"t": "Syrian Orthodox Chant - Hallelujah",
-"l": "en",
-"x": 1,
-"c": "MOR IGNATIUS ELIAS"
 },
 {
 "id": "94_4huN-Cbw",
@@ -20722,13 +20567,6 @@
 "x": 1,
 "c": "Црквено појање † Crkveno pojanje",
 "b": 1
-},
-{
-"id": "WXPe2o2uO8Y",
-"t": "aghapy choir ترنيمة الليله فرحه- كورال اغابى",
-"l": "ar",
-"x": 1,
-"c": "Aghapy choir كورال اغابى"
 },
 {
 "id": "SvMdU2H4zIs",
