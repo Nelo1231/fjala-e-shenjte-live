@@ -101,6 +101,11 @@ html[data-theme="dark"] .adm-nc { background: var(--ax-glass-dark, rgba(40, 46, 
 .adm-nc-b span { color: var(--muted, #7a6f60); font-size: 14px; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .adm-prev .adm-nc { pointer-events: none; }
 .adm-art { padding: 0 16px calc(var(--safe-b, 0px) + 110px); }
+.adm-art-ph { margin: 4px 0 14px; border-radius: 30px; overflow: hidden; }
+.adm-art-ph img { width: 100%; display: block; max-height: 62vh; object-fit: cover; }
+.adm-art-d { margin: 0; color: var(--muted, #7a6f60); font-size: 14px; }
+.adm-art-t { margin: 4px 0 12px; font: 600 26px/1.2 "EB Garamond", Georgia, serif; }
+.adm-art-x p { font: var(--read-size, 20px)/1.6 "EB Garamond", Georgia, serif; margin: 0 0 .8em; text-align: justify; text-align-last: left; }
 .adm-art-ed { margin-top: 10px; }
 
 /* programimi dhe galeria e fotove */
