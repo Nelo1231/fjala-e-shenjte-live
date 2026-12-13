@@ -214,7 +214,7 @@ public class IconCheck extends BroadcastReceiver {
         }
         if (seen != null && fresh > 0 && on(ctx, "shkolla")) {
             String text = (fresh == 1 ? "Postim i ri" : fresh + " postime të reja") + (firstTitle == null || firstTitle.isEmpty() ? "" : " · " + firstTitle);
-            notifyRoute(ctx, NOTIF_ID + 4, "Shkolla e Muzikës Bizantine", text, "/shkolla", null);
+            notifyRoute(ctx, NOTIF_ID + 4, "Shkolla e Muzikës Bizantine", text, "/kreu/lajmet", null);
         }
         if (seen != null) now.addAll(seen);
         sp.edit().putStringSet("sh_seen", now).apply();
