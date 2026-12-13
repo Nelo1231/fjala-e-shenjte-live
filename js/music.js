@@ -15,10 +15,13 @@
     ru: { label: "Русский", name: "Kore ortodokse ruse · Valaam · Sretenski" },
     ka: { label: "ქართული", name: "Kore ortodokse gjeorgjiane · Sameba · Svetitskhoveli" },
     ar: { label: "العربية", name: "Kore bizantine arabe · Patriarkana e Antiokisë" },
+    sr: { label: "Српски", name: "Kore ortodokse serbe · Melodi · Kovilj · Dečani" },
+    mk: { label: "Македонски", name: "Kore ortodokse maqedonase · Jovan Kukuzel" },
+    bg: { label: "Български", name: "Kore bizantine bullgare" },
     gr: { label: "Gregoriane", name: "Këngë gregoriane (latine)" },
   };
   // Mix: kryesisht kori shqip dhe greqisht; gregorianet vetëm kur zgjidhen veçmas
-  const MIX_WEIGHTS = { sq: 0.282, el: 0.176, athos: 0.123, ro: 0.105, en: 0.097, ru: 0.097, ka: 0.08, ar: 0.04 };   // më shumë larmi: edhe koret rumune, angleze, ruse e gjeorgjiane (shuma = 1)
+  const MIX_WEIGHTS = { el: 0.20, sq: 0.16, ka: 0.14, athos: 0.10, ro: 0.09, ru: 0.07, sr: 0.07, en: 0.05, ar: 0.04, mk: 0.04, bg: 0.04 };   // larmi: greqisht (me Kabarnos), gjeorgjisht, shqip dhe gjuhët e tjera (shuma = 1)
   const TONE_NAME = { 1: "Tingulli i Parë", 2: "Tingulli i Dytë", 3: "Tingulli i Tretë", 4: "Tingulli i Katërt", 5: "Tingulli Tërthor i të Parit", 6: "Tingulli Tërthor i të Dytit", 7: "Tingulli i Rëndë", 8: "Tingulli Tërthor i të Katërtit" };
   const PERIOD_NAME = { krishtlindje: "Krishtlindja", theofania: "Theofania", triodi: "Triodi", javaemadhe: "Java e Madhe", pashka: "Pesëdhjetorja · Pashka" };
 
@@ -158,6 +161,65 @@
     });
   }
 
+  /* ---------- Radha e himneve (seksioni «Himne bizantine»): një listë luhet njëra pas tjetrës ---------- */
+  const BAD = "fs.music.bad";   // videot që nuk luhen (hequr/pa lejuar përshtatjen): anashkalohen kudo
+  const bad = (() => { try { const b = JSON.parse(localStorage.getItem(BAD)); return new Set(Array.isArray(b) ? b.slice(-300) : []); } catch (e) { return new Set(); } })();
+  const saveBad = () => { try { localStorage.setItem(BAD, JSON.stringify([...bad].slice(-300))); } catch (e) { /* */ } };
+  let queue = null;   // { list, i, shuffle, order } — null = Mix/stacioni
+  const qEmit = () => queueListeners.forEach((fn) => { try { fn(queueInfo()); } catch (e) { /* */ } });
+  const queueListeners = [];
+  function queueInfo() { return queue ? { i: queue.i, n: queue.list.length, id: queue.order[queue.i] != null ? queue.list[queue.order[queue.i]].id : null, shuffle: queue.shuffle } : null; }
+  function qOrder(q, keepFirst) {
+    q.order = q.list.map((_, k) => k);
+    if (q.shuffle) {
+      for (let k = q.order.length - 1; k > 0; k--) { const j = rand(k + 1); [q.order[k], q.order[j]] = [q.order[j], q.order[k]]; }
+      if (keepFirst != null) { const at = q.order.indexOf(keepFirst); q.order.splice(at, 1); q.order.unshift(keepFirst); q.i = 0; }
+    } else if (keepFirst != null) q.i = keepFirst;
+  }
+  function qStep(d) {
+    for (let k = 0; k < queue.list.length; k++) {
+      queue.i += d;
+      if (queue.i >= queue.order.length || queue.i < 0) {
+        if (d > 0) { queue = null; qEmit(); return null; }   // mbaroi lista → vazhdon Mix-i
+        queue.i = 0; return null;
+      }
+      const v = queue.list[queue.order[queue.i]];
+      if (!bad.has(v.id)) { state.cur = STATIONS[v.l] ? v.l : state.cur; return v; }
+    }
+    queue = null; qEmit(); return null;
+  }
+  function playList(list, start, opts) {
+    const L = (list || []).filter((v) => v && v.id && !bad.has(v.id));
+    if (!L.length) return;
+    const at = start == null ? -1 : L.indexOf((list || [])[start]);
+    queue = { list: L, i: -1, shuffle: !!(opts && opts.shuffle), order: [] };
+    qOrder(queue, at < 0 ? null : at);
+    queue.i = at < 0 ? -1 : (queue.shuffle ? -1 : at - 1);
+    userPaused = false; wantPlay = true; suspended = false;
+    if (window.Radio && window.Radio.playing) window.Radio.stop(true);
+    const v = qStep(1);
+    if (!v) return;
+    state.video = v; qEmit();
+    if (ready) { try { player.unMute(); } catch (e) { /* */ } playVideo(v); } else { loadApi(); emit(); }
+  }
+  function setShuffle(on) {
+    if (!queue) return;
+    const cur = queue.order[queue.i];
+    queue.shuffle = !!on; qOrder(queue, cur); qEmit();
+  }
+  function prev() {
+    if (!queue) return;
+    userPaused = false; wantPlay = true;
+    let t = 0; try { t = ready ? player.getCurrentTime() : 0; } catch (e) { /* */ }
+    if (t > 5 && state.video) { try { player.seekTo(0, true); } catch (e) { /* */ } return; }
+    const v = qStep(-1);
+    if (v) { playVideo(v); qEmit(); }
+  }
+  function stopQueue() { if (queue) { queue = null; qEmit(); } }
+  // performerët e fundit (jo i njëjti dy herë me radhë): çelësi = fusha c ose, pa të, kanali/koro e dalluar nga titulli
+  const recentPerf = [];
+  const perfKey = (v) => (v.c || "").toLowerCase();
+
   function pickLang() {
     if (state.mode !== "mix") return state.mode;
     let r = Math.random() * Object.values(MIX_WEIGHTS).reduce((a, b) => a + b, 0), acc = 0;
@@ -240,11 +302,16 @@
   }
 
   function nextVideo() {
+    if (queue) { const q = qStep(1); if (q) { qEmit(); return q; } }
     for (let k = 0; k < 4; k++) {
       const lang = pickLang();
       const pool = candidates(lang);
       if (pool.length) {
-        const v = pool[rand(pool.length)];
+        const fresher = pool.filter((x) => !bad.has(x.id) && !(perfKey(x) && recentPerf.includes(perfKey(x))));   // pa performerin e 6 të fundit
+        let pick = fresher.length ? fresher : pool;
+        if (lang === "el" && Math.random() < 0.2) { const kb = pick.filter((x) => x.c === "Nikodimos Kabarnos"); if (kb.length) pick = kb; }   // Kabarnos dëgjohet qartë
+        const v = pick[rand(pick.length)];
+        if (perfKey(v)) { recentPerf.push(perfKey(v)); if (recentPerf.length > 6) recentPerf.shift(); }
         history.push(v.id);
         // pa përsëritje: mbahen mend deri 60% e katalogut (ruhen edhe pas rihapjes)
         while (history.length > Math.max(40, Math.floor((catalog || []).length * 0.6))) history.shift();
@@ -300,7 +367,11 @@
           if (e.data === YT.PlayerState.ENDED) playVideo(nextVideo());   // pa fund, 24/7
           emit();
         },
-        onError() { if (++errors < 25) setTimeout(() => playVideo(nextVideo()), 500); },
+        onError(e) {
+          const c = e && e.data;
+          if ((c === 100 || c === 101 || c === 150 || c === 2) && state.video) { bad.add(state.video.id); saveBad(); }   // pa lejë përshtatjen / hequr → anashkalohet gjithmonë
+          if (++errors < 25) setTimeout(() => playVideo(nextVideo()), 500);
+        },
       },
     });
   }
@@ -372,7 +443,7 @@
 
   // ndërrimi i gjuhës: një prekje mjafton — kënga e re nis menjëherë
   function setMode(mode) {
-    state.mode = mode; save();
+    state.mode = mode; save(); queue = null; qEmit();
     document.querySelectorAll("#musicSheet [data-lang]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.lang === mode)));
     renderSrc();
     history.length = 0;
@@ -408,6 +479,7 @@
         navigator.mediaSession.setActionHandler("play", play);
         navigator.mediaSession.setActionHandler("pause", pause);
         navigator.mediaSession.setActionHandler("nexttrack", next);
+        navigator.mediaSession.setActionHandler("previoustrack", () => { if (queue) prev(); else next(); });
       } catch (e) { /* */ }
     }
     // API e YouTube (~1 MB) nuk bllokon nisjen: ngarkohet pasi kopertina ka zbritur te Kreu dhe shfletuesi është i lirë
@@ -430,6 +502,9 @@
     onChange(fn) { listeners.push(fn); },
     get justStarted() { return false; },
     suspend, resume, get suspended() { return suspended; },
+    playList, prev, setShuffle, stopQueue, queueInfo, loadCatalog, isBad: (id) => bad.has(id),
+    onQueue(fn) { queueListeners.push(fn); },
+    get playingNow() { return playing; }, get current() { return state.video; },
     get wanted() { return wantPlay && !userPaused; },
     get player() { return player; },
   };

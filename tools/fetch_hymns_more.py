@@ -85,7 +85,7 @@ def main():
             if s["id"] not in have:
                 have.add(s["id"])
                 per, tone = classify(s["t"])
-                d["videos"].append({"id": s["id"], "t": s["t"], "l": sl, "x": 1, **({"p": per} if per else {}), **({"tone": tone} if tone else {})})
+                d["videos"].append({"id": s["id"], "t": s["t"], "l": sl, "x": 1, **({"p": per} if per else {}), **({"tone": tone} if tone else {}), **({"c": s["c"]} if s.get("c") else {}), **({"b": 1} if s.get("b") else {})})
     for l, qs in GROUPS.items():
         got = 0
         for q in qs:

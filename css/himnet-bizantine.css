@@ -1,0 +1,24 @@
+/* Himne bizantine: vetëm paraqitja e rreshtave; butonat, çipat, kërkimi e lista janë klasat ekzistuese (.btn, .chip, .search, .list-item) */
+.hb { padding: 0 16px calc(96px + env(safe-area-inset-bottom, 0px)); }
+.hb > * + * { margin-top: 10px; }
+.hb .search { margin-bottom: 0; }
+.hb-chips { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+.hb-chips::-webkit-scrollbar { display: none; }
+.hb-chips .chip { flex: none; min-height: 38px; }
+.hb-chips small { opacity: .65; font-size: 12px; }
+.hb-perf { width: 100%; min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; font-size: 15px; }
+.hb-acts { display: flex; gap: 8px; }
+.hb-n { margin: 6px 2px 0; font-size: 13px; color: var(--ink-2); }
+.hb-now { display: flex; align-items: center; gap: 4px; padding: 6px 4px 6px 12px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.hb-now[hidden], .hb-perf[hidden], .hb-more [hidden] { display: none; }
+.hb-t { flex: 1; min-width: 0; text-align: left; color: inherit; }
+.hb-t b { display: block; font-weight: 500; font-size: 14px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hb-t .sub, .hb-row .sub { display: block; font-size: 13px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hb-prev svg { transform: scaleX(-1); }
+.hb-row { align-items: center; text-align: left; contain: content; }
+.hb-row .lbl { min-width: 0; }
+.hb-tt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 15px; line-height: 1.3; }
+.hb-row .lbl .sub { margin-top: 2px; }
+.hb-th { flex: none; width: 96px; height: 54px; object-fit: cover; border-radius: 8px; background: var(--card); }
+.hb-more { text-align: center; }
+@media (max-width: 360px) { .hb { padding-left: 12px; padding-right: 12px; } .hb-th { width: 80px; height: 45px; } }
