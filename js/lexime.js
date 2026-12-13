@@ -178,11 +178,11 @@
   // Paravargjet e javës (Apostulli · «Paravargjet e Apostullit»)
   const TONES = [/tingulli i\b/, /tingulli ii\b/, /tingulli iii\b/, /tingulli iv\b/, /terthor i te parit|terthor i\b/, /terthor i te dytit|terthor ii\b/, /rende/, /terthor i te katertit|terthor iv\b/];
   function toneOf(text) {
-    const t = norm(text).replace(/\bting\.\s*/g, "tingulli ").replace(/\btert(?:h)?\.\s*/g, "terthor ").match(/tingulli\s+(terthor\s+(?:i te \w+|iv|iii|ii|i)|rende|iv|iii|ii|i)\b/);
+    const t = norm(text).replace(/\bting\.\s*/g, "tingulli ").replace(/\btert(?:h)?\.\s*/g, "terthor ").match(/tingulli\s+(terthor\s+(?:i te \w+|iv|iii|ii|i)|(?:i\s+)?rende|iv|iii|ii|i)\b/);
     if (!t) return -1;
     const w = t[1];
     if (/terthor/.test(w)) return /katert|iv/.test(w) ? 7 : /dyt|ii/.test(w) ? 5 : 4;
-    if (w === "rende") return 6;
+    if (/rende/.test(w)) return 6;
     return { i: 0, ii: 1, iii: 2, iv: 3 }[w];
   }
   function weekProkeimenon(ap, wd, tone) {
@@ -208,16 +208,6 @@
     return it && it.v.length ? it.v.slice() : null;
   }
 
-  // Të shtunat: libri «Paravargjet e Apostullit» nuk ka të shtunën; merret nga vetë libri i Apostullit
-  const SAT_SPEC = [
-    [/shtun\w* (?:para|perpara) (?:theofanis|epifanis)/, /shtunen perpara epifanis/],
-    [/shtun\w* pas (?:theofanis|epifanis)/, /shtunen pas epifanis/],
-    [/shtun\w* (?:para|perpara) lartesimit/, /shtunen perpara lartesimit/],
-    [/shtun\w* pas lartesimit/, /shtunen pas lartesimit/],
-    [/shtun\w* (?:para|perpara) (?:krishtlindjes|lindjes)/, /shtunen perpara lindjes/],
-    [/shtun\w* pas (?:krishtlindjes|lindjes)/, /shtunen pas lindjes/],
-    [/shtun\w* (?:se |e )?ndritshme/, /shtuna e thomait/],
-  ];
   // vetëm rreshtat e paravargut: pa tituj me shkronja të mëdha («E SHTUNA E JAVËS…») dhe pa udhëzime («Në data e këtij muaji…»)
   const goodPre = (pre) => {
     let L = (pre || []).map((p) => String(p || "").trim()).filter((p) => p && !/^[A-ZËÇ\s.]{8,}$/.test(p) && !/^paravargu i dites\.?$/.test(norm(p)));
@@ -226,43 +216,144 @@
     L = L.filter((p) => !/^Në data /.test(p));
     return L.length ? L : null;
   };
-  function preOf(ap, test) {
-    for (const s of ap.sections || []) for (const it of s.items || []) if (test(norm(it.title), norm(s.title)) && goodPre(it.pre)) return goodPre(it.pre);
-    return null;
-  }
-  function saturdayPre(ap, desc, date, item) {
-    const d = norm(desc), it = norm(item && item.title || "");
-    // e shtuna e Shpirtrave (të fjeturit): «Shpirtrat e tyre kanë për t'u prehur në të mira»
-    if (/shpirtrave|te fjetur/.test(d) || /fjetur/.test(it))
-      return preOf(ap, (t, st) => /^e shtuna e javes se tridhjete e peste$/.test(t) && /periudha e peste/.test(st));
-    // e shtuna pas Lindjes së Krishtit (26–31 dhjetor)
-    if (date.getMonth() === 11 && date.getDate() >= 26) { const p = preOf(ap, (t) => /shtunen pas lindjes/.test(t)); if (p) return p; }
-    for (const [dr, tr] of SAT_SPEC) if (dr.test(d)) { const p = preOf(ap, (t) => tr.test(t)); if (p) return p; break; }
-    // e shtuna e zakonshme: Psalmi 31 «Gëzohuni më Zotin dhe ngazëllohuni, o të drejtë»
-    return preOf(ap, (t, st) => /shtunen pas epifanis/.test(t) && /janar/.test(st));
-  }
   // leximi i të shtunës/të dielës së veçantë kur referenca e Tipikosë ka gabim shkrimi («11:2426», «3:134:5»)
   const SPEC_TEXT = [
     [/shtun\w* (?:para|perpara) (?:theofanis|epifanis)/, /shtunen perpara epifanis/],
     [/shtun\w* (?:se |e )?ndritshme/, /shtuna e thomait/],
     [/diel\w* (?:i|e pare) (?:te |e )?kreshm/, /dielen e pare te kreshm/],
   ];
-  // leximi i shenjtit/të kremtes: libri e ka te muaji («Kujtimi i …», «Shih leximin e: …») me paravargun e vet
-  const STOP = new Set("i e te se dhe per nga ne me tone tij saj tyre kujtimi shenjtit shenjte shenjtit shenjtorit".split(" "));
-  function feastPre(ap, items, hit, date, title) {
-    const sec = (ap.sections || []).find((x) => norm(x.title) === "muaji " + MONTHS[date.getMonth()]);
-    if (!sec || !hit) return null;
-    const words = new Set(norm(title).replace(/[^a-z0-9 ]/g, " ").split(" ").filter((w) => w.length > 3 && !STOP.has(w)));
-    let best = null, bs = 0;
-    for (const it of sec.items || []) {
-      const pre = goodPre(it.pre);
-      if (!pre || !/^shih leximin/i.test(it.ref || "")) continue;
-      const x = items.find((y) => y.it === it), tgt = x ? follow(items, x) : null;
-      if (!tgt || tgt.it.ref !== hit.it.ref) continue;
-      const sc = norm(it.title).replace(/[^a-z0-9 ]/g, " ").split(" ").filter((w) => words.has(w)).length;
-      if (sc > bs) { bs = sc; best = pre; }
+  // ---------- Paravargu dhe vargu i Apostullit ----------
+  // Data e çdo zëri te kapitujt e muajve (në libër data nuk është shkruar te titulli); 0 = ditë e lëvizshme ose shënim.
+  const ZERAT = {
+    9: [1, 1, 2, 3, 4, 5, 6, 7, 8, 9, 13, 0, 0, 14, 15, 0, 0, 16, 20, 23, 24, 26, 27, 28, 29, 30],
+    10: [1, 1, 2, 3, 6, 7, 8, 9, 11, 0, 12, 13, 14, 15, 17, 18, 19, 20, 20, 21, 22, 22, 23, 24, 25, 26],
+    11: [1, 3, 4, 5, 6, 7, 8, 9, 9, 10, 11, 12, 13, 14, 15, 16, 17, 21, 22, 24, 25, 26, 29, 30],
+    12: [1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 0, 12, 13, 13, 14, 15, 17, 20, 22, 0, 0, 24, 24, 24, 24, 24, 25, 26, 27, 29, 0, 0, 0, 0],
+    1: [1, 2, 4, 5, 5, 5, 0, 6, 7, 9, 11, 0, 0, 14, 16, 17, 18, 20, 21, 22, 24, 25, 28, 29, 30],
+    2: [1, 2, 3, 6, 8, 9, 10, 11, 17, 23, 24],
+    3: [9, 25, 30],
+    4: [1, 23, 25, 29, 30],
+    5: [1, 2, 7, 8, 9, 10, 11, 15, 21, 24, 25, 26, 29],
+    6: [8, 11, 12, 17, 19, 24, 25, 27, 28, 29, 30],
+    7: [4, 8, 9, 11, 0, 14, 15, 17, 20, 21, 22, 24, 25, 26, 26, 28, 31],
+    8: [1, 2, 3, 5, 6, 9, 10, 13, 15, 16, 18, 20, 25, 26, 27, 27, 28, 29],
+  };
+  // i njëjti shenjtor me të njëjtin lexim, kur paravargun libri e ka te dita tjetër e tij (Shën Efimia)
+  const NJESOJ = { "7-11": [16, 9] };
+  // Triodi dhe Pentikostari: zëri i librit sipas largësisë nga Pashka
+  const LEVIZ = {
+    "-70": /tagrambledhesit/, "-63": /plangprishesit/, "-57": /^e shtuna e javes se tridhjete e peste$/, "-56": /lidhurit te mishit/, "-50": /shtunen e djathngrenies/, "-49": /diela e djathngrenies/,
+    "-43": /shtunen e javes se pare te kreshm/, "-42": /dielen e pare te kreshm/, "-36": /shtunen e javes se dyte te kreshm/, "-35": /dielen e javes se dyte te kreshm/, "-29": /shtunen e javes se trete te kreshm/, "-28": /dielen e trete te kreshm/,
+    "-22": /shtunen e javes se katert te kreshm/, "-21": /dielen e katert te kreshm/, "-15": /akathistit/, "-14": /dielen e peste te kreshm/, "-8": /drejtit llazar/, "-7": /dielen e dafinave/,
+    "0": /dielen e shenjte dhe te madhe te pashkes/, "1": /hena e thomait/, "2": /marta e thomait/, "3": /merkura e thomait/, "4": /enjtja e thomait/, "5": /premtja e thomait/, "6": /shtuna e thomait/, "7": /diela e thomait/,
+    "14": /diela e trete e miropruresev/, "21": /paralizuarit/, "24": /mesopentikostise/, "28": /samaritanes/, "35": /verberit/, "39": /analipsit/, "42": /diela e shtate e eterve/, "48": /^e shtuna e javes se shtate$/, "49": /pendikostise/,
+    "50": /hena e shpirtit te shenjte/, "51": /^e marta e javes se pare$/, "56": /gjithe shenjtoreve/,
+  };
+  // rreshtat e zërit → [titulli, paravargu, «Varg: …»]
+  function prokLines(L) {
+    if (!L || !L.length) return null;
+    let head = L[0].slice(Math.max(L[0].search(/Paravarg/i), 0)), rest = L.slice(1);
+    const h = /^(Paravarg[^()]*\([^)]*\))\s*(\S.*)$/.exec(head);
+    if (h) { head = h[1]; rest = [h[2], ...rest]; }
+    // rreshti që nis me shkronjë të vogël është vazhdim i atij para tij
+    rest = rest.reduce((o, l) => { if (o.length && /^\p{Ll}/u.test(l)) o[o.length - 1] += " " + l; else o.push(l); return o; }, []);
+    if (!rest.length) return null;
+    const cut = rest.join(" ").search(/\s*\bVarg(?:u)?\s*:\s*/);
+    let p, v;
+    if (cut >= 0) { const t = rest.join(" "); p = t.slice(0, cut); v = t.slice(cut).replace(/^\s*Varg(?:u)?\s*:\s*/, ""); }
+    else if (rest.length > 1) { p = rest[0]; v = rest.slice(1).join(" "); }
+    else {
+      const m = /^(.+?[.!?])\s+(\p{Lu}.*)$/u.exec(rest[0]) || /^(.+?),?\s+((?:Dëgjo|Qiej|Ç'shpagim|Bekoni)\s?.*)$/.exec(rest[0]);
+      p = m ? m[1] : rest[0]; v = m ? m[2] : "";
     }
-    return bs > 0 ? best : null;
+    p = p.trim().replace(/,$/, ""); if (!/[.!?]$/.test(p)) p += ".";
+    return v.trim() ? [head.trim(), p, "Varg: " + v.trim()] : [head.trim(), p];
+  }
+  // paravargu i vetë zërit: te «pre», ose te teksti kur zëri ka vetëm paravargun
+  const ownPre = (it) => it ? prokLines(goodPre(it.pre)) || (/^paravarg/i.test(it.ref || "") ? prokLines(goodPre(it.v)) : null) : null;
+  const muaji = (ap, m) => (ap.sections || []).find((x) => norm(x.title) === "muaji " + MONTHS[m - 1]);
+  function zerat(ap, d, m) {
+    const s = muaji(ap, m), z = ZERAT[m];
+    return s && z && s.items.length === z.length ? s.items.filter((x, i) => z[i] === d) : [];
+  }
+  function zeriLevizshem(ap, rx) {
+    for (const s of ap.sections || []) if (!/^(?:muaji|paravargjet)/.test(norm(s.title))) for (const it of s.items || []) if (rx.test(norm(it.title)) && ownPre(it)) return ownPre(it);
+    return null;
+  }
+  // dita para datës kur Pashka e këtij viti është ende larg: java llogaritet nga Pashka e vitit të kaluar
+  const pashkaOff = (date) => Math.round((new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12) - pascha(date.getFullYear())) / 864e5);
+  function toneSunday(date) {
+    let o = pashkaOff(date);
+    if (o < 0) o = Math.round((new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12) - pascha(date.getFullYear() - 1)) / 864e5);
+    return o < 7 ? -1 : (Math.floor(o / 7) - 1) % 8;
+  }
+  // të dielat dhe të shtunat e lidhura me një datë («Nëse data … bie të Dielë ose të Dielën e parë pas kësaj dite»)
+  function ditaVecante(ap, date) {
+    const d = date.getDate(), m = date.getMonth() + 1, wd = date.getDay();
+    const z = (mu, rx) => { const s = muaji(ap, mu), it = s && s.items.find((x) => rx.test(norm(x.title) + " " + norm((x.pre || []).concat(x.v || [])[0]))); return ownPre(it); };
+    const in_ = (mu, a, b) => m === mu && d >= a && d <= b;
+    if (wd === 0) {
+      if (in_(12, 11, 17)) return z(12, /^lajmerim .*paraeterit/);
+      if (in_(12, 18, 24)) return z(12, /^te dielen perpara lindjes/);
+      if (in_(12, 26, 31)) return z(12, /^te dielen pas lindjes/);
+      if (in_(1, 2, 5)) return z(12, /^te dielen perpara epifanise/);
+      if (in_(1, 7, 13)) return z(1, /^te dielen pas epifanise/);
+      if (in_(9, 7, 13)) return z(9, /^te dielen perpara lartesimit/);
+      if (in_(10, 11, 17)) return z(10, /^lajmerim .*eterve/);
+      if (in_(7, 13, 19)) return z(7, /^te dielen e eterve/);
+    }
+    if (wd === 6) {
+      if (in_(12, 26, 31)) return z(12, /^te shtunen pas lindjes/);
+      if (in_(1, 7, 13)) return z(1, /^te shtunen pas epifanise/);
+      if (in_(9, 7, 13)) return z(9, /^te shtunen perpara lartesimit/);
+    }
+    return null;
+  }
+  /** Paravargu dhe vargu për datën: [titulli, paravargu, «Varg: …»].
+      Leximi që cakton Tipikoja vendos: i shenjtit/i së kremtes → zëri i tij te libri; i ditës → e diela e veçantë,
+      Triodi/Pentikostari, paravargu i tingullit (të dielën) ose i ditës së javës. */
+  function prokOf(ap, date, o = {}) {
+    if (!ap) return null;
+    const wd = date.getDay(), d = date.getDate(), m = date.getMonth() + 1, nd = norm(o.desc || ""), hit = o.hit;
+    const items = index(ap), off = pashkaOff(date);
+    const vec = ditaVecante(ap, date);
+    if (wd === 0 && m === 12 && d >= 11 && d <= 17 && vec) return vec;       // e diela e Paraetërve
+    const lev = LEVIZ[off] ? zeriLevizshem(ap, LEVIZ[off]) : null;
+    const eDites = !nd || weekday(nd) >= 0 || /\bdites\b|parakremtues|paskremtues/.test(nd);
+    if (!eDites) {
+      const ref = o.ref, tgt = hit && hit.it, same = (it) => {
+        const st = startOf(it.ref), x = items.find((y) => y.it === it), f = x && follow(items, x);
+        return (ref && st && bookOfData(it.ref) === ref.book && st.c === ref.c && st.v === ref.v) || (f && tgt && f.it === tgt);
+      };
+      const best = (Z) => { const P = Z.filter(ownPre); return ownPre(P.find(same) || P[0]); };
+      const D = zerat(ap, d, m);
+      let p = best(D);
+      if (!p && NJESOJ[m + "-" + d]) p = best(zerat(ap, ...NJESOJ[m + "-" + d]));
+      if (p) return p;
+      if (lev) return lev;
+      // Tipikoja dërgon te leximi i një date tjetër («21 nëntor – Heb. 9:1-7»)
+      const rd = norm((o.desc || "") + " " + (o.par || "")).match(new RegExp("\\b(\\d{1,2}) (" + MONTHS.join("|") + ")"));
+      if (rd && (p = best(zerat(ap, +rd[1], MONTHS.indexOf(rd[2]) + 1)))) return p;
+      // paravargu i vetë leximit, kur është i një shenjtori (jo i një të diele a dite tjetër të javës)
+      if (tgt && (/^muaji/.test(hit.sec) || /gjithe shenjtoreve/.test(hit.t)) && (p = ownPre(tgt))) return p;
+      // libri e lidh të njëjtin lexim gjithmonë me të njëjtin paravarg (p.sh. «E Diela e Dhjetë» e apostujve, Psalmi 18)
+      const dt = D.map((it) => items.find((y) => y.it === it)).map((x) => x && follow(items, x)).find(Boolean);
+      for (const T of [tgt, dt && dt.it]) {
+        if (!T) continue;
+        const P = items.filter((x) => /^muaji/.test(x.sec) && x.it !== T && (follow(items, x) || {}).it === T).map((x) => ownPre(x.it)).filter((q) => q && q.length === 3);
+        if (P.length > 1 && new Set(P.map((q) => (q[0].match(/\(([^)]*)\)/) || [])[1])).size === 1) return P[0];
+      }
+    } else {
+      if (vec) return vec;
+      if (lev) return lev;
+    }
+    if (wd === 0) {
+      const t = prokLines(weekProkeimenon(ap, 0, o.tone >= 0 ? o.tone : toneSunday(date))), w = hit && ownPre(hit.it);
+      const ps = (q) => q && (q[0].match(/Psalmi\s*(\d+)/) || [])[1];
+      return w && ps(w) && ps(w) === ps(t) && w.length === 3 ? w : t;   // i njëjti paravarg: fjalët e vetë leximit
+    }
+    if (wd === 6) { const s = muaji(ap, 1), it = s && s.items.find((x) => /^te shtunen pas epifanise/.test(norm(x.title))); return ownPre(it); }   // e shtuna: Psalmi 31
+    return prokLines(weekProkeimenon(ap, wd, -1));
   }
 
   function entryOf(tp, date) {
@@ -356,7 +447,8 @@
     const end = lit >= 0 ? blocks.findIndex((b, i) => i > lit + (christmasContinuation ? 1 : 0) && b.t === "h") : -1;
     const part = lit >= 0 ? blocks.slice(lit + 1, end > 0 ? end : undefined) : blocks;
     // fjalët e ndara në fund të rreshtit («PËRLËSHO- RET») bashkohen; vargjet «12:1- 10» mbeten 12:1-10 (jo «12:110»)
-    const text = part.filter((b) => b.t !== "h").map((b) => b.x).join(" ").replace(/(\p{L})- (\p{L})/gu, "$1$2").replace(/(\d)- (\d)/g, "$1-$2");
+    const text = part.filter((b) => b.t !== "h").map((b) => b.x).join(" ").replace(/(\p{L})- (\p{L})/gu, "$1$2").replace(/(\d)- (\d)/g, "$1-$2")
+      .replace(/((?:APOSTULL|UNGJILL)\p{Lu}*\s[^().]{3,90}?)\s[–-]\s((?:[1-3]\s)?\p{Lu}\p{Ll}+\.?\s*\d[^()]{0,40})\)/gu, "$1 ($2)");
     const head = blocks.filter((b) => b.t === "fast").map((b) => b.x).join(" ");
     const tone = toneOf(head);
     const day = { d: date.getDate(), m: date.getMonth() + 1 };
@@ -381,23 +473,15 @@
         r.pairedPre = true;
         r.pre = pairedPre26(ap, date, r.ref);
       } else if (!isG) {
-        // paravargu: i vetë leximit (të kremtet, shenjtorët); pa të, i ditës së javës
-        const nd = norm(desc), wd = date.getDay();
-        r.pre = goodPre(hit && hit.it.pre);
-        // leximi i një dite tjetër të javës (i njëjti tekst): paravargu i saj s'vlen për sot
-        const hw = hit ? weekday(hit.t) : -1;
-        if (r.pre && hw >= 0 && hw !== wd && !/shenjt|kremt|hyjlind|apostu|profet|martir|kryq/.test(nd)) r.pre = null;
-        // shenjti/e kremtja e ditës: paravargu i saj nga muaji
-        if (/shenjt|kremt|apostu|hyjlind|profet|martir/.test(nd)) r.pre = feastPre(ap, index(ap), hit, date, e.title + " " + blocks.slice(0, 3).map((b) => b.x).join(" ")) || r.pre;
-        if (wd === 6 && out.apostle.length === 0 && (SAT_SPEC.some(([dr]) => dr.test(nd)) || /shpirtrave/.test(nd))) r.pre = saturdayPre(ap, desc, date, hit && hit.it) || r.pre;
-        if (!r.pre && out.apostle.length === 0) r.pre = wd === 6 ? saturdayPre(ap, desc, date, hit && hit.it) : weekProkeimenon(ap, wd, tone);
+        // paravargu dhe vargu: sipas leximit që cakton Tipikoja dhe librit të Apostullit (shih prokOf)
+        r.pre = prokOf(ap, date, { desc, par: m[3], ref, hit, tone });
       }
       (isG ? out.gospel : out.apostle).push(r);
     }
     // Pashka dhe Java e Madhe: Tipikoja dërgon te «Libri i Javës së Madhe», leximet merren nga Apostulli dhe Ungjilli
     const off = Math.round((new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12) - pascha(date.getFullYear())) / 864e5);
     if (off === 0 || ((off === -3 || off === -1) && !out.apostle.length && !out.gospel.length)) {
-      const take = (bk, test, ref, isG) => { const x = index(bk).find((y) => test(y.t) && !/^shih/i.test(y.it.ref || "")); return x ? { desc: "", ref, book: x.book, item: x.it, section: x.s, pre: isG ? undefined : goodPre(x.it.pre) } : null; };
+      const take = (bk, test, ref, isG) => { const x = index(bk).find((y) => test(y.t) && !/^shih/i.test(y.it.ref || "")); return x ? { desc: "", ref, book: x.book, item: x.it, section: x.s, pre: isG ? undefined : prokLines(goodPre(x.it.pre)) } : null; };
       const pa = off === 0 ? take(ap, (t) => /pashk/.test(t) && /diel/.test(t), "Vep. 1:1-8") : null;
       const pg = off === 0 ? take(ug, (t) => /pashk/.test(t) && /liturgji/.test(t), "Jn. 1:1-17", true)
         : off === -3 ? take(ug, (t) => /enjten e madhe/.test(t) && /liturgji/.test(t), "Mt. 26:2-20; Jn. 13:3-17; Mt. 26:21-39; Llk. 22:43-45; Mt. 26:40-27:2", true)
@@ -431,5 +515,5 @@
     return (/LEXIMET biblike/i.test(t) || /Leximi I:/.test(t)) &&!/Leximet biblike[^.]{0,30}nuk thuhen/i.test(t);
   }
 
-  root.Lexime = { forDate, entryOf, hasVespersReadings, parseRef, weekNum, weekday, toneOf, weekProkeimenon, norm, bookOfData };
+  root.Lexime = { forDate, entryOf, hasVespersReadings, parseRef, weekNum, weekday, toneOf, weekProkeimenon, prokOf, norm, bookOfData };
 })(typeof window !== "undefined" ? window : globalThis);
