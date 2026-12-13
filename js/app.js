@@ -498,6 +498,12 @@
       b = String(b || "").trim() || "main";
       if (!isAuthor() || !BRANCH_OK.test(b)) return false;
       await ready;
+      if (b !== branch) {   // kopjet e një burimi tjetër nuk vlejnë këtu: kthehen ato të APK-së, pastaj merret burimi i ri
+        const names = Object.keys(REC);
+        if (!(await both((d, p) => { d.clear(); p.clear(); }))) return false;
+        names.forEach((n) => activate(n, null));
+        await metaSet("ver", "");
+      }
       branch = b; await metaSet("src", b); await metaSet("at", 0);
       return true;
     }
