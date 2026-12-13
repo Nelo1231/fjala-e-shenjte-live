@@ -8158,10 +8158,25 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       try { localStorage.setItem(VSEEN, JSON.stringify(a)); } catch (e) {}
     }
     const jit = (id) => { let h = (vSeed ^ 2166136261) >>> 0; for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619); h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 15; return (h >>> 0) / 4294967296; };
-    function declump(a) {
-      const ch = (x) => String(x.src || "").split(" · ")[0];
-      for (let i = 1; i < a.length; i++) if (ch(a[i]) === ch(a[i - 1])) for (let j = i + 1; j < Math.min(a.length, i + 8); j++) if (ch(a[j]) !== ch(a[i - 1])) { a.splice(i, 0, a.splice(j, 1)[0]); break; }
-      return a;
+    // asnjë kanal brenda 6 vendeve; në 30 të parat jo më shumë se 2 nga i njëjti kanal; as 3 radhazi në të njëjtën gjuhë (shqip / greqisht / anglisht)
+    function declump(a, W = 6) {
+      const chn = (x) => String(x.src || "").split(" · ")[0].trim();
+      const lg = (x) => (x.alb ? "sq" : /[\u0370-\u03ff\u1f00-\u1fff]/.test(x.title || "") ? "el" : /[ëçË]/.test(x.title || "") ? "sq" : "en");
+      const out = [], rest = a.slice(), cnt = new Map();
+      while (rest.length) {
+        const rec = out.slice(-W).map(chn), l2 = out.slice(-2).map(lg);
+        let pick = -1, ok = -1;
+        for (let j = 0, n = Math.min(rest.length, 90); j < n; j++) {
+          const c = chn(rest[j]);
+          if (rec.includes(c) || (out.length < 30 && (cnt.get(c) || 0) >= 2)) continue;
+          if (ok < 0) ok = j;
+          if (!(l2.length === 2 && l2[0] === l2[1] && lg(rest[j]) === l2[0])) { pick = j; break; }
+        }
+        if (pick < 0) pick = ok;
+        if (pick < 0) pick = Math.max(0, rest.findIndex((x) => !rec.includes(chn(x))));
+        const x = rest.splice(pick, 1)[0]; out.push(x); const c = chn(x); cnt.set(c, (cnt.get(c) || 0) + 1);
+      }
+      return out;
     }
     // çelësi: log(1 + mosha në ditë) + përzierje (e njëjtë brenda një hapjeje) + dënimi i të parave; shqipja: bonus ose radha 2:3
     function vidOrder(arr, alb) {
@@ -8169,9 +8184,11 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       arr.forEach((x) => {
         const t = Date.parse(x.date || ""), age = t ? Math.max(0, (now - t) / 864e5) : Infinity;
         x.old = !(age <= 180);
-        x._k = (x.old ? 50 : Math.log1p(age)) + jit(String(x.yt || x.link || x.title)) * 1.2
+        x._k = (x.old ? 50 : Math.log1p(age)) + jit(String(x.yt || x.link || x.title)) * 2.2
           + (m.has(x.yt) ? 2.5 + 1.5 * (m.get(x.yt) + 1) / n : 0) - (alb === "bonus" && isAlb(x) ? 0.7 : 0);
       });
+      // sa më shumë kanale: çdo kanal e ka të dytin, të tretin… më pas (+0.45 për çdo vend brenda kanalit), pra të parat dalin nga shumë kanale
+      { const cr = new Map(); arr.filter((x) => !x.old).sort((p, q) => p._k - q._k).forEach((x) => { const c = pg(x), r = cr.get(c) || 0; cr.set(c, r + 1); x._k += Math.min(r, 40) * 0.45; }); }
       const by = (a) => a.sort((p, q) => p._k - q._k);
       let fresh = by(arr.filter((x) => !x.old));
       const old = by(arr.filter((x) => x.old));
