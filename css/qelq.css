@@ -253,7 +253,7 @@ details.kath > summary::after, details.prayer-card > summary::after { width: 34p
 .greet { margin: 0 0 calc(var(--q-gap) * 1.25) !important; text-align: center !important; }
 .wn-x { display: grid !important; place-items: center !important; width: 44px !important; height: 44px !important; padding: 0 !important; margin: 0 -6px 0 0 !important; }
 .lv-hero-t { flex: 0 0 auto !important; } .lv-acts { grid-template-columns: minmax(0, 1fr) !important; }
-.cn-row .cn-nm, .arg-row .arg-nm, .arg-ql a > span { flex: 1 1 auto !important; min-width: 0 !important; text-align: left !important; } .cn-row .cn-it, .arg-row .arg-pv { flex: 0 0 44px !important; display: grid !important; place-items: center !important; } .cn-row .btn, .arg-row .btn { flex: none !important; min-width: 96px !important; margin: 0 !important; }
+.cn-row .cn-nm, .arg-row .arg-nm, .arg-ql a > span { flex: 1 1 auto !important; min-width: 0 !important; text-align: left !important; } .cn-row .cn-it, .arg-row .arg-pv { flex: 0 0 44px !important; display: grid !important; place-items: center !important; } .cn-row .btn, .arg-row .btn { flex: none !important; width: auto !important; min-width: 96px !important; margin: 0 !important; }
 .pf-list { padding: 6px 0 !important; }
 .wy-open { width: 100% !important; margin-left: 0 !important; margin-right: 0 !important; display: flex !important; }
 .vp-fold { margin: 0 !important; padding: 0 !important; border: 0 !important; }
