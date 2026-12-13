@@ -701,7 +701,7 @@ def copy_cloud_tools(dst):
 
 # ---------------- Reja: kur GitHub Actions sinkronizon, PC-ja merr të dhënat prej saj dhe nuk i rimerr ----------------
 CLOUD_SYNC_STATE = os.path.join(LIVE, "cloud", "gjendja_sinkronizimi.json")
-CLOUD_DATA = ("lajme_bota", "mitropolite", "shkolla", "transmetimet", "kinema", "kerkim", "liturgjike", "kendi_lutjes", "flipbooks", "koash_te_reja", "vatikan", "meta_shkolla", "mujoret", "playlistat", "reels")
+CLOUD_DATA = ("lajme_bota", "mitropolite", "shkolla", "transmetimet", "kinema", "kerkim", "liturgjike", "kendi_lutjes", "flipbooks", "koash_te_reja", "vatikan", "meta_shkolla", "mujoret", "playlistat", "reels", "shkolla_video")
 CLOUD_DIRS = (("data", "gazeta"), ("img", "shkolla"), ("img", "mitropolite"), ("subtitles",), ("pdf",))
 CLOUD_STEPS = {"Lajmet", "Mitropolitë", "Shkolla", "Transmetimet", "Kinemaja", "Titrat shqip", "Kërkim", "Tekste liturgjike",
                "Këndi i Lutjes", "Librat e Kishës", "Mujoret", "Kisha · të reja"}
