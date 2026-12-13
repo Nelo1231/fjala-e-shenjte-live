@@ -3740,7 +3740,7 @@ function pickPhoto(it) {
     if (!pre || !pre.length) return "";
     let L = pre.map((x) => String(x || "").trim()).filter(Boolean), notes = [], head = "";
     const h = L.findIndex((x) => /Paravargu/i.test(x));
-    if (h >= 0) { notes = L.slice(0, h); head = L[h]; L = L.slice(h + 1); }
+    if (h >= 0) { notes = L.slice(0, h); head = L[h]; L = L.slice(h + 1); const o = /^(.*?Paravarg[^()]*\([^)]*\))\s*(\S.*)$/i.exec(head); if (o) { head = o[1]; L.unshift(o[2]); } }
     else if (L.length === 1 && !/[.!?]$/.test(L[0])) { head = L[0]; L = []; }
     let txt = L.map((l, i) => (i && !/^[\p{Lu}«"'(]/u.test(l) ? " " : "\n") + l).join("");
     txt = txt.replace(/\s*\bVarg(?:u)?\s*:\s*/g, "\n");
@@ -15930,7 +15930,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const rCards = [];
     const apB = rd.some((x) => !x[3]) ? await load("apostulli").catch(() => null) : null;
     for (const [w, ic, r, g] of rd) {
-      if (!g && apB && !r.pairedPre) { const sp = litSaintPre(d, apB, TD && TD.saints, r); if (sp) r.pre = sp; }
+      if (!g && apB && !r.pairedPre && !r.pre) r.pre = Lexime.prokOf(apB, d, { desc: r.desc, ref: Lexime.parseRef(r.ref, false), tone: Lexime.toneOf(lt) });
       let vs = null;
       if (!r.verifiedTipikon) {
         try {
@@ -16170,27 +16170,6 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     }
     if (labs && labs.length === o.rows.length) o.rows.forEach((r, k) => { r.l = labs[k]; });
     return o;
-  }
-  // Paravargu i shenjtorit nga libri i Apostullit (Muaji …), kur leximi i Tipikosë është i shenjtorit
-  // por paravargu u mor nga një ditë tjetër e javës
-  const LIT_MUAJ = ["janar", "shkurt", "mars", "prill", "maj", "qershor", "korrik", "gusht", "shtator", "tetor", "nentor", "dhjetor"];
-  function litSaintPre(d, ap, saints, r) {
-    if (!ap || !r || !/shenjt|dëshmor|oshënar|hierark|apostu|ungjillor|profet/i.test(r.desc || "")) return null;
-    const segs = String(saints || "").split(/\.\s+/).filter(Boolean);
-    if (!segs.length || SV_SKIP.test(segs[0]) || /^(?:Mbrojtja|Dalja|Transferimi)/i.test(segs[0])) return null;
-    const nm = litNames(segs[0]); if (!nm.length) return null;
-    const sec = (ap.sections || []).find((x) => litN(x.title) === "muaji " + LIT_MUAJ[d.getMonth()]);
-    if (!sec) return null;
-    const clean = (pre) => { let L = (pre || []).map((p) => String(p || "").trim()).filter(Boolean); const k = L.findIndex((p) => /^Paravarg/i.test(p)); if (k < 0) return null; L = L.slice(k).filter((p) => !/^(?:Në data|Nëse)\b/.test(p)); return L.length > 1 ? L : null; };
-    const hasNm = (t) => { const T = litN(t); return nm.every((w) => T.includes(w)); };
-    const C = (sec.items || []).filter((it) => hasNm(it.title || "") && clean(it.pre));
-    if (!C.length) return null;
-    const cur = (r.pre || []).join(" ");
-    if (C.some((it) => clean(it.pre).join(" ") === cur)) return null;
-    if (r.item && hasNm(r.item.title || "")) return null;
-    const st = /(\d+)\s*:\s*(\d+)/.exec(r.ref || ""), at = st ? `${st[1]}:${st[2]}` : "";
-    const it = (at && C.find((x) => String(x.ref || "").replace(/\s+/g, "").includes(at))) || C[0];
-    return clean(it.pre);
   }
   async function litVar(d, lt, saints) {
     const [B, P, MJd] = await Promise.all([load("liturgjia").catch(() => null), perLoad().catch(() => null), (MJ.doc ? Promise.resolve(MJ.doc) : load("mujoret")).catch(() => null), load("tipikoja").catch(() => null)]);
