@@ -113,6 +113,45 @@ CHANNELS = [
     ('ecpatr', 'Ecumenical Patriarchate - Οικουμενικό Πατριαρχείο', 'UCKI8qrhCCFO5SZYFVh_dNYg', ("videos",)),
     ('antiochian', 'Antiochian Orthodox Christian Archdiocese of North America', 'UC6bJB0JU-whbPsUnP77cMtQ', ("shorts", "videos")),
     ('myrtidiotissa', 'Ι. Ν. Παναγίας Μυρτιδιωτίσσης Πειραιώς', 'UCi2-K7UZx4Z_1NMY6F4KQvw', ("shorts", "videos")),
+    # të shtuara 13.12.2026: kanale kanonike të verifikuara (faqja e kanalit, përshkrimi, titujt e fundit, RSS aktiv deri 12.2026)
+    ('alb_katekizmi', 'Zyra e Katekizmit e Kryepiskopatës së Tiranës (KOASh)', 'UCkP3gyWmLYJIxgq6JNNCKNQ', ("shorts", "videos")),   # shqip; zyra e katekizmit e KOASh-it, videot e fundit 12.2026
+    ('alb_philly', 'Kisha Orthodhokse Shqiptare «Shën Gjon Gojarti», Filadelfia', 'UCvxaep5tVQMyoVdXYFRfOfA', ("videos",)),   # shqip/anglisht; kisha shqiptare orthodhokse në Filadelfia; Liturgji me ipeshkvin Nikodhim dhe Mitr. Tikhon (OCA)
+    ('thessal', 'Ιερά Μητρόπολις Θεσσαλονίκης', 'UC4HTR6OInP27A6Q0KCu5SWQ', ("videos",)),   # kanali zyrtar i Mitropolisë (Kisha e Greqisë)
+    ('pyrgetos', 'Ιερά Μονή Αγίου Νικοδήμου Πυργετού', 'UC-ATg6fmjtW3ezZ0Y5CRm7Q', ("videos",)),   # manastir; vitet e shenjtorëve dhe katekizëm
+    ('filyrou', 'Ιερά Μονή Αγίου Ραφαήλ Φιλύρου', 'UCJf_fj3JMxe8YDVGWKx_mMA', ("shorts", "videos")),   # manastir; reels dhe homili
+    ('akrata', 'Ιερά Μονή Αγίας Τριάδος Ακράτας', 'UCpirUtgQVvMPEYn0RmoE1vg', ("shorts", "videos")),   # manastir (Akaia); spiritualitet orthodhokse, përshkrimi i kanalit
+    ('agdimitrios', 'Ιερός Ναός Αγίου Δημητρίου Δήμου Αγίου Δημητρίου', 'UC7Rg2xSvXMBott-AasT6DZQ', ("shorts", "videos")),   # famulli; kanali zyrtar i tempullit
+    ('agianapa', 'Ιερός Ναός Παναγίας Αγίας Νάπας', 'UCC3MRUbJ2uxyUZr35YNFFdA', ("shorts",)),   # famulli (Qipro, Kisha e Qipros); kanali zyrtar i tempullit
+    ('nafpaktos', 'Ἐκκλησιαστική Παρέμβαση Ἱερὰ Μητρόπολις Ναυπάκτου', 'UCb7saV0QarXc9K7-rz7UrMQ', ("videos",)),   # kanali i Mitropolisë së Nafpaktit (Mitr. Hierotheos)
+    ('kosmosoteira', 'Παναγία Κοσμοσώτειρα TV', 'UCSa2nPreeFrPEDN28wjOHww', ("shorts", "videos")),   # famulli, misioni orthodhoks (Afrikë)
+    ('andreas_lef', 'Ιερός Ναός Αποστόλου Ανδρέα, Αγλαντζιά (Λευκωσία)', 'UCmyqWSQwTs9hcnfxkkWb0tA', ("videos",)),   # famulli i Kishës së Qipros
+    ('lampidona', 'Ιερά Μονή Παναγίας Λαμπηδόνας Πηλίου', 'UCxxUKKI9hrU0xejwWoLAXjw', ("shorts", "videos")),   # manastir (Pelion); fjalët e Plakut Krisostom
+    ('vatopedi', 'Holy Great Monastery of Vatopedi', 'UCxaIcjHMO5awom0KYixL4DA', ("videos",)),   # manastiri i Malit Athos, Patriarkana Ekumenike
+    ('mesogaia', 'Ι.Μ. Μεσογαίας & Λαυρεωτικής', 'UC8mAPAD7HRhmmJLwVipvO3g', ("videos",)),   # kanali zyrtar i Mitropolisë (Kisha e Greqisë)
+    ('corfu', 'Ιερό Προσκύνημα Αγ. Σπυρίδωνα & Μητρόπολη Κέρκυρας', 'UC-ox8zScPlH6xz9XbW6qD7g', ("videos",)),   # pelegrinazh dhe Mitropoli (Kerkyra); kanali zyrtar
+    ('neaionia', 'Ι.Μ. Νέας Ιωνίας και Φιλαδελφείας', 'UCG8JN4ISYnVQ51-RTTg1tAw', ("videos",)),   # kanali zyrtar i Mitropolisë (Kisha e Greqisë)
+    ('dimitriados', 'Ιερά Μητρόπολις Δημητριάδος (IMDimitriados)', 'UClwpPhsl99VOcuVaS-lVKeQ', ("shorts", "videos")),   # kanali i Mitropolisë; «Dimitriados Ignatios në 60 sekonda»
+    ('dionysiou', 'Ιερά Μονή Αγίου Διονυσίου εν Ολύμπω', 'UCQ4zuexhwIBeftXXbpPOryw', ("videos",)),   # manastir; ligjëratat e Arkim. Maksimit Kiritsis
+    ('kykkos', 'Ι. Μ. Κύκκου (Kykkos Monastery)', 'UCb-R-Q9gHsx2NGHAuGmViGA', ("videos",)),   # manastiri Stavropegjial i Kikut, Kisha e Qipros
+    ('psoinos', 'π. Δανιήλ Ψωίνος - Λόγος Θεού', 'UCDYs8QN_V7YCs2BegMMwjVQ', ("videos",)),   # arkimandrit; ligjërata mbi Shkrimin
+    ('kanakis', 'Αρχιμ. Ιάκωβος Κανάκης', 'UCQ1qyjUge8k3AI57KLspDpA', ("shorts", "videos")),   # arkimandrit, famulli Metamorfosi i Shpëtimtarit, Moschato (Athinë)
+    ('topalis', 'Αρχιμανδρίτης π. Σεβαστιανός Τοπάλης', 'UC_qk3aVzRc1QuDRBKvo5FZg', ("videos",)),   # arkimandrit; agrypni dhe ligjërata në Katedralen
+    ('konstantia', 'Ιερά Μητρόπολις Κωνσταντίας και Αμμοχώστου', 'UCPK1fmyUVKgzIs-e-J2Cf2Q', ("videos",)),   # kanali i Mitropolisë (Kisha e Qipros)
+    ('mull', 'Mull Monastery (Orthodox Monastery of All Celtic Saints)', 'UC7sn-Dvsl2_Q_KpjQkBN0Zg', ("videos",)),   # manastir orthodhoks, Skoci
+    ('seraphim', 'Fr Seraphim', 'UC3puFf-lxwTWBFCfHHjCz2A', ("shorts", "videos")),   # themeluesi i manastireve Mull dhe Iona (Skoci), përshkrimi i kanalit
+    ('vassa', 'Coffee with Sr. Vassa', 'UCH-FBwgf93rU-g8BH3xiuUQ', ("videos",)),   # Motra Vassa Larin, murgeshë e ROCOR, liturgjiste
+    ('stmarkgoa', 'Saint Mark Greek Orthodox Church', 'UC8epEPDB-8d_fgidg9naKTA', ("videos",)),   # famulli grek (Arkidioqeza e Amerikës)
+    ('jordanville', 'Holy Trinity Monastery, Jordanville', 'UClA8NEV4h4gFyW5_uvOa3FA', ("videos",)),   # manastiri i ROCOR-it (në bashkësi me Patriarkanën e Moskës dhe të gjitha Kishat kanonike)
+    ('tikhonsem', "St. Tikhon's Orthodox Theological Seminary", 'UCvISOLzklHSi7UWi2Vq1BTQ', ("videos",)),   # seminar i Kishës Orthodhokse në Amerikë (OCA)
+    ('holycrossmon', 'Holy Cross Monastery (Wayne, WV)', 'UCQ-sqeQbmgzrL0t8uFJm4Ew', ("videos",)),   # manastir orthodhoks anglisht-folës, ROCOR
+    ('hermanak', 'Saint Herman of Alaska Orthodox Church, Stafford VA', 'UCKmjs2eKrc7AqfEg-EK62JQ', ("shorts", "videos")),   # famulli i OCA-së
+    ('frspyridon', 'Father Spyridon', 'UCkpBmkoZ6yToHhB8uFDp46Q', ("videos",)),   # prift i ROCOR-it (përshkrimi i kanalit); predikime
+    ('truebenbach', 'Fr. Paul Truebenbach', 'UCwM85JyYBUpjYqU-W29yung', ("shorts", "videos")),   # prift orthodhoks (Utah), tempull i ri; mësime për relikiet
+    ('allsaints_lv', 'All Saints Russian Orthodox Church, Las Vegas', 'UCbAYkkb17FzxrLX6dyVngHQ', ("shorts", "videos")),   # famulli i ROCOR-it (përshkrimi), pyetje-përgjigje me ipeshkvin
+    ('edinburgh_icon', 'Edinburgh School of Icon Painting', 'UCZ3o3i57PxymwwJTnNxL9iA', ("shorts",)),   # shkollë e ikonografisë orthodhokse
+    ('frmoses_serm', 'Father Moses Sermons', 'UCVpmQEweyFKyN73eFj4zHvw', ("videos",)),   # kanali i dytë i Fr. Moses: homili javore
+    ('ocn', 'Orthodox Christian TV (Orthodox Christian Network)', 'UCRPIRLSKdpXGRuBh3r_Q3Qw', ("shorts",)),   # anglisht; Rrjeti Orthodhoks Kristian (OCN) me Pemptousia, shërbesa e Asamblesë së Ipeshkvijve Kanonikë; shorts 12.2026
+    ('holyorth', 'Holy Orthodoxy', 'UC6povvKvmNy2K1jeMu5tOSg', ("shorts",)),   # anglisht; fjalët, mrekullitë dhe jetët e Etërve të Shenjtë (përshkrimi i kanalit), shorts 12.2026
 ]
 HIDDEN = ("[Private video]", "[Deleted video]")
 MAX_AGE = 55 * 60          # RSS-të: çdo orë (sinkronizimi punon çdo orë): reels e reja dalin shpejt
