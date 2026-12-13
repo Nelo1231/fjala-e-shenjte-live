@@ -63,7 +63,7 @@
     }
     function sync() {
       if (me.dead || !root.isConnected) return;
-      const cur = M.current, now = $("hbNow");
+      const cur = M.current, now = $("hbNow"); if (!now) return;   // faqja u mbyll
       if (!cur) { now.hidden = true; return; }
       const pl = M.playingNow;
       now.hidden = false;
@@ -77,7 +77,7 @@
     function refresh() { compute(); drawChips(); drawPerf(); S.n = PAGE; drawList(false); }
 
     if ("IntersectionObserver" in window) me.io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) more(); }, { rootMargin: "400px" });
-    function more() { if (me.dead || $("hbMore").hidden) return; S.n += PAGE; drawList(true); }
+    function more() { if (me.dead || !$("hbMore") || $("hbMore").hidden) return; S.n += PAGE; drawList(true); }
     $("hbMore").addEventListener("click", more);
     let tm = 0;
     $("hbQ").addEventListener("input", (e) => { clearTimeout(tm); tm = setTimeout(() => { S.q = fold(e.target.value.trim()); refresh(); }, 150); });
@@ -97,7 +97,7 @@
     });
 
     M.loadCatalog().then((cat) => {
-      if (me.dead) return;
+      if (me.dead || !$("hbList")) return;
       S.all = (cat || []).filter((v) => byz(v) && !M.isBad(v.id));
       if (ctx.lang && LANGS.some(([k]) => k === ctx.lang)) S.lang = ctx.lang;
       refresh(); sync();
