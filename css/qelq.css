@@ -103,27 +103,12 @@ html .v8-bud.fx-pressed { scale: .975 !important; }
 .v8-bud .v8-sym svg, .door > .dm svg, .qk > .dm svg, .ax-sub-i svg { width: 23px !important; height: 23px !important; color: var(--q-gold) !important; }
 .v8-bud .v8-sym .dm-n, .dm .dm-n { color: var(--q-gold) !important; font-size: 17px !important; }
 
-/* ---------- 4. Butonat ---------- */
-.btn {
-  display: inline-flex; align-items: center !important; justify-content: center !important; gap: 10px !important; box-sizing: border-box !important;
-  min-height: var(--q-btn-h2) !important; padding: 0 20px !important; border: 0 !important; border-radius: var(--q-r-s) !important; text-align: center !important; text-decoration: none !important; text-transform: none !important;
-  font: 600 16.5px/1.15 var(--q-ui) !important; letter-spacing: .01em !important; clip-path: none !important; text-shadow: none !important;
-  color: var(--q-cream) !important; background: linear-gradient(180deg, rgba(255, 255, 255, .17), rgba(255, 255, 255, .04) 60%), color-mix(in oklab, color-mix(in oklab, var(--ax-a) 34%, #1b1214) 86%, transparent) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .26), inset 0 0 0 1px rgba(255, 246, 236, .1), 0 8px 16px -12px rgba(0, 0, 0, .6) !important; }
-.btn svg { flex: none !important; width: 20px !important; height: 20px !important; color: currentColor !important; margin: 0 !important; }
-.btn.primary { min-height: var(--q-btn-h) !important; color: var(--q-gold-ink) !important; background: var(--q-gold-fill) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 10px 18px -12px rgba(120, 76, 12, .8) !important; }
-.btn.primary svg, .btn.primary span { color: var(--q-gold-ink) !important; }
-.btn.primary::before, .btn.primary::after { display: none !important; }
-.btn.wide, .wide.btn { width: 100% !important; }
-.btn.sm, .btn.small { min-height: 44px !important; padding: 0 16px !important; font-size: 15.5px !important; }
-.btn:disabled, .btn[aria-disabled="true"] { opacity: .5 !important; }
-
-.icon-btn, .back-btn, .ax-x, .round-btn, .pf-gear, .pf-find, .pfab > button, .vc-x, .qr-x, .wy-b {
-  display: grid; place-items: center !important; box-sizing: border-box !important; width: var(--q-btn-i) !important; height: var(--q-btn-i) !important; min-width: 0 !important; min-height: 0 !important; padding: 0 !important; border: 0 !important; border-radius: 50% !important; clip-path: none !important;
-  color: var(--q-gold) !important; background: linear-gradient(180deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, .05) 60%), color-mix(in oklab, color-mix(in oklab, var(--ax-a) 38%, #1b1214) 90%, transparent) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .28), inset 0 0 0 1px rgba(255, 246, 236, .1), 0 8px 16px -10px rgba(0, 0, 0, .55) !important; }
-.icon-btn svg, .back-btn svg, .ax-x svg, .pf-gear svg, .pf-find svg { width: 22px !important; height: 22px !important; margin: 0 !important; color: currentColor !important; }
+/* Stilet origjinale për butonat kryesorë dhe ikonat; kartat ruhen. */
+:root:not(.fx-calm) .fx-legacy-active { scale: revert-layer !important; transition: revert-layer !important; }
+@media (prefers-reduced-motion: reduce) {
+  :root .fx-legacy-active { scale: none !important; }
+  :root .fx-touch { display: none !important; }
+}
 
 .chip, .seg-a, .kn-cat, .kn-tab, .pf-tab, .qr-chip, .adm-chip, .td-svc, .vc-chip, .nd-chip, .urata-btn, .nt-btn, .tp-chip, .qr-tool, .mzw-sort > button, .gzs-chips > a, .pg-mts > button, .arg-skins > button, .pg-past > summary {
   display: inline-flex; align-items: center !important; justify-content: center !important; gap: 8px !important; box-sizing: border-box !important; min-height: var(--q-chip-h) !important; height: auto !important; padding: 0 16px !important;
