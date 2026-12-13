@@ -6,7 +6,8 @@
   const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
   const ORD = { nje: 1, pare: 1, "1-re": 1, dy: 2, dyte: 2, tre: 3, trete: 3, kater: 4, katert: 4, pese: 5, peste: 5, gjashte: 6, shtate: 7, tete: 8, nente: 9 };
   const TEEN = { nje: 11, dy: 12, tre: 13, kater: 14, pese: 15, gjashte: 16, shtate: 17, tete: 18, nente: 19 };
-  const WD = [[/diel/, 0], [/\bhen/, 1], [/\bmart/, 2], [/merkur/, 3], [/enjt/, 4], [/premt/, 5], [/shtun/, 6]];
+  // «shenjtit» s'është e enjte, «martirit» s'është e martë
+  const WD = [[/diel/, 0], [/\bhen/, 1], [/\bmart(?:e|en|es|a)?\b/, 2], [/merkur/, 3], [/\benjt/, 4], [/premt/, 5], [/shtun/, 6]];
   const MONTHS = ["janar", "shkurt", "mars", "prill", "maj", "qershor", "korrik", "gusht", "shtator", "tetor", "nentor", "dhjetor"];
 
   function weekday(t) { for (const [r, n] of WD) if (r.test(t)) return n; return -1; }
@@ -114,7 +115,8 @@
       if (hits.length) {
         const h = ok(hits.find((x) => x.it.pre && x.it.pre.some((p) => p.trim())) || hits[0]);
         // fundi ndryshon? provo leximin e ditës së javës me të njëjtin fund (gabim shkrimi në referencë)
-        if (h && ref.end != null && endOf(h.it.ref) !== ref.end) { const w = byWeek(items, ref, desc); if (w && endOf(w.it.ref) === ref.end) return ok(w); }
+        // ose leximi i ditës së javës që s'ka vargje te titulli (p.sh. e Diela e të Gjithë Shenjtorëve, jo 4 shtatori me të njëjtin fillim)
+        if (h && ref.end != null && endOf(h.it.ref) !== ref.end) { const w = byWeek(items, ref, desc); if (w && (endOf(w.it.ref) === ref.end || !w.st || (w.st.c === ref.c && w.st.v === ref.v))) return ok(w); }
         return h;
       }
     }
@@ -122,17 +124,22 @@
     const dd = (ref && ref.date) || day;
     if (dd) {
       const tag = new RegExp("^" + dd.d + " " + MONTHS[dd.m - 1].slice(0, 4));
-      const hits = items.filter((x) => tag.test(x.t) && (!ref || !x.book || x.book === ref.book) && (!ref || !x.st || ref.v == null || x.st.c === ref.c));
+      // edhe vargu i fillimit duhet të përputhet: 5 shtatori (Mt. 23:29) s'është leximi i së shtunës (Mt. 23:1)
+      const hits = items.filter((x) => tag.test(x.t) && (!ref || !x.book || x.book === ref.book) && (!ref || !x.st || ref.v == null || (x.st.c === ref.c && x.st.v === ref.v)));
       const lit = hits.find((x) => /liturgji/.test(x.t)) || hits.find((x) => !/mengjesor/.test(x.t));
-      if (lit) return ok(lit);
+      // titulli i ditës pa vargje s'mund të verifikohet: kur Tipikoja jep leximin e ditës së javës, ai ka përparësi (6 korrik ≠ Shën Asti)
+      if (lit) { const w = !lit.st && byWeek(items, ref, desc); return ok(w || lit); }
     }
     const w = byWeek(items, ref, desc);
     return w ? ok(w) : null;
   }
   const endOf = (r) => { const m = String(r || "").match(/(\d+)\D*$/); return m ? +m[1] : null; };
+  // pa referencën biblike («Jn. 3:22-33») dhe pa datat («13 nëntor»): numrat e tyre s'janë numra jave
+  const REF_TAIL = /(?:^|[\s(–-])(?:[1-3]\s?)?[A-ZÇË][a-zçë]{0,6}\.?\s*:?\s*\d+(?:\s*[:.]\s*-?\s*\d+)?[^()]*$/;
+  const DATE_RE = /\b\d{1,2}\s+(?:janar|shkurt|mars|prill|maj|qershor|korrik|gusht|shtator|tetor|nentor|dhjetor)\b/g;
   function byWeek(items, ref, desc) {
     // 3) dita e javës + numri i javës brenda ciklit
-    const d = norm(desc);
+    const d = norm(String(desc || "").replace(REF_TAIL, "")).replace(DATE_RE, " ");
     const wd = weekday(d);
     let wn = weekNum(d);
     // të dielat: numri i së dielës sipas referencës (Tipikoja mund ta zhvendosë ciklin)
@@ -140,9 +147,29 @@
       const k = SUN[ref.book].findIndex((r) => r && r[0] === ref.c && Math.abs(r[1] - ref.v) <= 1);
       if (k > 0) wn = k;
     }
+    // Java e Ndritshme: «e Mërkurën e Ndritshme» (Ungjilli), «E Mërkura e Thomait» (Apostulli)
+    if (wd > 0 && /ndritshm/.test(d)) {
+      const b = items.find((x) => weekday(x.t) === wd && /ndritshm|\be thomait\b/.test(x.t) && !/^shih/i.test(x.it.ref || "") && (!ref || !x.book || x.book === ref.book));
+      if (b) return b;
+    }
+    // «i së dielës para Lartësimit», «i së shtunës pas Theofanisë»: titulli i librit me të njëjtin emër
+    const nm = d.match(/\b(dieles|shtunes)\s+(para|pas)\s+(?:se\s+|te\s+)?(theofanis|lartesimit)/);
+    if (nm) {
+      const t = new RegExp("\\b" + (nm[1] === "dieles" ? "dielen" : "shtunen") + "\\s+" + nm[2] + "\\s+(?:se\\s+|te\\s+)?" + nm[3]);
+      const b = items.find((x) => t.test(x.t) && !/^shih/i.test(x.it.ref || "") && (!ref || !x.book || x.book === ref.book));
+      if (b) return b;
+    }
+    // Java e Djathëngrënies: «i së martës së të Lidhurit të Djathit»
+    if (wd >= 0 && /djath/.test(d)) {
+      const b = items.find((x) => weekday(x.t) === wd && /djath/.test(x.t) && !/^shih/i.test(x.it.ref || "") && (!ref || !x.book || x.book === ref.book));
+      if (b) return b;
+    }
     if (wd >= 0 && wn > 0) {
       const cyc = /lluka/.test(d) ? /llukait/ : /matthe/.test(d) ? /matthe/ : /joan/.test(d) ? /joan/ : /markut/.test(d) ? /markut/ : /vepra/.test(d) ? /vepra/ : /letra/.test(d) ? /periudha/ : null;
-      const pool = items.filter((x) => (!cyc || cyc.test(x.sec)) && (!ref || !x.book || x.book === ref.book));
+      // java e Kreshmës numërohet më vete: «e diela e 3-të e Kreshmës» s'është «e diela e 3-të» e Pashkës
+      const lent = /kreshm/.test(d);
+      // (e hëna dhe e marta e javës së 1-rë të Llukait janë te kapitulli i Mattheut në libër)
+      const pool = items.filter((x) => (!cyc || cyc.test(x.sec) || (ref && x.book && x.book === ref.book && cyc.test(norm(x.it.ref || "")))) && (!ref || !x.book || x.book === ref.book) && /kreshm/.test(x.t) === lent);
       return pool.find((x) => weekday(x.t) === wd && weekNum(x.t) === wn) || null;
     }
     return null;
@@ -328,7 +355,8 @@
     const christmasContinuation = verifiedWindow && date.getDate() === 24 && lit >= 0 && blocks[lit+1]?.t === "h" && /^E SHËN VASILIT TË MADH$/i.test(blocks[lit+1].x.trim());
     const end = lit >= 0 ? blocks.findIndex((b, i) => i > lit + (christmasContinuation ? 1 : 0) && b.t === "h") : -1;
     const part = lit >= 0 ? blocks.slice(lit + 1, end > 0 ? end : undefined) : blocks;
-    const text = part.filter((b) => b.t !== "h").map((b) => b.x).join(" ").replace(/(\w)- (\w)/g, "$1$2");
+    // fjalët e ndara në fund të rreshtit («PËRLËSHO- RET») bashkohen; vargjet «12:1- 10» mbeten 12:1-10 (jo «12:110»)
+    const text = part.filter((b) => b.t !== "h").map((b) => b.x).join(" ").replace(/(\p{L})- (\p{L})/gu, "$1$2").replace(/(\d)- (\d)/g, "$1-$2");
     const head = blocks.filter((b) => b.t === "fast").map((b) => b.x).join(" ");
     const tone = toneOf(head);
     const day = { d: date.getDate(), m: date.getMonth() + 1 };
@@ -366,7 +394,31 @@
       }
       (isG ? out.gospel : out.apostle).push(r);
     }
+    // Pashka dhe Java e Madhe: Tipikoja dërgon te «Libri i Javës së Madhe», leximet merren nga Apostulli dhe Ungjilli
+    const off = Math.round((new Date(date.getFullYear(), date.getMonth(), date.getDate(), 12) - pascha(date.getFullYear())) / 864e5);
+    if (off === 0 || ((off === -3 || off === -1) && !out.apostle.length && !out.gospel.length)) {
+      const take = (bk, test, ref, isG) => { const x = index(bk).find((y) => test(y.t) && !/^shih/i.test(y.it.ref || "")); return x ? { desc: "", ref, book: x.book, item: x.it, section: x.s, pre: isG ? undefined : goodPre(x.it.pre) } : null; };
+      const pa = off === 0 ? take(ap, (t) => /pashk/.test(t) && /diel/.test(t), "Vep. 1:1-8") : null;
+      const pg = off === 0 ? take(ug, (t) => /pashk/.test(t) && /liturgji/.test(t), "Jn. 1:1-17", true)
+        : off === -3 ? take(ug, (t) => /enjten e madhe/.test(t) && /liturgji/.test(t), "Mt. 26:2-20; Jn. 13:3-17; Mt. 26:21-39; Llk. 22:43-45; Mt. 26:40-27:2", true)
+        : take(ug, (t) => /shtunen e madhe/.test(t) && /liturgji/.test(t), "Mt. 28:1-20", true);
+      if (pa) out.apostle = [pa];
+      if (pg) out.gospel = [pg];
+    }
+    // Triodi dhe Pentikostari: kur s'u gjet asnjë tekst, merret ungjilli i ditës sipas largësisë nga Pashka
+    const TRI = { "-56": /mishndalimit/, "-43": /shtunen e javes se pare te kreshmes/, "-42": /dielen e pare te kreshmes/, "24": /mespentikost/, "35": /te verbrit.*liturgji/, "49": /pentikostise.*liturgji/, "55": /shtunen pas pentikost/ };
+    if (TRI[off]) for (const g of out.gospel) {
+      if (g.item) continue;
+      const x = index(ug).find((y) => TRI[off].test(y.t) && !/^shih/i.test(y.it.ref || "") && (!g.book || y.book === g.book));
+      if (x) { g.item = x.it; g.section = x.s; }
+    }
     return out.apostle.length || out.gospel.length ? out : null;
+  }
+  // Pashka orthodhokse (kalendari julian → gregorian), si Fast.pascha te app.js
+  function pascha(y) {
+    const a = y % 4, b = y % 7, c = y % 19, d = (19 * c + 15) % 30, e = (2 * a + 4 * b - d + 34) % 7;
+    const m = Math.floor((d + e + 114) / 31), day = ((d + e + 114) % 31) + 1;
+    return new Date(y, m - 1, day + 13, 12);
   }
 
   // Mbrëmësorja e së kremtes ka «LEXIMET biblike» (Profecitë)

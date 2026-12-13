@@ -12810,6 +12810,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     if (!dStr) { mainPane.innerHTML = emptyMain(); setMode("list"); return; }
     const m = +mStr, d = +dStr, day = await sxDay(m, d);
     if (!day) { mainPane.innerHTML = emptyMain(); setMode("list"); return; }
+    // në vit jo të brishtë, shenjtorët e 29 shkurtit (Shën Kasiani) kujtohen më 28 shkurt
+    const yy = now.getFullYear(), feb29 = m === 2 && d === 28 && !(yy % 4 === 0 && (yy % 100 !== 0 || yy % 400 === 0)) ? await sxDay(2, 29).catch(() => null) : null;
     const prev = new Date(2024, m - 1, d - 1), next = new Date(2024, m - 1, d + 1);   // 2024: viti me 29 shkurt
     const isToday = now.getMonth() + 1 === m && now.getDate() === d;
     mainPane.innerHTML = `
@@ -12829,6 +12831,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
             default: return `<p class="sx-p">${esc(b.x)}</p>`;
           }
         }).join("")}</div>
+        ${feb29 ? `<div class="sx-body"><h3 class="sx-h" data-h="29 ${MUAJ_G[1]}">29 ${MUAJ_G[1]}</h3>${feb29.blocks.map((b) => b.t === "h" ? `<h3 class="sx-h" data-h="${esc(b.x)}">${esc(b.x)}</h3>` : `<p class="${b.t === "intro" ? "sx-intro" : b.t === "li" ? "sx-li" : b.t === "end" ? "sx-end" : "sx-p"}">${esc(b.x)}</p>`).join("")}</div>` : ""}
         <nav class="pager">
           <a class="btn" href="#/sinaksari/${prev.getMonth() + 1}/${prev.getDate()}">${icon("back")} ${prev.getDate()} ${MUAJ_G[prev.getMonth()].slice(0, 3)}</a>
           <a class="btn" href="#/sinaksari/${next.getMonth() + 1}/${next.getDate()}">${next.getDate()} ${MUAJ_G[next.getMonth()].slice(0, 3)} <svg style="transform:scaleX(-1)"><use href="#i-back"/></svg></a>
