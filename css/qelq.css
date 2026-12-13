@@ -307,3 +307,5 @@ i.fx-liquid { display: none !important; }
 .fam-bar, .seg { -webkit-mask-image: none !important; mask-image: none !important; }
 .adm-panel { padding-left: 0 !important; padding-right: 0 !important; }
 }
+
+@media (max-width: 352px) { html:not(#x) body .fk3 b { letter-spacing: -.2px; font-size: 94%; } }
