@@ -39,7 +39,7 @@
   function spent(list, pid) {
     if (!Array.isArray(list) || !list.length || !pid) return;
     const l = outAll(pid);
-    list.forEach((c) => { if (c && +c.at > 0 && !l.some((x) => x.at === +c.at)) { const o = { for: String(c.for || ""), at: +c.at, kind: KIND(c.kind), out: +c.at + MS }; if (c.d === "s") o.d = "s"; if (c.why) o.why = String(c.why); l.unshift(o); } });
+    list.forEach((c) => { if (c && +c.at > 0 && !l.some((x) => x.at === +c.at)) { const o = { for: String(c.for || ""), at: +c.at, kind: KIND(c.kind), out: +c.at + MS }; if (c.d === "s") o.d = "s"; if (c.k) o.k = c.k; if (c.why) o.why = String(c.why); l.unshift(o); } });
     put("candlesOut." + pid, l.sort((a, b) => b.out - a.out).slice(0, OUT_ALL_MAX));
   }
 
@@ -126,13 +126,6 @@
   let S = null;   // gjendja e faqes së hapur
 
   /* ---------- pamja ---------- */
-  function sizes(n, tiers) {
-    const one = tiers === 1 && n === 1;
-    let h = one ? 236 : n <= 3 ? 172 : n <= 6 ? 146 : 122;
-    if (tiers === 2) h = Math.round(h * (one ? 1 : 0.8));
-    const w = clamp(Math.round(h / 8.6), 12, 28);
-    return { h, w, gap: n <= 1 ? 0 : clamp(Math.floor((300 - n * (w + 8)) / (n - 1)), 4, 30) };
-  }
   function seedRnd(at) { const s = Math.floor(at / 1000) % 100000; return (k) => (Math.sin(s * 9301 + k * 49297) + 1) / 2 % 1; }
   /* kandilarët: manualioni i të gjallëve (tavë e rrumbullakët mbi kolonë) dhe kanuni i të fjeturve (tavolinë e ulët me kryq); një SVG për secilin */
   const mkSlots = (cx, rows) => { const o = []; rows.forEach(([y, dxs, row]) => dxs.forEach((dx) => o.push({ x: cx + dx, y, row, a: Math.abs(dx) }))); return o.sort((a, b) => a.a - b.a || b.row - a.row); };
@@ -151,7 +144,6 @@
       <pattern id="qg${k}" width="5" height="4" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".55" fill="#fff6dc" fill-opacity=".35"/><circle cx="3.4" cy="2.8" r=".6" fill="#4a3210" fill-opacity=".4"/></pattern></defs>`;
     const holes = (pts || []).map((p) => `<ellipse cx="${p.x}" cy="${p.y}" rx="3.4" ry="1.5" fill="#2e1e0a" fill-opacity=".8"/><ellipse cx="${p.x}" cy="${p.y + 1.3}" rx="3.2" ry="0.7" fill="#fff0c4" fill-opacity=".22"/>`).join("");
     const sand = (pts) => `<polygon points="${pts}" fill="url(#qs${k})"/><polygon points="${pts}" fill="url(#qg${k})"/>`;
-    const sh1 = (shape) => shape.replace("/>", ` ${B}/>`);
     let body;
     if (k === "gjalle") {
       body = `<ellipse cx="100" cy="266" rx="92" ry="5" fill="url(#qh${k})"/>
@@ -195,7 +187,7 @@
     const nd = c.ghost || cls.includes("unlit") ? 0 : Math.min(3, 1 + Math.floor(burn * 3));
     const drips = Array.from({ length: nd }, (_, k) => `<i class="qr-drip ${r(k) < 0.5 ? "l" : "r"}" style="--len:${(3 + r(k + 9) * (3 + burn * 13)).toFixed(0)}px;--y:${(r(k + 17) * 2).toFixed(1)}px"></i>`).join("");
     const who = c.ghost ? "Ndiz qirin" : labelW(c);
-    return `<button type="button" class="qr-c ${cls}${c.kind === "fjetur" ? " dead" : ""}${c.d === "s" ? " sm" : " pm"}" data-at="${c.ghost ? "ghost" : c.at}" style="--h:${sz.h}px;--w:${sz.w}px;--burn:${burn.toFixed(4)};--lean:${sz.lean}deg;left:${sz.left}px;bottom:${sz.bottom}px;z-index:${sz.z}" aria-label="${S.H.esc(who)}">
+    return `<button type="button" class="qr-c ${cls}${c.kind === "fjetur" ? " dead" : ""}${c.d === "s" ? " sm" : " pm"}${/^[a-z]{3,12}$/.test(c.k || "") ? " k-" + c.k : ""}" data-at="${c.ghost ? "ghost" : c.at}" style="--h:${sz.h}px;--w:${sz.w}px;--burn:${burn.toFixed(4)};--lean:${sz.lean}deg;left:${sz.left}px;bottom:${sz.bottom}px;z-index:${sz.z}" aria-label="${S.H.esc(who)}">
       <span class="qr-body"><span class="qr-wax"></span>${drips}<i class="qr-drop"></i></span></button>`;
   }
   // qirinjtë që mbaruan së djeguri kalojnë te të shuarit para se app.js t'i heqë nga lista
@@ -310,6 +302,7 @@
     box.innerHTML = `
       <section class="qr">
         <div class="qr-today" hidden></div>
+        <div class="qr-lamp"></div>
         <div class="qr-stage" id="qrStage" data-artwork>
           <div class="qr-amb" aria-hidden="true"></div>
           <div class="qr-tiers"></div>
@@ -329,6 +322,7 @@
           <p class="qr-chips-t">Qëllimi</p>
           <div class="qr-why" role="group" aria-label="Qëllimi">${whyHTML(null)}</div>
           <div class="qr-dsg" role="radiogroup" aria-label="Lloji i qiririt">${dsgHTML()}</div>
+          <div class="qr-skin"></div>
           <button class="btn primary qr-go" type="submit">${H.icon("candle")}<span>Ndiz qirin</span></button>
           <p class="qr-note">Digjet 24 orë.${window.FSCoins ? ` · <a class="qr-shop" href="#/dyqani">Dyqani</a>` : ""}</p>
         </form>
@@ -355,6 +349,7 @@
     renderChips(kind);
     renderLog();
     wire();
+    try { if (window.FSArg) FSArg.mountQiri(box); } catch (e) { /* */ }
     return true;
   }
 
@@ -508,6 +503,7 @@
     const { H } = S, all = H.store.get("candles." + S.pid, []);
     const rec = { for: names, at: Date.now(), kind: KIND(kind), d: (design || S.design) === "s" ? "s" : "p" };
     if (why) rec.why = why;
+    try { if (window.FSArg) { const k = rec.d === "p" ? FSArg.candleSkin() : ""; if (k) rec.k = k; setTimeout(() => FSArg.act("qiri"), 0); } } catch (e) { /* */ }
     all.unshift(rec);
     H.store.set("candles." + S.pid, all);
     if (!keep) {
@@ -536,7 +532,7 @@
     if (f.key === "ghost") {   // qiriri i parë: ruhet në çastin e ndezjes, me emrat e shkruar
       const rec = saveNew(S.H.names(S.draft ? S.draft.value : "").join(", ").slice(0, 4000), S.H.kind(), S.why);
       S.flames.delete("ghost"); f.key = String(rec.at); f.el.dataset.at = rec.at; S.flames.set(f.key, f);
-      f.el.classList.remove("ghost"); S.ghost = false; S.stage.classList.remove("qr-empty");
+      f.el.classList.remove("ghost"); S.ghost = false; S.stage.classList.remove("qr-empty"); if (/^[a-z]{3,12}$/.test(rec.k || "")) f.el.classList.add("k-" + rec.k);
       f.el.setAttribute("aria-label", labelW(rec));
     }
     S.pending.delete(+f.key);
@@ -1067,7 +1063,7 @@
         // ruhet menjëherë; qiri-ndezësi afrohet vetë
         const rec = saveNew(names, H.kind(), S.why);
         S.flames.delete("ghost"); f.key = String(rec.at); f.el.dataset.at = rec.at; S.flames.set(f.key, f);
-        f.el.classList.remove("ghost"); S.ghost = false; S.stage.classList.remove("qr-empty");
+        f.el.classList.remove("ghost"); S.ghost = false; S.stage.classList.remove("qr-empty"); if (/^[a-z]{3,12}$/.test(rec.k || "")) f.el.classList.add("k-" + rec.k);
         S.live = H.list().slice().sort((a, b) => a.at - b.at);
         renderList();
         armTaper(f, false); setTimeout(autoLight, 450);

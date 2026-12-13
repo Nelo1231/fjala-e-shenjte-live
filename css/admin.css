@@ -89,7 +89,6 @@ html[data-theme="dark"] .adm-q input, html[data-theme="dark"] .adm-form input, h
 
 /* lajmet tona: kartat te Kisha dhe artikulli në ekran të plotë */
 .adm-news { margin: 6px 0 10px; }
-.adm-nl { display: grid; gap: 10px; }
 .adm-nc { display: flex; gap: 12px; align-items: stretch; padding: 10px; border-radius: 26px; text-decoration: none; color: inherit;
   background: var(--ax-glass, rgba(255, 255, 255, .75)); box-shadow: 0 14px 26px -20px rgba(30, 22, 16, .6); }
 html[data-theme="dark"] .adm-nc { background: var(--ax-glass-dark, rgba(40, 46, 48, .9)); }
@@ -237,3 +236,9 @@ html body .adm-f, html body .adm-ik-n { grid-template-columns: minmax(0, 1fr); m
 html body .adm-f input, html body .adm-ik-n input, html body [class*="adm-"] label > input, html body [class*="adm-"] label > select, html body [class*="adm-"] label > textarea { min-width: 0; max-width: 100%; box-sizing: border-box; }
 html body .adm-f2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 232px), 1fr)); }
 @media (max-width: 420px) { html body .adm-ik-n input { font-size: 12.5px; padding-left: 7px; padding-right: 5px; letter-spacing: -.1px; } }
+
+html body .adm-ik-sel { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr)); gap: 8px; }
+html body .adm-ik-one { display: grid; gap: 4px; min-width: 0; }
+html body .adm-ik-one .adm-ik-sm { width: 100%; }
+html body .adm-ik-one .adm-ik-sm img { width: 100%; aspect-ratio: 3 / 4; object-fit: contain; }
+html body .adm-ik-t { min-width: 0; max-width: 100%; box-sizing: border-box; font-size: 13px; padding: 6px 8px; }

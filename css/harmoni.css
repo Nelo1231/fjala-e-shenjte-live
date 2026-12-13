@@ -1,0 +1,26 @@
+/* ---------- Harmonizimi përfundimtar (ngarkohet i fundit): vetëm njësim, pa ridizajn ---------- */
+
+/* Dyqani › Ngjyrat e kremtimit: pamja e vogël e temës mbetet brenda rreshtit (pa korniza .th-dot dilte në krye të faqes) */
+.arg-pv .th-pv.arg-th { position: relative; display: block; flex: none; overflow: hidden; border-radius: 12px; background: var(--b);
+  border: 1px solid rgba(0, 0, 0, .16); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 6px 12px -8px rgba(0, 0, 0, .5); }
+.arg-pv .th-pv.arg-th em { left: 5px; right: 5px; top: 22px; height: 18px; border-radius: 5px; }
+.arg-pv .th-pv.arg-th s { left: 5px; right: 5px; top: 45px; }
+.arg-pv .th-pv.arg-th u { position: absolute; right: 5px; bottom: 5px; width: 10px; height: 10px; border-radius: 50%; text-decoration: none;
+  background: radial-gradient(circle at 32% 28%, #fff9 0, var(--g) 35%, color-mix(in srgb, var(--g) 55%, #000) 100%); }
+
+/* «E jotja»: e lexueshme mbi kartat e errëta dhe të çelëta */
+.arg-own { color: color-mix(in srgb, currentColor 40%, #58b86a); }
+
+/* Monedhat: dy butonat krah për krah, si te «Arritjet e mia» */
+.cn-hero .arg-hb { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+.cn-hero .arg-hb .btn { margin-top: 0; }
+
+/* telefonat e ngushtë (≤360 px) */
+@media (max-width: 360px) {
+  .adm-tile { padding: 10px; gap: 8px; }
+  .adm-sym { width: 36px; height: 36px; border-radius: 12px; }
+  .adm-sym svg { width: 19px; height: 19px; }
+  html body .adm-tx b { font-size: 13.5px; }
+  html body .adm-tx small { font-size: 11.5px; }
+  .today-card .py-gt b { font-size: 12.2px !important; }
+}

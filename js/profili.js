@@ -281,6 +281,7 @@
         </div>
       </section>
       <div class="pf-list">
+        ${window.FSArg ? `<a class="pf-row" href="#/arritjet"><span class="pf-row-ic">${svg("i-check")}</span><span class="pf-row-l">Arritjet e mia</span><i class="pf-row-ch" aria-hidden="true">›</i></a>` : ""}
         ${window.FSCoins ? `<a class="pf-row" href="#/monedhat"><span class="pf-row-ic">${FSCoins.coin()}</span><span class="pf-row-l">Monedhat</span>${FSCoins.chip({ tag: "span" })}</a>` : ""}
         <a class="pf-row" href="#/cilesimet/leximi"><span class="pf-row-ic">${svg("i-download")}</span><span class="pf-row-l">Ruaj / Rikthe leximin</span><i class="pf-row-ch" aria-hidden="true">›</i></a>
         ${(() => { try { return H.authorOK && H.authorOK() ? `<a class="pf-row admin" href="#/autori-admin"><span class="pf-row-ic">${svg("i-gear")}</span><span class="pf-row-l">Paneli i Adminit</span><i class="pf-row-ch" aria-hidden="true">›</i></a>` : ""; } catch (e) { return ""; } })()}

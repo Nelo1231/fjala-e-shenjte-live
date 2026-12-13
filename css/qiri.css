@@ -9,30 +9,6 @@
 .qr-amb { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; will-change: opacity;
   background: radial-gradient(75% 60% at 50% 62%, rgba(255, 166, 72, .36), rgba(255, 120, 40, .1) 55%, transparent 78%); }
 .qr-cv { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
-.qr-tiers { position: relative; z-index: 1; }
-.qr-tier { position: relative; padding-top: var(--fl, 60px); }
-/* kandilari i të gjallëve: tavë e rrumbullakët mbi një këmbë; të fjeturit: kutia me rërë poshtë */
-.qr-tier.live .qr-tray { width: min(calc(100% + 4px), var(--rw, 220px)); margin-left: auto; margin-right: auto; }
-.qr-tier.live .qr-tray::after { content: ""; position: absolute; left: 50%; top: 100%; width: 14px; height: 16px; margin-left: -7px; z-index: -1;
-  background: linear-gradient(90deg, #5a3d12, #c99b4c 45%, #7a5720); }
-.qr-tier.live:last-child .qr-tray::after { height: 10px; }
-.qr-tier + .qr-tier { margin-top: 4px; }
-.qr-row { position: relative; z-index: 1; display: flex; justify-content: center; align-items: flex-end; gap: var(--gap, 18px); padding: 0 8px; }
-
-/* tava prej bronzi me rërë; qirinjtë ngulen në rërë */
-.qr-tray { position: relative; z-index: 2; height: 34px; margin: -13px -2px 0; border-radius: 50% 50% 8px 8px / 12px 12px 8px 8px;
-  background:
-    radial-gradient(circle at 30% 40%, rgba(255, 250, 230, .16) 0 .8px, transparent 1.3px) 0 0 / 6px 5px,
-    radial-gradient(circle at 70% 70%, rgba(60, 35, 10, .25) 0 .8px, transparent 1.3px) 0 0 / 7px 6px,
-    linear-gradient(#e2c78f, #c3a066 18%, #a98345 30%, #b78e3e 31%, #d8b065 40%, #8a6223 72%, #5a3d12);
-  box-shadow: 0 12px 20px -8px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 240, 200, .55); }
-.qr-tray span { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font: 600 10.5px/1 var(--font-cap, serif);
-  letter-spacing: .16em; text-transform: uppercase; color: rgba(52, 30, 6, .72); text-shadow: 0 1px 0 rgba(255, 232, 180, .45); pointer-events: none; }
-.qr-tier.dead .qr-tray { background:
-    radial-gradient(circle at 30% 40%, rgba(255, 255, 255, .12) 0 .8px, transparent 1.3px) 0 0 / 6px 5px,
-    radial-gradient(circle at 70% 70%, rgba(20, 15, 10, .3) 0 .8px, transparent 1.3px) 0 0 / 7px 6px,
-    linear-gradient(#bdb19a, #9d907a 18%, #85765f 30%, #8a7448 31%, #a88d58 40%, #6b5428 72%, #3e2c10); }
-
 /* qiriri prej dylli bletësh: digjet nga maja, trupi shkurtohet sipas kohës */
 .qr-c { position: relative; flex: none; display: flex; align-items: flex-end; justify-content: center; width: calc(var(--w) + 8px); height: calc(var(--h) + 2px);
   margin: 0; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
@@ -59,13 +35,7 @@
 .qr-c:nth-child(3n) .qr-drop { animation-delay: -11s; }
 @keyframes qrDrop { 0%, 55% { opacity: 0; transform: translateY(0) scale(.3); } 63% { opacity: 1; transform: translateY(1px) scale(1, 1.1); }
   72% { transform: translateY(4px) scale(.95, 1.25); } 95% { opacity: 1; transform: translateY(calc(var(--h) * .28)) scale(.85, 1.35); } 100% { opacity: 0; transform: translateY(calc(var(--h) * .31)) scale(.6); } }
-.qr-c.new { animation: qrPlant .5s cubic-bezier(.2, .9, .3, 1.15) both; }
 @keyframes qrPlant { from { transform: translateY(-34px); opacity: 0; } }
-.qr-c.dead .qr-wax { filter: drop-shadow(0 5px 6px rgba(0, 0, 0, .5)) saturate(.82) brightness(.93); }
-.qr-c.spent { height: auto; }
-.qr-tier.quiet { padding-top: 34px; }
-.qr-c.spent .qr-wax { filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .5)) brightness(.78) saturate(.8); }
-.qr-c.ghost .qr-wax, .qr-c.unlit .qr-wax { filter: drop-shadow(0 5px 6px rgba(0, 0, 0, .5)) brightness(.82); }
 .qr-stage.qr-empty .qr-c.ghost { animation: qrWait 3.2s ease-in-out infinite; }
 @keyframes qrWait { 50% { transform: translateY(-2px); } }
 
@@ -275,8 +245,6 @@
 .qs-lbl { margin: 12px 0 14px; min-height: 2.5em; max-width: 100%; text-align: center; font: 600 12.5px/1.25 var(--font-cap, serif); font-variant: small-caps; letter-spacing: .05em;
   color: #f7e6b8; text-shadow: 0 1px 2px rgba(0, 0, 0, .9), 0 0 10px rgba(0, 0, 0, .7); }
 .qs-lbl i { font-style: normal; color: #ffd27a; font-weight: 700; }
-.qs.dead .qs-lbl { color: #ece4f2; }
-.qs.dead .qs-lbl i { color: #d9c8f0; }
 
 /* qiri i hollë prej dylli: i pjerrët, pikat vetëm pranë majës */
 .qr-c { position: absolute; width: calc(var(--w) + 16px); height: calc(var(--h) + 2px); }

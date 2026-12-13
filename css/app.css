@@ -1781,3 +1781,7 @@ html:not(#x) body .sp-way:has(.sp-steps.many) .sp-steps { grid-column: 1 / -1; }
   content: " ";
   white-space: pre-wrap;
 }
+/* «Rruga ime sot»: 4 hapat e zakonshëm në një rresht, fjala s'thyhet kurrë në mes */
+html:not(#x) body .sp-steps:not(.many) .sp-step { padding-left: 0; padding-right: 0; }
+html:not(#x) body .sp-steps:not(.many) .sp-step span { display: block; max-width: none; white-space: nowrap; overflow: visible; overflow-wrap: normal; font-size: clamp(9px, 2.75vw, 11.5px); letter-spacing: 0; }
+html:not(#x) body .sp-steps.many .sp-step span { overflow-wrap: break-word; }

@@ -359,9 +359,17 @@
     }
     let bundledP = null;   // kopja që erdhi me APK-në
     const bundledM = () => bundledP || (bundledP = (async () => (await readManifest("content-version.json", 5000)) || (await readManifest("data/versions.json", 5000)))());
-    async function remoteM() {
-      const B = baseUrl(), t = Math.floor(Date.now() / 60e3);
-      return (await readManifest(`${B}/content-version.json?t=${t}`, 8000)) || (await readManifest(`${B}/data/versions.json?t=${t}`, 8000));
+    // depoja pa manifest (404 te të dy): nuk pyetet sërish për 1 orë, që hapja të mos mbushet me 404
+    async function remoteM(force) {
+      const B = baseUrl(), t = Math.floor(Date.now() / 60e3), MK = "fs.otd.miss";
+      let miss = null; try { miss = JSON.parse(localStorage.getItem(MK) || "null"); } catch (e) { /* */ }
+      if (!force && miss && miss.b === B && Date.now() - miss.at < 60 * 60e3) return null;
+      let n404 = 0;
+      const rd = async (u) => { const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 8000);
+        try { const r = await fetch(u, { cache: "no-store", credentials: "omit", signal: ctl.signal }); if (r.status === 404) n404++; if (!r.ok) return null; return norm(await r.json()); } catch (e) { return null; } finally { clearTimeout(tm); } };
+      const m = (await rd(`${B}/content-version.json?t=${t}`)) || (await rd(`${B}/data/versions.json?t=${t}`));
+      try { if (m) localStorage.removeItem(MK); else if (n404 === 2) localStorage.setItem(MK, JSON.stringify({ b: B, at: Date.now() })); } catch (e) { /* */ }
+      return m;
     }
     // vë në punë një tekst (v) ose kthen kopjen e APK-së (v = null)
     function activate(name, v, h, ver) {
@@ -470,7 +478,7 @@
         await ready;
         if (!navigator.onLine) return force ? done("offline") : "offline";
         if (!force && Date.now() - (+META.at || 0) < 15 * 60e3) return "recent";
-        const remote = await remoteM(); if (!remote) return done("fail");
+        const remote = await remoteM(force); if (!remote) return done("fail");
         metaSet("at", Date.now());
         const bundled = await bundledM();
         let got = 0, bad = 0;
@@ -717,7 +725,7 @@
     const arr = Array.isArray(p) ? p : [p];
     try {
       if (android && android.haptic) { android.haptic(JSON.stringify(arr), strong ? 255 : 160); return; }
-      if (navigator.vibrate) navigator.vibrate(arr);
+      if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(arr);   // pa prekje: shfletuesi e bllokon e shkruan gabim
     } catch (e) { /* */ }
   }
   function longPress(el, fn, ms = 550) {
@@ -4765,13 +4773,13 @@ function pickPhoto(it) {
     ["x", "Paraklisi i Madh i Hyjlindëses"], ["x", "Agripnia"], ["x", "Himni Akathist"], ["x", "Bekimi i Ujit"], ["x", "Shërbesa e Përshpirtjes"], ["x", "Tjetër"]];
   let pgA = store.get("pga.cache", null);
   async function pgaLoad(force) {
-    if (pgA && pgA._at && !force && Date.now() - pgA._at < 60e3) return pgA;
+    if (pgA && pgA._at && !force && Date.now() - pgA._at < (pgA._none ? 20 * 60e3 : 60e3)) return pgA;   // skedari që s'ekziston ende: 20 min pa pyetur
     try {
       const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
       const r = await fetch(`${LIVE_BASE}${PGA_FILE}?t=${Date.now()}`, { cache: "no-store", signal: ctl.signal });
       clearTimeout(tm);
       let j = null;
-      if (r.status === 404) j = { items: [] }; else if (r.ok) j = await r.json();
+      if (r.status === 404) j = { items: [], _none: true }; else if (r.ok) j = await r.json();
       if (j && Array.isArray(j.items)) { pgA = j; pgA._at = Date.now(); store.set("pga.cache", pgA); }
     } catch (e) { /* pa rrjet: mbetet kopja e fundit */ }
     return pgA || { items: [] };
@@ -4861,10 +4869,14 @@ function pickPhoto(it) {
   const auNewer = (a, b) => !b || !b.updated || (a && a.updated && a.updated >= b.updated);
   function auSetIdx(j) { if (!j || !Array.isArray(j.items)) return; auIdx = j; auLs("fsa.idx", j); }
   function auSetNd(j) { if (!j || !Array.isArray(j.items)) return; auNd = j; auLs("fsa.nd", j); auApply(); }
-  async function auFetch(path, ms) {
+  // lista/ndryshimet që s'ekzistojnë ende (404) nuk pyeten sërish për 20 minuta, përveç kur kërkohet me forcë
+  async function auFetch(path, ms, force) {
+    const MK = path === AU_IDX || path === AU_ND ? "fs.au.miss." + path : "";
+    try { if (MK && !force && Date.now() - (+localStorage.getItem(MK) || 0) < 20 * 60e3) return { items: [], _none: true }; } catch (e) { /* */ }
     const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms || 8000);
     try {
       const r = await fetch(`${LIVE_BASE}${path}?t=${Date.now()}`, { cache: "no-store", signal: ctl.signal });
+      if (MK) try { if (r.status === 404) localStorage.setItem(MK, String(Date.now())); else localStorage.removeItem(MK); } catch (e) { /* */ }
       if (r.status === 404) return { items: [], _none: true };
       return r.ok ? await r.json() : null;
     } catch (e) { return null; } finally { clearTimeout(tm); }
@@ -4873,7 +4885,7 @@ function pickPhoto(it) {
   async function auSync(force) {
     if (!force && Date.now() - auSyncAt < 60e3) return;
     auSyncAt = Date.now();
-    const [i, n] = await Promise.all([auFetch(AU_IDX), auFetch(AU_ND)]);
+    const [i, n] = await Promise.all([auFetch(AU_IDX, 0, force), auFetch(AU_ND, 0, force)]);
     let ch = false;
     if (i && Array.isArray(i.items) && (i._none ? !auIdx || !auIdx.updated : auNewer(i, auIdx)) && JSON.stringify(i.items) !== JSON.stringify(auItems())) { auSetIdx(i); ch = true; }
     if (n && Array.isArray(n.items) && (n._none ? !auNd || !auNd.updated : auNewer(n, auNd)) && JSON.stringify(n.items) !== JSON.stringify(auNdItems())) { auSetNd(n); ch = true; }
@@ -5253,7 +5265,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   setTimeout(() => {
     auCss();
     if (authorOK()) auEditSet(true);
-    auSync(true);
+    auSync();   // në hapje pa forcë: skedari që mungon (404) nuk pyetet sërish për 20 minuta
   }, 0);
 
   // ---------- Paneli: «Shto libra dhe materiale» ----------
@@ -5372,7 +5384,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
 
   async function viewAuthorProgram() {
     if (!authorOK() || !(authorOpen || auEdit)) { navReplace("#/autori"); return; }
-    const head = `<header class="page-head"><a class="back-btn" href="#/autori" aria-label="Kthehu">${icon("back")}</a><h1>Ndrysho Programin</h1></header>`;
+    const head = `<header class="page-head"><a class="back-btn" href="#/autori" aria-label="Kthehu">${icon("back")}</a><h1>Ndrysho programin</h1></header>`;
     listPane.innerHTML = head + `<div class="pg-load"><div class="spinner"></div></div>`;
     enter(listPane); setMode("list"); mainPane.innerHTML = emptyMain();
     let items = [], src = "";
@@ -5415,7 +5427,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
           <span><b>${a.op === "anulo" ? "Nuk bëhet: " : ""}${esc(a.t)}</b><small>${esc(a.ch === "tj" ? a.place || "Kishë tjetër" : PGA_CH[a.ch])}${a.ora ? " · ora " + esc(a.ora) : ""}${a.sh ? " · " + esc(a.sh) : ""}</small></span>
           ${tok ? `<button class="icon-btn small" type="button" data-pgadel="${esc(a.id)}" aria-label="Fshi">${icon("close")}</button>` : ""}</li>`).join("")}</ul></section>`).join("")
         : `<p class="muted pga-none">Asnjë ndryshim për ditët në vijim. Programi tregon shërbesat e rregullta.</p>`}
-      <a class="btn" href="#/programi">${icon("calendar")}<span>Shiko Programin</span></a>`;
+      <a class="btn" href="#/programi">${icon("calendar")}<span>Shiko programin</span></a>`;
     const f = $("#pgaF"), chS = $("#pgaCh"), svS = $("#pgaSv");
     const sync = () => {
       $(".pga-place", f).hidden = chS.value !== "tj";
@@ -5518,7 +5530,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   async function viewProgrami() {
     listPane.innerHTML = `<header class="page-head"><a class="back-btn" href="#/kisha" aria-label="Kthehu">${icon("back")}</a><h1>Programi i Kishës</h1></header><div class="pg-load"><div class="spinner"></div></div>`;
     enter(listPane); setMode("list");
-    const [L0] = await Promise.all([pgLoad().catch(() => []), load("kalendari").catch(() => null), load("tipikoja").catch(() => null), pgaLoad(true).catch(() => null)]);
+    const [L0] = await Promise.all([pgLoad().catch(() => []), load("kalendari").catch(() => null), load("tipikoja").catch(() => null), pgaLoad().catch(() => null)]);
     const L = L0.concat(pgaEvents()).sort((a, b) => (a.t || a.d) - (b.t || b.d));
     let pgSel = 0;
     let pgM = store.get("pg.m", "");
@@ -6084,6 +6096,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       const ext = /png/.test(b.type) ? "png" : /webp/.test(b.type) ? "webp" : "jpg";
       const sl = ikN(it.shenjtori || it.title || "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
       Share.download(b, `Ikona-${dayKey}${sl ? "-" + sl : ""}.${ext}`);
+      if (window.FSArg) FSArg.icon(it.file, dayKey);
       if (!window.FSAndroid) toast("U shkarkua");
       return true;
     } catch (e) { toast("S'u shkarkua"); return false; }
@@ -6140,6 +6153,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       $(".icv-img", el).style.backgroundImage = u ? `url('${u}')` : "";
       $(".icv-img", el).dataset.auFile = it.file || "";
       lkMark();
+      if (window.FSArg) FSArg.icon(it.file, dayKey);
       $(".icv-bg", el).style.backgroundImage = u ? `url('${u}')` : "";
       el.classList.remove("loading");
       const prev = cur; cur = u;
@@ -7547,7 +7561,18 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       return u.protocol === "https:" && !u.username && !u.password && !u.port && NEWS_OFFICIAL_HOSTS.has(u.hostname.replace(/^www\./, ""));
     } catch (_) { return false; }
   }
+  // çelësat e një lajmi llogariten një herë (lista rindërtohet disa herë gjatë hapjes); kthehet gjithmonë kopje, se thirrësit shtojnë çelësa
+  const pnkMemo = new Map();
+  const h53 = (s) => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+    a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+    return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); };
   function publicNewsKeys(n) {
+    const r0 = String(n.text || n.sum || ""), mk = [n.link || "", n.event_id || "", String(n.date || "").slice(0, 10), r0.length, r0.slice(0, 80), r0.slice(-80)].join("\u0001");
+    let v = pnkMemo.get(mk);
+    if (!v) { v = publicNewsKeysRaw(n); if (pnkMemo.size > 20000) pnkMemo.clear(); pnkMemo.set(mk, v); }
+    return v.slice();
+  }
+  function publicNewsKeysRaw(n) {
     const keys = [];
     try {
       const u = new URL(n.link);
@@ -7561,7 +7586,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     // teksti i normalizuar nuk është kurrë më i gjatë se origjinali: pa datë ose me tekst të shkurtër nuk ka pse llogaritet (kursen punë për mijëra lajme)
     if (raw.length >= 300 && /^\d{4}-\d\d-\d\d$/.test(d)) {
       const t = raw.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-      if (t.length >= 320) keys.push("body:" + d + ":" + t);
+      if (t.length >= 320) keys.push("body:" + d + ":" + t.length + ":" + h53(t));
     }
     return keys;
   }
@@ -14809,7 +14834,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       <div class="au-tools">
         <button class="btn" id="auUpd">${icon("refresh")}<span>Kontrollo përditësimin</span></button>
         <button class="btn" id="auCache">${icon("close")}<span>Pastro kujtesën</span></button>
-        <a class="btn primary" href="#/autori-programi">${icon("calendar")}<span>Ndrysho Programin e Kishës</span></a>
+        <a class="btn primary" href="#/autori-programi">${icon("calendar")}<span>Ndrysho programin e Kishës</span></a>
         <a class="btn primary" href="#/autori-permbajtja">${icon("book")}<span>Shto libra dhe materiale</span></a>
         <a class="btn primary" href="#/autori-admin">${icon("gear")}<span>Paneli i Adminit</span></a>
         <button class="btn primary" id="auEditGo">${icon("pen")}<span>${auEdit ? "Redakto kudo (i ndezur)" : "Redakto kudo"}</span></button>
@@ -14920,9 +14945,11 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         <p class="sp-greet">${esc(greeting())}</p>
         ${(() => { const [t, r] = spVerse(); return `<p class="sp-verse">“${esc(t)}”<small>${esc(r)}</small></p>`; })()}
         ${wayHtml}
+        ${window.FSArg ? FSArg.card() : ""}
         ${Streak.html()}
       </section>
       <a class="game-cta" href="#/kuiz"><span class="gc-ic">${icon("lyre")}</span><span><b>Argëtohu dhe mëso</b><small>${(() => { const b2 = store.get("quiz2", { gap: 0, order: 0 }); const r = Math.max(b2.gap, b2.order); return r ? "🏆 Rekordi yt: " + r + " · luaj sërish" : "Nivele · kohë · zemra · luaj tani"; })()}</small></span><i>▶</i></a>
+      <a class="game-cta shop-cta" data-tone="gold" href="#/dyqani"><span class="gc-ic"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#f3cf6b" stroke="#a87a1c" stroke-width="1.6"/><circle cx="12" cy="12" r="6.2" fill="none" stroke="#a87a1c" stroke-width=".9"/><path d="M12 7.6v8.8M9.4 9.8h5.2M10.2 13.6h3.6" stroke="#7a5510" stroke-width="1.3" stroke-linecap="round"/></svg></span><span><b>Dyqani</b><small>${(() => { try { return window.FSCoins && FSCoins.bal ? (FSCoins.free && FSCoins.free() ? "Qirinj · ikona" : "Ke " + FSCoins.bal() + " monedha · qirinj, ikona") : "Qirinj · ikona"; } catch (e) { return "Qirinj · ikona"; } })()}</small></span><i>▶</i></a>
       <h2 class="hub-h">Lutja</h2>
       <div class="doors" data-fluid-group>
         ${D("#/komboskini", icon("cross"), "Komboskini", "Lutja e Jisuit · Frymëmarrja · Drejt Lindjes · Ora Bizantine")}
@@ -17177,7 +17204,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       if (view === "lajme" || (view === "kisha" && (parts[1] === "lajmet" || parts[1] === "radio"))) { navReplace("#/kreu/lajmet"); return; }
       app.dataset.view = "read";
       listPane.onclick = null; mainPane.onclick = null;
-      const navOf = { monedhat: "pelqyerat", dyqani: "pelqyerat", pelqyerat: "pelqyerat", profili: "pelqyerat", shenime: "pelqyerat", kisha: "kisha", lajm: "kisha", postim: "kisha", seksion: "kisha", arkiv: "kisha", lajme: "kisha", gazeta: "kisha", mitropolite: "kisha", fanari: "kisha", vatikani: "kisha", gazetat: "kisha", kishat: "kisha", sherbesat: "kisha", biblioteka: "kisha", shkolla: "kisha", shpirti: "shpirti", lutja: "shpirti", fjala: "shpirti", emri: "shpirti",
+      const navOf = { monedhat: "pelqyerat", dyqani: "pelqyerat", arritjet: "pelqyerat", medaljet: "pelqyerat", albumi: "pelqyerat", pelqyerat: "pelqyerat", profili: "pelqyerat", shenime: "pelqyerat", kisha: "kisha", lajm: "kisha", postim: "kisha", seksion: "kisha", arkiv: "kisha", lajme: "kisha", gazeta: "kisha", mitropolite: "kisha", fanari: "kisha", vatikani: "kisha", gazetat: "kisha", kishat: "kisha", sherbesat: "kisha", biblioteka: "kisha", shkolla: "kisha", shpirti: "shpirti", lutja: "shpirti", fjala: "shpirti", emri: "shpirti",
         noli: "lexo", perleshoret: "lexo", diptiket: "shpirti", viti: "shpirti", pashkalia: "shpirti", mbrojtesi: "shpirti", urime: "shpirti", kuiz: "shpirti", komboskini: "shpirti", rrefimi: "shpirti", autori: "pelqyerat", "autori-admin": "pelqyerat", "autori-programi": "pelqyerat", "autori-permbajtja": "pelqyerat", kanuni: "shpirti", kathizma: "shpirti", shqyrtimi: "shpirti", frymemarrja: "shpirti", edjela: "shpirti", ikona: "shpirti", numerimi: "shpirti", sfida: "shpirti", kungimi: "shpirti", mjekesia: "shpirti", lindja: "shpirti", lavdi: "shpirti", kalendari: "shpirti", cilesimet: "pelqyerat", njoftimet: "pelqyerat", transmetime: "kisha", programi: "kisha", kinema: "lexo" };
       // Atlas IX kudo: në telefon një listë titujsh (AxLists: Lojërat, Biblioteka, Gazetat…) nuk hapet kurrë si faqja e vjetër.
       // Edhe kur vjen nga «Kthehu», nga historia ose nga një lidhje: hapet faqja e skedës dhe lista sipër si shtresë.
@@ -17254,6 +17281,9 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       else if (view === "ikona") await viewIcon(parts[1], parts[2]);
       else if (view === "monedhat" && window.FSCoins) await FSCoins.page();
       else if (view === "dyqani" && window.FSCoins) await FSCoins.shop();
+      else if (view === "arritjet" && window.FSArg) await FSArg.hub();
+      else if (view === "medaljet" && window.FSArg) await FSArg.medals();
+      else if (view === "albumi" && window.FSArg) await FSArg.album(parts[1]);
       else if (view === "numerimi") viewCountdown(parts[1]);
       else if (view === "sfida") viewChallenge();
       else if (view === "cilesimet") { if (window.FSProfili) FSProfili.settings(parts[1]); else viewSettings(); }
@@ -19102,7 +19132,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         <h2 id="updTitle">${esc("Ka dalë një version i ri (" + data.version + ")")}</h2>
         ${data.notes ? `<p class="upd-notes">Të reja:</p>${notesHtml(data.notes)}` : `<p class="upd-notes">Versioni yt: ${APP_VERSION}</p>`}
         <div class="upd-progress" hidden><div class="upd-bar"><i></i></div><p class="upd-status">Po shkarkohet…</p></div>
-        <a class="btn primary upd-go" href="${esc(url)}" target="_blank" rel="noopener">${icon("download")}<span>Shkarko Përditësimin</span></a>
+        <a class="btn primary upd-go" href="${esc(url)}" target="_blank" rel="noopener">${icon("download")}<span>Shkarko përditësimin</span></a>
         <button class="btn upd-later" type="button">Më vonë</button>
       </div>`;
     document.body.appendChild(el);
@@ -19161,14 +19191,14 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   const rootEl = document.documentElement;
   // 3 ngjyra: Pergamenë (e çelët), Kafe (e errët), Blu bizantine (e errët ndryshe) — ose sipas telefonit
   // ngjyrat e aplikacionit: [çelësi, emri, përshkrimi, e errët, shiriti i sistemit, mostra]
-  function themeList() { return [["auto", "Sipas telefonit", "Ndërrohet vetë ditë/natë", null, null, ["#f6efe2", "linear-gradient(90deg,#f6efe2,#362d25)", "#362d25"]], ["light", "Pergamenë", "E çelët, si letra e vjetër", 0, "#F6EFE2", ["#f6efe2", "#fffaf0", "#842320"]], ["fildish", "Fildish e ar", "E bardhë e ngrohtë me ar", 0, "#FBF8F1", ["#fbf8f1", "#ffffff", "#b08a35"]], ["qielli", "Qiell", "E çelët, blu e butë e Hyjlindëses", 0, "#EDF2F8", ["#edf2f8", "#f8fbfe", "#1f4f8a"]], ["ulliri", "Ulliri", "E çelët, jeshile ulliri", 0, "#F1F0E4", ["#f1f0e4", "#fbfaf1", "#5a6b26"]], ["trendafil", "Trëndafil", "E çelët, rozë e butë", 0, "#F8EEEE", ["#f8eeee", "#fff8f7", "#9a2b3c"]], ["mermer", "Mermer", "E bardhë mermeri, blu e thellë me ar", 0, "#F3F1EC", ["#f3f1ec", "#fffdf8", "#1e3557", "#b08a35"]], ["agimi", "Agimi", "E çelët e ngrohtë, terrakota me ar", 0, "#F7EFE6", ["#f7efe6", "#fffaf4", "#a5482a", "#b8892f"]], ["perla", "Perla", "Gri perle me vjollcë mbretërore", 0, "#F1EFF3", ["#f1eff3", "#fcfbfd", "#5b2a6e", "#a8822e"]], ["dark", "Kafe", "E errët e ngrohtë", 1, "#362D25", ["#362d25", "#463b31", "#d9ba78", "#9c6b3a"]], ["blu", "Blu bizantine", "E errët, blu e thellë me ar", 1, "#141C2E", ["#121a2b", "#1f2b45", "#dcb866", "#3d6fc4"]], ["athos", "Mali i Shenjtë", "E errët, jeshile e thellë me ar", 1, "#0E1A15", ["#0e1a15", "#1a2e25", "#d6b55e", "#2f8a5e"]], ["vjollce", "Kreshma", "E errët, vjollcë me ar", 1, "#17111F", ["#17111f", "#281d36", "#d9b866", "#8a4fc0"]], ["bordo", "Bordo", "E errët, e kuqe vere me ar", 1, "#1E0E0D", ["#1e0e0d", "#341a18", "#dcb866", "#a82b35"]], ["grafit", "Grafit", "E errët, gri me argjend", 1, "#17191C", ["#17191c", "#25292e", "#c9c4b8", "#5f6b7c"]], ["pashka", "Nata e Pashkës", "E errët, blu nate me të kuqe të ndezur dhe ar", 1, "#0D0F1A", ["#0d0f1a", "#181b2b", "#e2c070", "#c8384a"]], ["bizanti", "Ari bizantin", "E zezë e ngrohtë me ar mbretëror", 1, "#0F0D0A", ["#0f0d0a", "#1c1813", "#e8c879", "#c9a24a"]], ["oled", "OLED", "E zezë e plotë, kursen baterinë", 1, "#000000", ["#000000", "#0d0d0d", "#d8b56a", "#262626"]]]; }
+  function themeList() { return [["auto", "Sipas telefonit", "Ndërrohet vetë ditë/natë", null, null, ["#f6efe2", "linear-gradient(90deg,#f6efe2,#362d25)", "#362d25"]], ["light", "Pergamenë", "E çelët, si letra e vjetër", 0, "#F6EFE2", ["#f6efe2", "#fffaf0", "#842320"]], ["fildish", "Fildish e ar", "E bardhë e ngrohtë me ar", 0, "#FBF8F1", ["#fbf8f1", "#ffffff", "#b08a35"]], ["qielli", "Qiell", "E çelët, blu e butë e Hyjlindëses", 0, "#EDF2F8", ["#edf2f8", "#f8fbfe", "#1f4f8a"]], ["ulliri", "Ulliri", "E çelët, jeshile ulliri", 0, "#F1F0E4", ["#f1f0e4", "#fbfaf1", "#5a6b26"]], ["trendafil", "Trëndafil", "E çelët, rozë e butë", 0, "#F8EEEE", ["#f8eeee", "#fff8f7", "#9a2b3c"]], ["mermer", "Mermer", "E bardhë mermeri, blu e thellë me ar", 0, "#F3F1EC", ["#f3f1ec", "#fffdf8", "#1e3557", "#b08a35"]], ["agimi", "Agimi", "E çelët e ngrohtë, terrakota me ar", 0, "#F7EFE6", ["#f7efe6", "#fffaf4", "#a5482a", "#b8892f"]], ["perla", "Perla", "Gri perle me vjollcë mbretërore", 0, "#F1EFF3", ["#f1eff3", "#fcfbfd", "#5b2a6e", "#a8822e"]], ["dark", "Kafe", "E errët e ngrohtë", 1, "#362D25", ["#362d25", "#463b31", "#d9ba78", "#9c6b3a"]], ["blu", "Blu bizantine", "E errët, blu e thellë me ar", 1, "#141C2E", ["#121a2b", "#1f2b45", "#dcb866", "#3d6fc4"]], ["athos", "Mali i Shenjtë", "E errët, jeshile e thellë me ar", 1, "#0E1A15", ["#0e1a15", "#1a2e25", "#d6b55e", "#2f8a5e"]], ["vjollce", "Kreshma", "E errët, vjollcë me ar", 1, "#17111F", ["#17111f", "#281d36", "#d9b866", "#8a4fc0"]], ["bordo", "Bordo", "E errët, e kuqe vere me ar", 1, "#1E0E0D", ["#1e0e0d", "#341a18", "#dcb866", "#a82b35"]], ["grafit", "Grafit", "E errët, gri me argjend", 1, "#17191C", ["#17191c", "#25292e", "#c9c4b8", "#5f6b7c"]], ["pashka", "Nata e Pashkës", "E errët, blu nate me të kuqe të ndezur dhe ar", 1, "#0D0F1A", ["#0d0f1a", "#181b2b", "#e2c070", "#c8384a"]], ["bizanti", "Ari bizantin", "E zezë e ngrohtë me ar mbretëror", 1, "#0F0D0A", ["#0f0d0a", "#1c1813", "#e8c879", "#c9a24a"]], ["oled", "OLED", "E zezë e plotë, kursen baterinë", 1, "#000000", ["#000000", "#0d0d0d", "#d8b56a", "#262626"]], ["kremtimi", "Kremtimi", "E çelët, e kuqe festive me ar", 0, "#FBF4EA", ["#fbf4ea", "#fffaf2", "#b02a33", "#e0b44f"]], ["mesnate", "Mesnata e Kishës", "E errët, indigo me ar", 1, "#0B1022", ["#0b1022", "#151b34", "#e6c676", "#5a6fd6"]], ["porfiri", "Porfiri", "E errët, purpur mbretëror me ar", 1, "#160C1C", ["#160c1c", "#281634", "#e8c777", "#8e3aa6"]]]; }
   const APP_THEMES = Object.fromEntries(themeList().map(([k, , , d, bar]) => [k, d === null ? null : { d, bar }]));
   // pllakat e zgjedhjes (Cilësimet dhe fleta e ngjyrave)
   const themeOptsHtml = (cur) => {
     const L = themeList(), now = L.find((x) => x[0] === cur) || L[0];
     // çdo pllakë është një ekran i vogël i aplikacionit me atë kombinim: sfondi, karta, shiriti me ngjyrën kryesore dhe ari
     const tile = ([k, n, d, dk, , sw]) => `<button type="button" class="th-dot th-${k}" data-th="${k}" data-d="${esc(n + " · " + d)}" aria-checked="${cur === k}" aria-label="${esc(n)}" title="${esc(d)}">`
-      + `<i class="th-pv${k === "auto" ? " auto" : ""}" style="--b:${sw[0]};--c:${sw[1]};--a:${dk ? sw[3] || sw[2] : sw[2]};--g:${dk ? sw[2] : sw[3] || "#b08a35"}"><em></em><s></s><u></u></i><small>${n}</small></button>`;
+      + `<i class="th-pv${k === "auto" ? " auto" : ""}" style="--b:${sw[0]};--c:${sw[1]};--a:${dk ? sw[3] || sw[2] : sw[2]};--g:${dk ? sw[2] : sw[3] || "#b08a35"}"><em></em><s></s><u></u></i><small>${n}</small>${window.FSArg ? FSArg.themeMark(k) : ""}</button>`;
     const grp = (h, l) => (l.length ? `<div class="th-grp"><h4>${h}</h4><div class="th-mini">${l.map(tile).join("")}</div></div>` : "");
     return grp("Sipas telefonit", L.filter((x) => x[3] === null)) + grp("Të çelëta", L.filter((x) => x[3] === 0)) + grp("Të errëta", L.filter((x) => x[3] === 1))
       + `
@@ -19626,6 +19656,9 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   }, 3300);
   if (window.FSCoins) FSCoins.init({ store, pid: () => pid, author: () => authorOK(), icon, esc, toast, haptic, load,
     show: (h) => { listPane.innerHTML = h; enter(listPane); mainPane.innerHTML = emptyMain(); setMode("list"); }, pane: () => listPane });
+  if (window.FSArg) FSArg.init({ store, pid: () => pid, author: () => authorOK(), icon, esc, toast, haptic,
+    show: (h) => { listPane.innerHTML = h; enter(listPane); mainPane.innerHTML = emptyMain(); setMode("list"); }, pane: () => listPane,
+    monthIcons, hydrateIcons, pascha: (y) => Fast.pascha(y), viewIcon: (k) => iconViewer(k) });
   OTD.boot();
   if ("serviceWorker" in navigator && location.protocol.startsWith("http") && !android) {
     // instalimi i shërbyesit (ruajtja e ~5 MB për punë pa internet) nis pasi hapja ka mbaruar, që të mos zërë rrjetin e nisjes
