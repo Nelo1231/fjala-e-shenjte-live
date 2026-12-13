@@ -139,7 +139,7 @@ CHANNELS = [
     ('konstantia', 'Ιερά Μητρόπολις Κωνσταντίας και Αμμοχώστου', 'UCPK1fmyUVKgzIs-e-J2Cf2Q', ("videos",)),   # kanali i Mitropolisë (Kisha e Qipros)
     ('mull', 'Mull Monastery (Orthodox Monastery of All Celtic Saints)', 'UC7sn-Dvsl2_Q_KpjQkBN0Zg', ("videos",)),   # manastir orthodhoks, Skoci
     ('seraphim', 'Fr Seraphim', 'UC3puFf-lxwTWBFCfHHjCz2A', ("shorts", "videos")),   # themeluesi i manastireve Mull dhe Iona (Skoci), përshkrimi i kanalit
-    ('vassa', 'Coffee with Sr. Vassa', 'UCH-FBwgf93rU-g8BH3xiuUQ', ("videos",)),   # Motra Vassa Larin, murgeshë e ROCOR, liturgjiste
+    # ('vassa', 'Coffee with Sr. Vassa', 'UCH-FBwgf93rU-g8BH3xiuUQ', ("videos",)),   # Motra Vassa Larin, murgeshë e ROCOR, liturgjiste   # çaktivizuar 13.12.2026: gjendja kishtare e paqartë
     ('stmarkgoa', 'Saint Mark Greek Orthodox Church', 'UC8epEPDB-8d_fgidg9naKTA', ("videos",)),   # famulli grek (Arkidioqeza e Amerikës)
     ('jordanville', 'Holy Trinity Monastery, Jordanville', 'UClA8NEV4h4gFyW5_uvOa3FA', ("videos",)),   # manastiri i ROCOR-it (në bashkësi me Patriarkanën e Moskës dhe të gjitha Kishat kanonike)
     ('tikhonsem', "St. Tikhon's Orthodox Theological Seminary", 'UCvISOLzklHSi7UWi2Vq1BTQ', ("videos",)),   # seminar i Kishës Orthodhokse në Amerikë (OCA)
