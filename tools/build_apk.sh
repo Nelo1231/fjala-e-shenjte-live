@@ -36,6 +36,8 @@ for d in cfg["dirs"]:
 print(f"   online (jashtë APK-së): {n} skedarë, {b/1e6:.1f} MB")
 EOF
 mkdir -p "$B/assets/www/data" && cp data/*.js "$B/assets/www/data/"
+# content-version.json: shenjat e teksteve që ka kjo APK; OTD i krahason me GitHub-in (pa të s'merret asnjë përditësim)
+py -I -X utf8 tools/gen_versions.py . --out="$B/assets/www/content-version.json" > /dev/null
 [ -d subtitles ] && cp -r subtitles "$B/assets/www/" || true
 
 echo "2/6 Burimet (ikonat)"

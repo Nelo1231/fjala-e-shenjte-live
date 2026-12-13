@@ -262,34 +262,65 @@
   const loading = {};
   // shtresa e Adminit (js/admin.js): shtimet, ndryshimet dhe fshehjet bashkohen mbi të dhënat; burimi mbetet i paprekur
   const admLayer = (name, v) => (v && window.FSAdmin ? window.FSAdmin.apply(name, v) : v);
-  /* ---------- OTA: të dhënat (tekstet) dhe kodi nga GitHub Pages, pa APK të re ----------
-     Çdo tekst: shfaqet menjëherë kopja e brendshme (ose e ruajtur më parë); në sfond krahasohet data/versions.json e GitHub-it
-     (më së shumti çdo 15 min dhe kur aplikacioni rihapet). Ndryshon vetëm ç'ka hash tjetër; kontrollohet (hash, JSON, forma)
-     dhe ruhet në IndexedDB; përdoret në vizatimin e radhës. Çdo dështim lë kopjen e brendshme.
-     Kodi/dizajni (vetëm Android): shkarkohen të gjitha skedarët e ndryshuar dhe dorëzohen te Java (otaPut/otaCommit),
-     aktivizohen në nisjen e radhës; pa sinjalin «gati» ose me gabim JS kthehet vetë te versioni i mëparshëm. */
+  /* ---------- Përditësimet e përmbajtjes nga GitHub, pa APK të re ----------
+     content-version.json (rrënja e depos; për një version lexohet edhe data/versions.json) mban versionin e përmbajtjes dhe
+     shenjën SHA-1 të çdo teksti data/<emri>.json. Kontrollohet kur aplikacioni hapet, kur rikthehet dhe çdo 15 min.
+     Merren vetëm tekstet me shenjë tjetër dhe vetëm nga adresa HTTPS e projektit (GitHub Pages; autori mund të zgjedhë një
+     degë prove te raw.githubusercontent.com/Nelo1231/fjala-e-shenjte-live). Çdo skedar kontrollohet (shenja, JSON, forma) dhe
+     vetëm pastaj vihet në punë; pa internet, me skedar të prishur ose të përgjysmuar mbetet kopja e fundit që punonte.
+     Për çdo tekst ruhet edhe kopja e mëparshme: "rollback": "<versioni>" te content-version.json e kthen atë.
+     Të dhënat e përdoruesit (fs.* te localStorage: të preferuarat, cilësimet, përparimi, monedhat, qirinjtë) nuk preken:
+     OTA shkruan vetëm në IndexedDB-në e vet "fs-ota" (d = tekstet në punë, p = kopjet e mëparshme, m = gjendja).
+     Kodi/dizajni (js/css/html, vetëm Android) është kanal më vete dhe mbetet i fikur: punon vetëm kur content-version.json ka
+     "code": true; përndryshe aplikacioni kthehet te kodi i APK-së. */
   const OTD = (() => {
     const DEV = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-    const BASE = (() => {
-      try {   // vetëm për prova lokale: localStorage fs.remoteBase = http://localhost:PORT/ndonjë-dosje
-        const o = DEV && localStorage.getItem("fs.remoteBase");
-        if (o && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/[\w.\-\/]*)?$/.test(o)) return o.replace(/\/+$/, "");
-      } catch (e) { /* */ }
-      return "https://nelo1231.github.io/fjala-e-shenjte-live";
-    })();
+    const PAGES = "https://nelo1231.github.io/fjala-e-shenjte-live";
+    const RAW = "https://raw.githubusercontent.com/Nelo1231/fjala-e-shenjte-live/";
+    const BRANCH_OK = /^[A-Za-z0-9][A-Za-z0-9._-]{0,59}$/;
+    let devBase = "";
+    try {   // vetëm për prova lokale: localStorage fs.remoteBase = http://localhost:PORT/ndonjë-dosje
+      const o = DEV && localStorage.getItem("fs.remoteBase");
+      if (o && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/[\w.\-\/]*)?$/.test(o)) devBase = o.replace(/\/+$/, "");
+    } catch (e) { /* */ }
+    let branch = "main";
+    const isAuthor = () => { try { return !!authorOK(); } catch (e) { return false; } };
+    const baseUrl = () => devBase || (branch !== "main" && BRANCH_OK.test(branch) && isAuthor() ? RAW + branch : PAGES);
     const ISPAGES = location.origin === "https://nelo1231.github.io";   // versioni web në GitHub Pages: shërbimi e ka rrjetin të parin
-    const SKIP = /^(versions|imazhet.*|shenjtoret_dites|vcs_.*)$/;
-    const OV = {}, OVH = {};
+    const SKIP = /^(versions|content-version|imazhet.*|shenjtoret_dites|vcs_.*)$/;
+    const HEX = /^[0-9a-f]{12}$/;
+    const OV = {}, OVH = {}, REC = {}, META = {};
     let db = null;
     const idb = () => db || (db = new Promise((res) => {
-      try { const r = indexedDB.open("fs-ota", 1); r.onupgradeneeded = () => r.result.createObjectStore("d", { keyPath: "n" }); r.onsuccess = () => res(r.result); r.onerror = r.onblocked = () => res(null); } catch (e) { res(null); }
+      try {
+        const r = indexedDB.open("fs-ota", 2);
+        r.onupgradeneeded = () => {
+          const d = r.result;
+          if (!d.objectStoreNames.contains("d")) d.createObjectStore("d", { keyPath: "n" });
+          if (!d.objectStoreNames.contains("p")) d.createObjectStore("p", { keyPath: "n" });
+          if (!d.objectStoreNames.contains("m")) d.createObjectStore("m", { keyPath: "k" });
+        };
+        r.onsuccess = () => res(r.result); r.onerror = r.onblocked = () => res(null);
+      } catch (e) { res(null); }
     }));
-    const tx = async (mode, f) => {
+    const tx = async (st, mode, f) => {
       const d = await idb(); if (!d) return null;
-      return new Promise((res) => { try { const t = d.transaction("d", mode), rq = f(t.objectStore("d")); t.oncomplete = () => res(rq && rq.result !== undefined ? rq.result : true); t.onerror = t.onabort = () => res(null); } catch (e) { res(null); } });
+      return new Promise((res) => { try { const t = d.transaction(st, mode), rq = f(t.objectStore(st)); t.oncomplete = () => res(rq && rq.result !== undefined ? rq.result : true); t.onerror = t.onabort = () => res(null); } catch (e) { res(null); } });
     };
+    // shkrim i përbashkët në d + p: ose ndodhin të dyja, ose asnjëra (ndërprerja lë kopjen e vjetër)
+    const both = async (f) => {
+      const d = await idb(); if (!d) return false;
+      return new Promise((res) => { try { const t = d.transaction(["d", "p"], "readwrite"); f(t.objectStore("d"), t.objectStore("p")); t.oncomplete = () => res(true); t.onerror = t.onabort = () => res(false); } catch (e) { res(false); } });
+    };
+    const metaSet = (k, v) => { META[k] = v; return tx("m", "readwrite", (s) => s.put({ k, v })); };
     const ready = Promise.race([
-      (async () => { const all = await tx("readonly", (s) => s.getAll()); (Array.isArray(all) ? all : []).forEach((r) => { if (r && r.n && r.v) { OV[r.n] = r.v; OVH[r.n] = r.h; } }); })().catch(() => {}),
+      (async () => {
+        const all = await tx("d", "readonly", (s) => s.getAll());
+        (Array.isArray(all) ? all : []).forEach((r) => { if (r && r.n && r.v) { OV[r.n] = r.v; OVH[r.n] = r.h; REC[r.n] = { h: r.h, ver: r.ver || "" }; } });
+        const m = await tx("m", "readonly", (s) => s.getAll());
+        (Array.isArray(m) ? m : []).forEach((x) => { if (x && x.k) META[x.k] = x.v; });
+        if (typeof META.src === "string" && BRANCH_OK.test(META.src)) branch = META.src;
+      })().catch(() => {}),
       new Promise((r) => setTimeout(r, 2500)),
     ]);
     const use = (name) => { if (OV[name]) { window.FS_DATA = window.FS_DATA || {}; window.FS_DATA[name] = OV[name]; } };
@@ -313,44 +344,109 @@
       const kb = Object.keys(b); if (!kb.length) return true;
       return kb.filter((k) => k in a).length >= Math.ceil(kb.length * 0.5);
     };
-    const chain = { p: Promise.resolve() };
-    async function fetchData(name, meta, bundledHash) {
-      const r = await getJSON(`${BASE}/data/${name}.json?v=${encodeURIComponent(meta.h)}`, 40000); if (!r) return false;
-      const buf = await r.arrayBuffer(); if (!buf.byteLength) return false;
-      const hh = await sha12(buf, true); if (hh && hh !== meta.h) return false;      // CDN e vjetër / skedar i përgjysmuar: rishihet më vonë
-      let v; try { v = JSON.parse(new TextDecoder("utf-8").decode(buf)); } catch (e) { return false; }
-      if (v == null || typeof v !== "object") return false;
-      let ref = null; try { ref = await load(name); } catch (e) { /* */ }
-      if (ref && !shapeOK(v, ref)) return false;
-      if (!(await tx("readwrite", (s) => s.put({ n: name, h: meta.h, v })))) return false;
-      OV[name] = v; OVH[name] = meta.h; use(name);
-      if (name === "kategorite") { try { katKl(v); window.dispatchEvent(new CustomEvent("fs-live", { detail: { name: "reels" } })); window.dispatchEvent(new CustomEvent("fs-kategorite")); } catch (e) { /* */ } }
+    // content-version.json (v2) ose data/versions.json (v1): e njëjta formë brenda aplikacionit; v1 nuk ndez kurrë kodin
+    function norm(j) {
+      if (!j || typeof j !== "object" || !j.data || typeof j.data !== "object" || Array.isArray(j.data)) return null;
+      const s = (x) => (typeof x === "string" && x.length <= 60 ? x : "");
+      const obj = (x) => (x && typeof x === "object" && !Array.isArray(x) ? x : null);
+      if (j.v === 2) return { ver: s(j.version), prev: s(j.prev), prevData: obj(j.prevData), rollback: s(j.rollback), code: j.code === true, codeFiles: obj(j.codeFiles), app: j.app, minApk: j.minApk | 0, data: j.data };
+      if (j.v === 1) return { ver: "", prev: "", prevData: null, rollback: "", code: false, codeFiles: obj(j.code), app: j.app, minApk: j.minApk | 0, data: j.data };
+      return null;
+    }
+    async function readManifest(url, ms) {
+      const r = await getJSON(url, ms); if (!r) return null;
+      try { return norm(await r.json()); } catch (e) { return null; }
+    }
+    let bundledP = null;   // kopja që erdhi me APK-në
+    const bundledM = () => bundledP || (bundledP = (async () => (await readManifest("content-version.json", 5000)) || (await readManifest("data/versions.json", 5000)))());
+    async function remoteM() {
+      const B = baseUrl(), t = Math.floor(Date.now() / 60e3);
+      return (await readManifest(`${B}/content-version.json?t=${t}`, 8000)) || (await readManifest(`${B}/data/versions.json?t=${t}`, 8000));
+    }
+    // vë në punë një tekst (v) ose kthen kopjen e APK-së (v = null)
+    function activate(name, v, h, ver) {
+      if (v) { OV[name] = v; OVH[name] = h; REC[name] = { h, ver: ver || "" }; use(name); }
+      else { delete OV[name]; delete OVH[name]; delete REC[name]; try { if (window.FS_DATA) delete window.FS_DATA[name]; } catch (e) { /* */ } }
+      if (name === "kategorite" && v) { try { katKl(v); window.dispatchEvent(new CustomEvent("fs-live", { detail: { name: "reels" } })); window.dispatchEvent(new CustomEvent("fs-kategorite")); } catch (e) { /* */ } }
       try { window.FSAdminHost && window.FSAdminHost.reset([name]); } catch (e) { delete data[name]; delete loading[name]; }
       // vizatim i qetë vetëm kur po shihet pikërisht ky tekst e lexuesi është në krye të faqes
       const seg = location.hash.replace(/^#\/?/, "").split("/")[0];
       if (!document.hidden && seg && (seg === name || seg === name.replace(/_\d+$/, "")) && window.scrollY < 120 && !document.activeElement?.matches?.("input,textarea")) { try { route(); } catch (e) { /* */ } }
+    }
+    // kopja në punë kalon te «e mëparshmja» (ose shënohet se e mëparshmja ishte ajo e APK-së)
+    const prevOf = (name, bh) => (OV[name] ? { n: name, h: OVH[name], v: OV[name], ver: (REC[name] || {}).ver || "" } : { n: name, h: bh || "", apk: true, ver: "apk" });
+    async function fetchData(name, m, ver, bh) {
+      const r = await getJSON(`${baseUrl()}/data/${name}.json?v=${encodeURIComponent(m.h)}`, 40000); if (!r) return false;
+      const buf = await r.arrayBuffer(); if (!buf.byteLength) return false;
+      const hh = await sha12(buf, true); if (!hh || hh !== m.h) return false;      // CDN e vjetër / skedar i prishur a i përgjysmuar: rishihet më vonë
+      let v; try { v = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(buf)); } catch (e) { return false; }
+      if (v == null || typeof v !== "object") return false;
+      let ref = null; try { ref = await load(name); } catch (e) { /* */ }
+      if (ref && !shapeOK(v, ref)) return false;
+      const prev = prevOf(name, bh);
+      if (!(await both((d, p) => { p.put(prev); d.put({ n: name, h: m.h, v, ver: ver || "", at: Date.now() }); }))) return false;
+      activate(name, v, m.h, ver);
       return true;
+    }
+    // GitHub ka sërish të njëjtin tekst si APK-ja: hiqet kopja e shkarkuar (e mbajtur si «e mëparshme»)
+    async function dropToApk(name, bh) {
+      const prev = prevOf(name, bh);
+      if (!(await both((d, p) => { p.put(prev); d.delete(name); }))) return false;
+      activate(name, null);
+      return true;
+    }
+    // kthen kopjen e mëparshme të një teksti (ose atë të APK-së)
+    async function restorePrev(name) {
+      const p = await tx("p", "readonly", (s) => s.get(name));
+      const keep = p && p.v && !p.apk && typeof p.h === "string";
+      if (!(await both((d, ps) => { if (keep) d.put({ n: name, h: p.h, v: p.v, ver: p.ver || "", at: Date.now() }); else d.delete(name); ps.delete(name); }))) return false;
+      if (keep) activate(name, p.v, p.h, p.ver || ""); else activate(name, null);
+      return true;
+    }
+    // "rollback": "<versioni>" — kthehet kopja e atij versioni; asgjë e re nuk shkarkohet derisa fusha të hiqet
+    async function doRollback(remote, bundled) {
+      const tgt = remote.rollback === remote.prev && remote.prevData ? remote.prevData : null;
+      let n = 0;
+      for (const name of Object.keys(REC)) {
+        const r = REC[name]; if (!r) continue;
+        const want = tgt && tgt[name] && HEX.test(tgt[name].h) ? tgt[name].h : "";
+        const bh = bundled && bundled.data && bundled.data[name] && bundled.data[name].h;
+        if (want && r.h === want) continue;
+        if (want && want === bh) { if (await dropToApk(name, bh)) n++; continue; }
+        if (want) {
+          const p = await tx("p", "readonly", (s) => s.get(name));
+          if ((p && p.h === want) || r.ver === remote.ver) { if (await restorePrev(name)) n++; }
+          continue;
+        }
+        if (remote.ver && r.ver === remote.ver) { if (await restorePrev(name)) n++; }
+      }
+      return n;
     }
     const b64 = (buf) => { const u = new Uint8Array(buf); let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
     const CODE_OK = /^(index\.html|sw\.js|manifest\.webmanifest|(js|css)\/[A-Za-z0-9._-]+\.(js|css)|img\/[A-Za-z0-9._-]+\.(svg|png|webp|jpg))$/;
+    // kanali i kodit (vetëm Android, i fikur si parazgjedhje): vetëm kur content-version.json ka "code": true
     async function codeOta(remote, bundled) {
-      if (!android || !android.otaPut || ISPAGES || !remote.code || typeof remote.app !== "string") return;
+      if (!android || !android.otaPut || ISPAGES) return;
       let info = {}; try { info = JSON.parse(android.otaInfo()); } catch (e) { return; }
+      if (!remote.code || !remote.codeFiles || typeof remote.app !== "string") {
+        if (info.cur || (info.pending && info.pending !== "-")) android.otaClear();   // kanali i fikur: kodi i APK-së
+        return;
+      }
       if ((remote.minApk | 0) > (info.apk | 0)) return;                          // kodi i ri kërkon APK më të re
       if (String(info.bad || "").includes("," + remote.app + ",")) return;      // ky version dështoi më parë
-      if (!bundled || !bundled.code) return;
+      if (!bundled || !bundled.codeFiles) return;
       if (bundled.app === remote.app) { if (info.cur || info.pending) android.otaClear(); return; }   // GitHub = APK: kthim te e brendshmja
       if (info.pending === remote.app || (info.cur === remote.app && !info.trial)) return;
-      const want = Object.keys(remote.code).filter((p) => CODE_OK.test(p) && bundled.code[p] !== remote.code[p]);
+      const want = Object.keys(remote.codeFiles).filter((p) => CODE_OK.test(p) && bundled.codeFiles[p] !== remote.codeFiles[p]);
       if (!want.length || want.length > 80) return;
       const got = [];
       for (const p of want) {
         const text = !/\.(png|webp|jpg)$/.test(p);
-        const r = await getJSON(`${BASE}/${p}?v=${encodeURIComponent(remote.code[p])}`, 40000); if (!r) return;
+        const r = await getJSON(`${baseUrl()}/${p}?v=${encodeURIComponent(remote.codeFiles[p])}`, 40000); if (!r) return;
         const ct = (r.headers.get("content-type") || "").toLowerCase();
         if (!/\.html$/.test(p) && ct.startsWith("text/html")) return;
         const buf = await r.arrayBuffer(); if (!buf.byteLength) return;
-        const hh = await sha12(buf, text); if (hh && hh !== remote.code[p]) return;
+        const hh = await sha12(buf, text); if (!hh || hh !== remote.codeFiles[p]) return;
         if (text) {
           const t = new TextDecoder("utf-8").decode(buf);
           if (/\.js$/.test(p)) { try { new Function(t); } catch (e) { if (!(e instanceof EvalError)) return; } }
@@ -362,42 +458,60 @@
       }
       if (!android.otaBegin()) return;
       for (const [p, buf] of got) if (!android.otaPut(p, b64(buf))) return;
-      if (android.otaCommit(remote.app, JSON.stringify(got.map((x) => x[0])))) { try { localStorage.setItem("fs.ota.new", remote.app); } catch (e) { /* */ } }
+      if (android.otaCommit(remote.app, JSON.stringify(got.map((x) => x[0])))) metaSet("codeNew", remote.app);
     }
+    let busy = false;
     async function runCheck(force) {
+      if (busy) return "busy";
+      busy = true;
+      const done = (why, extra) => { metaSet("last", Object.assign({ at: Date.now(), why, src: branch }, extra || {})); return why; };
       try {
-        if (ISPAGES || !navigator.onLine) return;
-        const last = +(localStorage.getItem("fs.ota.at") || 0);
-        if (!force && Date.now() - last < 15 * 60e3) return;
-        const rr = await getJSON(`${BASE}/data/versions.json?t=${Math.floor(Date.now() / 60e3)}`, 8000); if (!rr) return;
-        let remote; try { remote = await rr.json(); } catch (e) { return; }
-        if (!remote || remote.v !== 1 || !remote.data || typeof remote.data !== "object") return;
-        localStorage.setItem("fs.ota.at", String(Date.now()));
-        let bundled = null;
-        const br = await getJSON("data/versions.json?t=" + Math.floor(Date.now() / 60e3), 5000);
-        if (br) { try { bundled = await br.json(); } catch (e) { /* */ } }
+        if (ISPAGES) return "web";
         await ready;
-        for (const name of Object.keys(remote.data)) {
-          const m = remote.data[name];
-          if (SKIP.test(name) || !/^[A-Za-z0-9_-]+$/.test(name) || !m || typeof m.h !== "string") continue;
-          const base = OVH[name] || (bundled && bundled.data && bundled.data[name] && bundled.data[name].h);
-          if (!base || base === m.h) continue;                       // pa kopje referuese: s'ka çfarë të krahasohet
-          if (+m.n > 12e6) continue;
-          try { await fetchData(name, m, base); } catch (e) { /* kopja e brendshme mbetet */ }
+        if (!navigator.onLine) return force ? done("offline") : "offline";
+        if (!force && Date.now() - (+META.at || 0) < 15 * 60e3) return "recent";
+        const remote = await remoteM(); if (!remote) return done("fail");
+        metaSet("at", Date.now());
+        const bundled = await bundledM();
+        let got = 0, bad = 0;
+        if (remote.rollback) got = await doRollback(remote, bundled);
+        else {
+          for (const name of Object.keys(remote.data)) {
+            const m = remote.data[name];
+            if (SKIP.test(name) || !/^[A-Za-z0-9_-]+$/.test(name) || !m || typeof m.h !== "string" || !HEX.test(m.h)) continue;
+            const bh = bundled && bundled.data && bundled.data[name] && bundled.data[name].h;
+            const have = OVH[name] || bh;
+            if (!have || have === m.h) continue;                       // pa kopje referuese ose e njëjta: s'ka çfarë të merret
+            if (OVH[name] && bh === m.h) { if (await dropToApk(name, bh)) got++; continue; }
+            if (+m.n > 12e6) continue;
+            let ok = false; try { ok = await fetchData(name, m, remote.ver, bh); } catch (e) { /* kopja e fundit mbetet */ }
+            if (ok) got++; else bad++;
+          }
+          if (!bad && remote.ver) metaSet("ver", remote.ver);
         }
         await codeOta(remote, bundled);
-      } catch (e) { /* */ }
+        return done(bad ? "partial" : "ok", { ver: remote.ver, rb: remote.rollback, got, bad });
+      } catch (e) { return done("fail"); } finally { busy = false; }
+    }
+    // Paneli i autorit: dega e GitHub-it nga merren përditësimet (vetëm për prova; «main» = e zakonshmja)
+    async function setSource(b) {
+      b = String(b || "").trim() || "main";
+      if (!isAuthor() || !BRANCH_OK.test(b)) return false;
+      await ready;
+      branch = b; await metaSet("src", b); await metaSet("at", 0);
+      return true;
     }
     function boot() {
-      // sinjali «gati»: pa të, Java kthen versionin e ri te i mëparshmi
-      setTimeout(() => {
+      // sinjali «gati»: pa të, Java kthen versionin e ri të kodit te i mëparshmi
+      setTimeout(async () => {
         window.__fsReady = 1;
         if (android && android.otaReady) {
           try {
             android.otaReady();
-            const cur = JSON.parse(android.otaInfo()).cur || "", seen = localStorage.getItem("fs.ota.seen") || "";
-            if (cur && cur !== seen) { localStorage.setItem("fs.ota.seen", cur); toast("Përditësimi u bë"); }
-            else if (!cur && seen) localStorage.setItem("fs.ota.seen", "");
+            await ready;
+            const cur = JSON.parse(android.otaInfo()).cur || "", seen = META.seen || "";
+            if (cur && cur !== seen) { metaSet("seen", cur); toast("Përditësimi u bë"); }
+            else if (!cur && seen) metaSet("seen", "");
           } catch (e) { /* */ }
         }
       }, 1500);
@@ -405,7 +519,8 @@
       document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(() => runCheck(false), 1500); });
       setInterval(() => { if (!document.hidden) runCheck(false); }, 15 * 60e3 + 5000);
     }
-    return { ready, use, boot, check: runCheck, BASE };
+    const status = () => ({ src: branch, base: baseUrl(), ver: META.ver || "", last: META.last || null, copies: Object.keys(REC).length });
+    return { ready, use, boot, check: runCheck, setSource, source: () => branch, status, get BASE() { return baseUrl(); } };
   })();
   window.FSOta = OTD;
 
@@ -14693,7 +14808,13 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         <a class="btn primary" href="#/autori-admin">${icon("gear")}<span>Paneli i Adminit</span></a>
         <button class="btn primary" id="auEditGo">${icon("pen")}<span>${auEdit ? "Redakto kudo (i ndezur)" : "Redakto kudo"}</span></button>
         <button class="btn" id="auOut">${icon("back")}<span>Dil nga ky telefon</span></button>
-      </div>`;
+      </div>
+      <h2 class="hub-h">Burimi i përditësimeve</h2>
+      <section class="au-card glass"><p>Dega e GitHub-it nga merren tekstet. <b>main</b> = përditësimet e zakonshme; një degë tjetër vetëm për prova në këtë telefon.</p>
+        <p class="muted" id="auOtaSt">…</p>
+        <div class="row au-row"><input type="text" id="auOtaBr" value="main" maxlength="60" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Dega" style="flex:1;min-width:8em">
+          <button class="btn primary" id="auOtaSet">${icon("check")}<span>Ruaj</span></button>
+          <button class="btn" id="auOtaGo">${icon("refresh")}<span>Kontrollo tani</span></button></div></section>`;
     done();
     const persist = (l) => { store.set("author.log", l); store.set("author.dirty", true); viewAuthor(); };
     $("#auLock").addEventListener("click", () => { authorOpen = false; haptic(20); viewAuthor(); });
@@ -14722,6 +14843,23 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       } catch (err) { toast("Kopja nuk u lexua"); }
     });
     $("#auUpd").addEventListener("click", () => { toast("Po kontrolloj…"); checkAppUpdate(); });
+    // Burimi i përditësimeve (OTD): dega, versioni i përmbajtjes dhe kontrolli i fundit
+    const otaSay = { ok: "u kontrollua", partial: "disa skedarë s'u morën", offline: "pa internet", fail: "burimi nuk u lexua", web: "versioni web" };
+    const otaShow = () => {
+      const el = $("#auOtaSt"); if (!el) return;
+      const s = OTD.status(), L = s.last;
+      $("#auOtaBr").value = s.src;
+      el.textContent = [`Burimi: ${s.src}`, s.ver ? `përmbajtja ${s.ver}` : "", `${s.copies} tekste të shkarkuara`,
+        L ? `${new Date(L.at).toLocaleString("sq-AL")}: ${otaSay[L.why] || L.why}${L.got ? ` · ${L.got} të reja` : ""}${L.rb ? ` · rollback ${L.rb}` : ""}` : ""].filter(Boolean).join(" · ");
+    };
+    OTD.ready.then(otaShow);
+    const otaRun = async () => { toast("Po kontrolloj…"); const r = await OTD.check(true); toast(r === "busy" ? "Kontrolli po vazhdon" : "Përditësimet: " + (otaSay[r] || r)); otaShow(); };
+    $("#auOtaSet").addEventListener("click", async () => {
+      const b = $("#auOtaBr").value.trim() || "main";
+      if (!(await OTD.setSource(b))) { toast("Emri i degës nuk pranohet"); return; }
+      haptic(14); otaRun();
+    });
+    $("#auOtaGo").addEventListener("click", otaRun);
     $("#auEditGo").addEventListener("click", () => { auTap = true; auEditSet(true); toast("✎ Prek çdo gjë për ta redaktuar · çdo ndryshim del live"); location.hash = "#/"; });
     $("#auOut").addEventListener("click", () => {
       if (!confirm("Të dalësh nga mënyra e autorit në këtë telefon? Hiqet edhe çelësi i publikimit të Programit.")) return;
@@ -18894,7 +19032,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   }, { passive: true });
 
   /* ---------- Përditësimet private të APK-së ---------- */
-  const APP_VERSION = "4.1.1";
+  const APP_VERSION = "4.1.2";
   const UPDATE_BASE = "https://nelo1231.github.io/fjala-e-shenjte-live";   // GitHub Pages; APK-ja te GitHub Releases
   // të rejat e çdo versioni: dalin te njoftimi i përditësimit (update.json → notes) dhe një herë pas instalimit
   const RELEASE_NOTES = { "4.0.1": ["Profili: faqe e re me pëlqimet, shënimet dhe foton tënde; Cilësimet janë brenda Profilit.", "Kreu: Reels dhe Video ortodokse që hapen menjëherë, në ekran të plotë.", "Rrëshqitje anash mes Thënieve, Lajmeve, Videove dhe Reels.", "Gazeta: faqosje e re si gazetë e shtypur.", "Shërbesat e ditës: andifonët sipas shenjtorit dhe himnet nga Mujori, edhe të dielave.", "Kinemaja: 42 filma e dokumentarë të rinj.", "Më i shpejtë dhe më i butë në çdo telefon."] };

@@ -485,6 +485,14 @@ public class MainActivity extends Activity {
     private void otaActivate() {
         try {
             android.content.SharedPreferences sp = otaPrefs();
+            // APK e re (versionCode tjetër): kodi i shkarkuar më parë nuk vlen më, nis me kodin e APK-së
+            int vc = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+            if (sp.getInt("apkvc", -1) != vc) {
+                sp.edit().putString("cur", "").putString("prev", "").putString("pending", "").putString("trial", "").putInt("apkvc", vc).apply();
+                otaTrying = null;
+                deleteTree(otaRoot());
+                return;
+            }
             String cur = sp.getString("cur", ""), prev = sp.getString("prev", ""), trial = sp.getString("trial", ""), pend = sp.getString("pending", "");
             if (!trial.isEmpty() && !trial.equals(otaTrying)) { otaRollbackPrefs(sp, trial); return; }   // nisja e kaluar nuk u konfirmua
             if (!trial.isEmpty()) return;                                                                // rikrijim në të njëjtin proces
