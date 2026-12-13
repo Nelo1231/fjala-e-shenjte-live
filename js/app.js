@@ -10807,22 +10807,78 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         count: () => (fQ || fY || fM ? `${$$("#mzList .mzw-post").length}` : ""),
       });
     }
-    // kanali i YouTube: seksion më vete, me titujt e pjesëve siç janë te kanali
-    const yt = $("#mzYt"), vs = doc.videos || [];
-    if (yt && vs.length) {
-      yt.hidden = false;
-      const sortBy = store.get("mz.ytsort", "date");
-      const fmtV = (n) => !n ? "" : n >= 1000 ? `${(n / 1000).toFixed(n >= 10000 ? 0 : 1).replace(".", ",")} mijë shikime` : `${n} shikime`;
-      const list = vs.slice().sort((a, b) => sortBy === "views" ? (b.views || 0) - (a.views || 0) : String(b.date).localeCompare(String(a.date)));
-      yt.innerHTML = `<h3 class="mzw-sh"><span class="mzw-yt-i">▶</span>Kanali në YouTube
-          <span class="mzw-sort">${[["date", "Më të rejat"], ["views", "Më të shikuarat"]].map(([k, t]) => `<button data-ys="${k}" aria-pressed="${sortBy === k}">${t}</button>`).join("")}</span></h3>
-        <div class="mzw-vids">${list.map((v) => `<button class="mzw-v${seen.size && !seen.has(v.id) ? " new" : ""}" data-vid="${esc(v.id)}" data-t="${esc(v.title)}">
-          <span class="mzw-vth"><img data-ns="https://i.ytimg.com/vi/${esc(v.id)}/mqdefault.jpg" alt="" decoding="async"><i>▶</i></span>
-          <b>${esc(v.title)}</b><small>${esc(fmtDate(v.date))}${v.views ? ` · ${fmtV(v.views)}` : ""}</small></button>`).join("")}</div>`;
-      yt.onclick = (e) => {
-        const so = e.target.closest("[data-ys]"); if (so) { e.stopPropagation(); haptic(6); store.set("mz.ytsort", so.dataset.ys); viewShkolla(); return; } const v = e.target.closest("[data-vid]"); if (v) { e.stopPropagation(); haptic(8); playSchoolVideo(v.dataset.vid, v.dataset.t); v.classList.remove("new"); } };
-    }
+    shkollaVideot($("#mzYt"));
     NewsImg.watch(listPane);      // një vëzhgues i vetëm për postimet dhe pjesët (thirrja e dytë e zëvendëson të parën)
+  }
+
+  // Videot e Shkollës (dy kanalet e saj në YouTube): playlistat si në YouTube (emri, radha, radha e videove), në fund «Pa playlistë»;
+  // një playlistë hapet me videot e saj dhe luan njëra pas tjetrës; kërkim mbi të gjitha titujt; lista vizatohet pjesë-pjesë
+  async function shkollaVideot(yt) {
+    if (!yt) return;
+    const d = await liveJson("shkolla_video", false, true).catch(() => null);
+    const chs = ((d && d.channels) || []).map((c) => {
+      const pls = (c.playlists || []).filter((p) => p && !/^kat_/.test(p.id || "") && (p.videos || []).length);
+      if ((c.rest || []).length) pls.push({ id: "_rest", title: "Pa playlistë", videos: c.rest });
+      return Object.assign({}, c, { pls });
+    }).filter((c) => c.pls.length);
+    if (!chs.length || !yt.isConnected) return;
+    yt.hidden = false;
+    const fold = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const dur = (s) => { s = +s || 0; if (!s) return ""; const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return (h ? h + ":" + String(m).padStart(2, "0") : m) + ":" + String(x).padStart(2, "0"); };
+    const thumb = (id) => `https://i.ytimg.com/vi/${encodeURIComponent(id)}/mqdefault.jpg`;
+    const nUniq = (c) => new Set(c.pls.flatMap((p) => p.videos.map((v) => v.id))).size;
+    let ci = Math.min(chs.length - 1, Math.max(0, +store.get("mz.vch", 0) || 0)), pi = -1, q = "", io = null;
+    const queue = (arr, i, sub) => {
+      const mk = (k) => { const v = arr[k]; return { key: "mz|" + v.id, title: v.title, sub, src: { lloji: "youtube", url: "https://www.youtube.com/watch?v=" + v.id }, next: k + 1 < arr.length ? () => mk(k + 1) : undefined }; };
+      if (typeof playVideo === "function") playVideo(mk(i)); else playSchoolVideo(arr[i].id, arr[i].title, sub);
+    };
+    const row = (v, k) => `<button class="shv-v" data-k="${k}"><span class="shv-th"><img src="${thumb(v.id)}" alt="" loading="lazy" decoding="async"><i>▶</i></span><span class="shv-t"><b>${esc(v.title)}</b>${v.dur ? `<small>${dur(v.dur)}</small>` : ""}</span></button>`;
+    const lazy = (box, arr, sub) => {      // rreshtat vizatohen 30 nga 30, kur afrohet fundi
+      let n = 0;
+      const more = () => {
+        const end = Math.min(arr.length, n + 30);
+        box.querySelector(".shv-end")?.remove();
+        box.insertAdjacentHTML("beforeend", arr.slice(n, end).map((v, k) => row(v, n + k)).join(""));
+        n = end;
+        if (n < arr.length) { box.insertAdjacentHTML("beforeend", `<i class="shv-end"></i>`); if (io) io.observe(box.querySelector(".shv-end")); else more(); }
+      };
+      if (io) io.disconnect();
+      io = "IntersectionObserver" in window ? new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); more(); } }, { rootMargin: "700px 0px" }) : null;
+      box.onclick = (e) => { const b = e.target.closest(".shv-v"); if (b) { haptic(8); queue(arr, +b.dataset.k, sub); } };
+      more();
+    };
+    yt.innerHTML = `<h3 class="mzw-sh"><span class="mzw-yt-i">▶</span>Videot</h3>
+      <div class="shv"><input class="shv-q" type="text" inputmode="search" placeholder="Kërko në të gjitha videot" aria-label="Kërko në videot" enterkeyhint="search" autocomplete="off"><div id="shvBody" class="shv"></div></div>`;
+    const top = () => { const lp = listPane; if (lp && lp.scrollTo) lp.scrollTo({ top: Math.max(0, yt.offsetTop - 8), behavior: "smooth" }); };
+    const draw = () => {
+      const c = chs[ci];
+      let body = "", res = null;
+      if (q) {
+        const w = fold(q).split(/\s+/).filter(Boolean), seen = new Set();
+        res = chs.flatMap((x) => x.pls.flatMap((p) => p.videos)).filter((v) => { if (seen.has(v.id)) return false; const ok = w.every((s) => fold(v.title).includes(s)); if (ok) seen.add(v.id); return ok; });
+        body = `<p class="shv-n">${res.length ? `${res.length} video` : `Asnjë video për «${esc(q)}»`}</p><div class="shv-list" id="shvList"></div>`;
+      } else if (pi >= 0) {
+        const p = c.pls[pi];
+        body = `<div class="shv-bar"><button class="shv-back" aria-label="Playlistat">‹ Playlistat</button><span class="shv-bt"><b>${esc(p.title)}</b><small>${p.videos.length} video</small></span></div><div class="shv-list" id="shvList"></div>`;
+      } else {
+        body = `<div class="shv-pl">${c.pls.map((p, k) => `<button class="shv-c" data-p="${k}"><span class="shv-th"><img src="${thumb(p.videos[0].id)}" alt="" loading="lazy" decoding="async"><em>${p.videos.length}</em></span><span class="shv-t"><b>${esc(p.title)}</b><small>${p.videos.length} video</small></span></button>`).join("")}</div>`;
+      }
+      $("#shvBody", yt).innerHTML = `${chs.length > 1 && !q && pi < 0 ? `<div class="shv-ch">${chs.map((x, k) => `<button data-c="${k}" aria-pressed="${k === ci}">${esc(x.name)}<small>${x.pls.length} playlista · ${nUniq(x)} video</small></button>`).join("")}</div>` : ""}
+        ${body}`;
+      const box = $("#shvList", yt);
+      if (box) lazy(box, res || c.pls[pi].videos, res ? "Shkolla e Muzikës Bizantine" : c.pls[pi].title);
+    };
+    yt.onclick = (e) => {
+      const cb = e.target.closest("[data-c]"); if (cb) { haptic(6); ci = +cb.dataset.c; store.set("mz.vch", ci); draw(); return; }
+      const pc = e.target.closest("[data-p]"); if (pc) { haptic(8); pi = +pc.dataset.p; draw(); top(); return; }
+      if (e.target.closest(".shv-back")) { haptic(6); pi = -1; draw(); top(); }
+    };
+    yt.oninput = (e) => {
+      if (!e.target.classList.contains("shv-q")) return;
+      clearTimeout(yt._qt); const v = e.target.value;
+      yt._qt = setTimeout(() => { q = v.trim(); draw(); }, 220);
+    };
+    draw();
   }
 
   // postimi i shkollës si faqe e plotë (artikull): titulli, fotot si kuvertë kartash të vogla njëra mbi tjetrën
