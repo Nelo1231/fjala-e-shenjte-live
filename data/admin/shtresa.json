@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-12T12:27:13.501Z",
+ "updated": "2026-12-13T14:51:22.336Z",
  "lajme": [
   {
    "id": "red-20261211-ikonat-kishtare-me-ia",
@@ -577,6 +577,12 @@
     "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/shen-spiridhoni-20261212-17.jpg",
     "dita": "2026-12-12",
     "shenjtori": "Dora e Shën Spiridhonit"
+   },
+   {
+    "id": "ikmxlyorku622x",
+    "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxlyorklnp5d.jpg",
+    "dita": "2026-12-13",
+    "shenjtori": "Shën Luçia"
    }
   ],
   "order": {
@@ -626,6 +632,9 @@
    "2026-12-11": [
     "ikmxj2yayn1owv",
     "ikmxjjknyi34y5"
+   ],
+   "2026-12-13": [
+    "ikmxlyorku622x"
    ]
   },
   "hide": [
