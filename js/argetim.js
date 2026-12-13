@@ -479,20 +479,9 @@
       <p class="arg-qf">${q.bonus ? "Bonusi i ditës u mor" : r.detyra_bonus ? `Bonus +${r.detyra_bonus} kur kryhen të tria` : "&nbsp;"}</p>${streakHtml()}`;
   }
   const card = () => (H ? `<section class="arg-q glass" data-ar-card>${cardInner()}</section>` : "");
-  function pillHtml() { const q = quests(), n = qDone(); return `<span class="arg-dots">${q.ids.map((id) => `<i class="${q.done[id] ? "on" : ""}"></i>`).join("")}</span><b>Detyrat</b><small>${n}/${q.ids.length}</small>`; }
-  let pill = null;
-  function mountPill() {
-    if (pill || !H) return;
-    pill = document.createElement("button");
-    pill.type = "button"; pill.className = "arg-pill"; pill.setAttribute("aria-label", "Detyrat e ditës");
-    pill.innerHTML = pillHtml();
-    pill.addEventListener("click", () => { H.haptic(8); sheet(`<div class="arg-sh-card">${cardInner()}</div><a class="btn" href="#/arritjet">${H.icon("check")}<span>Arritjet e mia</span></a><button class="btn upd-later" data-x>Mbyll</button>`); });
-    ($("#app") || document.body).appendChild(pill);
-  }
   function refresh() {
     if (!H) return;
     $$("[data-ar-card]").forEach((e) => { e.innerHTML = cardInner(); });
-    if (pill) pill.innerHTML = pillHtml();
     const hub = $(".arg-hub"); if (hub && hub.isConnected) hub.innerHTML = hubInner();
   }
   function notify() { try { refresh(); dispatchEvent(new CustomEvent("fs-arg")); } catch (e) { /* */ } }
@@ -577,7 +566,7 @@
         b.click();
       }
     }, true);
-    const go = () => { try { applyFx(); quests(); mountPill(); medalCheck(); notify(); dwell(); } catch (e) { console.warn("[arg]", e); } };
+    const go = () => { try { applyFx(); quests(); medalCheck(); notify(); dwell(); } catch (e) { console.warn("[arg]", e); } };
     C().ensure().then(go);
     addEventListener("hashchange", () => { applyFx(); dwell(); });
     addEventListener("fs-coins", () => { applyFx(); });
