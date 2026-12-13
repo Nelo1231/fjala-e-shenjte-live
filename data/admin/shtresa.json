@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-13T21:27:38.714Z",
+ "updated": "2026-12-13T21:33:39.622Z",
  "lajme": [
   {
    "id": "red-20261213-shen-spiridhoni-marinze",
@@ -705,6 +705,12 @@
     "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxmcu2m1mgkk.jpg",
     "dita": "2026-12-13",
     "shenjtori": "Shën Hermani"
+   },
+   {
+    "id": "ikmxmd23xzewmv",
+    "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxmd23xhrsj8.jpg",
+    "dita": "2026-12-13",
+    "shenjtori": "Shën Luçia"
    }
   ],
   "order": {
@@ -756,6 +762,9 @@
     "ikmxjjknyi34y5"
    ],
    "2026-12-13": [
+    "ikmxmd23xzewmv",
+    "img/apostujt/ig_2026-12-13_13-08-49_UTC.webp",
+    "ikmxlyorku622x",
     "ikmxmcu1epqzw5",
     "ikmxmcu1kx6tn6",
     "ikmxmcu1rfcpet",
@@ -763,9 +772,7 @@
     "ikmxmcu224b2o3",
     "ikmxmcu29hdpc2",
     "ikmxmcu2dhek4m",
-    "ikmxmcu2m9gnvd",
-    "ikmxlyorku622x",
-    "img/apostujt/ig_2026-12-13_13-08-49_UTC.webp"
+    "ikmxmcu2m9gnvd"
    ]
   },
   "hide": [
