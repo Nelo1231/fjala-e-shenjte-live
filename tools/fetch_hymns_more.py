@@ -2,7 +2,6 @@
    athos — Simonopetra, Vatopedi dhe etër të Malit Athos
    ro    — kore bizantine rumune
    ru    — kore ortodokse ruse
-   gr    — këngë gregoriane (latine)
    ka    — këngë ortodokse gjeorgjiane (vetëm liturgjike, pa këngë popullore)
    Listat e kuruara për çdo gjuhë (ka, el, athos, ro, ru, en, sq, ar) janë te tools/himnet_seed.json dhe bashkohen gjithmonë.
 Përdorimi:  py -I tools/fetch_hymns_more.py
@@ -20,8 +19,7 @@ GROUPS = {
     "ru": ["Valaam monastery choir chant", "Sretensky monastery choir hymn", "Russian orthodox choir Cherubic hymn", "Trinity Lavra choir chant"],
     "ka": ["Georgian Orthodox chant", "Georgian Orthodox liturgy chant choir", "ქრისტე აღდგა საგალობელი", "შენ ხარ ვენახი საგალობელი", "ღირს არს საგალობელი",
            "წმიდაო ღმერთო საგალობელი", "ქერუბიმთა საგალობელი", "ქრისტეშობა საგალობელი", "ნათლისღება საგალობელი", "სვეტიცხოვლის გუნდი საგალობელი",
-           "Georgian Orthodox Easter chant Christ is risen", "Georgian Orthodox Cherubic hymn", "Georgian Patriarchate choir chant"],
-    "gr": ["Gregorian chant monks Benedictine", "Gregorian chant Salve Regina monks", "Gregorian chant Kyrie"],
+           "Georgian Orthodox Easter chant Christ is risen", "Georgian Orthodox Cherubic hymn", "Georgian Patriarchate choir chant"],
     # Cappella Romana (greqisht) dhe himnet e të kremteve të mëdha → në stacionin grek
     "el": ["Cappella Romana Byzantine chant", "Cappella Romana Cherubic Hymn", "Cappella Romana Greek Orthodox",
            "Υπαπαντή απολυτίκιο βυζαντινή μουσική", "Ευαγγελισμός της Θεοτόκου απολυτίκιο", "Κυριακή των Βαΐων απολυτίκιο",

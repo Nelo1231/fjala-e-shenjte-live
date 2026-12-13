@@ -1,0 +1,11 @@
+# HIMNET E MIA: shto këtu himne nga YouTube, një për rresht:
+#
+#   gjuha | lidhja e YouTube-it | titulli (mund ta lësh bosh: merret vetë)
+#
+# Gjuhët: shqip, greqisht, athos, arabisht, gjeorgjisht, rumanisht, rusisht, serbisht, maqedonisht, bullgarisht, anglisht
+# Për të hequr një himn që është tashmë në aplikacion:   hiq | lidhja e YouTube-it
+# Rreshtat që nisin me # nuk lexohen. Pas «Commit changes», himnet dalin vetë në aplikacion pas disa minutash.
+#
+# Shembull:
+# greqisht | https://www.youtube.com/watch?v=XXXXXXXXXXX | Ἄξιόν ἐστιν
+

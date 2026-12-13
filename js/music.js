@@ -18,16 +18,15 @@
     sr: { label: "Српски", name: "Kore ortodokse serbe · Melodi · Kovilj · Dečani" },
     mk: { label: "Македонски", name: "Kore ortodokse maqedonase · Jovan Kukuzel" },
     bg: { label: "Български", name: "Kore bizantine bullgare" },
-    gr: { label: "Gregoriane", name: "Këngë gregoriane (latine)" },
   };
-  // Mix: kryesisht kori shqip dhe greqisht; gregorianet vetëm kur zgjidhen veçmas
-  const MIX_WEIGHTS = { el: 0.20, sq: 0.16, ka: 0.14, athos: 0.10, ro: 0.09, ru: 0.07, sr: 0.07, en: 0.05, ar: 0.04, mk: 0.04, bg: 0.04 };   // larmi: greqisht (me Kabarnos), gjeorgjisht, shqip dhe gjuhët e tjera (shuma = 1)
+  // Mix: kryesisht kori shqip dhe greqisht, me arabisht, gjeorgjisht e gjuhët e tjera
+  const MIX_WEIGHTS = { el: 0.19, sq: 0.15, ka: 0.13, ar: 0.11, athos: 0.09, ro: 0.08, ru: 0.06, sr: 0.06, en: 0.05, mk: 0.04, bg: 0.04 };   // larmi: greqisht (me Kabarnos), shqip, gjeorgjisht, arabisht dhe gjuhët e tjera (shuma = 1)
   const TONE_NAME = { 1: "Tingulli i Parë", 2: "Tingulli i Dytë", 3: "Tingulli i Tretë", 4: "Tingulli i Katërt", 5: "Tingulli Tërthor i të Parit", 6: "Tingulli Tërthor i të Dytit", 7: "Tingulli i Rëndë", 8: "Tingulli Tërthor i të Katërtit" };
   const PERIOD_NAME = { krishtlindje: "Krishtlindja", theofania: "Theofania", triodi: "Triodi", javaemadhe: "Java e Madhe", pashka: "Pesëdhjetorja · Pashka" };
 
   const LS = "fs.music";
   const saved = read();
-  const state = { mode: saved.mode || "mix", cur: "sq", video: null };
+  const state = { mode: (saved.mode === "gr" ? "ar" : saved.mode) || "mix", cur: "sq", video: null };
   let player = null, ready = false, playing = false, wantPlay = true, errors = 0, ytState = -1, userPaused = false, suspended = false;
   const listeners = [];
   const HIST = "fs.music.hist";
@@ -111,8 +110,10 @@
       // me aplikacionin: himnet e përditësuara nga GitHub (kopja e ruajtur) + data/kategorite.json (stacione e himne të shtuara)
       const H = window.FSAdminHost;
       if (H && H.load) {
-        Promise.all([H.load("himnet").catch(() => null), H.load("kategorite").catch(() => null)]).then(([h, k]) => {
-          catalog = enrich(((h && h.videos) || (window.FS_DATA.himnet && window.FS_DATA.himnet.videos) || []).concat(katMusic(k)));
+        Promise.all([H.load("himnet").catch(() => null), H.load("kategorite").catch(() => null), H.load("himnet_autori").catch(() => null)]).then(([h, k, a]) => {
+          // himnet që autori shton ose heq te data/himnet_e_mia.txt (GitHub)
+          const mine = ((a && a.videos) || []).filter((v) => v && /^[\w-]{11}$/.test(v.id || "") && v.t && STATIONS[v.l]), off = new Set(((a && a.hiq) || []).concat(mine.map((v) => v.id)));
+          catalog = enrich(mine.concat(((h && h.videos) || (window.FS_DATA.himnet && window.FS_DATA.himnet.videos) || []).concat(katMusic(k)).filter((v) => !off.has(v.id))));
           res(catalog);
         }, done);
         return;
@@ -156,7 +157,7 @@
       if (v.tone && v.p) return v;
       const o = Object.assign({}, v), t = v.t || "";
       if (!o.tone) { const k = toneOf(t); if (k) o.tone = k; }
-      if (!o.p && o.l !== "gr") { const r = PER_RE.find(([, re]) => re.test(t)); if (r) o.p = r[0]; }
+      if (!o.p) { const r = PER_RE.find(([, re]) => re.test(t)); if (r) o.p = r[0]; }
       return o;
     });
   }
@@ -266,7 +267,7 @@
     const fresh = (catalog || []).filter((v) => !hs.has(v.id));
     const all = fresh.filter((v) => v.l === lang);
     const general = all.filter((v) => !v.p);
-    const pool = state.mode === "mix" ? fresh.filter((v) => v.l !== "gr") : all;   // gregorianet kurrë në Mix
+    const pool = state.mode === "mix" ? fresh : all;
     const inLang = (arr) => { const a = arr.filter((v) => v.l === lang); return a.length >= 2 ? a : arr; };
     // 1) e kremte Zotërore/Hyjlindësore: vetëm himnet e saj
     const F = feastOf();
@@ -282,14 +283,14 @@
     if (L.para && Math.random() < 0.5) { const pk = pool.filter((v) => PARA_RE.test(v.t)); if (pk.length >= 2) return inLang(pk); }
     if (L.period) {
       const inP = (v) => v.p === L.period || (L.period === "theofania" && v.p === "krishtlindje");
-      const p = state.mode === "mix" ? inLang(fresh.filter((v) => inP(v) && v.l !== "gr")) : all.filter(inP);
+      const p = state.mode === "mix" ? inLang(fresh.filter((v) => inP(v))) : all.filter(inP);
       if (p.length >= 3 && (L.sunday || Math.random() < 0.7)) return p;
     }
     // tingujt: çdo kor bizantin që ka himne me tingull (shqip, greqisht, Athos, rumanisht, anglisht, rusisht)
     // Mix, ditë jave: gjuha e zgjedhur pa himne me tingull (p.sh. koret ruse) → himnet e saj të përgjithshme, që të ketë larmi
     if (state.mode === "mix" && !L.sunday && !fresh.some((v) => v.tone && v.l === lang)) { const g = fresh.filter((v) => v.l === lang && !v.p); if (g.length) return g; }
-    if (lang !== "gr" || state.mode === "mix") {
-      const byz = state.mode === "mix" ? inLang(fresh.filter((v) => v.tone && v.l !== "gr")) : all;
+    {
+      const byz = state.mode === "mix" ? inLang(fresh.filter((v) => v.tone)) : all;
       const mine = byz.filter((v) => v.tone === L.tone && !v.p);
       const others = byz.filter((v) => v.tone && v.tone !== L.tone && !v.p);
       // 2) e diela: gjithë ditën vetëm tingulli i javës
