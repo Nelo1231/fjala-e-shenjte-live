@@ -6,17 +6,17 @@
   "use strict";
   // ---- parazgjedhjet (kopja e brendshme; data/dyqani.json dhe Admin i mbivendosin) ----
   const DEF = {
-    prices: { qiri_thjeshte: 5, qiri_premium: 8, ikona: 10 },
-    rewards: { start: 30, dhurata: 10, loje_pergjigje: 1, loje_mbarim: 3, loje_yll: 2, loje_max: 100, lexim: 4, kathizma: 4, kanuni: 4, lexim_max: 40, rruga: 3, kungimi: 50 },
+    prices: { qiri_thjeshte: 5, qiri_premium: 8, ikona: 10, mbrojtja_serise: 12, qiri_pashke: 25, qiri_lindja: 25, kandili: 40, tema_kremtimi: 60, tema_mesnate: 60, tema_porfiri: 60, korniza_ari: 35, korniza_bizant: 45 },
+    rewards: { start: 30, dhurata: 10, loje_pergjigje: 1, loje_mbarim: 3, loje_yll: 2, loje_max: 100, lexim: 4, kathizma: 4, kanuni: 4, lexim_max: 40, rruga: 3, kungimi: 50, detyra: 2, detyra_bonus: 15, seria_7: 20, seria_30: 60, seria_100: 150, medalje_bronz: 3, medalje_argjend: 6, medalje_ar: 12, albumi_muaji: 25 },
     discount: { percent: 0, from: "", to: "" },   // ulje për gjithçka: përqindje 0–100, me data fillimi/mbarimi (bosh = pa kufi)
     sale: {},   // ofertë për një send: { qiri_premium: { price: 4, from: "2026-12-25", to: "2026-12-26" } }
   };
   const LABELS = {
-    prices: { qiri_thjeshte: "Qiri i thjeshtë", qiri_premium: "Qiri premium", ikona: "Shkarkim ikone" },
+    prices: { qiri_thjeshte: "Qiri i thjeshtë", qiri_premium: "Qiri premium", ikona: "Shkarkim ikone", mbrojtja_serise: "Mbrojtja e serisë", qiri_pashke: "Qiri i Pashkës", qiri_lindja: "Qiri i Krishtlindjes", kandili: "Kandili i ikonës", tema_kremtimi: "Ngjyrat: Kremtimi", tema_mesnate: "Ngjyrat: Mesnata e Kishës", tema_porfiri: "Ngjyrat: Porfiri", korniza_ari: "Kornizë e artë", korniza_bizant: "Kornizë bizantine" },
     rewards: { start: "Monedha fillestare", dhurata: "Dhuratë e ditës", loje_pergjigje: "Lojë: përgjigje e saktë", loje_mbarim: "Lojë: mbarimi", loje_yll: "Lojë: çdo yll",
-      loje_max: "Lojëra: maksimumi në ditë", lexim: "Lexim i plotë i një shërbese", kathizma: "Kathizma", kanuni: "Lutja e mëngjesit ose e mbrëmjes", lexim_max: "Lexime: maksimumi në ditë", rruga: "Hap i «Rruga ime»", kungimi: "Kungimi" },
+      loje_max: "Lojëra: maksimumi në ditë", lexim: "Lexim i plotë i një shërbese", kathizma: "Kathizma", kanuni: "Lutja e mëngjesit ose e mbrëmjes", lexim_max: "Lexime: maksimumi në ditë", rruga: "Hap i «Rruga ime»", kungimi: "Kungimi", detyra: "Detyrë e ditës (çdo një)", detyra_bonus: "Bonus: të tria detyrat", seria_7: "Seria: 7 ditë", seria_30: "Seria: 30 ditë", seria_100: "Seria: 100 ditë", medalje_bronz: "Medalje bronzi", medalje_argjend: "Medalje argjendi", medalje_ar: "Medalje ari", albumi_muaji: "Albumi: muaji i plotë" },
   };
-  const ITEMS = { qiri_thjeshte: "Qiri i thjeshtë", qiri_premium: "Qiri premium", ikona: "Shkarkim ikone" };
+  const ITEMS = { qiri_thjeshte: "Qiri i thjeshtë", qiri_premium: "Qiri premium", ikona: "Shkarkim ikone", mbrojtja_serise: "Mbrojtja e serisë" };   // sende që harxhohen (inventar)
   const clone = (o) => JSON.parse(JSON.stringify(o));
   const intOK = (v) => Number.isInteger(v) && v >= 0 && v <= 1000;
   let CFG = clone(DEF), H = null, _w = null, _pid = null;
@@ -49,7 +49,9 @@
     let w = H.store.get(K(), null), fresh = false;
     if (!w || typeof w !== "object" || Array.isArray(w)) { w = { bal: CFG.rewards.start, inv: {}, log: [], day: {} }; w.log.push({ t: Date.now(), a: w.bal, w: "Mirëseardhje" }); fresh = true; }
     w.bal = Math.max(0, Math.round(+w.bal || 0));
-    w.inv = Object.assign({ qiri_thjeshte: 0, qiri_premium: 0, ikona: 0 }, w.inv && typeof w.inv === "object" ? w.inv : {});
+    w.inv = Object.assign({ qiri_thjeshte: 0, qiri_premium: 0, ikona: 0, mbrojtja_serise: 0 }, w.inv && typeof w.inv === "object" ? w.inv : {});
+    if (!w.own || typeof w.own !== "object" || Array.isArray(w.own)) w.own = {};   // sendet kozmetike të blera (të përhershme)
+    if (!w.sel || typeof w.sel !== "object" || Array.isArray(w.sel)) w.sel = {};   // zgjedhjet aktive: korniza, stili i qiririt
     w.log = Array.isArray(w.log) ? w.log : [];
     if (!w.day || typeof w.day !== "object" || w.day.d !== isoDay()) w.day = { d: isoDay(), game: 0, read: 0, done: {} };
     w.day.done = w.day.done || {};
@@ -86,14 +88,14 @@
     document.body.appendChild(d);
   }
   const coin = (cls) => `<svg class="cn-c${cls ? " " + cls : ""}" aria-hidden="true" focusable="false"><use href="#cn-coin"/></svg>`;
-  const chip = (o) => { o = o || {}; const t = o.tag || "a"; return `<${t} class="cn-chip${o.cls ? " " + o.cls : ""}"${t === "a" ? ' href="#/monedhat"' : ""} aria-label="Monedhat">${coin()}<b data-cn-bal>${balText()}</b></${t}>`; };
+  const chip = (o) => { o = o || {}; const t = o.tag || "a"; return `<${t} class="cn-chip${o.cls ? " " + o.cls : ""}"${t === "a" ? ' href="#/arritjet"' : ""} aria-label="Arritjet e mia">${coin()}<b data-cn-bal>${balText()}</b></${t}>`; };
   const priceChip = (k) => {
     if (free()) return `<span class="cn-pr">Falas</span>`;
     const p = priceInfo(k);
     if (!p.eff) return `<span class="cn-pr">${p.base ? `<s class="cn-old">${p.base}</s> ` : ""}Falas</span>`;
     return `<span class="cn-pr">${p.pct ? `<s class="cn-old">${p.base}</s>` : ""}${coin()}<b>${p.eff}</b>${p.pct ? `<em class="cn-off">−${p.pct}%</em>` : ""}</span>`;
   };
-  const preview = (k) => (k === "ikona" ? "" : `<i class="cn-cp ${k === "qiri_premium" ? "pm" : "sm"}" aria-hidden="true"><u></u></i>`);
+  const preview = (k) => (k === "ikona" ? "" : k === "mbrojtja_serise" ? `<svg class="cn-sh" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20 5.6v6c0 4.7-3.2 8.2-8 10-4.8-1.8-8-5.3-8-10v-6z" fill="#e6c25f" stroke="#7d5210" stroke-width="1.2"/><path d="M12 7v9M8.6 10.2h6.8" stroke="#6e460c" stroke-width="1.6" stroke-linecap="round"/></svg>` : `<i class="cn-cp ${k === "qiri_premium" ? "pm" : "sm"}" aria-hidden="true"><u></u></i>`);
   const invChip = (k) => `<span class="cn-inv-n" data-cn-inv="${k}">×${invText(k)}</span>`;
 
   function sync() {
@@ -132,6 +134,7 @@
   function earn(cat, id, amt, why, quiet) {
     if (!H) return 0;
     const w = W(), R = CFG.rewards;
+    try { if (window.FSArg && cat !== "game") FSArg.on(cat, id); } catch (x) { /* */ }   // detyrat e medaljet ndjekin veprimin, edhe kur shpërblimi është plotësuar
     amt = Math.round(amt); if (!(amt > 0)) return 0;
     if (cat === "game") {
       amt = Math.min(amt, Math.max(0, R.loje_max - w.day.game)); if (amt <= 0) return 0;
@@ -152,7 +155,7 @@
   const wayEarn = (id, label) => earn("once", "way:" + id, CFG.rewards.rruga, label || "Rruga ime");
   const communion = () => earn("once", "kungimi", CFG.rewards.kungimi, "Kungimi");
   const gameAnswer = () => earn("game", null, CFG.rewards.loje_pergjigje, "Lojëra", true);
-  const gameFinish = (stars) => earn("game", null, CFG.rewards.loje_mbarim + Math.max(0, stars | 0) * CFG.rewards.loje_yll, "Lojëra");
+  const gameFinish = (stars) => { try { if (window.FSArg) FSArg.act("loje"); } catch (x) { /* */ } return earn("game", null, CFG.rewards.loje_mbarim + Math.max(0, stars | 0) * CFG.rewards.loje_yll, "Lojëra"); };
   function gift() {
     if (!H) return;
     const w = W(); if (w.day.gift) return;
@@ -189,10 +192,16 @@
     return new Promise((resolve) => {
       let done = false, S;
       const fin = (v) => { if (done) return; done = true; S.close(); resolve(v); };
-      if (w.bal >= cost) {
+      const onlyIc = Object.keys(map).length === 1 && map.ikona;
+      if (w.bal >= cost && onlyIc) {
+        S = sheet(`<div class="cn-ic">${H.icon("download")}</div><h2>Shkarko ikonën</h2>
+          <p class="cn-sub">Ke ${coin()}<b>${w.bal}</b> monedha</p>
+          <button class="btn primary upd-go" data-a="buy">${coin()}<span>Shkarko · ${cost}</span></button>
+          <button class="btn upd-later" data-a="no">Më vonë</button>`);
+      } else if (w.bal >= cost) {
         S = sheet(`<div class="cn-ic">${coin("big")}</div><h2>Nuk ke ${H.esc(listTxt(short))}</h2>
           <p class="cn-sub">Ke ${coin()}<b>${w.bal}</b> monedha</p>
-          <button class="btn primary upd-go" data-a="buy">${coin()}<span>Bli për ${cost}</span></button>
+          <button class="btn primary upd-go" data-a="buy">${coin()}<span>Bli · ${cost}</span></button>
           <a class="btn upd-later" href="#/dyqani" data-a="nav">Dyqani</a>
           <button class="btn upd-later" data-a="no">Më vonë</button>`);
       } else {
@@ -233,17 +242,38 @@
     return true;
   }
 
+  /* ---------- sendet kozmetike (blihen një herë, mbahen përgjithmonë) dhe zgjedhjet aktive ---------- */
+  const owned = (k) => (free() ? true : !!(H && W().own[k]));
+  const owns = (k) => !!(H && W().own[k]);   // pronësia e vërtetë (autori i ka të gjitha falas, por blerja e tij shënohet njëlloj)
+  const ownN = () => (H ? Object.keys(W().own).length : 0);
+  async function buyOwn(k) {
+    await ensure();
+    if (owns(k)) return true;
+    const p = free() ? 0 : price(k), w = W();
+    if (w.bal < p) return false;
+    w.bal -= p; w.own[k] = Date.now();
+    if (p) { w.log.unshift({ t: Date.now(), a: -p, w: LABELS.prices[k] || k }); w.log = w.log.slice(0, 30); }
+    save(); sync();
+    return true;
+  }
+  const sel = (g) => (H ? W().sel[g] || "" : "");
+  function setSel(g, v) { const w = W(); if (v) w.sel[g] = v; else delete w.sel[g]; save(); sync(); }
+  const has = (k) => (free() ? true : H ? (W().inv[k] || 0) > 0 : false);
+  function use(k) { if (free()) return true; const w = W(); if ((w.inv[k] || 0) < 1) return false; w.inv[k]--; save(); sync(); return true; }
+  const grant = (n, why, agg) => credit(n, why, agg);   // shpërblim pa kufi ditor (detyra, seri, medalje); kush e thërret e njofton vetë
+
   /* ---------- faqet ---------- */
   const when = (t) => { const d = new Date(t), p = (x) => String(x).padStart(2, "0"); return d.toDateString() === new Date().toDateString() ? `Sot ${p(d.getHours())}:${p(d.getMinutes())}` : `${d.getDate()}.${p(d.getMonth() + 1)}`; };
   async function page() {
     await ensure();
     const w = W(), R = CFG.rewards, P = CFG.prices, f = free();
     const how = [["Dhuratë e ditës", R.dhurata, "çdo ditë"], ["Kungimi Hyjnor", R.kungimi, "një herë në ditë"], ["Lexim i plotë i një shërbese ose psalmi", R.lexim, `deri ${R.lexim_max} në ditë`], ["Kathizma", R.kathizma, "një herë në ditë"], ["Lutja e mëngjesit ose e mbrëmjes", R.kanuni, "një herë në ditë"],
-      ["Hap i «Rruga ime»", R.rruga, "një herë në ditë"], ["Lojë: përgjigje e saktë", R.loje_pergjigje, `deri ${R.loje_max} në ditë`], ["Lojë: mbarimi", R.loje_mbarim, `+${R.loje_yll} për çdo yll`]];
+      ["Hap i «Rruga ime»", R.rruga, "një herë në ditë"], ["Lojë: përgjigje e saktë", R.loje_pergjigje, `deri ${R.loje_max} në ditë`], ["Lojë: mbarimi", R.loje_mbarim, `+${R.loje_yll} për çdo yll`],
+      ["Detyrat e ditës", R.detyra, `çdo detyrë · +${R.detyra_bonus} kur kryhen të tria`], ["Seria", R.seria_7, `+${R.seria_30} te 30 ditë · +${R.seria_100} te 100`], ["Medalje", R.medalje_bronz, `argjendi +${R.medalje_argjend} · ari +${R.medalje_ar}`], ["Albumi: muaji i plotë", R.albumi_muaji, "një herë për muaj"]];
     H.show(`<header class="page-head"><a class="back-btn" href="#/profili" aria-label="Kthehu">${H.icon("back")}</a><h1>Monedhat</h1></header>
       <section class="cn-hero glass"><div class="cn-big">${coin("xl")}<b data-cn-bal>${balText()}</b></div><small>monedha ari</small>
-        <div class="cn-have">${Object.keys(ITEMS).map((k) => `<span>${H.icon(k === "ikona" ? "download" : "candle")}${H.esc(ITEMS[k])} ${invChip(k)}</span>`).join("")}</div>
-        <a class="btn primary" href="#/dyqani">${coin()}<span>Dyqani</span></a>
+        <div class="cn-have">${Object.keys(ITEMS).filter((k) => k !== "ikona" || (W().inv.ikona || 0) > 0).map((k) => `<span>${H.icon(k === "ikona" ? "download" : "candle")}${H.esc(ITEMS[k])} ${invChip(k)}</span>`).join("")}</div>
+        <div class="arg-hb"><a class="btn primary" href="#/dyqani">${coin()}<span>Dyqani</span></a><a class="btn" href="#/arritjet">${H.icon("check")}<span>Arritjet e mia</span></a></div>
         ${f ? `<p class="cn-note">Si autor, gjithçka është falas.</p>` : ""}</section>
       <h2 class="hub-h">Si fitohen</h2>
       <ul class="cn-how glass">${how.map((x) => `<li><span><b>${H.esc(x[0])}</b><small>${H.esc(x[2])}</small></span><em>+${x[1]}</em></li>`).join("")}</ul>
@@ -255,16 +285,16 @@
   let shopFn = null;
   async function shop() {
     await ensure();
-    const f = free(), qty = { qiri_thjeshte: 1, qiri_premium: 1, ikona: 1 };
-    const rowsHtml = () => Object.keys(ITEMS).map((k) => `<li class="cn-row" data-k="${k}"><span class="cn-it${k === "ikona" ? "" : " cp"}">${k === "ikona" ? H.icon("download") : preview(k)}</span>
+    const f = free(), qty = { qiri_thjeshte: 1, qiri_premium: 1, ikona: 1, mbrojtja_serise: 1 };
+    const rowsHtml = () => Object.keys(ITEMS).filter((k) => k !== "ikona").map((k) => `<li class="cn-row" data-k="${k}"><span class="cn-it${k === "ikona" || k === "mbrojtja_serise" ? "" : " cp"}">${k === "ikona" ? H.icon("download") : preview(k)}</span>
         <span class="cn-nm"><b>${H.esc(ITEMS[k])}</b><small>${priceChip(k)} · ke ${invChip(k)}</small></span>
         ${f ? "" : `<div class="cn-step"><button type="button" data-d="-1" aria-label="Pakëso">−</button><input inputmode="numeric" aria-label="Sasia" value="${qty[k]}"><button type="button" data-d="1" aria-label="Shto">+</button></div>
         <div class="cn-q">${[1, 5, 10].map((n) => `<button type="button" data-n="${n}">${n}</button>`).join("")}</div>
         <button class="btn primary cn-buy" type="button" data-buy>${coin()}<span></span></button>`}</li>`).join("");
     H.show(`<header class="page-head"><a class="back-btn" href="#/monedhat" aria-label="Kthehu">${H.icon("back")}</a><h1>Dyqani</h1>${chip({ cls: "head" })}</header>
-      <ul class="cn-shop glass">${rowsHtml()}</ul>${f ? `<p class="cn-note">Si autor, gjithçka është falas e pa kufi.</p>` : ""}`);
+      <ul class="cn-shop glass">${rowsHtml()}</ul>${window.FSArg ? FSArg.shopHtml() : ""}${f ? `<p class="cn-note">Si autor, gjithçka është falas e pa kufi.</p>` : ""}`);
     const root = H.pane();
-    const paint = (li) => { const k = li.dataset.k, n = qty[k]; const b = li.querySelector(".cn-buy"); if (!b) return; b.querySelector("span").textContent = price(k) ? `Bli ${n} · ${n * price(k)}` : "Falas"; b.disabled = n * price(k) > bal() || !price(k); const i = li.querySelector("input"); if (i && document.activeElement !== i) i.value = n; };
+    const paint = (li) => { const k = li.dataset.k, n = qty[k]; const b = li.querySelector(".cn-buy"); if (!b) return; b.querySelector("span").textContent = price(k) ? `Bli ${n} · ${n * price(k)}` : "Falas"; b.disabled = !price(k); b.classList.toggle("short", n * price(k) > bal()); li.querySelectorAll("[data-n]").forEach((x) => x.setAttribute("aria-pressed", String(+x.dataset.n === n))); const i = li.querySelector("input"); if (i && document.activeElement !== i) i.value = n; };
     const all = () => root.querySelectorAll(".cn-row").forEach(paint);
     all();
     root.addEventListener("click", async (e) => {
@@ -274,11 +304,13 @@
       else if (q) { qty[k] = +q.dataset.n; paint(li); }
       else if (e.target.closest("[data-buy]")) {
         const n = qty[k];
-        if (await buy(k, n)) { try { H.haptic([15, 30, 15]); } catch (x) { /* */ } H.toast(`U bë: ${n} × ${ITEMS[k].toLowerCase()}`); } else H.toast("Të duhen më shumë monedha");
+        if (await buy(k, n)) { try { H.haptic([15, 30, 15]); } catch (x) { /* */ } H.toast(`U bë: ${n} × ${ITEMS[k].toLowerCase()}`); }
+        else { const w = W(); await take({ [k]: (w.inv[k] || 0) + n }); }   // s'mjaftojnë: dritarja «Të duhen N monedha» me rrugët për t'i fituar
         all();
       }
     });
     root.addEventListener("input", (e) => { const i = e.target.closest(".cn-row input"); if (!i) return; const li = i.closest(".cn-row"); qty[li.dataset.k] = Math.max(1, Math.min(99, parseInt(i.value, 10) || 1)); paint(li); });
+    if (window.FSArg) FSArg.shopBind(root);
     if (shopFn) removeEventListener("fs-coins", shopFn);
     shopFn = all; addEventListener("fs-coins", all);
   }
@@ -313,7 +345,7 @@
   }
 
   window.FSCoins = {
-    init, ensure, free, bal, inv, price, take, buy, give, earn, readEarn, wayEarn, communion, gameAnswer, gameFinish, gift, page, shop, sync,
+    init, ensure, free, bal, inv, price, take, buy, give, earn, owned, owns, ownN, buyOwn, sel, setSel, has, use, grant, pop, readEarn, wayEarn, communion, gameAnswer, gameFinish, gift, page, shop, sync,
     chip, coin, preview, priceChip, invChip, balText, labels: LABELS, priceInfo, defaults: DEF, merge, cfg: () => CFG, ITEMS, mountSym,
   };
 })();

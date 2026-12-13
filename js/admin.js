@@ -268,7 +268,6 @@
 
   /* ---------- Pamja për të gjithë: lajmet tona, kartat ---------- */
   const news = () => (cur().lajme || []).filter((a) => a && a.id && a.titulli && !a.hid && due(a.nga)).sort((a, b) => String(b.nga || b.data || b.at || "").localeCompare(String(a.nga || a.data || a.at || "")));
-  const paras = (t) => String(t || "").replace(/\r/g, "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean).map((p) => `<p>${esc(p).replace(/\n/g, "<br>")}</p>`).join("");
   function newsCard(a) {
     const img = a.foto ? imgUrl(a.foto) : "";
     return `<a class="adm-nc" href="#/lajmi/${encodeURIComponent(a.id)}">${img ? `<span class="adm-nc-ph"><img src="${esc(img)}" alt="" loading="lazy" decoding="async"></span>` : ""}
@@ -1133,35 +1132,44 @@
     const form = lp.querySelector("#ikF"), sel = lp.querySelector("#ikS"), pick = lp.querySelector("#ikP");
     let urls = [];
     const clearSel = () => { urls.forEach((u) => URL.revokeObjectURL(u)); urls = []; sel.innerHTML = ""; };
+    // një grup ikonash njëherësh (deri në 50), secila me titullin e vet ose me titullin e përbashkët
+    const IK_MAX = 50;
+    let picked = [];
     pick.onchange = () => {
       clearSel();
-      urls = [...pick.files].map((f) => URL.createObjectURL(f));
-      sel.innerHTML = urls.map((u) => `<button type="button" class="adm-ik-sm" data-big="${esc(u)}"><img src="${esc(u)}" alt=""></button>`).join("");
+      picked = [...pick.files];
+      if (picked.length > IK_MAX) { toast(`Deri në ${IK_MAX} foto njëherësh · u morën ${IK_MAX} të parat`); picked = picked.slice(0, IK_MAX); }
+      urls = picked.map((f) => URL.createObjectURL(f));
+      sel.innerHTML = urls.map((u, i) => `<div class="adm-ik-one"><button type="button" class="adm-ik-sm" data-big="${esc(u)}"><img src="${esc(u)}" alt=""></button><input class="adm-ik-t" data-i="${i}" type="text" placeholder="Titulli (bosh = i përbashkëti)" autocomplete="off"></div>`).join("");
       sel.querySelectorAll("[data-big]").forEach((b) => (b.onclick = () => lightbox(b.dataset.big)));
       lp.querySelector(".adm-pick span").textContent = urls.length ? `${urls.length} foto të zgjedhura · ndrysho` : "Zgjidh fotot";
     };
     form.onsubmit = async (e) => {
       e.preventDefault();
       // disa foto njëherësh, të gjitha me të njëjtin titull; publikohen menjëherë
-      const fs = [...pick.files], t = lp.querySelector("#ikT").value.trim(), day = lp.querySelector("#ikDd").value || dita, ng = lp.querySelector("#ikN").value;
-      if (!t) { toast("Shkruaj shenjtorin ose festën"); return; }
+      const fs = picked.length ? picked : [...pick.files].slice(0, IK_MAX), t = lp.querySelector("#ikT").value.trim(), day = lp.querySelector("#ikDd").value || dita, ng = lp.querySelector("#ikN").value;
+      const own = [...sel.querySelectorAll(".adm-ik-t")].map((x) => x.value.trim());
       if (!fs.length) { toast("Zgjidh të paktën një foto"); return; }
+      if (!t && fs.some((f, i) => !own[i])) { toast("Shkruaj titullin e përbashkët ose titullin te çdo foto"); return; }
       const btn = form.querySelector("button[type=submit]"); btn.disabled = true;
       let n = 0;
       try {
-        for (const f of fs) {
+        for (const [i, f] of fs.entries()) {
           try {
-            const file = await takePhoto(f), v = { id: "ik" + uid(), file, dita: day, shenjtori: t };
+            if (fs.length > 1) btn.querySelector("span").textContent = `Po ngjiten ${i + 1}/${fs.length}…`;
+            const ti = own[i] || t;
+            const file = await takePhoto(f), v = { id: "ik" + uid(), file, dita: day, shenjtori: ti };
             if (ng) v._nga = new Date(ng).toISOString();
-            pushOp({ o: "ikShto", v, s: `Shto ikonën: ${short(t, 40)} (${fmtDate(day)})${v._nga ? " · del më " + fmtWhen(v._nga) : ""}` });
-            if (day === dita) { L.splice(n, 0, { file: imgUrl(file), adm: v.id, dita: day, shenjtori: t }); }
+            pushOp({ o: "ikShto", v, s: `Shto ikonën: ${short(ti, 40)} (${fmtDate(day)})${v._nga ? " · del më " + fmtWhen(v._nga) : ""}` });
+            if (day === dita) { L.splice(n, 0, { file: imgUrl(file), adm: v.id, dita: day, shenjtori: ti }); }
             n++;
           } catch (er) { toast("Një foto nuk u lexua"); }
         }
         if (n && day === dita) saveOrder();
-        if (n) { form.reset(); clearSel(); lp.querySelector(".adm-pick span").textContent = "Zgjidh fotot"; lp.querySelector("#ikDd").value = dita; paint(); haptic(12); }
+        if (n) { form.reset(); clearSel(); picked = []; lp.querySelector(".adm-pick span").textContent = "Zgjidh fotot"; lp.querySelector("#ikDd").value = dita; paint(); haptic(12); }
         if (n && tok()) publish(false); else if (n) toast("U ruajt në draft · për ta publikuar vendos tokenin te «Lidhja me GitHub»");
-      } finally { btn.disabled = false; }
+        if (n && fs.length > 1) toast(`U shtuan ${n} ikona`);
+      } finally { btn.disabled = false; btn.querySelector("span").textContent = "Posto"; }
     };
   }
 

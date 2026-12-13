@@ -101,3 +101,9 @@
 @media (prefers-reduced-motion: reduce) { .cn-cp u { animation: none; } }
 .cn-old { opacity: .6; font-weight: 600; margin-right: 3px; }
 .cn-off { font-style: normal; font-weight: 700; font-size: 11px; padding: 1px 6px; margin-left: 4px; border-radius: 999px; background: #c0472f; color: #fff; }
+
+.cn-buy.short { opacity: .62; }
+.cn-q [aria-pressed="true"] { background: var(--gold, #d9b45a); color: #2a1d14; font-weight: 700; }
+
+.game-cta.shop-cta { background: linear-gradient(120deg, #8a5a12, #c8952c 55%, #e7c25e); color: #2a1a05; margin-top: 8px; }
+.game-cta.shop-cta small { color: #3b2608; opacity: .85; }

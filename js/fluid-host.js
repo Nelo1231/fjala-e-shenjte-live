@@ -336,7 +336,7 @@
     const S=new FX.Spring(1,{k:260,c:33,m:1}),G=new FX.Spring(1,{k:230,c:25,m:1}),st={o,S,G,open:false,run:false,cell,node};cell._bud=st;
     const idx=Math.max(0,[...cell.parentNode.children].indexOf(cell));
     // ngjyra: çdo kartë e errët merr tonin e vet nga një gamë e qetë kishtare (fqinjët kurrë të njëjtë)
-    {node.classList.add('v8-toned');const base=Math.floor(seeded('tone:'+(location.hash.split('/')[1]||'')+':'+(cell.parentNode.className||''))()*TONES.length),t=TONES[(base+idx)%TONES.length];
+    {node.classList.add('v8-toned');const base=Math.floor(seeded('tone:'+(location.hash.split('/')[1]||'')+':'+(cell.parentNode.className||''))()*TONES.length),t=node.getAttribute('data-tone')==='gold'?['#c8952c','#8a5a12','#3d2606','255,214,120']:TONES[(base+idx)%TONES.length];
       node.style.setProperty('background','radial-gradient(90% 70% at 86% 4%, rgba(255,244,220,.17), transparent 46%), radial-gradient(120% 90% at 0% 0%, rgba('+t[3]+',.26), transparent 56%), radial-gradient(90% 80% at 100% 100%, rgba('+t[3]+',.12), transparent 60%), linear-gradient(162deg, '+t[0]+' 0%, '+t[1]+' 58%, '+t[2]+' 100%)','important');
       node.style.setProperty('--tone-glow','rgba('+t[3]+',.55)');
       node.style.setProperty('--t0',t[0]);node.style.setProperty('--t1',t[1]);node.style.setProperty('--t2',t[2]);node.style.setProperty('--t3','rgb('+t[3]+')');}

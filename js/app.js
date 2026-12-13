@@ -262,34 +262,65 @@
   const loading = {};
   // shtresa e Adminit (js/admin.js): shtimet, ndryshimet dhe fshehjet bashkohen mbi të dhënat; burimi mbetet i paprekur
   const admLayer = (name, v) => (v && window.FSAdmin ? window.FSAdmin.apply(name, v) : v);
-  /* ---------- OTA: të dhënat (tekstet) dhe kodi nga GitHub Pages, pa APK të re ----------
-     Çdo tekst: shfaqet menjëherë kopja e brendshme (ose e ruajtur më parë); në sfond krahasohet data/versions.json e GitHub-it
-     (më së shumti çdo 15 min dhe kur aplikacioni rihapet). Ndryshon vetëm ç'ka hash tjetër; kontrollohet (hash, JSON, forma)
-     dhe ruhet në IndexedDB; përdoret në vizatimin e radhës. Çdo dështim lë kopjen e brendshme.
-     Kodi/dizajni (vetëm Android): shkarkohen të gjitha skedarët e ndryshuar dhe dorëzohen te Java (otaPut/otaCommit),
-     aktivizohen në nisjen e radhës; pa sinjalin «gati» ose me gabim JS kthehet vetë te versioni i mëparshëm. */
+  /* ---------- Përditësimet e përmbajtjes nga GitHub, pa APK të re ----------
+     content-version.json (rrënja e depos; për një version lexohet edhe data/versions.json) mban versionin e përmbajtjes dhe
+     shenjën SHA-1 të çdo teksti data/<emri>.json. Kontrollohet kur aplikacioni hapet, kur rikthehet dhe çdo 15 min.
+     Merren vetëm tekstet me shenjë tjetër dhe vetëm nga adresa HTTPS e projektit (GitHub Pages; autori mund të zgjedhë një
+     degë prove te raw.githubusercontent.com/Nelo1231/fjala-e-shenjte-live). Çdo skedar kontrollohet (shenja, JSON, forma) dhe
+     vetëm pastaj vihet në punë; pa internet, me skedar të prishur ose të përgjysmuar mbetet kopja e fundit që punonte.
+     Për çdo tekst ruhet edhe kopja e mëparshme: "rollback": "<versioni>" te content-version.json e kthen atë.
+     Të dhënat e përdoruesit (fs.* te localStorage: të preferuarat, cilësimet, përparimi, monedhat, qirinjtë) nuk preken:
+     OTA shkruan vetëm në IndexedDB-në e vet "fs-ota" (d = tekstet në punë, p = kopjet e mëparshme, m = gjendja).
+     Kodi/dizajni (js/css/html, vetëm Android) është kanal më vete dhe mbetet i fikur: punon vetëm kur content-version.json ka
+     "code": true; përndryshe aplikacioni kthehet te kodi i APK-së. */
   const OTD = (() => {
     const DEV = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-    const BASE = (() => {
-      try {   // vetëm për prova lokale: localStorage fs.remoteBase = http://localhost:PORT/ndonjë-dosje
-        const o = DEV && localStorage.getItem("fs.remoteBase");
-        if (o && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/[\w.\-\/]*)?$/.test(o)) return o.replace(/\/+$/, "");
-      } catch (e) { /* */ }
-      return "https://nelo1231.github.io/fjala-e-shenjte-live";
-    })();
+    const PAGES = "https://nelo1231.github.io/fjala-e-shenjte-live";
+    const RAW = "https://raw.githubusercontent.com/Nelo1231/fjala-e-shenjte-live/";
+    const BRANCH_OK = /^[A-Za-z0-9][A-Za-z0-9._-]{0,59}$/;
+    let devBase = "";
+    try {   // vetëm për prova lokale: localStorage fs.remoteBase = http://localhost:PORT/ndonjë-dosje
+      const o = DEV && localStorage.getItem("fs.remoteBase");
+      if (o && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/[\w.\-\/]*)?$/.test(o)) devBase = o.replace(/\/+$/, "");
+    } catch (e) { /* */ }
+    let branch = "main";
+    const isAuthor = () => { try { return !!authorOK(); } catch (e) { return false; } };
+    const baseUrl = () => devBase || (branch !== "main" && BRANCH_OK.test(branch) && isAuthor() ? RAW + branch : PAGES);
     const ISPAGES = location.origin === "https://nelo1231.github.io";   // versioni web në GitHub Pages: shërbimi e ka rrjetin të parin
-    const SKIP = /^(versions|imazhet.*|shenjtoret_dites|vcs_.*)$/;
-    const OV = {}, OVH = {};
+    const SKIP = /^(versions|content-version|imazhet.*|shenjtoret_dites|vcs_.*)$/;
+    const HEX = /^[0-9a-f]{12}$/;
+    const OV = {}, OVH = {}, REC = {}, META = {};
     let db = null;
     const idb = () => db || (db = new Promise((res) => {
-      try { const r = indexedDB.open("fs-ota", 1); r.onupgradeneeded = () => r.result.createObjectStore("d", { keyPath: "n" }); r.onsuccess = () => res(r.result); r.onerror = r.onblocked = () => res(null); } catch (e) { res(null); }
+      try {
+        const r = indexedDB.open("fs-ota", 2);
+        r.onupgradeneeded = () => {
+          const d = r.result;
+          if (!d.objectStoreNames.contains("d")) d.createObjectStore("d", { keyPath: "n" });
+          if (!d.objectStoreNames.contains("p")) d.createObjectStore("p", { keyPath: "n" });
+          if (!d.objectStoreNames.contains("m")) d.createObjectStore("m", { keyPath: "k" });
+        };
+        r.onsuccess = () => res(r.result); r.onerror = r.onblocked = () => res(null);
+      } catch (e) { res(null); }
     }));
-    const tx = async (mode, f) => {
+    const tx = async (st, mode, f) => {
       const d = await idb(); if (!d) return null;
-      return new Promise((res) => { try { const t = d.transaction("d", mode), rq = f(t.objectStore("d")); t.oncomplete = () => res(rq && rq.result !== undefined ? rq.result : true); t.onerror = t.onabort = () => res(null); } catch (e) { res(null); } });
+      return new Promise((res) => { try { const t = d.transaction(st, mode), rq = f(t.objectStore(st)); t.oncomplete = () => res(rq && rq.result !== undefined ? rq.result : true); t.onerror = t.onabort = () => res(null); } catch (e) { res(null); } });
     };
+    // shkrim i përbashkët në d + p: ose ndodhin të dyja, ose asnjëra (ndërprerja lë kopjen e vjetër)
+    const both = async (f) => {
+      const d = await idb(); if (!d) return false;
+      return new Promise((res) => { try { const t = d.transaction(["d", "p"], "readwrite"); f(t.objectStore("d"), t.objectStore("p")); t.oncomplete = () => res(true); t.onerror = t.onabort = () => res(false); } catch (e) { res(false); } });
+    };
+    const metaSet = (k, v) => { META[k] = v; return tx("m", "readwrite", (s) => s.put({ k, v })); };
     const ready = Promise.race([
-      (async () => { const all = await tx("readonly", (s) => s.getAll()); (Array.isArray(all) ? all : []).forEach((r) => { if (r && r.n && r.v) { OV[r.n] = r.v; OVH[r.n] = r.h; } }); })().catch(() => {}),
+      (async () => {
+        const all = await tx("d", "readonly", (s) => s.getAll());
+        (Array.isArray(all) ? all : []).forEach((r) => { if (r && r.n && r.v) { OV[r.n] = r.v; OVH[r.n] = r.h; REC[r.n] = { h: r.h, ver: r.ver || "" }; } });
+        const m = await tx("m", "readonly", (s) => s.getAll());
+        (Array.isArray(m) ? m : []).forEach((x) => { if (x && x.k) META[x.k] = x.v; });
+        if (typeof META.src === "string" && BRANCH_OK.test(META.src)) branch = META.src;
+      })().catch(() => {}),
       new Promise((r) => setTimeout(r, 2500)),
     ]);
     const use = (name) => { if (OV[name]) { window.FS_DATA = window.FS_DATA || {}; window.FS_DATA[name] = OV[name]; } };
@@ -313,44 +344,117 @@
       const kb = Object.keys(b); if (!kb.length) return true;
       return kb.filter((k) => k in a).length >= Math.ceil(kb.length * 0.5);
     };
-    const chain = { p: Promise.resolve() };
-    async function fetchData(name, meta, bundledHash) {
-      const r = await getJSON(`${BASE}/data/${name}.json?v=${encodeURIComponent(meta.h)}`, 40000); if (!r) return false;
-      const buf = await r.arrayBuffer(); if (!buf.byteLength) return false;
-      const hh = await sha12(buf, true); if (hh && hh !== meta.h) return false;      // CDN e vjetër / skedar i përgjysmuar: rishihet më vonë
-      let v; try { v = JSON.parse(new TextDecoder("utf-8").decode(buf)); } catch (e) { return false; }
-      if (v == null || typeof v !== "object") return false;
-      let ref = null; try { ref = await load(name); } catch (e) { /* */ }
-      if (ref && !shapeOK(v, ref)) return false;
-      if (!(await tx("readwrite", (s) => s.put({ n: name, h: meta.h, v })))) return false;
-      OV[name] = v; OVH[name] = meta.h; use(name);
-      if (name === "kategorite") { try { katKl(v); window.dispatchEvent(new CustomEvent("fs-live", { detail: { name: "reels" } })); window.dispatchEvent(new CustomEvent("fs-kategorite")); } catch (e) { /* */ } }
+    // content-version.json (v2) ose data/versions.json (v1): e njëjta formë brenda aplikacionit; v1 nuk ndez kurrë kodin
+    function norm(j) {
+      if (!j || typeof j !== "object" || !j.data || typeof j.data !== "object" || Array.isArray(j.data)) return null;
+      const s = (x) => (typeof x === "string" && x.length <= 60 ? x : "");
+      const obj = (x) => (x && typeof x === "object" && !Array.isArray(x) ? x : null);
+      if (j.v === 2) return { ver: s(j.version), prev: s(j.prev), prevData: obj(j.prevData), rollback: s(j.rollback), code: j.code === true, codeFiles: obj(j.codeFiles), app: j.app, minApk: j.minApk | 0, data: j.data };
+      if (j.v === 1) return { ver: "", prev: "", prevData: null, rollback: "", code: false, codeFiles: obj(j.code), app: j.app, minApk: j.minApk | 0, data: j.data };
+      return null;
+    }
+    async function readManifest(url, ms) {
+      const r = await getJSON(url, ms); if (!r) return null;
+      try { return norm(await r.json()); } catch (e) { return null; }
+    }
+    let bundledP = null;   // kopja që erdhi me APK-në
+    const bundledM = () => bundledP || (bundledP = (async () => (await readManifest("content-version.json", 5000)) || (await readManifest("data/versions.json", 5000)))());
+    // depoja pa manifest (404 te të dy): nuk pyetet sërish për 1 orë, që hapja të mos mbushet me 404
+    async function remoteM(force) {
+      const B = baseUrl(), t = Math.floor(Date.now() / 60e3), MK = "fs.otd.miss";
+      let miss = null; try { miss = JSON.parse(localStorage.getItem(MK) || "null"); } catch (e) { /* */ }
+      if (!force && miss && miss.b === B && Date.now() - miss.at < 60 * 60e3) return null;
+      let n404 = 0;
+      const rd = async (u) => { const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 8000);
+        try { const r = await fetch(u, { cache: "no-store", credentials: "omit", signal: ctl.signal }); if (r.status === 404) n404++; if (!r.ok) return null; return norm(await r.json()); } catch (e) { return null; } finally { clearTimeout(tm); } };
+      const m = (await rd(`${B}/content-version.json?t=${t}`)) || (await rd(`${B}/data/versions.json?t=${t}`));
+      try { if (m) localStorage.removeItem(MK); else if (n404 === 2) localStorage.setItem(MK, JSON.stringify({ b: B, at: Date.now() })); } catch (e) { /* */ }
+      return m;
+    }
+    // vë në punë një tekst (v) ose kthen kopjen e APK-së (v = null)
+    function activate(name, v, h, ver) {
+      if (v) { OV[name] = v; OVH[name] = h; REC[name] = { h, ver: ver || "" }; use(name); }
+      else { delete OV[name]; delete OVH[name]; delete REC[name]; try { if (window.FS_DATA) delete window.FS_DATA[name]; } catch (e) { /* */ } }
+      if (name === "kategorite" && v) { try { katKl(v); window.dispatchEvent(new CustomEvent("fs-live", { detail: { name: "reels" } })); window.dispatchEvent(new CustomEvent("fs-kategorite")); } catch (e) { /* */ } }
       try { window.FSAdminHost && window.FSAdminHost.reset([name]); } catch (e) { delete data[name]; delete loading[name]; }
       // vizatim i qetë vetëm kur po shihet pikërisht ky tekst e lexuesi është në krye të faqes
       const seg = location.hash.replace(/^#\/?/, "").split("/")[0];
       if (!document.hidden && seg && (seg === name || seg === name.replace(/_\d+$/, "")) && window.scrollY < 120 && !document.activeElement?.matches?.("input,textarea")) { try { route(); } catch (e) { /* */ } }
+    }
+    // kopja në punë kalon te «e mëparshmja» (ose shënohet se e mëparshmja ishte ajo e APK-së)
+    const prevOf = (name, bh) => (OV[name] ? { n: name, h: OVH[name], v: OV[name], ver: (REC[name] || {}).ver || "" } : { n: name, h: bh || "", apk: true, ver: "apk" });
+    async function fetchData(name, m, ver, bh) {
+      const r = await getJSON(`${baseUrl()}/data/${name}.json?v=${encodeURIComponent(m.h)}`, 40000); if (!r) return false;
+      const buf = await r.arrayBuffer(); if (!buf.byteLength) return false;
+      const hh = await sha12(buf, true); if (!hh || hh !== m.h) return false;      // CDN e vjetër / skedar i prishur a i përgjysmuar: rishihet më vonë
+      let v; try { v = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(buf)); } catch (e) { return false; }
+      if (v == null || typeof v !== "object") return false;
+      let ref = null; try { ref = await load(name); } catch (e) { /* */ }
+      if (ref && !shapeOK(v, ref)) return false;
+      const prev = prevOf(name, bh);
+      if (!(await both((d, p) => { p.put(prev); d.put({ n: name, h: m.h, v, ver: ver || "", at: Date.now() }); }))) return false;
+      activate(name, v, m.h, ver);
       return true;
+    }
+    // GitHub ka sërish të njëjtin tekst si APK-ja: hiqet kopja e shkarkuar (e mbajtur si «e mëparshme»)
+    async function dropToApk(name, bh) {
+      const prev = prevOf(name, bh);
+      if (!(await both((d, p) => { p.put(prev); d.delete(name); }))) return false;
+      activate(name, null);
+      return true;
+    }
+    // kthen kopjen e mëparshme të një teksti (ose atë të APK-së)
+    async function restorePrev(name) {
+      const p = await tx("p", "readonly", (s) => s.get(name));
+      const keep = p && p.v && !p.apk && typeof p.h === "string";
+      if (!(await both((d, ps) => { if (keep) d.put({ n: name, h: p.h, v: p.v, ver: p.ver || "", at: Date.now() }); else d.delete(name); ps.delete(name); }))) return false;
+      if (keep) activate(name, p.v, p.h, p.ver || ""); else activate(name, null);
+      return true;
+    }
+    // "rollback": "<versioni>" — kthehet kopja e atij versioni; asgjë e re nuk shkarkohet derisa fusha të hiqet
+    async function doRollback(remote, bundled) {
+      const tgt = remote.rollback === remote.prev && remote.prevData ? remote.prevData : null;
+      let n = 0;
+      for (const name of Object.keys(REC)) {
+        const r = REC[name]; if (!r) continue;
+        const want = tgt && tgt[name] && HEX.test(tgt[name].h) ? tgt[name].h : "";
+        const bh = bundled && bundled.data && bundled.data[name] && bundled.data[name].h;
+        if (want && r.h === want) continue;
+        if (want && want === bh) { if (await dropToApk(name, bh)) n++; continue; }
+        if (want) {
+          const p = await tx("p", "readonly", (s) => s.get(name));
+          if ((p && p.h === want) || r.ver === remote.ver) { if (await restorePrev(name)) n++; }
+          continue;
+        }
+        if (remote.ver && r.ver === remote.ver) { if (await restorePrev(name)) n++; }
+      }
+      return n;
     }
     const b64 = (buf) => { const u = new Uint8Array(buf); let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
     const CODE_OK = /^(index\.html|sw\.js|manifest\.webmanifest|(js|css)\/[A-Za-z0-9._-]+\.(js|css)|img\/[A-Za-z0-9._-]+\.(svg|png|webp|jpg))$/;
+    // kanali i kodit (vetëm Android, i fikur si parazgjedhje): vetëm kur content-version.json ka "code": true
     async function codeOta(remote, bundled) {
-      if (!android || !android.otaPut || ISPAGES || !remote.code || typeof remote.app !== "string") return;
+      if (!android || !android.otaPut || ISPAGES) return;
       let info = {}; try { info = JSON.parse(android.otaInfo()); } catch (e) { return; }
+      if (!remote.code || !remote.codeFiles || typeof remote.app !== "string") {
+        if (info.cur || (info.pending && info.pending !== "-")) android.otaClear();   // kanali i fikur: kodi i APK-së
+        return;
+      }
       if ((remote.minApk | 0) > (info.apk | 0)) return;                          // kodi i ri kërkon APK më të re
       if (String(info.bad || "").includes("," + remote.app + ",")) return;      // ky version dështoi më parë
-      if (!bundled || !bundled.code) return;
+      if (!bundled || !bundled.codeFiles) return;
       if (bundled.app === remote.app) { if (info.cur || info.pending) android.otaClear(); return; }   // GitHub = APK: kthim te e brendshmja
       if (info.pending === remote.app || (info.cur === remote.app && !info.trial)) return;
-      const want = Object.keys(remote.code).filter((p) => CODE_OK.test(p) && bundled.code[p] !== remote.code[p]);
+      const want = Object.keys(remote.codeFiles).filter((p) => CODE_OK.test(p) && bundled.codeFiles[p] !== remote.codeFiles[p]);
       if (!want.length || want.length > 80) return;
       const got = [];
       for (const p of want) {
         const text = !/\.(png|webp|jpg)$/.test(p);
-        const r = await getJSON(`${BASE}/${p}?v=${encodeURIComponent(remote.code[p])}`, 40000); if (!r) return;
+        const r = await getJSON(`${baseUrl()}/${p}?v=${encodeURIComponent(remote.codeFiles[p])}`, 40000); if (!r) return;
         const ct = (r.headers.get("content-type") || "").toLowerCase();
         if (!/\.html$/.test(p) && ct.startsWith("text/html")) return;
         const buf = await r.arrayBuffer(); if (!buf.byteLength) return;
-        const hh = await sha12(buf, text); if (hh && hh !== remote.code[p]) return;
+        const hh = await sha12(buf, text); if (!hh || hh !== remote.codeFiles[p]) return;
         if (text) {
           const t = new TextDecoder("utf-8").decode(buf);
           if (/\.js$/.test(p)) { try { new Function(t); } catch (e) { if (!(e instanceof EvalError)) return; } }
@@ -362,42 +466,66 @@
       }
       if (!android.otaBegin()) return;
       for (const [p, buf] of got) if (!android.otaPut(p, b64(buf))) return;
-      if (android.otaCommit(remote.app, JSON.stringify(got.map((x) => x[0])))) { try { localStorage.setItem("fs.ota.new", remote.app); } catch (e) { /* */ } }
+      if (android.otaCommit(remote.app, JSON.stringify(got.map((x) => x[0])))) metaSet("codeNew", remote.app);
     }
+    let busy = false;
     async function runCheck(force) {
+      if (busy) return "busy";
+      busy = true;
+      const done = (why, extra) => { metaSet("last", Object.assign({ at: Date.now(), why, src: branch }, extra || {})); return why; };
       try {
-        if (ISPAGES || !navigator.onLine) return;
-        const last = +(localStorage.getItem("fs.ota.at") || 0);
-        if (!force && Date.now() - last < 15 * 60e3) return;
-        const rr = await getJSON(`${BASE}/data/versions.json?t=${Math.floor(Date.now() / 60e3)}`, 8000); if (!rr) return;
-        let remote; try { remote = await rr.json(); } catch (e) { return; }
-        if (!remote || remote.v !== 1 || !remote.data || typeof remote.data !== "object") return;
-        localStorage.setItem("fs.ota.at", String(Date.now()));
-        let bundled = null;
-        const br = await getJSON("data/versions.json?t=" + Math.floor(Date.now() / 60e3), 5000);
-        if (br) { try { bundled = await br.json(); } catch (e) { /* */ } }
+        if (ISPAGES) return "web";
         await ready;
-        for (const name of Object.keys(remote.data)) {
-          const m = remote.data[name];
-          if (SKIP.test(name) || !/^[A-Za-z0-9_-]+$/.test(name) || !m || typeof m.h !== "string") continue;
-          const base = OVH[name] || (bundled && bundled.data && bundled.data[name] && bundled.data[name].h);
-          if (!base || base === m.h) continue;                       // pa kopje referuese: s'ka çfarë të krahasohet
-          if (+m.n > 12e6) continue;
-          try { await fetchData(name, m, base); } catch (e) { /* kopja e brendshme mbetet */ }
+        if (!navigator.onLine) return force ? done("offline") : "offline";
+        if (!force && Date.now() - (+META.at || 0) < 15 * 60e3) return "recent";
+        const remote = await remoteM(force); if (!remote) return done("fail");
+        metaSet("at", Date.now());
+        const bundled = await bundledM();
+        let got = 0, bad = 0;
+        if (remote.rollback) got = await doRollback(remote, bundled);
+        else {
+          for (const name of Object.keys(remote.data)) {
+            const m = remote.data[name];
+            if (SKIP.test(name) || !/^[A-Za-z0-9_-]+$/.test(name) || !m || typeof m.h !== "string" || !HEX.test(m.h)) continue;
+            const bh = bundled && bundled.data && bundled.data[name] && bundled.data[name].h;
+            const have = OVH[name] || bh;
+            if (!have || have === m.h) continue;                       // pa kopje referuese ose e njëjta: s'ka çfarë të merret
+            if (OVH[name] && bh === m.h) { if (await dropToApk(name, bh)) got++; continue; }
+            if (+m.n > 12e6) continue;
+            let ok = false; try { ok = await fetchData(name, m, remote.ver, bh); } catch (e) { /* kopja e fundit mbetet */ }
+            if (ok) got++; else bad++;
+          }
+          if (!bad && remote.ver) metaSet("ver", remote.ver);
         }
         await codeOta(remote, bundled);
-      } catch (e) { /* */ }
+        return done(bad ? "partial" : "ok", { ver: remote.ver, rb: remote.rollback, got, bad });
+      } catch (e) { return done("fail"); } finally { busy = false; }
+    }
+    // Paneli i autorit: dega e GitHub-it nga merren përditësimet (vetëm për prova; «main» = e zakonshmja)
+    async function setSource(b) {
+      b = String(b || "").trim() || "main";
+      if (!isAuthor() || !BRANCH_OK.test(b)) return false;
+      await ready;
+      if (b !== branch) {   // kopjet e një burimi tjetër nuk vlejnë këtu: kthehen ato të APK-së, pastaj merret burimi i ri
+        const names = Object.keys(REC);
+        if (!(await both((d, p) => { d.clear(); p.clear(); }))) return false;
+        names.forEach((n) => activate(n, null));
+        await metaSet("ver", "");
+      }
+      branch = b; await metaSet("src", b); await metaSet("at", 0);
+      return true;
     }
     function boot() {
-      // sinjali «gati»: pa të, Java kthen versionin e ri te i mëparshmi
-      setTimeout(() => {
+      // sinjali «gati»: pa të, Java kthen versionin e ri të kodit te i mëparshmi
+      setTimeout(async () => {
         window.__fsReady = 1;
         if (android && android.otaReady) {
           try {
             android.otaReady();
-            const cur = JSON.parse(android.otaInfo()).cur || "", seen = localStorage.getItem("fs.ota.seen") || "";
-            if (cur && cur !== seen) { localStorage.setItem("fs.ota.seen", cur); toast("Përditësimi u bë"); }
-            else if (!cur && seen) localStorage.setItem("fs.ota.seen", "");
+            await ready;
+            const cur = JSON.parse(android.otaInfo()).cur || "", seen = META.seen || "";
+            if (cur && cur !== seen) { metaSet("seen", cur); toast("Përditësimi u bë"); }
+            else if (!cur && seen) metaSet("seen", "");
           } catch (e) { /* */ }
         }
       }, 1500);
@@ -405,7 +533,8 @@
       document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(() => runCheck(false), 1500); });
       setInterval(() => { if (!document.hidden) runCheck(false); }, 15 * 60e3 + 5000);
     }
-    return { ready, use, boot, check: runCheck, BASE };
+    const status = () => ({ src: branch, base: baseUrl(), ver: META.ver || "", last: META.last || null, copies: Object.keys(REC).length });
+    return { ready, use, boot, check: runCheck, setSource, source: () => branch, status, get BASE() { return baseUrl(); } };
   })();
   window.FSOta = OTD;
 
@@ -596,7 +725,7 @@
     const arr = Array.isArray(p) ? p : [p];
     try {
       if (android && android.haptic) { android.haptic(JSON.stringify(arr), strong ? 255 : 160); return; }
-      if (navigator.vibrate) navigator.vibrate(arr);
+      if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(arr);   // pa prekje: shfletuesi e bllokon e shkruan gabim
     } catch (e) { /* */ }
   }
   function longPress(el, fn, ms = 550) {
@@ -4644,13 +4773,13 @@ function pickPhoto(it) {
     ["x", "Paraklisi i Madh i Hyjlindëses"], ["x", "Agripnia"], ["x", "Himni Akathist"], ["x", "Bekimi i Ujit"], ["x", "Shërbesa e Përshpirtjes"], ["x", "Tjetër"]];
   let pgA = store.get("pga.cache", null);
   async function pgaLoad(force) {
-    if (pgA && pgA._at && !force && Date.now() - pgA._at < 60e3) return pgA;
+    if (pgA && pgA._at && !force && Date.now() - pgA._at < (pgA._none ? 20 * 60e3 : 60e3)) return pgA;   // skedari që s'ekziston ende: 20 min pa pyetur
     try {
       const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
       const r = await fetch(`${LIVE_BASE}${PGA_FILE}?t=${Date.now()}`, { cache: "no-store", signal: ctl.signal });
       clearTimeout(tm);
       let j = null;
-      if (r.status === 404) j = { items: [] }; else if (r.ok) j = await r.json();
+      if (r.status === 404) j = { items: [], _none: true }; else if (r.ok) j = await r.json();
       if (j && Array.isArray(j.items)) { pgA = j; pgA._at = Date.now(); store.set("pga.cache", pgA); }
     } catch (e) { /* pa rrjet: mbetet kopja e fundit */ }
     return pgA || { items: [] };
@@ -4740,10 +4869,14 @@ function pickPhoto(it) {
   const auNewer = (a, b) => !b || !b.updated || (a && a.updated && a.updated >= b.updated);
   function auSetIdx(j) { if (!j || !Array.isArray(j.items)) return; auIdx = j; auLs("fsa.idx", j); }
   function auSetNd(j) { if (!j || !Array.isArray(j.items)) return; auNd = j; auLs("fsa.nd", j); auApply(); }
-  async function auFetch(path, ms) {
+  // lista/ndryshimet që s'ekzistojnë ende (404) nuk pyeten sërish për 20 minuta, përveç kur kërkohet me forcë
+  async function auFetch(path, ms, force) {
+    const MK = path === AU_IDX || path === AU_ND ? "fs.au.miss." + path : "";
+    try { if (MK && !force && Date.now() - (+localStorage.getItem(MK) || 0) < 20 * 60e3) return { items: [], _none: true }; } catch (e) { /* */ }
     const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms || 8000);
     try {
       const r = await fetch(`${LIVE_BASE}${path}?t=${Date.now()}`, { cache: "no-store", signal: ctl.signal });
+      if (MK) try { if (r.status === 404) localStorage.setItem(MK, String(Date.now())); else localStorage.removeItem(MK); } catch (e) { /* */ }
       if (r.status === 404) return { items: [], _none: true };
       return r.ok ? await r.json() : null;
     } catch (e) { return null; } finally { clearTimeout(tm); }
@@ -4752,7 +4885,7 @@ function pickPhoto(it) {
   async function auSync(force) {
     if (!force && Date.now() - auSyncAt < 60e3) return;
     auSyncAt = Date.now();
-    const [i, n] = await Promise.all([auFetch(AU_IDX), auFetch(AU_ND)]);
+    const [i, n] = await Promise.all([auFetch(AU_IDX, 0, force), auFetch(AU_ND, 0, force)]);
     let ch = false;
     if (i && Array.isArray(i.items) && (i._none ? !auIdx || !auIdx.updated : auNewer(i, auIdx)) && JSON.stringify(i.items) !== JSON.stringify(auItems())) { auSetIdx(i); ch = true; }
     if (n && Array.isArray(n.items) && (n._none ? !auNd || !auNd.updated : auNewer(n, auNd)) && JSON.stringify(n.items) !== JSON.stringify(auNdItems())) { auSetNd(n); ch = true; }
@@ -5132,7 +5265,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   setTimeout(() => {
     auCss();
     if (authorOK()) auEditSet(true);
-    auSync(true);
+    auSync();   // në hapje pa forcë: skedari që mungon (404) nuk pyetet sërish për 20 minuta
   }, 0);
 
   // ---------- Paneli: «Shto libra dhe materiale» ----------
@@ -5251,7 +5384,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
 
   async function viewAuthorProgram() {
     if (!authorOK() || !(authorOpen || auEdit)) { navReplace("#/autori"); return; }
-    const head = `<header class="page-head"><a class="back-btn" href="#/autori" aria-label="Kthehu">${icon("back")}</a><h1>Ndrysho Programin</h1></header>`;
+    const head = `<header class="page-head"><a class="back-btn" href="#/autori" aria-label="Kthehu">${icon("back")}</a><h1>Ndrysho programin</h1></header>`;
     listPane.innerHTML = head + `<div class="pg-load"><div class="spinner"></div></div>`;
     enter(listPane); setMode("list"); mainPane.innerHTML = emptyMain();
     let items = [], src = "";
@@ -5294,7 +5427,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
           <span><b>${a.op === "anulo" ? "Nuk bëhet: " : ""}${esc(a.t)}</b><small>${esc(a.ch === "tj" ? a.place || "Kishë tjetër" : PGA_CH[a.ch])}${a.ora ? " · ora " + esc(a.ora) : ""}${a.sh ? " · " + esc(a.sh) : ""}</small></span>
           ${tok ? `<button class="icon-btn small" type="button" data-pgadel="${esc(a.id)}" aria-label="Fshi">${icon("close")}</button>` : ""}</li>`).join("")}</ul></section>`).join("")
         : `<p class="muted pga-none">Asnjë ndryshim për ditët në vijim. Programi tregon shërbesat e rregullta.</p>`}
-      <a class="btn" href="#/programi">${icon("calendar")}<span>Shiko Programin</span></a>`;
+      <a class="btn" href="#/programi">${icon("calendar")}<span>Shiko programin</span></a>`;
     const f = $("#pgaF"), chS = $("#pgaCh"), svS = $("#pgaSv");
     const sync = () => {
       $(".pga-place", f).hidden = chS.value !== "tj";
@@ -5397,7 +5530,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   async function viewProgrami() {
     listPane.innerHTML = `<header class="page-head"><a class="back-btn" href="#/kisha" aria-label="Kthehu">${icon("back")}</a><h1>Programi i Kishës</h1></header><div class="pg-load"><div class="spinner"></div></div>`;
     enter(listPane); setMode("list");
-    const [L0] = await Promise.all([pgLoad().catch(() => []), load("kalendari").catch(() => null), load("tipikoja").catch(() => null), pgaLoad(true).catch(() => null)]);
+    const [L0] = await Promise.all([pgLoad().catch(() => []), load("kalendari").catch(() => null), load("tipikoja").catch(() => null), pgaLoad().catch(() => null)]);
     const L = L0.concat(pgaEvents()).sort((a, b) => (a.t || a.d) - (b.t || b.d));
     let pgSel = 0;
     let pgM = store.get("pg.m", "");
@@ -5963,6 +6096,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       const ext = /png/.test(b.type) ? "png" : /webp/.test(b.type) ? "webp" : "jpg";
       const sl = ikN(it.shenjtori || it.title || "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
       Share.download(b, `Ikona-${dayKey}${sl ? "-" + sl : ""}.${ext}`);
+      if (window.FSArg) FSArg.icon(it.file, dayKey);
       if (!window.FSAndroid) toast("U shkarkua");
       return true;
     } catch (e) { toast("S'u shkarkua"); return false; }
@@ -6019,6 +6153,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       $(".icv-img", el).style.backgroundImage = u ? `url('${u}')` : "";
       $(".icv-img", el).dataset.auFile = it.file || "";
       lkMark();
+      if (window.FSArg) FSArg.icon(it.file, dayKey);
       $(".icv-bg", el).style.backgroundImage = u ? `url('${u}')` : "";
       el.classList.remove("loading");
       const prev = cur; cur = u;
@@ -7426,7 +7561,18 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       return u.protocol === "https:" && !u.username && !u.password && !u.port && NEWS_OFFICIAL_HOSTS.has(u.hostname.replace(/^www\./, ""));
     } catch (_) { return false; }
   }
+  // çelësat e një lajmi llogariten një herë (lista rindërtohet disa herë gjatë hapjes); kthehet gjithmonë kopje, se thirrësit shtojnë çelësa
+  const pnkMemo = new Map();
+  const h53 = (s) => { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+    a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+    return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36); };
   function publicNewsKeys(n) {
+    const r0 = String(n.text || n.sum || ""), mk = [n.link || "", n.event_id || "", String(n.date || "").slice(0, 10), r0.length, r0.slice(0, 80), r0.slice(-80)].join("\u0001");
+    let v = pnkMemo.get(mk);
+    if (!v) { v = publicNewsKeysRaw(n); if (pnkMemo.size > 20000) pnkMemo.clear(); pnkMemo.set(mk, v); }
+    return v.slice();
+  }
+  function publicNewsKeysRaw(n) {
     const keys = [];
     try {
       const u = new URL(n.link);
@@ -7440,7 +7586,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     // teksti i normalizuar nuk është kurrë më i gjatë se origjinali: pa datë ose me tekst të shkurtër nuk ka pse llogaritet (kursen punë për mijëra lajme)
     if (raw.length >= 300 && /^\d{4}-\d\d-\d\d$/.test(d)) {
       const t = raw.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-      if (t.length >= 320) keys.push("body:" + d + ":" + t);
+      if (t.length >= 320) keys.push("body:" + d + ":" + t.length + ":" + h53(t));
     }
     return keys;
   }
@@ -14688,12 +14834,18 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       <div class="au-tools">
         <button class="btn" id="auUpd">${icon("refresh")}<span>Kontrollo përditësimin</span></button>
         <button class="btn" id="auCache">${icon("close")}<span>Pastro kujtesën</span></button>
-        <a class="btn primary" href="#/autori-programi">${icon("calendar")}<span>Ndrysho Programin e Kishës</span></a>
+        <a class="btn primary" href="#/autori-programi">${icon("calendar")}<span>Ndrysho programin e Kishës</span></a>
         <a class="btn primary" href="#/autori-permbajtja">${icon("book")}<span>Shto libra dhe materiale</span></a>
         <a class="btn primary" href="#/autori-admin">${icon("gear")}<span>Paneli i Adminit</span></a>
         <button class="btn primary" id="auEditGo">${icon("pen")}<span>${auEdit ? "Redakto kudo (i ndezur)" : "Redakto kudo"}</span></button>
         <button class="btn" id="auOut">${icon("back")}<span>Dil nga ky telefon</span></button>
-      </div>`;
+      </div>
+      <h2 class="hub-h">Burimi i përditësimeve</h2>
+      <section class="au-card glass"><p>Dega e GitHub-it nga merren tekstet. <b>main</b> = përditësimet e zakonshme; një degë tjetër vetëm për prova në këtë telefon.</p>
+        <p class="muted" id="auOtaSt">…</p>
+        <div class="row au-row"><input type="text" id="auOtaBr" value="main" maxlength="60" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Dega" style="flex:1;min-width:8em">
+          <button class="btn primary" id="auOtaSet">${icon("check")}<span>Ruaj</span></button>
+          <button class="btn" id="auOtaGo">${icon("refresh")}<span>Kontrollo tani</span></button></div></section>`;
     done();
     const persist = (l) => { store.set("author.log", l); store.set("author.dirty", true); viewAuthor(); };
     $("#auLock").addEventListener("click", () => { authorOpen = false; haptic(20); viewAuthor(); });
@@ -14722,6 +14874,23 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       } catch (err) { toast("Kopja nuk u lexua"); }
     });
     $("#auUpd").addEventListener("click", () => { toast("Po kontrolloj…"); checkAppUpdate(); });
+    // Burimi i përditësimeve (OTD): dega, versioni i përmbajtjes dhe kontrolli i fundit
+    const otaSay = { ok: "u kontrollua", partial: "disa skedarë s'u morën", offline: "pa internet", fail: "burimi nuk u lexua", web: "versioni web" };
+    const otaShow = () => {
+      const el = $("#auOtaSt"); if (!el) return;
+      const s = OTD.status(), L = s.last;
+      $("#auOtaBr").value = s.src;
+      el.textContent = [`Burimi: ${s.src}`, s.ver ? `përmbajtja ${s.ver}` : "", `${s.copies} tekste të shkarkuara`,
+        L ? `${new Date(L.at).toLocaleString("sq-AL")}: ${otaSay[L.why] || L.why}${L.got ? ` · ${L.got} të reja` : ""}${L.rb ? ` · rollback ${L.rb}` : ""}` : ""].filter(Boolean).join(" · ");
+    };
+    OTD.ready.then(otaShow);
+    const otaRun = async () => { toast("Po kontrolloj…"); const r = await OTD.check(true); toast(r === "busy" ? "Kontrolli po vazhdon" : "Përditësimet: " + (otaSay[r] || r)); otaShow(); };
+    $("#auOtaSet").addEventListener("click", async () => {
+      const b = $("#auOtaBr").value.trim() || "main";
+      if (!(await OTD.setSource(b))) { toast("Emri i degës nuk pranohet"); return; }
+      haptic(14); otaRun();
+    });
+    $("#auOtaGo").addEventListener("click", otaRun);
     $("#auEditGo").addEventListener("click", () => { auTap = true; auEditSet(true); toast("✎ Prek çdo gjë për ta redaktuar · çdo ndryshim del live"); location.hash = "#/"; });
     $("#auOut").addEventListener("click", () => {
       if (!confirm("Të dalësh nga mënyra e autorit në këtë telefon? Hiqet edhe çelësi i publikimit të Programit.")) return;
@@ -14776,9 +14945,11 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         <p class="sp-greet">${esc(greeting())}</p>
         ${(() => { const [t, r] = spVerse(); return `<p class="sp-verse">“${esc(t)}”<small>${esc(r)}</small></p>`; })()}
         ${wayHtml}
+        ${window.FSArg ? FSArg.card() : ""}
         ${Streak.html()}
       </section>
       <a class="game-cta" href="#/kuiz"><span class="gc-ic">${icon("lyre")}</span><span><b>Argëtohu dhe mëso</b><small>${(() => { const b2 = store.get("quiz2", { gap: 0, order: 0 }); const r = Math.max(b2.gap, b2.order); return r ? "🏆 Rekordi yt: " + r + " · luaj sërish" : "Nivele · kohë · zemra · luaj tani"; })()}</small></span><i>▶</i></a>
+      <a class="game-cta shop-cta" data-tone="gold" href="#/dyqani"><span class="gc-ic"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="#f3cf6b" stroke="#a87a1c" stroke-width="1.6"/><circle cx="12" cy="12" r="6.2" fill="none" stroke="#a87a1c" stroke-width=".9"/><path d="M12 7.6v8.8M9.4 9.8h5.2M10.2 13.6h3.6" stroke="#7a5510" stroke-width="1.3" stroke-linecap="round"/></svg></span><span><b>Dyqani</b><small>${(() => { try { return window.FSCoins && FSCoins.bal ? (FSCoins.free && FSCoins.free() ? "Qirinj · ikona" : "Ke " + FSCoins.bal() + " monedha · qirinj, ikona") : "Qirinj · ikona"; } catch (e) { return "Qirinj · ikona"; } })()}</small></span><i>▶</i></a>
       <h2 class="hub-h">Lutja</h2>
       <div class="doors" data-fluid-group>
         ${D("#/komboskini", icon("cross"), "Komboskini", "Lutja e Jisuit · Frymëmarrja · Drejt Lindjes · Ora Bizantine")}
@@ -17033,7 +17204,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       if (view === "lajme" || (view === "kisha" && (parts[1] === "lajmet" || parts[1] === "radio"))) { navReplace("#/kreu/lajmet"); return; }
       app.dataset.view = "read";
       listPane.onclick = null; mainPane.onclick = null;
-      const navOf = { monedhat: "pelqyerat", dyqani: "pelqyerat", pelqyerat: "pelqyerat", profili: "pelqyerat", shenime: "pelqyerat", kisha: "kisha", lajm: "kisha", postim: "kisha", seksion: "kisha", arkiv: "kisha", lajme: "kisha", gazeta: "kisha", mitropolite: "kisha", fanari: "kisha", vatikani: "kisha", gazetat: "kisha", kishat: "kisha", sherbesat: "kisha", biblioteka: "kisha", shkolla: "kisha", shpirti: "shpirti", lutja: "shpirti", fjala: "shpirti", emri: "shpirti",
+      const navOf = { monedhat: "pelqyerat", dyqani: "pelqyerat", arritjet: "pelqyerat", medaljet: "pelqyerat", albumi: "pelqyerat", pelqyerat: "pelqyerat", profili: "pelqyerat", shenime: "pelqyerat", kisha: "kisha", lajm: "kisha", postim: "kisha", seksion: "kisha", arkiv: "kisha", lajme: "kisha", gazeta: "kisha", mitropolite: "kisha", fanari: "kisha", vatikani: "kisha", gazetat: "kisha", kishat: "kisha", sherbesat: "kisha", biblioteka: "kisha", shkolla: "kisha", shpirti: "shpirti", lutja: "shpirti", fjala: "shpirti", emri: "shpirti",
         noli: "lexo", perleshoret: "lexo", diptiket: "shpirti", viti: "shpirti", pashkalia: "shpirti", mbrojtesi: "shpirti", urime: "shpirti", kuiz: "shpirti", komboskini: "shpirti", rrefimi: "shpirti", autori: "pelqyerat", "autori-admin": "pelqyerat", "autori-programi": "pelqyerat", "autori-permbajtja": "pelqyerat", kanuni: "shpirti", kathizma: "shpirti", shqyrtimi: "shpirti", frymemarrja: "shpirti", edjela: "shpirti", ikona: "shpirti", numerimi: "shpirti", sfida: "shpirti", kungimi: "shpirti", mjekesia: "shpirti", lindja: "shpirti", lavdi: "shpirti", kalendari: "shpirti", cilesimet: "pelqyerat", njoftimet: "pelqyerat", transmetime: "kisha", programi: "kisha", kinema: "lexo" };
       // Atlas IX kudo: në telefon një listë titujsh (AxLists: Lojërat, Biblioteka, Gazetat…) nuk hapet kurrë si faqja e vjetër.
       // Edhe kur vjen nga «Kthehu», nga historia ose nga një lidhje: hapet faqja e skedës dhe lista sipër si shtresë.
@@ -17110,6 +17281,9 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       else if (view === "ikona") await viewIcon(parts[1], parts[2]);
       else if (view === "monedhat" && window.FSCoins) await FSCoins.page();
       else if (view === "dyqani" && window.FSCoins) await FSCoins.shop();
+      else if (view === "arritjet" && window.FSArg) await FSArg.hub();
+      else if (view === "medaljet" && window.FSArg) await FSArg.medals();
+      else if (view === "albumi" && window.FSArg) await FSArg.album(parts[1]);
       else if (view === "numerimi") viewCountdown(parts[1]);
       else if (view === "sfida") viewChallenge();
       else if (view === "cilesimet") { if (window.FSProfili) FSProfili.settings(parts[1]); else viewSettings(); }
@@ -18894,7 +19068,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   }, { passive: true });
 
   /* ---------- Përditësimet private të APK-së ---------- */
-  const APP_VERSION = "4.1.1";
+  const APP_VERSION = "4.1.2";
   const UPDATE_BASE = "https://nelo1231.github.io/fjala-e-shenjte-live";   // GitHub Pages; APK-ja te GitHub Releases
   // të rejat e çdo versioni: dalin te njoftimi i përditësimit (update.json → notes) dhe një herë pas instalimit
   const RELEASE_NOTES = { "4.0.1": ["Profili: faqe e re me pëlqimet, shënimet dhe foton tënde; Cilësimet janë brenda Profilit.", "Kreu: Reels dhe Video ortodokse që hapen menjëherë, në ekran të plotë.", "Rrëshqitje anash mes Thënieve, Lajmeve, Videove dhe Reels.", "Gazeta: faqosje e re si gazetë e shtypur.", "Shërbesat e ditës: andifonët sipas shenjtorit dhe himnet nga Mujori, edhe të dielave.", "Kinemaja: 42 filma e dokumentarë të rinj.", "Më i shpejtë dhe më i butë në çdo telefon."] };
@@ -18958,7 +19132,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         <h2 id="updTitle">${esc("Ka dalë një version i ri (" + data.version + ")")}</h2>
         ${data.notes ? `<p class="upd-notes">Të reja:</p>${notesHtml(data.notes)}` : `<p class="upd-notes">Versioni yt: ${APP_VERSION}</p>`}
         <div class="upd-progress" hidden><div class="upd-bar"><i></i></div><p class="upd-status">Po shkarkohet…</p></div>
-        <a class="btn primary upd-go" href="${esc(url)}" target="_blank" rel="noopener">${icon("download")}<span>Shkarko Përditësimin</span></a>
+        <a class="btn primary upd-go" href="${esc(url)}" target="_blank" rel="noopener">${icon("download")}<span>Shkarko përditësimin</span></a>
         <button class="btn upd-later" type="button">Më vonë</button>
       </div>`;
     document.body.appendChild(el);
@@ -19017,14 +19191,14 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   const rootEl = document.documentElement;
   // 3 ngjyra: Pergamenë (e çelët), Kafe (e errët), Blu bizantine (e errët ndryshe) — ose sipas telefonit
   // ngjyrat e aplikacionit: [çelësi, emri, përshkrimi, e errët, shiriti i sistemit, mostra]
-  function themeList() { return [["auto", "Sipas telefonit", "Ndërrohet vetë ditë/natë", null, null, ["#f6efe2", "linear-gradient(90deg,#f6efe2,#362d25)", "#362d25"]], ["light", "Pergamenë", "E çelët, si letra e vjetër", 0, "#F6EFE2", ["#f6efe2", "#fffaf0", "#842320"]], ["fildish", "Fildish e ar", "E bardhë e ngrohtë me ar", 0, "#FBF8F1", ["#fbf8f1", "#ffffff", "#b08a35"]], ["qielli", "Qiell", "E çelët, blu e butë e Hyjlindëses", 0, "#EDF2F8", ["#edf2f8", "#f8fbfe", "#1f4f8a"]], ["ulliri", "Ulliri", "E çelët, jeshile ulliri", 0, "#F1F0E4", ["#f1f0e4", "#fbfaf1", "#5a6b26"]], ["trendafil", "Trëndafil", "E çelët, rozë e butë", 0, "#F8EEEE", ["#f8eeee", "#fff8f7", "#9a2b3c"]], ["mermer", "Mermer", "E bardhë mermeri, blu e thellë me ar", 0, "#F3F1EC", ["#f3f1ec", "#fffdf8", "#1e3557", "#b08a35"]], ["agimi", "Agimi", "E çelët e ngrohtë, terrakota me ar", 0, "#F7EFE6", ["#f7efe6", "#fffaf4", "#a5482a", "#b8892f"]], ["perla", "Perla", "Gri perle me vjollcë mbretërore", 0, "#F1EFF3", ["#f1eff3", "#fcfbfd", "#5b2a6e", "#a8822e"]], ["dark", "Kafe", "E errët e ngrohtë", 1, "#362D25", ["#362d25", "#463b31", "#d9ba78", "#9c6b3a"]], ["blu", "Blu bizantine", "E errët, blu e thellë me ar", 1, "#141C2E", ["#121a2b", "#1f2b45", "#dcb866", "#3d6fc4"]], ["athos", "Mali i Shenjtë", "E errët, jeshile e thellë me ar", 1, "#0E1A15", ["#0e1a15", "#1a2e25", "#d6b55e", "#2f8a5e"]], ["vjollce", "Kreshma", "E errët, vjollcë me ar", 1, "#17111F", ["#17111f", "#281d36", "#d9b866", "#8a4fc0"]], ["bordo", "Bordo", "E errët, e kuqe vere me ar", 1, "#1E0E0D", ["#1e0e0d", "#341a18", "#dcb866", "#a82b35"]], ["grafit", "Grafit", "E errët, gri me argjend", 1, "#17191C", ["#17191c", "#25292e", "#c9c4b8", "#5f6b7c"]], ["pashka", "Nata e Pashkës", "E errët, blu nate me të kuqe të ndezur dhe ar", 1, "#0D0F1A", ["#0d0f1a", "#181b2b", "#e2c070", "#c8384a"]], ["bizanti", "Ari bizantin", "E zezë e ngrohtë me ar mbretëror", 1, "#0F0D0A", ["#0f0d0a", "#1c1813", "#e8c879", "#c9a24a"]], ["oled", "OLED", "E zezë e plotë, kursen baterinë", 1, "#000000", ["#000000", "#0d0d0d", "#d8b56a", "#262626"]]]; }
+  function themeList() { return [["auto", "Sipas telefonit", "Ndërrohet vetë ditë/natë", null, null, ["#f6efe2", "linear-gradient(90deg,#f6efe2,#362d25)", "#362d25"]], ["light", "Pergamenë", "E çelët, si letra e vjetër", 0, "#F6EFE2", ["#f6efe2", "#fffaf0", "#842320"]], ["fildish", "Fildish e ar", "E bardhë e ngrohtë me ar", 0, "#FBF8F1", ["#fbf8f1", "#ffffff", "#b08a35"]], ["qielli", "Qiell", "E çelët, blu e butë e Hyjlindëses", 0, "#EDF2F8", ["#edf2f8", "#f8fbfe", "#1f4f8a"]], ["ulliri", "Ulliri", "E çelët, jeshile ulliri", 0, "#F1F0E4", ["#f1f0e4", "#fbfaf1", "#5a6b26"]], ["trendafil", "Trëndafil", "E çelët, rozë e butë", 0, "#F8EEEE", ["#f8eeee", "#fff8f7", "#9a2b3c"]], ["mermer", "Mermer", "E bardhë mermeri, blu e thellë me ar", 0, "#F3F1EC", ["#f3f1ec", "#fffdf8", "#1e3557", "#b08a35"]], ["agimi", "Agimi", "E çelët e ngrohtë, terrakota me ar", 0, "#F7EFE6", ["#f7efe6", "#fffaf4", "#a5482a", "#b8892f"]], ["perla", "Perla", "Gri perle me vjollcë mbretërore", 0, "#F1EFF3", ["#f1eff3", "#fcfbfd", "#5b2a6e", "#a8822e"]], ["dark", "Kafe", "E errët e ngrohtë", 1, "#362D25", ["#362d25", "#463b31", "#d9ba78", "#9c6b3a"]], ["blu", "Blu bizantine", "E errët, blu e thellë me ar", 1, "#141C2E", ["#121a2b", "#1f2b45", "#dcb866", "#3d6fc4"]], ["athos", "Mali i Shenjtë", "E errët, jeshile e thellë me ar", 1, "#0E1A15", ["#0e1a15", "#1a2e25", "#d6b55e", "#2f8a5e"]], ["vjollce", "Kreshma", "E errët, vjollcë me ar", 1, "#17111F", ["#17111f", "#281d36", "#d9b866", "#8a4fc0"]], ["bordo", "Bordo", "E errët, e kuqe vere me ar", 1, "#1E0E0D", ["#1e0e0d", "#341a18", "#dcb866", "#a82b35"]], ["grafit", "Grafit", "E errët, gri me argjend", 1, "#17191C", ["#17191c", "#25292e", "#c9c4b8", "#5f6b7c"]], ["pashka", "Nata e Pashkës", "E errët, blu nate me të kuqe të ndezur dhe ar", 1, "#0D0F1A", ["#0d0f1a", "#181b2b", "#e2c070", "#c8384a"]], ["bizanti", "Ari bizantin", "E zezë e ngrohtë me ar mbretëror", 1, "#0F0D0A", ["#0f0d0a", "#1c1813", "#e8c879", "#c9a24a"]], ["oled", "OLED", "E zezë e plotë, kursen baterinë", 1, "#000000", ["#000000", "#0d0d0d", "#d8b56a", "#262626"]], ["kremtimi", "Kremtimi", "E çelët, e kuqe festive me ar", 0, "#FBF4EA", ["#fbf4ea", "#fffaf2", "#b02a33", "#e0b44f"]], ["mesnate", "Mesnata e Kishës", "E errët, indigo me ar", 1, "#0B1022", ["#0b1022", "#151b34", "#e6c676", "#5a6fd6"]], ["porfiri", "Porfiri", "E errët, purpur mbretëror me ar", 1, "#160C1C", ["#160c1c", "#281634", "#e8c777", "#8e3aa6"]]]; }
   const APP_THEMES = Object.fromEntries(themeList().map(([k, , , d, bar]) => [k, d === null ? null : { d, bar }]));
   // pllakat e zgjedhjes (Cilësimet dhe fleta e ngjyrave)
   const themeOptsHtml = (cur) => {
     const L = themeList(), now = L.find((x) => x[0] === cur) || L[0];
     // çdo pllakë është një ekran i vogël i aplikacionit me atë kombinim: sfondi, karta, shiriti me ngjyrën kryesore dhe ari
     const tile = ([k, n, d, dk, , sw]) => `<button type="button" class="th-dot th-${k}" data-th="${k}" data-d="${esc(n + " · " + d)}" aria-checked="${cur === k}" aria-label="${esc(n)}" title="${esc(d)}">`
-      + `<i class="th-pv${k === "auto" ? " auto" : ""}" style="--b:${sw[0]};--c:${sw[1]};--a:${dk ? sw[3] || sw[2] : sw[2]};--g:${dk ? sw[2] : sw[3] || "#b08a35"}"><em></em><s></s><u></u></i><small>${n}</small></button>`;
+      + `<i class="th-pv${k === "auto" ? " auto" : ""}" style="--b:${sw[0]};--c:${sw[1]};--a:${dk ? sw[3] || sw[2] : sw[2]};--g:${dk ? sw[2] : sw[3] || "#b08a35"}"><em></em><s></s><u></u></i><small>${n}</small>${window.FSArg ? FSArg.themeMark(k) : ""}</button>`;
     const grp = (h, l) => (l.length ? `<div class="th-grp"><h4>${h}</h4><div class="th-mini">${l.map(tile).join("")}</div></div>` : "");
     return grp("Sipas telefonit", L.filter((x) => x[3] === null)) + grp("Të çelëta", L.filter((x) => x[3] === 0)) + grp("Të errëta", L.filter((x) => x[3] === 1))
       + `
@@ -19482,6 +19656,9 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   }, 3300);
   if (window.FSCoins) FSCoins.init({ store, pid: () => pid, author: () => authorOK(), icon, esc, toast, haptic, load,
     show: (h) => { listPane.innerHTML = h; enter(listPane); mainPane.innerHTML = emptyMain(); setMode("list"); }, pane: () => listPane });
+  if (window.FSArg) FSArg.init({ store, pid: () => pid, author: () => authorOK(), icon, esc, toast, haptic,
+    show: (h) => { listPane.innerHTML = h; enter(listPane); mainPane.innerHTML = emptyMain(); setMode("list"); }, pane: () => listPane,
+    monthIcons, hydrateIcons, pascha: (y) => Fast.pascha(y), viewIcon: (k) => iconViewer(k) });
   OTD.boot();
   if ("serviceWorker" in navigator && location.protocol.startsWith("http") && !android) {
     // instalimi i shërbyesit (ruajtja e ~5 MB për punë pa internet) nis pasi hapja ka mbaruar, që të mos zërë rrjetin e nisjes

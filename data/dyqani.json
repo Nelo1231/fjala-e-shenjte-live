@@ -3,7 +3,16 @@
  "prices": {
   "qiri_thjeshte": 5,
   "qiri_premium": 8,
-  "ikona": 10
+  "ikona": 10,
+  "mbrojtja_serise": 12,
+  "qiri_pashke": 25,
+  "qiri_lindja": 25,
+  "kandili": 40,
+  "tema_kremtimi": 60,
+  "tema_mesnate": 60,
+  "tema_porfiri": 60,
+  "korniza_ari": 35,
+  "korniza_bizant": 45
  },
  "rewards": {
   "start": 30,
@@ -17,7 +26,16 @@
   "kanuni": 4,
   "lexim_max": 40,
   "rruga": 3,
-  "kungimi": 50
+  "kungimi": 50,
+  "detyra": 2,
+  "detyra_bonus": 15,
+  "seria_7": 20,
+  "seria_30": 60,
+  "seria_100": 150,
+  "medalje_bronz": 3,
+  "medalje_argjend": 6,
+  "medalje_ar": 12,
+  "albumi_muaji": 25
  },
  "discount": {
   "percent": 0,
