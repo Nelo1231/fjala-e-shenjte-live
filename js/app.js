@@ -2330,37 +2330,7 @@ function pickPhoto(it) {
     return root.innerHTML;
   }
 
-  // Jeta e shenjtorit nga faqja e Kishës: vetëm teksti. Titulli, data, fotoja dhe butonat e faqes i tregon koka e artikullit,
-  // ndaj s'përsëriten brenda tekstit (as te jetët e ruajtura më parë në telefon). Faqja e jep jetën si një paragraf të vetëm:
-  // ndahet te fundi i fjalive, kurrë brenda një thënieje, pa ndryshuar asnjë fjalë.
-  function saintBody(html, title) {
-    const root = new DOMParser().parseFromString(`<div>${html || ""}</div>`, "text/html").body.firstElementChild;
-    const flat = (n) => n.textContent.replace(/\s+/g, " ").trim();
-    const lead = flat(root), head = String(title || "").replace(/\s+/g, " ").trim();
-    const first = [...root.querySelectorAll("p")].find((p) => flat(p).length > 120);
-    if (first && head && lead.startsWith(head)) {
-      for (let n = first; n && n !== root; n = n.parentElement) while (n.previousSibling) n.previousSibling.remove();
-    }
-    root.querySelectorAll("p").forEach((p) => {
-      if (p.children.length || flat(p).length < 700) return;
-      const out = [];
-      let buf = "";
-      flat(p).split(/(?<=[^\s.][a-zëç0-9)]{2}[.!?…][»”"]?)\s+(?=[«“"„–—]?\s?[A-ZËÇ])/).forEach((f) => {
-        buf += (buf ? " " : "") + f;
-        const open = (buf.match(/[«“„]/g) || []).length > (buf.match(/[»”]/g) || []).length;
-        if (buf.length >= 360 && !open) { out.push(buf); buf = ""; }
-      });
-      if (buf) { if (buf.length < 160 && out.length) out[out.length - 1] += " " + buf; else out.push(buf); }
-      if (out.length > 1) p.replaceWith(...out.map((x) => { const q = document.createElement("p"); q.textContent = x; return q; }));
-    });
-    return root.innerHTML;
-  }
-
   async function loadArticle(src, id) {
-    const a = await loadArticleRaw(src, id);
-    return src === "shenjt" ? { ...a, html: saintBody(a.html, a.title) } : a;
-  }
-  async function loadArticleRaw(src, id) {
     const key = `art4.${src}.${id}`;      // art4: ruhet me zbukurimet e Kishës (versionet e vjetra i kishin hequr)
     const cached = store.get(key, null) || (!navigator.onLine && store.get(`art.${src}.${id}`, null));
     if (cached) return { ...cached, html: ortho(cleanHtml(cached.html, cached.link)) };
@@ -2372,16 +2342,6 @@ function pickPhoto(it) {
       const m = p._embedded && p._embedded["wp:featuredmedia"] && p._embedded["wp:featuredmedia"][0];
       art = { title: new DOMParser().parseFromString(p.title.rendered, "text/html").body.textContent, date: p.date, link: p.link,
         img: (m && m.source_url) || "", html: cleanHtml(p.content.rendered, p.link) };
-    } else if (src === "shenjt") {
-      const url = SITE + "?ods_saint=" + encodeURIComponent(id);
-      const doc = new DOMParser().parseFromString(await fetchHtml(url, 4000), "text/html");
-      const body = doc.querySelector(".ods-biography") || doc.querySelector(".ods-full-life") || doc.querySelector(".ods-reading");
-      if (!body || !body.textContent.trim()) throw new Error("bosh");
-      const img = doc.querySelector(".ods-saint-banner img");
-      const t = doc.querySelector(".ods-name-panel h1, h1");
-      const dt = doc.querySelector(".ods-reading-date");
-      art = { title: t ? t.textContent.trim() : "", date: null, dateText: dt ? dt.textContent.trim() : "", link: url,
-        img: img ? img.getAttribute("src") : "", html: cleanHtml(body.innerHTML, url) };
     } else {
       const url = NGJ + id;
       const doc = new DOMParser().parseFromString(await fetchHtml(url), "text/html");
@@ -2693,34 +2653,27 @@ function pickPhoto(it) {
     return d.getUTCFullYear() === y && d.getUTCMonth() + 1 === month && d.getUTCDate() === day
       ? { m: month, d: day, key: [m[1], pad2(month), pad2(day)].join("-") } : null;
   }
-  function saintId(link) {
-    try { return new URL(link || "", SITE).searchParams.get("ods_saint") || ""; } catch (_) { return ""; }
+  const SX_PDF_PAGES = [[1,3,5,8,10,10,13,16,18,19,20,21,22,24,25,27,29,30,32,33,34,37,39,42,44,47,49,52,53,56,58],[61,64,66,69,71,72,73,74,76,77,80,82,84,85,88,90,91,93,96,97,98,99,100,102,104,106,107,109,110],[110,116,122,126,132,142,145,149,151,154,157,164,167,168,170,173,177,180,182,184,189,192,197,200,201,204,204,205,206,207,208],[211,214,217,217,218,219,221,223,225,227,230,230,232,233,235,236,238,241,242,244,248,250,251,253,255,256,259,263,265,267],[272,276,277,281,283,285,286,290,292,294,295,297,300,304,307,310,313,314,315,316,319,320,322,324,327,327,328,329,333,335,336],[337,339,343,344,346,348,349,351,353,355,357,359,360,362,364,367,368,369,370,375,377,378,380,381,383,386,387,388,390,393],[395,396,398,400,402,403,407,408,411,412,415,417,418,420,422,424,427,428,430,433,434,438,440,441,443,447,451,454,458,460,461],[463,465,468,469,471,472,473,477,478,480,480,484,485,492,493,496,498,501,502,503,505,505,506,508,509,510,512,513,515,516,520],[521,524,528,528,531,532,533,535,536,538,539,542,543,544,546,548,549,551,551,552,554,556,557,559,562,568,570,571,572,573],[575,580,581,582,584,587,588,589,591,593,598,599,601,603,604,606,607,608,609,610,613,615,617,619,621,623,624,626,629,630,631],[633,634,638,640,641,642,643,645,645,646,648,652,654,655,658,660,661,662,664,668,669,671,672,674,676,677,679,680,682,683],[685,686,688,689,692,693,694,696,697,698,699,703,704,706,708,709,710,713,715,716,720,720,721,722,724,725,726,727,729,731,731]];
+  function sxPdfTarget(date) {
+    const day = saintLocalDay(date) || saintLocalDay(isoDay2(new Date()));
+    return { day, page: SX_PDF_PAGES[day.m - 1][day.d - 1] };
   }
-  function saintReadHref(saint, key) {
-    const day = saintLocalDay(key), id = saintId(saint.link);
-    return "#/lajm/shenjt/" + (id ? encodeURIComponent(id) : "_") + (day ? "/" + day.key : "");
+  async function viewSynaxPdf(date) {
+    const here = location.hash, { day, page } = sxPdfTarget(date);
+    const book = "sinaksari-i-plote.pdf", url = LIVE_BASE + "pdf/" + book, key = "sinaksari-pdf-" + day.key;
+    const title = `Sinaksari · ${day.d} ${MUAJ_G[day.m - 1]}`;
+    setNav("lexo");
+    mainPane.innerHTML = `<header class="page-head art-head"><a class="back-btn art-back" href="#/lexo" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${esc(title)}</h2></header>
+      <div class="fb-host"></div><p class="art-src art-cite"><a href="${esc(url)}#page=${page}" target="_blank" rel="noopener">Hap PDF-në origjinale</a></p>`;
+    mainPane.classList.add("art-open"); enter(mainPane); setMode("read"); mainPane.scrollTop = 0;
+    store.set("fb.p." + key, page);
+    await openBook($(".fb-host", mainPane), book, key, title, () => location.hash === here, [url]);
   }
-  function saintFallbackDay(dayKey, id, knownToday) {
-    const pinned = saintLocalDay(dayKey);
-    if (pinned) return pinned;
-    return id && (knownToday?.saints || []).some((x) => saintId(x.link) === id)
-      ? (saintLocalDay(knownToday.date) || saintLocalDay(knownToday.key)) : null;
-  }
-  function saintFallbackHtml(entry, day) {
-    const classes = { intro: "sx-intro", li: "sx-li", end: "sx-end" };
-    return `<article class="article art-sh"><p class="news-date">Sinaksari · ${day.d} ${esc(MUAJ_G[day.m - 1])}</p>
-      <h1 class="art-title">Shenjtorët e ditës</h1>
-      <div class="art-body sx-body" lang="sq">${entry.blocks.map((b) => b.t === "h" ? `<h3 class="sx-h">${esc(b.x)}</h3>`
-        : `<p class="${classes[b.t] || "sx-p"}">${esc(b.x)}</p>`).join("")}</div>
-      <p class="art-src art-cite">${icon("book")}<span>Burimi: Sinaksari i Fjalës së Shenjtë</span></p></article>`;
-  }
-  async function viewArticle(src, id, saintDayKey) {
-    const articleHash = location.hash;
-    const isSaint = src === "shenjt", back = isSaint ? "#/lexo" : "#/kisha";
-    const localDay = isSaint ? saintFallbackDay(saintDayKey, id, Today.data || store.get("today", null)) : null;
-    setNav(isSaint ? "lexo" : "kisha");
+  async function viewArticle(src, id) {
+    const articleHash = location.hash, back = "#/kisha";
+    setNav("kisha");
     mainPane.innerHTML = `
-      <header class="page-head art-head"><a class="back-btn art-back" href="${back}" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${src === "kisha" ? "Kisha" : src === "shenjt" ? "Jeta e shenjtorit" : "Radio Ngjallja"}</h2></header>
+      <header class="page-head art-head"><a class="back-btn art-back" href="${back}" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${src === "kisha" ? "Kisha" : "Radio Ngjallja"}</h2></header>
       <article class="article skeleton"><div class="sk sk-img"></div><div class="sk sk-t"></div><div class="sk sk-l"></div><div class="sk sk-l"></div><div class="sk sk-l short"></div></article>`;
     mainPane.classList.add("art-open");
     enter(mainPane);
@@ -2754,22 +2707,18 @@ function pickPhoto(it) {
       }
     }
     try {
-      if (isSaint && (!id || id === "_")) throw new Error("pa identifikues");
       const a = await loadArticle(src, id);
       if (location.hash !== articleHash) return;
       mainPane.innerHTML = `
-        <header class="page-head art-head"><a class="back-btn art-back" href="${back}" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${src === "kisha" ? "Kisha" : src === "shenjt" ? "Jeta e shenjtorit" : "Radio Ngjallja"}</h2>
+        <header class="page-head art-head"><a class="back-btn art-back" href="${back}" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${src === "kisha" ? "Kisha" : "Radio Ngjallja"}</h2>
           <button class="icon-btn" id="artShare" aria-label="Ndaj">${icon("send")}</button></header>
-        <article class="article${src === "shenjt" ? " art-sh" : ""}">
+        <article class="article">
           ${a.img ? `<div class="art-hero" style="background-image:url('${esc(a.img)}')"></div>` : ""}
           <p class="news-date">${a.date ? fmtDate(a.date) : esc(a.dateText || "")}</p>
           <h1 class="art-title">${esc(a.title)}</h1>
           <div class="art-body" lang="sq">${a.html}</div>
-          <p class="art-src art-cite">${icon("globe")}<span>Burimi: <a href="${esc(a.link)}" target="_blank" rel="noopener">${esc(src === "kisha" || src === "shenjt" ? KOASH_CITE : "Ngjallja · media.ngjallja.org")}</a></span></p>
+          <p class="art-src art-cite">${icon("globe")}<span>Burimi: <a href="${esc(a.link)}" target="_blank" rel="noopener">${esc(src === "kisha" ? KOASH_CITE : "Ngjallja · media.ngjallja.org")}</a></span></p>
         </article>`;
-      // ikona e shenjtorit del e plotë, me përmasat e veta (kurrë e prerë)
-      const shIc = src === "shenjt" && a.img && $(".art-hero", mainPane);
-      if (shIc) { const im = new Image(); im.onload = () => im.naturalWidth && shIc.style.setProperty("--r", (im.naturalWidth / im.naturalHeight).toFixed(3)); im.src = a.img; }
       enter(mainPane); smartBody($(".art-body", mainPane)); scrJump($(".art-body", mainPane));
       $(".art-back", mainPane).addEventListener("click", () => {});
       $("#artShare").addEventListener("click", () => {
@@ -2778,19 +2727,9 @@ function pickPhoto(it) {
       });
     } catch (e) {
       if (location.hash !== articleHash) return;
-      if (localDay) {
-        const entry = await sxDay(localDay.m, localDay.d).catch(() => null);
-        if (location.hash !== articleHash) return;
-        if (entry && Array.isArray(entry.blocks) && entry.blocks.length) {
-          mainPane.innerHTML = `<header class="page-head art-head"><a class="back-btn art-back" href="${back}" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">Jeta e shenjtorit</h2></header>` + saintFallbackHtml(entry, localDay);
-          enter(mainPane); smartBody($(".art-body", mainPane));
-          return;
-        }
-      }
-      const sxHref = localDay ? `#/sinaksari/${localDay.m}/${localDay.d}` : "#/sinaksari/sot";
-      mainPane.innerHTML = `<header class="page-head"><a class="back-btn" href="${back}" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${src === "shenjt" ? "Jeta e shenjtorit" : "Lajmi"}</h2></header>
-        <div class="empty">${icon("news")}<h3>Nuk u hap</h3><p>${!navigator.onLine ? "Pa internet." : src === "shenjt" ? "Faqja e Kishës nuk po përgjigjet tani. Jeta e shenjtorit gjendet edhe te Sinaksari." : "Ky lajm nuk mund të lexohet këtu."}</p>
-        <p class="empty-acts">${src === "shenjt" ? `<a class="btn primary" href="${sxHref}">${icon("book")}<span>Lexo te Sinaksari</span></a>` : ""}<button class="btn" data-open="${esc(src === "kisha" ? SITE + "?p=" + id : src === "shenjt" ? SITE + "?ods_saint=" + encodeURIComponent(id) : NGJ + id)}">${icon("globe")}<span>Hap në faqe</span></button></p></div>`;
+      mainPane.innerHTML = `<header class="page-head"><a class="back-btn" href="${back}" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">Lajmi</h2></header>
+        <div class="empty">${icon("news")}<h3>Nuk u hap</h3><p>${!navigator.onLine ? "Pa internet." : "Ky lajm nuk mund të lexohet këtu."}</p>
+        <p class="empty-acts"><button class="btn" data-open="${esc(src === "kisha" ? SITE + "?p=" + id : NGJ + id)}">${icon("globe")}<span>Hap në faqe</span></button></p></div>`;
       $("[data-open]", mainPane)?.addEventListener("click", (ev) => openSite(ev.currentTarget.dataset.open));
     }
   }
@@ -3644,8 +3583,6 @@ function pickPhoto(it) {
           const j = await r.json();
           data = {
             key: dkey(), date: j.date, title: j.title, fasting: j.fasting,
-            commemorations: j.commemorations || [],
-            saints: ((j.saints_posts_i18n && j.saints_posts_i18n.sq) || j.saints_posts || []).map((p) => ({ title: p.title, link: p.permalink, img: p.image })),
             epistle: parseReading(j.epistle), gospel: parseReading(j.gospel),
           };
           data = JSON.parse(ortho(JSON.stringify(data)));
@@ -3659,51 +3596,7 @@ function pickPhoto(it) {
     return { load, get data() { return data; }, niceDisplay };
   })();
 
-  // shiriti i shenjtorëve lëviz gjithmonë horizontalisht (në rreth): kur e prek ndalet,
-  // dhe pasi e lë 2 sekonda pa e prekur, nis sërish të lëvizë nga aty ku e le
-  (function saintsMarquee() {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const IDLE = 500;   // rrotullohet pa pushim (360°); ndalet vetëm sa e mban gishtin, rinis menjëherë
-    // Lëviz vetëm kur shiriti shihet në ekran; në çdo kuadër vetëm shkruan scrollLeft (asnjë matje që
-    // detyron rillogaritjen e faqes), dhe pushon pak pas çdo prekjeje kudo, që butonat të përgjigjen menjëherë.
-    let last = 0, raf = 0;
-    const live = new Set();
-    const touch = (el) => { el._idle = Date.now(); el._x = null; el.style.setProperty("--mqf", "0px"); };
-    const measure = (el) => { el._half = el.scrollWidth / 2; el._ok = el._half > el.clientWidth / 2; };
-    const io = new IntersectionObserver((es) => { es.forEach((e) => { if (e.isIntersecting) { measure(e.target); live.add(e.target); } else live.delete(e.target); }); kick(); });
-    const ro = new ResizeObserver((es) => es.forEach((e) => measure(e.target)));
-    const bind = (el) => {
-      el._mq = 1; io.observe(el); ro.observe(el);
-      el.addEventListener("pointerdown", () => { el._down = true; touch(el); }, { passive: true });
-      ["pointerup", "pointercancel", "pointerleave", "touchend"].forEach((e) => el.addEventListener(e, () => { if (el._down) { el._down = false; touch(el); } }, { passive: true }));
-      ["wheel", "touchstart", "touchmove", "keydown", "focusin"].forEach((e) => el.addEventListener(e, () => touch(el), { passive: true }));
-      el.addEventListener("pointerenter", () => { el._hover = true; }, { passive: true });
-      el.addEventListener("pointerleave", () => { el._hover = false; }, { passive: true });
-      // rrëshqitja me dorë (edhe inercia pas saj) e mban në pushim; lëvizja jonë nuk llogaritet
-      el.addEventListener("scroll", () => { if (el._own) { el._own = false; return; } touch(el); }, { passive: true });
-    };
-    const scan = () => document.querySelectorAll(".today-saints.auto").forEach((el) => { if (!el._mq) bind(el); });
-    new MutationObserver(() => { clearTimeout(scan.t); scan.t = setTimeout(scan, 120); }).observe(document.body, { childList: true, subtree: true });
-    const step = (ts) => {
-      raf = 0;
-      const dt = Math.min(50, ts - (last || ts)); last = ts;
-      if (document.hidden || !live.size) { last = 0; return; }
-      live.forEach((el) => {
-        if (!el.isConnected) { live.delete(el); return; }
-        if (!el._ok) return;
-        if (el._down || Date.now() - (el._idle || 0) < IDLE) { el._x = null; return; }
-        el._x = (el._x == null ? el.scrollLeft % el._half : el._x) + dt * 0.024;   // ~24 px në sekondë, rrjedhshëm
-        if (el._x >= el._half) el._x -= el._half;
-        // pjesa e plotë me scroll, pjesa nën një piksel me «translate»: lëvizje krejt e butë (pa hapa)
-        el._own = true; el.scrollLeft = Math.floor(el._x);
-        el.style.setProperty("--mqf", (Math.floor(el._x) - el._x).toFixed(2) + "px");
-      });
-      raf = requestAnimationFrame(step);
-    };
-    const kick = () => { if (!raf && live.size && !document.hidden) raf = requestAnimationFrame(step); };
-    document.addEventListener("visibilitychange", kick);
-    scan();
-  })();
+
   // ---------- Historia e ditës: një pasazh nga tekstet tona të Shën Maksim Pohuesit dhe të Ava Dorotheut ----------
   // kapitujt e shkurtër merren të plotë; mësimet e gjata ndahen në pasazhe nga 1–3 paragrafë (deri në ~900 shkronja)
   const HD_BOOKS = ["maksim-dashuria", "dorotheu", "maksim-fjala-asketike", "maksim-teologjia", "maksim-mistagogjia"];
@@ -3758,8 +3651,8 @@ function pickPhoto(it) {
     const reads = [
       ar || (ep && ep.verses.length) ? `<a class="td-read" href="#/dita/apostulli"><i class="td-md">${icon("letter")}</i><b>Apostulli</b><small>${nb(ar || Today.niceDisplay(ep))}</small></a>` : "",
       gr || (gs && gs.verses.length) ? `<a class="td-read" href="#/dita/ungjilli"><i class="td-md">${icon("book")}</i><b>Ungjilli</b><small>${nb(gr || Today.niceDisplay(gs))}</small></a>` : "",
-      `<a class="td-read" href="#/sinaksari/sot"><i class="td-md">${icon("calendar")}</i><b>Sinaksari</b><small>Shenjtorët e sotëm</small></a>`].join("");
-    const comm = t.commemorations.length > 1 ? t.commemorations.slice(t.commemorations[0] === t.title ? 1 : 0) : [];
+      `<a class="td-read" href="#/sinaksari-pdf/${isoDay2(d)}"><i class="td-md">${icon("calendar")}</i><b>Sinaksari PDF</b><small>Shenjtorët e sotëm</small></a>`].join("");
+    const localFeast = Fast.info(d).feast;
     const lit = litDay(Fast.info(d), null), ds = (x) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
     const svc = d.getHours() >= 15 ? `#/sherbesa-dites/${ds(d)}/mbr` : `#/sherbesa-dites/${ds(d)}/${lit && d.getHours() >= 8 ? "lit" : "men"}`;
     const f = Fast.info(d), FC = { fish_permitted: "Lejohet peshku", oil_wine: "Lejohen vaj e verë", strict: "Kreshmë e rreptë", no_fast: "Pa kreshmë", fast_free: "Pa kreshmë", dairy_permitted: "Lejohen bulmeti dhe peshku", wine_oil: "Lejohen vaj e verë" };
@@ -3770,11 +3663,8 @@ function pickPhoto(it) {
         <a class="td-date" href="#/kalendari" aria-label="Kalendari Kishtar"><span>${W[d.getDay()]}</span><b>${d.getDate()}</b><span>${M[d.getMonth()]}</span></a>
         <p class="eyebrow td-eye">Sot në Kishë</p>
         <a class="tc-ics td-kiot" href="#/ikona" aria-label="Ikona e ditës"></a>
-        <h2 class="today-title">${esc(t.title || "")}</h2>
-        ${comm.length ? `<p class="today-comm">${comm.map(esc).join(" · ")}</p>` : ""}
-        ${t.saints.length ? (() => { const one = (x, j, clone) => `<a class="td-saint"${clone ? ' data-clone aria-hidden="true" tabindex="-1"' : ""} style="--i:${j}" href="${saintReadHref(x, saintLocalDay(t.date)?.key || t.key)}">${x.img ? `<span class="td-sa-img" style="background-image:url('${esc(x.img)}')"></span>` : `<span class="td-sa-img td-sa-none">${icon("cross")}</span>`}<span class="td-sa-n">${esc(x.title)}</span></a>`;
-          // shenjtorët e ditës vijnë rrotull vetë (si më parë); prekja e ndal, pastaj vazhdon
-          return `<div class="td-saints${t.saints.length > 3 ? " today-saints auto" : ""}">${t.saints.map((x, j) => one(x, j)).join("")}${t.saints.length > 3 ? t.saints.map((x, j) => one(x, j, true)).join("") : ""}</div>`; })() : ""}
+        <h2 class="today-title">${esc(localFeast || "Sinaksari")}</h2>
+        <a class="btn" href="#/sinaksari-pdf/${isoDay2(d)}">${icon("book")}<span>Sinaksari PDF</span></a>
       </section>
       <section class="today-card td-tile td-word">
         ${gs && gs.verses.length ? `<a class="td-quote" href="#/dita/ungjilli"><q>${esc(shortText(gs.verses.map((v) => v.t).join(" "), 150))}</q><small>${esc(Today.niceDisplay(gs))} · Ungjilli i ditës ›</small></a>` : ""}
@@ -17536,7 +17426,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       else if (view === "arkiv") await viewArkiv(parts[1], parts[2] ? decodeURIComponent(parts.slice(2).join("/")) : "");
       else if (view === "seksion") await viewSection(parts[1] === "ngj" ? "ngj" : "kisha", decodeURIComponent(parts.slice(2).join("/")));
       else if (view === "postim") await viewFbPost(parts[1], decodeURIComponent(parts[2] || ""));
-      else if (view === "lajm") await viewArticle(parts[1] === "kisha" ? "kisha" : parts[1] === "shenjt" ? "shenjt" : "ngj", parts[2], parts[3]);
+      else if (view === "sinaksari-pdf" || (view === "lajm" && parts[1] === "shenjt")) await viewSynaxPdf(view === "sinaksari-pdf" ? parts[1] : parts[3]);
+      else if (view === "lajm") await viewArticle(parts[1] === "kisha" ? "kisha" : "ngj", parts[2]);
       else if (view === "psaltiri") await viewPsaltiri(parts[1], parts[2]);
       else if (view === "eterit") await viewFathers();
       else if (view === "tipikoja-ditet") await viewTipikoni(parts[1]);
