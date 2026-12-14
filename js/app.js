@@ -6255,18 +6255,27 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   function secureSync() {
     try { if (window.FSAndroid && FSAndroid.setSecure) FSAndroid.setSecure(!authorOK() && (icvOpen > 0 || /^#\/ikona/.test(location.hash))); } catch (e) { /* */ }
   }
+  // Data e galerisë (jo data e telefonit): ikona e fundit mund të jetë e një dite tjetër.
+  function iconSynaxHref(dayKey) {
+    const m = /^(\d{4})-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.exec(dayKey);
+    if (!m) return "";
+    const month = +m[2], day = +m[3];
+    return new Date(Date.UTC(+m[1], month - 1, day)).getUTCMonth() === month - 1
+      ? `#/sinaksari/${month}/${day}` : "";
+  }
   // shikuesi në ekran të plotë: vetëm ikonat e një dite; në fund → faqja me datat
   async function iconViewer(dayKey) {
     const mm = dayKey.slice(5, 7);
     const { groups } = await monthIcons(mm);
     const seq = groups[dayKey] || [];
     if (!seq.length) return;
+    const sxHref = iconSynaxHref(dayKey);
     const today = isoDay2(new Date());
     let i = 0, turn = 0;
     const el = document.createElement("div");
     el.className = "icv";
     el.innerHTML = `<div class="icv-bg"></div><div class="icv-card"><div class="icv-img"></div><span class="icv-spin"></span></div>
-      <div class="icv-top"><span class="icv-date"></span><button class="icv-lk" type="button" aria-label="Pëlqej" aria-pressed="false">${icon("heart")}</button>${authorOK() ? `<button class="icv-lk icv-dl adm" type="button" aria-label="Shkarko · Admin" title="Shkarko · Admin">${icon("download")}</button>` : `<button class="icv-lk icv-dl" type="button" aria-label="Shkarko ikonën">${icon("download")}${ikPrice()}</button>`}<button class="icv-x" aria-label="Mbyll">${icon("close")}</button></div>
+      <div class="icv-top"><span class="icv-date"></span><button class="icv-lk" type="button" aria-label="Pëlqej" aria-pressed="false">${icon("heart")}</button>${authorOK() ? `<button class="icv-lk icv-dl adm" type="button" aria-label="Shkarko · Admin" title="Shkarko · Admin">${icon("download")}</button>` : `<button class="icv-lk icv-dl" type="button" aria-label="Shkarko ikonën">${icon("download")}${ikPrice()}</button>`}<button class="icv-x" aria-label="Mbyll">${icon("close")}</button>${sxHref ? `<a class="icv-lk icv-sx" href="${sxHref}" title="Sinaksari i kësaj dite" aria-label="Lexo Sinaksarin e kësaj dite">${icon("book")}</a>` : ""}</div>
       <div class="icv-bar"></div><p class="icv-hint">Prek për ikonën tjetër</p>${window.FSCoins && !authorOK() ? `<div class="icv-cn">${FSCoins.chip({ tag: "span" })}<span class="cn-chip">${FSCoins.coin()}<small>Ikona</small> ${FSCoins.invChip("ikona")}</span></div>` : ""}`;
     document.body.appendChild(el);
     icvOpen++; secureSync();
@@ -6316,6 +6325,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const onHash = () => { removeEventListener("hashchange", onHash); if (el.isConnected) close(false); };
     addEventListener("hashchange", onHash);
     el.addEventListener("click", (e) => {
+      if (e.target.closest(".icv-sx")) return;   // lidhja kalon te Sinaksari, jo te ikona tjetër
       if (e.target.closest(".icv-dl")) { ikGo(seq[i], dayKey); return; }
       if (e.target.closest(".icv-x")) return close(false);
       if (e.target.closest(".icv-lk")) {
@@ -6358,7 +6368,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       listPane.innerHTML = head() + `<div class="empty">${icon("image")}<h3>Ende asnjë ikonë</h3><p>Ikonat e çdo dite do të dalin këtu, secila me datën e vet. Duhet internet.</p></div>`;
       enter(listPane); return;
     }
-    const k = L.days[0], dayList = L.groups[k];
+    const k = L.days[0], dayList = L.groups[k], sxHref = iconSynaxHref(k);
     listPane.innerHTML = head() + `
       <section class="ics-wrap" data-sig="${esc(icSig(k, dayList))}">
         <p class="ic-date ic-date-top">${esc(fmtDay(k))}${k === today ? " · sot" : ""}</p>
@@ -6367,6 +6377,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
           ${dayList.length > 1 ? `<em class="ics-n">${dayList.length}</em>` : ""}
         </button>
         <p class="ics-hint">${dayList.length > 1 ? `Prek kartën · ${dayList.length} ikona të kësaj dite` : "Prek kartën"}</p>
+        ${sxHref ? `<a class="btn ics-all" href="${sxHref}">${icon("book")}<span>Sinaksari</span></a>` : ""}
         <a class="btn ics-all" href="#/ikona/datat/${L.mm}">${icon("calendar")}<span>Të gjitha ditët</span></a>
         <button class="btn ik-dl${authorOK() ? " adm" : ""}" type="button">${icon("download")}<span>${authorOK() ? "Shkarko · Admin" : "Shkarko ikonën"}</span>${ikPrice()}</button>
       </section>`;
