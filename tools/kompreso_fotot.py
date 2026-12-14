@@ -35,8 +35,8 @@ def originals(cat):
     """emri (pa prapashtesë) → shtegu i origjinalit"""
     dirs = []
     if cat == "ikonat_shqiptare":
-        dirs.append(r"C:\Desktop\Fjala e shenjtë\_materiale\ikonat_shqiptare_origjinale")
-    dirs.append(os.path.join(r"C:\Desktop\Fjala e shenjtë\_materiale\img_origjinale", cat))
+        dirs.append(os.path.join(ROOT, "_materiale", "ikonat_shqiptare_origjinale"))
+    dirs.append(os.path.join(ROOT, "_materiale", "img_origjinale", cat))
     if cat == "apostujt":
         dirs.append(os.path.join(ROOT, "ikonat_e_reja", "_perpunuar"))
     out = {}
