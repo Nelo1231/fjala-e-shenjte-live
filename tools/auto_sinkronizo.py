@@ -771,8 +771,9 @@ def pull_cloud_data():
 def push():
     # Nuk zgjidh konflikte me forcë dhe nuk dërgon commit-e të pambikëqyrura.
     _git_checked(["fetch", "-q", "origin", "main"])
-    if _git_checked(["rev-parse", "HEAD"]) != _git_checked(["rev-parse", "FETCH_HEAD"]):
-        raise RuntimeError("GitHub ndryshoi ndërkohë; ndryshimet lokale u ruajtën")
+    if run(["git", "merge-base", "--is-ancestor", "HEAD", "FETCH_HEAD"], cwd=LIVE).returncode:
+        raise RuntimeError("Kopja e publikimit ka commit-e lokale; nuk u publikuan")
+    nisja = _git_checked(["rev-parse", "HEAD"])
     paths = []
     q = run(["git", "status", "--porcelain=v1", "-z", "--untracked-files=all"], cwd=LIVE)
     if q.returncode:
@@ -795,9 +796,22 @@ def push():
     if set(filter(None, affected)) != set(paths):
         raise RuntimeError("Lista e skedarëve për publikim nuk përputhet")
     _git_checked(["commit", "-q", "-m", f"Sinkronizim i përmbajtjes {datetime.datetime.now():%Y-%m-%d %H:%M}"])
-    _git_checked(["push", "-q", "origin", "HEAD:main"])
-    log("GitHub: vetëm përmbajtja u sinkronizua ✓")
-    return True
+    # GitHub-i mund të ketë marrë diçka në të njëjtin çast: commit-i ynë vendoset sipër dhe provohet sërish, pa force.
+    try:
+        for _ in range(3):
+            q = run(["git", "push", "-q", "origin", "HEAD:main"], cwd=LIVE, timeout=600)
+            if not q.returncode:
+                log("GitHub: vetëm përmbajtja u sinkronizua ✓")
+                return True
+            _git_checked(["fetch", "-q", "origin", "main"])
+            _git_checked(["rebase", "-q", "FETCH_HEAD"])
+        raise RuntimeError("Git: " + (q.stderr or q.stdout).strip()[-250:])
+    except Exception as e:
+        # S'u publikua: hiqet vetëm commit-i ynë nga kopja e publikimit (skedarët janë te projekti),
+        # që sinkronizimi i radhës të mos gjejë kopjen të bllokuar.
+        run(["git", "rebase", "--abort"], cwd=LIVE)
+        _git_checked(["reset", "-q", "--hard", nisja])
+        raise RuntimeError(f"S'u publikua tani; provohet në sinkronizimin tjetër ({e})")
 
 
 def _single():
