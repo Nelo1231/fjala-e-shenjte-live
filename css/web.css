@@ -1,0 +1,38 @@
+/* =====================================================================
+   WEB (kompjuter: mi/tastierë, ≥900 px): e gjithë faqja në ekran të plotë, në qendrën e vërtetë.
+   Vetëm gjerësitë, qendrimi dhe kolonat; format dhe ngjyrat mbeten ato të aplikacionit. Telefoni s'preket.
+   ===================================================================== */
+@media (min-width: 900px) and (hover: hover) and (pointer: fine) {
+  /* shiriti noton mbi faqe: s'i merr vend njërës anë, ndaj majtas dhe djathtas janë të barabarta */
+  html .app:not(.flex-mode) { --wk: min(1440px, 100% - 232px); padding-right: 0; }
+  html .app:not(.flex-mode)[data-view="feed"] .feed-wrap { margin-right: 0; }
+  html .app:not(.flex-mode)[data-mode] :is(.pane-list, .pane-main) { padding-inline: max(116px, (100% - var(--wkp, 1440px)) / 2); scrollbar-gutter: stable both-edges; }
+
+  /* faqet që lexohen ose që kanë një kartë të vetme: kolonë më e ngushtë, po në qendër */
+  html .app:not(.flex-mode) .pane-list:has(> .pf, > .sp-compact, > .ics-wrap) { --wkp: 1040px; }
+  html .app:not(.flex-mode) .pane-list:has(.kal-cal) { --wkp: 960px; }
+  html .app .pf { max-width: 900px; }
+  html .app:not(.flex-mode) .pane-main > :is(.reader, .article) { max-width: 900px; margin-inline: auto; }
+
+  /* Kreu: thënia në mes të ekranit (butonat anash s'e shtyjnë) */
+  html .app:not(.flex-mode)[data-view="feed"] .reel-body { padding-inline: 190px !important; }
+  html .app:not(.flex-mode)[data-view="feed"] .nreel .nr-body { max-width: 1000px; padding-inline: 110px !important; }
+
+  /* rreshtat që rrëshqasin: kur ka vend, qëndrojnë në mes; kur s'ka, nisin nga fillimi */
+  html .app :is(.pane-list, .pane-main) :is(.kn-strip, .kn-kinds, .hb-chips, .pg-mts, .pf-tabs, .vc-quick) { justify-content: safe center; }
+
+  /* Gazetat e javës: katër krah për krah */
+  html .app .gzs:has(> .gzs-p:nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  /* Himnet: dy kolona */
+  html .app .hb .hb-list:has(> .hb-row) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+
+  /* Librat: rreshti i pjesshëm në mes */
+  html .app .fb-grid { grid-template-columns: repeat(auto-fit, minmax(128px, 148px)); justify-content: center; gap: 20px 18px; }
+  /* Pllakat: pak më të larta, me shkrim më të madh; katër pllaka = një rresht */
+  html.fx .app .doors .v8-unit > .v8-bud { padding-bottom: 26px !important; padding-inline: 22px !important; }
+  html.fx .app .qks .v8-unit > .v8-bud { padding-bottom: 20px !important; padding-inline: 20px !important; }
+  html.fx .app .doors .v8-unit > .v8-bud b { font-size: 18px; padding-top: 14px !important; }
+  html.fx .app .qks .v8-unit > .v8-bud b { font-size: 16px; padding-top: 12px !important; }
+  html .app .doors:not([style*="grid-template"]):not(.ch-doors):has(> .v8-unit:nth-child(4):last-child) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html .app .hub-h { font-size: 15px; }
+}
