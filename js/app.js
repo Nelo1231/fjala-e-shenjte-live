@@ -2325,7 +2325,37 @@ function pickPhoto(it) {
     return root.innerHTML;
   }
 
+  // Jeta e shenjtorit nga faqja e Kishës: vetëm teksti. Titulli, data, fotoja dhe butonat e faqes i tregon koka e artikullit,
+  // ndaj s'përsëriten brenda tekstit (as te jetët e ruajtura më parë në telefon). Faqja e jep jetën si një paragraf të vetëm:
+  // ndahet te fundi i fjalive, kurrë brenda një thënieje, pa ndryshuar asnjë fjalë.
+  function saintBody(html, title) {
+    const root = new DOMParser().parseFromString(`<div>${html || ""}</div>`, "text/html").body.firstElementChild;
+    const flat = (n) => n.textContent.replace(/\s+/g, " ").trim();
+    const lead = flat(root), head = String(title || "").replace(/\s+/g, " ").trim();
+    const first = [...root.querySelectorAll("p")].find((p) => flat(p).length > 120);
+    if (first && head && lead.startsWith(head)) {
+      for (let n = first; n && n !== root; n = n.parentElement) while (n.previousSibling) n.previousSibling.remove();
+    }
+    root.querySelectorAll("p").forEach((p) => {
+      if (p.children.length || flat(p).length < 700) return;
+      const out = [];
+      let buf = "";
+      flat(p).split(/(?<=[^\s.][a-zëç0-9)]{2}[.!?…][»”"]?)\s+(?=[«“"„–—]?\s?[A-ZËÇ])/).forEach((f) => {
+        buf += (buf ? " " : "") + f;
+        const open = (buf.match(/[«“„]/g) || []).length > (buf.match(/[»”]/g) || []).length;
+        if (buf.length >= 360 && !open) { out.push(buf); buf = ""; }
+      });
+      if (buf) { if (buf.length < 160 && out.length) out[out.length - 1] += " " + buf; else out.push(buf); }
+      if (out.length > 1) p.replaceWith(...out.map((x) => { const q = document.createElement("p"); q.textContent = x; return q; }));
+    });
+    return root.innerHTML;
+  }
+
   async function loadArticle(src, id) {
+    const a = await loadArticleRaw(src, id);
+    return src === "shenjt" ? { ...a, html: saintBody(a.html, a.title) } : a;
+  }
+  async function loadArticleRaw(src, id) {
     const key = `art4.${src}.${id}`;      // art4: ruhet me zbukurimet e Kishës (versionet e vjetra i kishin hequr)
     const cached = store.get(key, null) || (!navigator.onLine && store.get(`art.${src}.${id}`, null));
     if (cached) return { ...cached, html: ortho(cleanHtml(cached.html, cached.link)) };
@@ -2340,7 +2370,7 @@ function pickPhoto(it) {
     } else if (src === "shenjt") {
       const url = SITE + "?ods_saint=" + id;
       const doc = new DOMParser().parseFromString(await fetchHtml(url), "text/html");
-      const body = doc.querySelector(".ods-full-life") || doc.querySelector(".ods-biography") || doc.querySelector(".ods-reading");
+      const body = doc.querySelector(".ods-biography") || doc.querySelector(".ods-full-life") || doc.querySelector(".ods-reading");
       if (!body) throw new Error("bosh");
       const img = doc.querySelector(".ods-saint-banner img");
       const t = doc.querySelector(".ods-name-panel h1, h1");
@@ -2689,13 +2719,16 @@ function pickPhoto(it) {
       mainPane.innerHTML = `
         <header class="page-head art-head"><a class="back-btn art-back" href="#/kisha" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${src === "kisha" ? "Kisha" : src === "shenjt" ? "Jeta e shenjtorit" : "Radio Ngjallja"}</h2>
           <button class="icon-btn" id="artShare" aria-label="Ndaj">${icon("send")}</button></header>
-        <article class="article">
+        <article class="article${src === "shenjt" ? " art-sh" : ""}">
           ${a.img ? `<div class="art-hero" style="background-image:url('${esc(a.img)}')"></div>` : ""}
           <p class="news-date">${a.date ? fmtDate(a.date) : esc(a.dateText || "")}</p>
           <h1 class="art-title">${esc(a.title)}</h1>
           <div class="art-body" lang="sq">${a.html}</div>
           <p class="art-src art-cite">${icon("globe")}<span>Burimi: <a href="${esc(a.link)}" target="_blank" rel="noopener">${esc(src === "kisha" || src === "shenjt" ? KOASH_CITE : "Ngjallja · media.ngjallja.org")}</a></span></p>
         </article>`;
+      // ikona e shenjtorit del e plotë, me përmasat e veta (kurrë e prerë)
+      const shIc = src === "shenjt" && a.img && $(".art-hero", mainPane);
+      if (shIc) { const im = new Image(); im.onload = () => im.naturalWidth && shIc.style.setProperty("--r", (im.naturalWidth / im.naturalHeight).toFixed(3)); im.src = a.img; }
       enter(mainPane); smartBody($(".art-body", mainPane)); scrJump($(".art-body", mainPane));
       $(".art-back", mainPane).addEventListener("click", () => {});
       $("#artShare").addEventListener("click", () => {
