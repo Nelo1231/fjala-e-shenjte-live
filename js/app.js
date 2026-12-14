@@ -2356,12 +2356,13 @@ function pickPhoto(it) {
     return root.innerHTML;
   }
 
-  async function loadArticle(src, id) {
-    const a = await loadArticleRaw(src, id);
+  async function loadArticle(src, id, context) {
+    const a = await loadArticleRaw(src, id, context);
     return src === "shenjt" ? { ...a, html: saintBody(a.html, a.title) } : a;
   }
-  async function loadArticleRaw(src, id) {
-    const key = `art4.${src}.${id}`;      // art4: ruhet me zbukurimet e Kishës (versionet e vjetra i kishin hequr)
+  async function loadArticleRaw(src, id, context) {
+    const key = src === "shenjt" && context?.day
+      ? `art4.shenjt.${id}.${context.day.key}` : `art4.${src}.${id}`;      // art4: ruhet me zbukurimet e Kishës (versionet e vjetra i kishin hequr)
     const cached = store.get(key, null) || (!navigator.onLine && store.get(`art.${src}.${id}`, null));
     if (cached) return { ...cached, html: ortho(cleanHtml(cached.html, cached.link)) };
     let art;
@@ -2373,7 +2374,13 @@ function pickPhoto(it) {
       art = { title: new DOMParser().parseFromString(p.title.rendered, "text/html").body.textContent, date: p.date, link: p.link,
         img: (m && m.source_url) || "", html: cleanHtml(p.content.rendered, p.link) };
     } else if (src === "shenjt") {
-      const url = SITE + "?ods_saint=" + encodeURIComponent(id);
+      const url = officialSaintUrl(id, context?.day);
+      let official = null;
+      try { official = await officialSaintLife(url, context); } catch (e) { /* provo faqen origjinale si më parë */ }
+      if (official) {
+        try { store.set(key, official); } catch (e) { /* hapësira */ }
+        return { ...official, html: ortho(official.html) };
+      }
       const doc = new DOMParser().parseFromString(await fetchHtml(url, 4000), "text/html");
       const body = doc.querySelector(".ods-biography") || doc.querySelector(".ods-full-life") || doc.querySelector(".ods-reading");
       if (!body || !body.textContent.trim()) throw new Error("bosh");
@@ -2697,8 +2704,9 @@ function pickPhoto(it) {
     try { return new URL(link || "", SITE).searchParams.get("ods_saint") || ""; } catch (_) { return ""; }
   }
   function saintReadHref(saint, key) {
-    const day = saintLocalDay(key), id = saintId(saint.link);
-    return "#/lajm/shenjt/" + (id ? encodeURIComponent(id) : "_") + (day ? "/" + day.key : "");
+    const day = saintLocalDay(key), id = saintId(saint.link), numeric = String(saint.id || "");
+    return "#/lajm/shenjt/" + (id ? encodeURIComponent(id) : "_")
+      + (day ? "/" + day.key + (/^[1-9]\d*$/.test(numeric) ? "/" + numeric : "") : "");
   }
   function saintFallbackDay(dayKey, id, knownToday) {
     const pinned = saintLocalDay(dayKey);
@@ -2706,18 +2714,46 @@ function pickPhoto(it) {
     return id && (knownToday?.saints || []).some((x) => saintId(x.link) === id)
       ? (saintLocalDay(knownToday.date) || saintLocalDay(knownToday.key)) : null;
   }
-  function saintFallbackHtml(entry, day) {
-    const classes = { intro: "sx-intro", li: "sx-li", end: "sx-end" };
-    return `<article class="article art-sh"><p class="news-date">Sinaksari · ${day.d} ${esc(MUAJ_G[day.m - 1])}</p>
-      <h1 class="art-title">Shenjtorët e ditës</h1>
-      <div class="art-body sx-body" lang="sq">${entry.blocks.map((b) => b.t === "h" ? `<h3 class="sx-h">${esc(b.x)}</h3>`
-        : `<p class="${classes[b.t] || "sx-p"}">${esc(b.x)}</p>`).join("")}</div>
-      <p class="art-src art-cite">${icon("book")}<span>Burimi: Sinaksari i Fjalës së Shenjtë</span></p></article>`;
+  function officialSaintUrl(id, day) {
+    const u = new URL(SITE);
+    if (id && id !== "_") u.searchParams.set("ods_saint", id);
+    if (day) { u.searchParams.set("ods_date", day.key); u.searchParams.set("ods_view", "day"); }
+    return u.href;
   }
-  async function viewArticle(src, id, saintDayKey) {
+  function selectOfficialSaint(packet, context) {
+    if (packet?.date !== context.day.key || packet.language !== "sq" || !Array.isArray(packet.saints)) return null;
+    const nameKey = (x) => String(x || "").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+    const ref = nameKey(context.title);
+    const match = context.numeric ? packet.saints.filter((x) => String(x?.id) === context.numeric)
+      : ref ? packet.saints.filter((x) => nameKey(x?.title) === ref) : [];
+    if (match.length !== 1 || typeof match[0].full !== "string" || !match[0].full.trim()) return null;
+    return match[0];
+  }
+  async function officialSaintLife(url, context) {
+    if (!context?.day || (!context.numeric && !context.title)) return null;
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 4000);
+    try {
+      const api = new URL("wp-json/orthodox-daily-saints/v1/day", SITE);
+      api.searchParams.set("date", context.day.key);
+      api.searchParams.set("language", "sq");
+      const r = await fetch(api, { credentials: "omit", signal: ctl.signal });
+      if (!r.ok) return null;
+      const x = selectOfficialSaint(await r.json(), context);
+      if (!x) return null;
+      const html = cleanHtml(x.full, url);
+      if (!html.trim()) return null;
+      let img = "";
+      try { const u = new URL(x.icon || x.icon_l || "", SITE); if (x.icon || x.icon_l) img = u.protocol === "https:" ? u.href : ""; } catch (e) { /* ikonë e pavlefshme */ }
+      return { title: String(x.title || ""), date: null, dateText: context.day.d + " " + MUAJ_G[context.day.m - 1], link: url, img, html };
+    } finally { clearTimeout(tm); }
+  }
+  async function viewArticle(src, id, saintDayKey, saintNumeric) {
     const articleHash = location.hash;
     const isSaint = src === "shenjt", back = isSaint ? "#/lexo" : "#/kisha";
-    const localDay = isSaint ? saintFallbackDay(saintDayKey, id, Today.data || store.get("today", null)) : null;
+    const known = isSaint ? Today.data || store.get("today", null) : null;
+    let localDay = isSaint ? saintFallbackDay(saintDayKey, id, known) : null;
+    let saint = known?.saints?.find((x) => saintId(x.link) === id);
+    const number = () => [saint?.id, saintNumeric].map((v) => String(v || "")).find((v) => /^[1-9]\d*$/.test(v)) || "";
     setNav(isSaint ? "lexo" : "kisha");
     mainPane.innerHTML = `
       <header class="page-head art-head"><a class="back-btn art-back" href="${back}" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${src === "kisha" ? "Kisha" : src === "shenjt" ? "Jeta e shenjtorit" : "Radio Ngjallja"}</h2></header>
@@ -2754,8 +2790,14 @@ function pickPhoto(it) {
       }
     }
     try {
-      if (isSaint && (!id || id === "_")) throw new Error("pa identifikues");
-      const a = await loadArticle(src, id);
+      if (isSaint && !number() && !saint?.title && (!localDay || localDay.key === isoDay2(new Date()))) {
+        const t = await Today.load().catch(() => null);
+        if (location.hash !== articleHash) return;
+        saint = t?.saints?.find((x) => saintId(x.link) === id);
+        localDay = localDay || saintFallbackDay(saintDayKey, id, t);
+      }
+      if (isSaint && (!id || id === "_") && (!localDay || !number())) throw new Error("pa identifikues");
+      const a = await loadArticle(src, id, isSaint ? { day: localDay, numeric: number(), title: saint?.title || "" } : null);
       if (location.hash !== articleHash) return;
       mainPane.innerHTML = `
         <header class="page-head art-head"><a class="back-btn art-back" href="${back}" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${src === "kisha" ? "Kisha" : src === "shenjt" ? "Jeta e shenjtorit" : "Radio Ngjallja"}</h2>
@@ -2778,19 +2820,9 @@ function pickPhoto(it) {
       });
     } catch (e) {
       if (location.hash !== articleHash) return;
-      if (localDay) {
-        const entry = await sxDay(localDay.m, localDay.d).catch(() => null);
-        if (location.hash !== articleHash) return;
-        if (entry && Array.isArray(entry.blocks) && entry.blocks.length) {
-          mainPane.innerHTML = `<header class="page-head art-head"><a class="back-btn art-back" href="${back}" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">Jeta e shenjtorit</h2></header>` + saintFallbackHtml(entry, localDay);
-          enter(mainPane); smartBody($(".art-body", mainPane));
-          return;
-        }
-      }
-      const sxHref = localDay ? `#/sinaksari/${localDay.m}/${localDay.d}` : "#/sinaksari/sot";
       mainPane.innerHTML = `<header class="page-head"><a class="back-btn" href="${back}" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${src === "shenjt" ? "Jeta e shenjtorit" : "Lajmi"}</h2></header>
-        <div class="empty">${icon("news")}<h3>Nuk u hap</h3><p>${!navigator.onLine ? "Pa internet." : src === "shenjt" ? "Faqja e Kishës nuk po përgjigjet tani. Jeta e shenjtorit gjendet edhe te Sinaksari." : "Ky lajm nuk mund të lexohet këtu."}</p>
-        <p class="empty-acts">${src === "shenjt" ? `<a class="btn primary" href="${sxHref}">${icon("book")}<span>Lexo te Sinaksari</span></a>` : ""}<button class="btn" data-open="${esc(src === "kisha" ? SITE + "?p=" + id : src === "shenjt" ? SITE + "?ods_saint=" + encodeURIComponent(id) : NGJ + id)}">${icon("globe")}<span>Hap në faqe</span></button></p></div>`;
+        <div class="empty">${icon("news")}<h3>Nuk u hap</h3><p>${!navigator.onLine ? "Pa internet." : src === "shenjt" ? "Teksti nga Sinaksari zyrtar nuk u ngarkua këtu. Mund ta hapësh te faqja e Kishës." : "Ky lajm nuk mund të lexohet këtu."}</p>
+        <p class="empty-acts"><button class="btn" data-open="${esc(src === "kisha" ? SITE + "?p=" + id : isSaint ? officialSaintUrl(id, localDay) : NGJ + id)}">${icon("globe")}<span>${isSaint ? "Hap Sinaksarin e Kishës" : "Hap në faqe"}</span></button></p></div>`;
       $("[data-open]", mainPane)?.addEventListener("click", (ev) => openSite(ev.currentTarget.dataset.open));
     }
   }
@@ -3643,9 +3675,9 @@ function pickPhoto(it) {
           if (!r.ok) throw new Error("HTTP " + r.status);
           const j = await r.json();
           data = {
-            key: dkey(), date: j.date, title: j.title, fasting: j.fasting,
+            key: dkey(), date: j.date, saintDate: j.saints_date, title: j.title, fasting: j.fasting,
             commemorations: j.commemorations || [],
-            saints: ((j.saints_posts_i18n && j.saints_posts_i18n.sq) || j.saints_posts || []).map((p) => ({ title: p.title, link: p.permalink, img: p.image })),
+            saints: ((j.saints_posts_i18n && j.saints_posts_i18n.sq) || j.saints_posts || []).map((p) => ({ id: p.id, title: p.title, link: p.permalink, img: p.image })),
             epistle: parseReading(j.epistle), gospel: parseReading(j.gospel),
           };
           data = JSON.parse(ortho(JSON.stringify(data)));
@@ -3772,7 +3804,7 @@ function pickPhoto(it) {
         <a class="tc-ics td-kiot" href="#/ikona" aria-label="Ikona e ditës"></a>
         <h2 class="today-title">${esc(t.title || "")}</h2>
         ${comm.length ? `<p class="today-comm">${comm.map(esc).join(" · ")}</p>` : ""}
-        ${t.saints.length ? (() => { const one = (x, j, clone) => `<a class="td-saint"${clone ? ' data-clone aria-hidden="true" tabindex="-1"' : ""} style="--i:${j}" href="${saintReadHref(x, saintLocalDay(t.date)?.key || t.key)}">${x.img ? `<span class="td-sa-img" style="background-image:url('${esc(x.img)}')"></span>` : `<span class="td-sa-img td-sa-none">${icon("cross")}</span>`}<span class="td-sa-n">${esc(x.title)}</span></a>`;
+        ${t.saints.length ? (() => { const one = (x, j, clone) => `<a class="td-saint"${clone ? ' data-clone aria-hidden="true" tabindex="-1"' : ""} style="--i:${j}" href="${saintReadHref(x, saintLocalDay(t.saintDate)?.key || saintLocalDay(t.date)?.key || t.key)}">${x.img ? `<span class="td-sa-img" style="background-image:url('${esc(x.img)}')"></span>` : `<span class="td-sa-img td-sa-none">${icon("cross")}</span>`}<span class="td-sa-n">${esc(x.title)}</span></a>`;
           // shenjtorët e ditës vijnë rrotull vetë (si më parë); prekja e ndal, pastaj vazhdon
           return `<div class="td-saints${t.saints.length > 3 ? " today-saints auto" : ""}">${t.saints.map((x, j) => one(x, j)).join("")}${t.saints.length > 3 ? t.saints.map((x, j) => one(x, j, true)).join("") : ""}</div>`; })() : ""}
       </section>
@@ -17536,7 +17568,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       else if (view === "arkiv") await viewArkiv(parts[1], parts[2] ? decodeURIComponent(parts.slice(2).join("/")) : "");
       else if (view === "seksion") await viewSection(parts[1] === "ngj" ? "ngj" : "kisha", decodeURIComponent(parts.slice(2).join("/")));
       else if (view === "postim") await viewFbPost(parts[1], decodeURIComponent(parts[2] || ""));
-      else if (view === "lajm") await viewArticle(parts[1] === "kisha" ? "kisha" : parts[1] === "shenjt" ? "shenjt" : "ngj", parts[2], parts[3]);
+      else if (view === "lajm") await viewArticle(parts[1] === "kisha" ? "kisha" : parts[1] === "shenjt" ? "shenjt" : "ngj", parts[2], parts[3], parts[4]);
       else if (view === "psaltiri") await viewPsaltiri(parts[1], parts[2]);
       else if (view === "eterit") await viewFathers();
       else if (view === "tipikoja-ditet") await viewTipikoni(parts[1]);
