@@ -598,10 +598,36 @@
       Object.entries(k.slugGroup && typeof k.slugGroup === "object" ? k.slugGroup : {}).forEach(([s, g]) => { if (katOk(s, /^[a-z0-9_-]{2,60}$/) && KL_GROUPS.some((x) => x[0] === g)) KL_SLUG_G[s] = g; });
     } catch (e) { /* */ }
   }
+  // Web-i i lexon këto tekste nga i njëjti JSON që përdor përditësimi i APK-së.
+  // Kopja JS mbetet për lexim pa internet ose kur JSON-i nuk është i vlefshëm.
+  const CHURCH_JSON = /^(?:sinaksari_(?:0[1-9]|1[0-2])|apostulli|ungjilli|psaltiri|sherbesa|liturgjia|mujoret|tipikoja)$/;
+  const churchWeb = () => !android && location.origin === "https://nelo1231.github.io"
+    && location.pathname.startsWith("/fjala-e-shenjte-live/");
+  async function churchJSON(name) {
+    if (!churchWeb() || !CHURCH_JSON.test(name) || navigator.onLine === false) return null;
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 4000);
+    try {
+      const r = await fetch(`data/${name}.json`, { cache: "no-cache", credentials: "omit", signal: ctl.signal });
+      if (!r.ok) return null;
+      const j = await r.json();
+      const keys = name.startsWith("sinaksari_") ? ["days"] : ({ apostulli: ["sections"], ungjilli: ["sections"], psaltiri: ["kathismata"], mujoret: ["items"] })[name];
+      return j && typeof j === "object" && !Array.isArray(j) && Object.keys(j).length
+        && (!keys || keys.every((k) => Array.isArray(j[k]) && j[k].length)) ? j : null;
+    } catch (e) { return null; } finally { clearTimeout(tm); }
+  }
   function load(name) {
     if (data[name] !== undefined) return Promise.resolve(data[name]);
     if (loading[name]) return loading[name];
-    loading[name] = OTD.ready.then(() => new Promise((resolve) => {
+    loading[name] = OTD.ready.then(async () => {
+      if (churchWeb() && CHURCH_JSON.test(name)) {
+        const fresh = await churchJSON(name);
+        if (fresh) {
+          window.FS_DATA = window.FS_DATA || {};
+          window.FS_DATA[name] = fresh;
+          return (data[name] = admLayer(name, fresh));
+        }
+      }
+      return new Promise((resolve) => {
       window.FS_DATA = window.FS_DATA || {};
       OTD.use(name);   // kopja e shkarkuar nga GitHub (nëse ka) merr vendin e asaj të brendshmes
       if (window.FS_DATA[name]) { data[name] = admLayer(name, window.FS_DATA[name]); return resolve(data[name]); }
@@ -610,7 +636,8 @@
       s.onload = () => { data[name] = admLayer(name, window.FS_DATA[name] || null); resolve(data[name]); };
       s.onerror = () => { data[name] = null; resolve(null); };
       document.head.appendChild(s);
-    }));
+      });
+    });
     return loading[name];
   }
 
@@ -7504,10 +7531,9 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     LJ.at[name] = Date.now();
     const retry = () => { LJ.at[name] = Date.now() - LJ_TTL + 60e3; return null; };
     return (LJ.p[name] = (async () => {
+      const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ljWait());
       try {
-        const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ljWait());
         const r = await fetch(`${ljKey(name)}?t=${Date.now()}`, { cache: "no-store", credentials: "omit", signal: ctl.signal });
-        clearTimeout(tm);
         if (!r.ok) return retry();
         const text = await r.text(), doc = JSON.parse(text), was = LJ.mem[name], st = ljStamp(doc);
         if (was && ljStamp(was) > st) return null;   // CDN dha kopje më të vjetër: mbetet ajo që kemi
@@ -7518,7 +7544,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         ljPutIdle(ljKey(name), text, Date.now());
         if (newer) ljNotify(name);
         return doc;
-      } catch (e) { return retry(); } finally { delete LJ.p[name]; }
+      } catch (e) { return retry(); } finally { clearTimeout(tm); delete LJ.p[name]; }
     })());
   }
   // skedar i faqes live me kopje në telefon: kopja menjëherë (dhe e reja ruhet për herën tjetër); pa kopje pritet rrjeti, më së shumti 8 s
@@ -8326,7 +8352,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       return declump(fresh).concat(declump(old));
     }
     async function collect() {
-      const [doc, fb, tv, sk, pl, rl] = await Promise.all([newsLoad().catch(() => null), fbLoad().catch(() => []), liveJson("transmetimet").catch(() => null), liveJson("shkolla").catch(() => null), liveJson("playlistat", false, true).catch(() => null), liveJson("reels", false, true).catch(() => null)]);
+      const [doc, fb, tv, sk, pl, rl] = await Promise.all([newsLoad().catch(() => null), fbLoad().catch(() => []), liveJson("transmetimet").catch(() => null), liveJson("shkolla").catch(() => null), liveJson("playlistat", false, true).catch(() => null), liveJson("reels", false, true).catch(() => null), pgaQuick().catch(() => null)]);
       const out = [], seen = new Set(), newsSeen = new Set();
       // thonjëzat e drejta "…" të titujve → “…” (vetëm çifte të plota; teksti mbetet i njëjtë)
       const tq = (t) => typeof t === "string" && (t.match(/"/g) || []).length % 2 === 0 ? t.replace(/"([^"\n]+)"/g, "“$1”") : t;
@@ -8356,7 +8382,6 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       try {
         const idT = (id) => { const t = parseInt(String(id).slice(0, -4), 36); return Number.isFinite(t) && t > 1.6e12 && t < 4e12 ? new Date(t).toISOString() : ""; };
         const SQ_WD = ["e diel", "e hënë", "e martë", "e mërkurë", "e enjte", "e premte", "e shtunë"];
-        const pgaD = await pgaQuick();
         pgaItems().forEach((a) => {
           const [y, m, dd] = a.d.split("-").map(Number), dt = new Date(y, m - 1, dd, 12), off = a.op === "anulo";
           const where = a.ch === "tj" ? a.place || "" : (PGA_CH[a.ch] || "") + ", Tiranë";
