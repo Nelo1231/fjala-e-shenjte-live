@@ -334,14 +334,16 @@
   }
 
   /* ---------- Luajtësi i YouTube ---------- */
+  // pa internet nuk provohet fare; pas dështimit: 15 s, 30 s, 1 min … deri në 5 min. Kur kthehet rrjeti: menjëherë
+  addEventListener("online", () => { loadApi.next = 0; loadApi.fails = 0; if (wantPlay && !ready) loadApi(); });
   function loadApi() {
     if (window.YT && window.YT.Player) return create();
-    if (loadApi.started) return;
+    if (loadApi.started || navigator.onLine === false || Date.now() < (loadApi.next || 0)) return;
     loadApi.started = true;
     window.onYouTubeIframeAPIReady = create;
     const s = document.createElement("script");
     s.src = "https://www.youtube.com/iframe_api";
-    s.onerror = () => { loadApi.started = false; emit("Pa internet — muzika nis vetë kur të lidhesh"); setTimeout(loadApi, 15000); };
+    s.onerror = () => { loadApi.started = false; emit("Pa internet — muzika nis vetë kur të lidhesh"); loadApi.fails = (loadApi.fails || 0) + 1; const ms = Math.min(15000 * 2 ** (loadApi.fails - 1), 300000); loadApi.next = Date.now() + ms - 50; setTimeout(loadApi, ms); };
     document.head.appendChild(s);
   }
 

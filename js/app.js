@@ -175,7 +175,7 @@
   }
   // Mediat «online»: këto dosje NUK futen në APK (tools/build_apk.sh e lexon këtë rresht). Merren nga faqja live kur hapen
   // për herë të parë dhe ruhen në telefon; «keep» mbeten në APK që Kreu dhe kartat të kenë ikona edhe pa internet.
-  const MEDIA_ONLINE = {"dirs": ["ikonat_shqiptare", "shkolla", "mitropolite"], "keep": ["img/ikonat_shqiptare/5335.webp", "img/ikonat_shqiptare/3679.webp", "img/ikonat_shqiptare/1787.webp", "img/ikonat_shqiptare/4213.webp", "img/ikonat_shqiptare/4478.webp", "img/ikonat_shqiptare/1055.webp", "img/ikonat_shqiptare/1102.webp", "img/ikonat_shqiptare/1278.webp", "img/ikonat_shqiptare/1303.webp", "img/ikonat_shqiptare/1378.webp", "img/ikonat_shqiptare/1442.webp", "img/ikonat_shqiptare/1615.webp", "img/ikonat_shqiptare/1643.webp", "img/ikonat_shqiptare/1766.webp", "img/ikonat_shqiptare/1775.webp", "img/ikonat_shqiptare/1895.webp", "img/ikonat_shqiptare/1929.webp", "img/ikonat_shqiptare/2142.webp", "img/ikonat_shqiptare/321.webp", "img/ikonat_shqiptare/3678.webp", "img/ikonat_shqiptare/3684.webp", "img/ikonat_shqiptare/3815.webp", "img/ikonat_shqiptare/4023.webp", "img/ikonat_shqiptare/4178.webp", "img/ikonat_shqiptare/4197.webp", "img/ikonat_shqiptare/4357.webp", "img/ikonat_shqiptare/5010.webp", "img/ikonat_shqiptare/5161.webp", "img/ikonat_shqiptare/5334.webp", "img/ikonat_shqiptare/5670.webp", "img/ikonat_shqiptare/5766.webp", "img/ikonat_shqiptare/5826.webp", "img/ikonat_shqiptare/5839.webp", "img/ikonat_shqiptare/5870.webp", "img/ikonat_shqiptare/6161.webp", "img/ikonat_shqiptare/6164.webp", "img/ikonat_shqiptare/6167.webp", "img/ikonat_shqiptare/6521.webp", "img/ikonat_shqiptare/6720.webp", "img/ikonat_shqiptare/6782.webp", "img/ikonat_shqiptare/6795.webp", "img/ikonat_shqiptare/6903.webp", "img/ikonat_shqiptare/7168.webp", "img/ikonat_shqiptare/7191.webp", "img/ikonat_shqiptare/7561.webp", "img/shkolla/logo.webp"]};
+  const MEDIA_ONLINE = {"dirs": ["ikonat_shqiptare"], "keep": ["img/ikonat_shqiptare/5335.webp", "img/ikonat_shqiptare/3679.webp", "img/ikonat_shqiptare/1787.webp", "img/ikonat_shqiptare/4213.webp", "img/ikonat_shqiptare/4478.webp", "img/ikonat_shqiptare/1055.webp", "img/ikonat_shqiptare/1102.webp", "img/ikonat_shqiptare/1278.webp", "img/ikonat_shqiptare/1303.webp", "img/ikonat_shqiptare/1378.webp", "img/ikonat_shqiptare/1442.webp", "img/ikonat_shqiptare/1615.webp", "img/ikonat_shqiptare/1643.webp", "img/ikonat_shqiptare/1766.webp", "img/ikonat_shqiptare/1775.webp", "img/ikonat_shqiptare/1895.webp", "img/ikonat_shqiptare/1929.webp", "img/ikonat_shqiptare/2142.webp", "img/ikonat_shqiptare/321.webp", "img/ikonat_shqiptare/3678.webp", "img/ikonat_shqiptare/3684.webp", "img/ikonat_shqiptare/3815.webp", "img/ikonat_shqiptare/4023.webp", "img/ikonat_shqiptare/4178.webp", "img/ikonat_shqiptare/4197.webp", "img/ikonat_shqiptare/4357.webp", "img/ikonat_shqiptare/5010.webp", "img/ikonat_shqiptare/5161.webp", "img/ikonat_shqiptare/5334.webp", "img/ikonat_shqiptare/5670.webp", "img/ikonat_shqiptare/5766.webp", "img/ikonat_shqiptare/5826.webp", "img/ikonat_shqiptare/5839.webp", "img/ikonat_shqiptare/5870.webp", "img/ikonat_shqiptare/6161.webp", "img/ikonat_shqiptare/6164.webp", "img/ikonat_shqiptare/6167.webp", "img/ikonat_shqiptare/6521.webp", "img/ikonat_shqiptare/6720.webp", "img/ikonat_shqiptare/6782.webp", "img/ikonat_shqiptare/6795.webp", "img/ikonat_shqiptare/6903.webp", "img/ikonat_shqiptare/7168.webp", "img/ikonat_shqiptare/7191.webp", "img/ikonat_shqiptare/7561.webp", "img/shkolla/logo.webp"]};
   const mediaKeep = new Set(MEDIA_ONLINE.keep);
   const onlineOnly = (f) => { const m = String(f || "").match(/img\/([^/]+)\//); return !!m && MEDIA_ONLINE.dirs.includes(m[1]) && !mediaKeep.has(String(f).replace(/^.*?(img\/)/, "$1")); };
   const photoFailed = new Set();
@@ -4792,6 +4792,12 @@ function pickPhoto(it) {
     } catch (e) { /* pa rrjet: mbetet kopja e fundit */ }
     return pgA || { items: [] };
   }
+  // hapja e faqeve nuk pret rrjetin: kopja e ruajtur menjëherë (pa kopje: më së shumti 400 ms), e reja sjell «fs-live»
+  function pgaQuick() {
+    const was = JSON.stringify(pgaItems()), q = pgaLoad().catch(() => null);
+    q.then(() => { if (JSON.stringify(pgaItems()) !== was) ljNotify("lajme_bota"); });
+    return pgA ? Promise.resolve(pgA) : Promise.race([q, new Promise((r) => setTimeout(r, 400))]);
+  }
   const pgaItems = () => (pgA && Array.isArray(pgA.items) ? pgA.items : []).filter((a) => a && /^\d{4}-\d\d-\d\d$/.test(a.d || ""));
   const pgaFor = (ds) => pgaItems().filter((a) => a.d === ds);
   const pgaHref = (c, t, ds) => /Paraklisi i Vogël/.test(t) ? "#/kendi-lutjes/paraklisi-vogel" : c === "men" || c === "lit" || c === "mbr" ? `#/sherbesa-dites/${ds}/${c}` : "";
@@ -5538,7 +5544,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   async function viewProgrami() {
     listPane.innerHTML = `<header class="page-head"><a class="back-btn" href="#/kisha" aria-label="Kthehu">${icon("back")}</a><h1>Programi i Kishës</h1></header><div class="pg-load"><div class="spinner"></div></div>`;
     enter(listPane); setMode("list");
-    const [L0] = await Promise.all([pgLoad().catch(() => []), load("kalendari").catch(() => null), load("tipikoja").catch(() => null), pgaLoad().catch(() => null)]);
+    const [L0] = await Promise.all([pgLoad().catch(() => []), load("kalendari").catch(() => null), load("tipikoja").catch(() => null), pgaQuick()]);
     const L = L0.concat(pgaEvents()).sort((a, b) => (a.t || a.d) - (b.t || b.d));
     let pgSel = 0;
     let pgM = store.get("pg.m", "");
@@ -7414,6 +7420,23 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       } catch (e) { return retry(); } finally { delete LJ.p[name]; }
     })());
   }
+  // skedar i faqes live me kopje në telefon: kopja menjëherë (dhe e reja ruhet për herën tjetër); pa kopje pritet rrjeti, më së shumti 8 s
+  async function ljCached(path) {
+    const key = "c:" + path, c = await ljGet(key).catch(() => null);
+    const net = (async () => {
+      if (navigator.onLine === false) return null;
+      const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 8000);
+      try {
+        const q = await fetch(`${LIVE_BASE}${path}?t=${Date.now()}`, { cache: "no-store", credentials: "omit", signal: ctl.signal });
+        if (!q.ok) return null;
+        const text = await q.text(), doc = JSON.parse(text);
+        ljPutIdle(key, text, Date.now());
+        return doc;
+      } catch (e) { return null; } finally { clearTimeout(tm); }
+    })();
+    if (c && c.text) { try { return JSON.parse(c.text); } catch (e) { /* kopje e prishur: rrjeti */ } }
+    return net;
+  }
   const KL = { at: 0, items: null, p: null };
   let klDiskP = null;
   // shkrimet e KOASh-it nga seanca e kaluar: bashkohen menjëherë, pa pritur faqen e Kishës
@@ -8159,24 +8182,26 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     }
     const jit = (id) => { let h = (vSeed ^ 2166136261) >>> 0; for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619); h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 15; return (h >>> 0) / 4294967296; };
     // asnjë kanal brenda 6 vendeve; në 30 të parat jo më shumë se 2 nga i njëjti kanal; as 3 radhazi në të njëjtën gjuhë (shqip / greqisht / anglisht)
+    // përzierja bëhet për 400 të parat (aq sa shihen); pjesa tjetër është ndarë tashmë nga vidOrder (+0.45 për kanal)
     function declump(a, W = 6) {
       const chn = (x) => String(x.src || "").split(" · ")[0].trim();
       const lg = (x) => (x.alb ? "sq" : /[\u0370-\u03ff\u1f00-\u1fff]/.test(x.title || "") ? "el" : /[ëçË]/.test(x.title || "") ? "sq" : "en");
-      const out = [], rest = a.slice(), cnt = new Map();
-      while (rest.length) {
-        const rec = out.slice(-W).map(chn), l2 = out.slice(-2).map(lg);
-        let pick = -1, ok = -1;
+      const rest = a.slice(0, 600).map((x) => ({ x, c: chn(x), l: lg(x) })), tail = a.slice(600), out = [], cnt = new Map(), MIX = Math.min(400, rest.length);
+      while (out.length < MIX) {
+        const rec = out.slice(-W).map((o) => o.c), l1 = out.length > 1 ? out[out.length - 1].l : "", same = l1 && out[out.length - 2].l === l1;
+        let pick = -1, ok = -1, far = -1;
         for (let j = 0, n = Math.min(rest.length, 90); j < n; j++) {
-          const c = chn(rest[j]);
-          if (rec.includes(c) || (out.length < 30 && (cnt.get(c) || 0) >= 2)) continue;
+          const o = rest[j];
+          if (rec.includes(o.c)) continue;
+          if (far < 0) far = j;
+          if (out.length < 30 && (cnt.get(o.c) || 0) >= 2) continue;
           if (ok < 0) ok = j;
-          if (!(l2.length === 2 && l2[0] === l2[1] && lg(rest[j]) === l2[0])) { pick = j; break; }
+          if (!(same && o.l === l1)) { pick = j; break; }
         }
-        if (pick < 0) pick = ok;
-        if (pick < 0) pick = Math.max(0, rest.findIndex((x) => !rec.includes(chn(x))));
-        const x = rest.splice(pick, 1)[0]; out.push(x); const c = chn(x); cnt.set(c, (cnt.get(c) || 0) + 1);
+        const o = rest.splice(pick >= 0 ? pick : ok >= 0 ? ok : far >= 0 ? far : 0, 1)[0];
+        out.push(o); cnt.set(o.c, (cnt.get(o.c) || 0) + 1);
       }
-      return out;
+      return out.concat(rest).map((o) => o.x).concat(tail);
     }
     // çelësi: log(1 + mosha në ditë) + përzierje (e njëjtë brenda një hapjeje) + dënimi i të parave; shqipja: bonus ose radha 2:3
     function vidOrder(arr, alb) {
@@ -8230,7 +8255,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       try {
         const idT = (id) => { const t = parseInt(String(id).slice(0, -4), 36); return Number.isFinite(t) && t > 1.6e12 && t < 4e12 ? new Date(t).toISOString() : ""; };
         const SQ_WD = ["e diel", "e hënë", "e martë", "e mërkurë", "e enjte", "e premte", "e shtunë"];
-        const pgaD = await Promise.race([pgaLoad().catch(() => null), new Promise((r) => setTimeout(r, 1500))]);
+        const pgaD = await pgaQuick();
         pgaItems().forEach((a) => {
           const [y, m, dd] = a.d.split("-").map(Number), dt = new Date(y, m - 1, dd, 12), off = a.op === "anulo";
           const where = a.ch === "tj" ? a.place || "" : (PGA_CH[a.ch] || "") + ", Tiranë";
@@ -9058,7 +9083,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   function gzFontsLoad() {
     if ($("#gzFonts")) return;
     const l = document.createElement("link"); l.id = "gzFonts"; l.rel = "stylesheet";
-    l.href = "https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Playfair+Display:wght@700;900&display=swap";
+    l.href = "css/fontet-gazeta.css";
     document.head.appendChild(l);
   }
   // kalendari i numrave: list = [{ iso, href, on }]; muajt nga më i riu te më i vjetri, ditët me numër janë lidhje
@@ -9239,7 +9264,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     if (!M) { const tw = byDate(gzWindow(docLive.items || [], today).filter((n) => (n.lang || "sq") === "sq")); if (tw.length) GzArch.save(today, tw); }
     const arch = GzArch.all();
     let srvDays = [];
-    if (!M) try { const ix = await fetch(LIVE_BASE + "data/gazeta/index.json?t=" + Date.now(), { cache: "no-store", credentials: "omit" }).then((r) => (r.ok ? r.json() : null)); srvDays = (ix && ix.days) || []; } catch (e) { /* */ }
+    if (!M) { const ix = await ljCached("data/gazeta/index.json"); srvDays = (ix && ix.days) || []; }
     if (!M && !srvDays.length) { try { const ix = await fetch("data/gazeta/index.json", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null)); srvDays = (ix && ix.days) || []; } catch (e) { /* */ } }
     const liveDays = [];
     if (!M) for (let k = 1; k <= 7; k++) { const d = isoD(new Date(new Date(today + "T12:00:00") - k * 864e5)); if (gzWindow(docLive.items || [], d).some((n) => n.date && (n.lang || "sq") === "sq")) liveDays.push(d); }
@@ -9250,7 +9275,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     let doc = docLive;
     if (day !== today) {
       doc = null;
-      for (const u of [LIVE_BASE + "data/gazeta/" + day + ".json", "data/gazeta/" + day + ".json"]) {
+      const gj = await ljCached("data/gazeta/" + day + ".json"); if (gj && gj.items) doc = gj;
+      if (!doc) for (const u of ["data/gazeta/" + day + ".json"]) {
         try { const j = await fetch(u, { cache: "no-store", credentials: "omit" }).then((r) => (r.ok ? r.json() : null)); if (j && j.items) { doc = j; break; } } catch (e) { /* */ }
       }
       doc = doc || (arch[day] ? { items: arch[day] } : liveDays.includes(day) ? docLive : { items: [] });
@@ -9261,7 +9287,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     if (!M && day === today && !dayArg && !hasSq(day, doc.items)) {
       for (const d of days.filter((x) => x < day)) {
         let j = null;
-        for (const u of [LIVE_BASE + "data/gazeta/" + d + ".json", "data/gazeta/" + d + ".json"]) {
+        const gj = await ljCached("data/gazeta/" + d + ".json"); if (gj && gj.items) j = gj;
+        if (!j) for (const u of ["data/gazeta/" + d + ".json"]) {
           try { const r = await fetch(u, { cache: "no-store", credentials: "omit" }).then((x) => (x.ok ? x.json() : null)); if (r && r.items) { j = r; break; } } catch (e) { /* */ }
         }
         if (!j && arch[d]) j = { items: arch[d] };
@@ -12376,7 +12403,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     if (j && Array.isArray(j.items) && (!knAu || !knAu.updated || !j.updated || j.updated >= knAu.updated || j._none)) { knAu = Object.assign(j, { _at: Date.now() }); auLs("fsa.kn", knAu); }
   }
   async function knLoad(force) {
-    const [doc] = await Promise.all([liveJson("kinema", force, true), knAuSync(force).catch(() => {})]);
+    const au = knAuSync(force).catch(() => {}), [doc] = await Promise.all([liveJson("kinema", force, true), force ? au : knAu ? null : Promise.race([au, new Promise((r) => setTimeout(r, 400))])]);
     const map = new Map(((doc || {}).items || []).filter((x) => x && x.id && x.titulli).map((x) => [x.id, x]));
     ((knAu && knAu.items) || []).forEach((x) => { if (!x || !x.id) return; if (x._fshi) map.delete(x.id); else if (x.titulli) map.set(x.id, x); });
     if (authorOK()) store.get("kinema.local", []).forEach((x) => map.set(x.id, Object.assign({ _local: true }, x)));

@@ -292,8 +292,8 @@ sup { font-size: .62em; }
     const html = `<!DOCTYPE html>
 <html lang="sq"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(M.name)}</title>
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap">
+<base href="${esc(new URL(".", document.baseURI).href)}">
+<link rel="stylesheet" href="css/fontet.css">
 <style>${css(run)}</style></head>
 <body><div class="sheet">
 <header class="tb"><h1>${esc(title)}</h1>${M.sub ? `<p class="sub">${esc(M.sub)}</p>` : ""}${metaLine ? `<p class="meta">${esc(metaLine)}</p>` : ""}</header>
