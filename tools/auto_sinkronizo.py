@@ -28,6 +28,9 @@ Përdorimi:  pythonw tools\\auto_sinkronizo.py      (në sfond, pa dritare; 1 di
 Shënimet ruhen te dist\\auto_sinkronizo.log"""
 import datetime, filecmp, json, os, re, shutil, subprocess, sys, time, traceback
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import titulli_ikones   # noqa: E402
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 INBOX = os.path.join(ROOT, "ikonat_e_reja")
 DONE = os.path.join(INBOX, "_perpunuar")
@@ -277,18 +280,7 @@ def synax_day(mm, dd):
 
 
 def saint_name(mm, dd):
-    day = synax_day(mm, dd)
-    if not day:
-        return ""
-    for b in day.get("blocks", []):
-        x = (b.get("x") or "").strip()
-        if b.get("t") in ("intro", "li") and x and not x.startswith("Muaji "):
-            x = re.sub(r"^Më \d+ të këtij muaji,\s*", "", x)
-            x = re.sub(r"^(nderojmë|kremtojmë|kujtojmë)\s+", "", x, flags=re.I)
-            x = re.sub(r"^(gjithë sot,\s*)?(kujtimin e|kujtojmë)\s+", "", x, flags=re.I)
-            x = re.split(r"(?<=[a-zëç\)])\.\s|;\s|, (?:i cili|e cila|të cilët|që) ", x)[0].rstrip(".")
-            return (x[:1].upper() + x[1:])[:140]
-    return ""
+    return titulli_ikones.nga_dita(synax_day(mm, dd))   # i njëjti rregull edhe te cloud/ikonat.py
 
 
 def calendar_note(mm, dd):
@@ -679,7 +671,7 @@ def sync_live():
     return True
 
 
-CLOUD_TOOLS = ("auto_sinkronizo.py", "merr_lajmet.py", "merr_mitropolite.py", "merr_shkollen.py", "merr_ngjallja_shkolla.py",
+CLOUD_TOOLS = ("auto_sinkronizo.py", "titulli_ikones.py", "merr_lajmet.py", "merr_mitropolite.py", "merr_shkollen.py", "merr_ngjallja_shkolla.py",
                "merr_ig_shkolla.py", "merr_transmetimet.py", "merr_playlistat.py", "merr_reels.py", "yt_kanali.py", "merr_kinema.py", "kinema_burimet.py", "titra_shqip.py",
                "ortografia_orthodhokse.py", "merr_kerkim.py", "merr_liturgjike.py", "merr_kendi_lutjes.py", "merr_flipbooks.py", "merr_mujoret.py",
                "kinema_katalogu.json", "_kinema_cache.json", "_perkthime.json", "_perkthime_titra.json")

@@ -17,6 +17,9 @@ import sys
 import urllib.parse
 import urllib.request
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
+import titulli_ikones   # noqa: E402  (i njëjti rregull edhe te PC-ja)
+
 ROOT = os.path.abspath(sys.argv[sys.argv.index("--dosja") + 1]) if "--dosja" in sys.argv else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DST = os.path.join(ROOT, "img", "apostujt")
 DATA = os.path.join(ROOT, "data")
@@ -68,16 +71,7 @@ def saint_name(mm, dd):
             _sx[mm] = load_js(f"sinaksari_{mm:02d}")
         except Exception:
             _sx[mm] = None
-    day = next((x for x in (_sx[mm] or {}).get("days", []) if x.get("d") == dd), None)
-    for b in (day or {}).get("blocks", []):
-        x = (b.get("x") or "").strip()
-        if b.get("t") in ("intro", "li") and x and not x.startswith("Muaji "):
-            x = re.sub(r"^Më \d+ të këtij muaji,\s*", "", x)
-            x = re.sub(r"^(nderojmë|kremtojmë|kujtojmë)\s+", "", x, flags=re.I)
-            x = re.sub(r"^(gjithë sot,\s*)?(kujtimin e|kujtojmë)\s+", "", x, flags=re.I)
-            x = re.split(r"(?<=[a-zëç\)])\.\s|;\s|, (?:i cili|e cila|të cilët|që) ", x)[0].rstrip(".")
-            return (x[:1].upper() + x[1:])[:140]
-    return ""
+    return titulli_ikones.nga_dita(next((x for x in (_sx[mm] or {}).get("days", []) if x.get("d") == dd), None))
 
 
 _kal = []
@@ -204,6 +198,14 @@ def reconcile(captions):
         if os.path.exists(os.path.join(DST, f)):
             os.remove(os.path.join(DST, f))
             say(f"  x {f} (e hequr)")
+    # titujt e ikonave të vjetra ndjekin të njëjtin rregull si të rejat (njësoj te PC-ja dhe te GitHub-i)
+    for m, d in months.items():
+        for im in d.get("images", []):
+            day = post_day(os.path.basename(im.get("file") or "")) if im.get("sinaksari") else None
+            t = saint_name(day.month, day.day) if day else ""
+            if t and (im.get("title") != t or im.get("shenjtori") != t):
+                im["title"] = im["shenjtori"] = t
+                changed.add(m)
     have = {im.get("file") for d in months.values() for im in d.get("images", [])}
     for f in sorted(os.listdir(DST)) if os.path.isdir(DST) else []:
         if not (f.startswith("ig_") and f.endswith(".webp")):
@@ -236,7 +238,7 @@ def main():
         age = (datetime.datetime.now(datetime.timezone.utc) - last).total_seconds() / 3600
     except ValueError:
         age = 99
-    if (os.environ.get("GITHUB_EVENT_NAME") == "schedule" or os.environ.get("FS_ROJA") == "1") and age < 5:
+    if (os.environ.get("GITHUB_EVENT_NAME") in ("schedule", "push") or os.environ.get("FS_ROJA") == "1") and age < 5:
         say(f"Kontrolli i fundit {age:.1f} orë më parë; Apify-ja pushon deri në 5 orë.")
         m = reconcile(captions)
         say(f"Ikonat: 0 foto të reja · {m} muaj të përditësuar")
