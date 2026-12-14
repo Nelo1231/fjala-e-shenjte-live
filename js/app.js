@@ -6054,41 +6054,106 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
 
   // ---------- Ikona e ditës: lëviz telefonin dhe ikona merr jetë ----------
   // ================= Ikona e ditës — “shiko dhe fshi” =================
-  // Ikonat NUK janë në APK dhe NUK ruhen në telefon: lista lexohet vetëm për muajin që shikon
-  // (data/imazhet_MM.json), çdo foto merret me fetch(..., {cache:"no-store"}) → blob → URL e përkohshme,
-  // dhe fshihet nga memoria (revokeObjectURL) sapo kalon te tjetra, del nga faqja ose app shkon në sfond.
+  // Ikonat NUK janë në APK dhe NUK ruhen në telefon: lista lexohet vetëm për muajin që shikon (data/imazhet_MM.json).
+  // Çdo foto shkarkohet një herë dhe rri vetëm në kujtesën e aplikacionit (blob, jo në disk): faqja tjetër nuk e
+  // shkarkon prapë dhe shkarkimi i nisur nuk humbet. Kur app-i shkon në sfond mbeten vetëm ato që po shihen.
   const ICON_BASE = "https://nelo1231.github.io/fjala-e-shenjte-live";
   const onIconHost = () => /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.href.startsWith(ICON_BASE);
   const iconUrl = (f) => { f = window.FSAdmin ? FSAdmin.img(f) : f; return /^(https?|data|blob):/.test(f) ? f : onIconHost() ? f : ICON_BASE + "/" + String(f).replace(/^\/+/, ""); };
-  const dayMonths = {};
+  // përgjigjja e plotë brenda një afati (rrjeti i dobët: kërkesa e ngrirë ndërpritet dhe provohet sërish)
+  async function icFetch(u, ms, kind) {
+    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms);
+    try {
+      const r = await fetch(u, { cache: "no-store", signal: ctl.signal });
+      if (!r.ok) throw Object.assign(new Error("HTTP " + r.status), { st: r.status });
+      return await r[kind]();
+    } finally { clearTimeout(tm); }
+  }
+  const dayMonths = {}, monthWait = new Map(), MONTH_TTL = 10 * 60e3;
+  function readDayMonth(mm) {
+    if (monthWait.has(mm)) return monthWait.get(mm);
+    const p = (async () => {
+      let j = null;
+      for (const u of [`${onIconHost() ? "" : ICON_BASE + "/"}data/imazhet_${mm}.json?t=${Date.now()}`, `data/imazhet_${mm}.json`]) {
+        try { j = await icFetch(u, 15000, "json"); if (j) break; } catch (e) { /* pa internet */ }
+      }
+      monthWait.delete(mm);
+      if (j && Array.isArray(j.images)) dayMonths[mm] = { at: Date.now(), list: j.images };   // dështimi nuk mbahet mend
+      return (dayMonths[mm] || { list: [] }).list;
+    })();
+    monthWait.set(mm, p);
+    return p;
+  }
+  // lista e mëparshme del menjëherë; kur është më e vjetër se 10 min rilexohet pas saj dhe faqja përditësohet vetë
   async function loadDayMonth(mm) {
-    if (dayMonths[mm]) return dayMonths[mm];
-    let j = null;
-    for (const u of [`${onIconHost() ? "" : ICON_BASE + "/"}data/imazhet_${mm}.json?t=${Date.now()}`, `data/imazhet_${mm}.json`]) {
-      try { const r = await fetch(u, { cache: "no-store" }); if (r.ok) { j = await r.json(); break; } } catch (e) { /* pa internet */ }
+    const c = dayMonths[mm];
+    if (!c) return readDayMonth(mm);
+    if (Date.now() - c.at > MONTH_TTL && !monthWait.has(mm)) {
+      const key = (l) => l.length + "|" + ((l[l.length - 1] || {}).file || ""), k0 = key(c.list);
+      readDayMonth(mm).then((l) => { if (key(l) !== k0) icSync(); });
     }
-    return (dayMonths[mm] = (j && j.images) || []);
+    return c.list;
   }
-  const blobs = new Set();
-  async function iconBlob(file) {
-    const r = await fetch(iconUrl(file), { cache: "no-store" });
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    const u = URL.createObjectURL(await r.blob());
-    blobs.add(u);
-    return u;
+  const icMem = new Map();   // skedari → { p: premtimi, u: adresa blob }; më e vjetra e para
+  function iconBlob(file) {
+    let e = icMem.get(file);
+    if (e) { icMem.delete(file); icMem.set(file, e); return e.p; }
+    e = { u: "", p: null };
+    e.p = (async () => {
+      for (let n = 1; ; n++) {
+        try { e.u = URL.createObjectURL(await icFetch(iconUrl(file), 60000, "blob")); return e.u; } catch (x) {
+          if (n >= 3 || x.st === 404 || navigator.onLine === false) throw x;
+          await new Promise((r) => setTimeout(r, n * 1200));
+        }
+      }
+    })();
+    icMem.set(file, e);
+    e.p.then(() => freeIcons(30), () => { if (icMem.get(file) === e) icMem.delete(file); });
+    return e.p;
   }
-  function freeIcons(keep) {
-    blobs.forEach((u) => { if (!keep || !keep.includes(u)) { URL.revokeObjectURL(u); blobs.delete(u); } });
+  // mban deri në «max» ikona të fundit; ato që po shihen nuk hiqen kurrë
+  function freeIcons(max = 12) {
+    if (icMem.size <= max) return;
+    const seen = $$('[style*="blob:"]').map((x) => x.getAttribute("style")).concat($$('img[src^="blob:"]').map((x) => x.src)).join(" ");
+    for (const [f, e] of [...icMem]) {
+      if (icMem.size <= max) break;
+      if (e.u && !seen.includes(e.u)) { URL.revokeObjectURL(e.u); icMem.delete(f); }
+    }
   }
-  // vendos foton (blob) te çdo element me data-ic="<skedari>"
+  function icLoad(el) {
+    const f = el.dataset.ic;
+    if (el.classList.contains("ld") || el.__ic === f) return Promise.resolve();
+    el.__ic = f; el.classList.remove("err");
+    return iconBlob(f).then((u) => { el.style.backgroundImage = `url('${u}')`; el.classList.add("ld"); }, () => el.classList.add("err")).then(() => { el.__ic = ""; });
+  }
+  const icIO = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { icIO.unobserve(x.target); icLoad(x.target); } }), { rootMargin: "500px" }) : null;
+  // vendos foton (blob) te çdo element me data-ic="<skedari>": te stekat së pari ajo e përparme, te listat vetëm ato që shihen
   function hydrateIcons(root) {
-    $$("[data-ic]", root).forEach((el) => {
-      iconBlob(el.dataset.ic).then((u) => { if (el.isConnected) { el.style.backgroundImage = `url('${u}')`; el.classList.add("ld"); } else { URL.revokeObjectURL(u); blobs.delete(u); } })
-        .catch(() => el.classList.add("err"));
+    $$("[data-ic]:not(.ld)", root).forEach((el) => {
+      const st = el.closest(".ics, .ib-stack");
+      if (!st) { if (icIO) { icIO.unobserve(el); icIO.observe(el); } else icLoad(el); return; }
+      if (el.style.getPropertyValue("--k").trim() !== "0") return;
+      icLoad(el).then(() => icRest(st));
     });
+    $$(".ics, .ib-stack", root).forEach((st) => { if ($('[data-ic].ld[style*="--k:0"], [data-ic].ld[style*="--k: 0"]', st)) icRest(st); });
   }
-  addEventListener("visibilitychange", () => { if (document.hidden) freeIcons(); else if (/^#\/ikona/.test(location.hash) && !$(".icv")) route(); });
-  addEventListener("pagehide", () => freeIcons());
+  const icRest = (st) => { if (st.isConnected) $$("[data-ic]:not(.ld)", st).forEach(icLoad); };
+  const icSig = (k, l) => [k, l.length].concat(l.slice(0, 3).map((x) => x.file)).join("|");
+  // kthimi në app, kthimi i internetit ose ikona të reja: rivizaton vetëm po ndryshoi diçka, të tjerat i provon sërish
+  async function icSync() {
+    if (document.hidden) return;
+    if ($("#todaySlot .tc-ics")) fillIconCard();
+    const onIk = () => /^#\/ikona\/?$/.test(location.hash) && !$(".icv");
+    if (onIk()) {
+      const L = await latestIconMonth(), w = $(".ics-wrap", listPane);
+      if (L && onIk() && (!w || w.dataset.sig !== icSig(L.days[0], L.groups[L.days[0]]))) { viewIcon(); return; }
+    }
+    hydrateIcons(document);
+  }
+  addEventListener("visibilitychange", () => { if (document.hidden) freeIcons(0); else icSync(); });
+  addEventListener("online", () => icSync());
+  addEventListener("fs-ikonat", () => icSync());   // shtresa e autorit solli ikona të reja (js/admin.js)
+  addEventListener("pagehide", () => freeIcons(0));
   // në nisje: fshi çdo gjurmë të vjetër të ikonave nga cache-t e shfletuesit
   if (window.caches) caches.keys().then((ks) => ks.forEach((k) => caches.open(k).then((c) => c.keys().then((reqs) => reqs.forEach((q) => { if (/ig_|apostujt/.test(q.url)) c.delete(q); }))))).catch(() => {});
 
@@ -6137,9 +6202,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   async function ikDownload(it, dayKey) {
     if (!it || !it.file) return false;
     try {
-      const r = await fetch(iconUrl(it.file), { cache: "no-store" });
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      const b = await r.blob();
+      const b = await (await fetch(await iconBlob(it.file))).blob();   // fotoja që është tashmë në kujtesë
       const ext = /png/.test(b.type) ? "png" : /webp/.test(b.type) ? "webp" : "jpg";
       const sl = ikN(it.shenjtori || it.title || "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
       Share.download(b, `Ikona-${dayKey}${sl ? "-" + sl : ""}.${ext}`);
@@ -6172,7 +6235,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const seq = groups[dayKey] || [];
     if (!seq.length) return;
     const today = isoDay2(new Date());
-    let i = 0, cur = null, nextU = null;
+    let i = 0, turn = 0;
     const el = document.createElement("div");
     el.className = "icv";
     el.innerHTML = `<div class="icv-bg"></div><div class="icv-card"><div class="icv-img"></div><span class="icv-spin"></span></div>
@@ -6185,12 +6248,19 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       $(".icv-date", el).textContent = fmtDay(dayKey) + (dayKey === today ? " · sot" : "") + (seq.length > 1 ? ` · ${i + 1}/${seq.length}` : "");
       $(".icv-bar", el).innerHTML = seq.length <= 40 ? seq.map((_, k) => `<i class="${k < i ? "done" : k === i ? "on" : ""}"></i>`).join("") : `<b>${i + 1} / ${seq.length}</b>`;
       el.classList.add("loading");
-      let u;
-      try { u = nextU && nextU.i === i ? await nextU.p : await iconBlob(it.file); } catch (e) { u = null; }
-      if (!el.isConnected) { if (u) { URL.revokeObjectURL(u); blobs.delete(u); } return; }
-      // ikonë që nuk ngarkohet (e hequr ose mungon): nuk lihet kuadër i zi, hiqet nga radha
+      el.classList.remove("err"); $(".icv-hint", el).textContent = "Prek për ikonën tjetër";
+      const my = ++turn;
+      let u = null, gone = false;
+      try { u = await iconBlob(it.file); } catch (e) { gone = e.st === 404; }
+      if (!el.isConnected || my !== turn) return;
+      if (!u && !gone) {   // rrjeti i dobët: ikona nuk hiqet nga radha, provohet sërish me prekje
+        el.classList.remove("loading"); el.classList.add("err");
+        $(".icv-hint", el).textContent = "S'u ngarkua · prek për ta provuar sërish";
+        return;
+      }
+      // ikonë që mungon (e hequr): nuk lihet kuadër i zi, hiqet nga radha
       if (!u) {
-        seq.splice(i, 1); nextU = null;
+        seq.splice(i, 1);
         if (!seq.length) return close(false);
         if (i >= seq.length) return close(true);
         return show(dir);
@@ -6203,9 +6273,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       if (window.FSArg) FSArg.icon(it.file, dayKey);
       $(".icv-bg", el).style.backgroundImage = u ? `url('${u}')` : "";
       el.classList.remove("loading");
-      const prev = cur; cur = u;
-      if (prev) { URL.revokeObjectURL(prev); blobs.delete(prev); }          // e mëparshmja fshihet nga memoria
-      nextU = seq[i + 1] ? { i: i + 1, p: iconBlob(seq[i + 1].file).catch(() => null) } : null;   // tjetra paraprakisht
+      if (seq[i + 1]) iconBlob(seq[i + 1].file).catch(() => {});   // tjetra paraprakisht
     };
     // ikona e pëlqyer ruhet si ikonë (Profili › Ikona), me datën e saj
     function lkItem(it) { return { id: "ikd:" + it.file, text: "", ref: fmtDay(dayKey), link: "#/ikona", kind: "ikona", img: iconUrl(it.file) }; }
@@ -6214,7 +6282,6 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       if (!el.dataset.cl) { el.dataset.cl = "1"; icvOpen = Math.max(0, icvOpen - 1); secureSync(); }
       el.classList.remove("open");
       setTimeout(() => { el.remove(); freeIcons(); }, 190);
-      if (nextU) nextU.p.then((u) => { if (u) { URL.revokeObjectURL(u); blobs.delete(u); } });
       if (toDates) navGo("#/ikona/datat/" + mm);
     };
     requestAnimationFrame(() => el.classList.add("open"));
@@ -6229,6 +6296,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         toggleLike(lkItem(it)); lkMark(); haptic(10); return;
       }
       haptic(12);
+      if (el.classList.contains("err")) { show(false); return; }
       if (i < seq.length - 1) { i++; show(true); } else close(true);
     });
     let y0 = null;
@@ -6265,7 +6333,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     }
     const k = L.days[0], dayList = L.groups[k];
     listPane.innerHTML = head() + `
-      <section class="ics-wrap">
+      <section class="ics-wrap" data-sig="${esc(icSig(k, dayList))}">
         <p class="ic-date ic-date-top">${esc(fmtDay(k))}${k === today ? " · sot" : ""}</p>
         <button data-fluid-stack data-artwork="sacred" data-fluid-kind="gallery" class="ics" id="icStack" aria-label="Hap ikonat">
           ${dayList.slice(0, 3).map((x, j) => `<span data-artwork="sacred" class="ics-card" style="--k:${j}" data-ic="${esc(x.file)}"></span>`).reverse().join("")}
@@ -15030,7 +15098,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     });
     $("#auCache").addEventListener("click", async () => {
       try { for (const k of await caches.keys()) await caches.delete(k); } catch (e) { /* */ }
-      freeIcons(); toast("Cache-t u pastruan ✓");
+      freeIcons(0); toast("Cache-t u pastruan ✓");
     });
   }
 
@@ -17570,6 +17638,9 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       if (d) { k = d; list = G.groups[d]; }
     }
     if (!list.length) { slot.innerHTML = `<span class="tc-ics-none" aria-hidden="true">${icon("cross")}</span><small class="tc-ics-n">Ikona e ditës</small>`; return; }
+    const sig = icSig(k, list);
+    if (slot.dataset.sig === sig && $(".ib-stack", slot)) { hydrateIcons(slot); return; }
+    slot.dataset.sig = sig;
     slot.setAttribute("aria-label", `Ikona e ditës · ${fmtDay(k)}${k === today ? " · sot" : ""}`);
     slot.innerHTML = `<span class="ib-stack">${list.slice(0, 3).map((x, j) => `<i style="--k:${j}" data-ic="${esc(x.file)}"></i>`).reverse().join("")}</span>
       <small class="tc-ics-n">${list.length > 1 ? list.length + " ikona" : "Ikona"}</small>`;

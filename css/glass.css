@@ -255,6 +255,7 @@ input, textarea, select, svg, .rr-pin { text-shadow: none !important; }
 @keyframes icSpin { to { transform: rotate(360deg); } }
 [data-ic] { background-color: #2a2018; transition: filter .4s ease; }
 [data-ic]:not(.ld) { filter: brightness(.7); }
+[data-ic]:not(.ld):not(.err) { background-image: linear-gradient(160deg, #3a2a1c, #5a4327 50%, #33241a); }
 .icd-month { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 16px 12px; }
 .icd-month b { font-family: var(--font-cap); font-weight: 500; font-size: 18px; color: var(--accent); letter-spacing: .05em; }
 .icd-month .btn { min-width: 48px; justify-content: center; }

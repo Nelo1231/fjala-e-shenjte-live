@@ -255,6 +255,7 @@
     pub = j; ls(K_PUB, j); memo = null;
     const names = Object.keys(DS).filter((n) => JSON.stringify((before.ds || {})[n] || null) !== JSON.stringify((j.ds || {})[n] || null));
     refreshApp(names);
+    if (JSON.stringify(before.ikona || null) !== JSON.stringify(j.ikona || null)) window.dispatchEvent(new Event("fs-ikonat"));
   }
   // pas çdo ndryshimi: të dhënat e prekura rilexohen; faqja që shihet rivizatohet vetëm po varet prej tyre
   const VIEWS = { kinema: ["kinema"], lajme_bota: ["lajme", "gazeta", "kisha"], vatikan: ["vatikani", "gazeta"], shkolla: ["shkolla", "kisha"], transmetimet: ["transmetime"], reels: [] };

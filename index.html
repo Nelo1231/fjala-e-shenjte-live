@@ -23,7 +23,7 @@
   <script>/* tema e zgjedhur, para vizatimit të parë (pa ndezje) */try{var t=JSON.parse(localStorage.getItem("fs.theme")||'"auto"'),r=document.documentElement;if(t==="light")r.dataset.theme="light";else if(t==="dark"||t==="blu"){r.dataset.theme="dark";if(t==="blu")r.dataset.palette="blu";}}catch(e){}</script>
   <script>/* OTA: gabim JS para gatishmërisë → Java kthen versionin e ri te i mëparshmi (nuk bën asgjë në APK-në e rregullt) */addEventListener("error",function(e){if(window.__fsReady||!window.FSAndroid||!window.FSAndroid.otaFail)return;try{window.FSAndroid.otaFail(String(e.message||"").slice(0,160))}catch(x){}});</script>
   <link rel="stylesheet" href="css/app.css?v=4.1.2.3">
-  <link rel="stylesheet" href="css/glass.css?v=4.1.2.0">
+  <link rel="stylesheet" href="css/glass.css?v=4.1.2.4">
   <link rel="stylesheet" href="css/rafinim.css?v=4.1.2.0">
   <link rel="stylesheet" href="css/lojerat.css?v=4.1.2.0">
   <link rel="stylesheet" href="css/fluid.css?v=4.1.2.0">
@@ -282,7 +282,7 @@
   <script defer src="js/fluid-host.js?v=4.1.2.1"></script>
   <script defer src="js/fjala-motion.js?v=4.1.2.0"></script>
   <script defer src="js/layers.js?v=4.1.2.0"></script>
-  <script defer src="js/admin.js?v=4.1.2.0"></script>
+  <script defer src="js/admin.js?v=4.1.2.4"></script>
   <script defer src="js/lojerat.js?v=4.1.2.0"></script>
   <script defer src="js/profili.js?v=4.1.2.0"></script>
   <script defer src="js/a4.js?v=4.1.2.3"></script>
@@ -290,7 +290,7 @@
   <script defer src="js/argetim.js?v=4.1.2.0"></script>
   <script defer src="js/qiri.js?v=4.1.2.0"></script>
   <script defer src="js/vecori.js?v=4.1.2.0"></script>
-  <script defer src="js/app.js?v=4.1.2.3"></script>
+  <script defer src="js/app.js?v=4.1.2.4"></script>
 </body>
 </html>
 
