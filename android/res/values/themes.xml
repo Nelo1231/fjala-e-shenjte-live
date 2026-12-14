@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- Modaliteti i ndritshëm: faqja web merr prefers-color-scheme: light -->
-    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
-        <item name="android:windowBackground">@android:color/white</item>
-        <item name="android:statusBarColor">#F6EFE2</item>
-        <item name="android:navigationBarColor">#000000</item>
-    </style>
-</resources>
