@@ -2,11 +2,12 @@ name: Versioni i përmbajtjes (content-version.json)
 
 # Kur ndryshojnë tekstet në GitHub, rigjeneron content-version.json: aplikacioni e lexon në hapje dhe merr vetëm ç'ka ndryshuar.
 # Commit-et e robotit nuk nisin «push», ndaj punon edhe pas çdo sinkronizimi (workflow_run).
-# Kanali i kodit mbetet si është në skedar ("code": false); "rollback" i vendosur me dorë ruhet derisa të ndryshojë përmbajtja.
+# Kodi (js/css/html) u shkon telefonave vetë ("code": true); kodi me gabim sintakse nuk u jepet (--freeze-code).
+# Kanali mbetet si është në skedar; "rollback" i vendosur me dorë ruhet derisa të ndryshojë përmbajtja.
 on:
   push:
     branches: [main]
-    paths: ['data/himnet_e_mia.txt', 'data/*.json', '!data/versions.json', 'tools/gen_versions.py', '.github/workflows/versions.yml']
+    paths: ['index.html', 'sw.js', 'manifest.webmanifest', 'js/**', 'css/**', 'img/*', 'data/himnet_e_mia.txt', 'data/*.json', '!data/versions.json', 'tools/gen_versions.py', '.github/workflows/versions.yml']
   workflow_run:
     workflows: ['Sinkronizimi i të dhënave (automatik)']
     types: [completed]
@@ -33,7 +34,12 @@ jobs:
             git fetch -q --depth=1 origin main
             git reset -q --hard origin/main
             python3 tools/himnet_e_mia.py .
-            python3 tools/gen_versions.py . --no-js
+            FRZ=""
+            for f in js/*.js sw.js; do
+              node --check "$f" || { FRZ="--freeze-code"; echo "::error file=$f::Gabim sintakse: ky kod nuk u jepet telefonave"; }
+            done
+            grep -q 'js/app.js' index.html && tail -c 200 index.html | grep -qi '</html>' || { FRZ="--freeze-code"; echo "::error file=index.html::index.html i paplotë"; }
+            python3 tools/gen_versions.py . --no-js $FRZ
             git add data/himnet_autori.json data/himnet_autori.js content-version.json data/versions.json
             if git diff --cached --quiet; then echo "Asnjë ndryshim"; exit 0; fi
             git commit -q -m "content-version.json (automatik)"

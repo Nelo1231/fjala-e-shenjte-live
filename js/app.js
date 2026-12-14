@@ -271,7 +271,7 @@
      Për çdo tekst ruhet edhe kopja e mëparshme: "rollback": "<versioni>" te content-version.json e kthen atë.
      Të dhënat e përdoruesit (fs.* te localStorage: të preferuarat, cilësimet, përparimi, monedhat, qirinjtë) nuk preken:
      OTA shkruan vetëm në IndexedDB-në e vet "fs-ota" (d = tekstet në punë, p = kopjet e mëparshme, m = gjendja).
-     Kodi/dizajni (js/css/html, vetëm Android) është kanal më vete dhe mbetet i fikur: punon vetëm kur content-version.json ka
+     Kodi/dizajni (js/css/html, vetëm Android) është kanal më vete: punon vetëm kur content-version.json ka
      "code": true; përndryshe aplikacioni kthehet te kodi i APK-së. */
   const OTD = (() => {
     const DEV = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -432,7 +432,7 @@
     }
     const b64 = (buf) => { const u = new Uint8Array(buf); let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
     const CODE_OK = /^(index\.html|sw\.js|manifest\.webmanifest|(js|css)\/[A-Za-z0-9._-]+\.(js|css)|img\/[A-Za-z0-9._-]+\.(svg|png|webp|jpg))$/;
-    // kanali i kodit (vetëm Android, i fikur si parazgjedhje): vetëm kur content-version.json ka "code": true
+    // kanali i kodit (vetëm Android, APK 4.1.2 e lart): vetëm kur content-version.json ka "code": true
     async function codeOta(remote, bundled) {
       if (!android || !android.otaPut || ISPAGES) return;
       let info = {}; try { info = JSON.parse(android.otaInfo()); } catch (e) { return; }

@@ -6,7 +6,8 @@ mund ta marrë nga GitHub pa APK të re.
   prev      : versioni i mëparshëm;  prevData: shenjat e tij (për "rollback")
   rollback  : (opsionale, e shton autori me dorë) "<version>" → telefonat kthejnë kopjen e atij versioni dhe nuk marrin
               asgjë të re; hiqet vetë sapo ndryshon përmbajtja (version i ri)
-  code      : false si parazgjedhje. Kanali i kodit (js/css/html) është më vete dhe ndizet VETËM me --code=on
+  code      : kanali i kodit (js/css/html): true = telefonat (APK 4.1.2 e lart) marrin edhe dizajnin/kodin vetë.
+              NDEZUR me kërkesën e autorit më 14.12.2026; fiket me --code=off (telefonat kthehen te kodi i APK-së)
   codeFiles : shenjat e index.html, sw.js, js/*.js, css/*.css, img/<rrënja>  (përdoren vetëm kur code = true)
   app       : një shenjë e vetme për të gjithë kodin;  minApk: versionCode më i ulët që e pranon këtë kod
 
@@ -14,7 +15,8 @@ Për një version shkruhet edhe data/versions.json (forma e vjetër v1, PA kod) 
 Rindërton gjithashtu data/<emri>.js nga data/<emri>.json (aplikacioni ngarkon .js).
 
 Përdorimi (nga rrënja e depos):
-    py -X utf8 tools/gen_versions.py [rrënja] [--no-js] [--min-apk=107] [--code=on|off] [--out=SHTEG]
+    py -X utf8 tools/gen_versions.py [rrënja] [--no-js] [--min-apk=107] [--code=on|off] [--freeze-code] [--out=SHTEG]
+--freeze-code: mban shenjat e fundit të kodit (kodi i ri ka gabim: telefonat nuk e marrin, tekstet po).
 --out=SHTEG: shkruan vetëm atje (p.sh. te APK-ja gjatë ndërtimit), pa prekur depon.
 Hash-et llogariten pa dallimin CRLF/LF, që Windows dhe GitHub Actions të japin të njëjtën shenjë."""
 import datetime, glob, hashlib, json, os, re, sys
@@ -92,6 +94,8 @@ try:
 except (OSError, ValueError):
     old = {}
 
+if "freeze-code" in opt and old.get("codeFiles") and old.get("app"):
+    code, app = old["codeFiles"], old["app"]
 out = {"v": 2, "app": app, "codeFiles": code, "data": data}
 out["minApk"] = int(opt["min-apk"]) if opt.get("min-apk") else int(old.get("minApk", 0) or 0)
 out["code"] = (opt["code"] == "on") if "code" in opt else (old.get("code") is True)
