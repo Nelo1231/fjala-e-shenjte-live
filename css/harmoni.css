@@ -24,3 +24,11 @@
   html body .adm-tx small { font-size: 11.5px; }
   .today-card .py-gt b { font-size: 12.2px !important; }
 }
+
+/* butonat pak më të mëdhenj; format mbeten ato organike */
+.btn { min-height: 50px; padding-inline: 18px; }
+/* Kisha: pllaka e fundit, vetëm në rresht, qëndron në mes */
+@media (max-width: 639px) {
+  .ch-doors > :last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 6px); }
+}
+@media (min-width: 640px) { .ch-doors > :last-child:nth-child(3n+1) { grid-column: 2; } }

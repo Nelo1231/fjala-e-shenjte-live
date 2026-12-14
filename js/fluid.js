@@ -1,5 +1,5 @@
 /* Fjala e Shenjtë · Fluid
-   Ora e përbashkët, sustat, drejtkëndëshi simetrik i kalimeve, fletët,
+   Ora e përbashkët, sustat, gjeometria organike (sytha, qafa të lëngshme, fole konkave, menisk nga buza),
    kompozimi adaptiv, mbrojtja e përmbajtjes dhe kalimet e përbashkëta.
    Punon vetëm kur <html class="fx">. Përmbajtja (tekstet, ikonat, fotot) nuk deformohet kurrë: lëviz vetëm
    shtresa dekorative (SVG me aria-hidden, pa prekje). Kur çelësi fs.fx.fluid është fikur, ky skedar nuk bën asgjë. */
@@ -102,7 +102,7 @@
   const rectSprings = (r, o) => Object.fromEntries(RECT.map((k) => [k, new Spring(r[k] || 0, o)]));
   const rectOf = (S) => ({ x: S.x.x, y: S.y.x, w: S.w.x, h: S.h.x, r: S.r.x });
 
-  /* ---------- Gjeometria: një formë e vetme, simetrike ---------- */
+  /* ---------- Gjeometria organike ---------- */
   // drejtkëndësh me qoshe të vazhdueshme (squircle i përafërt)
   function rr(x, y, w, h, r) {
     w = Math.max(w, 0.2); h = Math.max(h, 0.2);
@@ -110,7 +110,85 @@
     return `M${f1(x + a)} ${f1(y)}H${f1(X - a)}C${f1(X - a + k)} ${f1(y)} ${f1(X)} ${f1(y + a - k)} ${f1(X)} ${f1(y + a)}V${f1(Y - a)}C${f1(X)} ${f1(Y - a + k)} ${f1(X - a + k)} ${f1(Y)} ${f1(X - a)} ${f1(Y)}H${f1(x + a)}C${f1(x + a - k)} ${f1(Y)} ${f1(x)} ${f1(Y - a + k)} ${f1(x)} ${f1(Y - a)}V${f1(y + a)}C${f1(x)} ${f1(y + a - k)} ${f1(x + a - k)} ${f1(y)} ${f1(x + a)} ${f1(y)}Z`;
   }
   FX.rr = rr;
+  // Kornizat e drejtimit: u përgjatë buzës së prindit, v jashtë saj. Pasqyrimi kthen në koordinata ekrani.
+  const MAPS = {
+    down: (E) => (u, v) => [u, E + v], up: (E) => (u, v) => [u, E - v],
+    right: (E) => (u, v) => [E + v, u], left: (E) => (u, v) => [E - v, u],
+  };
+  // rect ekrani → kornizë (për prindin dhe fëmijën)
+  function toFrame(dir, P, C) {
+    if (dir === "down") return { E: P.y + P.h, pu0: P.x, pu1: P.x + P.w, c: { u0: C.x, u1: C.x + C.w, v0: C.y - (P.y + P.h), v1: C.y + C.h - (P.y + P.h), r: C.r } };
+    if (dir === "up") return { E: P.y, pu0: P.x, pu1: P.x + P.w, c: { u0: C.x, u1: C.x + C.w, v0: P.y - (C.y + C.h), v1: P.y - C.y, r: C.r } };
+    if (dir === "right") return { E: P.x + P.w, pu0: P.y, pu1: P.y + P.h, c: { u0: C.y, u1: C.y + C.h, v0: C.x - (P.x + P.w), v1: C.x + C.w - (P.x + P.w), r: C.r } };
+    return { E: P.x, pu0: P.y, pu1: P.y + P.h, c: { u0: C.y, u1: C.y + C.h, v0: P.x - (C.x + C.w), v1: P.x - C.x, r: C.r } };
+  }
+  /* Tensioni sipërfaqësor adaptiv: pragu i lidhjes varet nga përmasat, hapësira, shpejtësia dhe marrëdhënia.
+     Histerezë: lidhet poshtë 0.78·pragut, këputet mbi pragun. Qafa hollohet gradualisht para këputjes. */
+  const REL = { attached: 1.35, bridged: 1, detached: 0.72, nested: 1.2 };
+  function waist(st, gap, size, speed, rel, room) {
+    const thr = (0.3 * size + 7) * (REL[rel] || 1) * (1 + Math.min(0.6, speed / 1400)) * clamp(room / 60, 0.6, 1.2);
+    const x = gap / thr;
+    if (st.on && x > 1) st.on = false; else if (!st.on && x < 0.78) st.on = true;
+    if (!st.on) return 0;
+    const base = Math.min(size * 0.26, 16);
+    return Math.max(0.35, base * Math.pow(1 - sm(0, 1, x), 1.25));
+  }
+  /* Syth me qafë: prindi në v<0 (buza te v=0), fëmija te [v0,v1]. Kthen d për mbushje dhe për konturin (i hapur). */
+  function bud(dir, P, C, hw) {
+    const F = toFrame(dir, P, C), m = MAPS[dir](F.E), c = F.c;
+    const w = c.u1 - c.u0, h = c.v1 - c.v0, g = c.v0;
+    if (hw <= 0 || g <= 0.5 || w < 1 || h < 1) { const d = rr(C.x, C.y, C.w, C.h, C.r); return { fill: d, stroke: d }; }
+    const pa = Math.min(P.r * 1.2, (F.pu1 - F.pu0) / 2);
+    const flatC = Math.max(0, w / 2 - 1.5);
+    const a = Math.min(c.r * 1.2, flatC - Math.min(hw + 2, w * 0.3), h / 2), k = Math.max(a, 0) * 0.64;
+    let uc = (c.u0 + c.u1) / 2;
+    uc = clamp(uc, F.pu0 + pa + hw + 2, F.pu1 - pa - hw - 2);
+    uc = clamp(uc, c.u0 + a + hw, c.u1 - a - hw);
+    const fs = Math.min(g * 0.8 + 3, hw * 1.6 + 6, 22);
+    const bw = Math.max(hw, Math.min(hw + fs, uc - (F.pu0 + pa), F.pu1 - pa - uc));
+    const cw = Math.max(Math.min(hw, flatC), Math.min(hw + fs, uc - (c.u0 + a), c.u1 - a - uc));
+    const vm = g / 2, e = 3;
+    const p = (u, v) => { const q = m(u, v); return f1(q[0]) + " " + f1(q[1]); };
+    const A = Math.max(a, 0);
+    const neckDownL = `M${p(uc - bw, 0)}C${p(uc - bw + (bw - hw) * 0.6, 0)} ${p(uc - hw, vm - g * 0.25)} ${p(uc - hw, vm)}C${p(uc - hw, vm + g * 0.25)} ${p(uc - cw + (cw - hw) * 0.6, g)} ${p(uc - cw, g)}`;
+    const loop = `L${p(c.u0 + A, g)}C${p(c.u0 + A - k, g)} ${p(c.u0, g + A - k)} ${p(c.u0, g + A)}L${p(c.u0, c.v1 - A)}C${p(c.u0, c.v1 - A + k)} ${p(c.u0 + A - k, c.v1)} ${p(c.u0 + A, c.v1)}L${p(c.u1 - A, c.v1)}C${p(c.u1 - A + k, c.v1)} ${p(c.u1, c.v1 - A + k)} ${p(c.u1, c.v1 - A)}L${p(c.u1, g + A)}C${p(c.u1, g + A - k)} ${p(c.u1 - A + k, g)} ${p(c.u1 - A, g)}L${p(uc + cw, g)}`;
+    const neckUpR = `C${p(uc + cw - (cw - hw) * 0.6, g)} ${p(uc + hw, vm + g * 0.25)} ${p(uc + hw, vm)}C${p(uc + hw, vm - g * 0.25)} ${p(uc + bw - (bw - hw) * 0.6, 0)} ${p(uc + bw, 0)}`;
+    const stroke = neckDownL + loop + neckUpR;
+    return { fill: stroke + `L${p(uc + bw, -e)}L${p(uc - bw, -e)}Z`, stroke };
+  }
+  FX.bud = bud; FX.waist = waist; FX.sm = sm;
+  /* Fole konkave: buza e sipërme e kartës përkulet rreth një kontrolli rrethor (qendra te buza).
+     Mbushje me harqe të sakta: filet konveks → hark i foles → filet konveks. */
+  function notched(x, y, w, h, r, uN, rn, fr) {
+    const a = Math.min(r * 1.2, w / 2, h / 2), k = a * 0.64, X = x + w, Y = y + h;
+    let top = `M${f1(x + a)} ${f1(y)}`;
+    if (rn > 0.4) {
+      const d = Math.sqrt(Math.max(0, (rn + fr) ** 2 - fr * fr));
+      const xl = uN - d, xr = uN + d, s = rn / (rn + fr);
+      const tl = [uN + (xl - uN) * s, y + fr * s], tr = [uN + (xr - uN) * s, y + fr * s];
+      top += `H${f1(xl)}A${f1(fr)} ${f1(fr)} 0 0 1 ${f1(tl[0])} ${f1(tl[1])}A${f1(rn)} ${f1(rn)} 0 0 0 ${f1(tr[0])} ${f1(tr[1])}A${f1(fr)} ${f1(fr)} 0 0 1 ${f1(xr)} ${f1(y)}`;
+    }
+    return top + `H${f1(X - a)}C${f1(X - a + k)} ${f1(y)} ${f1(X)} ${f1(y + a - k)} ${f1(X)} ${f1(y + a)}V${f1(Y - a)}C${f1(X)} ${f1(Y - a + k)} ${f1(X - a + k)} ${f1(Y)} ${f1(X - a)} ${f1(Y)}H${f1(x + a)}C${f1(x + a - k)} ${f1(Y)} ${f1(x)} ${f1(Y - a + k)} ${f1(x)} ${f1(Y - a)}V${f1(y + a)}C${f1(x)} ${f1(y + a - k)} ${f1(x + a - k)} ${f1(y)} ${f1(x + a)} ${f1(y)}Z`;
+  }
+  FX.notched = notched;
+  /* Menisku nga buza e poshtme: nis si deformim i padukshëm, rritet në kodër me shpatulla konkave, bëhet panel. */
+  function meniscus(W, H, L, Rr, top, p, pw, ox, ow) {
+    const full = Rr - L, mid = (L + Rr) / 2;
+    // kur paneli hapet nga një kontroll, kodra lind poshtë tij dhe zhvendoset drejt qendrës ndërsa zgjerohet
+    const cx = ox == null ? mid : lerp(clamp(ox, L + 40, Rr - 40), mid, sm(0, 1, pw));
+    const hgt = Math.max(0, (H - top) * p);
+    const w = lerp(ow ? clamp(ow, 40, full) : Math.min(140, full * 0.36), full, pw);
+    const l = cx - w / 2, r = cx + w / 2, yT = H - hgt;
+    const rad = Math.min(lerp(w / 2, 28, sm(0.15, 0.9, p)), hgt, w / 2);
+    const sh = Math.min(hgt * 0.9, lerp(46, 12, sm(0.2, 1, p)));
+    return `M${f1(l - sh)} ${f1(H + 2)}C${f1(l - sh * 0.25)} ${f1(H)} ${f1(l)} ${f1(H - sh * 0.25)} ${f1(l)} ${f1(H - sh)}V${f1(yT + rad)}C${f1(l)} ${f1(yT + rad * 0.36)} ${f1(l + rad * 0.36)} ${f1(yT)} ${f1(l + rad)} ${f1(yT)}H${f1(r - rad)}C${f1(r - rad * 0.36)} ${f1(yT)} ${f1(r)} ${f1(yT + rad * 0.36)} ${f1(r)} ${f1(yT + rad)}V${f1(H - sh)}C${f1(r)} ${f1(H - sh * 0.25)} ${f1(r + sh * 0.25)} ${f1(H)} ${f1(r + sh)} ${f1(H + 2)}Z`;
+  }
 
+  /* ---------- Materialet (lexohen nga tokenat CSS) ---------- */
+  const tok = (n) => getComputedStyle(R).getPropertyValue(n).trim();
+  let MAT = {};
+  const readMat = () => { MAT = { solid: tok("--fx-solid") || "#fffdf8", glass: tok("--fx-glass") || "rgba(255,250,245,.7)", rim: tok("--fx-rim") || "rgba(255,255,255,.85)", line: tok("--fx-line") || "rgba(214,140,100,.45)", shadow: tok("--fx-shadow") || "rgba(80,30,10,.18)" }; };
+  readMat();
   // gradienti i përbashkët i materialit (i njëjti si kartat origjinale: 162°, bordo → bordo i errët)
   (() => {
     const s = svgEl("svg", { width: "0", height: "0", "aria-hidden": "true", style: "position:absolute;width:0;height:0;overflow:hidden" });
@@ -119,6 +197,19 @@
     const d = svgEl("defs"); d.append(g); s.append(d);
     (document.body || R).prepend(s);
   })();
+  new MutationObserver(() => requestAnimationFrame(readMat)).observe(R, { attributes: true, attributeFilter: ["data-theme", "data-palette", "class"] });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", () => requestAnimationFrame(readMat));
+
+  /* Shtresa e lëkurës: <svg> dekorativ, pa prekje, i fshehur nga lexuesit e ekranit. Mbushjet në një grup me
+     opacitet të përbashkët (mbivendosjet nuk dyfishohen); konturet sipër; maskat japin rrjedhjen e materialit. */
+  let uid = 0;
+  function makeSkin(host, cls) {
+    const s = svgEl("svg", { class: "fx-skin " + (cls || ""), "aria-hidden": "true", focusable: "false" });
+    const defs = svgEl("defs"), gf = svgEl("g", { class: "fx-fills" }), gs = svgEl("g", { class: "fx-strokes" });
+    s.append(defs, gf, gs);
+    host.prepend(s);
+    return { svg: s, defs, gf, gs, id: "fx" + ++uid };
+  }
 
   /* ---------- Mbrojtja e përmbajtjes (Guard) ----------
      Rajonet e mbrojtura: imazhet, teksti, ikonat, kontrollet. Kontrollohet një herë para kompozimit dhe
@@ -139,31 +230,104 @@
   };
   FX.guard = Guard;
 
-  /* ---------- Fletët (.sheet) ----------
-     Forma, qelqi dhe hyrja janë CSS (css/qelq.css): e njëjta kartë simetrike. Këtu mbahet vetëm vendi i fletës,
-     që mbyllja të jetë e butë: një kopje pa prekje zbret e zbehet për 130 ms (vetëm transform/opacity). */
+  /* ---------- Panelet e lëngshme nga buza (të gjitha .sheet ekzistuese) ----------
+     Paneli lind si menisk nga buza e poshtme; dialogët në mes lindin nga kontrolli që i hapi.
+     Mbyllja: një kopje pa prekje e përmbajtjes tkurret mbrapsht në buzë (morfogjeneza e kundërt). */
+  let lastTap = null;
+  document.addEventListener("pointerdown", (e) => { const t = e.target.closest && e.target.closest("button, a, [role=button]"); if (t) { const r = t.getBoundingClientRect(); lastTap = { x: r.left, y: r.top, w: r.width, h: r.height, r: Math.min(r.height / 2, 22), at: Date.now(), el: t }; } }, { capture: true, passive: true });
   const live = new Map();
   function sheetOpen(sh) {
     const card = $(".sheet-card", sh);
     if (!card || live.has(sh)) return;
-    const st = { card, R: null };
-    st.ro = new ResizeObserver(() => { if (card.isConnected) { const r = card.getBoundingClientRect(); if (r.width) st.R = r; } });
-    st.ro.observe(card);
+    const st = { sh, card, p: new Spring(0, { k: 400, c: 40 }), pw: new Spring(0, { k: 520, c: 45 }) };
     live.set(sh, st);
+    card.classList.add("fx-liquid");
+    const skin = makeSkin(sh, "fx-sheet-skin");
+    st.skin = skin;
+    st.path = svgEl("path", { class: "fx-mat fx-sheetmat" }); st.rim = svgEl("path", { class: "fx-rim", fill: "none" });
+    skin.gf.append(st.path); skin.gs.append(st.rim);
+    const measure = () => { const r = card.getBoundingClientRect(); st.R = { x: r.left, y: r.top, w: r.width, h: r.height, r: 26 }; st.edge = r.bottom >= innerHeight - 2; };
+    st.ro = new ResizeObserver(() => { measure(); drawSheet(st); });
+    st.ro.observe(card);
+    measure();
+    const src = lastTap && Date.now() - lastTap.at < 1500 && lastTap.el && !sh.contains(lastTap.el) ? lastTap : null;
+    st.src = src;
+    // disku i muzikës dhe kapsula e radios: unaza bëhet panel (ring → kartë)
+    const ring = src && src.el.matches(".disc, .radio-pill, .icon-btn, .rail-btn");
+    if (!st.edge || ring) {   // dialog në mes ose burim rrethor: lind nga kontrolli i prekur (ose nga qendra)
+      const o = src ? { ...src, r: ring ? Math.min(src.w, src.h) / 2 : src.r } : { x: innerWidth / 2 - 20, y: innerHeight / 2 - 20, w: 40, h: 40, r: 20 };
+      st.S = rectSprings(o, { k: 410, c: 39 });
+      st.S.y.k = 490; st.S.h.k = 365;
+      RECT.forEach((k) => st.S[k].to(st.R[k]));
+    } else if (src) { st.ox = src.x + src.w / 2; st.ow = src.w; }
+    st.p.to(1); st.pw.to(1);
+    if (lite()) { st.p.set(1); st.pw.set(1); if (st.S) RECT.forEach((k) => st.S[k].set(st.R[k])); drawSheet(st); return; }   // pa susta: forma e plotë menjëherë
+    card.style.setProperty("--fx-c", "0");
+    Clock.add((dt) => {
+      const a = st.p.step(dt), b = st.pw.step(dt);
+      let c = true; if (st.S) { RECT.forEach((k) => { st.S[k].to(st.R[k]); c = st.S[k].step(dt) && c; }); }
+      drawSheet(st);
+      return !(a && b && c) && live.has(sh);
+    });
+  }
+  function drawSheet(st) {
+    const p = st.p.x, W = innerWidth, H = innerHeight;
+    st.skin.svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    let d;
+    if (st.edge && !st.S) d = meniscus(W, H, st.R.x, st.R.x + st.R.w, st.R.y, sm(0, 1, p), sm(0.05, 0.85, st.pw.x), st.ox, st.ow);
+    else { const r = st.S ? rectOf(st.S) : st.R; d = rr(r.x, r.y, r.w, r.h, r.r); }
+    st.path.setAttribute("d", d); st.rim.setAttribute("d", d);
+    st.path.style.opacity = sm(0.05, 0.55, p).toFixed(3);
+    st.rim.style.opacity = (sm(0, 0.2, p) * (1 - 0.6 * sm(0.7, 1, p))).toFixed(3);
+    const c = sm(0.55, 0.96, p);
+    st.card.style.setProperty("--fx-c", c.toFixed(3));
   }
   function sheetClose(sh, removedCard) {
     const st = live.get(sh); if (!st) return;
     live.delete(sh); st.ro.disconnect();
-    const r = st.R; if (lite() || FX.reduced() || !r) return;
-    const c = (removedCard || st.card).cloneNode(true);
-    if (!c.animate) return;
-    c.removeAttribute("id"); $$("[id]", c).forEach((x) => x.removeAttribute("id"));
-    c.setAttribute("aria-hidden", "true"); c.inert = true;
-    c.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;margin:0;z-index:999;pointer-events:none;animation:none`;
-    document.body.append(c);
-    const an = c.animate([{ transform: "none", opacity: 1 }, { transform: "translate3d(0,14px,0) scale(.97)", opacity: 0 }], { duration: 130, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" });
-    const end = () => c.remove();
-    an.finished.then(end, end); setTimeout(end, 400);
+    if (lite()) return;
+    // telefonat: mbyllje e shpejtë (160 ms, vetëm transform/opacity) — kopja me sustë dukej sikur karta ngec para se të zhduket
+    if (matchMedia("(pointer: coarse)").matches) {
+      const c = (removedCard || st.card).cloneNode(true);
+      c.removeAttribute("id"); $$("[id]", c).forEach((x) => x.removeAttribute("id"));
+      c.setAttribute("aria-hidden", "true"); c.inert = true;
+      c.style.cssText = `position:fixed;left:${st.R.x}px;top:${st.R.y}px;width:${st.R.w}px;height:${st.R.h}px;margin:0;z-index:999;pointer-events:none;--fx-c:1;`;
+      document.body.append(c);
+      const an = c.animate ? c.animate([{ transform: "none", opacity: 1 }, { transform: "translate3d(0,14px,0) scale(.97)", opacity: 0 }], { duration: 130, easing: "cubic-bezier(.4,0,1,1)", fill: "forwards" }) : null;
+      const end = () => c.remove();
+      if (an) an.finished.then(end, end); else end();
+      setTimeout(end, 400);
+      return;
+    }
+    // kopje pa prekje: përmbajtja shuhet, sipërfaqja tkurret mbrapsht në buzë
+    const ghost = document.createElement("div");
+    ghost.className = "fx-ghost"; ghost.setAttribute("aria-hidden", "true"); ghost.inert = true;
+    const skin = makeSkin(ghost, "fx-sheet-skin");
+    const path = svgEl("path", { class: "fx-mat fx-sheetmat" }); skin.gf.append(path);
+    const clone = (removedCard || st.card).cloneNode(true);
+    clone.removeAttribute("id"); $$("[id]", clone).forEach((x) => x.removeAttribute("id"));
+    clone.classList.add("fx-liquid"); clone.style.cssText = `position:fixed;left:${st.R.x}px;top:${st.R.y}px;width:${st.R.w}px;height:${st.R.h}px;margin:0;--fx-c:1;`;
+    ghost.append(clone); document.body.append(ghost);
+    if (FX.reduced()) { ghost.remove(); return; }
+    const p = new Spring(st.p.x, { k: 480, c: 44 }); p.to(0);
+    const S = st.S;
+    // mbyllja: kthehet te burimi nga lindi (nëse ekziston ende), përndryshe te prekja e fundit
+    let back = null;
+    if (S && st.src && st.src.el.isConnected) { const b = st.src.el.getBoundingClientRect(); if (b.width) back = { x: b.left, y: b.top, w: b.width, h: b.height, r: st.src.el.matches(".disc, .radio-pill, .icon-btn, .rail-btn") ? Math.min(b.width, b.height) / 2 : st.src.r }; }
+    if (!back && lastTap && Date.now() - lastTap.at < 3000 && !st.edge) back = lastTap;
+    if (S && back) RECT.forEach((k) => S[k].to(back[k]));
+    Clock.add((dt) => {
+      const done = p.step(dt);
+      let sdone = true; if (S) RECT.forEach((k) => { sdone = S[k].step(dt) && sdone; });
+      const W = innerWidth, H = innerHeight; skin.svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      let d;
+      if (st.edge && !S) d = meniscus(W, H, st.R.x, st.R.x + st.R.w, st.R.y, sm(0, 1, p.x), sm(0.1, 0.9, p.x), st.ox, st.ow);
+      else { const r = S ? rectOf(S) : st.R; d = rr(r.x, r.y, r.w, r.h, r.r); }
+      path.setAttribute("d", d); path.style.opacity = sm(0.02, 0.5, p.x).toFixed(3);
+      clone.style.setProperty("--fx-c", sm(0.6, 0.95, p.x).toFixed(3));
+      if (done && sdone) { ghost.remove(); return false; }
+      return true;
+    });
   }
   const visibleSheet = (sh) => sh.classList && sh.classList.contains("sheet") && !sh.hidden && sh.isConnected && $(".sheet-card", sh);
   new MutationObserver((ms) => {
