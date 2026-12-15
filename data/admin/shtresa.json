@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-14T22:35:56.022Z",
+ "updated": "2026-12-15T00:34:37.282Z",
  "lajme": [
   {
    "id": "red-20261214-pritja-lipsaneve-shen-elefteri-vlore",
@@ -760,6 +760,12 @@
     "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxmd23xhrsj8.jpg",
     "dita": "2026-12-13",
     "shenjtori": "Shën Luçia"
+   },
+   {
+    "id": "ikmxnyyo2f7ct5",
+    "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxnyyo26vx4y.jpg",
+    "dita": "2026-12-15",
+    "shenjtori": "Shën Elefteri i Vlorës"
    }
   ],
   "order": {
@@ -822,6 +828,9 @@
     "ikmxmcu29hdpc2",
     "ikmxmcu2dhek4m",
     "ikmxmcu2m9gnvd"
+   ],
+   "2026-12-15": [
+    "ikmxnyyo2f7ct5"
    ]
   },
   "hide": [
