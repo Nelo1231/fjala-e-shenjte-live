@@ -293,7 +293,7 @@
   // **trash** dhe *pjerrët*, pasi teksti të jetë ikur
   const inl = (t) => esc(t).replace(/\*\*([^*\n]+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, "$1<em>$2</em>");
   // si te smartBody i app.js: paragrafi i parë i gjatë = hyrja (sm-lead me shkronjë të madhe), rresht i shkurtër pa pikë = nëntitull (sm-h), citat (sm-q)
-  function artBody(text) {
+  function artBody(text, chantLayout) {
     const ps = String(text || "").replace(/\r/g, "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
     let src = "";
     if (ps.length) {
@@ -302,7 +302,18 @@
     }
     let lead = false;
     const br = (x) => inl(x).replace(/\n/g, "<br>");
+    let inHymn = false;
     const html = ps.map((p, i) => {
+      if (chantLayout) {
+        const part = /^\*\*(Përlëshorja(?: në mbyllje)?|Ndenjësoret, grupi i tretë|Himnet e Pasvargjeve|Vargëzimet e Lavdërimeve)\*\*$/.exec(p);
+        if (part) { inHymn = true; return `<h3 class="sm-h">${esc(part[1])}</h3>`; }
+        if (/^\*\*[^*\n]+\*\*$/.test(p)) inHymn = false;
+        if (inHymn && /^\*Ting\.[^\n*]+\*\n\*[^ \n*][^\n*]*\*$/.test(p)) {
+          return `<p style="text-align:center!important;text-align-last:center!important;text-indent:0!important;color:#af4239;font-style:italic"><em>${p.split("\n").map((line) => esc(line.slice(1, -1))).join("<br>")}</em></p>`;
+        }
+        if (p === "*Redaksia e Fjalës së Shenjtë*") inHymn = false;
+        if (inHymn) return `<p style="text-align:justify!important;text-align-last:auto!important;text-indent:1.2em!important">${br(p)}</p>`;
+      }
       const flat = p.replace(/\s*\n\s*/g, " "), plain = flat.replace(/\*+/g, "").trim(), noEnd = !/[.!?:;,…»”"]$/.test(plain);
       const strongOnly = /^\*\*[^*]+\*\*$/.test(flat);
       if (i > 0 && plain && noEnd && ((plain.length < 80 && ps[i + 1]) || (strongOnly && plain.length <= 90))) return `<h3 class="sm-h">${esc(plain)}</h3>`;
@@ -317,7 +328,7 @@
     return { html, src };
   }
   function artHtml(a, extra) {
-    const img = a.foto ? imgUrl(a.foto) : "", b = artBody(a.teksti), srcT = b.src || String(a.burimi || "").trim(), url = /^https?:\/\//i.test(a.urlBurimi || "") ? a.urlBurimi : "";
+    const img = a.foto ? imgUrl(a.foto) : "", b = artBody(a.teksti, a.id === "red-20261215-simpoziumi-elefteri-vlore"), srcT = b.src || String(a.burimi || "").trim(), url = /^https?:\/\//i.test(a.urlBurimi || "") ? a.urlBurimi : "";
     return `<article class="article adm-art">${img ? `<div class="art-hero" style="background-image:url('${esc(img)}')"></div>` : ""}${a.fotoKredi ? `<p class="adm-credit">${esc(a.fotoKredi)}</p>` : ""}
       <p class="news-date">${esc(fmtDate(a.nga || a.data || a.at))}</p><h1 class="art-title">${esc(a.titulli || "")}</h1>
       <div class="art-body" lang="sq">${b.html}</div>
