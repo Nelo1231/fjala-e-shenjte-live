@@ -2795,6 +2795,32 @@ function pickPhoto(it) {
     }
   }
 
+  // Radio/Media Ngjallja: vetëm në skedën përkatëse te Kreu.
+  const RadioKreuBadge = (() => {
+    const pending = new Set(), allowed = new Set(["lajmet", "video", "reels"]);
+    function paint() {
+      for (const tab of document.querySelectorAll(".kr-tabs [data-kr]")) {
+        const fresh = pending.has(tab.dataset.kr);
+        tab.classList.toggle("kr-has-radio-new", fresh);
+        if (fresh) tab.setAttribute("aria-description", "Ka përmbajtje të re nga Radio Ngjallja");
+        else tab.removeAttribute("aria-description");
+      }
+    }
+    function mark(mode) { if (allowed.has(mode)) { pending.add(mode); paint(); } }
+    function read(mode) { if (pending.delete(mode)) paint(); }
+    function newMedia(before, after) {
+      for (const kind of ["shorts", "videos"]) {
+        const old = before?.[kind]?.radio, now = after?.[kind]?.radio;
+        if (!Array.isArray(old) || !Array.isArray(now)) continue;
+        const known = new Set(old.map((x) => x?.id));
+        for (const v of now) {
+          if (!v?.id || !v.title || known.has(v.id) || /^\s*(sigla|xhingl|jingle|spot)\b/i.test(v.title)) continue;
+          mark(kind === "shorts" || (v.dur > 0 && v.dur <= 61) ? "reels" : "video");
+        }
+      }
+    }
+    return { mark, read, paint, newMedia };
+  })();
   // Rifreskim i vazhdueshëm: çdo 5 minuta dhe sa herë rikthehesh në aplikacion
   const NewsLive = (() => {
     let timer = null;
@@ -2810,7 +2836,8 @@ function pickPhoto(it) {
           const fresh = items.filter((n) => !known.has(n.link));
           store.set(key, { at: Date.now(), items });
           if (old && fresh.length) {
-            document.querySelector('.nav-btn[data-go="kisha"]')?.classList.add("has-new");
+            if (src === "ngjallja") RadioKreuBadge.mark("lajmet");
+            else document.querySelector('.nav-btn[data-go="kisha"]')?.classList.add("has-new");
             toast(`🔔 ${src === "kisha" ? "Kisha" : "Radio Ngjallja"}: ${shortText(fresh[0].title, 70)}`);
           }
           if (location.hash.replace(/^#\/?/, "") === "kisha" && churchTab === src && $("#newsList")) { $("#newsList").innerHTML = newsHtml(items); newsFold($("#newsList"), ".news-card"); }
@@ -7568,7 +7595,10 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         const newer = st ? st > seen : text.length !== LJ.len[name];
         LJ.mem[name] = doc; LJ.len[name] = text.length;
         ljPutIdle(ljKey(name), text, Date.now());
-        if (newer) ljNotify(name);
+        if (newer) {
+          if (name === "reels") RadioKreuBadge.newMedia(was || data[name], doc);
+          ljNotify(name);
+        }
         return doc;
       } catch (e) { return retry(); } finally { delete LJ.p[name]; }
     })());
@@ -8938,13 +8968,14 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         wrap.append(t);
         $(".kr-subs", t).addEventListener("scroll", () => { if (wrap.classList.contains("subs-on")) peekSubs(); }, { passive: true });   // duke i rrëshqitur anash nuk zhduken
         t.addEventListener("click", (e) => {
-          const k = e.target.closest("[data-kr]"); if (k) { haptic(8); if (k.dataset.kr === mode) { if (mode !== "theniet") peekSubs(); return; } set(k.dataset.kr).then(() => { if (mode !== "theniet") peekSubs(); }); return; }   // skeda e shtypur: dalin faqet (nënkategoritë)
+          const k = e.target.closest("[data-kr]"); if (k) { RadioKreuBadge.read(k.dataset.kr); haptic(8); if (k.dataset.kr === mode) { if (mode !== "theniet") peekSubs(); return; } set(k.dataset.kr).then(() => { if (mode !== "theniet") peekSubs(); }); return; }   // skeda e shtypur: dalin faqet (nënkategoritë)
           const sb = e.target.closest("[data-sub]");
           if (sb) { haptic(6); if (sb.dataset.sub === "@pl") { plLayers(sb, chFor(sub)); return; } const v = sb.dataset.sub; if (plSel) { plSel = null; list = base; } sub = v === sub ? "" : v; tabs(); draw(); peekSubs(); return; }
           const f = e.target.closest("[data-nf]"); if (f && f.dataset.nf !== flt) { haptic(6); flt = f.dataset.nf; $$("[data-nf]", t).forEach((b) => b.setAttribute("aria-selected", String(b.dataset.nf === flt))); draw(); }
         });
       }
       $$("[data-kr]", t).forEach((b) => b.setAttribute("aria-selected", String(b.dataset.kr === mode)));
+      RadioKreuBadge.paint();
       let pb = $(".kr-pl", t);
       if (!pb) {
         pb = document.createElement("button"); pb.type = "button"; pb.className = "kr-pl"; t.append(pb);
@@ -9038,7 +9069,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     async function set(m) {
       const was = mode;
       mode = m === "lajmet" || m === "video" || m === "reels" ? m : "theniet";
-      if (mode !== was) sub = "";
+      if (mode !== was) { sub = ""; RadioKreuBadge.read(mode); }
       if (mode === "theniet") document.documentElement.classList.remove("kr-clean");
       setTimeout(hush, 0);
       if (mode !== "video" && plSel) { plSel = null; list = base; }
@@ -9053,6 +9084,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       else { if (el) { el.hidden = true; unmount(); } tFeed.hidden = false; Feed.refreshActive(); hush(); }
     }
     function arrive(want) {
+      if (want) RadioKreuBadge.read(want);
       setTimeout(() => idle(warmYT), 1200);
       if (!want) { try { want = sessionStorage.getItem("fs.kr.mode"); } catch (e) {} }
       return set(want || mode);
@@ -11591,7 +11623,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         } catch (e) { /* pa internet */ }
       }
       cur = x ? { ...x, live } : soon ? { ...soon, live: false, upcoming: true } : null;
-      if (cur && cur.live && wasLive === false) { document.querySelector('.nav-btn[data-go="kisha"]')?.classList.add("has-new"); toast("🔴 Radio Ngjallja po transmeton drejtpërdrejt"); }
+      if (cur && cur.live && wasLive === false) { RadioKreuBadge.mark("video"); toast("🔴 Radio Ngjallja po transmeton drejtpërdrejt"); }
       wasLive = !!(cur && cur.live);
       return cur;
     }
