@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-15T17:50:38.802Z",
+ "updated": "2026-12-16T08:23:29.184Z",
  "lajme": [
   {
    "id": "red-20261215-liturgjia-shen-elefteri-vlore",
@@ -815,6 +815,12 @@
     "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxnyyo26vx4y.jpg",
     "dita": "2026-12-15",
     "shenjtori": "Shën Elefteri i Vlorës"
+   },
+   {
+    "id": "ikmxpv5hceifyr",
+    "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxpv5hc7z3yw.jpg",
+    "dita": "2026-12-16",
+    "shenjtori": "Shën Modesti"
    }
   ],
   "order": {
@@ -880,6 +886,9 @@
    ],
    "2026-12-15": [
     "ikmxnyyo2f7ct5"
+   ],
+   "2026-12-16": [
+    "ikmxpv5hceifyr"
    ]
   },
   "hide": [
