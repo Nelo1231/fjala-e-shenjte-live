@@ -411,6 +411,15 @@
     const pos=batch.map(n=>n.matches(LQ_OFF)?'':getComputedStyle(n).position);   // leximet para shkrimeve
     batch.forEach((n,i)=>{const s=skin(n,n._skinKey,pos[i]);if(s)skinRO.observe(s);});
     if(skinQ.length)skinQT=RIC(skinRun,{timeout:250});};
+  const SHUT='details:not([open])>:not(summary)';
+  // kapitulli që sapo u hap: kartat e para marrin formën menjëherë, të tjerat kur afrohen
+  function skinOpen(d){
+    if(lite())return;
+    const q=[...d.querySelectorAll(SKIN_SEL)].filter(n=>!n._skin&&n._skinKey!=null&&n._skinKey!=='lite'&&!n.closest(SHUT)).slice(0,16);if(!q.length)return;
+    q.forEach(n=>skinIO.unobserve(n));
+    const pos=q.map(n=>n.matches(LQ_OFF)?'':getComputedStyle(n).position);
+    q.forEach((n,i)=>{const s=skin(n,n._skinKey,pos[i]);if(s)skinRO.observe(s);});
+  }
   const skinIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){skinIO.unobserve(e.target);skinQ.push(e.target);}if(skinQ.length&&!skinQT)skinQT=RIC(skinRun,{timeout:250});},{rootMargin:'1400px 0px'});
   // materiali i gjallë animohet vetëm kur karta është në ekran (kartat jashtë s'harxhojnë GPU)
   const lqIO=new IntersectionObserver(es=>{for(const e of es){const on=e.isIntersecting;if(e.target.classList.contains('lq-on')!==on)e.target.classList.toggle('lq-on',on);}},{rootMargin:'80px 0px'});
@@ -421,7 +430,14 @@
     const L=lite(),lazy=!L&&all.length>16;
     // leximet para shkrimeve: pozicioni (për materialin) dhe cilat karta janë në ekranin e parë.
     // Kartat e ekranit të parë marrin formën përfundimtare menjëherë (para vizatimit), edhe në faqet me shumë karta.
-    const tops=L||lazy?all.map(n=>n.getBoundingClientRect().top):null;
+    let tops=null;
+    if(L||lazy){const lim=innerHeight*(L?1.1:1.5);tops=new Array(all.length).fill(Infinity);let far=0;
+      // brenda së njëjtës listë, pas 3 kartave poshtë ekranit të dytë s'lexohen të tjerat (çdo lexim detyronte faqosjen);
+      // një listë tjetër (prind tjetër) lexohet sërish nga e para
+      let par=null;
+      for(let i=0;i<all.length;i++){let p=all[i].parentElement;if(p&&p.childElementCount<2)p=p.parentElement;if(p!==par){par=p;far=0;}else if(far>=3)continue;
+        if(all[i].closest(SHUT))continue;   // kartat brenda një kapitulli të mbyllur s'duken: marrin formën kur hapet
+        const t=all[i].getBoundingClientRect().top;tops[i]=t;if(t>lim)far++;else far=0;}}
     const first=L?tops.map(t=>t<innerHeight*1.1):null;
     const now1=i=>L?first[i]:!lazy||tops[i]<innerHeight*1.5;
     const pos=all.map((n,i)=>!now1(i)||n.matches(LQ_OFF)?'':getComputedStyle(n).position);
@@ -462,7 +478,7 @@
     const step=(dl)=>{const t0=performance.now();
     for(;ix<els.length;ix++){if(performance.now()-t0>4||(dl&&dl.timeRemaining()<1))return RICl(step,{timeout:400});
       const el=els[ix];
-      if(el._lg||!el.isConnected||el.closest(LG_SKIP))continue;
+      if(el._lg||!el.isConnected||el.closest(LG_SKIP)||el.closest(SHUT))continue;
       let txt=false;for(const n of el.childNodes)if(n.nodeType===3&&/\p{L}/u.test(n.textContent)){txt=true;break;}
       if(!txt)continue;el._lg=1;
       const cs=getComputedStyle(el),fg=PC(cs.color);if(!fg)continue;
@@ -566,7 +582,7 @@
   function arrive(){refreshFloating();clearDetached();mount(document.getElementById('paneList'));mount(document.getElementById('paneMain'));skinAll(document.getElementById('paneList'));skinAll(document.getElementById('paneMain'));RIC0(()=>{legible(document.getElementById('paneList'));legible(document.getElementById('paneMain'));},{timeout:700});}
   document.addEventListener('load',ev=>{const b=ev.target.closest?.('[data-fluid-group]');if(b)invalidate(b);},true);
   document.fonts?.addEventListener?.('loadingdone',()=>document.querySelectorAll('[data-fluid-group]').forEach(invalidate));
-  document.addEventListener('toggle',ev=>{if(ev.target.open)mount(ev.target);},true);
+  document.addEventListener('toggle',ev=>{if(ev.target.open){mount(ev.target);skinOpen(ev.target);legible(ev.target);}},true);
   document.addEventListener('pointerdown',ev=>{pressed=true;const n=ev.target.closest?.(native);if(n&&!FX.reduced())n.dataset.fluidPressed='';},true);
   function released(){pressed=false;lockedUntil=now()+200;document.querySelectorAll('[data-fluid-pressed]').forEach(n=>delete n.dataset.fluidPressed);}
   for(const type of ['pointerup','pointercancel','blur'])window.addEventListener(type,released,true);

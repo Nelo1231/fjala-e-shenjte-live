@@ -236,6 +236,8 @@
   let lastTap = null;
   document.addEventListener("pointerdown", (e) => { const t = e.target.closest && e.target.closest("button, a, [role=button]"); if (t) { const r = t.getBoundingClientRect(); lastTap = { x: r.left, y: r.top, w: r.width, h: r.height, r: Math.min(r.height / 2, 22), at: Date.now(), el: t }; } }, { capture: true, passive: true });
   const live = new Map();
+  let VW = innerWidth, VH = innerHeight;
+  addEventListener("resize", () => { VW = innerWidth; VH = innerHeight; }, { passive: true });
   function sheetOpen(sh) {
     const card = $(".sheet-card", sh);
     if (!card || live.has(sh)) return;
@@ -271,7 +273,7 @@
     });
   }
   function drawSheet(st) {
-    const p = st.p.x, W = innerWidth, H = innerHeight;
+    const p = st.p.x, W = VW, H = VH;
     st.skin.svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
     let d;
     if (st.edge && !st.S) d = meniscus(W, H, st.R.x, st.R.x + st.R.w, st.R.y, sm(0, 1, p), sm(0.05, 0.85, st.pw.x), st.ox, st.ow);
@@ -319,7 +321,7 @@
     Clock.add((dt) => {
       const done = p.step(dt);
       let sdone = true; if (S) RECT.forEach((k) => { sdone = S[k].step(dt) && sdone; });
-      const W = innerWidth, H = innerHeight; skin.svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+      const W = VW, H = VH; skin.svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       let d;
       if (st.edge && !S) d = meniscus(W, H, st.R.x, st.R.x + st.R.w, st.R.y, sm(0, 1, p.x), sm(0.1, 0.9, p.x), st.ox, st.ow);
       else { const r = S ? rectOf(S) : st.R; d = rr(r.x, r.y, r.w, r.h, r.r); }

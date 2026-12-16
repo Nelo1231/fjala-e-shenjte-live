@@ -264,7 +264,7 @@
   const admLayer = (name, v) => (v && window.FSAdmin ? window.FSAdmin.apply(name, v) : v);
   /* ---------- Përditësimet e përmbajtjes nga GitHub, pa APK të re ----------
      content-version.json (rrënja e depos; për një version lexohet edhe data/versions.json) mban versionin e përmbajtjes dhe
-     shenjën SHA-1 të çdo teksti data/<emri>.json. Kontrollohet kur aplikacioni hapet, kur rikthehet dhe çdo 15 min.
+     shenjën SHA-1 të çdo teksti data/<emri>.json. Kontrollohet kur aplikacioni hapet, kur rikthehet (≥2 min) dhe çdo 5 min.
      Merren vetëm tekstet me shenjë tjetër dhe vetëm nga adresa HTTPS e projektit (GitHub Pages; autori mund të zgjedhë një
      degë prove te raw.githubusercontent.com/Nelo1231/fjala-e-shenjte-live). Çdo skedar kontrollohet (shenja, JSON, forma) dhe
      vetëm pastaj vihet në punë; pa internet, me skedar të prishur ose të përgjysmuar mbetet kopja e fundit që punonte.
@@ -313,17 +313,36 @@
       return new Promise((res) => { try { const t = d.transaction(["d", "p"], "readwrite"); f(t.objectStore("d"), t.objectStore("p")); t.oncomplete = () => res(true); t.onerror = t.onabort = () => res(false); } catch (e) { res(false); } });
     };
     const metaSet = (k, v) => { META[k] = v; return tx("m", "readwrite", (s) => s.put({ k, v })); };
+    // treguesi i vogël (emri → shenja) ruhet te "m": në hapje lexohet vetëm ai; vetë tekstet (disa MB) lexohen
+    // një nga një, vetëm kur hapet faqja që i do. Hapja nuk pret më leximin e të gjitha kopjeve.
+    const saveIdx = () => metaSet("idx", Object.assign({}, REC));
     const ready = Promise.race([
       (async () => {
-        const all = await tx("d", "readonly", (s) => s.getAll());
-        (Array.isArray(all) ? all : []).forEach((r) => { if (r && r.n && r.v) { OV[r.n] = r.v; OVH[r.n] = r.h; REC[r.n] = { h: r.h, ver: r.ver || "" }; } });
         const m = await tx("m", "readonly", (s) => s.getAll());
         (Array.isArray(m) ? m : []).forEach((x) => { if (x && x.k) META[x.k] = x.v; });
         if (typeof META.src === "string" && BRANCH_OK.test(META.src)) branch = META.src;
+        if (META.idx && typeof META.idx === "object") {
+          for (const [n, r] of Object.entries(META.idx)) if (r && typeof r.h === "string") { OVH[n] = r.h; REC[n] = { h: r.h, ver: r.ver || "" }; }
+        } else {   // hera e parë me këtë version: lexohen një herë të gjitha dhe ruhet treguesi
+          const all = await tx("d", "readonly", (s) => s.getAll());
+          (Array.isArray(all) ? all : []).forEach((r) => { if (r && r.n && r.v) { OV[r.n] = r.v; OVH[r.n] = r.h; REC[r.n] = { h: r.h, ver: r.ver || "" }; } });
+          await saveIdx();
+        }
       })().catch(() => {}),
       new Promise((r) => setTimeout(r, 2500)),
     ]);
     const use = (name) => { if (OV[name]) { window.FS_DATA = window.FS_DATA || {}; window.FS_DATA[name] = OV[name]; } };
+    // kopja e shkarkuar e një teksti, vetëm kur duhet (treguesi dhe kopja rregullohen vetë po të mos përputhen)
+    const getting = {};
+    function get(name) {
+      if (OV[name] || !REC[name]) return Promise.resolve();
+      return getting[name] || (getting[name] = tx("d", "readonly", (s) => s.get(name)).then((r) => {
+        delete getting[name];
+        if (OV[name]) return;
+        if (r && r.v && typeof r.h === "string") { OV[name] = r.v; if (r.h !== OVH[name]) { OVH[name] = r.h; REC[name] = { h: r.h, ver: r.ver || "" }; saveIdx(); } }
+        else { delete OVH[name]; delete REC[name]; saveIdx(); }
+      }, () => { delete getting[name]; }));
+    }
     const getJSON = async (url, ms) => {
       const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms || 10000);
       try { const r = await fetch(url, { cache: "no-store", credentials: "omit", signal: ctl.signal }); if (!r.ok) return null; return r; } catch (e) { return null; } finally { clearTimeout(tm); }
@@ -375,6 +394,7 @@
     function activate(name, v, h, ver) {
       if (v) { OV[name] = v; OVH[name] = h; REC[name] = { h, ver: ver || "" }; use(name); }
       else { delete OV[name]; delete OVH[name]; delete REC[name]; try { if (window.FS_DATA) delete window.FS_DATA[name]; } catch (e) { /* */ } }
+      saveIdx();
       if (name === "kategorite" && v) { try { katKl(v); window.dispatchEvent(new CustomEvent("fs-live", { detail: { name: "reels" } })); window.dispatchEvent(new CustomEvent("fs-kategorite")); } catch (e) { /* */ } }
       try { window.FSAdminHost && window.FSAdminHost.reset([name]); } catch (e) { delete data[name]; delete loading[name]; }
       // vizatim i qetë vetëm kur po shihet pikërisht ky tekst e lexuesi është në krye të faqes
@@ -382,7 +402,7 @@
       if (!document.hidden && seg && (seg === name || seg === name.replace(/_\d+$/, "")) && window.scrollY < 120 && !document.activeElement?.matches?.("input,textarea")) { try { route(); } catch (e) { /* */ } }
     }
     // kopja në punë kalon te «e mëparshmja» (ose shënohet se e mëparshmja ishte ajo e APK-së)
-    const prevOf = (name, bh) => (OV[name] ? { n: name, h: OVH[name], v: OV[name], ver: (REC[name] || {}).ver || "" } : { n: name, h: bh || "", apk: true, ver: "apk" });
+    const prevOf = async (name, bh) => (await get(name), OV[name] ? { n: name, h: OVH[name], v: OV[name], ver: (REC[name] || {}).ver || "" } : { n: name, h: bh || "", apk: true, ver: "apk" });
     async function fetchData(name, m, ver, bh) {
       const r = await getJSON(`${baseUrl()}/data/${name}.json?v=${encodeURIComponent(m.h)}`, 40000); if (!r) return false;
       const buf = await r.arrayBuffer(); if (!buf.byteLength) return false;
@@ -391,14 +411,14 @@
       if (v == null || typeof v !== "object") return false;
       let ref = null; try { ref = await load(name); } catch (e) { /* */ }
       if (ref && !shapeOK(v, ref)) return false;
-      const prev = prevOf(name, bh);
+      const prev = await prevOf(name, bh);
       if (!(await both((d, p) => { p.put(prev); d.put({ n: name, h: m.h, v, ver: ver || "", at: Date.now() }); }))) return false;
       activate(name, v, m.h, ver);
       return true;
     }
     // GitHub ka sërish të njëjtin tekst si APK-ja: hiqet kopja e shkarkuar (e mbajtur si «e mëparshme»)
     async function dropToApk(name, bh) {
-      const prev = prevOf(name, bh);
+      const prev = await prevOf(name, bh);
       if (!(await both((d, p) => { p.put(prev); d.delete(name); }))) return false;
       activate(name, null);
       return true;
@@ -477,7 +497,7 @@
         if (ISPAGES) return "web";
         await ready;
         if (!navigator.onLine) return force ? done("offline") : "offline";
-        if (!force && Date.now() - (+META.at || 0) < 15 * 60e3) return "recent";
+        if (!force && Date.now() - (+META.at || 0) < 2 * 60e3) return "recent";
         const remote = await remoteM(force); if (!remote) return done("fail");
         metaSet("at", Date.now());
         const bundled = await bundledM();
@@ -531,10 +551,10 @@
       }, 1500);
       setTimeout(() => runCheck(false), 6000);
       document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(() => runCheck(false), 1500); });
-      setInterval(() => { if (!document.hidden) runCheck(false); }, 15 * 60e3 + 5000);
+      setInterval(() => { if (!document.hidden) runCheck(false); }, 5 * 60e3 + 5000);
     }
     const status = () => ({ src: branch, base: baseUrl(), ver: META.ver || "", last: META.last || null, copies: Object.keys(REC).length });
-    return { ready, use, boot, check: runCheck, setSource, source: () => branch, status, get BASE() { return baseUrl(); } };
+    return { ready, use, get, boot, check: runCheck, setSource, source: () => branch, status, get BASE() { return baseUrl(); } };
   })();
   window.FSOta = OTD;
 
@@ -601,7 +621,7 @@
   function load(name) {
     if (data[name] !== undefined) return Promise.resolve(data[name]);
     if (loading[name]) return loading[name];
-    loading[name] = OTD.ready.then(() => new Promise((resolve) => {
+    loading[name] = OTD.ready.then(() => OTD.get(name)).then(() => new Promise((resolve) => {
       window.FS_DATA = window.FS_DATA || {};
       OTD.use(name);   // kopja e shkarkuar nga GitHub (nëse ka) merr vendin e asaj të brendshmes
       if (window.FS_DATA[name]) { data[name] = admLayer(name, window.FS_DATA[name]); return resolve(data[name]); }
@@ -3722,9 +3742,10 @@ function pickPhoto(it) {
         el._x = (el._x == null ? el.scrollLeft % el._half : el._x) + dt * 0.024;   // ~24 px në sekondë, rrjedhshëm
         if (el._x >= el._half) el._x -= el._half;
         // pjesa e plotë me scroll, pjesa nën një piksel me «translate»: lëvizje krejt e butë (pa hapa)
-        el._own = true; el.scrollLeft = Math.floor(el._x);
-        el.style.setProperty("--mqf", (Math.floor(el._x) - el._x).toFixed(2) + "px");
+        el._own = true; el.scrollLeft = Math.floor(el._x); el._mv = 1;
       });
+      // shkrimet e stilit pas të gjitha shkrimeve të scroll-it (asnjë rillogaritje e detyruar midis tyre)
+      live.forEach((el) => { if (el._mv) { el._mv = 0; el.style.setProperty("--mqf", (Math.floor(el._x) - el._x).toFixed(2) + "px"); } });
       raf = requestAnimationFrame(step);
     };
     const kick = () => { if (!raf && live.size && !document.hidden) raf = requestAnimationFrame(step); };
@@ -3831,9 +3852,16 @@ function pickPhoto(it) {
     const g = card.querySelector(".td-saints");
     if (g && !calm) {
       let q = 0;
-      const fl = () => { q = 0; if (!g.isConnected) return; const r = g.getBoundingClientRect(), cx = r.left + r.width / 2, over = g.scrollWidth > g.clientWidth + 2;
-        g.querySelectorAll(".td-saint").forEach((a) => { if (!over) { a.style.transform = ""; return; } const b = a.getBoundingClientRect(), d = Math.min(1, Math.abs(b.left + b.width / 2 - cx) / (r.width / 2));
+      // qendrat e emrave maten një herë (dhe kur ndryshon gjerësia); në çdo kuadër lexohet vetëm scrollLeft
+      // e shkruhen transformimet — më parë çdo emër matej pas shkrimit të të mëparshmit (rillogaritje e faqes në çdo kuadër)
+      let M = null;
+      const meas = () => { const r = g.getBoundingClientRect(), sl = g.scrollLeft, L = [...g.querySelectorAll(".td-saint")];
+        M = { w: r.width, over: g.scrollWidth > g.clientWidth + 2, L, c: L.map((a) => { const b = a.getBoundingClientRect(); return b.left + b.width / 2 - r.left + sl; }) }; };
+      const fl = () => { q = 0; if (!g.isConnected) return; if (!M) { M = {}; g.querySelectorAll(".td-saint").forEach((a) => { a.style.transform = ""; }); meas(); }
+        const { L, c, w, over } = M, sl = g._x != null && !g._down ? Math.floor(g._x) : g.scrollLeft, cx = w / 2;   // kur e lëviz shiriti vetë, pozicioni dihet pa e lexuar
+        L.forEach((a, i) => { if (!over) { a.style.transform = ""; return; } const d = Math.min(1, Math.abs(c[i] - sl - cx) / (w / 2));
           a.style.transform = `translateY(${(d * d * 9).toFixed(1)}px) scale(${(1 - d * d * .16).toFixed(3)})`; }); };
+      new ResizeObserver(() => { M = null; if (!q) q = requestAnimationFrame(fl); }).observe(g);
       g.addEventListener("scroll", () => { if (!q) q = requestAnimationFrame(fl); }, { passive: true });
       setTimeout(fl, 1250);
     }
@@ -9162,7 +9190,11 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       document.body.appendChild(f); setTimeout(() => f.remove(), 20000);
     };
     const warm = () => { (built || build()).then(() => setTimeout(ytWarm, 1500)).catch(() => {}); };
-    setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(warm, { timeout: 6000 }) : warm()), 5000);
+    // pret 8 s dhe 3 s pa asnjë prekje/rrëshqitje: leximi i lajmeve (disa MB) nuk bie kurrë mbi gishtin
+    let inAt = Date.now();
+    for (const t of ["pointerdown", "touchstart", "wheel", "keydown", "scroll"]) addEventListener(t, () => { inAt = Date.now(); }, { passive: true, capture: true });
+    const warmCalm = () => { if (built) return; if (document.hidden || Date.now() - inAt < 3000) { setTimeout(warmCalm, 2000); return; } (window.requestIdleCallback ? requestIdleCallback(warm, { timeout: 4000 }) : warm()); };
+    setTimeout(warmCalm, 8000);
     return { arrive, set, leave: () => { if (el) unmount(); AudioDuck.release("krvid"); AudioDuck.release("krnews"); immSet(false); }, get mode() { return mode; } };
   })();
 
@@ -19502,7 +19534,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     let work = [], busy = 0, fixes = [];   // ngjyrat e reja shkruhen pas leximeve (pa rillogaritje të faqes për çdo element)
     addEventListener("pointerdown", () => { busy = Date.now() + 800; }, { passive: true, capture: true });
     function checkEl(el) {
-        if (!el.isConnected || el.closest("svg, .reel, video, iframe, canvas, input, textarea, select, .qr-stage, .qr-sil")) return;
+        if (!el.isConnected || el.closest("svg, .reel, video, iframe, canvas, input, textarea, select, .qr-stage, .qr-sil, details:not([open]) > :not(summary)")) return;
         let txt = false;
         for (const n of el.childNodes) if (n.nodeType === 3 && n.nodeValue.trim()) { txt = true; break; }
         if (!txt || !el.getClientRects().length) return;
@@ -19546,6 +19578,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       cache = new WeakMap();
     }).observe(document.body, { childList: true, subtree: true });
     soon(document.body);
+    // teksti brenda një kapitulli të mbyllur kontrollohet kur hapet (i fshehur, s'kushton asgjë)
+    document.addEventListener("toggle", (e) => { if (e.target.open) soon(e.target); }, true);
     return { all };
   })();
   window.FSTheme = () => applyTheme(true);   // thirret nga Android kur ndërrohet tema e telefonit
