@@ -8408,7 +8408,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       return declump(fresh).concat(declump(old));
     }
     async function collect() {
-      const [doc, fb, tv, sk, pl, rl] = await Promise.all([newsLoad().catch(() => null), fbLoad().catch(() => []), liveJson("transmetimet").catch(() => null), liveJson("shkolla").catch(() => null), liveJson("playlistat", false, true).catch(() => null), liveJson("reels", false, true).catch(() => null)]);
+      const [tv, sk, pl, rl] = await Promise.all([ liveJson("transmetimet").catch(() => null), liveJson("shkolla").catch(() => null), liveJson("playlistat", false, true).catch(() => null), liveJson("reels", false, true).catch(() => null)]);
       const out = [], seen = new Set(), newsSeen = new Set();
       // thonjëzat e drejta "…" të titujve → “…” (vetëm çifte të plota; teksti mbetet i njëjtë)
       const tq = (t) => typeof t === "string" && (t.match(/"/g) || []).length % 2 === 0 ? t.replace(/"([^"\n]+)"/g, "“$1”") : t;
@@ -8434,7 +8434,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
           date: a.nga || (a.at && String(a.at).slice(0, 10) === a.data ? a.at : a.data ? a.data + "T12:00:00" : a.at || ""), link: a.url, text: a.teksti, event_id: a.event_id, al: true, src: "Fjala e Shenjtë", pin: a.pin || "",
           open: () => { location.hash = "#/lajmi/" + encodeURIComponent(a.id); } }));
       } catch (e) { console.warn("[admin]", e); }
-      // çdo njoftim shqip del edhe këtu (gazetat e huaja mbeten te Gazetat): Programi i autorit, Njoftimet e autorit, postimet dhe lajmet e Shkollës
+      // Njoftimet e autorit dhe programi ruajnë vendin e tyre; botimet e jashtme mbeten te burimet.
       try {
         const idT = (id) => { const t = parseInt(String(id).slice(0, -4), 36); return Number.isFinite(t) && t > 1.6e12 && t < 4e12 ? new Date(t).toISOString() : ""; };
         const SQ_WD = ["e diel", "e hënë", "e martë", "e mërkurë", "e enjte", "e premte", "e shtunë"];
@@ -8448,34 +8448,13 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         });
         auItems().filter((a) => a.lloji === "njoftim" && a.title).forEach((a) => put({ t: "adm", title: a.title, ex: String(a.desc || "").replace(/\s+/g, " ").trim(), img: "", event_id: "au:" + a.id,
           date: a.at || "", al: true, src: "Fjala e Shenjtë", link: "", open: () => { location.hash = "#/au-" + a.id; } }));
-        mzDedupe(((sk && sk.posts) || []).filter((p) => p && !p.lnk)).forEach((p) => {   // postimet e Shkollës dalin vetëm te Kreu › Lajmet
-          const tx = String(p.text || "").replace(/\s+/g, " ").trim(), ti = String(p.title || "").replace(/\s+/g, " ").trim() || shortText(tx, 110) || ((p.yt && ((sk && sk.videos) || []).find((v) => v.id === p.yt)) || {}).title || "Shkolla e Muzikës Bizantine";
-          if (!(p.title || tx || p.img) || !p.link || hiddenNews({ title: ti, ex: tx, link: p.link })) return;
-          put({ t: "adm", title: ti, ex: tx, img: p.img || "", date: p.date, link: p.link, event_id: "shk:" + p.id, al: true, sk: "#/postim/shkolla/" + encodeURIComponent(p.id), src: "Shkolla e Muzikës Bizantine", open() { location.hash = this.sk; } });
-        });
-        ((sk && sk.kisha) || []).forEach((n) => {
-          if (!n || !n.title || !newsIsPublic(n) || hiddenNews(n)) return;
-          put({ t: "n", title: n.title, ex: String(n.ex || "").replace(/\s+/g, " ").trim(), img: n.img, date: n.date, link: n.link, al: true, src: NEWS_SRC[n.src] || "KOASh", n, open: () => { Reader.add([n]); openSite(n.link); } });
-        });
       } catch (e) { console.warn("[njoftime]", e); }
       const breathe = () => new Promise((r) => setTimeout(r, 0));
       const ytD = new Map(), addD = (v) => { if (v && v.id && v.date && !ytD.has(v.id)) ytD.set(v.id, v.date); };
       [rl && rl.shorts, rl && rl.videos].forEach((o) => Object.values((o && typeof o === "object") ? o : {}).forEach((a) => Array.isArray(a) && a.forEach(addD)));
       ((tv && tv.videos) || []).forEach(addD); ((sk && sk.videos) || []).forEach(addD);
       await breathe();
-      (fb || []).forEach((n) => {
-        if (!Object.prototype.hasOwnProperty.call(FB_BY, n.g)) return;
-        const by = FB_BY[n.g], vid = fbIsVideo(n);
-        if (vid && !n.img) return;   // videot e Facebook-ut nuk luhen brenda (shpesh «This video is unavailable»): vetëm YouTube
-        put({ t: "fb", title: n.title, ex: String(n.text || n.excerpt || "").replace(/\s+/g, " ").trim(), img: n.img, date: n.date, src: by.name || "Kisha", al: true, video: "", n,
-          open: () => { location.hash = `#/postim/${n.g}/${encodeURIComponent(n.id)}`; } });
-      });
-      await breathe();
-      ((doc && doc.items) || []).forEach((n) => {
-        if ((n.lang || "sq") !== "sq" || !newsIsPublic(n) || hiddenNews(n) || n.grp === "vat") return;
-        put({ t: "n", title: n.title, ex: String(n.ex || "").replace(/\s+/g, " ").trim(), img: n.img, date: n.date, link: n.link, al: ["koash", "mitro", "ugo"].includes(n.grp) && !/bota|patr/i.test(n.src_id || ""),
-          src: NEWS_SRC[n.src] || n.src_name || n.src || "", n, open: () => { Reader.add([n]); openSite(n.link); } });
-      });
+      // Kreu shfaq shkrimet e redaksisë, jo kopjet e furnizimeve të jashtme.
       {
         // kanalet shqiptare (Kisha jonë) dalin të parat te faqet dhe zënë vend të rregullt te «Të gjitha»
         const ALB_KEYS = new Set(["radio", "koash", "korce", "korce2", "elbasan", "muzika", "kori", "amerike", "alb_orth", "alb_caca", "alb_korce", "alb_dimroci"]);
