@@ -353,6 +353,11 @@ def main():
         rep.append(f"botime të reja {inbox(doc['posts'])}")
     except Exception as e:
         rep.append(f"dosja GABIM ({e})")
+    # Ky Reel nuk mund të luhet brenda aplikacionit; mos e rikthe gjatë sinkronizimit.
+    doc["posts"] = [p for p in doc["posts"]
+                    if p.get("id") != "fb_1177913941863877"
+                    and str(p.get("link") or "").split("?")[0].rstrip("/")
+                    != "https://www.facebook.com/reel/1208290048436450"]
     doc["posts"] = dedupe_posts(doc["posts"])[:200]
     doc["updated"] = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
     __import__("merr_lajmet").scrub_hidden(doc)
