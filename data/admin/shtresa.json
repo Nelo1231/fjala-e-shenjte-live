@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-17T16:51:49.684Z",
+ "updated": "2026-12-17T22:58:02.405Z",
  "lajme": [
   {
    "data": "2026-12-17",
@@ -1206,6 +1206,54 @@
     "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxrna7bzfo9d.jpg",
     "dita": "2026-12-17",
     "shenjtori": "Shën Dionisi i Zakinthit"
+   },
+   {
+    "id": "ik20261218-01-sevastiani-dikarev",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/7/7f/Sebastian_by_M.Dikarev_%28Muz.ist.relig%29.jpg",
+    "dita": "2026-12-18",
+    "shenjtori": "Shën Sevastiani · Ikonë e minesë",
+    "source": "https://commons.wikimedia.org/wiki/File:Sebastian_by_M.Dikarev_(Muz.ist.relig).jpg",
+    "author": "Mihail Ivanoviç Dikarev · vitet 1880–1890 · Muzeu i Historisë së Fesë",
+    "license": "Public domain",
+    "ditaVjetore": "12-18",
+    "saintId": "sevastiani-dhe-shoqeria-e-tij-ne-rome",
+    "_nga": "2026-12-17T22:58:02.405Z"
+   },
+   {
+    "id": "ik20261218-02-sevastiani-dionisiu",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/2/2e/Athonite_Fresco_of_the_Martyrdom_of_Saint_Sebastian.jpg",
+    "dita": "2026-12-18",
+    "shenjtori": "Shën Sevastiani · Afresku i Dionisiut",
+    "source": "https://commons.wikimedia.org/wiki/File:Athonite_Fresco_of_the_Martyrdom_of_Saint_Sebastian.jpg",
+    "author": "Piktor i panjohur · Manastiri i Dionisiut, Mali i Shenjtë · 1547",
+    "license": "Public domain",
+    "ditaVjetore": "12-18",
+    "saintId": "sevastiani-dhe-shoqeria-e-tij-ne-rome",
+    "_nga": "2026-12-17T22:58:02.405Z"
+   },
+   {
+    "id": "ik20261218-03-sevastiani-varlaam",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/6/66/Fragkos_Katelanos_Saint_Sebastian.png",
+    "dita": "2026-12-18",
+    "shenjtori": "Shën Sevastiani · Afresku i Varlaamit",
+    "source": "https://commons.wikimedia.org/wiki/File:Fragkos_Katelanos_Saint_Sebastian.png",
+    "author": "Frangos Katelanos · Manastiri i Varlaamit, Meteora · 1566; riprodhimi: Tzim78",
+    "license": "Public domain",
+    "ditaVjetore": "12-18",
+    "saintId": "sevastiani-dhe-shoqeria-e-tij-ne-rome",
+    "_nga": "2026-12-17T22:58:02.405Z"
+   },
+   {
+    "id": "ik20261218-04-simeoni-verhotures",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/0/02/Saint_Simeon_of_Verkhoturye.jpg",
+    "dita": "2026-12-18",
+    "shenjtori": "Shën Simeoni i Verhoturës · Në lutje para Shpëtimtarit",
+    "source": "https://commons.wikimedia.org/wiki/File:Saint_Simeon_of_Verkhoturye.jpg",
+    "author": "Ikonograf i panjohur · Manastiri i Shën Nikollës, Verhoturë · 1903",
+    "license": "Public domain",
+    "ditaVjetore": "12-18",
+    "saintId": "shen-simeoni-i-verhotures-fisniku-qe-u-be-lypes",
+    "_nga": "2026-12-17T22:58:02.405Z"
    }
   ],
   "order": {
@@ -1297,6 +1345,12 @@
     "ik20271217-04-dionisi",
     "ik20271217-05-paisi",
     "ik20271217-06-avakumi"
+   ],
+   "2026-12-18": [
+    "ik20261218-01-sevastiani-dikarev",
+    "ik20261218-02-sevastiani-dionisiu",
+    "ik20261218-03-sevastiani-varlaam",
+    "ik20261218-04-simeoni-verhotures"
    ]
   },
   "hide": [
