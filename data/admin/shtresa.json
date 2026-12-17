@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": "2026-12-17T11:59:41.316Z",
+  "updated": "2026-12-17T12:07:54.838Z",
   "lajme": [
     {
       "id": "red-20261217-elbasan-perkujtimi-visarion-xhuvani",
@@ -1042,6 +1042,75 @@
         "ditaVjetore": "12-17",
         "_nga": "2027-12-16T23:00:00.000Z",
         "saintId": "dhjaku-avakumi-qe-qeshi-perballe-vdekjes"
+      },
+      {
+        "id": "ik20261217-07-daniel-kizhi",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Daniel-prophet.jpg",
+        "dita": "2026-12-17",
+        "shenjtori": "Profeti Daniel · Ikonostasi i Kizhit",
+        "source": "https://commons.wikimedia.org/wiki/File:Daniel-prophet.jpg",
+        "author": "Ikonograf i panjohur · çereku i parë i shek. XVIII · Kizhi",
+        "license": "Public domain",
+        "ditaVjetore": "12-17",
+        "saintId": "profeti-danieli-dhe-tre-djemte-ne-furre"
+      },
+      {
+        "id": "ik20261217-08-daniel-tempera",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Icon_of_Daniel_%2817th_c.%2C_Russia%2C_priv._coll.%29.jpg",
+        "dita": "2026-12-17",
+        "shenjtori": "Profeti Daniel · Ikonë e shek. XVII",
+        "source": "https://commons.wikimedia.org/wiki/File:Icon_of_Daniel_(17th_c.%2C_Russia%2C_priv._coll.).jpg",
+        "author": "Ikonograf i panjohur · temperë në dru · koleksion privat",
+        "license": "Public domain",
+        "ditaVjetore": "12-17",
+        "saintId": "profeti-danieli-dhe-tre-djemte-ne-furre"
+      },
+      {
+        "id": "ik20261217-09-daniel-novgorod",
+        "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Daniel_in_the_lions%27_den_icon.jpg/960px-Daniel_in_the_lions%27_den_icon.jpg",
+        "dita": "2026-12-17",
+        "shenjtori": "Profeti Daniel në gropën e luanëve · Novgorod",
+        "source": "https://commons.wikimedia.org/wiki/File:Daniel_in_the_lions'_den_icon.jpg",
+        "author": "Ikonograf i panjohur · shek. XVI · Muzeu i Novgorodit",
+        "license": "Public domain",
+        "ditaVjetore": "12-17",
+        "saintId": "profeti-danieli-dhe-tre-djemte-ne-furre"
+      },
+      {
+        "id": "ik20271217-07-daniel-kizhi",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/d/d9/Daniel-prophet.jpg",
+        "dita": "2027-12-17",
+        "shenjtori": "Profeti Daniel · Ikonostasi i Kizhit",
+        "source": "https://commons.wikimedia.org/wiki/File:Daniel-prophet.jpg",
+        "author": "Ikonograf i panjohur · çereku i parë i shek. XVIII · Kizhi",
+        "license": "Public domain",
+        "ditaVjetore": "12-17",
+        "saintId": "profeti-danieli-dhe-tre-djemte-ne-furre",
+        "_nga": "2027-12-16T23:00:00.000Z"
+      },
+      {
+        "id": "ik20271217-08-daniel-tempera",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/c/c0/Icon_of_Daniel_%2817th_c.%2C_Russia%2C_priv._coll.%29.jpg",
+        "dita": "2027-12-17",
+        "shenjtori": "Profeti Daniel · Ikonë e shek. XVII",
+        "source": "https://commons.wikimedia.org/wiki/File:Icon_of_Daniel_(17th_c.%2C_Russia%2C_priv._coll.).jpg",
+        "author": "Ikonograf i panjohur · temperë në dru · koleksion privat",
+        "license": "Public domain",
+        "ditaVjetore": "12-17",
+        "saintId": "profeti-danieli-dhe-tre-djemte-ne-furre",
+        "_nga": "2027-12-16T23:00:00.000Z"
+      },
+      {
+        "id": "ik20271217-09-daniel-novgorod",
+        "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Daniel_in_the_lions%27_den_icon.jpg/960px-Daniel_in_the_lions%27_den_icon.jpg",
+        "dita": "2027-12-17",
+        "shenjtori": "Profeti Daniel në gropën e luanëve · Novgorod",
+        "source": "https://commons.wikimedia.org/wiki/File:Daniel_in_the_lions'_den_icon.jpg",
+        "author": "Ikonograf i panjohur · shek. XVI · Muzeu i Novgorodit",
+        "license": "Public domain",
+        "ditaVjetore": "12-17",
+        "saintId": "profeti-danieli-dhe-tre-djemte-ne-furre",
+        "_nga": "2027-12-16T23:00:00.000Z"
       }
     ],
     "order": {
@@ -1114,6 +1183,9 @@
       "2026-12-17": [
         "ik20261217-01-danieli-tre-djemte",
         "ik20261217-02-profeti-daniel",
+        "ik20261217-07-daniel-kizhi",
+        "ik20261217-08-daniel-tempera",
+        "ik20261217-09-daniel-novgorod",
         "ik20261217-03-tre-djemte",
         "ik20261217-04-dionisi",
         "ik20261217-05-paisi",
@@ -1122,6 +1194,9 @@
       "2027-12-17": [
         "ik20271217-01-danieli-tre-djemte",
         "ik20271217-02-profeti-daniel",
+        "ik20271217-07-daniel-kizhi",
+        "ik20271217-08-daniel-tempera",
+        "ik20271217-09-daniel-novgorod",
         "ik20271217-03-tre-djemte",
         "ik20271217-04-dionisi",
         "ik20271217-05-paisi",
