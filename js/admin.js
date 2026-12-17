@@ -329,7 +329,16 @@
   }
   function artHtml(a, extra) {
     const img = a.foto ? imgUrl(a.foto) : "", b = artBody(a.teksti, a.id === "red-20261215-simpoziumi-elefteri-vlore"), srcT = b.src || String(a.burimi || "").trim(), url = /^https?:\/\//i.test(a.urlBurimi || "") ? a.urlBurimi : "";
-    return `<article class="article adm-art">${img ? `<div class="art-hero" style="background-image:url('${esc(img)}')"></div>` : ""}${a.fotoKredi ? `<p class="adm-credit">${esc(a.fotoKredi)}</p>` : ""}
+    const credit = String(a.fotoKredi || "").trim();
+    const validCommons = /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/i.test(a.fotoBurimi || "");
+    const validLicense = /^https:\/\/creativecommons\.org\/licenses\/[a-z-]+\/[0-9.]+\/$/i.test(a.fotoLicenca || "");
+    const license = validLicense ? credit.match(/CC [A-Z-]+ [0-9.]+/) : null;
+    let creditHtml = validCommons ? `<a href="${esc(a.fotoBurimi)}" target="_blank" rel="noopener noreferrer">${esc(credit)}</a>` : esc(credit);
+    if (license && validCommons) {
+      const i = license.index;
+      creditHtml = `<a href="${esc(a.fotoBurimi)}" target="_blank" rel="noopener noreferrer">${esc(credit.slice(0, i).trimEnd().replace(/\($/, "").trimEnd())}</a> · <a href="${esc(a.fotoLicenca)}" rel="license noopener noreferrer" target="_blank">${esc(license[0])}</a>`;
+    }
+    return `<article class="article adm-art">${img ? `<div class="art-hero" style="background-image:url('${esc(img)}')"></div>` : ""}${credit ? `<p class="adm-credit">${creditHtml}</p>` : ""}
       <p class="news-date">${esc(fmtDate(a.nga || a.data || a.at))}</p><h1 class="art-title">${esc(a.titulli || "")}</h1>
       <div class="art-body" lang="sq">${b.html}</div>
       ${(a.fotot || []).length ? `<div class="art-gal">${a.fotot.map((f) => `<figure class="art-fig"><img src="${esc(imgUrl(f))}" alt="" loading="lazy" decoding="async"></figure>`).join("")}</div>` : ""}
