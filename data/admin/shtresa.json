@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": "2026-12-17T08:56:35.532Z",
+  "updated": "2026-12-17T11:54:06.696Z",
   "lajme": [
     {
       "id": "red-20261217-elbasan-perkujtimi-visarion-xhuvani",
@@ -904,6 +904,132 @@
         "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxpv5hc7z3yw.jpg",
         "dita": "2026-12-16",
         "shenjtori": "Shën Modesti"
+      },
+      {
+        "id": "ik20261217-01-danieli-tre-djemte",
+        "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Adrianoupolitis_Konstantinos_-_The_story_of_Daniel_and_the_Three_Youths_in_the_Fiery_Furnace_-_Google_Art_Project.jpg/960px-Adrianoupolitis_Konstantinos_-_The_story_of_Daniel_and_the_Three_Youths_in_the_Fiery_Furnace_-_Google_Art_Project.jpg",
+        "dita": "2026-12-17",
+        "shenjtori": "Profeti Daniel dhe Tre Djemtë",
+        "source": "https://commons.wikimedia.org/wiki/File:Adrianoupolitis_Konstantinos_-_The_story_of_Daniel_and_the_Three_Youths_in_the_Fiery_Furnace_-_Google_Art_Project.jpg",
+        "author": "Konstantinos Adrianoupolitis · Muzeu Benaki",
+        "license": "Public domain",
+        "ditaVjetore": "12-17"
+      },
+      {
+        "id": "ik20261217-02-profeti-daniel",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Icon_daniel.jpeg",
+        "dita": "2026-12-17",
+        "shenjtori": "Profeti Daniel",
+        "source": "https://commons.wikimedia.org/wiki/File:Icon_daniel.jpeg",
+        "author": "Ikonograf i panjohur · shek. XVII",
+        "license": "Public domain",
+        "ditaVjetore": "12-17"
+      },
+      {
+        "id": "ik20261217-03-tre-djemte",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Shadrach%2C_Meshach%2C_and_Abednego_icon.jpg",
+        "dita": "2026-12-17",
+        "shenjtori": "Tre Djemtë: Anania, Azaria dhe Misaeli",
+        "source": "https://commons.wikimedia.org/wiki/File:Shadrach,_Meshach,_and_Abednego_icon.jpg",
+        "author": "Ikonograf i panjohur · shek. XVI",
+        "license": "Public domain",
+        "ditaVjetore": "12-17"
+      },
+      {
+        "id": "ik20261217-04-dionisi",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Saint_Dionysius_of_Zakynthos.jpg",
+        "dita": "2026-12-17",
+        "shenjtori": "Shën Dionisi i Zakinthit",
+        "source": "https://commons.wikimedia.org/wiki/File:Saint_Dionysius_of_Zakynthos.jpg",
+        "author": "Moralmonke · foto nga Kisha e Shën Anargjirëve, Rochester",
+        "license": "CC BY-SA 4.0",
+        "ditaVjetore": "12-17"
+      },
+      {
+        "id": "ik20261217-05-paisi",
+        "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Freska_svetog_mu%C4%8Denika_igunama_Pajsija%2C_freska_u_Vavedenju.JPG/960px-Freska_svetog_mu%C4%8Denika_igunama_Pajsija%2C_freska_u_Vavedenju.JPG",
+        "dita": "2026-12-17",
+        "shenjtori": "Shën Paisi i Tërnavës",
+        "source": "https://commons.wikimedia.org/wiki/File:Freska_svetog_mučenika_igunama_Pajsija,_freska_u_Vavedenju.JPG",
+        "author": "Andrija1234567 · afresk nga Vavedenja",
+        "license": "GFDL",
+        "ditaVjetore": "12-17"
+      },
+      {
+        "id": "ik20261217-06-avakumi",
+        "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Freska_svetog_mu%C4%8Denika_%C4%91akona_Avakuma%2C_freska_u_Vavedenju.JPG/960px-Freska_svetog_mu%C4%8Denika_%C4%91akona_Avakuma%2C_freska_u_Vavedenju.JPG",
+        "dita": "2026-12-17",
+        "shenjtori": "Dhjaku i shenjtë Avakum",
+        "source": "https://commons.wikimedia.org/wiki/File:Freska_svetog_mučenika_đakona_Avakuma,_freska_u_Vavedenju.JPG",
+        "author": "Andrija1234567 · afresk nga Vavedenja",
+        "license": "GFDL",
+        "ditaVjetore": "12-17"
+      },
+      {
+        "id": "ik20271217-01-danieli-tre-djemte",
+        "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Adrianoupolitis_Konstantinos_-_The_story_of_Daniel_and_the_Three_Youths_in_the_Fiery_Furnace_-_Google_Art_Project.jpg/960px-Adrianoupolitis_Konstantinos_-_The_story_of_Daniel_and_the_Three_Youths_in_the_Fiery_Furnace_-_Google_Art_Project.jpg",
+        "dita": "2027-12-17",
+        "shenjtori": "Profeti Daniel dhe Tre Djemtë",
+        "source": "https://commons.wikimedia.org/wiki/File:Adrianoupolitis_Konstantinos_-_The_story_of_Daniel_and_the_Three_Youths_in_the_Fiery_Furnace_-_Google_Art_Project.jpg",
+        "author": "Konstantinos Adrianoupolitis · Muzeu Benaki",
+        "license": "Public domain",
+        "ditaVjetore": "12-17",
+        "_nga": "2027-12-16T23:00:00.000Z"
+      },
+      {
+        "id": "ik20271217-02-profeti-daniel",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Icon_daniel.jpeg",
+        "dita": "2027-12-17",
+        "shenjtori": "Profeti Daniel",
+        "source": "https://commons.wikimedia.org/wiki/File:Icon_daniel.jpeg",
+        "author": "Ikonograf i panjohur · shek. XVII",
+        "license": "Public domain",
+        "ditaVjetore": "12-17",
+        "_nga": "2027-12-16T23:00:00.000Z"
+      },
+      {
+        "id": "ik20271217-03-tre-djemte",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Shadrach%2C_Meshach%2C_and_Abednego_icon.jpg",
+        "dita": "2027-12-17",
+        "shenjtori": "Tre Djemtë: Anania, Azaria dhe Misaeli",
+        "source": "https://commons.wikimedia.org/wiki/File:Shadrach,_Meshach,_and_Abednego_icon.jpg",
+        "author": "Ikonograf i panjohur · shek. XVI",
+        "license": "Public domain",
+        "ditaVjetore": "12-17",
+        "_nga": "2027-12-16T23:00:00.000Z"
+      },
+      {
+        "id": "ik20271217-04-dionisi",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/e/e4/Saint_Dionysius_of_Zakynthos.jpg",
+        "dita": "2027-12-17",
+        "shenjtori": "Shën Dionisi i Zakinthit",
+        "source": "https://commons.wikimedia.org/wiki/File:Saint_Dionysius_of_Zakynthos.jpg",
+        "author": "Moralmonke · foto nga Kisha e Shën Anargjirëve, Rochester",
+        "license": "CC BY-SA 4.0",
+        "ditaVjetore": "12-17",
+        "_nga": "2027-12-16T23:00:00.000Z"
+      },
+      {
+        "id": "ik20271217-05-paisi",
+        "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Freska_svetog_mu%C4%8Denika_igunama_Pajsija%2C_freska_u_Vavedenju.JPG/960px-Freska_svetog_mu%C4%8Denika_igunama_Pajsija%2C_freska_u_Vavedenju.JPG",
+        "dita": "2027-12-17",
+        "shenjtori": "Shën Paisi i Tërnavës",
+        "source": "https://commons.wikimedia.org/wiki/File:Freska_svetog_mučenika_igunama_Pajsija,_freska_u_Vavedenju.JPG",
+        "author": "Andrija1234567 · afresk nga Vavedenja",
+        "license": "GFDL",
+        "ditaVjetore": "12-17",
+        "_nga": "2027-12-16T23:00:00.000Z"
+      },
+      {
+        "id": "ik20271217-06-avakumi",
+        "file": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Freska_svetog_mu%C4%8Denika_%C4%91akona_Avakuma%2C_freska_u_Vavedenju.JPG/960px-Freska_svetog_mu%C4%8Denika_%C4%91akona_Avakuma%2C_freska_u_Vavedenju.JPG",
+        "dita": "2027-12-17",
+        "shenjtori": "Dhjaku i shenjtë Avakum",
+        "source": "https://commons.wikimedia.org/wiki/File:Freska_svetog_mučenika_đakona_Avakuma,_freska_u_Vavedenju.JPG",
+        "author": "Andrija1234567 · afresk nga Vavedenja",
+        "license": "GFDL",
+        "ditaVjetore": "12-17",
+        "_nga": "2027-12-16T23:00:00.000Z"
       }
     ],
     "order": {
@@ -972,6 +1098,22 @@
       ],
       "2026-12-16": [
         "ikmxpv5hceifyr"
+      ],
+      "2026-12-17": [
+        "ik20261217-01-danieli-tre-djemte",
+        "ik20261217-02-profeti-daniel",
+        "ik20261217-03-tre-djemte",
+        "ik20261217-04-dionisi",
+        "ik20261217-05-paisi",
+        "ik20261217-06-avakumi"
+      ],
+      "2027-12-17": [
+        "ik20271217-01-danieli-tre-djemte",
+        "ik20271217-02-profeti-daniel",
+        "ik20271217-03-tre-djemte",
+        "ik20271217-04-dionisi",
+        "ik20271217-05-paisi",
+        "ik20271217-06-avakumi"
       ]
     },
     "hide": [
