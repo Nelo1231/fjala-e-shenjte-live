@@ -3843,7 +3843,7 @@ function pickPhoto(it) {
     return `
       <div class="tc3 td-flow">
       <section class="today-card td-tile td-hero">
-        <a class="td-date" href="#/kalendari" aria-label="Kalendari Kishtar"><span>${W[d.getDay()]}</span><b>${d.getDate()}</b><span>${M[d.getMonth()]}</span></a>
+        <a class="td-date" href="#/kalendar-lexo" aria-label="Shfleto kalendarin kishtar"><span>${W[d.getDay()]}</span><b>${d.getDate()}</b><span>${M[d.getMonth()]}</span></a>
         <p class="eyebrow td-eye">Sot në Kishë</p>
         <a class="tc-ics td-kiot" href="#/ikona" aria-label="Ikona e ditës"></a>
         <h2 class="today-title">${esc(t.title || "")}</h2>
@@ -3927,7 +3927,7 @@ function pickPhoto(it) {
   }
   // Kur teksti i gjetur nuk është ai i referencës së Tipikosë (ose mungon), vendoset teksti i KOASh varg pas vargu,
   // që të përputhet me zërin; kur përputhet, mbetet teksti i Ungjillorit.
-  async function officialVerses(list, which, kind, head, exactGospel) {
+  async function officialVerses(list, which, kind, head, exactGospel, link = `#/dita/${which}`) {
     const book = (code) => (BIBLE_BOOKS.find((b) => b[0] === code) || [])[1] || "";
     for (const [k, r] of list.entries()) {
       if (exactGospel && r.verifiedTipikon) continue;
@@ -3950,7 +3950,7 @@ function pickPhoto(it) {
       $$(".verse[data-o]", div).forEach((el) => el.addEventListener("click", (e) => {
         e.stopPropagation();
         const x = vs[+el.dataset.o];
-        VerseSheet.open({ kind, id: `dita:${which}:${x.code}:${x.c}:${x.v}`, text: x.t, ref: `${book(x.code)} ${x.c}:${x.v}`, link: `#/dita/${which}` }, el);
+        VerseSheet.open({ kind, id: `dita:${which}:${x.code}:${x.c}:${x.v}`, text: x.t, ref: `${book(x.code)} ${x.c}:${x.v}`, link }, el);
       }));
     }
   }
@@ -4019,7 +4019,7 @@ function pickPhoto(it) {
     return mg ? [mg, ...list.map((r) => Object.assign({}, r, { desc: "i Liturgjisë · " + r.desc.replace(/^i\s+/, "") }))] : list;
   }
 
-  async function viewDay(which) {
+  async function viewDay(which, iso) {
     if (which === "jerontikon") {
       setNav("lexo");
       const g = await geronToday().catch(() => null);
@@ -4033,16 +4033,22 @@ function pickPhoto(it) {
       enter(mainPane); setMode("read"); mainPane.scrollTop = 0;
       return;
     }
-    const d = new Date(), exactGospel = which === "ungjilli" && decemberTypikonDay(d);
+    const dated = !!iso, d = dated ? calendarIso(iso) : new Date();
+    if (!d || dated && !["apostulli", "ungjilli"].includes(which)) { navReplace("#/kalendar-lexo"); return; }
+    const back = dated ? calendarDateLink(d, true) : "#/lexo";
+    const readingLink = `#/dita/${which}${dated ? "/" + iso : ""}`;
+    const requestedHash = location.hash;
+    const exactGospel = which === "ungjilli" && decemberTypikonDay(d);
     const lx = which === "apostulli" || which === "ungjilli" ? await tipikonReadings(d) : null;
     const list = lx ? (which === "apostulli" ? lx.apostle : await dayGospels(d, lx.gospel)) : [];
-    const t = exactGospel ? null : (Today.data || (list.some((r) => r.item) ? null : await Today.load()));
+    const t = dated || exactGospel ? null : (Today.data || (list.some((r) => r.item) ? null : await Today.load()));
+    if (dated && requestedHash !== location.hash) return;
     setNav("lexo");
-    if (list.length && (exactGospel || list.some((r) => r.item) || navigator.onLine)) {
+    if (list.length && (dated || exactGospel || list.some((r) => r.item) || navigator.onLine)) {
       const api = t ? (which === "apostulli" ? t.epistle : t.gospel) : null;
       const kind = which === "apostulli" ? "apostulli" : "ungjilli";
       const word = which === "apostulli" ? "Apostulli" : "Ungjilli";
-      mainPane.innerHTML = `<header class="page-head"><a class="back-btn" href="#/lexo" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${esc(lx.title || "")}</h2></header>
+      mainPane.innerHTML = `<header class="page-head"><a class="back-btn" href="${back}" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${esc(dated ? fmtDay(iso, true) : lx.title || "")}</h2></header>
         <article class="reader"><h2 class="reading-title">${word} i ditës</h2>
         ${list.map((r, k) => `<section class="lx-read" data-k="${k}">
           <p class="eyebrow">${esc(capFirst(word.toLowerCase() + " " + r.desc))}</p>
@@ -4057,13 +4063,17 @@ function pickPhoto(it) {
         if (el.dataset.api != null) { const v = api.verses[+el.dataset.api]; return VerseSheet.open({ kind, id: `dita:${which}:${v.c}:${v.v}`, text: v.t, ref: `${api.book} ${v.c}:${v.v}`, link: `#/dita/${which}` }, el); }
         // pasazhi është një i tërë: prekja, pëlqimi dhe ndarja marrin gjithë leximin, jo një copë të tij
         const r = list[+el.dataset.k];
-        VerseSheet.open({ kind, id: `tip:${which}:${dkey(new Date())}:${el.dataset.k}`, text: r.item.v.join(" "), ref: r.ref, link: `#/dita/${which}` }, el);
+        VerseSheet.open({ kind, id: `tip:${which}:${dkey(d)}:${el.dataset.k}`, text: r.item.v.join(" "), ref: r.ref, link: readingLink }, el);
       }));
       enter(mainPane);
       setMode("read");
       mainPane.scrollTop = 0;
-      officialVerses(list, which, kind, mainPane.firstElementChild, exactGospel);
+      officialVerses(list, which, kind, mainPane.firstElementChild, exactGospel, readingLink);
       return;
+    }
+    if (dated) {
+      mainPane.innerHTML = `<header class="page-head"><a class="back-btn" href="${back}" aria-label="Kthehu">${icon("back")}</a><h2>${esc(fmtDay(iso, true))}</h2></header><div class="empty"><h3>Ky lexim nuk është i disponueshëm për datën e zgjedhur</h3></div>`;
+      setMode("read"); mainPane.scrollTop = 0; return;
     }
     if (exactGospel) { mainPane.innerHTML = `<div class="empty">${icon("calendar")}<h3>Referenca e Tipikosë nuk u ngarkua</h3><a class="btn" href="#/tipikoja-ditet">Hap Tipikonë</a></div>`; setMode("read"); return; }
     if (!t) { mainPane.innerHTML = `<div class="empty">${icon("calendar")}<h3>Pa internet</h3><p>Leximet e ditës shfaqen kur ka internet.</p></div>`; setMode("read"); return; }
@@ -6365,13 +6375,12 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     try { if (window.FSAndroid && FSAndroid.setSecure) FSAndroid.setSecure(!authorOK() && (icvOpen > 0 || /^#\/ikona/.test(location.hash))); } catch (e) { /* */ }
   }
   // shikuesi në ekran të plotë: vetëm ikonat e një dite; në fund → faqja me datat
-  async function iconViewer(dayKey) {
+  async function iconViewer(dayKey, curated, start = 0) {
     const mm = dayKey.slice(5, 7);
-    const { groups } = await monthIcons(mm);
-    const seq = groups[dayKey] || [];
+    const seq = curated || (await monthIcons(mm)).groups[dayKey] || [];
     if (!seq.length) return;
     const today = isoDay2(new Date());
-    let i = 0, turn = 0;
+    let i = Math.max(0, Math.min(start, seq.length - 1)), turn = 0;
     const el = document.createElement("div");
     el.className = "icv";
     el.innerHTML = `<div class="icv-bg"></div><div class="icv-card"><div class="icv-img"></div><span class="icv-spin"></span></div>
@@ -6418,7 +6427,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       if (!el.dataset.cl) { el.dataset.cl = "1"; icvOpen = Math.max(0, icvOpen - 1); secureSync(); }
       el.classList.remove("open");
       setTimeout(() => { el.remove(); freeIcons(); }, 190);
-      if (toDates) navGo("#/ikona/datat/" + mm);
+      if (toDates && !curated) navGo("#/ikona/datat/" + mm);
     };
     requestAnimationFrame(() => el.classList.add("open"));
     show(false);
@@ -14391,11 +14400,37 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   }
   new MutationObserver((ms) => { for (const m of ms) m.addedNodes.forEach(fullWalk); }).observe(document.body, { childList: true, subtree: true });
   fullWalk(document.body);
-  async function viewCalendar(mStr, dStr) {
+  function calendarIso(iso) {
+    const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(iso || "");
+    if (!m) return null;
+    const d = new Date(+m[1], +m[2] - 1, +m[3], 12);
+    return isoDay2(d) === iso ? d : null;
+  }
+  const calendarDateLink = (d, jump = false) => "#/kalendar-lexo/" + isoDay2(d) + (jump ? "/dita" : "");
+  function calendarPaintIcons() {
+    const host = document.getElementById("calVerifiedIcons");
+    if (!host) return;
+    const day = host.dataset.day, items = window.FSAdmin?.calendarIcons?.(day) || [];
+    host.hidden = !items.length;
+    host.innerHTML = items.length ? `<h3>Ikonat e ditës</h3><div class="cal-verified-grid">${items.slice(0, 4).map((x, i) => `<button type="button" data-calpic="${i}"><img src="${esc(iconUrl(x.file))}" alt="" loading="lazy" decoding="async"><span>${esc(x.shenjtori || "Ikonë")}</span></button>`).join("")}</div>${items.length > 4 ? `<button type="button" class="btn" data-calpic="0">Shiko të gjitha · ${items.length}</button>` : ""}` : "";
+    host.onclick = e => {
+      const b = e.target.closest("[data-calpic]");
+      if (b) iconViewer(day, items, +b.dataset.calpic);
+    };
+  }
+  addEventListener("fs-ikonat", calendarPaintIcons);
+  async function viewCalendar(mStr, dStr, fromLexo = false, jump = false) {
+    const route = location.hash;
     await Promise.all([load("kalendari"), load("tipikoja")]);
-    const now = new Date();
-    const y = 2026, mo = mStr ? +mStr - 1 : now.getFullYear() === y ? now.getMonth() : 10;
-    const dd = dStr ? +dStr : (now.getMonth() === mo ? now.getDate() : 1);
+    if (route !== location.hash) return;
+    const now = new Date(), y = fromLexo ? (+data.tipikoja?.year || 2026) : 2026;
+    const last = new Date(y, 11, 31, 12), first = new Date(y, 0, 1, 12);
+    const base = now.getFullYear() === y ? now : now < first ? first : last;
+    const requested = fromLexo ? calendarIso(mStr) : null;
+    const picked = requested?.getFullYear() === y ? requested : base;
+    const mo = fromLexo ? picked.getMonth() : mStr ? +mStr - 1 : now.getFullYear() === y ? now.getMonth() : 10;
+    const dd = fromLexo ? picked.getDate() : dStr ? +dStr : (now.getMonth() === mo ? now.getDate() : 1);
+    const link = (month, day, scroll = false) => fromLexo ? calendarDateLink(new Date(y, month, day, 12), scroll) : `#/kalendari/${month + 1}/${day}`;
     const date = new Date(y, mo, dd);
     const f = Fast.info(date), kd = calDay(date);
     const sec = data.tipikoja && data.tipikoja.sections[mo];
@@ -14409,19 +14444,24 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     for (let k = 1; k <= days; k++) {
       const dt = new Date(y, mo, k), fi = Fast.info(dt), it2 = sec ? sec.items.find((x) => parseInt(x.title, 10) === k) : null;
       const l2 = litDay(fi, it2), today = dt.toDateString() === now.toDateString();
-      cells.push(`<a href="#/kalendari/${mo + 1}/${k}" class="cal-c${today ? " today" : ""}${k === dd ? " sel" : ""}${fi.level && fi.level.cls !== "free" ? " lv-" + fi.level.cls : ""}${fi.great ? " great" : ""}${dt.getDay() === 0 ? " sun" : ""}"><b>${k}</b>${l2 ? `<i class="cal-x">✝</i>` : ""}</a>`);
+      cells.push(`<a href="${link(mo, k, true)}"${k === dd ? ' aria-current="date"' : ""} class="cal-c${today ? " today" : ""}${k === dd ? " sel" : ""}${fi.level && fi.level.cls !== "free" ? " lv-" + fi.level.cls : ""}${fi.great ? " great" : ""}${dt.getDay() === 0 ? " sun" : ""}"><b>${k}</b>${l2 ? `<i class="cal-x">✝</i>` : ""}</a>`);
     }
     const marks = kd ? [kd.lit ? "✝ Liturgji Hyjnore" : "", kd.f === "#" ? "# Vaj, verë, peshk" : kd.f === "*" ? "* Vaj e verë" : kd.k ? "Ditë kreshme" : "", kd.free ? "Hahen të gjitha" : ""].filter(Boolean) : [];
+    const iso = isoDay2(date), lr = fromLexo ? tipikonRefs(date) : null;
+    const adj = (step) => { const x = new Date(y, mo, dd + step, 12); return x.getFullYear() === y ? calendarDateLink(x, true) : ""; };
+    const entry = (dir, text) => adj(dir) ? `<a class="btn" href="${adj(dir)}">${text}</a>` : `<button type="button" class="btn" disabled>${text}</button>`;
+    const dateBar = fromLexo ? `<div class="cal-date-tools"><a class="btn" href="#/kalendar-lexo">Sot</a><label>Zgjidh datën<input id="calDatePick" type="date" value="${iso}" min="${isoDay2(first)}" max="${isoDay2(last)}"></label></div>${now.getFullYear() !== y ? `<p class="muted">Tipikoja në dispozicion: ${y}.</p>` : ""}` : "";
     listPane.innerHTML = `
-      <header class="page-head"><a class="back-btn" href="#/shpirti" aria-label="Kthehu">${icon("back")}</a><h1>Kalendari</h1>
-        <a class="icon-btn" href="#/viti" aria-label="Rrota e vitit">${pcSvg("ixstar", "ib-pc")}</a>${!mStr || date.toDateString() === now.toDateString() ? "" : `<a class="icon-btn" href="#/kalendari" aria-label="Sot">${icon("calendar")}</a>`}</header>
+      <header class="page-head"><a class="back-btn" href="${fromLexo ? '#/lexo' : '#/shpirti'}" aria-label="Kthehu">${icon("back")}</a><h1>Kalendari</h1>
+        <a class="icon-btn" href="#/viti" aria-label="Rrota e vitit">${pcSvg("ixstar", "ib-pc")}</a>${fromLexo || !mStr || date.toDateString() === now.toDateString() ? "" : `<a class="icon-btn" href="#/kalendari" aria-label="Sot">${icon("calendar")}</a>`}</header>
+      ${dateBar}
       <section class="cal kal-cal">
-        <header class="cal-head">${mo > 0 ? `<a class="icon-btn" href="#/kalendari/${mo}/1" aria-label="Muaji i mëparshëm">${icon("back")}</a>` : "<span></span>"}
-          <h3>${MUAJ[mo]} ${y}</h3>${mo < 11 ? `<a class="icon-btn" href="#/kalendari/${mo + 2}/1" aria-label="Muaji tjetër"><svg style="transform:scaleX(-1)"><use href="#i-back"/></svg></a>` : "<span></span>"}</header>
+        <header class="cal-head">${mo > 0 ? `<a class="icon-btn" href="${link(mo - 1, 1)}" aria-label="Muaji i mëparshëm">${icon("back")}</a>` : "<span></span>"}
+          <h3>${MUAJ[mo]} ${y}</h3>${mo < 11 ? `<a class="icon-btn" href="${link(mo + 1, 1)}" aria-label="Muaji tjetër"><svg style="transform:scaleX(-1)"><use href="#i-back"/></svg></a>` : "<span></span>"}</header>
         <div class="cal-grid">${["H", "M", "M", "E", "P", "Sh", "D"].map((w) => `<span class="cal-w">${w}</span>`).join("")}${cells.join("")}</div>
         <div class="cal-legend"><span><i class="cal-x">✝</i>Liturgji</span><span><i class="lg lv-fish"></i>Peshk</span><span><i class="lg lv-oil"></i>Vaj e verë</span><span><i class="lg lv-strict"></i>Ditë kreshme</span><span><i class="lg lv-dairy"></i>Bulmet</span></div>
       </section>
-      <section class="kal-day${f.great ? " great" : ""}">
+      <section class="kal-day${f.great ? " great" : ""}"${fromLexo ? ' id="calSelectedDay"' : ""}>
         <p class="eyebrow">${["E diel", "E hënë", "E martë", "E mërkurë", "E enjte", "E premte", "E shtunë"][date.getDay()]} · ${dd} ${MUAJ_G[mo]} ${y}</p>
         ${f.feast ? `<h2>${esc(f.feast)}</h2>` : ""}
         ${marks.length ? `<div class="kal-marks">${marks.map((m) => `<span>${esc(m)}</span>`).join("")}</div>` : ""}
@@ -14433,12 +14473,14 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
           ${kd.note ? `<p class="muted">${esc(kd.note)}</p>` : ""}
           ${kd.t ? `<div><small>${icon("music")} Tingulli i javës</small><b>${esc(TONE_FULL[kalTone(kd, date)] || TON[kd.t] || kd.t)}</b>${kd.um ? `<em>Ungjilli Mëngjesor ${esc(kd.um)}</em>` : ""}</div>` : ""}
         </div>` : ""}
+        ${fromLexo ? `<div class="kal-acts cal-reading-links">${lr?.apostle.length ? `<a class="btn" href="#/dita/apostulli/${iso}">${icon("letter")} Lexo Apostullin</a>` : ""}${lr?.gospel.length ? `<a class="btn" href="#/dita/ungjilli/${iso}">${icon("book")} Lexo Ungjillin</a>` : ""}</div>` : ""}
         <div class="kal-acts">
           <a class="btn" href="#/sinaksari/${mo + 1}/${dd}">${icon("calendar")}<span>Sinaksari</span></a>
           ${tit ? `<a class="btn" href="#/tipikoja-ditet/${y}-${String(mo + 1).padStart(2, "0")}-${String(dd).padStart(2, "0")}">${icon("book")}<span>Tipikoja</span></a>` : ""}
           ${date.getDay() === 0 ? `<a class="btn primary" href="#/sherbesa-dites/${y}-${String(mo + 1).padStart(2, "0")}-${String(dd).padStart(2, "0")}/men">${icon("music")}<span>Shërbesat e ditës</span></a>` : ""}
         </div>
       </section>
+      ${fromLexo ? `<section class="kal-day cal-verified" id="calVerifiedIcons" data-day="${iso}" hidden></section><nav class="cal-date-tools cal-day-nav" aria-label="Shfleto ditët">${entry(-1, "‹ Dita e mëparshme")}${entry(1, "Dita tjetër ›")}</nav>` : ""}
       ${tit ? (() => {
         // vetëm butonat e shërbesave në qendër; teksti i secilës hapet kur shtyp butonin
         const bl = tpDayBlocks(data.tipikoja, mo, ti), hs = bl.map((b, i) => [b, i]).filter(([b]) => b.t === "h");
@@ -14452,6 +14494,16 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     enter(listPane);
     mainPane.innerHTML = emptyMain();
     setMode("list");
+    if (fromLexo) {
+      const picker = document.getElementById("calDatePick");
+      picker?.addEventListener("change", () => {
+        const value = calendarIso(picker.value);
+        if (value && value.getFullYear() === y) navGo(calendarDateLink(value, true));
+        else picker.value = iso;
+      });
+      calendarPaintIcons();
+      if (jump) requestAnimationFrame(() => document.getElementById("calSelectedDay")?.scrollIntoView({ block: "start" }));
+    }
     $$(".kal-tip [data-sec]", listPane).forEach((b) => b.tagName === "BUTTON" && b.addEventListener("click", () => {
       const k = b.dataset.sec, open = b.getAttribute("aria-expanded") !== "true";
       $$(".kal-tip button[data-sec]", listPane).forEach((x) => x.setAttribute("aria-expanded", "false"));
@@ -17506,7 +17558,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       app.dataset.view = "read";
       listPane.onclick = null; mainPane.onclick = null;
       const navOf = { monedhat: "pelqyerat", dyqani: "pelqyerat", arritjet: "pelqyerat", medaljet: "pelqyerat", albumi: "pelqyerat", pelqyerat: "pelqyerat", profili: "pelqyerat", shenime: "pelqyerat", kisha: "kisha", lajm: "kisha", postim: parts[1] === "shkolla" ? "kreu" : "kisha", seksion: "kisha", arkiv: "kisha", lajme: "kisha", gazeta: "kisha", mitropolite: "kisha", fanari: "kisha", vatikani: "kisha", gazetat: "kisha", kishat: "kisha", sherbesat: "kisha", biblioteka: "kisha", shkolla: "kisha", "himne-bizantine": "kisha", shpirti: "shpirti", lutja: "shpirti", fjala: "shpirti", emri: "shpirti",
-        noli: "lexo", perleshoret: "lexo", diptiket: "shpirti", viti: "shpirti", pashkalia: "shpirti", mbrojtesi: "shpirti", urime: "shpirti", kuiz: "shpirti", komboskini: "shpirti", rrefimi: "shpirti", autori: "pelqyerat", "autori-admin": "pelqyerat", "autori-programi": "pelqyerat", "autori-permbajtja": "pelqyerat", kanuni: "shpirti", kathizma: "shpirti", shqyrtimi: "shpirti", frymemarrja: "shpirti", edjela: "shpirti", ikona: "shpirti", numerimi: "shpirti", sfida: "shpirti", kungimi: "shpirti", mjekesia: "shpirti", lindja: "shpirti", lavdi: "shpirti", kalendari: "shpirti", cilesimet: "pelqyerat", njoftimet: "pelqyerat", transmetime: "kisha", programi: "kisha", kinema: "lexo" };
+        noli: "lexo", perleshoret: "lexo", diptiket: "shpirti", viti: "shpirti", pashkalia: "shpirti", mbrojtesi: "shpirti", urime: "shpirti", kuiz: "shpirti", komboskini: "shpirti", rrefimi: "shpirti", autori: "pelqyerat", "autori-admin": "pelqyerat", "autori-programi": "pelqyerat", "autori-permbajtja": "pelqyerat", kanuni: "shpirti", kathizma: "shpirti", shqyrtimi: "shpirti", frymemarrja: "shpirti", edjela: "shpirti", ikona: "shpirti", numerimi: "shpirti", sfida: "shpirti", kungimi: "shpirti", mjekesia: "shpirti", lindja: "shpirti", lavdi: "shpirti", kalendari: "shpirti", "kalendar-lexo": "lexo", cilesimet: "pelqyerat", njoftimet: "pelqyerat", transmetime: "kisha", programi: "kisha", kinema: "lexo" };
       // Atlas IX kudo: në telefon një listë titujsh (AxLists: Lojërat, Biblioteka, Gazetat…) nuk hapet kurrë si faqja e vjetër.
       // Edhe kur vjen nga «Kthehu», nga historia ose nga një lidhje: hapet faqja e skedës dhe lista sipër si shtresë.
       {
@@ -17539,6 +17591,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       else if (view === "shenime") { await viewNotes(); mineSeg("shenime"); }
       else if (view === "shpirti") viewSpirit();
       else if (view === "kalendari") await viewCalendar(parts[1], parts[2]);
+      else if (view === "kalendar-lexo") await viewCalendar(parts[1], null, true, parts[2] === "dita");
       else if (view === "edjela") { navReplace(`#/sherbesa-dites/${parts[1] || isoToday()}/${parts[2] || "men"}`); return; }
       else if (view === "sherbesa-dites") await viewSunday(parts[1], parts[2], true);
       else if (view === "kisha") {
@@ -17560,7 +17613,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       else if (view === "rrefimi") viewConfess();
       else if (view === "shqyrtimi") viewExam();
       else if (view === "frymemarrja") viewBreath();
-      else if (view === "dita") await viewDay(parts[1]);
+      else if (view === "dita") await viewDay(parts[1], parts[2]);
       else if (view === "bibla") await viewBible();
       else if (view === "fjala") await viewDraw();
       else if (view === "dcs") await viewDcs();

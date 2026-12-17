@@ -1091,6 +1091,13 @@
     cand.sort((a, b) => rank(a) - rank(b));
     return imgUrl(cand[0].file);
   }
+  function calendarIcons(day) {
+    const k = cur().ikona || {}, hide = new Set(k.hide || []);
+    const byDay = (k.add || []).filter(x => x && x.saintId && x.dita === day && due(x._nga) && !hide.has(x.id) && !hide.has(x.file) && typeof x.file === "string" && /^https:\/\//i.test(x.file));
+    const order = k.order?.[day] || [];
+    const rank = x => { const i = order.indexOf(x.id); return i < 0 ? Infinity : i; };
+    return byDay.sort((a, b) => rank(a) - rank(b)).map(x => ({ file: imgUrl(x.file), shenjtori: x.shenjtori || "", title: x.shenjtori || "" }));
+  }
   const iconOrder = (dita) => ((cur().ikona || {}).order || {})[dita] || null;
   async function viewIcons(day) {
     const dita = /^\d{4}-\d\d-\d\d$/.test(day) ? day : todayIso();
@@ -1322,7 +1329,7 @@
 
   // lajmet tona për rrjedhën e Kreut (Lajmet): vetëm ato të dukshme, me foto të gatshme
   const feedNews = () => { try { return news().map((a) => Object.assign({}, a, { foto: a.foto ? imgUrl(a.foto) : "", url: LIVE + "#/lajmi/" + encodeURIComponent(a.id) })); } catch (e) { return []; } };
-  window.FSAdmin = Object.freeze({ apply, after, has, view, sync, publish, icons, iconOrder, saintIcon, img: imgUrl, news: feedNews,
+  window.FSAdmin = Object.freeze({ apply, after, has, view, sync, publish, icons, iconOrder, saintIcon, calendarIcons, img: imgUrl, news: feedNews,
     // kartat që autori i ka fshehur (p.sh. «#/lajmi/<id>»): Gazeta i lë jashtë njësoj
     hidden: (r) => !!((cur().karta || {})[r] || {}).hid, get pending() { return ops.length; } });
 })();
