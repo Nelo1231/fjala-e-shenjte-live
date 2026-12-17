@@ -3721,6 +3721,7 @@ function pickPhoto(it) {
     const ro = new ResizeObserver((es) => es.forEach((e) => measure(e.target)));
     const bind = (el) => {
       el._mq = 1; io.observe(el); ro.observe(el);
+      el.addEventListener("td-icons-measure", () => { touch(el); measure(el); });
       el.addEventListener("pointerdown", () => { el._down = true; touch(el); }, { passive: true });
       ["pointerup", "pointercancel", "pointerleave", "touchend"].forEach((e) => el.addEventListener(e, () => { if (el._down) { el._down = false; touch(el); } }, { passive: true }));
       ["wheel", "touchstart", "touchmove", "keydown", "focusin"].forEach((e) => el.addEventListener(e, () => touch(el), { passive: true }));
@@ -3737,7 +3738,7 @@ function pickPhoto(it) {
       if (document.hidden || !live.size) { last = 0; return; }
       live.forEach((el) => {
         if (!el.isConnected) { live.delete(el); return; }
-        if (!el._ok) return;
+        if (!el._ok || !el.classList.contains("auto")) return;
         if (el._down || Date.now() - (el._idle || 0) < IDLE) { el._x = null; return; }
         el._x = (el._x == null ? el.scrollLeft % el._half : el._x) + dt * 0.024;   // ~24 px në sekondë, rrjedhshëm
         if (el._x >= el._half) el._x -= el._half;
@@ -3801,17 +3802,27 @@ function pickPhoto(it) {
   function hydrateSaintStrip(slot) {
     const strip = slot?.querySelector(".td-saints");
     if (!strip) return;
+    const cards = Array.from(strip.querySelectorAll("[data-saint-id]"));
     const day = strip.dataset.saintDay;
-    for (const card of strip.querySelectorAll("[data-saint-id]")) {
-      const face = card.querySelector(".td-sa-img");
+    const files = new Map(cards.filter((card) => !card.hasAttribute("data-clone"))
+      .map((card) => [card.dataset.saintId, window.FSAdmin?.saintIcon?.(day, card.dataset.saintId) || ""]));
+    const count = cards.reduce((n, card) => n + (!card.hasAttribute("data-clone") && !!files.get(card.dataset.saintId) ? 1 : 0), 0);
+    const loop = count > 3;
+    const sig = JSON.stringify([...files]);
+    if (strip.dataset.curated === sig) return;
+    strip.dataset.curated = sig;
+    strip.style.display = count ? "" : "none";
+    strip.classList.toggle("auto", loop);
+    for (const card of cards) {
+      const face = card.querySelector(".td-sa-img"), file = files.get(card.dataset.saintId);
+      const show = !!file && (!card.hasAttribute("data-clone") || loop);
+      card.style.display = show ? "" : "none";
       if (!face) continue;
-      const file = window.FSAdmin?.saintIcon?.(day, card.dataset.saintId) || "";
-      if (face.dataset.curated === file) continue;
-      face.dataset.curated = file;
-      face.style.backgroundImage = file ? "url(" + JSON.stringify(file) + ")" : "";
-      face.classList.toggle("td-sa-none", !file);
-      face.innerHTML = file ? "" : icon("cross");
+      face.style.backgroundImage = show ? "url(" + JSON.stringify(file) + ")" : "";
+      face.classList.remove("td-sa-none");
+      face.innerHTML = "";
     }
+    strip.dispatchEvent(new Event("td-icons-measure"));
   }
 
   function todayCardHtml(t) {
@@ -3839,7 +3850,7 @@ function pickPhoto(it) {
         ${comm.length ? `<p class="today-comm">${comm.map(esc).join(" · ")}</p>` : ""}
         ${t.saints.length ? (() => { const one = (x, j, clone) => `<a class="td-saint" data-saint-id="${esc(saintId(x.link))}"${clone ? ' data-clone aria-hidden="true" tabindex="-1"' : ""} style="--i:${j}" href="${saintReadHref(x, saintLocalDay(t.date)?.key || t.key)}"><span class="td-sa-img td-sa-none">${icon("cross")}</span><span class="td-sa-n">${esc(x.title)}</span></a>`;
           // shenjtorët e ditës vijnë rrotull vetë (si më parë); prekja e ndal, pastaj vazhdon
-          return `<div data-saint-day="${esc(saintLocalDay(t.date)?.key || saintLocalDay(t.key)?.key || isoDay2(d))}" class="td-saints${t.saints.length > 3 ? " today-saints auto" : ""}">${t.saints.map((x, j) => one(x, j)).join("")}${t.saints.length > 3 ? t.saints.map((x, j) => one(x, j, true)).join("") : ""}</div>`; })() : ""}
+          return `<div style="display:none" data-saint-day="${esc(saintLocalDay(t.date)?.key || saintLocalDay(t.key)?.key || isoDay2(d))}" class="td-saints today-saints">${t.saints.map((x, j) => one(x, j)).join("")}${t.saints.length > 3 ? t.saints.map((x, j) => one(x, j, true)).join("") : ""}</div>`; })() : ""}
       </section>
       <section class="today-card td-tile td-word">
         ${gs && gs.verses.length ? `<a class="td-quote" href="#/dita/ungjilli"><q>${esc(shortText(gs.verses.map((v) => v.t).join(" "), 150))}</q><small>${esc(Today.niceDisplay(gs))} · Ungjilli i ditës ›</small></a>` : ""}
