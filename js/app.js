@@ -3797,6 +3797,23 @@ function pickPhoto(it) {
   }
   /* «Sot në Kishë» — rikonceptuar: ikona e ditës në krye si në kiot (me aureolë nga ngjyrat e saj), festa poshtë saj,
      shenjtorët si galeri ikonash me hark, Ungjilli si citat, leximet si triptik, pastaj shërbesat, kreshma dhe historia. */
+  // Kartat marrin vetëm ikonat e kataloguara me ID të shenjtorit, kurrë fotot e furnizimit.
+  function hydrateSaintStrip(slot) {
+    const strip = slot?.querySelector(".td-saints");
+    if (!strip) return;
+    const day = strip.dataset.saintDay;
+    for (const card of strip.querySelectorAll("[data-saint-id]")) {
+      const face = card.querySelector(".td-sa-img");
+      if (!face) continue;
+      const file = window.FSAdmin?.saintIcon?.(day, card.dataset.saintId) || "";
+      if (face.dataset.curated === file) continue;
+      face.dataset.curated = file;
+      face.style.backgroundImage = file ? "url(" + JSON.stringify(file) + ")" : "";
+      face.classList.toggle("td-sa-none", !file);
+      face.innerHTML = file ? "" : icon("cross");
+    }
+  }
+
   function todayCardHtml(t) {
     if (!t) { let fd = ""; try { fd = Fast.info(new Date()).feast || ""; } catch (e) { /* */ } t = { title: fd, saints: [], commemorations: [], epistle: null, gospel: null }; }
     const ep = t.epistle, d = new Date(), gs = decemberTypikonDay(d) ? decemberApiGospel(tipikonRefs(d)?.gospel?.[0], t.gospel) : t.gospel;
@@ -3820,9 +3837,9 @@ function pickPhoto(it) {
         <a class="tc-ics td-kiot" href="#/ikona" aria-label="Ikona e ditës"></a>
         <h2 class="today-title">${esc(t.title || "")}</h2>
         ${comm.length ? `<p class="today-comm">${comm.map(esc).join(" · ")}</p>` : ""}
-        ${t.saints.length ? (() => { const one = (x, j, clone) => `<a class="td-saint"${clone ? ' data-clone aria-hidden="true" tabindex="-1"' : ""} style="--i:${j}" href="${saintReadHref(x, saintLocalDay(t.date)?.key || t.key)}">${x.img ? `<span class="td-sa-img" style="background-image:url('${esc(x.img)}')"></span>` : `<span class="td-sa-img td-sa-none">${icon("cross")}</span>`}<span class="td-sa-n">${esc(x.title)}</span></a>`;
+        ${t.saints.length ? (() => { const one = (x, j, clone) => `<a class="td-saint" data-saint-id="${esc(saintId(x.link))}"${clone ? ' data-clone aria-hidden="true" tabindex="-1"' : ""} style="--i:${j}" href="${saintReadHref(x, saintLocalDay(t.date)?.key || t.key)}"><span class="td-sa-img td-sa-none">${icon("cross")}</span><span class="td-sa-n">${esc(x.title)}</span></a>`;
           // shenjtorët e ditës vijnë rrotull vetë (si më parë); prekja e ndal, pastaj vazhdon
-          return `<div class="td-saints${t.saints.length > 3 ? " today-saints auto" : ""}">${t.saints.map((x, j) => one(x, j)).join("")}${t.saints.length > 3 ? t.saints.map((x, j) => one(x, j, true)).join("") : ""}</div>`; })() : ""}
+          return `<div data-saint-day="${esc(saintLocalDay(t.date)?.key || saintLocalDay(t.key)?.key || isoDay2(d))}" class="td-saints${t.saints.length > 3 ? " today-saints auto" : ""}">${t.saints.map((x, j) => one(x, j)).join("")}${t.saints.length > 3 ? t.saints.map((x, j) => one(x, j, true)).join("") : ""}</div>`; })() : ""}
       </section>
       <section class="today-card td-tile td-word">
         ${gs && gs.verses.length ? `<a class="td-quote" href="#/dita/ungjilli"><q>${esc(shortText(gs.verses.map((v) => v.t).join(" "), 150))}</q><small>${esc(Today.niceDisplay(gs))} · Ungjilli i ditës ›</small></a>` : ""}
@@ -3841,6 +3858,7 @@ function pickPhoto(it) {
      kioti anon pas gishtit; galeria e shenjtorëve fryn atë që është në qendër. */
   function todayFlow(slot) {
     const card = slot && slot.querySelector(".tc3"); if (!card) return;
+    hydrateSaintStrip(slot);
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (!slot._born) { slot._born = 1; if (!calm && !todayFlow.born) { todayFlow.born = 1; card.classList.add("td-birth"); setTimeout(() => card.classList.remove("td-birth"), 1700); } }
     const k = card.querySelector(".td-kiot");
@@ -6259,7 +6277,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   }
   addEventListener("visibilitychange", () => { if (document.hidden) freeIcons(0); else icSync(); });
   addEventListener("online", () => icSync());
-  addEventListener("fs-ikonat", () => icSync());   // shtresa e autorit solli ikona të reja (js/admin.js)
+  addEventListener("fs-ikonat", () => { icSync(); hydrateSaintStrip($("#todaySlot")); });   // shtresa e autorit solli ikona të reja (js/admin.js)
   addEventListener("pagehide", () => freeIcons(0));
   // në nisje: fshi çdo gjurmë të vjetër të ikonave nga cache-t e shfletuesit
   if (window.caches) caches.keys().then((ks) => ks.forEach((k) => caches.open(k).then((c) => c.keys().then((reqs) => reqs.forEach((q) => { if (/ig_|apostujt/.test(q.url)) c.delete(q); }))))).catch(() => {});

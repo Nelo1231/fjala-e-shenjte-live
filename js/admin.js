@@ -1076,6 +1076,21 @@
       return list.concat(adds).filter((im) => all || !hide.has(ikId(im))).map((im) => (all ? Object.assign({}, im, { _hid: hide.has(ikId(im)) }) : im));
     } catch (e) { console.warn("[admin]", e); return list; }
   }
+  function saintIcon(day, id) {
+    if (!/^\d{4}-\d\d-\d\d$/.test(day || "") || !id) return "";
+    const k = cur().ikona || {}, hide = new Set(k.hide || []);
+    const rows = (k.add || []).filter((x) => x && x.saintId === id && due(x._nga) && !hide.has(x.id)
+      && typeof x.file === "string" && /^https:\/\//i.test(x.file));
+    const exact = rows.filter((x) => x.dita === day);
+    const archive = rows.filter((x) => x.dita < day && x.ditaVjetore === day.slice(5))
+      .sort((a, b) => b.dita.localeCompare(a.dita));
+    const cand = exact.length ? exact : archive.filter((x) => x.dita === archive[0].dita);
+    if (!cand.length) return "";
+    const order = k.order?.[cand[0].dita] || [];
+    const rank = (x) => { const i = order.indexOf(x.id); return i < 0 ? Infinity : i; };
+    cand.sort((a, b) => rank(a) - rank(b));
+    return imgUrl(cand[0].file);
+  }
   const iconOrder = (dita) => ((cur().ikona || {}).order || {})[dita] || null;
   async function viewIcons(day) {
     const dita = /^\d{4}-\d\d-\d\d$/.test(day) ? day : todayIso();
@@ -1307,7 +1322,7 @@
 
   // lajmet tona për rrjedhën e Kreut (Lajmet): vetëm ato të dukshme, me foto të gatshme
   const feedNews = () => { try { return news().map((a) => Object.assign({}, a, { foto: a.foto ? imgUrl(a.foto) : "", url: LIVE + "#/lajmi/" + encodeURIComponent(a.id) })); } catch (e) { return []; } };
-  window.FSAdmin = Object.freeze({ apply, after, has, view, sync, publish, icons, iconOrder, img: imgUrl, news: feedNews,
+  window.FSAdmin = Object.freeze({ apply, after, has, view, sync, publish, icons, iconOrder, saintIcon, img: imgUrl, news: feedNews,
     // kartat që autori i ka fshehur (p.sh. «#/lajmi/<id>»): Gazeta i lë jashtë njësoj
     hidden: (r) => !!((cur().karta || {})[r] || {}).hid, get pending() { return ops.length; } });
 })();

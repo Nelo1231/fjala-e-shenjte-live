@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": "2026-12-17T11:54:06.696Z",
+  "updated": "2026-12-17T11:59:41.316Z",
   "lajme": [
     {
       "id": "red-20261217-elbasan-perkujtimi-visarion-xhuvani",
@@ -913,7 +913,8 @@
         "source": "https://commons.wikimedia.org/wiki/File:Adrianoupolitis_Konstantinos_-_The_story_of_Daniel_and_the_Three_Youths_in_the_Fiery_Furnace_-_Google_Art_Project.jpg",
         "author": "Konstantinos Adrianoupolitis · Muzeu Benaki",
         "license": "Public domain",
-        "ditaVjetore": "12-17"
+        "ditaVjetore": "12-17",
+        "saintId": "profeti-danieli-dhe-tre-djemte-ne-furre"
       },
       {
         "id": "ik20261217-02-profeti-daniel",
@@ -923,7 +924,8 @@
         "source": "https://commons.wikimedia.org/wiki/File:Icon_daniel.jpeg",
         "author": "Ikonograf i panjohur · shek. XVII",
         "license": "Public domain",
-        "ditaVjetore": "12-17"
+        "ditaVjetore": "12-17",
+        "saintId": "profeti-danieli-dhe-tre-djemte-ne-furre"
       },
       {
         "id": "ik20261217-03-tre-djemte",
@@ -933,7 +935,8 @@
         "source": "https://commons.wikimedia.org/wiki/File:Shadrach,_Meshach,_and_Abednego_icon.jpg",
         "author": "Ikonograf i panjohur · shek. XVI",
         "license": "Public domain",
-        "ditaVjetore": "12-17"
+        "ditaVjetore": "12-17",
+        "saintId": "profeti-danieli-dhe-tre-djemte-ne-furre"
       },
       {
         "id": "ik20261217-04-dionisi",
@@ -943,7 +946,8 @@
         "source": "https://commons.wikimedia.org/wiki/File:Saint_Dionysius_of_Zakynthos.jpg",
         "author": "Moralmonke · foto nga Kisha e Shën Anargjirëve, Rochester",
         "license": "CC BY-SA 4.0",
-        "ditaVjetore": "12-17"
+        "ditaVjetore": "12-17",
+        "saintId": "dionisi-i-zakinthit-shenjti-i-faljes"
       },
       {
         "id": "ik20261217-05-paisi",
@@ -953,7 +957,8 @@
         "source": "https://commons.wikimedia.org/wiki/File:Freska_svetog_mučenika_igunama_Pajsija,_freska_u_Vavedenju.JPG",
         "author": "Andrija1234567 · afresk nga Vavedenja",
         "license": "GFDL",
-        "ditaVjetore": "12-17"
+        "ditaVjetore": "12-17",
+        "saintId": "deshmor-i-ri-paisi-i-ternaves"
       },
       {
         "id": "ik20261217-06-avakumi",
@@ -963,7 +968,8 @@
         "source": "https://commons.wikimedia.org/wiki/File:Freska_svetog_mučenika_đakona_Avakuma,_freska_u_Vavedenju.JPG",
         "author": "Andrija1234567 · afresk nga Vavedenja",
         "license": "GFDL",
-        "ditaVjetore": "12-17"
+        "ditaVjetore": "12-17",
+        "saintId": "dhjaku-avakumi-qe-qeshi-perballe-vdekjes"
       },
       {
         "id": "ik20271217-01-danieli-tre-djemte",
@@ -974,7 +980,8 @@
         "author": "Konstantinos Adrianoupolitis · Muzeu Benaki",
         "license": "Public domain",
         "ditaVjetore": "12-17",
-        "_nga": "2027-12-16T23:00:00.000Z"
+        "_nga": "2027-12-16T23:00:00.000Z",
+        "saintId": "profeti-danieli-dhe-tre-djemte-ne-furre"
       },
       {
         "id": "ik20271217-02-profeti-daniel",
@@ -985,7 +992,8 @@
         "author": "Ikonograf i panjohur · shek. XVII",
         "license": "Public domain",
         "ditaVjetore": "12-17",
-        "_nga": "2027-12-16T23:00:00.000Z"
+        "_nga": "2027-12-16T23:00:00.000Z",
+        "saintId": "profeti-danieli-dhe-tre-djemte-ne-furre"
       },
       {
         "id": "ik20271217-03-tre-djemte",
@@ -996,7 +1004,8 @@
         "author": "Ikonograf i panjohur · shek. XVI",
         "license": "Public domain",
         "ditaVjetore": "12-17",
-        "_nga": "2027-12-16T23:00:00.000Z"
+        "_nga": "2027-12-16T23:00:00.000Z",
+        "saintId": "profeti-danieli-dhe-tre-djemte-ne-furre"
       },
       {
         "id": "ik20271217-04-dionisi",
@@ -1007,7 +1016,8 @@
         "author": "Moralmonke · foto nga Kisha e Shën Anargjirëve, Rochester",
         "license": "CC BY-SA 4.0",
         "ditaVjetore": "12-17",
-        "_nga": "2027-12-16T23:00:00.000Z"
+        "_nga": "2027-12-16T23:00:00.000Z",
+        "saintId": "dionisi-i-zakinthit-shenjti-i-faljes"
       },
       {
         "id": "ik20271217-05-paisi",
@@ -1018,7 +1028,8 @@
         "author": "Andrija1234567 · afresk nga Vavedenja",
         "license": "GFDL",
         "ditaVjetore": "12-17",
-        "_nga": "2027-12-16T23:00:00.000Z"
+        "_nga": "2027-12-16T23:00:00.000Z",
+        "saintId": "deshmor-i-ri-paisi-i-ternaves"
       },
       {
         "id": "ik20271217-06-avakumi",
@@ -1029,7 +1040,8 @@
         "author": "Andrija1234567 · afresk nga Vavedenja",
         "license": "GFDL",
         "ditaVjetore": "12-17",
-        "_nga": "2027-12-16T23:00:00.000Z"
+        "_nga": "2027-12-16T23:00:00.000Z",
+        "saintId": "dhjaku-avakumi-qe-qeshi-perballe-vdekjes"
       }
     ],
     "order": {
