@@ -403,10 +403,22 @@
     }
     // kopja në punë kalon te «e mëparshmja» (ose shënohet se e mëparshmja ishte ajo e APK-së)
     const prevOf = async (name, bh) => (await get(name), OV[name] ? { n: name, h: OVH[name], v: OV[name], ver: (REC[name] || {}).ver || "" } : { n: name, h: bh || "", apk: true, ver: "apk" });
+    // skedari që erdhi me shenjë tjetër nga ajo e listës (lista e vjetër, CDN e vonuar) nuk shkarkohet sërish
+    // për 30 min (emri + shenja e pritur; ruhet edhe pas mbylljes së aplikacionit) — pa MB të shkarkuar kot.
+    // Lista e re me shenjë tjetër për të njëjtin skedar e provon menjëherë.
+    const MISS_MS = 30 * 60e3;
+    const missed = (name, h) => { const x = (META.miss || {})[name]; return !!x && x.h === h && Date.now() - x.at < MISS_MS; };
+    function miss(name, h) {
+      const m = {}, now = Date.now();
+      for (const [k, x] of Object.entries(META.miss || {})) if (x && now - x.at < MISS_MS) m[k] = x;
+      m[name] = { h, at: now };
+      metaSet("miss", m);
+    }
     async function fetchData(name, m, ver, bh) {
       const r = await getJSON(`${baseUrl()}/data/${name}.json?v=${encodeURIComponent(m.h)}`, 40000); if (!r) return false;
       const buf = await r.arrayBuffer(); if (!buf.byteLength) return false;
-      const hh = await sha12(buf, true); if (!hh || hh !== m.h) return false;      // CDN e vjetër / skedar i prishur a i përgjysmuar: rishihet më vonë
+      const hh = await sha12(buf, true); if (!hh) return false;
+      if (hh !== m.h) { miss(name, m.h); return false; }      // CDN e vjetër / skedar i prishur a i përgjysmuar: rishihet pas 30 min
       let v; try { v = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(buf)); } catch (e) { return false; }
       if (v == null || typeof v !== "object") return false;
       let ref = null; try { ref = await load(name); } catch (e) { /* */ }
@@ -512,6 +524,7 @@
             if (!have || have === m.h) continue;                       // pa kopje referuese ose e njëjta: s'ka çfarë të merret
             if (OVH[name] && bh === m.h) { if (await dropToApk(name, bh)) got++; continue; }
             if (+m.n > 12e6) continue;
+            if (missed(name, m.h)) { bad++; continue; }                // u provua së fundi dhe s'u përputh: pa shkarkim
             let ok = false; try { ok = await fetchData(name, m, remote.ver, bh); } catch (e) { /* kopja e fundit mbetet */ }
             if (ok) got++; else bad++;
           }

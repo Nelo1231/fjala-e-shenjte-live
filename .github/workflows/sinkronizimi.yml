@@ -113,12 +113,31 @@ jobs:
             echo "Nuk lejohet ndryshimi automatik i përmbajtjes së autorit."
             exit 1
           fi
+          # lista e shenjave (content-version.json) del në të njëjtin commit me të dhënat: telefoni s'gjen kurrë
+          # skedarë që s'përputhen me listën. --freeze-code: sinkronizimi nuk prek kurrë kodin (codeFiles/app)
+          regen() {
+            python3 tools/gen_versions.py . --no-js --freeze-code
+            git add content-version.json data/versions.json
+          }
+          regen
           git commit -q -m "Sinkronizimi i të dhënave (automatik)"
           for i in 1 2 3; do
             if ! git pull -q --rebase origin main; then
-              git rebase --abort || true
-              exit 1
+              # përplasje vetëm te lista: merret ajo e origin (gjatë rebase «ours» = origin/main) dhe rigjenerohet;
+              # çdo përplasje tjetër e ndal punën si më parë
+              c=$(git diff --name-only --diff-filter=U)
+              if [ -n "$c" ] && [ -z "$(printf '%s\n' "$c" | grep -vxE 'content-version\.json|data/versions\.json')" ]; then
+                git checkout --ours -- $c
+                regen
+                GIT_EDITOR=true git rebase --continue || { git rebase --abort || true; exit 1; }
+              else
+                git rebase --abort || true
+                exit 1
+              fi
             fi
+            # pas rebase-it mund të ketë ardhur gjë e re nga main: lista rillogaritet para çdo push-i
+            regen
+            git diff --cached --quiet || git commit -q --amend --no-edit
             git push -q origin HEAD:main && exit 0
             sleep 20
           done
