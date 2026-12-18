@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-18T08:56:39.937Z",
+ "updated": "2026-12-18T09:00:28.341Z",
  "lajme": [
   {
    "id": "red-20261218-sofje-ikonografet-e-panjohur",
@@ -777,6 +777,43 @@
  "ikona": {
   "add": [
    {
+    "id": "ik20261218-05-flori-amisit-menologu",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/8/81/Menologion_of_Basil_II_-_Florus%2C_Bishop_of_Amisus.jpg",
+    "shenjtori": "Shën Flori, episkop i Amisit · Menologu i Vasilit II",
+    "source": "https://commons.wikimedia.org/wiki/File:Menologion_of_Basil_II_-_Florus,_Bishop_of_Amisus.jpg",
+    "author": "Miniaturë bizantine · Vat. gr. 1613, f. 254 · fundi i shek. X; skedari: Shakko",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "saintId": "oshenar-flori-patrici-qe-u-be-episkop-i-amisit",
+    "dita": "2026-12-18",
+    "ditaVjetore": "12-18",
+    "_nga": "2026-12-18T09:00:28.341Z"
+   },
+   {
+    "id": "ik20261218-06-simeoni-novosibirsk",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/c/ce/Simeon_Verchturskij.jpg",
+    "shenjtori": "Shën Simeoni i Verhoturës · Ikona e Novosibirskut",
+    "source": "https://commons.wikimedia.org/wiki/File:Simeon_Verchturskij.jpg",
+    "author": "Ikonograf i panjohur · shek. XIX · Galeria e Arteve e Novosibirskut",
+    "license": "Public domain",
+    "saintId": "shen-simeoni-i-verhotures-fisniku-qe-u-be-lypes",
+    "dita": "2026-12-18",
+    "ditaVjetore": "12-18",
+    "_nga": "2026-12-18T09:00:28.341Z"
+   },
+   {
+    "id": "ik20261218-07-simeoni-skena-jete",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/b/bf/Simeon_Verkhoturskii.jpg",
+    "shenjtori": "Shën Simeoni i Verhoturës · Ikonë me skena nga jeta",
+    "source": "https://commons.wikimedia.org/wiki/File:Simeon_Verkhoturskii.jpg",
+    "author": "Ikonograf i panjohur · fillimi i shek. XX",
+    "license": "Public domain",
+    "saintId": "shen-simeoni-i-verhotures-fisniku-qe-u-be-lypes",
+    "dita": "2026-12-18",
+    "ditaVjetore": "12-18",
+    "_nga": "2026-12-18T09:00:28.341Z"
+   },
+   {
     "id": "ikmxdrflmsa0gh",
     "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxdrflmknykj.jpg",
     "dita": "2026-12-07",
@@ -1366,7 +1403,10 @@
     "ik20261218-01-sevastiani-dikarev",
     "ik20261218-02-sevastiani-dionisiu",
     "ik20261218-03-sevastiani-varlaam",
-    "ik20261218-04-simeoni-verhotures"
+    "ik20261218-05-flori-amisit-menologu",
+    "ik20261218-04-simeoni-verhotures",
+    "ik20261218-06-simeoni-novosibirsk",
+    "ik20261218-07-simeoni-skena-jete"
    ]
   },
   "hide": [

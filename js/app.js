@@ -2369,6 +2369,7 @@ function pickPhoto(it) {
   function saintBody(html, title) {
     const root = new DOMParser().parseFromString(`<div>${html || ""}</div>`, "text/html").body.firstElementChild;
     const flat = (n) => n.textContent.replace(/\s+/g, " ").trim();
+    root.querySelectorAll("img, picture source, iframe, video").forEach((n) => n.remove());
     const lead = flat(root), head = String(title || "").replace(/\s+/g, " ").trim();
     const first = [...root.querySelectorAll("p")].find((p) => flat(p).length > 120);
     if (first && head && lead.startsWith(head)) {
@@ -2410,11 +2411,10 @@ function pickPhoto(it) {
       const doc = new DOMParser().parseFromString(await fetchHtml(url, 4000), "text/html");
       const body = doc.querySelector(".ods-biography") || doc.querySelector(".ods-full-life") || doc.querySelector(".ods-reading");
       if (!body || !body.textContent.trim()) throw new Error("bosh");
-      const img = doc.querySelector(".ods-saint-banner img");
       const t = doc.querySelector(".ods-name-panel h1, h1");
       const dt = doc.querySelector(".ods-reading-date");
       art = { title: t ? t.textContent.trim() : "", date: null, dateText: dt ? dt.textContent.trim() : "", link: url,
-        img: img ? img.getAttribute("src") : "", html: cleanHtml(body.innerHTML, url) };
+        img: "", html: cleanHtml(body.innerHTML, url) };
     } else {
       const url = NGJ + id;
       const doc = new DOMParser().parseFromString(await fetchHtml(url), "text/html");
@@ -2739,9 +2739,47 @@ function pickPhoto(it) {
     return id && (knownToday?.saints || []).some((x) => saintId(x.link) === id)
       ? (saintLocalDay(knownToday.date) || saintLocalDay(knownToday.key)) : null;
   }
-  function saintFallbackHtml(entry, day) {
+  function iconCreditHtml(icon) {
+    if (!icon || !icon.author || !/^https:\/\//i.test(icon.sourcePage || "")) return "";
+    const licenseUrl = /^https:\/\//i.test(icon.licenseUrl || "") ? icon.licenseUrl : "";
+    const license = icon.license && (licenseUrl ? ` · <a href="${esc(licenseUrl)}" target="_blank" rel="noopener">${esc(icon.license)}</a>` : ` · ${esc(icon.license)}`);
+    return `<a href="${esc(icon.sourcePage)}" target="_blank" rel="noopener">${esc(icon.author)}</a>${license || ""}`;
+  }
+  function saintCoverSlot(day, id, title) {
+    return day && id && id !== "_" ? `<div class="art-sh-icon" data-day="${esc(day.key)}" data-saint="${esc(id)}" data-title="${esc(title)}"></div>` : "";
+  }
+  function hydrateSaintCover() {
+    const slot = $(".art-sh .art-sh-icon", mainPane);
+    if (!slot) return;
+    const entry = window.FSAdmin?.saintIconRecord?.(slot.dataset.day, slot.dataset.saint);
+    const file = entry?.file || window.FSAdmin?.saintIcon?.(slot.dataset.day, slot.dataset.saint) || "";
+    if (slot.dataset.file === file && (slot.childElementCount || !file)) return;
+    slot.dataset.file = file;
+    slot.replaceChildren();
+    if (!file) return;
+    const im = new Image();
+    im.onload = () => {
+      if (!slot.isConnected || slot.dataset.file !== file || !im.naturalWidth || !im.naturalHeight) return;
+      const hero = document.createElement("div");
+      hero.className = "art-hero";
+      hero.style.backgroundImage = "url(" + JSON.stringify(file) + ")";
+      hero.style.setProperty("--r", (im.naturalWidth / im.naturalHeight).toFixed(3));
+      hero.setAttribute("role", "img");
+      hero.setAttribute("aria-label", slot.dataset.title || "Ikona e shenjtorit");
+      slot.replaceChildren(hero);
+      const credits = iconCreditHtml(entry);
+      if (credits) {
+        const p = document.createElement("p");
+        p.className = "art-src art-cite";
+        p.innerHTML = credits;
+        slot.append(p);
+      }
+    };
+    im.src = file;
+  }
+  function saintFallbackHtml(entry, day, id) {
     const classes = { intro: "sx-intro", li: "sx-li", end: "sx-end" };
-    return `<article class="article art-sh"><p class="news-date">Sinaksari · ${day.d} ${esc(MUAJ_G[day.m - 1])}</p>
+    return `<article class="article art-sh">${saintCoverSlot(day, id, "Ikona e shenjtorit")}<p class="news-date">Sinaksari · ${day.d} ${esc(MUAJ_G[day.m - 1])}</p>
       <h1 class="art-title">Shenjtorët e ditës</h1>
       <div class="art-body sx-body" lang="sq">${entry.blocks.map((b) => b.t === "h" ? `<h3 class="sx-h">${esc(b.x)}</h3>`
         : `<p class="${classes[b.t] || "sx-p"}">${esc(b.x)}</p>`).join("")}</div>
@@ -2794,15 +2832,13 @@ function pickPhoto(it) {
         <header class="page-head art-head"><a class="back-btn art-back" href="${back}" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${src === "kisha" ? "Kisha" : src === "shenjt" ? "Jeta e shenjtorit" : "Radio Ngjallja"}</h2>
           <button class="icon-btn" id="artShare" aria-label="Ndaj">${icon("send")}</button></header>
         <article class="article${src === "shenjt" ? " art-sh" : ""}">
-          ${a.img ? `<div class="art-hero" style="background-image:url('${esc(a.img)}')"></div>` : ""}
+          ${isSaint ? saintCoverSlot(localDay || saintLocalDay(a.dateText), id, a.title) : a.img ? `<div class="art-hero" style="background-image:url('${esc(a.img)}')"></div>` : ""}
           <p class="news-date">${a.date ? fmtDate(a.date) : esc(a.dateText || "")}</p>
           <h1 class="art-title">${esc(a.title)}</h1>
           <div class="art-body" lang="sq">${a.html}</div>
           <p class="art-src art-cite">${icon("globe")}<span>Burimi: <a href="${esc(a.link)}" target="_blank" rel="noopener">${esc(src === "kisha" || src === "shenjt" ? KOASH_CITE : "Ngjallja · media.ngjallja.org")}</a></span></p>
         </article>`;
-      // ikona e shenjtorit del e plotë, me përmasat e veta (kurrë e prerë)
-      const shIc = src === "shenjt" && a.img && $(".art-hero", mainPane);
-      if (shIc) { const im = new Image(); im.onload = () => im.naturalWidth && shIc.style.setProperty("--r", (im.naturalWidth / im.naturalHeight).toFixed(3)); im.src = a.img; }
+      if (isSaint) hydrateSaintCover();
       enter(mainPane); smartBody($(".art-body", mainPane)); scrJump($(".art-body", mainPane));
       $(".art-back", mainPane).addEventListener("click", () => {});
       $("#artShare").addEventListener("click", () => {
@@ -2815,7 +2851,8 @@ function pickPhoto(it) {
         const entry = await sxDay(localDay.m, localDay.d).catch(() => null);
         if (location.hash !== articleHash) return;
         if (entry && Array.isArray(entry.blocks) && entry.blocks.length) {
-          mainPane.innerHTML = `<header class="page-head art-head"><a class="back-btn art-back" href="${back}" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">Jeta e shenjtorit</h2></header>` + saintFallbackHtml(entry, localDay);
+          mainPane.innerHTML = `<header class="page-head art-head"><a class="back-btn art-back" href="${back}" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">Jeta e shenjtorit</h2></header>` + saintFallbackHtml(entry, localDay, id);
+          hydrateSaintCover();
           enter(mainPane); smartBody($(".art-body", mainPane));
           return;
         }
@@ -3705,7 +3742,7 @@ function pickPhoto(it) {
           data = {
             key: dkey(), date: j.date, title: j.title, fasting: j.fasting,
             commemorations: j.commemorations || [],
-            saints: ((j.saints_posts_i18n && j.saints_posts_i18n.sq) || j.saints_posts || []).map((p) => ({ title: p.title, link: p.permalink, img: p.image })),
+            saints: ((j.saints_posts_i18n && j.saints_posts_i18n.sq) || j.saints_posts || []).map((p) => ({ title: p.title, link: p.permalink })),
             epistle: parseReading(j.epistle), gospel: parseReading(j.gospel),
           };
           data = JSON.parse(ortho(JSON.stringify(data)));
@@ -6301,7 +6338,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   }
   addEventListener("visibilitychange", () => { if (document.hidden) freeIcons(0); else icSync(); });
   addEventListener("online", () => icSync());
-  addEventListener("fs-ikonat", () => { icSync(); hydrateSaintStrip($("#todaySlot")); });   // shtresa e autorit solli ikona të reja (js/admin.js)
+  addEventListener("fs-ikonat", () => { icSync(); hydrateSaintStrip($("#todaySlot")); hydrateSaintCover(); });   // shtresa e autorit solli ikona të reja (js/admin.js)
   addEventListener("pagehide", () => freeIcons(0));
   // në nisje: fshi çdo gjurmë të vjetër të ikonave nga cache-t e shfletuesit
   if (window.caches) caches.keys().then((ks) => ks.forEach((k) => caches.open(k).then((c) => c.keys().then((reqs) => reqs.forEach((q) => { if (/ig_|apostujt/.test(q.url)) c.delete(q); }))))).catch(() => {});
@@ -6316,8 +6353,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   };
   async function monthIcons(mm, all) {
     const groups = {};
-    // vetëm ikonat nga Instagrami i Kishës (+ ato që poston autori nga paneli); asnjë burim tjetër
-    let src = (await loadDayMonth(mm)).filter((im) => /(^|\/)ig_/.test(String(im.file || "")));
+    // Publiku sheh vetëm ikonat e zgjedhura; importet mbeten te paneli për shqyrtim.
+    let src = all ? (await loadDayMonth(mm)).filter((im) => /(^|\/)ig_/.test(String(im.file || ""))) : [];
     if (window.FSAdmin && FSAdmin.icons) src = FSAdmin.icons(src, mm, all);
     src.filter((im) => !auHidFile(im.file)).forEach((im) => { const k = keyOfIcon(im); if (k) (groups[k] = groups[k] || []).push(im); });
     // brenda ditës: rendi hierarkik (Krishti → Hyjlindësja → festat → Pagëzori → apostujt → hierarkët → dëshmorët →
@@ -6418,6 +6455,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       card.classList.remove("in", "next"); void card.offsetWidth; card.classList.add(dir ? "next" : "in");
       $(".icv-img", el).style.backgroundImage = u ? `url('${u}')` : "";
       $(".icv-img", el).dataset.auFile = it.file || "";
+      const credits = iconCreditHtml(it);
+      if (credits) $(".icv-hint", el).innerHTML = credits;
       lkMark();
       if (window.FSArg) FSArg.icon(it.file, dayKey);
       $(".icv-bg", el).style.backgroundImage = u ? `url('${u}')` : "";
@@ -6438,6 +6477,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const onHash = () => { removeEventListener("hashchange", onHash); if (el.isConnected) close(false); };
     addEventListener("hashchange", onHash);
     el.addEventListener("click", (e) => {
+      if (e.target.closest(".icv-hint a")) return;
       if (e.target.closest(".icv-dl")) { ikGo(seq[i], dayKey); return; }
       if (e.target.closest(".icv-x")) return close(false);
       if (e.target.closest(".icv-lk")) {
