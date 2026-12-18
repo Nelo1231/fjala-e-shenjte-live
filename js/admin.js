@@ -1078,18 +1078,30 @@
   // --- Ikonat e ditës: posto ikona të tua, ndrysho vendin, fshih/shfaq ---
   const ikId = (im) => im.adm || im.file;
   // shtresa mbi ikonat e një muaji (thirret nga app.js): shtimet e autorit, pa të fshehurat, me renditjen e zgjedhur
+  function verifiedSaintIcon(x) {
+    if (!x || x.verified !== true || typeof x.saintId !== "string" || !x.saintId.trim()
+      || typeof x.author !== "string" || !x.author.trim() || typeof x.license !== "string" || !x.license.trim()) return false;
+    const https = (s) => { try { const u = new URL(s); return u.protocol === "https:" && !u.username && !u.password; } catch (_) { return false; } };
+    return https(x.file) && https(x.source);
+  }
+  function synaxSaintId(day, key) {
+    if (!/^\d{4}-\d\d-\d\d$/.test(day || "") || !/^(intro|li|h|name):/.test(key || "")) return "";
+    const dates = cur().ikona?.sinaksar;
+    const aliases = [dates?.[day], dates?.[day.slice(5)]];
+    for (const a of aliases) if (a && Object.prototype.hasOwnProperty.call(a, key) && typeof a[key] === "string") return a[key];
+    return "";
+  }
   function icons(list, mm, all) {
     try {
       const k = cur().ikona || {}, hide = new Set(k.hide || []);
-      const adds = (k.add || []).filter((x) => x && x.dita && (!mm || x.dita.slice(5, 7) === mm) && (all || due(x._nga))).map((x) => ({ file: imgUrl(x.file), adm: x.id, dita: x.dita, _nga: x._nga || "", shenjtori: x.shenjtori || "", title: x.shenjtori || "", source: "admin", author: x.author || "", sourcePage: x.source || "", license: x.license || "", licenseUrl: x.licenseUrl || "" }));
+      const adds = (k.add || []).filter((x) => x && x.dita && (!mm || x.dita.slice(5, 7) === mm) && (all || (due(x._nga) && verifiedSaintIcon(x)))).map((x) => ({ file: imgUrl(x.file), adm: x.id, dita: x.dita, _nga: x._nga || "", shenjtori: x.shenjtori || "", title: x.shenjtori || "", source: "admin", author: x.author || "", sourcePage: x.source || "", license: x.license || "", licenseUrl: x.licenseUrl || "" }));
       return list.concat(adds).filter((im) => all || !hide.has(ikId(im))).map((im) => (all ? Object.assign({}, im, { _hid: hide.has(ikId(im)) }) : im));
     } catch (e) { console.warn("[admin]", e); return list; }
   }
   function saintIconRecord(day, id) {
     if (!/^\d{4}-\d\d-\d\d$/.test(day || "") || !id) return "";
     const k = cur().ikona || {}, hide = new Set(k.hide || []);
-    const rows = (k.add || []).filter((x) => x && x.saintId === id && due(x._nga) && !hide.has(x.id)
-      && typeof x.file === "string" && /^https:\/\//i.test(x.file));
+    const rows = (k.add || []).filter((x) => verifiedSaintIcon(x) && x.saintId === id && due(x._nga) && !hide.has(x.id));
     const exact = rows.filter((x) => x.dita === day);
     const archive = rows.filter((x) => x.dita < day && x.ditaVjetore === day.slice(5))
       .sort((a, b) => b.dita.localeCompare(a.dita));
@@ -1105,7 +1117,7 @@
   const iconOrder = (dita) => ((cur().ikona || {}).order || {})[dita] || null;
   async function viewIcons(day) {
     const dita = /^\d{4}-\d\d-\d\d$/.test(day) ? day : todayIso();
-    const lp = shell("Ikonat e ditës", ROOT, `<p class="adm-lead">Ikonat vijnë vetë nga Instagrami i Kishës. Këtu shton të tuat për çdo ditë (dhe orë), i rendit ose i fsheh; asgjë nuk fshihet nga burimi.</p>
+    const lp = shell("Ikonat e ditës", ROOT, `<p class="adm-lead">Këtu ruhen edhe ikonat në pritje të verifikimit. Publiku sheh vetëm ikonat me shenjtorin dhe burimin e verifikuar.</p>
       <label class="adm-f adm-f-day"><span>Dita</span><input type="date" id="ikD" value="${dita}"></label>
       <div id="ikL"><p class="adm-empty">Po lexohen…</p></div>
       <form class="adm-ik-add" id="ikF"><h3 class="adm-h2">Shto ikonë</h3>
@@ -1333,7 +1345,7 @@
 
   // lajmet tona për rrjedhën e Kreut (Lajmet): vetëm ato të dukshme, me foto të gatshme
   const feedNews = () => { try { return news().map((a) => Object.assign({}, a, { foto: a.foto ? imgUrl(a.foto) : "", url: LIVE + "#/lajmi/" + encodeURIComponent(a.id) })); } catch (e) { return []; } };
-  window.FSAdmin = Object.freeze({ apply, after, has, view, sync, publish, icons, iconOrder, saintIcon, saintIconRecord, img: imgUrl, news: feedNews,
+  window.FSAdmin = Object.freeze({ apply, after, has, view, sync, publish, icons, iconOrder, saintIcon, saintIconRecord, synaxSaintId, img: imgUrl, news: feedNews,
     // kartat që autori i ka fshehur (p.sh. «#/lajmi/<id>»): Gazeta i lë jashtë njësoj
     hidden: (r) => !!((cur().karta || {})[r] || {}).hid, get pending() { return ops.length; } });
 })();

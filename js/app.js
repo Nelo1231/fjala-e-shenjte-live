@@ -2748,11 +2748,18 @@ function pickPhoto(it) {
   function saintCoverSlot(day, id, title) {
     return day && id && id !== "_" ? `<div class="art-sh-icon" data-day="${esc(day.key)}" data-saint="${esc(id)}" data-title="${esc(title)}"></div>` : "";
   }
-  function hydrateSaintCover() {
-    const slot = $(".art-sh .art-sh-icon", mainPane);
-    if (!slot) return;
-    const entry = window.FSAdmin?.saintIconRecord?.(slot.dataset.day, slot.dataset.saint);
-    const file = entry?.file || window.FSAdmin?.saintIcon?.(slot.dataset.day, slot.dataset.saint) || "";
+  function synaxCoverSlot(day, b) {
+    return day && b && ["intro", "li", "h", "name"].includes(b.t) && b.x
+      ? `<div class="art-sh icon-sx"><div class="art-sh-icon" data-day="${esc(day)}" data-sx-key="${esc(b.t + ":" + b.x)}" data-title="${esc(b.x)}"></div></div>`
+      : "";
+  }
+  function hydrateSaintCover(scope = mainPane) {
+    for (const slot of $$(".art-sh-icon", scope)) hydrateSaintCoverSlot(slot);
+  }
+  function hydrateSaintCoverSlot(slot) {
+    const id = slot.dataset.saint || window.FSAdmin?.synaxSaintId?.(slot.dataset.day, slot.dataset.sxKey) || "";
+    const entry = window.FSAdmin?.saintIconRecord?.(slot.dataset.day, id);
+    const file = entry?.file || "";
     if (slot.dataset.file === file && (slot.childElementCount || !file)) return;
     slot.dataset.file = file;
     slot.replaceChildren();
@@ -4707,18 +4714,13 @@ function pickPhoto(it) {
         ${mj ? `<a class="btn" href="#/mujoret/${encodeURIComponent(mj.id)}">${icon("book")}<span>Mujorja</span></a>` : ""}
         <a class="btn primary" href="#/urime/emri">${icon("share")}<span>Karta e urimit</span></a></div>
       ${others.length ? `<h2 class="hub-h">Ditë të tjera me këtë emër</h2><ul class="pt-others">${others.map((x) => `<li><a href="#/sinaksari/${x.m}/${x.d}"><time>${x.d} ${MUAJ_G[x.m - 1].slice(0, 3)}</time><span>${esc(x.label || x.saints[0])}</span></a></li>`).join("")}</ul>` : ""}`;
-    // ikona e shenjtorit: vetëm kur titulli i ikonës përmban emrin
-    try {
-      const { groups } = await monthIcons(pad2(first.m)), tail = `-${pad2(first.m)}-${pad2(first.d)}`;
-      const list = Object.keys(groups).filter((k) => k.endsWith(tail)).flatMap((k) => groups[k]);
-      const im = list.find((x) => nrm((x.shenjtori || "") + " " + (x.title || "")).includes(st));
-      const slot = $(".pt-ic-slot", body);
-      if (im && slot && slot.isConnected) {
-        slot.innerHTML = `<button type="button" class="jx-ic-img pt-ic" data-ic="${esc(im.file)}" aria-label="Hap ikonën"></button>`;
-        hydrateIcons(slot);
-        $(".pt-ic", slot).addEventListener("click", (e) => { const u = (e.currentTarget.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/) || [])[1]; if (u) photoViewer([u], 0, im.title || saint); });
-      }
-    } catch (e) { /* pa ikonë */ }
+    // Emri i përbashkët nuk mjafton për identifikimin e ikonës.
+    const slot = $(".pt-ic-slot", body);
+    const who = first.label ? { t: "name", x: first.label } : first.saints.length === 1 ? { t: "li", x: first.saints[0] } : null;
+    if (who && slot?.isConnected) {
+      slot.innerHTML = synaxCoverSlot(`${dt.getFullYear()}-${pad2(first.m)}-${pad2(first.d)}`, who);
+      hydrateSaintCover(body);
+    }
   }
 
   // ---------- 5 · Kartat e urimit: përshëndetjet e Kishës dhe fjalët e tua, si figurë 1080×1350 ----------
@@ -6338,7 +6340,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   }
   addEventListener("visibilitychange", () => { if (document.hidden) freeIcons(0); else icSync(); });
   addEventListener("online", () => icSync());
-  addEventListener("fs-ikonat", () => { icSync(); hydrateSaintStrip($("#todaySlot")); hydrateSaintCover(); });   // shtresa e autorit solli ikona të reja (js/admin.js)
+  addEventListener("fs-ikonat", () => { icSync(); hydrateSaintStrip($("#todaySlot")); hydrateSaintCover(); hydrateSaintCover(listPane); });   // shtresa e autorit solli ikona të reja (js/admin.js)
   addEventListener("pagehide", () => freeIcons(0));
   // në nisje: fshi çdo gjurmë të vjetër të ikonave nga cache-t e shfletuesit
   if (window.caches) caches.keys().then((ks) => ks.forEach((k) => caches.open(k).then((c) => c.keys().then((reqs) => reqs.forEach((q) => { if (/ig_|apostujt/.test(q.url)) c.delete(q); }))))).catch(() => {});
@@ -6374,7 +6376,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     for (let k = 0; k < 12; k++) {
       const mm = pad2(((d.getMonth() - k + 12) % 12) + 1);
       const r = await monthIcons(mm);
-      if (r.days.length) return { mm, ...r };
+      const days = r.days.filter((day) => day <= isoDay2(d));
+      if (days.length) return { mm, ...r, days };
     }
     return null;
   }
@@ -13186,6 +13189,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const yy = now.getFullYear(), feb29 = m === 2 && d === 28 && !(yy % 4 === 0 && (yy % 100 !== 0 || yy % 400 === 0)) ? await sxDay(2, 29).catch(() => null) : null;
     const prev = new Date(2024, m - 1, d - 1), next = new Date(2024, m - 1, d + 1);   // 2024: viti me 29 shkurt
     const isToday = now.getMonth() + 1 === m && now.getDate() === d;
+    const sxDate = `${yy}-${pad2(m)}-${pad2(d)}`, sxLeapDate = `${yy}-02-29`;
     mainPane.innerHTML = `
       <header class="page-head"><a class="back-btn" href="#/sinaksari/${m}" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">Sinaksari · ${MUAJ_G[m - 1]}</h2>
         <div class="reader-tools">
@@ -13196,18 +13200,19 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         ${(() => { const hs = day.blocks.filter((b) => b.t === "h"); return hs.length > 1 ? `<details class="toc-wrap"><summary>Jetët (${hs.length})</summary><nav class="toc">${hs.map((b) => `<button data-sxh="${esc(b.x)}">${esc(b.x.slice(0, 34))}</button>`).join("")}</nav></details>` : ""; })()}
         <div class="sx-body">${day.blocks.map((b) => {
           switch (b.t) {
-            case "intro": return `<p class="sx-intro">${esc(b.x)}</p>`;
-            case "li": return `<p class="sx-li">${esc(b.x)}</p>`;
+            case "intro": return `<p class="sx-intro">${esc(b.x)}</p>${synaxCoverSlot(sxDate, b)}`;
+            case "li": return `<p class="sx-li">${esc(b.x)}</p>${synaxCoverSlot(sxDate, b)}`;
             case "end": return `<p class="sx-end">${esc(b.x)}</p>`;
-            case "h": return `<h3 class="sx-h" data-h="${esc(b.x)}">${esc(b.x)}</h3>`;
+            case "h": return `<h3 class="sx-h" data-h="${esc(b.x)}">${esc(b.x)}</h3>${synaxCoverSlot(sxDate, b)}`;
             default: return `<p class="sx-p">${esc(b.x)}</p>`;
           }
         }).join("")}</div>
-        ${feb29 ? `<div class="sx-body"><h3 class="sx-h" data-h="29 ${MUAJ_G[1]}">29 ${MUAJ_G[1]}</h3>${feb29.blocks.map((b) => b.t === "h" ? `<h3 class="sx-h" data-h="${esc(b.x)}">${esc(b.x)}</h3>` : `<p class="${b.t === "intro" ? "sx-intro" : b.t === "li" ? "sx-li" : b.t === "end" ? "sx-end" : "sx-p"}">${esc(b.x)}</p>`).join("")}</div>` : ""}
+        ${feb29 ? `<div class="sx-body"><h3 class="sx-h" data-h="29 ${MUAJ_G[1]}">29 ${MUAJ_G[1]}</h3>${feb29.blocks.map((b) => (b.t === "h" ? `<h3 class="sx-h" data-h="${esc(b.x)}">${esc(b.x)}</h3>` : `<p class="${b.t === "intro" ? "sx-intro" : b.t === "li" ? "sx-li" : b.t === "end" ? "sx-end" : "sx-p"}">${esc(b.x)}</p>`) + synaxCoverSlot(sxLeapDate, b)).join("")}</div>` : ""}
         <nav class="pager">
           <a class="btn" href="#/sinaksari/${prev.getMonth() + 1}/${prev.getDate()}">${icon("back")} ${prev.getDate()} ${MUAJ_G[prev.getMonth()].slice(0, 3)}</a>
           <a class="btn" href="#/sinaksari/${next.getMonth() + 1}/${next.getDate()}">${next.getDate()} ${MUAJ_G[next.getMonth()].slice(0, 3)} <svg style="transform:scaleX(-1)"><use href="#i-back"/></svg></a>
         </nav></article>`;
+    hydrateSaintCover();
     enter(mainPane);
     mainPane.scrollTop = 0;
     $$("[data-size]", mainPane).forEach((b) => b.addEventListener("click", () => {
