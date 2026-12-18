@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": "2026-12-18T18:05:48.540Z",
+  "updated": "2026-12-18T23:01:51.301Z",
   "lajme": [
     {
       "data": "2026-12-18",
@@ -1586,6 +1586,78 @@
         "saintId": "lindja-sipas-mishit-e-zotit-tone-jisu-krishtit",
         "verified": true,
         "ditaVjetore": "12-25"
+      },
+      {
+        "id": "ik20261219-auth-vonifati-menologu",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/d/d5/Menologion_of_Basil_II_-_Bonifatius.jpg",
+        "dita": "2026-12-19",
+        "shenjtori": "Shën Vonifati i Tarsit · Menologu i Vasilit II",
+        "source": "https://commons.wikimedia.org/wiki/File:Menologion_of_Basil_II_-_Bonifatius.jpg",
+        "author": "Miniaturistët e Menologut të Vasilit II · Biblioteka Apostolike e Vatikanit, Vat. gr. 1613",
+        "license": "Public domain",
+        "saintId": "vonifati-dhe-aglaia-nga-mekati-ne-martirizim",
+        "verified": true,
+        "ditaVjetore": "12-19"
+      },
+      {
+        "id": "ik20261222-auth-anastasia-ermitazhi",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/d/dc/Anastasia_of_Sirmium.jpg",
+        "dita": "2026-12-22",
+        "shenjtori": "Shën Anastasia · Ikona e Ermitazhit",
+        "source": "https://commons.wikimedia.org/wiki/File:Anastasia_of_Sirmium.jpg",
+        "author": "Ikonograf i panjohur · Muzeu Shtetëror i Ermitazhit",
+        "license": "Public domain",
+        "saintId": "shenjtja-anastasia-cliruesja-nga-helmet-dhe-rruga-e-martirizimit",
+        "verified": true,
+        "ditaVjetore": "12-22"
+      },
+      {
+        "id": "ik20261222-auth-anastasia-adam",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/b/b7/12_Saint_Anastasia_Farmakolytria_Icon_from_Saint_Paraskevi_Church_in_Adam.jpg",
+        "dita": "2026-12-22",
+        "shenjtori": "Shën Anastasia · Ikonë e vitit 1870 nga Adam, Selanik",
+        "source": "https://commons.wikimedia.org/wiki/File:12_Saint_Anastasia_Farmakolytria_Icon_from_Saint_Paraskevi_Church_in_Adam.jpg",
+        "author": "Ikonograf i panjohur · Kisha e Shën së Premtes në Adam",
+        "license": "Public domain",
+        "saintId": "shenjtja-anastasia-cliruesja-nga-helmet-dhe-rruga-e-martirizimit",
+        "verified": true,
+        "ditaVjetore": "12-22"
+      },
+      {
+        "id": "ik20261223-auth-dhjete-deshmoret-menologu",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/8/88/Menologion_of_Basil_II_-_Ten_Holy_Martyrs_of_Crete.jpg",
+        "dita": "2026-12-23",
+        "shenjtori": "Dhjetë Dëshmorët e Kretës · Menologu i Vasilit II",
+        "source": "https://commons.wikimedia.org/wiki/File:Menologion_of_Basil_II_-_Ten_Holy_Martyrs_of_Crete.jpg",
+        "author": "Miniaturistët e Menologut të Vasilit II · Biblioteka Apostolike e Vatikanit, Vat. gr. 1613",
+        "license": "Public domain",
+        "saintId": "dhjete-deshmoret-e-kretes",
+        "verified": true,
+        "ditaVjetore": "12-23"
+      },
+      {
+        "id": "ik20261223-auth-naumi-ohri-xiv",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/6/6b/St_Naum_of_Ohrid%2C_Last_Quarter_of_XIV_Century%2C_St_Mary_Perivleptos_Church%2C_Ohrid_Icon_Gallery.jpg",
+        "dita": "2026-12-23",
+        "shenjtori": "Shën Naumi i Ohrit · Ikonë e shek. XIV",
+        "source": "https://commons.wikimedia.org/wiki/File:St_Naum_of_Ohrid%2C_Last_Quarter_of_XIV_Century%2C_St_Mary_Perivleptos_Church%2C_Ohrid_Icon_Gallery.jpg",
+        "author": "Ikonograf i panjohur · Galeria e Ikonave të Ohrit",
+        "license": "Public domain",
+        "saintId": "oshenar-naumi-i-ohrit-dishepulli-cudiberes-i-te-barabarteve-me-apostujt",
+        "verified": true,
+        "ditaVjetore": "12-23"
+      },
+      {
+        "id": "ik20261223-auth-naumi-ohri-xix",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/d/d3/Saint_Naum_of_Ohrid_Icon_Ohrid_Region_II_Half_of_19_Century.png",
+        "dita": "2026-12-23",
+        "shenjtori": "Shën Naumi i Ohrit · Ikonë e shek. XIX",
+        "source": "https://commons.wikimedia.org/wiki/File:Saint_Naum_of_Ohrid_Icon_Ohrid_Region_II_Half_of_19_Century.png",
+        "author": "Ikonograf i panjohur · Galeria Kombëtare e Arteve, Bullgari",
+        "license": "Public domain",
+        "saintId": "oshenar-naumi-i-ohrit-dishepulli-cudiberes-i-te-barabarteve-me-apostujt",
+        "verified": true,
+        "ditaVjetore": "12-23"
       }
     ],
     "order": {
@@ -1690,6 +1762,7 @@
       "2026-12-19": [
         "ik20261219-auth-b3cc4ae65",
         "ik20261219-auth-ca28abe27",
+        "ik20261219-auth-vonifati-menologu",
         "ik20261219-auth-65b03fbe4",
         "ik20261219-auth-002eb9b95",
         "ik20261219-auth-dd7fe8395",
@@ -1714,6 +1787,15 @@
       ],
       "2026-12-27": [
         "ik20261227-auth-37df4937d"
+      ],
+      "2026-12-22": [
+        "ik20261222-auth-anastasia-ermitazhi",
+        "ik20261222-auth-anastasia-adam"
+      ],
+      "2026-12-23": [
+        "ik20261223-auth-dhjete-deshmoret-menologu",
+        "ik20261223-auth-naumi-ohri-xiv",
+        "ik20261223-auth-naumi-ohri-xix"
       ]
     },
     "hide": [
