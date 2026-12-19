@@ -1,0 +1,128 @@
+/* Rrjedha (prova): vetëm shtresat dekorative të lëvizjes; përmbajtja nuk preket kurrë */
+/* ngjyra e faqes nën përmbajtje (atmosfera e errët / e çelët e html.fx) */
+html.rr { --rr-bg: #fbf5ee; }
+html.rr[data-theme="dark"] { --rr-bg: #1a100e; }
+@media (prefers-color-scheme: dark) { html.rr:not([data-theme="light"]) { --rr-bg: #1a100e; } }
+/* rrjedha që derdhet nga ishulli: 6 copa me të njëjtën ngjyrë (brezat + qoshet), vetëm transform */
+html.rr .rr-box { position: fixed; inset: 0; z-index: 5; pointer-events: none; contain: strict; will-change: opacity; }
+html.rr .rr-box > i { position: absolute; transform-origin: 0 0; will-change: transform;
+  background: color-mix(in oklab, var(--t0, var(--rr-bg)) 12%, var(--rr-bg)); }
+/* turbullira e faqes që ikën (si te One UI): vetëm gjatë kalimit */
+html.rr .rr-blur { position: fixed; inset: 0; z-index: 4; pointer-events: none; opacity: 0; will-change: opacity;
+  -webkit-backdrop-filter: blur(12px) saturate(1.08); backdrop-filter: blur(12px) saturate(1.08); background: rgba(12, 7, 6, .16); }
+/* shtresat: koka tërhiqet poshtë për t'u mbyllur */
+html.rr .ax-sheet .ax-sh-h { touch-action: none; }
+html.rr .ax-sheet .ax-sh-h::before { content: ""; position: absolute; left: 50%; top: -9px; width: 38px; height: 4px; margin-left: -19px; border-radius: 4px; background: rgba(255, 244, 214, .36); pointer-events: none; }
+
+/* ---------- Ishulli (si te Rrjedha): kapsula e errët lart — disku majtas, titulli (ose skedat e Kreut) në mes, radio djathtas ---------- */
+.rr-isl, .rr-swp { display: none; }
+html.rr .rr-isl {
+  --isl-bg: linear-gradient(180deg, #261a16 0%, #100a09 52%, #080505 100%);
+  --isl-rim: rgba(241, 204, 114, .24);
+  display: block; position: fixed; z-index: 45; top: calc(var(--safe-t, 0px) + 15px); left: calc(50% - 61px); right: auto; margin: 0;
+  width: 122px; height: 38px; pointer-events: none; opacity: 0; transform-origin: 50% 50%; transition: opacity .18s ease;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .42)); will-change: transform, opacity;
+}
+html.rr .rr-isl.on { opacity: 1; }
+html.rr .rr-isl.on.dim { opacity: 0; }
+html.rr .rr-isl > i, html.rr .rr-isl-back { position: absolute; top: 0; height: 38px; background: var(--isl-bg); will-change: transform; }
+html.rr .rr-isl-l, html.rr .rr-isl-r { width: 38px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--isl-rim); }
+html.rr .rr-isl-l { left: 0; }
+html.rr .rr-isl-r { right: 0; }
+html.rr .rr-isl-m { left: 19px; right: 19px; z-index: 1; box-shadow: inset 0 1px 0 var(--isl-rim), inset 0 -1px 0 var(--isl-rim); }
+html.rr .rr-isl-t {
+  position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 0 41px; overflow: hidden; transition: opacity .2s;
+  font: 500 15px/1 Cinzel, "Trajan Pro", "EB Garamond", Georgia, serif; letter-spacing: .6px; color: #f4e4c1; white-space: nowrap;
+}
+html.rr .rr-isl-t > b { grid-area: 1 / 1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-weight: inherit; padding: 2px 0; }
+html.rr .rr-isl.tabs .rr-isl-t { opacity: 0; }
+html.rr .rr-isl-ruler { position: absolute; left: 0; top: 0; visibility: hidden; white-space: nowrap; font: 500 15px/1 Cinzel, "Trajan Pro", "EB Garamond", Georgia, serif; letter-spacing: .6px; }
+/* Kreu: skedat e furnizimit brenda ishullit, me kapsulë të artë që rrjedh nga njëra te tjetra */
+html.rr .rr-isl-tabs { position: absolute; inset: 0; z-index: 2; display: flex; padding: 0 41px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+html.rr .rr-isl.on.tabs .rr-isl-tabs { opacity: 1; }
+html.rr .rr-isl.on.tabs:not(.dim) .rr-isl-tabs { pointer-events: auto; }
+html.rr .rr-isl-tab { position: relative; z-index: 1; flex: 1 1 0; min-width: 0; height: 38px; margin: 0; padding: 0 2px; border: 0; background: none; cursor: pointer;
+  font: 650 14px/1 var(--font-ui, system-ui), sans-serif; letter-spacing: .01em; color: rgba(255, 246, 236, .66); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: color .25s; -webkit-tap-highlight-color: transparent; }
+html.rr .rr-isl-tab[aria-selected="true"] { color: #fbe3a6; }
+html.rr .rr-isl-tab:focus-visible { outline: 2px solid rgba(251, 227, 166, .7); outline-offset: -4px; border-radius: 14px; }
+html.rr .rr-isl-ind { position: absolute; left: 0; top: 5px; width: 60px; height: 28px; border-radius: 14px; pointer-events: none; will-change: transform;
+  background: linear-gradient(180deg, rgba(244, 210, 122, .3), rgba(186, 138, 52, .2));
+  box-shadow: inset 0 0 0 1px rgba(244, 210, 122, .44), 0 0 14px rgba(244, 210, 122, .16); }
+/* Radio Ngjallja live në krahun e djathtë */
+html.rr .rr-isl-radio { position: absolute; right: 3px; top: 3px; z-index: 3; width: 32px; height: 32px; margin: 0; padding: 0; border: 0; border-radius: 50%;
+  display: grid; place-items: center; color: #f1cc72; cursor: pointer; pointer-events: none; -webkit-tap-highlight-color: transparent;
+  background: radial-gradient(circle at 50% 38%, rgba(255, 236, 196, .12), rgba(255, 236, 196, 0) 70%); box-shadow: inset 0 0 0 1px rgba(241, 204, 114, .28);
+  transition: color .25s, box-shadow .3s; }
+html.rr .rr-isl.on:not(.dim) .rr-isl-radio { pointer-events: auto; }
+html.rr .rr-isl-radio svg { width: 17px; height: 17px; }
+html.rr .rr-isl-radio > i { position: absolute; right: 2px; top: 2px; width: 7px; height: 7px; border-radius: 50%; background: #ff453a; box-shadow: 0 0 0 2px #100a09;
+  opacity: 0; transform: scale(.4); transition: opacity .25s, transform .35s cubic-bezier(.3, 1.6, .5, 1); }
+html.rr .rr-isl-radio.live { color: #fff4e0; box-shadow: inset 0 0 0 1.5px rgba(255, 69, 58, .85), 0 0 10px rgba(255, 69, 58, .35); }
+html.rr .rr-isl-radio.live > i { opacity: 1; transform: none; animation: rrLive 1.6s ease-in-out infinite; }
+@keyframes rrLive { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+html.rr .rr-isl-radio:focus-visible, html.rr .rr-isl-back:focus-visible { outline: 2px solid rgba(251, 227, 166, .7); outline-offset: 2px; }
+/* flluska e kthimit dhe qafa */
+html.rr .rr-isl-bw { position: absolute; top: 0; right: calc(100% + 6px); width: 38px; height: 38px; will-change: transform; }
+html.rr .rr-isl-back {
+  left: 0; width: 38px; border: 0; padding: 0; margin: 0; border-radius: 50%; display: grid; place-items: center; color: #f4e4c1; cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--isl-rim); opacity: 0; transform: translateX(44px) scale(.45); pointer-events: none; -webkit-tap-highlight-color: transparent;
+  transition: none;   /* lëvizjen e bën susta (js); kalimi i përgjithshëm i butonave (app.css) do ta mbulonte */
+}
+html.rr .rr-isl-back svg { width: 18px; height: 18px; }
+html.rr .rr-isl.on.rr-isl-hasback:not(.dim) .rr-isl-back { pointer-events: auto; }
+/* gjendja e qetë (edhe pa lëvizje: lite / lëvizje e reduktuar): flluska e kthimit duket gjithmonë kur faqja ka ku të kthehet */
+html.rr .rr-isl.rr-isl-hasback .rr-isl-back { opacity: 1; transform: none; }
+html.rr.lite .rr-isl-back { transition: opacity .16s ease-out, transform .16s ease-out; }   /* lite: pa susta, vetëm një zbehje e shkurtër */
+html.rr .rr-isl-neck {
+  position: absolute; left: 19px; top: 8px; width: 44px; height: 22px; background: #140d0b; transform-origin: 100% 50%; opacity: 0; will-change: transform, opacity;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 22' preserveAspectRatio='none'%3E%3Cpath d='M0 0C15 8 29 8 44 0V22C29 14 15 14 0 22Z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 22' preserveAspectRatio='none'%3E%3Cpath d='M0 0C15 8 29 8 44 0V22C29 14 15 14 0 22Z'/%3E%3C/svg%3E") 0 0 / 100% 100%;
+}
+/* rrëshqitja mes skedave: flluska me ikonën e skedës që vjen */
+html.rr .rr-swp { display: grid; place-items: center; position: fixed; z-index: 44; left: 0; top: 42%; width: 62px; height: 62px; margin: -31px 0 0 -31px; border-radius: 50%;
+  pointer-events: none; opacity: 0; color: #f4e4c1; will-change: transform, opacity; transition: scale .32s cubic-bezier(.3, 1.6, .5, 1), box-shadow .25s;
+  background: linear-gradient(180deg, #2a1d18 0%, #120b0a 55%, #090605 100%); box-shadow: inset 0 0 0 1px rgba(241, 204, 114, .3), 0 10px 26px rgba(0, 0, 0, .42); }
+html.rr .rr-swp.go { scale: 1.12; box-shadow: inset 0 0 0 1.5px rgba(244, 210, 122, .75), 0 0 18px rgba(244, 210, 122, .3), 0 10px 26px rgba(0, 0, 0, .42); }
+html.rr .rr-swp svg { width: 25px; height: 25px; }
+html.rr .rr-swp b { position: absolute; top: calc(100% + 9px); left: 50%; translate: -50% 0; white-space: nowrap; font: 500 13px/1 Cinzel, Georgia, serif; letter-spacing: .5px;
+  color: #f4e4c1; text-shadow: 0 1px 8px rgba(0, 0, 0, .7); }
+/* faqja që rrëshqet anash (ose fryhet) nuk zgjeron kurrë ekranin: pa këtë, telefoni do ta zvogëlonte faqen për një çast */
+html.rr .app { overflow-x: clip; }
+/* titulli dhe «Kthehu» i faqes kalojnë te ishulli (titulli mbetet për lexuesin e ekranit); disku dhe radio po ashtu */
+@media (max-width: 639.98px) {
+  html.rr.rr-isl-on .app:not(.flex-mode) :is(.pane-list, .pane-main) .page-head :is(h1, h2) { opacity: 0; }
+  html.rr.rr-isl-on .app:not(.flex-mode) :is(.pane-list, .pane-main) .page-head .back-btn { visibility: hidden; }
+  /* disku i muzikës nuk rri më në anë të ekranit: ulet në kapakun e majtë të ishullit (i njëjti element, videoja s'rinis) */
+  html.rr.rr-isl-dock body #musicDisc.disc:not(.big) {
+    display: block !important; position: fixed !important; z-index: 46 !important;
+    top: calc(var(--safe-t, 0px) + 18px) !important; bottom: auto !important; left: calc(var(--rr-isl-l, 12px) + 3px) !important; right: auto !important;
+    width: 32px !important; height: 32px !important; border-width: 3px !important; transform: none !important;
+    box-shadow: 0 0 0 1px rgba(241, 204, 114, .34) !important; transition: opacity .18s, box-shadow .3s !important; }
+  html.rr.rr-isl-dock.rr-isl-dim body #musicDisc.disc:not(.big), html.rr:not(.rr-isl-dock) body #musicDisc.disc:not(.big) { opacity: 0 !important; pointer-events: none !important; }
+  html.rr.rr-isl-dock body #musicDisc.disc.radio:not(.big) { box-shadow: 0 0 0 1.5px rgba(255, 69, 58, .8) !important; }
+  /* Profili s'ka kokë: përmbajtja nis poshtë ishullit (asnjë buton nën të) */
+  html.rr.rr-isl-on .app:not(.flex-mode) .pane-list > .pf { margin-top: 50px; }
+  /* radioja jeton te ishulli: pa shiritin «LIVE» poshtë dhe pa kartën e radios te Kisha */
+  html.rr.rr-isl-on #radioPill, html.rr.rr-isl-on #radioCard { display: none !important; }
+  /* Kreu: skedat e vërteta mbeten (të padukshme) për logjikën e tyre; ishulli zë vendin e tyre */
+  html.rr.rr-isl-kr .kr-tabs { top: calc(var(--safe-t, 0px) + 15px); }
+  html.rr.rr-isl-kr .kr-seg { opacity: 0 !important; pointer-events: none !important; min-height: 38px; box-sizing: border-box; }
+  html.rr.rr-isl-kr .kr-seg * { pointer-events: none !important; }
+  /* njoftimet dalin nga ishulli (sythi zbret prej tij), me të njëjtin material */
+  html.rr.rr-isl-on .toast { top: calc(var(--safe-t, 0px) + 68px); bottom: auto; }
+  html.rr.rr-isl-on.fx .toast { color: #f4e4c1 !important; }
+  html.rr.rr-isl-on .fx-toastmat { fill: #120c0a; }
+  html.rr.rr-isl-on .fx-toastskin .fx-rim { stroke: rgba(241, 204, 114, .34); }
+}
+@media (min-width: 640px) { html.rr .rr-isl, html.rr .rr-swp { display: none; } }
+
+/* ---------- Shiriti poshtë: qelq i lëngshëm — shkëlqim sipër dhe dritë që ndjek gishtin ---------- */
+html.rr .app:not(.flex-mode) .nav::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(180deg, rgba(255, 250, 240, .11), rgba(255, 250, 240, 0) 44%); box-shadow: inset 0 1px 0 rgba(255, 246, 228, .14); }
+html.rr .app:not(.flex-mode) .nav::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .35s;
+  background: radial-gradient(80px 56px at var(--rr-tx, 50%) var(--rr-ty, 50%), rgba(255, 232, 190, .2), rgba(255, 232, 190, 0) 72%); }
+html.rr .app:not(.flex-mode) .nav.rr-touch::after { opacity: 1; transition-duration: .08s; }
+@media (prefers-reduced-motion: reduce) { html.rr .rr-box, html.rr .rr-blur, html.rr .rr-swp { display: none !important; } html.rr .rr-isl-radio.live > i { animation: none !important; } }
+/* fleta që po mbyllet: kopje pa prekje që tkurret drejt ishullit (ose diskut) */
+html.rr .sheet.rr-ghost { pointer-events: none !important; }

@@ -1,7 +1,7 @@
 /* Fjala e Shenjtë · Organic
    Gramatika e përbashkët e ndërveprimit, mbi orën dhe sustat e fluid.js:
-   prekja (deformim lokal + dritë), shtypja/lëshimi, mbajtja e gjatë, përzgjedhja (kapsula që rrjedh te segmenti i ri),
-   ndërrimi (çelësi që zgjatet gjatë kalimit), toast-i që lind nga navigimi dhe kthehet në të, kërkimi.
+   prekja (deformim lokal + dritë), shtypja/lëshimi, mbajtja e gjatë, ndërrimi (çelësi që zgjatet gjatë kalimit),
+   toast-i që lind nga ishulli i Rrjedhës dhe kthehet aty ku është ishulli tani (pa ishull: shfaqet e zbehet në vend).
    Deformohet vetëm shtresa dekorative; teksti, ikonat dhe fotot nuk shtrembërohen kurrë (vetëm shkallëzim uniform i vogël). */
 (() => {
   "use strict";
@@ -9,7 +9,7 @@
   if (!FX || !FX.active) return;
   const R = document.documentElement;
   const Clock = FX.clock, Spring = FX.Spring;
-  const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const $ = (s, r = document) => r.querySelector(s);
   const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
   const lerp = (a, b, t) => a + (b - a) * t;
   const sm = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -44,7 +44,7 @@
      Sipërfaqja pranon gishtin: konturi dekorativ përkulet pak pranë pikës së prekjes, drita lind aty,
      kontrolli ngjeshet uniformisht (pa shtrembërim) dhe kthehet me shpejtësinë e vet. */
   const TOUCH_SEL = "button, a[href], [role=button], [role=radio], [role=tab], label.set-row, label.fx-row, summary, .qk, .door, .tile";
-  const NOTOUCH = "input[type=range], textarea, input[type=text], input[type=search], select, .fx-skin, [data-fx-nopress], .feed .reel-bg, .au-editbar";
+  const NOTOUCH = "input[type=range], textarea, input[type=text], input[type=search], select, [data-fx-nopress], .feed .reel-bg, .au-editbar";
   const layer = svgEl("svg", { class: "fx-touch", "aria-hidden": "true", focusable: "false" });
   const ldefs = svgEl("defs"); layer.append(ldefs);
   document.body.append(layer);
@@ -99,19 +99,20 @@
     const T = touches.get(el); if (!T || !T.down) return;
     T.down = false; clearTimeout(T.holdT);
     // lëshimi: kthim me shpejtësinë aktuale, me pak elasticitet (pa kërcim të tepërt)
-    T.p.k = 380; T.p.c = 23; T.p.to(0);
+    if (R.classList.contains("rr")) { T.p.k = 520; T.p.c = 22; } else { T.p.k = 380; T.p.c = 23; }   // Rrjedha: press(500, z .5), lëkundet pak pas lëshimit
+    T.p.to(0);
     el.classList.remove("fx-pressed");
     run();
   }
   function drawTouch(T) {
     const el = T.el;
     if (!el.isConnected) return false;
-    const p = Math.max(0, T.p.x);
-    const s = 1 - T.amt * Math.min(1, p) - T.amt * 0.25 * Math.max(0, p - 1);
+    const p = Math.max(0, T.p.x), w = R.classList.contains("rr") ? Math.max(-0.5, Math.min(0, T.p.x)) : 0;   // w: lëkundja pas lëshimit (fryhet pak përtej)
+    const s = 1 - T.amt * Math.min(1, p) - T.amt * 0.25 * Math.max(0, p - 1) - T.amt * w;
     // drejtkëndëshi pas ngjeshjes llogaritet nga matja e prekjes (scale rreth qendrës): asnjë lexim i faqes në kuadër
     const q = T.amt && p > 0.002 ? s : 1, r0 = T.r0;
     const r = { left: r0.left + r0.width * (1 - q) / 2, top: r0.top + r0.height * (1 - q) / 2, width: r0.width * q, height: r0.height * q };
-    el.style.scale = p > 0.002 && T.amt ? s.toFixed(4) : "";
+    el.style.scale = (p > 0.002 || w < -0.002) && T.amt ? s.toFixed(4) : "";
     if (p < 0.002 || T.noSkin) { T.g.style.display = "none"; return true; }
     T.g.style.display = "";
     // konturi në koordinatat e ekranit (pas ngjeshjes uniforme), me gropë të butë pranë gishtit
@@ -172,60 +173,6 @@
   addEventListener("scroll", release, { capture: true, passive: true });
   addEventListener("resize", () => layer.setAttribute("viewBox", `0 0 ${innerWidth} ${innerHeight}`));
 
-  /* ---------- Përzgjedhja: kapsula aktive rrjedh drejt segmentit të ri (.seg ekzistuese) ----------
-     Buza që prin lëviz shpejt, ajo pas vjen me vonesë; gjatë shtrirjes kapsula hollohet (ruan masën),
-     pastaj ulet mbi zgjedhjen e re. Kur faqja rivizatohet, kapsula vazhdon nga vendi ku ishte. */
-  const segMem = new Map();
-  let segTapAt = 0;
-  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest(".seg")) segTapAt = Date.now(); }, true);
-  const segKey = (seg) => [...seg.classList].filter((c) => !/^fx-/.test(c)).sort().join(".");
-  function enhanceSeg(seg) {
-    if (seg.dataset.fxs) return;
-    const items = () => [...seg.children].filter((x) => x.matches("button, a"));
-    if (items().length < 2) return;
-    seg.dataset.fxs = "1";
-    const cap = document.createElement("span");
-    cap.className = "fx-segcap"; cap.setAttribute("aria-hidden", "true");
-    seg.prepend(cap); seg.classList.add("fx-seg");
-    const L = new Spring(0, { k: 420, c: 40 }), Rr = new Spring(0, { k: 420, c: 40 }), T = new Spring(0, { k: 380, c: 38 }), B = new Spring(0, { k: 380, c: 38 });
-    let ready = false, lastC = 0, tw = 1, th = 1;
-    const key = segKey(seg);
-    const target = () => {
-      const on = items().find((x) => x.getAttribute("aria-checked") === "true" || x.getAttribute("aria-selected") === "true");
-      if (!on || !on.offsetWidth) return null;
-      return { l: on.offsetLeft, r: on.offsetLeft + on.offsetWidth, t: on.offsetTop, b: on.offsetTop + on.offsetHeight };
-    };
-    const draw = () => {
-      const w = Math.max(6, Rr.x - L.x);
-      // ruajtja e masës: sa më shumë zgjatet, aq më e hollë bëhet (pa kaluar 18%)
-      const st = clamp(w / Math.max(1, tw) - 1, 0, 1.5), sq = Math.min(0.18, st * 0.3) * th / 2;
-      cap.style.transform = `translate3d(${L.x.toFixed(2)}px,${(T.x + sq).toFixed(2)}px,0)`;
-      cap.style.width = w.toFixed(2) + "px";
-      cap.style.height = Math.max(6, B.x - T.x - 2 * sq).toFixed(2) + "px";
-      segMem.set(key, { l: L.x, r: Rr.x, t: T.x, b: B.x });
-    };
-    const go = (instant) => {
-      const t = target();
-      if (!t) { cap.style.opacity = "0"; return; }
-      cap.style.opacity = "1";
-      tw = t.r - t.l; th = t.b - t.t;
-      const c = (t.l + t.r) / 2;
-      if (!ready || instant || FX.reduced()) {
-        const m = !ready && !instant && segMem.get(key);
-        ready = true;
-        if (m && Date.now() - segTapAt < 2500 && Math.abs((m.l + m.r) / 2 - c) > 2) { L.set(m.l); Rr.set(m.r); T.set(m.t); B.set(m.b); lastC = (m.l + m.r) / 2; }
-        else { L.set(t.l); Rr.set(t.r); T.set(t.t); B.set(t.b); lastC = c; draw(); return; }
-      }
-      const right = c > lastC; lastC = c;
-      (right ? Rr : L).k = 560; (right ? Rr : L).c = 46; (right ? L : Rr).k = 190; (right ? L : Rr).c = 28;
-      L.to(t.l); Rr.to(t.r); T.to(t.t); B.to(t.b);
-      Clock.add((dt) => { const a = L.step(dt), b = Rr.step(dt), c2 = T.step(dt), d = B.step(dt); draw(); return !(a && b && c2 && d) && seg.isConnected; });
-    };
-    new MutationObserver(() => go(false)).observe(seg, { subtree: true, attributes: true, attributeFilter: ["aria-checked", "aria-selected"] });
-    new ResizeObserver(() => go(true)).observe(seg);
-    go(false);
-  }
-
   /* ---------- Ndërrimi: dorezat e çelësave zgjaten gjatë kalimit dhe tkurren mbi anën e re ---------- */
   document.addEventListener("change", (e) => {
     const s = e.target;
@@ -234,8 +181,9 @@
     clearTimeout(s._fxg); s._fxg = setTimeout(() => s.classList.remove("fx-go"), 480);
   }, true);
 
-  /* ---------- Toast-i (ruajtja, konfirmimet): lind si syth nga shiriti i navigimit, qafa hollohet e shkëputet;
-     kur mbaron, rikthehet dhe shkrihet në burim ---------- */
+  /* ---------- Toast-i (ruajtja, konfirmimet): në telefon lind si syth nga ishulli i Rrjedhës, qafa hollohet e shkëputet;
+     kur mbaron, rikthehet te ishulli aty ku është ai tani (matet sërish). Pa ishull (ekran i gjerë, ishull i fshehur
+     ose i zbehur): sipërfaqja shfaqet dhe zbehet në vend, pa ardhur nga ndonjë pozicion tjetër. ---------- */
   (() => {
     const t = $("#toast"); if (!t || !FX.bud) return;
     const svg = svgEl("svg", { class: "fx-toastskin", "aria-hidden": "true", focusable: "false" });
@@ -243,27 +191,37 @@
     svg.append(path, rim); document.body.append(svg);
     const p = new Spring(0, { k: 250, c: 30 }), st = { on: true };
     let C = null, P = null, ax = 0, active = false, speed = 0;
+    // ishulli i këtij çasti, ose null kur mungon ose është zbehur
+    const island = () => {
+      const ir = R.classList.contains("rr-isl-on") && window.RR && RR.isl && RR.isl.rect();
+      P = ir && ir.width > 20 ? { x: ir.left, y: ir.top, w: ir.width, h: ir.height, r: ir.height / 2 } : null;
+      if (P && C) ax = clamp(C.x + C.w / 2, P.x + 24, P.x + P.w - 24);
+    };
     const measure = () => {
       const r = t.getBoundingClientRect();
       C = { x: r.left, y: r.top, w: r.width, h: r.height, r: r.height / 2 };
-      const nav = $(".nav"), nr = nav && nav.getBoundingClientRect();
-      const navOn = nr && nr.width > 0 && nr.top < innerHeight - 4 && getComputedStyle(nav).visibility !== "hidden";
-      P = navOn ? { x: nr.left, y: nr.top, w: nr.width, h: nr.height, r: 0 } : { x: 0, y: innerHeight, w: innerWidth, h: 40, r: 0 };
-      ax = clamp(C.x + C.w / 2, P.x + 24, P.x + P.w - 24);
+      island();
       svg.setAttribute("viewBox", `0 0 ${innerWidth} ${innerHeight}`);
     };
     const draw = () => {
       const q = clamp(p.x, 0, 1);
       if (!C || q <= 0.001) { path.setAttribute("d", ""); rim.setAttribute("d", ""); t.style.opacity = ""; return; }
+      if (!P) {
+        const d = FX.rr(C.x, C.y, C.w, C.h, C.r);
+        path.setAttribute("d", d); rim.setAttribute("d", d);
+        path.style.opacity = sm(0, 0.6, q).toFixed(3);
+        rim.style.opacity = (0.3 * sm(0, 0.6, q)).toFixed(3);
+        t.style.opacity = sm(0.3, 0.9, q).toFixed(3);
+        return;
+      }
       const seed = Math.min(C.h, 16);
       const g = sm(0, 0.85, q), gw = sm(0.16, 1, q);
       const w = lerp(seed, C.w, gw), h = lerp(seed * 0.7, C.h, g);
-      const bottom = lerp(P.y + seed * 0.3, C.y + C.h, g);
       const cx = lerp(ax, C.x + C.w / 2, sm(0.1, 0.95, q));
-      const cur = { x: cx - w / 2, y: bottom - h, w, h, r: Math.min(C.r, h / 2, w / 2) };
-      const gap = P.y - (cur.y + cur.h);
+      const cur = { x: cx - w / 2, y: lerp(P.y + P.h - seed * 0.3, C.y, g), w, h, r: Math.min(C.r, h / 2, w / 2) };
+      const gap = cur.y - (P.y + P.h);
       const hw = FX.waist ? FX.waist(st, gap, Math.min(cur.w, cur.h, P.w * 0.5), speed, "bridged", 60) : 0;
-      const d = FX.bud("up", P, cur, hw);
+      const d = FX.bud("down", P, cur, hw);
       path.setAttribute("d", d.fill); rim.setAttribute("d", d.stroke);
       path.style.opacity = sm(0.04, 0.4, q).toFixed(3);
       rim.style.opacity = (sm(0, 0.2, q) * (1 - 0.7 * sm(0.7, 1, q))).toFixed(3);
@@ -276,17 +234,11 @@
     };
     new MutationObserver(() => {
       const on = t.classList.contains("show");
-      if (on) { measure(); st.on = true; play(1); } else play(0);
+      if (on) { measure(); st.on = true; play(1); } else { if (C) island(); play(0); }
     }).observe(t, { attributes: true, attributeFilter: ["class"] });
     // tekst i ri ndërsa toast-i është i hapur: gjeometria rimatet, pa rinisje
     new MutationObserver(() => { if (t.classList.contains("show")) { measure(); draw(); } }).observe(t, { childList: true, characterData: true, subtree: true });
   })();
 
-  /* ---------- Përmirësimi i përmbajtjes që vjen: segmentet dhe kontrollet e reja ---------- */
-  let enT = 0;
-  const enhance = () => { enT = 0; $$(".seg:not([data-fxs])").forEach((s) => { try { enhanceSeg(s); } catch (e) { /* */ } }); };
-  new MutationObserver(() => { if (!enT) enT = requestAnimationFrame(enhance); }).observe(document.body, { childList: true, subtree: true });
-  enhance();
-
-  FX.organic = { touches, enhanceSeg, rrPoints, smooth };
+  FX.organic = { touches, rrPoints, smooth };
 })();

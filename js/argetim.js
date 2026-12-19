@@ -322,7 +322,7 @@
     if (!H || !file) return;
     const s = S(), fresh = !s.al[file];
     day = /^\d{4}-\d\d-\d\d$/.test(day) ? day : isoDay();
-    if (fresh) { s.al[file] = day; save(); banner({ cls: "mini", html: `<span class="arg-bi">${H.icon("image")}</span><span class="arg-bt"><b>Ikonë e re në Album</b></span>`, ms: 1500 }); }
+    if (fresh) { s.al[file] = day; save(); }   // 18.12.2026: pa njoftimin «Ikonë e re në Album» (ikona ruhet në album në heshtje)
     complete("ikona");
     if (fresh) { medalCheck(); albumCheck(day.slice(0, 7)); notify(); }
   }

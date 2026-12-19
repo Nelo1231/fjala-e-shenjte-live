@@ -1,6 +1,6 @@
 /* =====================================================================
    Lite · shpejtësia
-   Ngarkohet i fundit. Pjesa e parë vlen për të gjitha pajisjet (shtresat dhe faqet që lihen pas);
+   Ngarkohet i fundit. Pjesa e parë vlen për të gjitha pajisjet (shtresat);
    pjesa «html.lite» vlen vetëm për telefonat e dobët (vendoset nga js/fluid.js; detyrohet me fs.fx.lite = 1/0).
    Kopertina e nisjes nuk preket.
    ===================================================================== */
@@ -8,11 +8,6 @@
 /* ---------- të gjitha pajisjet ---------- */
 /* shtresa pas shtresës: kalimi i turbullimit sa hapja (jo 0.4 s) */
 html .ax-sheet.fm { transition: filter .2s ease, opacity .2s ease !important; will-change: auto; }
-/* faqja që lihet pas: kalim i shkurtër; pasi e mbulon faqja e re, fshihet (pa turbullim që vizatohet kot) */
-.ax-under { transition-duration: .22s; }
-.ax-under.ax-rest { visibility: hidden; filter: none !important; }
-/* faqja pas te html.lite nuk kopjohet: vetëm sfondi i faqes */
-.ax-under.ax-ph { background: var(--ax-bg); }
 
 /* ---------- html.lite: telefonat e dobët ---------- */
 /* velloja pa backdrop-filter (turbullimi i gjithë ekranit është më i shtrenjti): ngjyra e kategorisë, pak më e dendur */
@@ -20,11 +15,9 @@ html.lite .ax-veil, html.lite .ax-veil.lite { -webkit-backdrop-filter: none !imp
   background: color-mix(in oklab, var(--t0, #5a1c28) 30%, rgba(10, 12, 14, .64)); }
 html.lite .ax-sheet .ax-x { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(16, 18, 20, .6); }
 html.lite .ax-sheet.behind, html.lite .ax-sheet.fm.behind { filter: none !important; opacity: .12; }
-html.lite .ax-under { filter: none !important; transform: none !important; transition: none !important; }
 /* materiali i gjallë mbetet me ngjyrat e veta, por pa lëvizje */
 /* hijet e vizatuara me filtër (drop-shadow) mbi forma organike: jashtë */
-html.lite .v8-unit.v8-budded, html.lite .fx-skin .fx-fills, html.lite .fx-xfer .fx-mat { filter: none !important; }
-html.lite .fx-xfer { display: none !important; }
+html.lite .v8-unit.v8-budded { filter: none !important; }
 /* kartat jashtë ekranit të parë: qoshe organike statike në vend të formës së llogaritur */
 html.lite .fx-skin-lite:not(#x) { border-radius: 26px 19px 24px 21px / 22px 26px 19px 24px !important; }
 /* shtypja: ngjeshje e vogël pa sustë (zëvendëson shtresën e prekjes) */
@@ -105,11 +98,7 @@ html.lite:not(#x) .pfab > button { background: color-mix(in srgb, var(--card) 96
 html.lite .pane.scrolled > .page-head { -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
   background: color-mix(in srgb, var(--card) 95%, transparent) !important; }
 /* ---------- Hapja dhe mbyllja: shpejt, vetëm transform/opacity ---------- */
-/* faqja pas si sfond i thjeshtë (telefonat): pa turbullim/shkallëzim që vizatohet kot nën faqen e re */
-.ax-under.ax-ph, .ax-under.ax-ph[data-d] { filter: none !important; transform: none !important; transition: none !important; }
 html .ax-sheet.fm { transition: filter .16s ease, opacity .16s ease !important; }
-/* fletët nga poshtë: hyrja 0.22 s (jo 0.36 s) */
-.sheet .sheet-card { animation-duration: .22s !important; }
 /* ikona / fotoja në ekran të plotë: hapja 0.18 s, mbyllja 0.16 s; gjatë mbylljes nuk merr prekje */
 .icv { transition-duration: .18s; }
 .icv:not(.open) { transition-duration: .16s; pointer-events: none; }

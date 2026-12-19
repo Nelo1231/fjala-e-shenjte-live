@@ -1,14 +1,14 @@
 /* =====================================================================
    Shtresat (Atlas IX)
-   Çdo kategori hap nënkategoritë si shtresë mbi faqen: shtresa lind nga karta, merr ngjyrën e saj,
-   dhe gjithë ekrani pas saj turbullohet që përmbajtja të lexohet qetë.
-   Edhe faqet që hapen nga brenda përmbajtjes dalin si shtresë mbi të mëparshmen (që mbetet pas, e turbulluar);
-   «pas» i kthen një nga një. Vetëm në ekranin me një panel (telefon); shiriti poshtë fillon gjithmonë nga e para.
+   Çdo kategori hap nënkategoritë si shtresë mbi faqen, me ngjyrën e kartës; ekrani pas saj errësohet që përmbajtja të lexohet qetë.
+   Edhe faqet që hapen nga brenda përmbajtjes mbahen në radhë: «pas» i kthen një nga një, me vendin e leximit siç ishte.
+   Lëvizja e faqeve dhe e shtresave është e gjitha te Rrjedha (js/rrjedha.js, window.RR): derdhen nga ishulli dhe kthehen në të.
+   Kur Rrjedha nuk lëviz (html.lite, «lëvizje e reduktuar»), ndërrimi është i menjëhershëm.
+   Vetëm në ekranin me një panel (telefon); shiriti poshtë fillon gjithmonë nga e para.
    ===================================================================== */
 (() => {
   "use strict";
   const D = document, R = D.documentElement;
-  if (/[?&]v8test=1/.test(location.search)) return;     // prova e V8 përdor panelin e saj të brendshëm
   const single = matchMedia("(max-width: 639px)");
   const calm = matchMedia("(prefers-reduced-motion: reduce)");
   const norm = (h) => { h = String(h || "").replace(/^#?\/?/, "#/").split("?")[0]; return h === "#/kreu" ? "#/" : h.replace(/\/$/, "") || "#/"; };
@@ -16,15 +16,14 @@
   const stack = [];
   // listat e titujve (window.AxLists): hapen si shtresë; përmbajtja e tyre hapet më pas në ekran të plotë
   const listOf = (route) => { if (!route) return null; const L = window.AxLists, k = norm(route); return L && L[k] ? L[k] : window.AxListFor ? window.AxListFor(route) : null; };
-  // burimi i çdo hapjeje/mbylljeje: rrethi i kartës (simboli), nëse ka; përndryshe vetë karta
+  // burimi i shtresës (kur s'ka ishull): rrethi i kartës (simboli), nëse ka; përndryshe vetë karta
   const srcBox = (n) => { const c = n && n.querySelector && n.querySelector(".v8-sym, [data-bud]"); const r = (c && c.getClientRects().length ? c : n).getBoundingClientRect(); return r; };
   const toneOf = (n) => { const cs = getComputedStyle(n), v = (k) => cs.getPropertyValue(k).trim(), o = {};
     o["--t0"] = v("--t0") || "#5a1c28"; o["--t1"] = v("--t1") || "#33101a"; o["--t2"] = v("--t2") || "#1d0a0f"; o["--t3"] = v("--t3") || "rgb(236,170,120)"; return o; };
   // lista hapet si shtresë; nëse doli faqe (jo listë), hapet si faqe në ekran të plotë mbi këtë
   const goPage = (route, from) => {
     window.__axPageOK = norm(route);   // kjo listë s'ka shtresë: faqja hapet e plotë (app.js nuk e kthen në shtresë)
-    if (single.matches) { const rr = from && from.isConnected ? srcBox(from) : null;
-      pending = { at: performance.now() + 400, from: location.hash, to: route, snap: snap(), rect: rr ? { x: rr.left, y: rr.top, w: rr.width, h: rr.height } : null, sheets: from && from.closest(".ax-sheet") ? sheets.map((q) => q.spec) : null }; }
+    if (single.matches) pending = { at: performance.now() + 400, from: location.hash, to: route, scroll: scrollOf(), tone: from && from.isConnected ? toneOf(from) : null, sheets: from && from.closest(".ax-sheet") ? sheets.map((q) => q.spec) : null };
     location.hash = route;
   };
   // lista hapet si shtresë që në kuadrin e prekjes: kapsula (me titullin e kartës) lind menjëherë dhe nënkategoritë
@@ -45,18 +44,15 @@
       if (!me) openSheet(spec, from, false); else if (!me.dead) fill(me, spec, false, false);
     }, fail);
   };
-  let pending = null, want = false, backTo = null, inRect = null, fwdAt = 0;
+  let pending = null, want = false, backTo = null, fwdAt = 0;
 
   /* ---------- lëvizja ----------
-     Hapjet dhe mbylljet janë animacione të shfletuesit (Web Animations) vetëm me transform, opacity dhe clip-path inset():
-     nisin në kuadrin e prekjes, mbarojnë brenda ~200 ms dhe nuk lexojnë faqen gjatë lëvizjes. Mbyllja në mes të hapjes
-     kthehet nga aty ku është. Te telefonat e dobët (html.lite): vetëm rrëshqitje/shkallëzim ≤160 ms.
-     Susta e FjalaMotion mbetet vetëm për dosjet që hapen në vend (details). */
+     Faqet dhe shtresat lëvizin vetëm me Rrjedhën; kur ajo nuk lëviz, gjithçka ndodh menjëherë. Shtresa që mbyllet
+     në mes të hapjes kthehet nga aty ku është. Susta e FjalaMotion mbetet vetëm për dosjet që hapen në vend (details). */
   const FM = window.FjalaMotion;
   const still = () => calm.matches || !FM;
   const lite = () => R.classList.contains("lite");
-  const coarse = matchMedia("(pointer: coarse)");   // telefonat: pa kopje të faqes së vjetër gjatë kalimit
-  const OUT = "cubic-bezier(.2,.8,.25,1)", POUR = "cubic-bezier(.3,1.2,.45,1)", IN = "cubic-bezier(.55,0,.8,.35)";
+  const OUT = "cubic-bezier(.2,.8,.25,1)";
   const anim = (el, kf, o) => { try { return el && el.animate ? el.animate(kf, o) : null; } catch (e) { return null; } };
   const live = new Set(); let raf = 0, last = 0;
   function loop(now) {
@@ -79,108 +75,39 @@
     for (const s of [".pane-main", ".pane-list"]) { const p = D.querySelector(s); if (p && p.getClientRects().length && p.clientWidth > 0 && p.childElementCount) return p; }
     return D.querySelector(".pane-list");
   };
-  /* Pamja e faqes që lihet pas: vetëm pjesa që shihet kopjohet e plotë; elementet jashtë ekranit mbeten kuti bosh
-     me përmasat e veta (që gjithçka të qëndrojë në vend), pa media dhe pa id. Te html.lite: vetëm një sfond (pa kopje). */
-  const NOCOPY = /^(VIDEO|AUDIO|IFRAME|CANVAS|SCRIPT|STYLE|TEMPLATE|NOSCRIPT)$/, HTMLNS = "http://www.w3.org/1999/xhtml";
-  const textIn = (n) => { for (const t of n.childNodes) if (t.nodeType === 3 && t.data.trim()) return true; return false; };
-  function slim(src, top, bot, W, depth) {
-    const c = src.cloneNode(false);
-    for (const n of src.childNodes) {
-      if (n.nodeType === 3) { c.appendChild(n.cloneNode(false)); continue; }
-      if (n.nodeType !== 1 || NOCOPY.test(n.tagName)) continue;
-      const b = n.getBoundingClientRect();                       // vetëm lexime: asnjë shkrim në faqe gjatë kopjimit
-      if (!b.width && !b.height) { if (n.firstElementChild && depth < 8) c.appendChild(slim(n, top, bot, W, depth + 1)); continue; }
-      if (b.bottom < top || b.top > bot || b.right < 0 || b.left > W) {
-        const s = n.cloneNode(false);
-        if (s.style) s.style.cssText += `;width:${b.width}px;height:${b.height}px;min-width:0;min-height:0;max-height:none;box-sizing:border-box;overflow:hidden`;
-        c.appendChild(s);
-      } else if (depth < 8 && b.height > bot - top && n.childElementCount > 1 && n.namespaceURI === HTMLNS && !textIn(n)) c.appendChild(slim(n, top, bot, W, depth + 1));
-      else c.appendChild(n.cloneNode(true));
-    }
-    return c;
-  }
-  function snap(P) {
-    P = P || pane(); if (!P) return null;
-    const r = P.getBoundingClientRect(), y = P.scrollTop;
-    const w = D.createElement("div"); w.className = "ax-under ax-new"; w.inert = true; w.setAttribute("aria-hidden", "true");
-    w.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`;
-    if (lite() || coarse.matches) { w.classList.add("ax-ph"); w.append(D.createElement("div")); return { w, scroll: y, r }; }
-    const c = slim(P, Math.max(r.top, 0) - 80, Math.min(r.bottom, innerHeight) + 80, innerWidth, 0);
-    c.removeAttribute("id"); c.querySelectorAll("[id]").forEach((e) => e.removeAttribute("id"));
-    w.append(c);
-    return { w, scroll: y, r };
-  }
-  const place = (s) => { D.body.append(s.w); if (s.scroll) s.w.firstChild.scrollTop = s.scroll; };
-  // faqja që lihet pas mbulohet plotësisht nga e reja: pasi mbaron hyrja fshihet (pa turbullim që vizatohet kot)
-  const rest = () => stack.forEach((it) => it.w.classList.add("ax-rest"));
+  const scrollOf = () => { const P = pane(); return P ? P.scrollTop : null; };
 
-  function paint() {
-    R.classList.toggle("ax-layered", stack.length > 0);
-    stack.forEach((it, i) => { const d = stack.length - 1 - i; it.w.dataset.d = d > 1 ? "x" : String(d); });
-  }
-  function clearAll() { while (stack.length) stack.pop().w.remove(); paint(); }
+  // radha e faqeve (telefon): për secilën mbahet vetëm rruga, vendi i leximit, ngjyra dhe shtresat që ishin hapur
+  function paint() { R.classList.toggle("ax-layered", stack.length > 0); }
+  function clearAll() { stack.length = 0; paint(); }
 
   function forward(p) {
     closeSheet(true);
-    if (!p.snap) return;
-    rest();
-    place(p.snap);
-    requestAnimationFrame(() => p.snap.w.classList.remove("ax-new"));
-    stack.push({ hash: p.from, w: p.snap.w, scroll: p.snap.scroll, sheets: p.sheets, rect: p.rect });
-    want = true; inRect = p.rect; fwdAt = performance.now(); paint();
+    if (p.scroll == null) return;
+    stack.push({ hash: p.from, scroll: p.scroll, sheets: p.sheets, tone: p.tone });
+    want = true; fwdAt = performance.now(); paint();
+    if (window.RR) RR.lift(null, p.tone);           // Rrjedha: ishulli derdh faqen e re në kuadrin e prekjes
     setTimeout(() => { if (want) arrive(); }, 900);
   }
-  const insetTo = (b, r0) => `inset(${Math.max(0, b.y - r0.top).toFixed(0)}px ${Math.max(0, r0.left + r0.width - b.x - b.w).toFixed(0)}px ${Math.max(0, r0.top + r0.height - b.y - b.h).toFixed(0)}px ${Math.max(0, b.x - r0.left).toFixed(0)}px round 24px)`;
   let backIn = false;
   function goBack() {
     const it = stack.pop(), P = pane();
-    if (P && !calm.matches) {
-      if (lite() || coarse.matches) backIn = true;   // pa kopje (telefonat, lite): faqja e rikthyer ngrihet vetë (te arrive)
-      else {                                       // faqja që lihet tkurret mbrapsht në kartën nga lindi dhe zbulon atë që ishte pas
-        const o = snap(P);
-        if (o) {
-          o.w.classList.remove("ax-new"); o.w.classList.add("ax-out"); o.w.style.animation = "none"; place(o);
-          const kf = it.rect ? [{ clipPath: "inset(0px 0px 0px 0px round 0px)", opacity: 1 }, { clipPath: insetTo(it.rect, o.r), opacity: 1, offset: .8 }, { clipPath: insetTo(it.rect, o.r), opacity: 0 }]
-            : [{ transform: "none" }, { transform: "translateY(100%)" }];
-          const a = anim(o.w, kf, { duration: 170, easing: IN, fill: "forwards" });
-          const t = setTimeout(() => o.w.remove(), 360);
-          if (a) a.finished.then(() => { clearTimeout(t); o.w.remove(); }, () => {});
-        }
-      }
-    }
-    it.w.remove(); backTo = it; paint();
-  }
-  // hyrja e faqes së re: derdhet nga karta (clip-path inset që zgjerohet), ose te html.lite shkallëzim i shkurtër nga karta
-  let pin = null;
-  function pageIn(P, r) {
-    if (pin) { try { pin.cancel(); } catch (e) { /* */ } }
-    const pr = P.getBoundingClientRect();          // një lexim i vetëm, para çdo shkrimi
-    if (lite() || coarse.matches) {   // telefonat: vetëm transform (pa clip-path që rivizaton faqen në çdo kuadër)
-      const ox = r ? r.x + r.w / 2 - pr.left : pr.width / 2, oy = r ? Math.min(r.y + r.h / 2 - pr.top, innerHeight - pr.top) : pr.height * .7, o = `${ox.toFixed(0)}px ${oy.toFixed(0)}px`;
-      pin = anim(P, [{ transform: "scale(.94)", transformOrigin: o }, { transform: "none", transformOrigin: o }], { duration: 150, easing: OUT });
-    } else {
-      const H = Math.min(pr.height, innerHeight - pr.top);
-      const b = r || { x: pr.left + pr.width * .1, y: pr.top + H * .7, w: pr.width * .8, h: H * .3 };
-      pin = anim(P, [{ clipPath: insetTo(b, pr) }, { clipPath: "inset(0px 0px 0px 0px round 0px)" }], { duration: 190, easing: OUT });
-    }
-    const a = pin;
-    if (a) a.finished.then(() => { if (pin === a) pin = null; rest(); }, () => {}); else rest();
+    if (P && window.RR && RR.back(P, null, it.tone)) backIn = true;   // Rrjedha: rrjedha mbulon, pastaj mblidhet në ishull (te arrive)
+    backTo = it; paint();
   }
   // thirret pasi faqja e re u vizatua (nga FX.arrive)
   function arrive() {
-    const P = pane();
-    if (want && P && stack.length) {
-      want = false;
-      if (!calm.matches) pageIn(P, inRect); else rest();
-    }
+    const P = pane(), RR = window.RR;
+    if (want && P && stack.length && RR) RR.reveal(P);   // Rrjedha: përmbajtja del nga ishulli
     want = false;
     if (backTo) {
       const it = backTo; backTo = null;
       if (P) { if (it.scroll) P.scrollTop = it.scroll; requestAnimationFrame(() => { P.scrollTop = it.scroll; }); }
-      if (P && backIn) anim(P, [{ transform: "translateY(-6px) scale(.975)", transformOrigin: "50% 0" }, { transform: "none", transformOrigin: "50% 0" }], { duration: 130, easing: OUT });
+      if (P && backIn && RR) RR.land(P);
       if (it.sheets && it.sheets.length) { const n = Math.min(depthOf(), it.sheets.length); for (let i = 0; i < n; i++) openSheet(it.sheets[i], null, true); }
     }
     backIn = false;
+    if (RR) RR.after(P);
   }
 
   /* ---------- shtresat e nënkategorive (njëra mbi tjetrën) ---------- */
@@ -194,7 +121,6 @@
     const el = D.createElement("section"); el.className = "ax-sheet on fm";
     el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", spec.title);
     for (const k in spec.tone) { if (spec.tone[k]) { el.style.setProperty(k, spec.tone[k]); veil.style.setProperty(k, spec.tone[k]); } }
-    el.style.clipPath = "none"; veil.style.clipPath = "none";
     el.innerHTML = `<header class="ax-sh-h">${spec.sym ? `<i class="ax-sh-sym" aria-hidden="true">${spec.sym}</i>` : ""}<h2>${esc(spec.title)}</h2>`
       + `<button type="button" class="ax-x" aria-label="Mbyll"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg></button></header><div class="ax-sh-g"></div>`;
     const under = sheets[lvl - 1];
@@ -204,10 +130,11 @@
     sheets.push(me);
     veil.addEventListener("click", dismiss);
     el.querySelector(".ax-x").addEventListener("click", dismiss);
-    const moving = !instant && !still();
+    if (window.RR) RR.grab(me, dismiss);              // Rrjedha: koka tërhiqet poshtë për ta mbyllur
     if (spec.items) fill(me, spec, instant, true); else center(me);
-    if (under) { under.el.style.transform = UNDER; if (moving) anim(under.el, [{ transform: "none" }, { transform: UNDER }], { duration: 160, easing: OUT }); }
-    if (moving) pour(me);
+    const poured = !instant && !still() && pour(me);
+    // shtresa e mëparshme shtyhet pak pas: rrëshqet vetëm kur Rrjedha derdh të renë, përndryshe menjëherë
+    if (under) { under.el.style.transform = UNDER; if (poured) anim(under.el, [{ transform: "none" }, { transform: UNDER }], { duration: 160, easing: OUT }); }
     setTimeout(() => focusFirst(me), 170);
     return me;
   }
@@ -241,8 +168,7 @@
       else if (it.invoke) x.addEventListener("click", (ev) => {
         ev.preventDefault();
         // edhe veprimet (jo lidhjet) e hapin faqen si shtresë mbi këtë, që «Kthehu» të rikthejë shtresën
-        const rr = x.getBoundingClientRect();
-        if (single.matches) pending = { at: performance.now(), from: location.hash, to: null, snap: snap(), rect: { x: rr.left, y: rr.top, w: rr.width, h: rr.height }, sheets: sheets.map((q) => q.spec) };
+        if (single.matches) pending = { at: performance.now(), from: location.hash, to: null, scroll: scrollOf(), tone: spec.tone, sheets: sheets.map((q) => q.spec) };
         const was = norm(location.hash); closeAll(true); it.invoke();
         // nëse veprimi nuk ndërroi faqen, shtresat nuk mbeten në histori
         if (norm(location.hash) === was && depthOf()) history.replaceState(Object.assign({}, history.state, { axs: 0 }), "", location.href);
@@ -251,32 +177,25 @@
     });
     g.append(frag);
     if (!me.pushed) { me.pushed = true; history.pushState(Object.assign({}, history.state, { axs: sheets.indexOf(me) + 1 }), "", location.href); }
-    const top0 = me.top; center(me);
-    if (!instant && !still()) {
-      if (!first && top0 != null && Math.abs(top0 - me.top) > 1) keep(me, anim(el, [{ translate: `0 ${(top0 - me.top).toFixed(1)}px` }, { translate: "0 0" }], { duration: 130, easing: OUT }));
-      subsIn(me, first);
-    }
+    center(me);
+    if (!instant && !still()) subsIn(me);
     if (!first) focusFirst(me);
   }
-  // nënkategoritë lindin nga karta njëra pas tjetrës (vetëm transform); te html.lite lëviz vetëm grupi si një
-  function subsIn(me, first) {
-    if (lite()) { if (!first) keep(me, anim(me.el.querySelector(".ax-sh-g"), [{ transform: "translateY(10px) scale(.97)" }, { transform: "none" }], { duration: 120, easing: OUT })); return; }
+  // nënkategoritë derdhen nga ishulli njëra pas tjetrës (Rrjedha); përndryshe shfaqen menjëherë
+  function subsIn(me) {
+    if (lite() || !window.RR) return;
     const subs = [...me.el.querySelectorAll(".ax-sub")].slice(0, 16), c = me.cr;
     const rs = subs.map((x) => x.getBoundingClientRect());     // të gjitha leximet bashkë, pastaj vetëm animacione
     const sx = c ? c.left + c.width / 2 : innerWidth / 2, sy = c ? c.top + c.height / 2 : me.top + 40;
-    subs.forEach((x, i) => {
-      const r = rs[i]; if (r.top > innerHeight) return;
-      const dx = (sx - r.left - r.width / 2) * .85, dy = (sy - r.top - r.height / 2) * .85;
-      keep(me, anim(x, [{ transform: `translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) scale(.4)` }, { transform: "none" }], { duration: 150, delay: Math.min(24, i * 6), easing: POUR, fill: "backwards" }));
-    });
+    RR.subs(me, subs, rs, sx, sy, keep);
   }
-  // shtresa lind nga karta: velloja errësohet, sipërfaqja rritet nga pika e kartës
+  // shtresa derdhet nga ishulli (Rrjedha) dhe velloja errësohet bashkë me të; false = pa lëvizje (shfaqet menjëherë)
   function pour(me) {
-    const el = me.el, c = me.cr, L = lite();
-    me.veilA = keep(me, anim(me.veil, [{ opacity: 0 }, { opacity: 1 }], { duration: L ? 110 : 140, easing: "ease-out" }));
-    if (L) { me.main = keep(me, anim(el, [{ transform: "translateY(16px) scale(.94)" }, { transform: "none" }], { duration: 140, easing: OUT })); return; }
-    el.style.transformOrigin = c ? `${(c.left + c.width / 2 - 12).toFixed(0)}px ${(c.top + c.height / 2 - me.top).toFixed(0)}px` : "50% 30%";   // qendra e rrethit (srcBox)
-    me.main = keep(me, anim(el, [{ transform: "scale(.9)" }, { transform: "none" }], { duration: 170, easing: OUT }));
+    const ra = window.RR && RR.pour(me);
+    if (!ra) return false;
+    me.main = keep(me, ra);
+    me.veilA = keep(me, anim(me.veil, [{ opacity: 0 }, { opacity: 1 }], { duration: 140, easing: "ease-out" }));
+    return true;
   }
   // kapsula që s'u bë listë hiqet pa gjurmë (nuk ka hyrë në histori)
   function drop(me) {
@@ -287,36 +206,41 @@
   function closeTop(instant) {
     const s = sheets.pop(); if (!s) return;
     s.dead = true;
+    const outs = [];
+    if (!instant && !still()) {
+      if (s.flung) outs.push(s.flung);                // Rrjedha: u hodh poshtë me gisht; mbaron vetë
+      else {
+        for (const a of s.anims) if (a.playState === "running") { a.playbackRate = -2; outs.push(a); }   // në mes të hapjes: kthehet nga aty ku është
+        if (!s.main || s.main.playState !== "running") { const o = window.RR && RR.out(s); if (o) outs.push(o); }   // Rrjedha: tkurret pa kërcim
+        if (outs.length && (!s.veilA || s.veilA.playState !== "running")) outs.push(anim(s.veil, [{ opacity: 1 }, { opacity: 0 }], { duration: 130, easing: "linear", fill: "forwards" }));
+      }
+    }
     const prev = sheets[sheets.length - 1];
     if (prev) {
       prev.el.classList.remove("behind");
       const t = prev.el.style.transform; prev.el.style.transform = "";
-      if (t && !instant && !still()) anim(prev.el, [{ transform: t }, { transform: "none" }], { duration: 140, easing: OUT });
+      if (t && outs.length) anim(prev.el, [{ transform: t }, { transform: "none" }], { duration: 140, easing: OUT });
     }
     const kill = () => { s.el.remove(); s.veil.remove(); };
-    if (instant || still()) { kill(); return; }
+    const run = outs.filter(Boolean);
+    if (!run.length) { kill(); return; }               // pa Rrjedhë: mbyllet menjëherë
     s.el.style.pointerEvents = "none"; s.veil.style.pointerEvents = "none";
-    const outs = [];
-    for (const a of s.anims) if (a.playState === "running") { a.playbackRate = -2; outs.push(a); }   // në mes të hapjes: kthehet nga aty ku është
-    const L = lite(), ms = L ? 110 : 130;
-    if (!s.main || s.main.playState !== "running") outs.push(anim(s.el, [{ transform: "none", opacity: 1 }, { transform: L ? "translateY(12px) scale(.96)" : "scale(.9)", opacity: 0 }], { duration: ms, easing: IN, fill: "forwards" }));
-    if (!s.veilA || s.veilA.playState !== "running") outs.push(anim(s.veil, [{ opacity: 1 }, { opacity: 0 }], { duration: ms, easing: "linear", fill: "forwards" }));
-    const t = setTimeout(kill, 320);
-    Promise.all(outs.filter(Boolean).map((a) => a.finished.catch(() => {}))).then(() => { clearTimeout(t); kill(); });
+    const t = setTimeout(kill, s.flung ? 760 : 320);
+    Promise.all(run.map((a) => a.finished.catch(() => {}))).then(() => { clearTimeout(t); kill(); });
   }
   function closeAll(instant) { while (sheets.length) closeTop(instant); }
   const closeSheet = closeAll;
   function dismiss() { if (depthOf() >= sheets.length && sheets.length) history.back(); else closeTop(false); }
   Object.defineProperty(window, "__axSheets", { get: () => sheets.length });
 
-  /* ---------- lidhjet: klikimi brenda përmbajtjes e kthen faqen e re në shtresë ---------- */
+  /* ---------- lidhjet: klikimi brenda përmbajtjes e vë faqen e re në radhë ---------- */
   D.addEventListener("click", (e) => {
     if (e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
     const a = e.target.closest && e.target.closest("a[href^='#']"); if (!a || a.target) return;
-    const lz = !a.matches(".back-btn") && !a.closest(".nav, .feed, .ax-under, .ax-sheet") && norm(a.getAttribute("href")) !== norm(location.hash) ? listOf(a.getAttribute("href")) : null;
+    const lz = !a.matches(".back-btn") && !a.closest(".nav, .feed, .ax-sheet") && norm(a.getAttribute("href")) !== norm(location.hash) ? listOf(a.getAttribute("href")) : null;
     if (lz) { e.preventDefault(); e.stopImmediatePropagation(); openList(lz, toneOf(a), a, a.getAttribute("href")); return; }
     if (!single.matches) return;
-    if (a.closest(".nav, .feed, .ax-under") || !a.closest(".pane-list, .pane-main, .ax-sheet")) return;
+    if (a.closest(".nav, .feed") || !a.closest(".pane-list, .pane-main, .ax-sheet")) return;
     const to = a.getAttribute("href");
     if (norm(to) === norm(location.hash)) return;
     // «Kthehu» brenda shtresës: kthim i vërtetë në histori (shtresa zbret)
@@ -325,8 +249,8 @@
       else if (stack.length && stack[stack.length - 1].sheets && stack[stack.length - 1].sheets.length) { e.preventDefault(); e.stopImmediatePropagation(); history.back(); }   // faqja u hap nga një shtresë nënkategorish: «Kthehu» kthen aty, me shtresat siç ishin (jo te faqja e vjetër)
       return;                                       // «Kthehu» nuk hap kurrë shtresë të re
     }
-    const src = a.closest(".v8-bud, .door, .ax-sub, .list-item, .lj-card, .kn-card, .tile, li, article") || a, rr = srcBox(src);
-    pending = { at: performance.now(), from: location.hash, to, snap: snap(), rect: rr.width ? { x: rr.left, y: rr.top, w: rr.width, h: rr.height } : null, sheets: a.closest(".ax-sheet") ? sheets.map((x) => x.spec) : null };
+    const src = a.closest(".v8-bud, .door, .ax-sub, .list-item, .lj-card, .kn-card, .tile, li, article") || a;
+    pending = { at: performance.now(), from: location.hash, to, scroll: scrollOf(), tone: window.RR ? toneOf(src) : null, sheets: a.closest(".ax-sheet") ? sheets.map((x) => x.spec) : null };
   }, true);
 
   addEventListener("popstate", () => {
@@ -350,7 +274,7 @@
     if (e.button || e.defaultPrevented || still()) return;
     const sum = e.target.closest && e.target.closest("summary"), d = sum && sum.parentElement;
     if (!d || d.tagName !== "DETAILS" || d.querySelector(":scope > summary") !== sum) return;
-    if (!d.closest(".pane-list, .pane-main") || d.closest(".ax-under, [data-still]")) return;
+    if (!d.closest(".pane-list, .pane-main") || d.closest("[data-still]")) return;
     const ctl = e.target.closest("a, button, input, select, textarea, label"); if (ctl && sum.contains(ctl) && ctl !== sum) return;
     // një dosje që mban vetëm tituj (lidhje te faqe të tjera) hapet si shtresë nënkategorish, jo si listë që zgjatet
     const fs = foldSpec(d, toneOf(sum));

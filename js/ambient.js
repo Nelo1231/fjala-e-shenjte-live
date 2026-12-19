@@ -1,6 +1,7 @@
 /* Fjala e Shenjtë · Mjedisi ambiental
-   Skenë e thellë nën gjithë aplikacionin, me fusha ngjyre që rrjedhin nga përmbajtja reale (fotot, ikonat, kopertinat).
+   Skenë e qetë nën gjithë aplikacionin, me fusha ngjyre të lexuara nga përmbajtja reale (fotot, ikonat, kopertinat).
    Arti origjinal nuk preket kurrë: ngjyrat lexohen nga një kopje 32×32 jashtë ekranit dhe përdoren vetëm JASHTË kufijve të tij.
+   Skena është statike: vizatohet një herë kur hapet faqja ose ndryshon tema, dhe nuk lëviz (as me scroll, as gjatë kalimeve).
    Paletat ruhen sipas shtegut të imazhit (fs.fx.pal, 400 hyrje). */
 (() => {
   "use strict";
@@ -9,7 +10,6 @@
   const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
   const lerp = (a, b, t) => a + (b - a) * t;
-  const Spring = FX.Spring, Clock = FX.clock;
   const colorsOn = () => FX.get("colors", true) !== false;
 
   /* ---------- OKLab ---------- */
@@ -95,7 +95,7 @@
   }
   FX.palette = palette;
 
-  /* ---------- Skena ---------- */
+  /* ---------- Skena (statike) ---------- */
   const cv = document.getElementById("fxScene");
   if (!cv) return;
   let ctx = null;   // krijohet te size(): kanavaca pa kontekst mbetet e tejdukshme (sfondi fx-boot), pa blic të zi
@@ -114,21 +114,15 @@
     if (d) return h >= 16 && h < 21 ? deepEve : deep;
     return h >= 5 && h < 9 ? dawn : h >= 9 && h < 16 ? day : h >= 16 && h < 21 ? eve : nightL;
   }
-  // një fushë: pozicion, rreze, ngjyrë në OKLab, peshë — të gjitha me susta
-  class Field {
-    constructor(x, y, r, c, a) { this.x = new Spring(x, { k: 60, c: 15 }); this.y = new Spring(y, { k: 60, c: 15 }); this.r = new Spring(r, { k: 60, c: 15 }); this.L = new Spring(c[0], { k: 40, c: 13 }); this.A = new Spring(c[1], { k: 40, c: 13 }); this.B = new Spring(c[2], { k: 40, c: 13 }); this.a = new Spring(a, { k: 50, c: 14 }); }
-    to(x, y, r, c, a) { if (x != null) this.x.to(x); if (y != null) this.y.to(y); if (r != null) this.r.to(r); if (c) { this.L.to(c[0]); this.A.to(c[1]); this.B.to(c[2]); } if (a != null) this.a.to(a); }
-    step(dt) { let d = true; for (const s of [this.x, this.y, this.r, this.L, this.A, this.B, this.a]) d = s.step(dt) && d; return d; }
-    get col() { return toRgb([this.L.x, this.A.x, this.B.x]); }
-  }
+  // një fushë: pozicion, rreze, ngjyrë në OKLab, peshë — vlera të thjeshta (pa susta: skena nuk lëviz)
+  const field = (x, y, r, c, a) => ({ x, y, r, c, a });
+  const put = (f, x, y, r, c, a) => { if (x != null) f.x = x; if (y != null) f.y = y; if (r != null) f.r = r; if (c) f.c = c; if (a != null) f.a = a; };
   const lim = () => (dark() ? { L: 0.3, C: 0.075, a: 0.85 } : { L: 0.9, C: 0.07, a: 0.8 });
   let base = basePal();
   const BF = [[0.82, 0.08, 0.75], [0.12, 0.42, 0.7], [0.7, 0.92, 0.8]];
-  const fields = base.f.map((h, i) => new Field(BF[i][0], BF[i][1], BF[i][2], fit(fromHex(h), lim().L + (i - 1) * 0.02, lim().C), lim().a));
-  const contrib = [0, 1, 2].map(() => new Field(0.5, 0.5, 0.3, fit(fromHex(base.f[0]), lim().L, lim().C), 0));
+  const fields = base.f.map((h, i) => field(BF[i][0], BF[i][1], BF[i][2], fit(fromHex(h), lim().L + (i - 1) * 0.02, lim().C), lim().a));
+  const contrib = [0, 1, 2].map(() => field(0.5, 0.5, 0.3, fit(fromHex(base.f[0]), lim().L, lim().C), 0));
   let top = fromHex(base.top), bot = fromHex(base.bot);
-  const topS = [new Spring(top[0], { k: 40, c: 13 }), new Spring(top[1], { k: 40, c: 13 }), new Spring(top[2], { k: 40, c: 13 })];
-  const botS = [new Spring(bot[0], { k: 40, c: 13 }), new Spring(bot[1], { k: 40, c: 13 }), new Spring(bot[2], { k: 40, c: 13 })];
   function size() {
     const w = Math.max(48, Math.round(innerWidth / DIV)), h = Math.max(48, Math.round(innerHeight / DIV));
     if (!ctx) ctx = cv.getContext("2d", { alpha: false });
@@ -137,101 +131,85 @@
   const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
   function draw() {
     if (!W) return;
-    const t = toRgb(topS.map((s) => s.x)), b = toRgb(botS.map((s) => s.x));
+    const t = toRgb(top), b = toRgb(bot);
     const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, rgba(t, 1)); g.addColorStop(1, rgba(b, 1));
     ctx.globalCompositeOperation = "source-over"; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     const S = Math.max(W, H);
     for (const f of [...fields, ...contrib]) {
-      const a = f.a.x; if (a < 0.01) continue;
-      const c = f.col, x = f.x.x * W, y = f.y.x * H, r = f.r.x * S;
+      if (f.a < 0.01) continue;
+      const c = toRgb(f.c), x = f.x * W, y = f.y * H, r = f.r * S;
       const rg = ctx.createRadialGradient(x, y, 0, x, y, r);
       // gradient me shumë ndalesa (rënie e butë si dritë, pa unaza)
-      for (let i = 0; i <= 6; i++) { const u = i / 6; rg.addColorStop(u, rgba(c, (a * Math.pow(1 - u, 2.2)).toFixed(4))); }
+      for (let i = 0; i <= 6; i++) { const u = i / 6; rg.addColorStop(u, rgba(c, (f.a * Math.pow(1 - u, 2.2)).toFixed(4))); }
       ctx.fillStyle = rg; ctx.fillRect(0, 0, W, H);
     }
-    // ngjyra kryesore e çastit → tokenat e materialeve (navigimi, flluskat)
-    // shkruhet në rrënjë vetëm kur sfondi qetësohet: ndryshimi i saj në çdo kuadër rillogariste stilin e gjithë faqes (~65 ms) gjatë scroll-it
-    if (!running) setTint();
   }
-  let tintS = "";
-  function setTint() {
-    const lead = contrib.filter((f) => f.a.x > 0.05).sort((p, q) => q.a.x - p.a.x)[0] || fields[0];
-    const v = rgba(lead.col, 1); if (v !== tintS) { tintS = v; R.style.setProperty("--fx-tint", v); }
-  }
-  let running = false;
-  function animate() {
-    if (running) return; running = true;
-    Clock.add((dt) => {
-      let done = true;
-      for (const f of [...fields, ...contrib]) done = f.step(dt) && done;
-      for (const s of [...topS, ...botS]) done = s.step(dt) && done;
-      if (R.classList.contains("fx") || cv.offsetParent !== null) draw();
-      if (done) { running = false; setTint(); }
-      return !done;
-    });
-  }
+  // një vizatim i vetëm në kuadrin pasues, sado ndryshime të vijnë njëherësh
+  let drawT = 0;
+  const paint = () => { if (!drawT) drawT = requestAnimationFrame(() => { drawT = 0; draw(); }); };
   function retheme() {
     base = basePal(); const L = lim();
     top = fromHex(base.top); bot = fromHex(base.bot);
-    topS.forEach((s, i) => s.to(top[i])); botS.forEach((s, i) => s.to(bot[i]));
-    fields.forEach((f, i) => f.to(null, null, null, fit(fromHex(base.f[i]), L.L + (i - 1) * 0.02, L.C), L.a));
-    animate();
+    fields.forEach((f, i) => put(f, null, null, null, fit(fromHex(base.f[i]), L.L + (i - 1) * 0.02, L.C), L.a));
+    paint();
   }
   new MutationObserver(retheme).observe(R, { attributes: true, attributeFilter: ["data-theme"] });
   matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", retheme);
-  setInterval(() => { const b = basePal(); if (b !== base && b.top !== base.top) retheme(); }, 10 * 60e3);
   addEventListener("resize", size);
   // vizatimi i parë pas kuadrit të parë (nisja e Kreut nuk e pret), por shpejt: kopertina e mbulon gjithsesi
   requestAnimationFrame(() => setTimeout(size, 0));
   // ruaj themelin për frame-in e parë të hapjes tjetër (skripti te <head>)
-  const remember = () => { try { const t = toRgb(topS.map((s) => s.x)), b = toRgb(botS.map((s) => s.x)), f = fields.map((x) => x.col); localStorage.setItem("fs.fx.amb", JSON.stringify({ d: dark() ? 1 : 0, t: rgba(t, 1), b: rgba(b, 1), f: f.map((c) => rgba(c, 0.75)) })); } catch (e) { /* */ } };
+  const remember = () => { try { localStorage.setItem("fs.fx.amb", JSON.stringify({ d: dark() ? 1 : 0, t: rgba(toRgb(top), 1), b: rgba(toRgb(bot), 1), f: fields.map((x) => rgba(toRgb(x.c), 0.75)) })); } catch (e) { /* */ } };
   setTimeout(remember, 4000); addEventListener("pagehide", remember);
 
-  /* ---------- Kontribuesit: imazhet e dukshme në faqe (maksimumi 3) ---------- */
+  /* ---------- Kontribuesit: imazhet e dukshme kur hapet faqja (maksimumi 3), të matura një herë ---------- */
   const imgUrl = (el) => {
     if (el.dataset.ic) return el.dataset.ic;
     if (el.tagName === "IMG") return el.currentSrc || el.src;
     const m = /url\(["']?([^"')]+)["']?\)/.exec(el.style.backgroundImage || getComputedStyle(el).backgroundImage || "");
     return m ? m[1] : "";
   };
-  let io = null, seen = new Map();
+  let io = null, revision = 0, scanT = 0;
+  const stop = () => { ++revision; clearTimeout(scanT); if (io) { io.disconnect(); io = null; } };
+  // matja bëhet pasi faqja e re është vendosur (jo gjatë hapjes së saj nga ishulli): një herë, pastaj skena nuk lëviz
+  const scanLater = () => { stop(); scanT = setTimeout(scanContrib, 600); };
+  const clear = () => { contrib.forEach((f) => put(f, null, null, null, null, 0)); paint(); };
   function scanContrib() {
-    if (io) io.disconnect();
-    seen = new Map();
-    if (!colorsOn()) { contrib.forEach((f) => f.to(null, null, null, null, 0)); animate(); return; }
+    stop();
+    const gen = revision;
+    if (!colorsOn()) { clear(); return; }
     const roots = [$(".pane-list"), $(".pane-main")].filter(Boolean);
     const els = roots.flatMap((r) => $$("img, [data-ic], [style*=background-image]", r)).filter((el) => { const r = el.getBoundingClientRect(); return r.width > 60 && r.height > 60; });
-    io = new IntersectionObserver((es) => { es.forEach((e) => seen.set(e.target, e.isIntersecting ? e.intersectionRatio : 0)); place(); }, { threshold: [0, 0.25, 0.5, 0.75, 1] });
-    els.forEach((el) => io.observe(el));
-    if (!els.length) place();
+    if (!els.length) { place(gen, new Map()); return; }
+    // vetëm njoftimi i parë (dukshmëria në çastin e hapjes, me prerjen e paneleve); pastaj skena nuk ndjek më lëvizjen
+    const obs = (io = new IntersectionObserver((es, o) => {
+      o.disconnect(); if (io === o) io = null;
+      if (gen !== revision) return;
+      const seen = new Map(); es.forEach((e) => seen.set(e.target, e.isIntersecting ? e.intersectionRatio : 0));
+      place(gen, seen);
+    }, { threshold: [0, 0.25, 0.5, 0.75, 1] }));
+    els.forEach((el) => obs.observe(el));
   }
-  let placeT = 0, revision = 0;
-  function place() {
-    const generation = ++revision;
-    cancelAnimationFrame(placeT);
-    placeT = requestAnimationFrame(async () => {
-      const top3 = [...seen.entries()].filter(([, v]) => v > 0.05).map(([el,ratio])=>{const r=el.getBoundingClientRect();return [el,ratio,ratio*r.width*r.height*(el.contains(document.activeElement)?1.3:1)];}).sort((a,b)=>b[2]-a[2]).slice(0, 3);
-      const L = lim();
-      for (let i = 0; i < 3; i++) {
-        const f = contrib[i], e = top3[i];
-        if (!e) { f.to(null, null, null, null, 0); continue; }
-        const [el, vis] = e, r = el.getBoundingClientRect();
-        const p = await palette(imgUrl(el));
-        if (generation !== revision || !el.isConnected) return;
-        if (!p) { f.to(null, null, null, null, 0); continue; }
-        // fusha ndjek gjeometrinë reale të kartës: qendra, përmasa dhe dukshmëria
-        const x = (r.left + r.width / 2) / innerWidth, y = (r.top + r.height / 2) / innerHeight;
-        const rad = clamp(Math.max(r.width, r.height) / Math.max(innerWidth, innerHeight) * 1.35, 0.22, 0.85);
-        f.to(x, y, rad, (() => { const c=fromHex(i === 1 ? p.s : p.d); return [clamp(c[0],.23,.84),c[1],c[2]]; })(), L.a * clamp(vis, 0.2, 1) * (i ? 0.7 : 1));
-      }
-      animate();
-    });
+  async function place(gen, seen) {
+    const top3 = [...seen.entries()].filter(([, v]) => v > 0.05).map(([el, ratio]) => { const r = el.getBoundingClientRect(); return [el, ratio, ratio * r.width * r.height * (el.contains(document.activeElement) ? 1.3 : 1)]; }).sort((a, b) => b[2] - a[2]).slice(0, 3);
+    const L = lim();
+    for (let i = 0; i < 3; i++) {
+      const f = contrib[i], e = top3[i];
+      if (!e) { put(f, null, null, null, null, 0); continue; }
+      const [el, vis] = e, r = el.getBoundingClientRect();
+      const p = await palette(imgUrl(el));
+      if (gen !== revision || !el.isConnected) return;
+      if (!p) { put(f, null, null, null, null, 0); continue; }
+      // fusha merr gjeometrinë e kartës në çastin e hapjes: qendra, përmasa dhe dukshmëria
+      const x = (r.left + r.width / 2) / innerWidth, y = (r.top + r.height / 2) / innerHeight;
+      const rad = clamp(Math.max(r.width, r.height) / Math.max(innerWidth, innerHeight) * 1.35, 0.22, 0.85);
+      const c = fromHex(i === 1 ? p.s : p.d);
+      put(f, x, y, rad, [clamp(c[0], 0.23, 0.84), c[1], c[2]], L.a * clamp(vis, 0.2, 1) * (i ? 0.7 : 1));
+    }
+    paint();
   }
-  // lëvizja e faqes zhvendos fushat bashkë me kartat (pa skanime të plota të dokumentit)
-  let scrollT = 0;
-  document.addEventListener("scroll", (e) => { if (!e.target.classList || !e.target.classList.contains("pane")) return; if (scrollT) return; scrollT = requestAnimationFrame(() => { scrollT = 0; place(); }); }, { capture: true, passive: true });
 
-  /* ---------- Kreu: ngjyrat e fotove dhe ikonave interpolohen gjatë rrëshqitjes ---------- */
+  /* ---------- Kreu: ngjyrat e menysë merren nga foto/ikona e kartës që shihet, kur rrëshqitja ndalon ---------- */
   const feed = document.getElementById("feed"), app = document.getElementById("app");
   const reelPal = new Map();
   const reelUrl = (reel) => { const bg = reel && reel.querySelector(".reel-bg"); return bg ? imgUrl(bg) : ""; };
@@ -266,7 +244,6 @@
     // vetëm kur ndryshojnë vërtet: çdo shkrim te .app rillogarit stilin e gjithë aplikacionit
     const kv = hex(k1) + hex(k2) + hex(kd); if (kv === feedKV) return; feedKV = kv;
     app.style.setProperty("--fx-k1", hex(k1)); app.style.setProperty("--fx-k2", hex(k2)); app.style.setProperty("--fx-kd", hex(kd));
-    R.style.setProperty("--fx-tint", hex(k1));
   }
   let feedKV = "", feedT = 0;
   if (feed) {
@@ -277,24 +254,16 @@
 
   FX.ambient = {
     arrive(view) {
-      if (view === "feed") { ++revision; io?.disconnect(); seen.clear(); feedMix(); return; }
+      // ora e ditës ndërron themelin vetëm kur hapet një faqe, jo nën sytë e lexuesit
+      if (basePal().top !== base.top) retheme();
+      if (view === "feed") { stop(); feedMix(); return; }
       // ekranet private: asnjë matje e përmbajtjes personale
-      if (FX.learn?.privateRoute?.(location.hash)) { ++revision; io?.disconnect(); seen.clear(); place(); return; }
-      // lutja dhe leximi i shenjtë: atmosferë e qetë, pa ngjyra që lëvizin
-      if (R.classList.contains("fx-calm")) { ++revision; if (io) io.disconnect(); contrib.forEach((f) => f.to(null, null, null, null, 0)); animate(); return; }
-      scanContrib();
+      if (FX.learn?.privateRoute?.(location.hash)) { stop(); clear(); return; }
+      // lutja dhe leximi i shenjtë: atmosferë e qetë, pa ngjyra nga përmbajtja
+      if (R.classList.contains("fx-calm")) { stop(); clear(); return; }
+      scanLater();
     },
-    // karta që po bëhet faqe: ngjyrat e saj përhapen nga vendi i saj në gjithë ekranin
-    async focus(url, r) {
-      if (!colorsOn() || !url) return;
-      const p = await palette(url); if (!p) return;
-      const L = lim(), f = contrib[2];
-      if (r) { f.x.set((r.left + r.width / 2) / innerWidth); f.y.set((r.top + r.height / 2) / innerHeight); f.r.set(0.2); }
-      f.to(0.5, 0.42, 0.9, fit(fromHex(p.d), L.L - 0.04, L.C * 1.35), L.a);
-      animate();
-    },
-    moved: place, refresh: retheme,
+    refresh: retheme,
     get fields() { return { fields, contrib }; },
   };
-  animate();
 })();

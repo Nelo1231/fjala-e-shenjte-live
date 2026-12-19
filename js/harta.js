@@ -90,10 +90,10 @@
   }
 
   // ---------------- etiketat pa mbivendosje ----------------
-  function placeLabels(layer, items, W, H, budget) {
-    // items: {el, x, y, pr, w, h, show}; më i rëndësishmi i pari
+  function placeLabels(layer, items, W, H, budget, LB, n0) {
+    // items: {el, x, y, pr, w, h, show}; më i rëndësishmi i pari. LB/n0: etiketat e pikave të vendosura më parë (nuk mbulohen)
     items.sort((a, b) => a.pr - b.pr);
-    const boxes = []; let n = 0;
+    const boxes = []; let n = n0 || 0;
     for (const it of items) {
       const vis = it.x > -40 && it.x < W + 40 && it.y > -20 && it.y < H + 20;
       const tf = `translate3d(${it.x.toFixed(1)}px,${it.y.toFixed(1)}px,0)`;
@@ -101,10 +101,153 @@
       if (!vis) { if (!it.el.hidden) it.el.hidden = true; continue; }
       if (it.el.hidden) it.el.hidden = false;
       const lw = it.lw || 90, lh = 18, bx = [it.x + 8, it.y - lh / 2, it.x + 8 + lw, it.y + lh / 2];
-      const free = n < budget && !boxes.some((b) => !(bx[2] < b[0] || bx[0] > b[2] || bx[3] < b[1] || bx[1] > b[3]));
+      const free = n < budget && !boxes.some((b) => !(bx[2] < b[0] || bx[0] > b[2] || bx[3] < b[1] || bx[1] > b[3])) && !(LB && lbHit(LB, n0, bx[0], bx[1], bx[2], bx[3]));
       if (it.el.classList.contains("nolbl") === free) it.el.classList.toggle("nolbl", !free);
       if (free) { boxes.push(bx); n++; }
     }
+  }
+
+  // ---------------- pikat pa mbivendosje (18.12.2026) ----------------
+  // Çdo pikë ka kuti prekjeje 24×24 px rreth vendit të vet të vërtetë (pika nuk zhvendoset kurrë). Kur kutitë preken, pikat bëhen
+  // një grumbull «hm-cl» me numër, në mesin e tyre në ekran; etiketa del vetëm kur s'prek asnjë pikë, grumbull, etiketë a buton të hartës.
+  const TAP = 12, GAP = 2, clH = (n) => (n >= 20 ? 19 : 15);
+  // pozicioni me vetinë «translate» (jo «transform»): shtypja e organic.js (style.scale) ngjesh butonin rreth pikës së vet, pika s'ikën nga gishti
+  const put = (d, x, y) => { const tf = `${x.toFixed(1)}px ${y.toFixed(1)}px`; if (d._tf !== tf) { d._tf = tf; d.style.translate = tf; } if (d.hidden) d.hidden = false; };
+  const escH = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  function lbHit(LB, n, x0, y0, x1, y1) { for (let k = 0; k < n; k++) { const o = k * 4; if (x0 < LB[o + 2] + GAP && x1 > LB[o] - GAP && y0 < LB[o + 3] + GAP && y1 > LB[o + 1] - GAP) return true; } return false; }
+  function uiHit(ui, x0, y0, x1, y1) { for (const u of ui) if (x0 < u[2] + GAP && x1 > u[0] - GAP && y0 < u[3] + GAP && y1 > u[1] - GAP) return true; return false; }
+  // butonat e hartës (⤢ ekran i plotë, ⌂) si pengesa: lexohen vetëm kur ndryshon madhësia e hartës
+  function uiRects(el) {
+    const out = [], ox = el.offsetLeft, oy = el.offsetTop;
+    if (el.parentElement) for (const b of el.parentElement.querySelectorAll(":scope > button.hm-ui")) {
+      if (b.offsetWidth && b.offsetParent === el.offsetParent) out.push([b.offsetLeft - ox, b.offsetTop - oy, b.offsetLeft - ox + b.offsetWidth, b.offsetTop - oy + b.offsetHeight]);
+    }
+    return out;
+  }
+  // grumbullimi i n pikave (x, y): kutitë që preken bashkohen, edhe kur grumbulli rritet e zhvendoset; fx = pika e fokusit (s'bashkohet,
+  // ato që e prekin fshihen: g = -1). Pa objekte të reja: vargje të gatshme.
+  function grouper(cap) {
+    const F = (k) => new Float64Array(Math.max(1, k)), I = (k) => new Int32Array(Math.max(1, k));
+    const P = { x: F(cap), y: F(cap), i: I(cap), g: I(cap), s: I(cap), sx: F(cap), sy: F(cap), c: I(cap), cx: F(cap), cy: F(cap), h: F(cap) };
+    const { x, y, g, sx, sy, c, cx, cy, h } = P;
+    const set = (k) => { cx[k] = sx[k] / c[k]; cy[k] = sy[k] / c[k]; h[k] = c[k] > 1 ? clH(c[k]) : TAP; };
+    P.run = (n, fx) => {
+      let ng = 0;
+      if (fx >= 0) { sx[0] = x[fx]; sy[0] = y[fx]; c[0] = 1; set(0); g[fx] = 0; ng = 1; }
+      for (let i = 0; i < n; i++) {
+        if (i === fx) continue;
+        let k = -1;
+        for (let j = 0; j < ng; j++) if (Math.abs(cx[j] - x[i]) < h[j] + TAP + GAP && Math.abs(cy[j] - y[i]) < h[j] + TAP + GAP) { k = j; break; }
+        if (k === 0 && fx >= 0) { g[i] = -1; continue; }
+        if (k < 0) { k = ng++; sx[k] = sy[k] = c[k] = 0; }
+        sx[k] += x[i]; sy[k] += y[i]; c[k]++; set(k); g[i] = k;
+      }
+      for (let again = true; again;) {
+        again = false;
+        for (let a = 0; a < ng; a++) for (let b = a + 1; b < ng; b++) {
+          if (!(Math.abs(cx[a] - cx[b]) < h[a] + h[b] + GAP && Math.abs(cy[a] - cy[b]) < h[a] + h[b] + GAP)) continue;
+          const lock = fx >= 0 && a === 0, L = --ng;
+          if (!lock) { sx[a] += sx[b]; sy[a] += sy[b]; c[a] += c[b]; set(a); }
+          for (let i = 0; i < n; i++) { if (g[i] === b) g[i] = lock ? -1 : a; else if (g[i] === L) g[i] = b; }
+          if (b !== L) { sx[b] = sx[L]; sy[b] = sy[L]; c[b] = c[L]; cx[b] = cx[L]; cy[b] = cy[L]; h[b] = h[L]; }
+          b--; again = true;
+        }
+      }
+      return ng;
+    };
+    return P;
+  }
+  // madhësia e etiketës me kanavacë (pa lexuar paraqitjen): g = pikat e globit/vendet e shenjta, p = kishat, c = katedralet
+  const LK = { g: [12, 8, 4], p: [10.5, 6, 2], c: [11, 8, 4] };
+  let tctx = null;
+  function sizeLabels(R, ref) {
+    const cs = ref ? getComputedStyle(ref) : null, fam = (cs && cs.fontFamily) || "sans-serif", wt = (cs && cs.fontWeight) || "700";
+    tctx = tctx || document.createElement("canvas").getContext("2d");
+    for (const r of R) {
+      if (!r.txt) { r.lw = 0; continue; }
+      const k = LK[r.lk]; tctx.font = `${wt} ${k[0]}px ${fam}`;
+      r.lw = Math.ceil(tctx.measureText(r.txt).width) + 2 * k[1] + 3; r.lh = k[0] * 1.15 + 2 * k[2] + 2; r.lx = r.dh + 6;
+    }
+  }
+  const clMaker = (layer, tap) => (k) => {
+    const d = document.createElement("button"); d.type = "button"; d.className = d._cls = "hm-pin hm-cl"; d.innerHTML = "<i></i><span><b></b></span>"; d.hidden = true;
+    d.addEventListener("click", (e) => { e.stopPropagation(); tap(k); }); layer.appendChild(d); return d;
+  };
+  // R: pikat (renditur sipas rëndësisë) me r.on/x/y → r.cl (-1 më vete, -2 nën fokusin, ≥0 grumbulli); C: grumbujt me elementet e tyre
+  function regroup(R, fx, P, C, mk) {
+    let m = 0, fi = -1;
+    for (let i = 0; i < R.length; i++) { const r = R[i]; r.cl = -1; if (!r.on) continue; if (r === fx) fi = m; P.x[m] = r.x; P.y[m] = r.y; P.i[m] = i; m++; }
+    const ng = P.run(m, fi); let nc = 0;
+    for (let k = 0; k < ng; k++) P.s[k] = -1;
+    for (let j = 0; j < m; j++) {
+      const k = P.g[j], r = R[P.i[j]];
+      if (k < 0) { r.cl = -2; continue; }
+      if (P.c[k] < 2) continue;
+      if (P.s[k] < 0) { const c = C[nc] || (C[nc] = { el: mk(nc), n: 0, h: 15, x: 0, y: 0, sx: 0, sy: 0, m: 0, hot: false, ch: true, show: false }); c.n = 0; c.hot = false; c.ch = true; P.s[k] = nc++; }
+      const c = C[P.s[k]]; r.cl = P.s[k]; c.n++; if (r.hot) c.hot = true; if (!r.ch) c.ch = false;
+    }
+    for (let k = 0; k < C.length; k++) {
+      const c = C[k], d = c.el;
+      if (k >= nc) { if (!d.hidden) d.hidden = true; continue; }
+      c.h = clH(c.n);
+      const cls = "hm-pin hm-cl" + (c.n >= 20 ? " big" : "") + (c.hot ? " hot" : ""), t = c.n > 99 ? "99+" : String(c.n), al = c.n + (c.ch ? " kisha" : " pika");
+      if (d._cls !== cls) { d._cls = cls; d.className = cls; }
+      if (d.firstChild.textContent !== t) d.firstChild.textContent = t;
+      if (d._al !== al) { d._al = al; d.setAttribute("aria-label", al); }
+    }
+    return nc;
+  }
+  // çdo kuadër: grumbujt në mesin e pikave të tyre, pikat më vete, etiketat e lira; V: varg i gatshëm për pikat e dukshme
+  function layPins(R, C, nc, W, H, budget, ui, LB, V) {
+    for (let k = 0; k < nc; k++) { const c = C[k]; c.sx = c.sy = 0; c.m = 0; }
+    for (const r of R) if (r.on && r.cl >= 0) { const c = C[r.cl]; c.sx += r.x; c.sy += r.y; c.m++; }
+    for (let k = 0; k < nc; k++) {
+      const c = C[k], h = c.h; if (c.m) { c.x = c.sx / c.m; c.y = c.sy / c.m; }
+      c.show = c.m > 0 && c.x > -h && c.x < W + h && c.y > -h && c.y < H + h && !uiHit(ui, c.x - h, c.y - h, c.x + h, c.y + h);
+      if (c.show) put(c.el, c.x, c.y); else if (!c.el.hidden) c.el.hidden = true;
+    }
+    V.length = 0;
+    for (const r of R) {
+      r.show = r.on && r.cl === -1 && r.x > -TAP && r.x < W + TAP && r.y > -TAP && r.y < H + TAP && !uiHit(ui, r.x - TAP, r.y - TAP, r.x + TAP, r.y + TAP);
+      if (r.show) V.push(r); else if (r.el && !r.el.hidden) r.el.hidden = true;
+    }
+    let nl = 0;
+    for (const r of V) {
+      let ok = r.lw > 0 && nl < budget;
+      if (ok) {
+        const x0 = r.x, x1 = r.x + r.lx + r.lw, y0 = r.y - r.lh / 2, y1 = r.y + r.lh / 2;
+        ok = x1 <= W - 2 && y0 >= 2 && y1 <= H - 2 && !uiHit(ui, x0, y0, x1, y1) && !lbHit(LB, nl, x0, y0, x1, y1);   // etiketa s'pritet nga skaji i hartës
+        for (let j = 0; ok && j < V.length; j++) { const o = V[j]; if (o !== r && x0 < o.x + TAP + GAP && x1 > o.x - TAP - GAP && y0 < o.y + TAP + GAP && y1 > o.y - TAP - GAP) ok = false; }
+        for (let k = 0; ok && k < nc; k++) { const c = C[k]; if (c.show && x0 < c.x + c.h + GAP && x1 > c.x - c.h - GAP && y0 < c.y + c.h + GAP && y1 > c.y - c.h - GAP) ok = false; }
+        if (ok) { const o = nl++ * 4; LB[o] = x0; LB[o + 1] = y0; LB[o + 2] = x1; LB[o + 3] = y1; }
+      }
+      const d = r.el || r.mk(r); put(d, r.x, r.y);
+      if (r.nl === ok) { r.nl = !ok; d.classList.toggle("nolbl", !ok); }
+    }
+    return nl;
+  }
+  // prekja e grumbullit: largësia (log) më e madhe ku pikat e tij ndahen (≥ 2 copë); null = s'ndahen as në zmadhimin më të madh
+  function splitAt(cnt, lo, hi) {
+    let a = null, b = hi;
+    for (let i = 0; i <= 24; i++) { const t = hi - (hi - lo) * i / 24; if (cnt(t) >= 2) { a = t; break; } b = t; }
+    if (a == null || a === hi) return a;
+    for (let k = 0; k < 8; k++) { const m = (a + b) / 2; if (cnt(m) >= 2) a = m; else b = m; }
+    return a;
+  }
+  // sa afër: sa të zënë pikat ~80 % të pamjes (si «zmadho te kufijtë»), por gjithmonë aq sa të ndahen
+  const tapDist = (cur, fit, t, min) => Math.max(min, Math.min(cur, fit < 0.85 * cur ? fit : 0.6 * cur, 0.9 * Math.exp(t)));
+  // lista e vogël e pikave që s'ndahen dot (i njëjti vend ose zmadhimi më i madh): secila hapet njësoj si prekja e pikës
+  function pickList(rows, pick) {
+    document.querySelector(".hm-sheet")?.remove();
+    const el = document.createElement("div"); el.className = "sheet hm-sheet hm-clsheet";
+    el.innerHTML = `<div class="sheet-card hm-card" role="dialog" aria-modal="true" aria-label="${rows.length} pika këtu"><button class="icon-btn hm-x" type="button" aria-label="Mbyll">✕</button>
+      <p class="hm-reg">Prek njërën për ta hapur</p><h2>${rows.length} pika këtu</h2>
+      <ul class="hm-res hm-clist">${rows.map((r, i) => `<li><button type="button" data-i="${i}"><span class="hm-cdot${r.cls || ""}"></span><b>${r.html}</b>${r.sub ? `<small>${r.sub}</small>` : ""}</button></li>`).join("")}</ul></div>`;
+    document.body.appendChild(el);
+    requestAnimationFrame(() => el.classList.add("open"));
+    const close = () => { el.classList.remove("open"); setTimeout(() => el.remove(), 300); };
+    el.querySelector(".hm-x").addEventListener("click", close);
+    el.addEventListener("click", (e) => { if (e.target === el) return close(); const b = e.target.closest("[data-i]"); if (b) { el.remove(); pick(rows[+b.dataset.i].d); } });
   }
 
   // =====================================================================
@@ -158,20 +301,43 @@
       .catch(() => { el.querySelector(".hm-load").textContent = "Imazhi i globit mungon."; });
     // yjet
     const stars = () => { const c = el.querySelector(".hm-stars"), w = c.width = el.clientWidth, h = c.height = el.clientHeight, x = c.getContext("2d"); x.fillStyle = "#03060f"; x.fillRect(0, 0, w, h); let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; for (let i = 0; i < (w * h) / 900; i++) { x.globalAlpha = 0.25 + rnd() * 0.75; x.fillStyle = "#fff"; x.fillRect(rnd() * w, rnd() * h, rnd() < 0.08 ? 1.6 : 0.9, rnd() < 0.08 ? 1.6 : 0.9); } };
-    // pikat
-    let pins = [];
+    // pikat: grumbuj kur preken (rigrumbullim vetëm kur pamja ndryshon dukshëm, kur një pikë del/ikën pas globit ose kur globi ndalet)
+    let pins = [], ui = [], PG = grouper(1);
+    const CL = [], LB = new Float64Array(1600), VIS = [], K = { force: true, d: 2, ex: 0, ey: 0, ez: 0, nc: 0, stale: false };
+    const mkCl = clMaker(pinsEl, (k) => tapCl(k));
     function setPins(list) {
-      pinsEl.innerHTML = ""; pins = list.map((p) => {
+      pinsEl.innerHTML = ""; CL.length = 0; K.nc = 0;
+      pins = list.map((p) => {
         const d = document.createElement("button"); d.type = "button"; d.className = "hm-pin" + (p.hot ? " hot" : "") + (p.al ? " al" : "");
         d.innerHTML = `<i></i><span><b>${p.label}</b></span>`;
         d.addEventListener("click", (e) => { e.stopPropagation(); opt.onPick && opt.onPick(p); });
         pinsEl.appendChild(d);
-        return { p, el: d, pos: sph(p.lat, p.lon, 1.002), pr: p.hot ? 0 : p.pr ?? 5, lw: 0 };
-      });
-      requestAnimationFrame(() => pins.forEach((q) => { q.lw = q.el.querySelector("span").offsetWidth || 90; }));
-      G.dirty = true;
+        return { p, el: d, pos: sph(p.lat, p.lon, 1.002), pr: p.hot ? 0 : p.pr ?? 5, hot: !!p.hot, lk: "g", dh: p.hot ? 7.5 : 5.5, txt: d.textContent, html: p.label,
+          cls: (p.al ? " al" : "") + (p.hot ? " hot" : ""), on: false, x: 0, y: 0, cl: -1, show: false, nl: false, lw: 0, lh: 24, lx: 12 };
+      }).sort((a, b) => a.pr - b.pr);
+      PG = grouper(pins.length);
+      const measure = () => { sizeLabels(pins, pinsEl.querySelector(".hm-pin b")); K.force = true; G.dirty = true; };
+      measure(); document.fonts && document.fonts.ready.then(() => G.alive && measure());
     }
-    function resize() { const r = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(el.clientWidth * r); cv.height = Math.round(el.clientHeight * r); stars(); G.dirty = true; }
+    // grumbulli: afrohet/rrotullohet derisa pikat të ndahen; kur s'ndahen (i njëjti vend ose zmadhimi më i madh) → lista
+    function tapCl(k) {
+      const ms = pins.filter((q) => q.cl === k), c = CL[k]; if (ms.length < 2 || !c) return;
+      let X = 0, Y = 0, Z = 0; for (const q of ms) { X += q.pos[0]; Y += q.pos[1]; Z += q.pos[2]; }
+      const l = Math.hypot(X, Y, Z), lat = Math.asin(Y / l) / D2R, lon = Math.atan2(X, Z) / D2R;
+      const W = cv.width, H = cv.height, rr = Math.min(2, window.devicePixelRatio || 1), Wc = W / rr, Hc = H / rr;
+      const cnt = (t) => {
+        const m = M.mul(M.persp(40 * D2R, W / H, 0.01, 20), M.look(sph(lat, lon, 1 + Math.exp(t)), [0, 0, 0], [0, 1, 0])); let n = 0;
+        for (const q of ms) { const s = M.proj(m, q.pos[0], q.pos[1], q.pos[2], Wc, Hc); if (s) { PG.x[n] = s[0]; PG.y[n] = s[1]; n++; } }
+        return PG.run(n, -1);
+      };
+      let a = 0; for (const q of ms) a = Math.max(a, Math.acos(Math.min(1, (q.pos[0] * X + q.pos[1] * Y + q.pos[2] * Z) / (l * 1.002))));
+      const cur = G.dist - 1, t = splitAt(cnt, Math.log(0.035), Math.log(cur));
+      const d = t == null ? cur : tapDist(cur, a / (0.8 * Math.tan(20 * D2R) * Math.min(1, W / H)), t, 0.035);
+      if (t == null || (d > 0.97 * cur && Math.hypot(c.x - Wc / 2, c.y - Hc / 2) < 24)) { pickList(ms.map((q) => ({ html: q.html, cls: q.cls, d: q.p })), (p) => opt.onPick && opt.onPick(p)); return; }
+      G.spin = false; G.vlat = G.vlon = 0;
+      G.anim = { t0: performance.now(), ms: 800, lat0: G.lat, lon0: G.lon, lat1: lat, lon1: lon, d0: G.dist, d1: 1 + d, hop: 0 };
+    }
+    function resize() { const r = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(el.clientWidth * r); cv.height = Math.round(el.clientHeight * r); stars(); ui = uiRects(el); K.force = true; G.dirty = true; }
     const ro = new ResizeObserver(resize); ro.observe(el); resize();
     let mvp = null, eye = [0, 0, 3];
     function frame() {
@@ -179,6 +345,7 @@
       if (G.anim) { const a = G.anim, t = Math.min(1, (performance.now() - a.t0) / a.ms), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; let dl = a.lon1 - a.lon0; if (dl > 180) dl -= 360; if (dl < -180) dl += 360; G.lat = a.lat0 + (a.lat1 - a.lat0) * e; G.lon = a.lon0 + dl * e; G.dist = a.d0 + (a.d1 - a.d0) * e - Math.sin(Math.PI * e) * (a.hop || 0); if (t >= 1) G.anim = null; G.dirty = true; }
       else if (G.spin) { if (!el.closest(".scrolling")) { G.lon += 0.03; G.dirty = true; } }
       else if (Math.abs(G.vlat) + Math.abs(G.vlon) > 0.002) { G.lat += G.vlat; G.lon += G.vlon; G.vlat *= 0.92; G.vlon *= 0.92; G.dirty = true; }
+      else if (K.stale) G.dirty = true;   // u ndal: grumbujt saktë për pamjen e fundit
       if (G.dirty && texBase && G.vis !== false) { G.dirty = false; draw(); }
       requestAnimationFrame(frame);
     }
@@ -209,14 +376,21 @@
       gl.depthMask(true); gl.cullFace(gl.BACK);
       // pikat (HTML)
       const r = Math.min(2, window.devicePixelRatio || 1), Wc = W / r, Hc = H / r, ed = Math.hypot(...eye);
-      const items = [];
+      let ch = false;
       for (const q of pins) {
         const vis = (q.pos[0] * eye[0] + q.pos[1] * eye[1] + q.pos[2] * eye[2]) / ed > 1.0 / ed + 0.02;
         const s = vis && M.proj(mvp, q.pos[0], q.pos[1], q.pos[2], Wc, Hc);
-        if (!s) { if (!q.el.hidden) q.el.hidden = true; continue; }
-        items.push({ el: q.el, x: s[0], y: s[1], pr: q.pr, lw: q.lw });
+        if (!!s !== q.on) { q.on = !!s; ch = true; }
+        if (s) { q.x = s[0]; q.y = s[1]; }
       }
-      placeLabels(pinsEl, items, Wc, Hc, G.dist < 1.6 ? 60 : 26);
+      // rigrumbullim: zmadhim ≥ 4 %, rrotullim ≥ ~3°, pika që del/ikën pas globit, ose globi u ndal
+      const ex = eye[0] / ed, ey = eye[1] / ed, ez = eye[2] / ed, still = G.dist === K.pd && ex === K.px && ey === K.py && ez === K.pz;
+      K.pd = G.dist; K.px = ex; K.py = ey; K.pz = ez;
+      if (K.force || ch || (still && K.stale) || Math.abs(Math.log((G.dist - 1) / (K.d - 1))) > 0.04 || ex * K.ex + ey * K.ey + ez * K.ez < 0.9988) {
+        K.force = false; K.d = G.dist; K.ex = ex; K.ey = ey; K.ez = ez; K.nc = regroup(pins, null, PG, CL, mkCl);
+      }
+      K.stale = G.dist !== K.d || ex !== K.ex || ey !== K.ey || ez !== K.ez;
+      layPins(pins, CL, K.nc, Wc, Hc, G.dist < 1.6 ? 60 : 26, ui, LB, VIS);
     }
     const stopSpin = () => { G.spin = false; G.anim = null; };
     gestures(el, {
@@ -409,30 +583,59 @@
     const cathEls = cathedrals.map((c) => mkChurch(c, "cath")), chEls = churches.map((c) => mkChurch(c, "church"));
     // kishat dhe manastiret (OSM): grumbuj me numër kur janë ngjitur në ekran, pikë më vete kur afrohesh
     const parishes = (opt.parishes || []).map((c) => { const [u, v] = uv(c.lat, c.lon); return Object.assign({}, c, { X: (u - 0.5) * KMW, Y: hAt(u, v) / 1000 * EX + 0.03, Z: (v - 0.5) * KMH, kind: "parish" }); });
-    let pFilter = null, me = null, focus = null;
-    const put = (d, x, y) => { const tf = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`; if (d._tf !== tf) { d._tf = tf; d.style.transform = tf; } if (d.hidden) d.hidden = false; };
-    const setCls = (d, c) => { if (d._cls !== c) { d._cls = c; d.className = c; } };
-    const ppool = [];
-    const pEl = (i) => {
-      if (!ppool[i]) {
-        const d = document.createElement("button"); d.type = "button"; d.innerHTML = "<i></i><span><b></b></span>";
-        d.addEventListener("click", (e) => { e.stopPropagation(); const x = d._p; if (!x) return; if (x.cl) api.flyTo(x.lat, x.lon, Math.max(1.6, C.d * 0.33)); else opt.onPick && opt.onPick(x); });
-        pinsEl.appendChild(d); ppool[i] = d;
-      }
-      return ppool[i];
+    let pFilter = null, me = null, focus = null, fRec = null, ui = [];
+    // të gjitha pikat që preken (vendet e shenjta, katedralet, kishat, famullitë) bashkë: grumbuj kur preken, si te globi
+    const TYP = { m: "Manastir", c: "Katedrale", p: "Paraklis", r: "Rrënoja kishe", k: "Kishë" };
+    const mkPar = (r) => {
+      const c = r.d, d = document.createElement("button"); d.type = "button"; d.className = "hm-pin par t-" + c.t + (c.n ? "" : " anon") + (c === focus ? " hi" : "");
+      d.innerHTML = "<i></i><span><b></b></span>"; d.lastChild.firstChild.textContent = c.n || ""; d.setAttribute("aria-label", c.n || "Kishë");
+      d.addEventListener("click", (e) => { e.stopPropagation(); opt.onPick && opt.onPick(c); }); pinsEl.appendChild(d); r.el = d; return d;
     };
+    const rec = (k, el, d, o) => Object.assign({ k, el, d, X: d.X, Y: d.Y, Z: d.Z, lat: d.lat, lon: d.lon, on: false, x: 0, y: 0, cl: -1, show: false, nl: false, lw: 0, lh: 18, lx: 10 }, o);
+    const R3 = [
+      ...sacred.map((p, i) => rec(0, sacredEls[i], p, { pr: p.hot ? -2 : -1, hot: !!p.hot, lk: "g", dh: p.hot ? 7.5 : 5.5, txt: sacredEls[i].textContent, html: p.label, cls: " al" + (p.hot ? " hot" : "") })),
+      ...cathedrals.map((c, i) => rec(1, cathEls[i], c, { pr: -1.5, lk: "c", dh: 0, txt: "☦ " + c.n, html: escH(c.n), sub: escH(c.v || ""), cls: " ch", ch: true })),
+      ...churches.map((c, i) => rec(2, chEls[i], c, { pr: 0.5, lk: "p", dh: 4.5, txt: c.n, html: escH(c.n), sub: escH(c.v || ""), cls: " ch", ch: true })),
+      ...parishes.map((c) => rec(3, null, c, { pr: c.t === "m" || c.t === "c" ? 0.4 : 0.8, lk: "p", dh: c.t === "m" ? 5.5 : 4.5, txt: c.n || "", html: escH(c.n || TYP[c.t] || "Kishë"), sub: escH(c.v || ""), cls: c.t === "m" ? "" : " ch", ch: true, mk: mkPar })),
+    ];
+    R3.forEach((r) => { r.p0 = r.pr; });
+    R3.sort((a, b) => a.pr - b.pr);
+    const PG = grouper(R3.length), CL = [], LB = new Float64Array(1600), VIS = [], K = { force: true, d: 1, yaw: 0, pitch: 0, tx: 0, tz: 0, nc: 0, stale: false };
+    const mkCl = clMaker(pinsEl, (k) => tapCl(k));
+    const measure = () => { sizeLabels(R3, pinsEl.querySelector("button.hm-pin b")); K.force = true; C.dirty = true; };
+    document.fonts && document.fonts.ready.then(() => C.alive && measure());
     const meEl = document.createElement("div"); meEl.className = "hm-pin hm-me"; meEl.hidden = true; meEl.innerHTML = "<i></i>"; pinsEl.appendChild(meEl);
     let hi = null;   // vendbanimi i kërkuar
-    function resize() { const r = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(el.clientWidth * r); cv.height = Math.round(el.clientHeight * r); C.dirty = true; }
-    const ro = new ResizeObserver(resize); ro.observe(el); resize();
+    function resize() { const r = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(el.clientWidth * r); cv.height = Math.round(el.clientHeight * r); ui = uiRects(el); K.force = true; C.dirty = true; }
+    // kamera (draw dhe simulimi i prekjes së grumbullit e përdorin njësoj)
+    function camAt(tx, tz, d, pitch, yaw, W, H) {
+      const p = pitch * D2R, y = yaw * D2R, ty = Math.max(0, hAt(tx / KMW + 0.5, tz / KMH + 0.5) / 1000 * EX);
+      return M.mul(M.persp(45 * D2R, W / H, Math.max(0.02, d * 0.012), Math.min(d * 6 + 800, d * 60 + 90)),
+        M.look([tx + d * Math.cos(p) * Math.sin(y), d * Math.sin(p) + ty, tz + d * Math.cos(p) * Math.cos(y)], [tx, ty, tz], [0, 1, 0]));
+    }
+    // grumbulli: afrohet derisa pikat të ndahen; kur s'ndahen (i njëjti vend ose zmadhimi më i madh) → lista
+    function tapCl(k) {
+      const ms = R3.filter((q) => q.cl === k), c = CL[k]; if (ms.length < 2 || !c) return;
+      let la = 0, lo = 0; for (const q of ms) { la += q.lat; lo += q.lon; } la /= ms.length; lo /= ms.length;
+      const [u, v] = uv(la, lo), tx = (u - 0.5) * KMW, tz = (v - 0.5) * KMH, W = cv.width, H = cv.height, rr = Math.min(2, window.devicePixelRatio || 1), Wc = W / rr, Hc = H / rr;
+      const cnt = (t) => {
+        const d = Math.exp(t), m = camAt(tx, tz, d, d < 6 ? 42 : 38, C.yaw, W, H), sc = Math.max(0.022, Math.min(0.5, d * 0.011)); let n = 0;
+        for (const q of ms) { const s = M.proj(m, q.X, q.k === 1 ? q.Y + sc * 7.5 : q.Y, q.Z, Wc, Hc); if (s) { PG.x[n] = s[0]; PG.y[n] = s[1]; n++; } }
+        return PG.run(n, -1);
+      };
+      let R = 0; for (const q of ms) R = Math.max(R, Math.hypot(q.X - tx, q.Z - tz));
+      const cur = C.d, t = splitAt(cnt, Math.log(0.9), Math.log(cur));
+      const d = t == null ? cur : tapDist(cur, R / (0.8 * Math.tan(22.5 * D2R) * Math.min(1, W / H)), t, 0.9);
+      if (t == null || (d > 0.97 * cur && Math.hypot(c.x - Wc / 2, c.y - Hc / 2) < 24)) { pickList(ms.map((q) => ({ html: q.html, sub: q.sub, cls: q.cls, d: q.d })), (x) => opt.onPick && opt.onPick(x)); return; }
+      api.flyTo(la, lo, d);
+    }
+    const ro = new ResizeObserver(resize); ro.observe(el); resize(); measure();
     el.querySelector(".hm-load")?.remove();
-    function eyeOf() { const p = C.pitch * D2R, y = C.yaw * D2R; return [C.tx + C.d * Math.cos(p) * Math.sin(y), C.d * Math.sin(p), C.tz + C.d * Math.cos(p) * Math.cos(y)]; }
     function draw() {
       C.pitch = Math.max(18, Math.min(89, C.pitch)); C.d = Math.max(0.9, Math.min(700, C.d));
       C.tx = Math.max(-KMW / 2, Math.min(KMW / 2, C.tx)); C.tz = Math.max(-KMH / 2, Math.min(KMH / 2, C.tz));
       const W = cv.width, H = cv.height, r = Math.min(2, window.devicePixelRatio || 1); gl.viewport(0, 0, W, H);
-      const e = eyeOf(), ty = Math.max(0, hAt(C.tx / KMW + 0.5, C.tz / KMH + 0.5) / 1000 * EX);
-      mvp = M.mul(M.persp(45 * D2R, W / H, Math.max(0.02, C.d * 0.012), Math.min(C.d * 6 + 800, C.d * 60 + 90)), M.look([e[0], e[1] + ty, e[2]], [C.tx, ty, C.tz], [0, 1, 0]));
+      mvp = camAt(C.tx, C.tz, C.d, C.pitch, C.yaw, W, H);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       gl.useProgram(pt.p); attr(gl, pt, "g", bG, 2);
@@ -458,38 +661,22 @@
         for (const c of cathedrals) { const g = models[c.m]; attr(gl, pm, "p", g.p, 3); attr(gl, pm, "n", g.n, 3); attr(gl, pm, "col", g.c, 3); gl.uniform3f(pm.u.at, c.X, c.Y, c.Z); gl.drawArrays(gl.TRIANGLES, 0, g.count); }
         for (const k of ["p", "n", "col"]) pm.a[k] >= 0 && gl.disableVertexAttribArray(pm.a[k]);
       }
-      // etiketat
+      // pikat: grumbuj kur preken; rigrumbullim vetëm kur pamja ndryshon dukshëm (zmadhim ≥ 4 %, rrotullim ≥ 3°, anim ≥ 2°, lëvizje ≥ 5 %), kur ndryshon bashkësia ose kur ndalet
       const Wc = W / r, Hc = H / r, items = [];
-      sacred.forEach((p, i) => { const s = M.proj(mvp, p.X, p.Y, p.Z, Wc, Hc); if (!s) { sacredEls[i].hidden = true; return; } items.push({ el: sacredEls[i], x: s[0], y: s[1], pr: p.hot ? -2 : -1, lw: 120 }); });
-      cathedrals.forEach((c, i) => { const s = showM && M.proj(mvp, c.X, c.Y + msc * 7.5, c.Z, Wc, Hc); if (!s) { cathEls[i].hidden = true; return; } items.push({ el: cathEls[i], x: s[0], y: s[1], pr: -1.5, lw: c.n.length * 6.4 + 20 }); });
-      churches.forEach((c, i) => { const s = C.d < 40 && M.proj(mvp, c.X, c.Y, c.Z, Wc, Hc); if (!s) { chEls[i].hidden = true; return; } items.push({ el: chEls[i], x: s[0], y: s[1], pr: 0.5, lw: c.n.length * 6.2 + 18 }); });
-      let pn = 0;
-      if (parishes.length) {
-        const RG = C.d < 2.5 ? 0 : C.d > 150 ? 46 : 40, groups = [];
-        for (const c of parishes) {
-          if (pFilter && !pFilter(c)) continue;
-          const s = M.proj(mvp, c.X, c.Y, c.Z, Wc, Hc); if (!s || s[0] < -24 || s[0] > Wc + 24 || s[1] < -24 || s[1] > Hc + 24) continue;
-          const g = RG && c !== focus ? groups.find((q) => !q.f && Math.abs(q.x - s[0]) < RG && Math.abs(q.y - s[1]) < RG) : null;
-          if (g) { g.list.push(c); g.sx += s[0]; g.sy += s[1]; } else groups.push({ x: s[0], y: s[1], sx: s[0], sy: s[1], list: [c], f: c === focus });
-        }
-        for (const g of groups) {
-          if (pn >= 240) break;
-          const d = pEl(pn++), n = g.list.length;
-          if (n > 1) {
-            let la = 0, lo = 0; for (const c of g.list) { la += c.lat; lo += c.lon; }
-            d._p = { cl: true, lat: la / n, lon: lo / n }; setCls(d, "hm-pin hm-cl" + (n >= 20 ? " big" : ""));
-            const t = n > 99 ? "99+" : String(n); if (d.firstChild.textContent !== t) { d.firstChild.textContent = t; d.setAttribute("aria-label", n + " kisha"); }
-            put(d, g.sx / n, g.sy / n);
-          } else {
-            const c = g.list[0]; d._p = c;
-            setCls(d, "hm-pin par t-" + c.t + (c.n ? "" : " anon") + (c === focus ? " hi" : ""));
-            if (d.firstChild.textContent) d.firstChild.textContent = "";
-            const b = d.lastChild.firstChild; if (b.textContent !== c.n) { b.textContent = c.n; d.setAttribute("aria-label", c.n || "Kishë"); }
-            items.push({ el: d, x: g.x, y: g.y, pr: c === focus ? -3 : c.t === "m" || c.t === "c" ? 0.4 : 0.8, lw: c.n ? c.n.length * 6.2 + 18 : 0 });
-          }
-        }
+      let ch = false;
+      for (const q of R3) {
+        const ok = q.k === 1 ? showM : q.k === 2 ? C.d < 40 : q.k === 3 ? !pFilter || pFilter(q.d) : true;
+        const s = ok && M.proj(mvp, q.X, q.k === 1 ? q.Y + msc * 7.5 : q.Y, q.Z, Wc, Hc);
+        if (!!s !== q.on) { q.on = !!s; ch = true; }
+        if (s) { q.x = s[0]; q.y = s[1]; }
       }
-      for (let i = pn; i < ppool.length; i++) if (!ppool[i].hidden) ppool[i].hidden = true;
+      const still = C.d === K.pd && C.yaw === K.py && C.pitch === K.pp && C.tx === K.px && C.tz === K.pz;
+      K.pd = C.d; K.py = C.yaw; K.pp = C.pitch; K.px = C.tx; K.pz = C.tz;
+      if (K.force || ch || (still && K.stale) || Math.abs(Math.log(C.d / K.d)) > 0.04 || Math.abs(C.yaw - K.yaw) > 3 || Math.abs(C.pitch - K.pitch) > 2 || Math.hypot(C.tx - K.tx, C.tz - K.tz) > 0.05 * C.d) {
+        K.force = false; K.d = C.d; K.yaw = C.yaw; K.pitch = C.pitch; K.tx = C.tx; K.tz = C.tz; K.nc = regroup(R3, fRec, PG, CL, mkCl);
+      }
+      K.stale = C.d !== K.d || C.yaw !== K.yaw || C.pitch !== K.pitch || C.tx !== K.tx || C.tz !== K.tz;
+      const nl = layPins(R3, CL, K.nc, Wc, Hc, C.d < 70 ? 70 : 40, ui, LB, VIS);
       if (me) { const s = M.proj(mvp, me.X, me.Y, me.Z, Wc, Hc); if (s) put(meEl, s[0], s[1]); else meEl.hidden = true; }
       let n = 0;
       for (let i = 0; i < towns.length && n < 260; i++) {
@@ -499,12 +686,13 @@
         items.push({ el: d, x: s[0], y: s[1], pr: i === hi ? -3 : t[3] + s[2] / 2000, lw: t[0].length * 6.6 + 6 });
       }
       for (let i = n; i < pool.length; i++) pool[i].hidden = true;
-      placeLabels(pinsEl, items, Wc, Hc, C.d < 70 ? 70 : 40);
+      placeLabels(pinsEl, items, Wc, Hc, C.d < 70 ? 70 : 40, LB, nl);
     }
     function frame() {
       if (!C.alive) return;
       if (C.anim) { const a = C.anim, t = Math.min(1, (performance.now() - a.t0) / a.ms), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; for (const k of ["tx", "tz", "d", "pitch"]) C[k] = a.f[k] + (a.to[k] - a.f[k]) * e; if (t >= 1) C.anim = null; C.dirty = true; }
       if (C.dirty && C.vis !== false) { C.dirty = false; draw(); DET.t = performance.now(); }
+      else if (K.stale && C.vis !== false) C.dirty = true;   // u ndal: grumbujt saktë për pamjen e fundit
       else if (DET.t && performance.now() - DET.t > 350) { DET.t = 0; wantDetail(); }
       requestAnimationFrame(frame);
     }
@@ -522,8 +710,12 @@
       find(name) { const k = towns.findIndex((t) => t[0] === name); if (k < 0) return; hi = k; api.flyTo(towns[k][1], towns[k][2], towns[k][3] <= 2 ? 60 : 28); },
       reset() { hi = null; C.anim = { t0: performance.now(), ms: 900, f: { ...C }, to: { tx: 0, tz: 25, d: 430, pitch: 48 } }; C.yaw = 0; },
       towns, cathedrals, churches, parishes,
-      setFilter(f) { pFilter = f; C.dirty = true; },
-      setFocus(c) { focus = c || null; C.dirty = true; },
+      setFilter(f) { pFilter = f; K.force = true; C.dirty = true; },
+      setFocus(c) {
+        focus = c || null; fRec = null;
+        for (const r of R3) if (r.k === 3) { const f = r.d === focus; r.pr = f ? -3 : r.p0; if (f) fRec = r; if (r.el) r.el.classList.toggle("hi", f); }
+        R3.sort((a, b) => a.pr - b.pr); K.force = true; C.dirty = true;
+      },
       setMe(lat, lon) { if (lat == null) { me = null; meEl.hidden = true; } else { const [u, v] = uv(lat, lon); me = { X: (u - 0.5) * KMW, Y: hAt(u, v) / 1000 * EX + 0.3, Z: (v - 0.5) * KMH }; } C.dirty = true; },
       destroy() { C.alive = false; ro.disconnect(); const lose = gl.getExtension("WEBGL_lose_context"); lose && lose.loseContext(); live.delete(api); },
     };

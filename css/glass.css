@@ -134,7 +134,7 @@
 .rr-add textarea { resize: vertical; min-height: 70px; }
 .rr-pending { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 16px 12px; padding: 10px 14px; border-radius: 18px; }
 .rr-list { list-style: none; padding: 0; margin: 0 16px; display: flex; flex-direction: column; gap: 8px; }
-.rr-list li { display: flex; align-items: flex-start; gap: 10px; padding: 12px 10px 12px 14px; border-radius: 18px; animation: tileIn .45s var(--spring) both; animation-delay: calc(var(--i, 0) * 35ms); }
+.rr-list li { display: flex; align-items: flex-start; gap: 10px; padding: 12px 10px 12px 14px; border-radius: 18px; }
 .rr-list p { flex: 1; margin: 0; }
 .rr-dot { width: 8px; height: 8px; margin-top: 9px; border-radius: 50%; background: #8a6cc4; box-shadow: 0 0 10px #8a6cc4; flex: none; }
 .rr-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 16px; }
@@ -143,8 +143,7 @@
 /* ---------- Shqyrtimi i ndërgjegjes ---------- */
 .ex-intro { margin: 0 18px 4px; color: var(--ink-2); }
 .ex-list { display: flex; flex-direction: column; gap: 8px; margin: 0 16px; }
-.ex-q { display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px 14px; border-radius: 18px; color: var(--ink); font: inherit; font-size: 16px;
-  animation: tileIn .45s var(--spring) both; animation-delay: calc(var(--i, 0) * 30ms); }
+.ex-q { display: flex; align-items: center; gap: 12px; text-align: left; padding: 12px 14px; border-radius: 18px; color: var(--ink); font: inherit; font-size: 16px; }
 .ex-box { width: 22px; height: 22px; flex: none; border-radius: 8px; border: 2px solid var(--gold); transition: all .25s var(--spring); }
 .ex-q.on { box-shadow: inset 0 1px 0 var(--glass-hi), 0 0 0 2px color-mix(in srgb, var(--gold) 50%, transparent), var(--glass-sh); }
 .ex-q.on .ex-box { background: var(--gold); transform: scale(1.1); box-shadow: inset 0 0 0 4px var(--card); }
@@ -211,7 +210,6 @@ input, textarea, select, svg, .rr-pin { text-shadow: none !important; }
   box-shadow: 0 18px 40px rgba(40, 18, 6, .35); transition: transform .5s var(--spring);
   transform: translate(calc(var(--k) * 10px), calc(var(--k) * -10px)) rotate(calc(var(--k) * 4deg)) scale(calc(1 - var(--k) * .04)); filter: brightness(calc(1 - var(--k) * .18)); }
 .ics:active .ics-card:last-child { transform: scale(.96); }
-.ics:hover .ics-card { transform: translate(calc(var(--k) * 14px), calc(var(--k) * -14px)) rotate(calc(var(--k) * 6deg)) scale(calc(1 - var(--k) * .04)); }
 .ics-hint { color: var(--ink-2); font-size: 14px; margin: 6px 0 14px; }
 .ics-all { margin: 0 auto; }
 
@@ -235,7 +233,7 @@ input, textarea, select, svg, .rr-pin { text-shadow: none !important; }
 .icv-hint { position: absolute; bottom: calc(var(--safe-b) + 8px); margin: 0; color: rgba(255, 244, 220, .55); font-size: 12px; }
 
 .icd-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 12px; padding: 4px 16px 24px; }
-.icd { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; animation: tileIn .45s var(--spring) both; animation-delay: calc(var(--i, 0) * 30ms); }
+.icd { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; }
 .icd-img { position: relative; width: 100%; aspect-ratio: 3 / 4; border-radius: 16px; background: center / cover no-repeat #2a2018; border: 1.5px solid rgba(217, 186, 120, .5); box-shadow: 0 8px 18px rgba(40, 18, 6, .22); }
 .icd-img em { position: absolute; top: 6px; right: 6px; min-width: 22px; height: 22px; border-radius: 11px; background: var(--accent); color: #fff; font-style: normal; font-size: 12px; display: grid; place-items: center; padding: 0 5px; }
 .icd b { font-family: var(--font-cap); font-weight: 500; font-size: 13px; letter-spacing: .03em; }
@@ -340,16 +338,9 @@ input, textarea, select, svg, .rr-pin { text-shadow: none !important; }
 .ru-set .ru-sw { flex-direction: row; align-items: center; gap: 8px; width: 100%; font-size: 15px; color: var(--ink); }
 .ru-sw input { width: 20px; height: 20px; accent-color: var(--accent); }
 .ru-read { margin: 0 18px; }
-.ru-pr { animation: tileIn .45s var(--spring) both; animation-delay: calc(var(--i, 0) * 50ms); }
 .ru-pr h3 { font-family: var(--font-cap); font-weight: 500; color: var(--accent); letter-spacing: .05em; margin: 20px 0 6px; font-size: 18px; }
 .ru-pr p { white-space: pre-line; font-size: var(--read-size); line-height: 1.6; margin: 0; }
 
-/* ---------- v2.2.1: kalime të buta mes faqeve ---------- */
-::view-transition-old(root) { animation: vtOut .18s ease-in both; }
-::view-transition-new(root) { animation: vtIn .3s var(--ease-out) both; }
-@keyframes vtOut { to { opacity: 0; transform: scale(.985); } }
-@keyframes vtIn { from { opacity: 0; transform: translateY(10px); } }
-@media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation: none; } }
 
 /* ---------- Kanonet e Kishës ---------- */
 
@@ -409,7 +400,7 @@ input.need { border-color: #c0392b !important; box-shadow: 0 0 0 3px rgba(192,57
 .kn-sechead p { margin: 2px 2px 10px; font-size: 13px; color: var(--ink-2); }
 .kn-list { display: flex; flex-direction: column; gap: 8px; }
 .kn-card {align-items: flex-start; width: 100%; text-align: left; padding: 12px 14px; border-radius: 18px; border: 1px solid var(--line);
-  background: var(--card); font: inherit; box-shadow: 0 4px 14px rgba(60, 25, 10, .06); animation: tileIn .4s var(--spring) both; animation-delay: calc(var(--i, 0) * 18ms); }
+  background: var(--card); font: inherit; box-shadow: 0 4px 14px rgba(60, 25, 10, .06); }
 .kn-num { flex: none; min-width: 46px; text-align: center; font-family: var(--font-cap); font-size: 15px; color: var(--accent); padding: 4px 6px; border-radius: 10px; background: color-mix(in srgb, var(--accent) 9%, transparent); }
 .kn-prev { flex: 1; font-size: 15px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .kn-badge { flex: none; font-size: 15px; }
@@ -1067,22 +1058,8 @@ html.ar-on .pfab { display: none !important; }
 .reel-bg.icon { background-size: cover !important; background-repeat: no-repeat; background-position: 50% 10% !important; }
 @media (orientation: landscape) { .reel-bg.icon { background-position: 50% 6% !important; animation: none !important; transform: none !important; } }
 
-/* ---------- Hapja e aplikacionit (v3.0.1): dritë që lind, kryqi del nga mjegulla, shkronjat një nga një, pluhur i artë ---------- */
-.splash { overflow: hidden; background: radial-gradient(ellipse at 50% 42%, #5a1414 0%, #2a0909 55%, #120404 100%) !important; }
-.splash-rays { position: absolute; left: 50%; top: 42%; pointer-events: none;
-  opacity: 0; animation: raysIn 1.6s .15s ease-out forwards, raysSpin 40s linear infinite; }
-@keyframes raysIn { to { opacity: 1; } }
+/* rrezet që rrotullohen (.draw-rays te «Fjala për ty»); kopertina e ka stilin e vet te css/kopertina.css */
 @keyframes raysSpin { to { transform: rotate(360deg); } }
-.splash-dust { position: absolute; inset: 0; pointer-events: none; }
-.splash-dust i { position: absolute; left: var(--x); bottom: -10px; width: var(--s); height: var(--s); border-radius: 50%;
-  background: radial-gradient(circle, #ffe9a8, rgba(255, 200, 90, 0));
-  opacity: 0; animation: dustUp var(--t) var(--d) ease-out infinite; }
-@keyframes dustUp { 0% { transform: translateY(0) scale(.6); opacity: 0; } 15% { opacity: .95; } 100% { transform: translateY(-75vh) translateX(18px) scale(1.1); opacity: 0; } }
-.splash-title {white-space: nowrap; }
-.splash-title span { display: inline-block; opacity: 0;
-  animation: letterIn .7s calc(.55s + var(--i) * .055s) var(--ease-out) forwards; }
-@keyframes letterIn { to { opacity: 1; filter: blur(0); transform: none; } }
-@media (prefers-reduced-motion: reduce) { .splash-rays, .splash-dust i, .splash-title span, .splash-cross{ animation: none !important; opacity: 1 !important; filter: none !important; transform: none !important; width: auto; } }
 
 /* ---------- Kalimi nga një kartë te tjetra: e mëparshmja dhe e ardhshmja mjegullohen, aktivja del e qartë ---------- */
 @media (prefers-reduced-motion: reduce) { .reel:not(.active) .reel-bg, .reel:not(.active) .reel-body { filter: none !important; opacity: 1; } }
@@ -1109,7 +1086,7 @@ html.ar-on .pfab { display: none !important; }
 .tile::after, .site-link::after { content: ""; position: absolute; inset: -40% auto -40% -60%; width: 45%; transform: rotate(18deg) translateX(-140%);
   background: linear-gradient(90deg, transparent, rgba(255, 240, 200, .55), transparent); z-index: -1; transition: transform .7s ease; pointer-events: none; }
 .tile:hover::after, .tile:focus-visible::after, .site-link:hover::after { transform: rotate(18deg) translateX(520%); }
-.tile:hover, .site-link:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--gold) 70%, var(--line)) !important;
+.tile:hover, .site-link:hover { border-color: color-mix(in srgb, var(--gold) 70%, var(--line)) !important;
   box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 14px 28px -12px rgba(60, 25, 10, .38), 0 4px 10px -4px rgba(60, 25, 10, .18) !important; }
 .tile:active, .site-link:active { transform: scale(.97); }
 /* medaljoni i ikonës */
@@ -1133,7 +1110,7 @@ html.ar-on .pfab { display: none !important; }
 /* tema e errët */
 :root[data-theme="dark"] .tile, :root[data-theme="dark"] .site-link { box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 8px 22px -10px rgba(0,0,0,.7) !important; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tile, :root:not([data-theme="light"]) .site-link { box-shadow: 0 1px 0 rgba(255,255,255,.06) inset, 0 8px 22px -10px rgba(0,0,0,.7) !important; } }
-@media (prefers-reduced-motion: reduce) { .tile::after, .site-link::after { display: none; } .tile:hover, .site-link:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .tile::after, .site-link::after { display: none; } }
 
 /* ---------- Seksionet e Kishës brenda aplikacionit ---------- */
 .sec-list { display: flex; flex-direction: column; gap: 12px; padding: 4px 16px 30px; max-width: 760px; margin: 0 auto; }
@@ -1172,28 +1149,9 @@ html.ar-on .pfab { display: none !important; }
 .bible-h { margin: 18px 0 8px; font-size: 13px; color: var(--ink-2); letter-spacing: .08em; text-transform: uppercase; }
 .bible-chs { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 8px; }
 .bch { aspect-ratio: 1; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--gold) 30%, var(--line)); background: var(--bg); color: var(--ink); font: 600 16px/1 Georgia, serif; cursor: pointer; transition: transform var(--d-pop) var(--spring), background .2s; }
-.bch:hover { transform: translateY(-1px); border-color: var(--gold); }
+.bch:hover { border-color: var(--gold); }
 .bch.on { background: var(--accent); color: #fff7e2; border-color: var(--accent); }
 .bible-src { margin: 14px 0 0; font-size: 12px; color: var(--ink-2); font-style: italic; text-align: center; }
-
-/* ---------- Hapja e aplikacionit v3.0.1b: vetëm transform + opacity (punë e GPU-së) → pa ngecje edhe kur aplikacioni ngarkohet ---------- */
-.splash { contain: strict; will-change: opacity, transform; }
-.splash-rays { width: 140vmax !important; height: 140vmax !important; margin: -70vmax 0 0 -70vmax !important;
-  -webkit-mask: none !important; mask: none !important;
-  background: repeating-conic-gradient(from 0deg, rgba(255, 214, 130, .085) 0deg 5deg, transparent 5deg 18deg) !important;
-  will-change: transform, opacity; transform: translateZ(0); }
-.splash::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(circle at 50% 42%, transparent 0, transparent 18%, #2a0909 52%, #120404 80%); }
-.splash-inner, .splash-by { position: relative; z-index: 1; }
-.splash-dust { z-index: 1; }
-.splash-dust i { box-shadow: none !important; will-change: transform, opacity; }
-.splash-dust i:nth-child(n+13) { display: none; }
-.splash-title span { filter: none !important; will-change: transform, opacity; transform: translateY(16px) scale(.96); }
-@keyframes letterIn { to { opacity: 1; transform: none; } }
-.splash-cross { animation: crossIn2 1.1s var(--ease-out) both !important; will-change: transform, opacity; }
-@keyframes crossIn2 { from { opacity: 0; transform: scale(.6) translateY(16px); } to { opacity: 1; transform: none; } }
-.splash-title { animation: none !important; }
-.splash.hide { filter: none !important; opacity: 0; transform: scale(1.06); transition: opacity .6s ease, transform .7s ease, visibility 0s .7s !important; }
 
 /* ---------- Butonat premium: Kalendari + Gazetat ---------- */
 .pb { position: relative; display: flex; align-items: center; gap: 12px; min-height: 92px; padding: 12px 12px 12px 12px; border-radius: 22px; text-decoration: none; color: #fff7e2; overflow: hidden; isolation: isolate;
@@ -1202,7 +1160,7 @@ html.ar-on .pfab { display: none !important; }
 .pb::after { content: ""; position: absolute; inset: -50% auto -50% -60%; width: 40%; z-index: -1; transform: rotate(20deg) translateX(-160%);
   background: linear-gradient(90deg, transparent, rgba(255, 236, 190, .35), transparent); transition: transform .8s ease; }
 .pb:hover::after { transform: rotate(20deg) translateX(560%); }
-.pb:hover { transform: translateY(-2px); } .pb:active { transform: scale(.97); }
+.pb:active { transform: scale(.97); }
 /* fleta e kalendarit */
 /* gazeta e palosur */
 @media (max-width: 360px) { .pb { flex-direction: column; align-items: flex-start; } }
@@ -1254,8 +1212,6 @@ html.ar-on .pfab { display: none !important; }
 /* Gazeta: pa tregues / kolofon — lajme të shkurtra + emri vetëm në fund */
 .gz-more li span { display: block; margin-top: 2px; font-size: .86em; line-height: 1.35; color: #3b3328; font-style: normal; }
 
-/* kopertina: pa vijë; emri poshtë, në fund të ekranit */
-.splash-by { position: absolute !important; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px) !important; z-index: 2; }
 /* Tipikoni brenda Kalendarit */
 .kal-tip.tp-reader .tp-flow { margin: 6px 0 14px; }
 
@@ -1337,7 +1293,7 @@ html.ar-on .pfab { display: none !important; }
 .arc-list { display: flex; flex-direction: column; gap: 10px; }
 .arc-card { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 16px; text-decoration: none; color: var(--ink); background: var(--card);
   border: 1px solid color-mix(in srgb, var(--gold) 30%, var(--line)); box-shadow: 0 6px 16px -12px rgba(60,25,10,.35); transition: transform var(--d-pop) var(--spring); }
-.arc-card:hover { transform: translateY(-1px); border-color: var(--gold); }
+.arc-card:hover { border-color: var(--gold); }
 .arc-card small { font-size: 11.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
 .arc-card b { font-family: "Playfair Display", Georgia, serif; font-size: 17px; line-height: 1.25; }
 .arc-card em { font-style: italic; font-size: 13.5px; color: var(--ink-2); }
@@ -1400,7 +1356,7 @@ html.ar-on .pfab { display: none !important; }
 .ks-cat > summary small { color: var(--muted, #7a6a58); font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ks-cat > summary i { font-style: normal; font-size: 22px; color: #a01c1c; transition: transform var(--d-pop) var(--spring); }
 .ks-cat[open] > summary i { transform: rotate(90deg); }
-.ks-cat > .site-links { padding: 0 12px 14px; animation: tp-open .3s ease; }
+.ks-cat > .site-links { padding: 0 12px 14px; }
 
 /* Shkrimi: zbukurimet, vargjet, germa e madhe te shkronja (jo te numri), lista e kapitujve */
 .sm-orn { display: block; width: auto; max-width: min(100%, 520px); max-height: 260px; margin: 14px auto; object-fit: contain; pointer-events: none; box-shadow: none !important; border-radius: 0 !important; background: none !important; }
@@ -1492,7 +1448,7 @@ html.ar-on .pfab { display: none !important; }
 .sm-find input:focus { outline: none; box-shadow: 0 0 0 2px #c9a24a inset; }
 .sm-find button { display: flex; align-items: center; gap: 6px; height: 40px; padding: 0 14px; border: 0; border-radius: 10px; background: linear-gradient(135deg, #8a1c1c, #4a0c0c); color: #f8e3a8; font: 600 14px var(--font-ui); cursor: pointer; transition: transform var(--d-pop) var(--spring), box-shadow .2s; }
 .sm-find button svg { width: 18px; height: 18px; }
-.sm-find button:hover { transform: translateY(-1px); box-shadow: 0 6px 14px rgba(138,28,28,.35); }
+.sm-find button:hover { box-shadow: 0 6px 14px rgba(138,28,28,.35); }
 .sm-find-msg { grid-column: 1 / -1; margin: 0; font-size: 13px; font-style: italic; color: var(--accent); }
 .sm-find-msg:empty { display: none; }
 /* ikonat 3D të ushqimeve (Microsoft Fluent Emoji, MIT) */
@@ -1541,7 +1497,7 @@ html.ar-on .pfab { display: none !important; }
 .mzw-feed { display: grid; gap: 14px; max-width: 640px; margin: 0 auto; }
 .mzw-post { border-radius: 20px; overflow: hidden; cursor: pointer; background: var(--card, rgba(255,250,240,.88));
   box-shadow: 0 0 0 1px rgba(201,162,74,.28) inset, 0 8px 22px rgba(58,8,8,.08); transition: transform var(--d-pop) var(--spring), box-shadow .25s; }
-.mzw-post:hover { transform: translateY(-2px); box-shadow: 0 0 0 1px rgba(201,162,74,.6) inset, 0 12px 28px rgba(58,8,8,.13); }
+.mzw-post:hover { box-shadow: 0 0 0 1px rgba(201,162,74,.6) inset, 0 12px 28px rgba(58,8,8,.13); }
 .mzw-post.more { display: none; }
 .mzw-feed.all .mzw-post.more { display: block; }
 .mzw-ph { position: relative; aspect-ratio: 4 / 3; background: #241710; overflow: hidden; }
@@ -1622,7 +1578,7 @@ html.ar-on .pfab { display: none !important; }
 .reel { contain: layout paint; }
 .reel .reel-bg { will-change: transform; backface-visibility: hidden; }
 .reel .reel-body, .reel .reel-bg { transition: opacity .22s ease, transform var(--d-pop) var(--spring) !important; }
-.reel .rail-btn, .reel .reel-cross { transition-duration: .25s !important; transition-delay: 0s !important; }
+.reel .reel-cross { transition-duration: .25s !important; transition-delay: 0s !important; }
 .reel:not(.active) .reel-bg { filter: none !important; transform: scale(1.06) !important; }
 .reel:not(.active) .reel-body { filter: none !important; opacity: .4; transform: translateY(12px) scale(.97); }
 .reel.active .reel-body { filter: none !important; opacity: 1; transform: none; }
@@ -1632,7 +1588,7 @@ html.ar-on .pfab { display: none !important; }
 /* lupa lundruese: çipat e faqes (vit / muaj) mbi shiritin e kërkimit, njësoj kudo */
 .pf-chips { position: fixed; z-index: 33; left: var(--pf-l, 12px); width: var(--pf-w, calc(100vw - 24px)); max-width: 520px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 6px;
   border-radius: 18px; background: color-mix(in srgb, var(--card, #fffaf0) 92%, transparent); border: 1px solid var(--line, rgba(201,162,74,.4));
-  box-shadow: 0 10px 26px rgba(30,15,5,.18); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); animation: sheetUp .25s ease-out; }
+  box-shadow: 0 10px 26px rgba(30,15,5,.18); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
 .pf-chips[hidden] { display: none; }
 .pf-chips::-webkit-scrollbar { display: none; }
 .pf-chips button { flex: none; padding: 6px 13px; border-radius: 99px; border: 0; cursor: pointer; font: 500 14px "EB Garamond", Georgia, serif; text-transform: capitalize;
@@ -1759,7 +1715,7 @@ html.ar-on .pfab { display: none !important; }
 
 /* ===================== Lojtësi i videove ===================== */
 .sheet.vp-sheet { align-items: center; z-index: 90; padding: 12px; background: #000d !important; }
-.vp-card { width: min(980px, 100%); max-height: 100%; overflow: auto; background: #0e0a08; color: #fff6e3; border-radius: 18px; box-shadow: 0 20px 60px #000a; animation: up .22s ease-out; }
+.vp-card { width: min(980px, 100%); max-height: 100%; overflow: auto; background: #0e0a08; color: #fff6e3; border-radius: 18px; box-shadow: 0 20px 60px #000a; }
 .vp-top { display: flex; align-items: center; gap: 10px; padding: 8px 6px 8px 16px; }
 .vp-top > div { flex: 1; min-width: 0; display: grid; }
 .vp-top b { font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .vp-top small { font-size: 12px; opacity: .7; }
@@ -1803,7 +1759,6 @@ html.ar-on .pfab { display: none !important; }
 .kn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px 12px; }
 .kn-card { display: grid; gap: 6px; align-content: start; color: var(--ink); text-decoration: none; min-width: 0; }
 .kn-pos { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: linear-gradient(160deg, #5a1a1a, #1a0a06); box-shadow: 0 6px 16px #0003; transition: transform var(--d-pop) var(--spring); }
-.kn-card:hover .kn-pos { transform: translateY(-2px); }
 .kn-pos img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; }
 .kn-ph { position: absolute; inset: 0; display: grid; place-items: center; padding: 10px; text-align: center; color: #f3dca0; font-family: var(--font-cap); font-size: 13px; line-height: 1.25; }
 .kn-badge { position: absolute; left: 6px; top: 6px; z-index: 2; font: 800 10px/1 var(--font-ui); letter-spacing: .06em; padding: 4px 7px; border-radius: 6px; color: #fff; background: #b3261e; font-style: normal; }
@@ -2039,10 +1994,7 @@ html.ar-on .pfab { display: none !important; }
 .ra-go.on { background: linear-gradient(135deg, var(--gold), color-mix(in srgb, var(--gold) 50%, #2b1d14)); color: #1d140c; }
 .ra-go.busy { opacity: .7; pointer-events: none; }
 .reader .ra-go { max-width: 420px; margin: 6px auto 18px; }
-.ra-bar { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 86px); transform: translateX(-50%); z-index: 70; width: min(560px, calc(100% - 24px)); display: flex; align-items: center; gap: 6px; padding: 8px 8px 8px 12px; border-radius: 20px; background: var(--glass, var(--card)); color: var(--ink); border: 1px solid var(--glass-brd, var(--line)); box-shadow: 0 14px 34px rgba(0, 0, 0, .28); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); animation: raIn .28s ease both; }
-.ra-bar.bye { animation: raOut .25s ease both; }
-@keyframes raIn { from { opacity: 0; transform: translate(-50%, 16px); } }
-@keyframes raOut { to { opacity: 0; transform: translate(-50%, 16px); } }
+.ra-bar { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 86px); transform: translateX(-50%); z-index: 70; width: min(560px, calc(100% - 24px)); display: flex; align-items: center; gap: 6px; padding: 8px 8px 8px 12px; border-radius: 20px; background: var(--glass, var(--card)); color: var(--ink); border: 1px solid var(--glass-brd, var(--line)); box-shadow: 0 14px 34px rgba(0, 0, 0, .28); backdrop-filter: blur(18px) saturate(1.4); -webkit-backdrop-filter: blur(18px) saturate(1.4); }
 .ra-ic { width: 34px; height: 34px; border-radius: 12px; display: grid; place-items: center; flex: none; color: #fff8ea; background: linear-gradient(135deg, var(--accent), var(--gold)); }
 .ra-ic svg { width: 18px; height: 18px; fill: currentColor; }
 .ra-bar.on .ra-ic { animation: raPulse 1.6s ease-in-out infinite; }
@@ -2118,7 +2070,7 @@ section.ra-now { padding: 4px 6px; }
 .fb-cover::after { content: ""; position: absolute; inset: 7px 7px 7px 11px; border: 1px solid rgba(226, 189, 98, .55); border-radius: 3px 6px 6px 3px; pointer-events: none; }
 .fb-cover i { font-style: normal; color: #e2bd62; font-size: 18px; text-align: center; }
 .fb-cover b { color: #fff4d6; font-family: var(--font-cap); font-weight: 500; font-size: 11.5px; line-height: 1.25; letter-spacing: .02em; text-align: center; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; hyphens: auto; }
-.fb-book:hover .fb-cover, .fb-book.on .fb-cover { transform: rotateY(-14deg); }
+.fb-book.on .fb-cover { transform: rotateY(-14deg); }
 .fb-book.on .fb-cover { outline: 2px solid var(--gold); outline-offset: 3px; }
 .fb-links a { color: var(--gold); }
 
@@ -2197,9 +2149,6 @@ section.ra-now { padding: 4px 6px; }
   }
 }
 
-/* hyrja e faqeve: e njëjta sustë kudo */
-.enter > * { animation-duration: var(--d-spring) !important; animation-timing-function: var(--spring-soft) !important; }
-.pane-main.enter > .reader, .pane-main.enter > .page-head, .pane-main.art-open.enter > .article { animation-duration: var(--d-spring) !important; animation-timing-function: var(--spring-soft) !important; }
 
 /* shtypja: shtypet shpejt, kthehet me sustë. Elementet që kishin tkurrjen e vet e mbajnë (transform), të tjerët marrin «scale» */
 .ftile, .btn, .ra-go, .chip, .seg-a, .seg button, .game-cta, .list-item, .news-card,
@@ -2215,8 +2164,6 @@ section.ra-now { padding: 4px 6px; }
   .ftile:hover, .news-card:hover, .gzc:hover, .game-cta:hover { translate: 0 -2px; }
 }
 
-/* fletët dhe dritaret që hapen nga poshtë: e njëjta sustë */
-.sheet .sheet-card { animation-duration: var(--d-spring) !important; animation-timing-function: var(--spring-soft) !important; }
 
 /* vargu që lexohet me zë: drita lëviz butësisht */
 .verse { transition: background-color .35s var(--ease-out), box-shadow .35s var(--ease-out), color .35s var(--ease-out); }
@@ -2795,7 +2742,6 @@ h1, h2, h3, h4 { text-wrap: balance; }
 .th-pv::after { content: ""; position: absolute; inset: 0; background: linear-gradient(125deg, rgba(255, 255, 255, .45) 0%, rgba(255, 255, 255, 0) 38%); pointer-events: none; }
 .th-pv.auto { background: linear-gradient(135deg, #f6efe2 50%, #2a221b 50%); }
 .th-pv.auto em { background: linear-gradient(135deg, #fffaf0 50%, #463b31 50%); }
-.th-dot:hover i.th-pv { transform: rotateX(0) translateY(-3px); }
 .th-dot[aria-checked="true"] i.th-pv { transform: rotateX(0) translateY(-5px) scale(1.04);
   box-shadow: 0 0 0 2px var(--bg, #fff), 0 0 0 4.5px var(--gt2, var(--gold)), 0 6px 0 -1px color-mix(in srgb, var(--a) 55%, #000), 0 18px 26px -10px rgba(0, 0, 0, .55) !important; }
 .th-dot[aria-checked="true"] i.th-pv::after { background: linear-gradient(125deg, rgba(255, 255, 255, .55) 0%, rgba(255, 255, 255, 0) 40%), radial-gradient(circle at 50% 120%, color-mix(in srgb, var(--g) 45%, transparent), transparent 60%); }
@@ -2870,21 +2816,7 @@ h1, h2, h3, h4 { text-wrap: balance; }
 :root[data-theme] .tile:active, :root[data-theme] .site-link:active, :root[data-theme] .ftile:active { transform: perspective(700px) rotateX(4deg) translateY(4px) scale(.97) !important; }
 /* butoni kryesor: shkëlqim që kalon */
 :root[data-theme] .btn.primary { position: relative; overflow: hidden; isolation: isolate; }
-:root[data-theme] .btn.primary::after { content: ""; position: absolute; top: 0; bottom: 0; left: -70%; width: 45%; transform: skewX(-20deg); z-index: -1; pointer-events: none;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .38), transparent); animation: btnSheen 4.5s ease-in-out infinite; }
-@keyframes btnSheen { 0%, 55% { left: -70%; } 85%, 100% { left: 140%; } }
 
-/* =====================================================================
-   v3.5 — ANIMACIONE: hyrja e kartave dhe pllakave një nga një (pa animacione të pafundme mbi hije e sfonde)
-   ===================================================================== */
-@keyframes v35Rise { from { opacity: 0; transform: translateY(16px) scale(.97); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: no-preference) {
-  .pane.enter .tile, .pane.enter .site-link, .pane.enter .ftile, .pane.enter .list-item, .pane.enter .news-card, .pane.enter .card, .pane.enter .set-link, .pane.enter .lj-card, .pane.enter .th-dot { animation: v35Rise .55s cubic-bezier(.2, .9, .3, 1) both; }
-  .pane.enter .tile:nth-child(1), .pane.enter .site-link:nth-child(1), .pane.enter .ftile:nth-child(1), .pane.enter .th-dot:nth-child(1) { animation-delay: .02s; } .pane.enter .tile:nth-child(2), .pane.enter .site-link:nth-child(2), .pane.enter .ftile:nth-child(2), .pane.enter .th-dot:nth-child(2) { animation-delay: .06s; }
-  .pane.enter .tile:nth-child(3), .pane.enter .site-link:nth-child(3), .pane.enter .ftile:nth-child(3), .pane.enter .th-dot:nth-child(3) { animation-delay: .10s; } .pane.enter .tile:nth-child(4), .pane.enter .site-link:nth-child(4), .pane.enter .ftile:nth-child(4), .pane.enter .th-dot:nth-child(4) { animation-delay: .14s; }
-  .pane.enter .tile:nth-child(5), .pane.enter .site-link:nth-child(5), .pane.enter .ftile:nth-child(5), .pane.enter .th-dot:nth-child(5) { animation-delay: .18s; } .pane.enter .tile:nth-child(6), .pane.enter .site-link:nth-child(6), .pane.enter .ftile:nth-child(6), .pane.enter .th-dot:nth-child(6) { animation-delay: .22s; }
-  .pane.enter .tile:nth-child(n+7), .pane.enter .site-link:nth-child(n+7), .pane.enter .ftile:nth-child(n+7), .pane.enter .th-dot:nth-child(n+7) { animation-delay: .26s; }
-}
 /* banerat e Lexo (Ikona e ditës, Kalendari, Gazetat): i njëjti xham i errët me ngjyrat e temës */
 :root[data-theme] .pb, :root[data-theme] .icon-banner, :root[data-theme][data-palette] .pb, :root[data-theme][data-palette] .icon-banner {
   background:
@@ -3178,8 +3110,6 @@ html.gzfs-on, html.gzfs-on body { overflow: hidden; }
 .pc-frieze .pc { width: 22px; height: 22px; }
 .pc-frieze span { font: 600 13px/1 "Cinzel", Georgia, serif; letter-spacing: .32em; }
 .pc-frieze .pc-ao { letter-spacing: .12em; }
-.splash-pc { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; margin-top: 14px; color: #e9d3a8; }
-.splash-pc span { font: 600 14px/1 "Cinzel", Georgia, serif; letter-spacing: .34em; }
 .ptr svg { color: var(--gold, #c9a24a); }
 /* emblemat paleokristiane të udhëtimeve */
 .jr-emb .em-big { font-size: 22px; }
@@ -3326,11 +3256,6 @@ button.pc-frieze { width: 100%; background: none; border-left: 0; border-right: 
 .mj-stih { margin: 8px 0 8px 18px; padding-left: 12px; border-left: 2px solid color-mix(in srgb, var(--rubric, #b3261e) 50%, transparent); font-style: italic; color: var(--rubric, #b3261e); font-size: .9em; line-height: 1.5; }
 .mj-p { text-align: justify; hyphens: auto; }
 .mj-p + .mj-p { margin-top: .7em; }
-/* hyrja: simbolet e katakombeve dalin një nga një, Kristogrami në mes më i theksuar */
-.splash-pc { gap: 12px; flex-wrap: wrap; max-width: 360px; margin-left: auto; margin-right: auto; opacity: 1; animation: none; }
-.splash-pc svg { width: 20px; height: 20px; opacity: 0; animation: fadeUp .7s calc(.9s + var(--i, 0) * .09s) ease-out forwards; }
-.splash-pc svg:nth-child(5) { width: 26px; height: 26px; color: #f4d58a; filter: drop-shadow(0 0 6px rgba(244,213,138,.55)); }
-@media (prefers-reduced-motion: reduce) { .splash-pc svg { animation: none; opacity: 1; } }
 .section-title .pc-h { order: 0; flex: none; width: 18px; height: 18px; margin: 0 -4px 0 0; color: color-mix(in srgb, var(--gold, #c9a24a) 85%, currentColor); }
 
 /* Cilësimet › Pamja: ngjyrat dhe mënyra e lehtë, secila e mbledhur në një rresht */
@@ -3825,7 +3750,8 @@ html .tc3 .td-hero .td-kiot.fx-pressed .ib-stack i:nth-last-child(3), html .tc3 
 .tc3 .today-title { margin: 8px 0 0; font: 600 24px/1.18 "Cinzel", Georgia, serif; color: #fff4d6; text-wrap: balance; }
 .tc3 .today-comm { margin: 8px 6px 0; font: italic 400 14px/1.45 "EB Garamond", Georgia, serif; color: rgba(246, 233, 210, .7); text-wrap: pretty; }
 /* galeria e shenjtorëve: ikona me hark, emri poshtë */
-.tc3 .td-saints { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; margin: 16px -14px 0; padding: 4px 14px 6px; scroll-snap-type: x proximity; justify-content: safe center; }
+.tc3 .td-saints { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; margin: 16px -14px 0; padding: 4px 14px 6px; scroll-snap-type: x proximity; justify-content: safe center;
+  max-width: none; }   /* 18.12.2026: pa «max-width: 100%» (app.css) që e shtynte shiritin 14 px majtas: ikonat dalin gjithmonë në qendër, simetrike */
 .tc3 .td-saints::-webkit-scrollbar { display: none; }
 .tc3 .td-saint { flex: none; width: 84px; display: flex; flex-direction: column; align-items: center; gap: 7px; text-decoration: none; color: inherit; scroll-snap-align: center; }
 .tc3 .td-sa-img { width: 66px; height: 86px; border-radius: 33px 33px 9px 9px; background: center 10% / cover no-repeat #2a1a12; display: grid; place-items: center; color: #e9c77a;
@@ -3916,3 +3842,18 @@ html .ur-kinds button svg { color: currentColor; }
 html .ur-ico { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 html .ur-ico button { flex: 0 0 calc((100% - 32px) / 5); min-width: 0; }
 html .ur-kinds button { flex: 0 0 calc(50% - 4px); min-width: 0; }
+
+/* 18.12.2026: Gjeografia e Shenjtë — pikat pa mbivendosje. Pika rri në vendin e saj të vërtetë (me ose pa etiketë),
+   prekja zë 24×24 px rreth saj; pikat që preken bëhen grumbull «hm-cl» me numër; lista e vogël e pikave që s'ndahen. */
+.hm-pins > button.hm-pin, .hm-pins > button.hm-pin.hm-cl.big { margin-top: 0; transform: translateY(-50%); transform-origin: 0 0; }   /* vendi vjen nga «translate» (harta.js); shtypja ngjesh rreth pikës, pika mbetet nën gisht */
+.hm-pins > button.hm-pin:not(.hm-cl)::before { content: ""; position: absolute; left: -12px; top: 50%; width: 24px; height: 24px; margin-top: -12px; }
+.hm-pins > button.hm-pin.hm-cl.hot i { animation: hmPulse 1.6s ease-in-out infinite; }
+.hm-pins > button.hm-pin.cath.nolbl i { width: 11px; height: 11px; margin-left: -5.5px; border-radius: 50%; background: #f3cf7a; border: 2px solid #3a2208; }
+.hm-clist { margin: 8px 0 0; padding: 4px; box-shadow: none; }
+.hm-clist button { justify-content: flex-start; gap: 10px; min-height: 44px; line-height: 1.3; }
+.hm-clist b { font-weight: 600; }
+.hm-clist small { margin-left: auto; padding-left: 10px; text-align: right; }
+.hm-cdot { flex: none; width: 11px; height: 11px; border-radius: 50%; background: #f3cf7a; border: 2px solid #3a2208; }
+.hm-cdot.al { background: #e9504a; border-color: #fff3d6; }
+.hm-cdot.hot { background: #fff3c4; box-shadow: 0 0 0 3px rgba(243, 207, 122, .45); }
+.hm-cdot.ch { width: 9px; height: 9px; border-radius: 2px; background: #fff; border: 1.5px solid #7a1d17; }

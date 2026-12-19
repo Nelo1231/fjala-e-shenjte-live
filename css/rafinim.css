@@ -98,7 +98,7 @@ body { font-kerning: normal; font-variant-ligatures: common-ligatures; }
 .fb-vol { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; perspective: 600px; -webkit-tap-highlight-color: transparent; font: inherit; }
 .fb-vol .fb-cover b { margin-top: auto; font-size: 12.5px; -webkit-line-clamp: 3; }
 .fb-vol .fb-cover small { display: block; margin-top: 4px; font: 500 10.5px/1.2 var(--font-ui); letter-spacing: .04em; color: rgba(255, 244, 214, .72); text-align: center; }
-.fb-vol:hover .fb-cover, .fb-vol[aria-expanded="true"] .fb-cover { transform: rotateY(-14deg); }
+.fb-vol[aria-expanded="true"] .fb-cover { transform: rotateY(-14deg); }
 .fb-vol[aria-expanded="true"] .fb-cover { outline: 2px solid var(--gold); outline-offset: 3px; }
 .fb-vol:active .fb-cover { scale: .97; }
 .fb-sec:not([hidden]) { animation: fbOpen .42s var(--ease-out, ease-out) both; }
@@ -125,10 +125,6 @@ body { font-kerning: normal; font-variant-ligatures: common-ligatures; }
 .lx-btn svg { width: 18px; height: 18px; }
 
 /* ---------- 18. Lëvizja e butë: vetëm opacity + transform, dhe pak elemente njëherësh ---------- */
-/* hyrja një nga një vetëm për 12 të parat; listat e gjata (Psaltiri, librat) shfaqen menjëherë, pa qindra animacione */
-@media (prefers-reduced-motion: no-preference) {
-  .pane.enter .tile:nth-child(n+13), .pane.enter .site-link:nth-child(n+13), .pane.enter .ftile:nth-child(n+13), .pane.enter .news-card:nth-child(n+13), .pane.enter .card:nth-child(n+13), .pane.enter .set-link:nth-child(n+13), .pane.enter .lj-card:nth-child(n+13), .pane.enter .th-dot:nth-child(n+13), .pane.enter li:nth-child(n+13) > .list-item, .pane.enter .kl-i:nth-child(n+13), .pane.enter .fb-book:nth-child(n+13) { animation: none; }
-}
 /* shtypja: shkallëzim i shpejtë pa filter (filtri rivizaton gjithë elementin në çdo kuadër) */
 :root[data-theme] .tile:active, :root[data-theme] .site-link:active, :root[data-theme] .ftile:active { filter: none; }
 
@@ -136,34 +132,23 @@ body { font-kerning: normal; font-variant-ligatures: common-ligatures; }
 .nav { position: relative; }
 .nav .nav-ind { position: absolute; left: 0; top: 0; z-index: 0; pointer-events: none; opacity: 0; border-radius: 16px;
   background: radial-gradient(circle at 30% 22%, rgba(255,255,255,.55) 0%, color-mix(in srgb, var(--gold) 80%, #fff) 16%, var(--accent) 58%, color-mix(in srgb, var(--accent) 60%, #000) 100%);
-  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--gold) 80%, #fff), 0 10px 22px -8px color-mix(in srgb, var(--accent) 80%, transparent), 0 0 18px -4px color-mix(in srgb, var(--gold) 70%, transparent);
-  transition: transform .55s cubic-bezier(.34, 1.56, .64, 1), width .4s ease, height .4s ease, opacity .25s; will-change: transform; }
-.nav .nav-ind::after { content: ""; position: absolute; inset: 0; border-radius: inherit; animation: navGlow 3.2s ease-in-out infinite;
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--gold) 80%, #fff), 0 10px 22px -8px color-mix(in srgb, var(--accent) 80%, transparent), 0 0 18px -4px color-mix(in srgb, var(--gold) 70%, transparent); }
+.nav .nav-ind::after { content: ""; position: absolute; inset: 0; border-radius: inherit;
   box-shadow: 0 0 14px 2px color-mix(in srgb, var(--gold) 45%, transparent); }
 :root[data-theme] .nav .nav-ind { background: radial-gradient(circle at 32% 24%, rgba(255,255,255,.7) 0%, var(--gt2) 24%, var(--gt) 62%, color-mix(in srgb, var(--gt) 55%, #000) 100%); }
 .nav.has-ind .nav-btn svg, .nav.has-ind .nav-btn[aria-current="page"] svg { background: none !important; box-shadow: none !important; }
 .nav-btn { z-index: 1; }
 .nav-btn svg { position: relative; overflow: visible; }
-.nav-btn[aria-current="page"] svg { color: #fff8e6 !important; animation: navFloat 3.2s ease-in-out infinite !important; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.25)); }
-.nav-btn::before { content: ""; position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -30px 0 0 -23px; border-radius: 50%; pointer-events: none; opacity: 0;
-  border: 2px solid color-mix(in srgb, var(--gold) 75%, transparent); }
-.nav-btn.press::before { animation: navRing .6s cubic-bezier(.2, .7, .3, 1); }
-.nav-btn.press svg { animation: navLift .45s cubic-bezier(.34, 1.56, .64, 1) !important; }
-@keyframes navFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
-@keyframes navGlow { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
-@keyframes navLift { 0% { transform: translateY(0) scale(1); } 35% { transform: translateY(-6px) scale(1.12); } 100% { transform: translateY(0) scale(1); } }
-@keyframes navRing { 0% { opacity: .9; transform: scale(.45); } 100% { opacity: 0; transform: scale(1.35); } }
+.nav-btn[aria-current="page"] svg { color: #fff8e6 !important; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.25)); }
 /* butoni i shiritit */
 /* telefon: shiriti poshtë; butoni është një dorezë e vogël sipër tij */
 .nav-btn span { transition: opacity .3s ease, max-width .4s ease; }
 /* ekran i gjerë: shirit anësor që hapet me emrat përbri */
 @media (min-width: 640px) {
   .app { transition: grid-template-columns .45s cubic-bezier(.3, 1.2, .5, 1); }
-  .nav-btn:not([aria-current="page"]):hover svg { transform: translateY(-2px); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .nav .nav-ind, .app{ transition: none !important; }
-  .nav .nav-ind::after, .nav-btn[aria-current="page"] svg, .nav-btn.press svg, .nav-btn.press::before { animation: none !important; }
+  .app { transition: none !important; }
 }
 
 /* ===================== Gazeta (v3.5.15): format A2 i vërtetë — shkronja të vogla, 3 kolona, faqe plot ===================== */
@@ -257,9 +242,7 @@ img { object-position: 50% 0% !important; }
 .sp-step span { font-size: 11.5px; opacity: .85; white-space: nowrap; }
 .sp-step.ok i { background: linear-gradient(135deg, #e3c27a, #b58a35); border-color: transparent; }
 .sp-step.ok i svg { color: #3a0d12; }
-.sp-step.next i { box-shadow: 0 0 0 3px rgba(227,194,122,.25); animation: spNext 2.4s ease-in-out infinite; }
-@keyframes spNext { 50% { box-shadow: 0 0 0 6px rgba(227,194,122,.08); } }
-@media (prefers-reduced-motion: reduce) { .sp-step.next i { animation: none; } }
+.sp-step.next i { box-shadow: 0 0 0 3px rgba(227,194,122,.25); }
 /* pllakat: ikona në medaljon të artë, njësoj për të gjitha */
 .sp-compact .hub-h { margin-top: 22px; }
 
@@ -338,16 +321,10 @@ img { object-position: 50% 0% !important; }
 }
 
 /* ---------- Shpejtësia: faqja hyn menjëherë, një herë, pa pritje ---------- */
-.enter > * { animation: fsIn .2s cubic-bezier(.2, .8, .2, 1) both !important; animation-delay: 0s !important; }
-.pane-main.enter > .reader, .pane-main.enter > .page-head, .pane-main.art-open.enter > .article { animation: fsIn .2s cubic-bezier(.2, .8, .2, 1) both !important; animation-delay: 0s !important; }
-.pane.enter .tile, .pane.enter .site-link, .pane.enter .ftile, .pane.enter .list-item, .pane.enter .news-card, .pane.enter .card, .pane.enter .set-link, .pane.enter .lj-card, .pane.enter .th-dot, .pane.enter .kl-i, .pane.enter .fb-book { animation: none !important; }
-.greet { animation: none !important; }
-@keyframes fsIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 /* prekja: pa vonesën e zmadhimit me dy prekje, pa ndriçimin gri të sistemit */
 a, button, [role="button"], [role="radio"], [role="tab"], summary, label, .tile, .chip, .rail-btn, .nav-btn { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 /* pjesët poshtë ekranit nuk vizatohen derisa t'u afrohesh */
 .pane .tiles { content-visibility: auto; contain-intrinsic-size: auto 600px; }
-@media (prefers-reduced-motion: reduce) { .enter > *, .pane-main.enter > * { animation: none !important; } }
 /* shtypja e njëjtë kudo: përgjigje e menjëhershme, e lehtë */
 :is(.tile, .chip, .btn, .list-item, .news-card, .pyt-c, .ur-ico button, .rail-btn, .set-link, .site-link) { transition-property: transform, scale, translate, box-shadow, background-color, opacity; }
 :is(.tile, .chip, .btn, .list-item, .news-card, .pyt-c, .ur-ico button, .set-link, .site-link):active { scale: .97; transition-duration: .08s !important; }
@@ -449,9 +426,6 @@ a, button, [role="button"], [role="radio"], [role="tab"], summary, label, .tile,
 .qk b { font: 500 13.5px/1.2 var(--font-cap); letter-spacing: .035em; color: #fbf3e2; }
 .qk small { font-size: 11.5px; line-height: 1.3; color: rgba(247, 236, 214, .72); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .qk.feast .dm { border-color: #f1cc72; box-shadow: 0 0 0 4px rgba(241, 204, 114, .14), 0 0 16px rgba(241, 204, 114, .35); }
-.qk.fresh .dm { animation: qkPulse 2.4s ease-in-out infinite; }
-@keyframes qkPulse { 50% { box-shadow: 0 0 0 6px rgba(241, 204, 114, .16), 0 0 18px rgba(241, 204, 114, .4); } }
-@media (prefers-reduced-motion: reduce) { .qk.fresh .dm { animation: none; } }
 
 /* Biblioteka e Nolit: teksti i shtypur dhe skanimi origjinal brenda të njëjtit libër */
 .noli-sh { margin: 12px 4px 6px; font: 500 11.5px/1 var(--font-cap); letter-spacing: .12em; text-transform: uppercase; color: var(--accent, #7a2430); opacity: .85; }
