@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": "2026-12-19T17:38:13.783Z",
+  "updated": "2026-12-19T23:05:22.139Z",
   "lajme": [
     {
       "data": "2026-12-19",
@@ -1754,6 +1754,53 @@
         "saintId": "oshenar-naumi-i-ohrit-dishepulli-cudiberes-i-te-barabarteve-me-apostujt",
         "verified": true,
         "ditaVjetore": "12-23"
+      },
+      {
+        "id": "ik20261220-auth-eterit-ikonaruse",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Week_of_the_Holy_Fathers.jpg",
+        "dita": "2026-12-20",
+        "shenjtori": "E Diela para Krishtlindjes · Ikonë e Etërve të Shenjtë",
+        "source": "https://commons.wikimedia.org/wiki/File:Week_of_the_Holy_Fathers.jpg",
+        "author": "Ikonograf i panjohur · Muzeu Shtetëror Rus, 1585–1615",
+        "license": "Public domain",
+        "saintId": "e-diela-para-lindjes-se-krishtit",
+        "verified": true
+      },
+      {
+        "id": "ik20261220-auth-ignat-menologu",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/b/ba/Ignatius_of_Antioch.jpg",
+        "dita": "2026-12-20",
+        "shenjtori": "Shën Ignati Hyjmbajtës · Menologu i Vasilit II",
+        "source": "https://commons.wikimedia.org/wiki/File:Ignatius_of_Antioch.jpg",
+        "author": "Miniaturistët e Menologut të Vasilit II · Biblioteka Apostolike e Vatikanit, Vat. gr. 1613",
+        "license": "Public domain",
+        "saintId": "hierodeshmor-ignati-hyjmbajtesi-i-antiokise",
+        "verified": true,
+        "ditaVjetore": "12-20"
+      },
+      {
+        "id": "ik20261226-auth-mbledhja-hyjlindeses-jarosllavl",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/d/df/Synaxis_of_the_Theotokos_%281680-90%2C_GRM%29.jpg",
+        "dita": "2026-12-26",
+        "shenjtori": "Mbledhja për Hyjlindësen Mari · Ikonë e Jarosllavlit",
+        "source": "https://commons.wikimedia.org/wiki/File:Synaxis_of_the_Theotokos_(1680-90,_GRM).jpg",
+        "author": "Ikonograf i panjohur i shkollës së Jarosllavlit · Muzeu Shtetëror Rus, ДРЖ 2890",
+        "license": "Public domain",
+        "saintId": "sinaksi-i-hyjlindeses-se-gjitheshenjte",
+        "verified": true,
+        "ditaVjetore": "12-26"
+      },
+      {
+        "id": "ik20261227-auth-stefan-menologu",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/6/60/Menologion_of_Basil_039.jpg",
+        "dita": "2026-12-27",
+        "shenjtori": "Shën Stefani, dëshmori i parë · Menologu i Vasilit II",
+        "source": "https://commons.wikimedia.org/wiki/File:Menologion_of_Basil_039.jpg",
+        "author": "Miniaturistët e Menologut të Vasilit II · Biblioteka Apostolike e Vatikanit, Vat. gr. 1613",
+        "license": "Public domain",
+        "saintId": "stefani-i-pari-qe-e-lyu-ungjillin-me-gjak",
+        "verified": true,
+        "ditaVjetore": "12-27"
       }
     ],
     "order": {
@@ -1866,8 +1913,10 @@
       ],
       "2026-12-20": [
         "ik20261220-auth-6f7df58de",
+        "ik20261220-auth-eterit-ikonaruse",
         "ik20261220-auth-49a8677ae",
         "ik20261220-auth-bd001af36",
+        "ik20261220-auth-ignat-menologu",
         "ik20261220-auth-60a500d84"
       ],
       "2026-12-21": [
@@ -1882,6 +1931,7 @@
         "ik20261225-auth-0a7630f80"
       ],
       "2026-12-27": [
+        "ik20261227-auth-stefan-menologu",
         "ik20261227-auth-37df4937d"
       ],
       "2026-12-22": [
@@ -1892,6 +1942,9 @@
         "ik20261223-auth-dhjete-deshmoret-menologu",
         "ik20261223-auth-naumi-ohri-xiv",
         "ik20261223-auth-naumi-ohri-xix"
+      ],
+      "2026-12-26": [
+        "ik20261226-auth-mbledhja-hyjlindeses-jarosllavl"
       ]
     },
     "hide": [
@@ -1939,7 +1992,11 @@
         "li:Kujtimin e barijve dhe magëve, të cilët iu falën Jisui foshnjë.": "falja-e-mageve-ne-betlehem"
       },
       "12-27": {
-        "li:Kujtimin e oshënarit Theodhor Shkruesi, vëllai i shën Theofanit nga Jerusalemi. Fjeti në vitin 837.": "theodhori-grapti-omologjeti-me-vargjet-e-gdhendura"
+        "li:Kujtimin e oshënarit Theodhor Shkruesi, vëllai i shën Theofanit nga Jerusalemi. Fjeti në vitin 837.": "theodhori-grapti-omologjeti-me-vargjet-e-gdhendura",
+        "h:Stefani, kryedhjakoni dhe martiri i parë": "stefani-i-pari-qe-e-lyu-ungjillin-me-gjak"
+      },
+      "12-26": {
+        "intro:Më 26 të këtij muaji, nderojmë kujtimin e Mbledhjes të së Tërëshenjtës Mari dhe largimi i tyre në Egjipt, (sipas Matth. 2,13-15).": "sinaksi-i-hyjlindeses-se-gjitheshenjte"
       }
     }
   }
