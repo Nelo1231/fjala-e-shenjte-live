@@ -11,6 +11,10 @@
   const BIBLE_TYPO = new Map([["dotë jem","do të jem"],["dotë merrni","do të merrni"],["brumiiFarisenjve","brumi i Farisenjve"],["biriiJosifit","biri i Josifit"],["ështëPerëndi","është Perëndi"],["siç është është shkruar","siç është shkruar"],["Kur të thirra,më dëgjove","Kur të thirra, më dëgjove"],["Nëqoftëse nuk ka të kremte","Në qoftë se nuk ka të kremte"],["Jisui, pra,itha","Jisui, pra, i tha"],["grua,a bij","grua, a bij"],["pimë,a ç'të","pimë, a ç'të"],["Simoni,i quajtur","Simoni, i quajtur"],["në qytet,e lajmëruan","në qytet, e lajmëruan"],["Ngrihu,sepse","Ngrihu, sepse"],["e dëgjuat,u tha","e dëgjuat, u tha"],["Në ato ditë,Pavli","Në ato ditë, Pavli"],["kthehen,e ishëroj","kthehen, e ishëroj"],["Abrahamit,janë","Abrahamit, janë"],["kush jep,le të","kush jep, le të"],["thirra,më","thirra, më"],["ju.Po","ju. Po"],["grua,a","grua, a"],["pimë,a","pimë, a"],["Simoni,i","Simoni, i"],["thonë:I","thonë: I"],["qytet,e","qytet, e"],["Jisui:A","Jisui: A"],["tha:O","tha: O"],["Bartholomeun,e","Bartholomeun, e"],["Mattheun,e","Mattheun, e"],["tij:edhe","tij: edhe"],["atë,i","atë, i"],["tij,pa","tij, pa"],["shakujt,edhe","shakujt, edhe"],["aiitha:O","ai i tha: O"],["tij,e","tij, e"],["fshat,e","fshat, e"],["vëllezër,a","vëllezër, a"],["nënë,a","nënë, a"],["ai,siu","ai, siu"],["Perëndia,a","Perëndia, a"],["tij,edhe","tij, edhe"],["larg,i","larg, i"],["kërkoni,edhe","kërkoni, edhe"],["shtëpi,le","shtëpi, le"],["tej,ra","tej, ra"],["mua.Por","mua. Por"],["pra,i","pra, i"],["ai,e","ai, e"],["përqeshën,i","përqeshën, i"],["Gëzohu,o","Gëzohu, o"],["thënë:I","thënë: I"],["Maria,e","Maria, e"],["dielës,por","dielës, por"],["ligjit,ai","ligjit, ai"],["vjeç,e","vjeç, e"],["ti,o","ti, o"],["Jonait,a","Jonait, a"],["shinik,por","shinik, por"],["nxënësit,e","nxënësit, e"],["tha:Ti","tha: Ti"],["mua,o","mua, o"],["tii more","ti i more"],["aiitha","ai i tha"],["Sithonë,se","Si thonë, se"],["ai,siu afrua","ai, si u afrua"],["tij:edhe ithanë","tij: edhe i thanë"],["Judës,ei Simonit","Judës, e i Simonit"],["kallam,ei jepte","kallam, e i jepte"],["Pilati, pra,itha","Pilati, pra, i tha"],["ai,e itha","ai, e i tha"],["mosi bëj","mos i bëj"],["edhei veshën","edhe i veshën"],["e ëma itha","e ëma i tha"],["i Birii Perëndisë","i Biri i Perëndisë"],["fiku përnjëherë?i Edhe","fiku përnjëherë? Edhe"],["a prej njerëzish?t Dhe","a prej njerëzish? Dhe"],["dëgjuat,u","dëgjuat, u"],["ditë,Pavli","ditë, Pavli"],["thuaj:Për","thuaj: Për"],["kthehen,e","kthehen, e"],["jep,le","jep, le"],["vëllezër,njerëzit","vëllezër, njerëzit"],["mundej,edhe","mundej, edhe"],["qiell,ungjill","qiell, ungjill"],["fshihen.Ca","fshihen. Ca"],["tjetrin.Vëllezër","tjetrin. Vëllezër"],["mirë.Të","mirë. Të"],["tënde.Hiri","tënde. Hiri"],["paprovuar.Po","paprovuar. Po"],["ligën.Prandaj","ligën. Prandaj"],["shpirtit.Edhe","shpirtit. Edhe"],["tunden.Edhe","tunden. Edhe"],["atë.Ejani","atë. Ejani"],["ju.Si","ju. Si"],["tuaj.Gjithashtu","tuaj. Gjithashtu"],["mira.U","mira. U"],["ne.Djemthit","ne. Djemthit"],["përjetshëm,dhe","përjetshëm, dhe"],["Perëndi,prej","Perëndi, prej"],["dashurie.Paqe","dashurie. Paqe"],["mbrojt:Edhe","mbrojt: Edhe"],["tij.Të","tij. Të"],["dashuria.Ndiqni","dashuria. Ndiqni"],["unë:Këto","unë: Këto"],["përçmojë.Kujtoju","përçmojë. Kujtoju"],["njerëzit.Kur","njerëzit. Kur"],["besim.Hiri","besim. Hiri"],["prej atyre që bëjnë paqe.ga ku","prej atyre që bëjnë paqe. Nga ku"],["të shenjtë të Perëndisë.or kanë","të shenjtë të Perëndisë. Por kanë"],["të gjitha vetvetes.randaj","të gjitha vetvetes. Prandaj"],["mos prek ,","mos prek,"],["Perëndinë . Sepse","Perëndinë. Sepse"],["e ëma itha:O","e ëma i tha: O"]]);
   const BIBLE_TYPO_PATTERN = "të shenjtë të Perëndisë\\.or kanë|prej atyre që bëjnë paqe\\.ga ku|Nëqoftëse nuk ka të kremte|të gjitha vetvetes\\.randaj|Kur të thirra,më dëgjove|siç është është shkruar|fiku përnjëherë\\?i Edhe|a prej njerëzish\\?t Dhe|në qytet,e lajmëruan|Në ato ditë,Pavli|kthehen,e ishëroj|i Birii Perëndisë|vëllezër,njerëzit|Perëndinë \\. Sepse|brumiiFarisenjve|Simoni,i quajtur|Judës,ei Simonit|Pilati, pra,itha|tjetrin\\.Vëllezër|përçmojë\\.Kujtoju|Jisui, pra,itha|e dëgjuat,u tha|tij:edhe ithanë|kallam,ei jepte|tuaj\\.Gjithashtu|dashuria\\.Ndiqni|Abrahamit,janë|kush jep,le të|Bartholomeun,e|përjetshëm,dhe|qiell,ungjill|ligën\\.Prandaj|shpirtit\\.Edhe|dashurie\\.Paqe|biriiJosifit|ështëPerëndi|Ngrihu,sepse|shakujt,edhe|kërkoni,edhe|ai,siu afrua|edhei veshën|paprovuar\\.Po|Perëndi,prej|njerëzit\\.Kur|e ëma itha:O|dotë merrni|pimë,a ç'të|përqeshën,i|mundej,edhe|tunden\\.Edhe|ne\\.Djemthit|mbrojt:Edhe|grua,a bij|Mattheun,e|vëllezër,a|Perëndia,a|dielës,por|shinik,por|nxënësit,e|Sithonë,se|e ëma itha|ditë,Pavli|fshihen\\.Ca|tënde\\.Hiri|besim\\.Hiri|mos prek ,|thirra,më|shtëpi,le|ligjit,ai|ai,e itha|dëgjuat,u|thuaj:Për|kthehen,e|atë\\.Ejani|dotë jem|Simoni,i|tij:edhe|aiitha:O|tij,edhe|Gëzohu,o|Jonait,a|tii more|mosi bëj|unë:Këto|thonë:I|qytet,e|Jisui:A|fshat,e|mua\\.Por|thënë:I|Maria,e|mirë\\.Të|grua,a|pimë,a|tij,pa|nënë,a|ai,siu|larg,i|tej,ra|vjeç,e|tha:Ti|aiitha|jep,le|mira\\.U|tij\\.Të|ju\\.Po|tha:O|atë,i|tij,e|pra,i|mua,o|ju\\.Si|ai,e|ti,o";
   const BIBLE_TYPO_RE = new RegExp("(?<![\\p{L}\\p{N}_])(?:" + BIBLE_TYPO_PATTERN + ")(?![\\p{L}\\p{N}_])", "gu");
+  const PSALMODI_WRONG = /(?<![\p{L}\p{N}_/.–-])(?<!Formația de muzică bizantină )psalmodi(?=(?:a|në|së|të|ve|sh|k|ke|kë)?(?![\p{L}\p{N}_]))/giu;
+  const fixPsalmodhia = (s) => typeof s !== "string" || !/psalmodi/i.test(s) ? s : s.split(protectedTerm).map((p, i) =>
+    i % 2 ? p : p.replace(PSALMODI_WRONG, (m) => m.slice(0, -1) + (m === m.toUpperCase() ? "H" : "h") + m.slice(-1))
+  ).join("");
   const ORTHO = [
     [new RegExp(`(?<!${L})Gjon(?=(i|it|in|a|)(?!${L}))`, "gu"), "Joan"], [new RegExp(`(?<!${L})GJON(?=(I|IT|IN|)(?!${L}))`, "gu"), "JOAN"],
     [new RegExp(`(?<!${L})Jezu(?=(s|si|sit|sin)(?!${L}))`, "gu"), "Jisu"], [new RegExp(`(?<!${L})JEZU(?=(S|SI|SIT|SIN)(?!${L}))`, "gu"), "JISU"],
@@ -36,7 +40,7 @@
   ];
   const ORTHO_TEST = new RegExp(/♫|♪|gjon|je[sz]u|jisus|pal|fytyr|orth?odh?oks|Perëndi është Zoti|kryepiskop|kryepeshkop|metropolit|famulli|psalmodi|vartholome|bartolome|kliment|grigori\s+t|dioqeza e korçës|(?<![\p{L}])at[. \u00a0]/iu.source + "|" + BIBLE_TYPO_PATTERN, "iu");
   const ortho = (s) => {
-    const t = String(s == null ? "" : s);
+    const t = fixPsalmodhia(String(s == null ? "" : s));
     if (!ORTHO_TEST.test(t)) return t;
     return t.split(protectedTerm).map((part, i) => {
       if (i % 2) return part;
@@ -246,7 +250,7 @@
   function isLiked(id) { return !!likes[id]; }
   function toggleLike(item, quiet) {
     if (likes[item.id]) delete likes[item.id];
-    else likes[item.id] = { text: item.text, ref: item.ref, link: item.link || "", at: Date.now(),
+    else likes[item.id] = { text: fixPsalmodhia(item.text), ref: fixPsalmodhia(item.ref), link: item.link || "", at: Date.now(),
       kind: item.kind || (item.id.startsWith("ps:") ? "psaltiri" : item.id.split(":")[0]), photo: item.photo || (item.bg && okPhoto(item.bg.url) ? item.bg.url : ""), photoCat: item.photoCat || "", img: item.img || "" };
     store.set("likes." + pid, likes);
     MiatFab.sync(!!likes[item.id]);
@@ -858,6 +862,7 @@
     return kind === "ungjilli" ? "Nga Ungjilli" : "Nga Apostulli";
   }
   function safeExcerptCard(it) {
+    if (it) it = { ...it, text: fixPsalmodhia(it.text), ref: fixPsalmodhia(it.ref) };
     const ps = /^ps:(\d+):(\d+)$/.exec(it?.id || "");
     if (ps) {
       const v = KREU_PS_REFS.get(`${ps[1]}:${ps[2]}`);
@@ -1053,7 +1058,7 @@
 
     function makeQuote(et) {
       if (!et) return null;
-      // thëniet për psalmodinë dhe muzikën bizantine ndërthuren rregullisht me të tjerat (rreth 1 në 4), me fotot e Shkollës
+      // thëniet për psalmodhinë dhe muzikën bizantine ndërthuren rregullisht me të tjerat (rreth 1 në 4), me fotot e Shkollës
       makeQuote.n = (makeQuote.n || 0) + 1;
       // vetëm thënie të shkurtra që godasin (jo tekste të gjata)
       const SHORT = 140;
@@ -1219,7 +1224,7 @@ function pickPhoto(it) {
       const list = Object.entries(likes).flatMap(([id, l]) => {
         if (!l?.text || /ytimg|youtube/.test(l.img || "")) return [];
         const kind = l.kind || id.split(":")[0];
-        const card = kind === "eterit" ? { kind, id, text: l.text, ref: l.ref, link: l.link || "#/eterit" } : likedScripture(kind, id);
+        const card = kind === "eterit" ? { kind, id, text: fixPsalmodhia(l.text), ref: fixPsalmodhia(l.ref), link: l.link || "#/eterit" } : likedScripture(kind, id);
         return card ? [{ ...card, photo: okPhoto(l.photo) ? l.photo : null, photoCat: okPhoto(l.photo) ? l.photoCat || "" : "", reminder: true }] : [];
       });
       return list.length >= 3 ? list[rand(list.length)] : null;
@@ -1498,7 +1503,7 @@ function pickPhoto(it) {
 
     const ICN_SH = /\/(ikonat_shqiptare|hyjlindesja|krishti|apostujt|eterit|festat)\//;
     async function open(it) {
-      item = it;   // ikona si sfond i thënies ndahet bashkë me thënien (butoni Ndaj nuk del kurrë te ikonat vetë)
+      item = it = { ...it, text: fixPsalmodhia(it.text), ref: fixPsalmodhia(it.ref) };   // ikona si sfond i thënies ndahet bashkë me thënien (butoni Ndaj nuk del kurrë te ikonat vetë)
       $("#shareText").textContent = `“${it.text}”`;
       $("#shareRef").textContent = it.ref;
       el.hidden = false;
@@ -12137,7 +12142,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const t = (href, ic, b, sm) => `<a class="xm-t" href="${href}"><span class="xm-ic">${icon(ic)}</span><span><b>${b}</b><small>${sm}</small></span></a>`;
     return `<section class="xm-hub" aria-label="Krishtlindja">
       <h2 class="xm-h">Krishtlindja ${y}</h2>
-      <button type="button" class="xm-play" data-xm="play"><span class="xm-ic">${icon("play")}</span><span><b>Himnet e Krishtlindjes</b><small id="xmCount">Psalmodia bizantine e festës, njëra pas tjetrës</small></span></button>
+      <button type="button" class="xm-play" data-xm="play"><span class="xm-ic">${icon("play")}</span><span><b>Himnet e Krishtlindjes</b><small id="xmCount">Psalmodhia bizantine e festës, njëra pas tjetrës</small></span></button>
       <div class="xm-grid">
         ${t(`#/sherbesa-dites/${iso}/lit`, "candle", "Liturgjia e festës", "Shërbesat e 25 dhjetorit")}
         ${t(`#/tipikoja-ditet/${iso}`, "book", "Tipikoja e Krishtlindjes", "Rendi i shërbesave të festës")}
