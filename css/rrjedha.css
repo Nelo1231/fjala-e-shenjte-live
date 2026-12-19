@@ -44,6 +44,7 @@ html.rr .rr-isl.on.tabs:not(.dim) .rr-isl-tabs { pointer-events: auto; }
 html.rr .rr-isl-tab { position: relative; z-index: 1; flex: 1 1 0; min-width: 0; height: 38px; margin: 0; padding: 0 2px; border: 0; background: none; cursor: pointer;
   font: 650 14px/1 var(--font-ui, system-ui), sans-serif; letter-spacing: .01em; color: rgba(255, 246, 236, .66); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   transition: color .25s; -webkit-tap-highlight-color: transparent; }
+html.rr .rr-isl-tab.kr-has-radio-new::after { content: ""; position: absolute; inset-block-start: 5px; inset-inline-end: 5px; width: 6px; height: 6px; border-radius: 50%; background: #ff4d5b; pointer-events: none; }
 html.rr .rr-isl-tab[aria-selected="true"] { color: #fbe3a6; }
 html.rr .rr-isl-tab:focus-visible { outline: 2px solid rgba(251, 227, 166, .7); outline-offset: -4px; border-radius: 14px; }
 html.rr .rr-isl-ind { position: absolute; left: 0; top: 5px; width: 60px; height: 28px; border-radius: 14px; pointer-events: none; will-change: transform;

@@ -487,7 +487,7 @@
         tabsEl.append(p); return p;
       });
       if (segObs) segObs.disconnect();
-      if (s) { segObs = new MutationObserver(() => selSync(false)); segObs.observe(s, { subtree: true, attributes: true, attributeFilter: ["aria-selected", "style"] }); }
+      if (s) { segObs = new MutationObserver(() => selSync(false)); segObs.observe(s, { subtree: true, attributes: true, attributeFilter: ["aria-selected", "style", "class", "aria-description"] }); }
       layTabs(); selSync(true);
     }
     const ix = (p) => SLOT + p * tw + 2;
@@ -514,7 +514,17 @@
     function selSync(first) {
       if (!real.length) return;
       const k = real.findIndex((b) => b.getAttribute("aria-selected") === "true");
-      prox.forEach((p, i) => { const on = String(i === k); if (p.getAttribute("aria-selected") !== on) p.setAttribute("aria-selected", on); p.tabIndex = i === k ? 0 : -1; });
+      prox.forEach((p, i) => {
+        const on = String(i === k);
+        if (p.getAttribute("aria-selected") !== on) p.setAttribute("aria-selected", on);
+        p.tabIndex = i === k ? 0 : -1;
+        // Shenja mbetet pronë e skedës së Kreut; ishulli vetëm e pasqyron.
+        const fresh = real[i].classList.contains("kr-has-radio-new");
+        p.classList.toggle("kr-has-radio-new", fresh);
+        const description = fresh ? real[i].getAttribute("aria-description") : null;
+        if (description) p.setAttribute("aria-description", description);
+        else p.removeAttribute("aria-description");
+      });
       const ki = seg && seg.querySelector(".kr-ind"), m = ki && /translate3d\(\s*([-\d.]+)%/.exec(ki.style.transform || "");
       const drag = !!(m && ki.style.transition === "none");     // gishti po e tërheq furnizimin: kapsula e ndjek drejtpërdrejt
       indTo(m ? clamp(+m[1] / 100, 0, real.length - 1) : Math.max(0, k), first || drag);
