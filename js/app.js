@@ -685,6 +685,168 @@
   const PS_LXX_FULL = {"50":[3,4,5,6,7,8,9,10,11,12,13,"14–15",16,17,18,19,20,21,21],"150":[1,2,3,4,"5–6"],"151":["1–3",4,5,6,7]};
   const PS_LXX_CHECKED = {"2":{"8":8},"5":{"7":9},"9":{"13":14,"30":31},"13":{"2":2},"17":{"25":25},"19":{"5":6},"21":{"9":12},"23":{"1":1},"24":{"11":12},"25":{"8":"9–10"},"30":{"9":10},"32":{"8":8},"34":{"21":21},"35":{"8":9},"36":{"18":18},"37":{"6":9},"39":{"9":7},"41":{"4":5},"46":{"2":3},"48":{"8":"8–10"},"49":{"11":10},"53":{"3":5,"4":6},"54":{"20":21},"60":{"6":7},"67":{"14":15,"24":25},"68":{"24":24,"29":29},"73":{"7":6},"76":{"6":7},"77":{"13":11,"36":34,"37":35},"79":{"18":19},"82":{"1":2},"87":{"15":15},"88":{"11":12,"14":"15–16"},"89":{"11":13},"92":{"3":"3–4"},"93":{"12":12},"101":{"6":7,"20":21},"103":{"16":17},"104":{"23":24,"31":32,"34":35},"106":{"31":31},"108":{"4":5,"22":23},"113":{"6":6,"9":9},"115":{"8":8},"117":{"19":19},"118":{"34":34,"64":64,"126":126,"129":129,"160":160,"174":174},"131":{"11":11},"136":{"3":3},"138":{"19":22},"139":{"6":7},"143":{"9":8},"144":{"1":1},"145":{"6":"6–7"}};
   const psalmLxxNo = (n, v) => PS_LXX_FULL[n]?.[v - 1] ?? PS_LXX_CHECKED[n]?.[v] ?? null;
+  // Përzgjedhje redaksionale për Kreu → Thëniet. Nuk ndryshon leximet biblike.
+  const KREU_PSALMS = [
+    [1,0,1],
+    [4,7,9],
+    [5,6,9],
+    [8,0,2],
+    [15,4,5],
+    [15,7,8],
+    [15,10,11],
+    [22,0,1],
+    [22,3,4],
+    [23,0,1],
+    [26,0,1],
+    [26,7,8],
+    [26,13,13],
+    [26,14,14],
+    [30,8,10],
+    [33,0,2],
+    [33,3,5],
+    [33,7,9],
+    [33,13,15],
+    [33,17,19],
+    [45,0,2],
+    [45,9,11],
+    [50,0,3],
+    [50,1,4],
+    [50,3,6],
+    [50,6,9],
+    [50,7,10],
+    [50,8,11],
+    [50,9,12],
+    [50,10,13],
+    [50,13,17],
+    [50,15,19],
+    [53,3,6],
+    [61,6,8],
+    [62,7,9],
+    [83,9,13],
+    [90,0,1],
+    [99,0,"1–2"],
+    [102,0,1],
+    [102,7,"8–9"],
+    [102,10,12],
+    [102,11,13],
+    [106,30,31],
+    [113,8,9],
+    [118,33,34],
+    [118,63,64],
+    [118,128,129],
+    [118,159,160],
+    [118,173,174],
+    [120,1,2],
+    [120,6,7],
+    [120,7,8],
+    [133,2,3],
+    [134,2,3],
+    [137,2,3],
+    [142,5,6],
+    [144,0,1],
+    [150,0,1],
+    [150,1,2],
+    [150,2,3],
+    [150,3,4],
+    [150,4,"5–6"],
+  ];
+  const KREU_GOSPEL = [
+    ["Joani 1:1","Në fillim ishte Fjala, edhe Fjala ishte me Perëndinë, edhe Fjala ishte Perëndi.",0,0,0],
+    ["Joani 1:5","Edhe drita ndriçon në errësirë, edhe errësira nuk e kuptoi.",0,0,0],
+    ["Joani 1:14","Edhe Fjala u bë mish, edhe banoi ndër ne - dhe pamë lavdinë e tij, lavdi si të vetëmlinduri prej Atit - plot me hir e me të vërtetë.",0,0,3],
+    ["Joani 3:16","Perëndia aq e deshi botën, sa dha Birin e tij, të vetëmlindurin, që të mos humbasë kushdo që t'i besojë atij, por të ketë jetë të përjetshme.",7,16,0,"Sepse Perëndia aq e deshi botën, sa dha Birin e tij, të vetëmlindurin, që të mos humbasë kushdo që t'i besojë atij, por të ketë jetë të përjetshme."],
+    ["Joani 3:17","Perëndia nuk e dërgoi të Birin në botë që të gjykojë botën, por që të shpëtojë bota me anë të tij.",7,16,0,"Sepse Perëndia nuk e dërgoi të Birin në botë që të gjykojë botën, por që të shpëtojë bota me anë të tij."],
+    ["Joani 4:24","Perëndia është frymë, dhe ata që i falen duhet të falen në frymë e në të vërtetë.",0,28,3],
+    ["Joani 6:35","Unë jam buka e jetës. Ai që vjen tek unë, nuk do të ketë uri, edhe ai që më beson, nuk do të ketë kurrë etje.",0,17,0],
+    ["Joani 8:12","Unë jam drita e botës. Ai që më vjen pas, nuk do të ecë në errësirë, por do të ketë dritën e jetës.",0,25,0],
+    ["Joani 10:11","Unë jam bariu i mirë, bariu i mirë vë jetën e tij për dhentë.",7,0,1],
+    ["Joani 10:27–28","Dhentë e mia dëgjojnë zërin tim, edhe unë i njoh: edhe më vijnë pas. Edhe unë u jap atyre jetë të përjetshme.",0,33,4],
+    ["Joani 11:25","Unë jam ngjallja dhe jeta. Ai që më beson, edhe në vdektë, do të rrojë.",4,9,6],
+    ["Joani 13:34","Një urdhërim të ri po ju lë juve: Të doni njëri-tjetrin, siç ju desha unë, që edhe ju të doni njëri-tjetrin.",5,9,0],
+    ["Joani 14:6","Unë jam udha edhe e vërteta edhe jeta. Asnjë s'vjen tek Ati, veçse me anën time.",0,40,1],
+    ["Joani 14:27","Paqe po ju lë, paqen time po ju jap juve, jua jap juve jo siç e jep bota.",5,9,6],
+    ["Joani 15:5","Unë jam hardhia, ju degët: ai që mbetet tek unë, edhe unë tek ai, ky bën fryt shumë, sepse pa mua s'mund të bëni asgjë.",3,3,1],
+    ["Joani 15:9","Siç më deshi Ati, edhe unë ju desha ju, qëndroni në dashurinë time.",5,9,10],
+    ["Joani 15:12","Ky është urdhërimi im: Të doni njëri-tjetrin, sikundër ju desha unë ju.",5,9,11],
+    ["Joani 15:13","Askush s'ka dashuri më të madhe se kjo, të japë ndonjë jetën e tij për miqtë e tij.",5,9,11],
+    ["Joani 16:33","Në botë do të keni shtrëngim, por kini guxim, unë e kam mundur botën.",5,9,24],
+    ["Joani 20:29","Lum ata që nuk panë dhe besuan.",0,8,2],
+    ["Mattheu 5:3","Lum të varfrit në shpirt, sepse e tyre është mbretëria e qiejve.",1,0,2],
+    ["Mattheu 5:4","Lum ata që vajtojnë, sepse ata do të ngushëllohen.",1,0,3],
+    ["Mattheu 5:5","Lum ata që janë të butë, sepse ata do të trashëgojnë dhenë.",1,0,4],
+    ["Mattheu 5:6","Lum ata që kanë uri e etje për drejtësinë, sepse ata do të ngopen.",1,0,5,"Lum ata që kanë urie etje për drejtësinë, sepse ata do të ngopen."],
+    ["Mattheu 5:7","Lum përdëllimtarët, sepse ata do të përdëllehen.",1,0,6],
+    ["Mattheu 5:8","Lum të pastrit në zemër, sepse ata do të shohin Perëndinë.",1,0,7],
+    ["Mattheu 5:9","Lum paqebërësit, sepse ata do të quhen bij Perëndie.",1,0,8],
+    ["Mattheu 5:14","Ju jeni drita e botës.",9,2,0],
+    ["Mattheu 5:16","Le të ndriçojë drita juaj përpara njerëzve, që të shohin punët tuaja të mira, e të lavdërojnë Atin tuaj që është në qiej.",9,2,0,"Kështu le të ndriçojë drita juaj përpara njerëzve, që të shohin punët tuaja të mira, e të lavdërojnë Atin tuaj që është në qiej."],
+    ["Mattheu 6:21","Ku është thesari juaj, atje do të jetë edhe zemra juaj.",2,128,2,"Sepse ku është thesari juaj, atje do të jetë edhe zemra juaj."],
+    ["Mattheu 7:1","Mos gjykoni, që të mos gjykoheni.",1,11,0],
+    ["Mattheu 11:28","Ejani tek unë gjithë sa jeni të lodhur e të ngarkuar, edhe unë do t'ju preh ju.",1,23,1],
+    ["Mattheu 11:30","Zgjedha ime është e butë, edhe barra ime është e lehtë.",1,23,1,"Sepse zgjedha ime është e butë, edhe barra ime është e lehtë."],
+    ["Mattheu 12:35","Njeriu i mirë nxjerr të mira nga thesari i mirë, dhe njeriu i lig nxjerr të liga nga thesari i lig.",1,53,0],
+    ["Mattheu 16:24","Kush të dojë të vijë pas meje, le të mohojë veten e tij, edhe le të ngrejë kryqin e tij, edhe le të vijë pas meje.",1,50,2],
+    ["Mattheu 18:20","Ku të jenë dy a tre mbledhur në emrin tim, atje jam edhe unë në mes tyre.",1,56,0,"Sepse ku të jenë dy a tre mbledhur në emrin tim, atje jam edhe unë në mes tyre."],
+    ["Mattheu 19:14","Lërini fëmijët e vegjël, edhe mos i ndaloni të vijnë tek unë, sepse e të këtillëve është mbretëria e qiejve.",1,56,3],
+    ["Mattheu 19:26","Për Perëndinë të gjitha janë të mundura.",1,82,1,"Për njerëzit kjo është e pamundur, ndërsa për Perëndinë të gjitha janë të mundura."],
+    ["Mattheu 28:20","Ja, unë jam bashkë me ju gjithë ditët, deri në mbarim të jetës.",5,27,5,"Edhe ja, unë jam bashkë me ju gjithë ditët, deri në mbarim të jetës."],
+    ["Lluka 6:31","Siç doni t'ju bëjnë juve njerëzit, edhe ju bëjuni atyre po ashtu.",2,11,0],
+    ["Lluka 6:36","Bëhuni, pra, të dhembshur, sikurse dhe ati juaj është i dhembshur.",2,11,0],
+    ["Lluka 18:14","Kushdo që ngre lart veten e tij, do të përulet, dhe ai që përul veten e tij, do të ngrihet lart.",2,86,2,"Sepse kushdo që ngre lart veten e tij, do të përulet, dhe ai që përul veten e tij, do të ngrihet lart."],
+    ["Lluka 19:10","Biri i njeriut erdhi të kërkojë e të shpëtojë të humburën.",2,101,2,"Sepse Biri i njeriut erdhi të kërkojë e të shpëtojë të humburën."],
+    ["Lluka 23:34","O Atë, fali ata, sepse nuk dinë se ç'bëjnë.",5,16,1],
+    ["Marku 9:23","Nëse mund të besosh, të gjitha janë të mundura për atë që beson.",4,6,1],
+    ["Marku 9:24","Besoj, Zot. Ndihmomë në pabesinë time.",4,6,1],
+    ["Marku 10:45","Biri i njeriut nuk erdhi të shërbehet, po të shërbejë, edhe të japë jetën e tij shpërblim për shumë.",4,8,2,"Sepse edhe Biri i njeriut nuk erdhi të shërbehet, po të shërbejë, edhe të japë jetën e tij shpërblim për shumë."],
+    ["Marku 11:24","Gjithë sa të kërkoni duke u lutur, besoni se do t'i merrni, edhe do t'ju bëhen juve.",2,97,0],
+    ["Marku 11:25","Kur të luteni, nëse keni gjë kundër ndonjërit, faleni, që edhe Ati juaj që është në qiej t'jua falë juve fajet tuaja.",2,97,0,"Edhe kur të luteni, nëse keni gjë kundër ndonjërit, faleni, që edhe Ati juaj që është në qiej t'jua falë juve fajet tuaja."],
+  ];
+  const KREU_EPISTLE = [
+    ["Romakët 12:9","Dashuria le të jetë pa shtirje; urreni të ligën, ngjituni pas së mirës.",2,42,0],
+    ["Romakët 12:10","Të doni fort njëri-tjetrin me dashuri vëllazërore; kalojeni në nderim njëri-tjetrin.",2,42,0],
+    ["Romakët 12:15","Gëzohuni me ata që gëzohen, edhe qani me ata që qajnë.",2,29,0],
+    ["Romakët 12:18","Nëse mundet, sa varet nga ju, të keni paqe me të gjithë njerëzit.",2,29,0],
+    ["Romakët 12:21","Mos u mund prej së keqes, po munde të keqen me të mirën.",2,29,0],
+    ["Romakët 15:7","Vëllezër, pranoni njëri-tjetrin, siç ju pranoi edhe Krishti për lavdi të Perëndisë.",2,31,0],
+    ["Romakët 5:5","Edhe shpresa nuk turpëron, sepse dashuria e Perëndisë është derdhur në zemrat tona me anë të Frymës së Shenjtë që na është dhënë.",2,20,0],
+    ["Romakët 5:8","Po Perëndia tregon dashurinë e tij për ne, sepse ndërsa ne ishim ende mëkatarë, Krishti vdiq për ne.",2,20,0],
+    ["Romakët 8:25","Po nëse shpresojmë për atë që nuk e shohim, me anë të durimit e presim.",2,17,0],
+    ["Romakët 8:16","Vetë Fryma dëshmon bashkë me frymën tonë se jemi bij Perëndie.",2,34,0],
+    ["1 Korinthianëve 13:8","Dashuria kurrë nuk bie poshtë.",2,60,0],
+    ["1 Korinthianëve 13:13","Edhe tani mbetet besimi, shpresa, dashuria, këto të tria; po më e madhja nga këto është dashuria.",2,60,0],
+    ["1 Korinthianëve 16:14","Gjithë punët tuaja le të bëhen me dashuri.",3,21,0],
+    ["2 Korinthianëve 4:16","Prandaj nuk ligështohemi; po ndonëse njeriu ynë i jashtëm prishet, i brendshmi përtërihet dita-ditës.",3,5,0],
+    ["2 Korinthianëve 9:7","Gjithësecili le të japë si t'i dojë zemra, jo me hidhërim, ose nga nevoja, sepse Perëndia do atë që jep me zemër të gëzuar.",4,0,0],
+    ["2 Korinthianëve 12:9","Të mjafton hiri im; sepse fuqia ime në dobësi tregohet e përsosur.",4,7,0],
+    ["Galatianëve 5:22–23","Vëllezër, fryti i Frymës është dashuri, gëzim, paqe, zemërgjerësi, ëmbëlsi, mirësi, besnikëri, butësi, vetëpërmbajtje; kundër të tillave nuk ka ligj.",5,6,0],
+    ["Galatianëve 6:2","Mbajani barrët njëri-tjetrit, edhe kështu përmbushni ligjin e Krishtit.",5,6,0],
+    ["Galatianëve 6:9","Le të mos ligështohemi pra duke bërë të mirën, sepse po të mos ligështohemi, do të korrim në kohën e duhur.",3,38,0],
+    ["Efesianëve 2:8–9","Sepse nga hiri jeni të shpëtuar me anë të besimit; edhe kjo jo prej jush, po është dhurata e Perëndisë, jo prej veprash, që të mos mburret ndonjë.",4,35,0],
+    ["Efesianëve 4:29","Le të mos dalë prej gojës suaj asnjë fjalë e keqe, por ajo që është e mirë për ndërtim kur është e nevojshme, që t'u japë hir atyre që dëgjojnë.",3,50,0],
+    ["Efesianëve 4:32","Edhe bëhuni për njëri-tjetrin të mirë, të mëshirshëm, duke ndjerë njëri-tjetrin, siç ju ndjeu edhe Perëndia ju me anë të Krishtit.",3,50,0],
+    ["Filipianëve 2:3","Mos bëni asgjë nga smira a për lavdi të kotë, por me përulësi, duke i vlerësuar të tjerët më të lartë se veten.",4,5,1],
+    ["Filipianëve 4:4","Vëllezër, gëzohuni përherë në Zotin; përsëri do të them: Gëzohuni.",6,30,0],
+    ["Filipianëve 4:6","Mos u shqetësoni për asgjë; po në çdo gjë kërkesat tuaja le t'i bëhen të njohura Perëndisë me falënderime me anë të faljes e të lutjes.",6,30,0],
+    ["Filipianëve 4:7","Edhe paqja e Perëndisë që kapërcen çdo mendje do të ruajë zemrat tuaja dhe mendimet tuaja me anë të Jisu Krishtit.",6,30,0],
+    ["Filipianëve 4:13","Të gjitha mund t'i bëj me anë të Krishtit që më jep fuqi.",4,15,0],
+    ["Kolosianëve 3:14","Edhe përmbi gjithë këto vishni dashurinë, e cila është bashkëlidhja e përsosmërisë.",5,28,0],
+    ["Kolosianëve 3:15","Edhe paqja e Perëndisë le të mbretërojë në zemrat tuaja, në të cilën edhe u thirrët në një trup dhe bëhuni mirënjohës.",5,28,0],
+    ["1 Thesalonikasve 5:16–18","Përherë gëzohuni. Pa pushim lutuni. Për çdo gjë falënderoni, sepse ky është vullneti i Perëndisë për ju në Krishtin Jisu.",5,41,0],
+    ["1 Thesalonikasve 5:21","Të gjitha provojini, të mirën mbani.",5,41,0],
+    ["Hebrenjve 4:16","Le t'i afrohemi pra me guxim fronit të hirit, që të marrim përdëllim dhe të gjejmë hir për ndihmë në kohë nevoje.",6,21,0],
+    ["Hebrenjve 11:1","Edhe besimi është të qenurit e gjërave që shpresohen, dëftimi i punëve që nuk shihen.",5,25,0],
+    ["Hebrenjve 13:2","Mos harroni mikpritjen, sepse me anë të kësaj disa pa e ditur pritën engjëj.",6,29,0],
+    ["Hebrenjve 13:8","Krishti është po ai dje dhe sot dhe në jetë të jetëve.",6,29,0],
+    ["Jakovi 1:17","Çdo dhënie e mirë, edhe çdo dhuratë e përsosur, është nga lart, edhe zbret nga Ati i dritave, tek i cili s'ka ndryshim apo hije kthimi.",5,31,0],
+    ["Jakovi 1:19","Vëllezër, çdo njeri le të jetë i shpejtë në të dëgjuar, i ngadaltë në të folur, i ngadaltë në zemërim.",5,32,0],
+    ["Jakovi 1:22","Edhe bëhuni nga ata që e bëjnë fjalën e jo vetëm nga ata që e dëgjojnë, duke gënjyer veten tuaj.",5,32,0],
+    ["Jakovi 3:18","Dhe fryti i drejtësisë mbillet me paqe prej atyre që bëjnë paqe.",5,38,0],
+    ["1 Petro 3:9","Mos shpaguani të keq me të keq, apo të sharë me të sharë; por përkundrazi, duke bekuar; sepse për këtë u thirrët, që të trashëgoni bekim.",5,43,0],
+    ["1 Joani 3:18","Djemthit e mi, të mos duam me fjalë, as me gjuhë, por me vepra e me të vërtetë.",6,2,0],
+    ["1 Joani 4:7","Të dashur, le të duam njëri-tjetrin, sepse dashuria është nga Perëndia, edhe kushdo që ka dashuri ka lindur prej Perëndisë edhe e njeh Perëndinë.",6,3,0],
+    ["1 Joani 4:8","Ai që nuk ka dashuri, nuk e njohu Perëndinë; sepse Perëndia është dashuri.",6,3,0],
+  ];
+  const KREU_PS_REFS = new Map(KREU_PSALMS.map(([n, i, v]) => [`${n}:${i + 1}`, v]));
   const psalmRef = (n, v) => {
     if (!v) return `Psalmi ${n}`;
     const exact = psalmLxxNo(n, v);
@@ -697,7 +859,10 @@
   }
   function safeExcerptCard(it) {
     const ps = /^ps:(\d+):(\d+)$/.exec(it?.id || "");
-    if (ps) return { ...it, ref: psalmRef(+ps[1], +ps[2]) };
+    if (ps) {
+      const v = KREU_PS_REFS.get(`${ps[1]}:${ps[2]}`);
+      return { ...it, ref: v == null ? psalmRef(+ps[1], +ps[2]) : `Psalmi ${ps[1]}:${v}` };
+    }
     if (!it || !/^(ungjilli|apostulli):\d+:\d+:\d+:\d+$/.test(it.id || "")) return it;
     return { ...it, ref: excerptRef(it.kind || it.id.split(":")[0], it.text) };
   }
@@ -811,16 +976,6 @@
 
   const Feed = (() => {
     const WEIGHTS = { eterit: 0.44, psaltiri: 0.31, ungjilli: 0.15, apostulli: 0.10 };   // Apostulli: me referencë të saktë, si Ungjilli
-    // vetëm fjalë të fuqishme e të plota (jo pjesë rrëfimi): fjalë kyçe shpirtërore, pa lidhëza në fillim
-    const STRONG = /(Zot|Perëndi|zemr|shpirt|dashuri|dashur|Lum |paqe|mëshir|shpres|dritë|drita|besim|besoj|lut|lavd|shpëto|shpëtim|ngushëll|fal|ndihm|bekua|bekoft|mbretëri|jet[ëa]|frik|gëzim|gëzo|mëkat|pendo|e vërtet)/i;
-    const WEAK_START = /^(Dhe|Edhe|Po |Sa |T |Por|Sepse|Se |Atëherë|Kur |E |Pra|Pastaj|Prandaj|Ndërsa|Kështu|Ja |Mirëpo|Si |Ata |Ai |Ajo |Këto|Kjo |Këta|Ky |Nga |Në |Me |Për |Mbasi|Pasi|Ndërkaq|Ndaj|Domethënë|Gjithashtu|Andaj)/;
-    const NARRATIVE = /(\b(i tha|u tha|thanë|thotë|tha atyre|u përgjigj|shkoi|erdhi|hyri|doli|zbriti|u ngrit|pyeti|iu afrua|ndodhi|ishte duke)\b)/i;
-    // pa mallkime e fjalë të errëta (psalmet e gjyqit), pa pyetje: vetëm ngushëllim, lutje, lavdërim, mësim
-    const DARK = /(kundër|padrejt|armiq|armik|zemërim|përpij|errësir|humbj|trondit|shkatërro|dënim|turpër|gjak|shpat|zjarr|mallkua|thyej|dërrmo|vrasë|vdekj|zhduk|ndëshk|hakmarr|i ligu|të ligjt|mëkatarët do|foshnj|përmbi gur|plag|shigjet|Moab|Idume|Sikem|Melkisedek|Egjipt|Babiloni|Asiri|Filistin|Edom|Galaad|Efraim|fise të huaja|nënshtru|legen|Izrael|Jakov|Ipaudh|paudh|pabes|vajosur|marrëzi|nuk do të më dëgjosh)/i;
-    // psalmet: vetëm vargje që i flasin Zotit ose shpirtit (jo histori, vende, fise)
-    const GODWARD = /(Zot\p{L}*|Perëndi\p{L}*|shpirti (?:im|ynë)|zemr|mëshir|përdëll|shpres|Lum |lavdëro|bekoj|bekoni|ndihm|shpëto)/iu;
-    const pithy = (t) => t.length >= 30 && t.length <= 150 && STRONG.test(t) && !WEAK_START.test(t) && !NARRATIVE.test(t) && !DARK.test(t)
-      && /^[A-ZËÇ“«"]/.test(t) && /[.!»”]$/.test(t.trim()) && !/\?/.test(t);
     let items = [], active = -1, ready = false, seen = new Set(), lastPhoto = "";
     let bgImages = null;
 
@@ -845,115 +1000,55 @@
       return ks[0];
     }
 
-    let psPool = null;
+    const scriptureKey = (s) => String(s || "").toLowerCase().normalize("NFC").replace(/[^\p{L}]/gu, "");
+    const verseCard = (kind, entry, hasContext = true) => {
+      const [ref, text, si, ii, pi] = entry;
+      return { kind, id: `biblecard:${kind}:${ref}`, text, ref,
+        link: `#/${kind}/${si}/${ii}`, ctx: hasContext ? { si, ii, pi } : null };
+    };
+    const cards = {
+      psaltiri: new Map(KREU_PSALMS.map((r) => [`ps:${r[0]}:${r[1] + 1}`, r])),
+      ungjilli: new Map(KREU_GOSPEL.map((r) => [`biblecard:ungjilli:${r[0]}`, r])),
+      apostulli: new Map(KREU_EPISTLE.map((r) => [`biblecard:apostulli:${r[0]}`, r])),
+    };
+    const psCard = (ps, [n, vi, v]) => {
+      const t = ps?.psalms?.find((p) => +p.n === n)?.v?.[vi];
+      if (typeof t !== "string" || !t.trim()) return null;
+      return { kind: "psaltiri", id: `ps:${n}:${vi + 1}`, text: t, ref: `Psalmi ${n}:${v}`,
+        link: `#/psaltiri/${n}/${vi + 1}`, ctx: { n, vi } };
+    };
+    let psDoc, psPool = [];
     function makePsalm(ps) {
-      if (!psPool) { psPool = []; ps.psalms.forEach((p) => p.v.forEach((t, vi) => { if (pithy(t) && t.length <= 125 && GODWARD.test(t)) psPool.push([p, vi]); })); }
-      if (!psPool.length) return null;
-      const [p, vi] = psPool[rand(psPool.length)];
-      return { kind: "psaltiri", id: `ps:${p.n}:${vi + 1}`, text: p.v[vi], ref: psalmRef(p.n, vi + 1), link: `#/psaltiri/${p.n}/${vi + 1}`, ctx: { n: p.n, vi } };
+      if (ps !== psDoc) { psDoc = ps; psPool = KREU_PSALMS.map((r) => psCard(ps, r)).filter(Boolean); }
+      return psPool.length ? { ...psPool[rand(psPool.length)] } : null;
     }
-
-    function sentences(t) { return t.match(/[^.!?;:]+[.!?;:]+["'”»]?\s*|[^.!?;:]+$/g) || [t]; }
-
-    // Vetëm lexime me referencë të saktë (libri + kreu:vargjet)
-    const exactCache = {};
-    function exactItems(key, book) {
-      if (exactCache[key]) return exactCache[key];
-      const out = [];
-      book.sections.forEach((sec, si) => sec.items.forEach((it, ii) => {
-        if (it.see || !it.v || !it.v.length) return;
-        const r = niceRef(key, it.ref);
-        if (r && /\d+:\d/.test(r) && r !== it.ref && !/[;,]/.test(r)) out.push([si, ii, r]);   // vetëm perikopa të thjeshta: referenca e shkurtër dhe e qartë
-      }));
-      return (exactCache[key] = out);
-    }
-
-    // Ungjilli: vetëm fjalë të fuqishme (sidomos fjalët e Krishtit), me referencën e saktë
-    const pithyCache = {};
-    function pithyPool(key, book) {
-      if (pithyCache[key]) return pithyCache[key];
-      const out = [];
-      exactItems(key, book).forEach(([si, ii, ref]) => {
-        const it = book.sections[si].items[ii];
-        it.v.forEach((para, pi) => sentences(para).forEach((raw) => {
-          let t = raw.trim();
-          const sp = /^(?:[^:“"«]{0,40}?\b(?:tha|thotë|i tha|u tha)(?: [^:]{0,25})?:\s*)(.+)$/.exec(t);   // “Tha Zoti: …” → vetëm fjala
-          if (sp && /Zot|Jisu|Krisht/.test(t.slice(0, t.indexOf(":")))) t = sp[1].trim();
-          t = t.replace(/^[“"«]|[”"»]$/g, "").trim();
-          if (pithy(t) && /[.!?]$/.test(t)) out.push([si, ii, pi, t, ref]);
-        }));
-      });
-      return (pithyCache[key] = out);
-    }
+    const bookPool = {};
+    const textInBook = (book, [ref, text, si, ii, pi, source]) =>
+      scriptureKey(book?.sections?.[si]?.items?.[ii]?.v?.[pi]).includes(scriptureKey(source || text));
     function makeBook(key, book) {
-      {
-        const pp = pithyPool(key, book);
-        if (pp.length) {
-          const [si, ii, pi, text] = pp[rand(pp.length)];
-          const ref = excerptRef(key, text);
-          return { kind: key, id: `${key}:${si}:${ii}:${pi}:${text.length}`, text, ref, link: `#/${key}/${si}/${ii}`, ctx: { si, ii, pi } };
-        }
-      }
-      const pool = exactItems(key, book);
-      for (let tries = 0; tries < 30 && pool.length; tries++) {
-        const [si, ii] = pool[rand(pool.length)];
-        const it = book.sections[si].items[ii];
-        const pi = rand(it.v.length);
-        const ss = sentences(it.v[pi]);
-        const start = rand(Math.max(1, ss.length - 1));
-        let text = "";
-        for (let k = start; k < ss.length && (text + ss[k]).length < 185; k++) text += ss[k];
-        text = text.trim();
-        if (text.length < 40) continue;
-        return { kind: key, id: `${key}:${si}:${ii}:${pi}:${start}`, text, ref: excerptRef(key, text), link: `#/${key}/${si}/${ii}`, ctx: { si, ii, pi } };
-      }
-      return null;
+      if (!book || !cards[key]) return null;
+      if (bookPool[key]?.book !== book)
+        bookPool[key] = { book, entries: Array.from(cards[key].values()).filter((row) => textInBook(book, row)) };
+      const list = bookPool[key].entries;
+      return list.length ? verseCard(key, list[rand(list.length)]) : null;
     }
-
-    // ditët kur Mbrëmësorja ka Leximet biblike (sot; pas orës 14 edhe e kremtja e nesërme)
-    function feastProphecyKeys() {
-      const tp = data.tipikoja;
-      if (!tp || !window.Lexime) return null;
-      const M = ["janar", "shkurt", "mars", "prill", "maj", "qershor", "korrik", "gusht", "shtator", "tetor", "nentor", "dhjetor"];
-      const now = new Date(), days = [now];
-      if (now.getHours() >= 14) { const t = new Date(now); t.setDate(t.getDate() + 1); days.push(t); }
-      return days.filter((d) => Lexime.hasVespersReadings(Lexime.entryOf(tp, d))).map((d) => `${d.getDate()} ${M[d.getMonth()]}`);
+    function likedScripture(kind, id) {
+      if (kind === "psaltiri") {
+        const row = cards.psaltiri.get(id);
+        return row ? psCard(data.psaltiri, row) : null;
+      }
+      const row = cards[kind]?.get(id);
+      return row && textInBook(data[kind], row) ? verseCard(kind, row) : null;
     }
-    // Profecitë (Dhiata e Vjetër): disa vargje nga një lexim, me referencën e saktë
-    let prophPool = null;
-    function makeProphecy(pf) {
-      if (!pf) return null;
-      if (!prophPool) {
-        prophPool = [];
-        pf.sections.forEach((sec, si) => sec.items.forEach((it, ii) => it.blocks.forEach((b, bi) => {
-          if (b.t === "ref" && /\d+:\d/.test(b.x)) {
-            const nx = it.blocks[bi + 1];
-            if (nx && (nx.t === "verse" || nx.t === "p")) prophPool.push([si, ii, bi + 1, b.x]);
-          }
-        })));
-      }
-      // Profecitë lexohen vetëm në Mbrëmësoren e së kremtes, kur Tipikoja i cakton
-      const keys = feastProphecyKeys();
-      if (!keys || !keys.length) return null;
-      const pool = prophPool.filter(([si, ii]) => keys.some((k) => Lexime.norm(pf.sections[si].items[ii].title).startsWith(k)));
-      for (let tries = 0; tries < 20 && pool.length; tries++) {
-        const [si, ii, bi, ref] = pool[rand(pool.length)];
-        const b = pf.sections[si].items[ii].blocks[bi];
-        let text = "";
-        if (b.t === "verse") {
-          const lines = b.x.split(NL);
-          const start = rand(Math.max(1, lines.length - 3));
-          for (let k = start; k < lines.length && (text + lines[k]).length < 170; k++) text += (text ? NL : "") + lines[k];
-        } else {
-          const ss = sentences(b.x);
-          const start = rand(Math.max(1, ss.length - 1));
-          for (let k = start; k < ss.length && (text + ss[k]).length < 185; k++) text += ss[k];
-        }
-        text = text.trim().replace(/[,;:]$/, ".");
-        if (text.length < 50 || !pithy(text.replace(new RegExp(NL, "g"), " "))) continue;
-        return { kind: "profecite", id: `pf:${si}:${ii}:${bi}:${text.length}`, text, ref, link: `#/profecite/${si}/${ii}`, ctx: { si, ii, pi: bi } };
-      }
-      return null;
+    // Mos merr rastësisht një fjali nga leximi i ditës: zgjidh vetëm vargje që janë në përzgjedhje.
+    function dailyCard(td) {
+      const day = td?.gospel;
+      if (!Array.isArray(day?.verses)) return null;
+      const refs = new Set(day.verses.map((v) => `${DEC_GOSPEL_NAME[v.code] || day.book} ${v.c}:${v.v}`));
+      const list = KREU_GOSPEL.filter(([ref]) => refs.has(ref));
+      if (!list.length) return null;
+      const [ref, text] = list[rand(list.length)];
+      return { kind: "ungjilli", id: `dita:biblecard:${ref}`, text, ref, link: "#/dita/ungjilli", today: true };
     }
 
     function makeQuote(et) {
@@ -1120,12 +1215,14 @@ function pickPhoto(it) {
 
     let made = 0;
     function likedReminder() {
-      // vetëm tekstet tona (Shkrimi, Etërit): videot, lajmet dhe ikonat e pëlqyera (Optiko, Roots of Orthodoxy…) nuk hyjnë te Thëniet
-      const ids = Object.keys(likes).filter((id) => likes[id].text && !/^(video|lajm|ikona|reel|kinema|lajme|news)$/.test(likes[id].kind || "") && !/ytimg|youtube/.test(likes[id].img || ""));
-      if (ids.length < 3) return null;
-      const id = ids[rand(ids.length)];
-      const l = likes[id];
-      return { kind: l.kind || "psaltiri", id, text: l.text, ref: l.ref, link: l.link || "#/pelqyerat", photo: okPhoto(l.photo) ? l.photo : null, photoCat: okPhoto(l.photo) ? l.photoCat || "" : "", reminder: true };
+      // Kartat e vjetra të Shkrimit mbeten te «Të pëlqyerat», por nuk rikthehen në këtë rrjedhë.
+      const list = Object.entries(likes).flatMap(([id, l]) => {
+        if (!l?.text || /ytimg|youtube/.test(l.img || "")) return [];
+        const kind = l.kind || id.split(":")[0];
+        const card = kind === "eterit" ? { kind, id, text: l.text, ref: l.ref, link: l.link || "#/eterit" } : likedScripture(kind, id);
+        return card ? [{ ...card, photo: okPhoto(l.photo) ? l.photo : null, photoCat: okPhoto(l.photo) ? l.photoCat || "" : "", reminder: true }] : [];
+      });
+      return list.length >= 3 ? list[rand(list.length)] : null;
     }
     function make() {
       made++;
@@ -1137,13 +1234,21 @@ function pickPhoto(it) {
         it = { kind: "ungjilli", id: "ftese:" + made, text: t, ref: r, link: "#/biblioteka/pagezimi", invite: true };
       }
       if (!it) {
-        const kind = pickKind();
-        if (kind === "psaltiri") it = makePsalm(data.psaltiri);
-        else if (kind === "eterit") it = makeQuote(data.eterit);
-        else if (kind === "profecite") it = makeProphecy(data.profecite);
-        else if (data[kind]) it = makeBook(kind, data[kind]);
-        if (!it) it = makePsalm(data.psaltiri);
-        if (seen.has(it.id) && seen.size < 3000) return make();
+        const next = () => {
+          const kind = pickKind();
+          if (kind === "psaltiri") return makePsalm(data.psaltiri);
+          if (kind === "eterit") return data.eterit?.quotes?.length ? makeQuote(data.eterit) : null;
+          return makeBook(kind, data[kind]);
+        };
+        let any = null;
+        for (let i = 0; i < 24 && !it; i++) {
+          const row = next();
+          if (!row) continue;
+          any = row;
+          if (!seen.has(row.id)) it = row;
+        }
+        it = it || any || makePsalm(data.psaltiri) || verseCard("ungjilli", KREU_GOSPEL[0], false);
+        if (seen.size >= 160) seen.delete(seen.values().next().value);
         seen.add(it.id);
       }
       const bgs = backgrounds();
@@ -1175,7 +1280,7 @@ function pickPhoto(it) {
         </div>
         <div class="reel-rail">
           <button class="rail-btn${on ? " on" : ""}" data-act="like" aria-pressed="${on}" aria-label="Pëlqej">${icon(on ? "heart-fill" : "heart")}<span>Pëlqej</span></button>
-          ${it.kind === "ungjilli" || it.kind === "psaltiri" ? `<a class="rail-btn" data-act="read" href="${it.link}" aria-label="Lexo të plotë">${icon("book")}<span>Lexo</span></a>` : ""}
+          ${it.kind === "ungjilli" || it.kind === "psaltiri" || it.kind === "apostulli" ? `<a class="rail-btn" data-act="read" href="${it.link}" aria-label="Lexo të plotë">${icon("book")}<span>Lexo</span></a>` : ""}
           <button class="rail-btn" data-act="share" aria-label="Ndaj">${icon("send")}<span>Ndaj</span></button>
         </div>
         <div class="burst" aria-hidden="true">${icon("heart-fill")}</div>
@@ -1258,7 +1363,7 @@ function pickPhoto(it) {
     }
     async function init() {
       await Promise.all(["psaltiri", "imazhet", "eterit", "ungjilli"].map(load));   // që në kartën e parë: 50% Etërit · 35% Psalmet · 15% Ungjilli
-      (window.requestIdleCallback || ((f) => setTimeout(f, 1200)))(() => ["profecite", "apostulli", "shkolla"].reduce((pr, n) => pr.then(() => load(n)), Promise.resolve()), { timeout: 3000 });
+      (window.requestIdleCallback || ((f) => setTimeout(f, 1200)))(() => ["apostulli", "shkolla"].reduce((pr, n) => pr.then(() => load(n)), Promise.resolve()), { timeout: 3000 });
       const io = new IntersectionObserver((entries) => {
         entries.forEach((en) => { if (en.isIntersecting && en.intersectionRatio > 0.6) setActive(+en.target.dataset.idx); });
       }, { root: feedEl, threshold: [0.6] });
@@ -1278,11 +1383,7 @@ function pickPhoto(it) {
       });
       ready = true;
       const todayItem = (td) => {
-        const strip = (t) => { const m = /^[^:“"«]{0,40}?\b(?:tha|thotë|i tha|u tha)(?: [^:]{0,25})?:\s*(.+)$/.exec(t); return (m ? m[1] : t).replace(/^[“"«]|[”"»]$/g, "").trim(); };
-        const rd = td && td.gospel && td.gospel.verses.map((v) => Object.assign({}, v, { t: strip(v.t) })).filter((v) => pithy(v.t));
-        if (!rd || !rd.length) return null;
-        const v = rd[rand(rd.length)];
-        const it = { kind: "ungjilli", id: `dita:ungjilli:${v.c}:${v.v}`, text: v.t, ref: `${DEC_GOSPEL_NAME[v.code] || td.gospel.book} ${v.c}:${v.v}`, link: "#/dita/ungjilli", today: true };
+        const it = dailyCard(td); if (!it) return null;
         it.bg = backgrounds()[0]; it.photo = pickPhoto(it);
         return it;
       };
