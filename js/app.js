@@ -3573,6 +3573,7 @@ function pickPhoto(it) {
     const isVid = (n) => {
       if (n.closest("#ytPlayer, .disc-inner")) return false;   // lojtësi i vetë muzikës
       if (n.dataset && n.dataset.quiet) return false;         // video pa zë te Lajmet: muzika vazhdon
+      if (n.closest("[data-pre]")) return false;
       if (n.tagName === "VIDEO") return !!(n.getAttribute("src") || n.querySelector("source"));
       return VID_RX.test(n.getAttribute("src") || "");
     };
@@ -3591,7 +3592,7 @@ function pickPhoto(it) {
         if (m.type === "attributes" || [...m.addedNodes].some(has) || [...m.removedNodes].some(has)) { tm = setTimeout(check, 120); return; }
       }
     });
-    const start = () => { mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src"] }); check(); };
+    const start = () => { mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["src", "data-pre", "data-quiet"] }); check(); };
     if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
     // edhe kur një <video> nis të luajë pa u futur rishtas në faqe (p.sh. luaj sërish)
     document.addEventListener("play", (e) => { const v = e.target; if (v && v.tagName === "VIDEO" && isVid(v) && !on) { on = true; AudioDuck.take("embed"); } }, true);
@@ -8977,6 +8978,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       const R = (window.FS_DATA || {}).reels, s = R && R.shorts, a = s && Object.values(s).find((q) => Array.isArray(q) && q.length), id = a && a[0] && a[0].id;
       if (!id) return;
       const f = document.createElement("iframe");
+      f.dataset.quiet = "1";
       f.setAttribute("aria-hidden", "true"); f.tabIndex = -1; f.title = "";
       f.style.cssText = "position:fixed;left:-9999px;top:0;width:2px;height:2px;border:0;opacity:0;pointer-events:none";
       f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=0&mute=1&controls=0&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
@@ -9476,6 +9478,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       if (ytWarm.done || document.hidden) return; ytWarm.done = true;
       const v = (base || []).find((x) => x.yt); if (!v) return;
       const f = document.createElement("iframe");
+      f.dataset.quiet = "1";
       f.src = `https://www.youtube-nocookie.com/embed/${v.yt}?autoplay=0&mute=1&controls=0&playsinline=1&enablejsapi=1`;
       f.setAttribute("aria-hidden", "true"); f.tabIndex = -1; f.title = "";
       f.style.cssText = "position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none;border:0";
