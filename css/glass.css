@@ -257,6 +257,14 @@ input, textarea, select, svg, .rr-pin { text-shadow: none !important; }
 .icd-month { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 16px 12px; }
 .icd-month b { font-family: var(--font-cap); font-weight: 500; font-size: 18px; color: var(--accent); letter-spacing: .05em; }
 .icd-month .btn { min-width: 48px; justify-content: center; }
+.icd-archive .icd-grid { grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); }
+.icd-archive .icd { min-width: 0; }
+.icd-archive .icd b { text-align: center; }
+.icd-archive .icd-none { box-sizing: border-box; display: grid; place-content: center; justify-items: center; gap: .4rem; color: var(--muted, var(--ink)); font-size: .74rem; background: color-mix(in srgb, var(--ink) 5%, transparent); border: 1px dashed color-mix(in srgb, var(--ink) 24%, transparent); box-shadow: none; }
+.icd-archive .icd-none svg { width: 1.25rem; height: 1.25rem; opacity: .7; }
+@media (max-width: 639px) {
+  html.rr.rr-isl-on .app:not(.flex-mode) .icd-archive { padding-block-start: calc(var(--safe-t, 0px) + 58px); }
+}
 
 /* ---------- Paneli i autorit ---------- */
 .au-hero { margin: 0 16px 12px; padding: 22px 18px; border-radius: 26px; text-align: center; color: #fff4dc;
@@ -3902,3 +3910,6 @@ html .ur-kinds button { flex: 0 0 calc(50% - 4px); min-width: 0; }
 .okto-gh small { text-transform: none; }
 .sd-sheet p.sd-poliel { font-style: normal; text-align: justify; }
 .sd-sheet p.sd-poliel .sd-role { font-weight: 400; }
+
+/* Vendos pamjen e lehtë ndërsa merret origjinali. */
+.icv.loading.icv-preview .icv-spin { opacity: 0; }

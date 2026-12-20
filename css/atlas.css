@@ -755,8 +755,10 @@ html.kr-clean .kr-subs { display: none !important; }
 
 /* reel-i i radhës ngarkohet i fshehur (pa u parë ndërfaqja e YouTube-it) */
 .nreel .nr-vid[data-pre] { opacity: 0 !important; pointer-events: none !important; }
-/* Video/Reels në ekran të plotë: skedat, menuja dhe «Të miat» fshihen; prekja e videos (ose skeda) i nxjerr për pak */
-html body .app[data-view="feed"]:has(.feed-wrap.kr-vids:not(.pl-peek):not(.subs-on)) .nav, html body .app[data-view="feed"]:has(.feed-wrap.kr-vids:not(.pl-peek):not(.subs-on)) .miat-fab { opacity: 0 !important; pointer-events: none !important; transition: opacity .25s ease !important; }
+/* Navigimi nuk fshihet gjatë shfletimit të videove; vetëm pamja e pastër ose ekrani i plotë e fsheh. */
+html.vfs .app[data-view="feed"] .nav { visibility: hidden; pointer-events: none; }
+/* Skedat e vjetra dhe «Të miat» nuk mbulojnë videon: dalin me prekje. */
+html body .app[data-view="feed"]:has(.feed-wrap.kr-vids:not(.pl-peek):not(.subs-on)) .miat-fab { opacity: 0 !important; pointer-events: none !important; transition: opacity .25s ease !important; }
 html body .feed-wrap.kr-vids:not(.pl-peek):not(.subs-on) .kr-tabs { opacity: 0 !important; transform: translateY(-10px); }
 html body .feed-wrap.kr-vids:not(.pl-peek):not(.subs-on) .kr-tabs :where(div, button, a, span, i, b, small, em, strong, img, svg, use, path, g, circle, rect, line, polyline, polygon, input, label, p) { pointer-events: none !important; }
 

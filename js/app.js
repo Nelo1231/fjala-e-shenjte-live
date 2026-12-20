@@ -6688,6 +6688,28 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     }
     return c.list;
   }
+  const IC_PREVIEW = {"https://upload.wikimedia.org/wikipedia/commons/c/ce/Simeon_Verchturskij.jpg":"c5fc05c14e5d1a08.webp","https://upload.wikimedia.org/wikipedia/commons/b/bf/Simeon_Verkhoturskii.jpg":"8d5068d7957560ba.webp","https://thumb.wikimedia.org/wikipedia/commons/thumb/8/86/Adrianoupolitis_Konstantinos_-_The_story_of_Daniel_and_the_Three_Youths_in_the_Fiery_Furnace_-_Google_Art_Project.jpg/960px-Adrianoupolitis_Konstantinos_-_The_story_of_Daniel_and_the_Three_Youths_in_the_Fiery_Furnace_-_Google_Art_Project.jpg":"fa0bbd859b68d72c.webp","https://upload.wikimedia.org/wikipedia/commons/4/4b/Icon_daniel.jpeg":"04d3c201d978cf30.webp","https://upload.wikimedia.org/wikipedia/commons/b/ba/Shadrach%2C_Meshach%2C_and_Abednego_icon.jpg":"7a6fa7bcc0e61356.webp","https://upload.wikimedia.org/wikipedia/commons/d/d9/Daniel-prophet.jpg":"c6a6300544ae6cc8.webp","https://upload.wikimedia.org/wikipedia/commons/c/c0/Icon_of_Daniel_%2817th_c.%2C_Russia%2C_priv._coll.%29.jpg":"372c36e44a526d45.webp","https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/Daniel_in_the_lions%27_den_icon.jpg/960px-Daniel_in_the_lions%27_den_icon.jpg":"ef247e76202afe7c.webp","https://upload.wikimedia.org/wikipedia/commons/7/7f/Sebastian_by_M.Dikarev_%28Muz.ist.relig%29.jpg":"59d9d2ca71b54cab.webp","https://upload.wikimedia.org/wikipedia/commons/2/2e/Athonite_Fresco_of_the_Martyrdom_of_Saint_Sebastian.jpg":"1fc33d5ffa54f151.webp","https://upload.wikimedia.org/wikipedia/commons/6/66/Fragkos_Katelanos_Saint_Sebastian.png":"1007d04f6ec4089c.webp","https://upload.wikimedia.org/wikipedia/commons/0/02/Saint_Simeon_of_Verkhoturye.jpg":"fc52711f562536f0.webp","https://upload.wikimedia.org/wikipedia/commons/5/5d/Bonifatius_2.jpg":"36638c0585b96778.webp","https://upload.wikimedia.org/wikipedia/commons/6/69/Bonifatius_4.jpg":"54db4309ad375eb1.webp","https://upload.wikimedia.org/wikipedia/commons/0/0c/Menologion_of_Basil_II_-_Elias%2C_Probus%2C_and_Ares_the_Egyptians.jpg":"773fe774d263aa5a.webp","https://upload.wikimedia.org/wikipedia/commons/6/6f/Timothy_the_deacon_in_Mauretania_%28Menologion_of_Basil_II%29.jpg":"4c7dd152a62ad762.webp","https://upload.wikimedia.org/wikipedia/commons/f/f2/Polyeuctus_at_Caesarea_%28Menologion_of_Basil_II%29.jpg":"8df238a057941d10.webp","https://upload.wikimedia.org/wikipedia/commons/1/18/Byzantine_-_Saint_Ignatius_of_Antioch_-_Walters_4820867.jpg":"4e1cfcf633bc3315.webp","https://upload.wikimedia.org/wikipedia/commons/c/c0/Ignjatije_Antiohijski.jpg":"5dc5db72602de3fa.webp","https://upload.wikimedia.org/wikipedia/commons/a/ab/Menologion_of_Basil_II_-_Philogonius_bishop.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original":"12aba5ac2170d4a4.webp","https://upload.wikimedia.org/wikipedia/commons/a/af/Menologion_of_Basil_II_-_Juliana_of_Nicomedia.jpg":"edc77a537b23e688.webp","https://upload.wikimedia.org/wikipedia/commons/2/27/Menologion_of_Basil_II_-_Themistocles_of_Myra.jpg":"bc6d0bf79200c44a.webp","https://upload.wikimedia.org/wikipedia/commons/d/d3/Menologion_of_Basil_030.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original":"f43841499019d8e3.webp","https://upload.wikimedia.org/wikipedia/commons/3/3b/Adoration_of_the_Magi_%28Menologion_of_Basil_II%29.jpg":"7f7159cdf8e71e95.webp","https://upload.wikimedia.org/wikipedia/commons/a/a6/Icon_of_Saint_Theodoros_Graptos_from_the_Menologion_of_Basileios_II.jpg":"b6a5adae32c076f0.webp","https://upload.wikimedia.org/wikipedia/commons/f/f6/Tree_of_Jesse_icon_%2817_c.%29.jpg":"23c0649744834cb2.webp","https://upload.wikimedia.org/wikipedia/commons/9/98/Russian_nativity_icon.jpg":"be6d63ab2028005b.webp","https://upload.wikimedia.org/wikipedia/commons/b/b7/12_Saint_Anastasia_Farmakolytria_Icon_from_Saint_Paraskevi_Church_in_Adam.jpg":"c5d1def08049dcac.webp","https://upload.wikimedia.org/wikipedia/commons/6/6b/St_Naum_of_Ohrid%2C_Last_Quarter_of_XIV_Century%2C_St_Mary_Perivleptos_Church%2C_Ohrid_Icon_Gallery.jpg":"932980ba42fa813b.webp","https://upload.wikimedia.org/wikipedia/commons/d/d3/Saint_Naum_of_Ohrid_Icon_Ohrid_Region_II_Half_of_19_Century.png":"a10186fecab45d58.webp","https://upload.wikimedia.org/wikipedia/commons/b/ba/Ignatius_of_Antioch.jpg":"e4bbbf963c243318.webp","https://upload.wikimedia.org/wikipedia/commons/d/df/Synaxis_of_the_Theotokos_%281680-90%2C_GRM%29.jpg":"898907f6bc728428.webp","https://upload.wikimedia.org/wikipedia/commons/6/60/Menologion_of_Basil_039.jpg":"619fe88b8f789caf.webp","https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12-20-ignati-portret-i-plote.webp":"dc358e82c5d1d0a6.webp","https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12-20-ignati-femije-afresk.webp":"316aa6eb818f91f9.webp","https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12-20-ignati-martirizimi-arena.webp":"1c9a769f19531b43.webp","https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12-20-ignati-ungjilli.webp":"3df18594ca998ee5.webp","https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12-20-ignati-martirizimi-sfond-blu.webp":"c2317f3d5d833ef5.webp","https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12-20-ignati-sfond-i-erret.webp":"e2c9741a6b7f65d7.webp","https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12-20-ignati-me-rrotull.webp":"06f54fe0ff9423f2.webp","https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12-20-ignati-martirizimi.webp":"4b61c7e6969823a3.webp","https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12-20-ignati-martirizimi-detaj.webp":"c21a27b93b34700e.webp","https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12-20-ignati-relikuari.webp":"bea9441a880cd1b2.webp","https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12-20-joani-i-kronshtatit-dhe-joani-i-shangait.webp":"97db351d1ac35fd6.webp","https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12-20-joani-i-kronshtatit-kelku.webp":"6c6ca850aa88545b.webp","https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12-20-joani-i-kronshtatit-portret.webp":"a0db1a1463796a58.webp","https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12-20-joani-i-kronshtatit-me-kryq.webp":"f88194cbfa8564e6.webp","https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12-20-joani-i-kronshtatit-veshja-blu.webp":"9834d635fccfd290.webp","https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12-20-joani-i-kronshtatit-veshja-e-arte.webp":"5915ee1039e48340.webp","https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12-20-joani-i-kronshtatit-sfond-blu.webp":"0d62896f74d6be6c.webp"};
+  const icPreview = (file) => {
+    const hit = Object.prototype.hasOwnProperty.call(IC_PREVIEW, file) && IC_PREVIEW[file];
+    return hit ? iconUrl("img/ikonat-preview/" + hit) : "";
+  };
+  const icPreviewMem = new Map();
+  function icPreviewImage(file) {
+    let p = icPreviewMem.get(file);
+    if (p) return p;
+    const url = icPreview(file);
+    if (!url) return Promise.resolve("");
+    p = icFetch(url, 3000, "blob").then((b) => {
+      if (!/^image\//i.test(b.type)) return "";
+      return URL.createObjectURL(b);
+    }, () => "").then((u) => { if (!u && icPreviewMem.get(file) === p) icPreviewMem.delete(file); return u; });
+    icPreviewMem.set(file, p);
+    return p;
+  }
+  function icFreePreviews() {
+    const old = [...icPreviewMem.values()]; icPreviewMem.clear();
+    old.forEach((p) => p.then((u) => { if (u) URL.revokeObjectURL(u); }));
+  }
   const icMem = new Map();   // skedari → { p: premtimi, u: adresa blob }; më e vjetra e para
   function iconBlob(file) {
     let e = icMem.get(file);
@@ -6718,7 +6740,10 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const f = el.dataset.ic;
     if (el.classList.contains("ld") || el.__ic === f) return Promise.resolve();
     el.__ic = f; el.classList.remove("err");
-    return iconBlob(f).then((u) => { el.style.backgroundImage = `url('${u}')`; el.classList.add("ld"); }, () => el.classList.add("err")).then(() => { el.__ic = ""; });
+    const fast = el.closest(".icd, .ics, .ib-stack") ? icPreviewImage(f) : Promise.resolve("");
+    return fast.then((u) => u || (el.isConnected ? iconBlob(f) : "")).then((u) => {
+      if (u && el.isConnected && el.dataset.ic === f) { el.style.backgroundImage = `url('${u}')`; el.classList.add("ld"); }
+    }, () => { if (el.dataset.ic === f) el.classList.add("err"); }).then(() => { if (el.__ic === f) el.__ic = ""; });
   }
   const icIO = "IntersectionObserver" in window ? new IntersectionObserver((es) => es.forEach((x) => { if (x.isIntersecting) { icIO.unobserve(x.target); icLoad(x.target); } }), { rootMargin: "500px" }) : null;
   // vendos foton (blob) te çdo element me data-ic="<skedari>": te stekat së pari ajo e përparme, te listat vetëm ato që shihen
@@ -6732,6 +6757,14 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     $$(".ics, .ib-stack", root).forEach((st) => { if ($('[data-ic].ld[style*="--k:0"], [data-ic].ld[style*="--k: 0"]', st)) icRest(st); });
   }
   const icRest = (st) => { if (st.isConnected) $$("[data-ic]:not(.ld)", st).forEach(icLoad); };
+  const icArchiveSig = (cal, groups) => JSON.stringify(cal.days.map((k) => (groups[k] || []).map((x) => x.file)));
+  function icPaintArchive(grid, cal, groups, today) {
+    const sig = icArchiveSig(cal, groups);
+    if (grid.dataset.sig === sig) return;
+    grid.dataset.sig = sig;
+    grid.innerHTML = cal.days.map((k, di) => icCalendarCard(k, groups[k] || [], di, today)).join("");
+    hydrateIcons(grid);
+  }
   const icSig = (k, l) => [k, l.length].concat(l.slice(0, 3).map((x) => x.file)).join("|");
   // kthimi në app, kthimi i internetit ose ikona të reja: rivizaton vetëm po ndryshoi diçka, të tjerat i provon sërish
   async function icSync() {
@@ -6742,12 +6775,19 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       const L = await latestIconMonth(), w = $(".ics-wrap", listPane);
       if (L && onIk() && (!w || w.dataset.sig !== icSig(L.days[0], L.groups[L.days[0]]))) { viewIcon(); return; }
     }
+    const h = location.hash, grid = $(".icd-archive .icd-grid", listPane);
+    const match = /^#\/ikona\/datat(?:\/([0-9]+))?(?:\/([0-9]+))?\/?$/.exec(h);
+    if (match && grid) {
+      const today = isoDay2(new Date()), cal = icCalendar(match[1], match[2], today);
+      const { groups } = await monthIcons(cal.mm);
+      if (location.hash === h && grid.isConnected) icPaintArchive(grid, cal, groups, today);
+    }
     hydrateIcons(document);
   }
   addEventListener("visibilitychange", () => { if (document.hidden) freeIcons(0); else icSync(); });
   addEventListener("online", () => icSync());
   addEventListener("fs-ikonat", () => { icSync(); hydrateSaintStrip($("#todaySlot")); hydrateSaintCover(); hydrateSaintCover(listPane); });   // shtresa e autorit solli ikona të reja (js/admin.js)
-  addEventListener("pagehide", () => freeIcons(0));
+  addEventListener("pagehide", (e) => { freeIcons(0); if (!e.persisted) icFreePreviews(); });
   // në nisje: fshi çdo gjurmë të vjetër të ikonave nga cache-t e shfletuesit
   if (window.caches) caches.keys().then((ks) => ks.forEach((k) => caches.open(k).then((c) => c.keys().then((reqs) => reqs.forEach((q) => { if (/ig_|apostujt/.test(q.url)) c.delete(q); }))))).catch(() => {});
 
@@ -6845,9 +6885,21 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       el.classList.add("loading");
       el.classList.remove("err"); $(".icv-hint", el).textContent = "Prek për ikonën tjetër";
       const my = ++turn;
+      const viewImage = $(".icv-img", el);
+      viewImage.style.backgroundImage = "";
+      $(".icv-bg", el).style.backgroundImage = "";
+      el.classList.remove("icv-preview");
+      let settled = false;
+      icPreviewImage(it.file).then((u) => {
+        if (!u || !el.isConnected || my !== turn || settled) return;
+        viewImage.style.backgroundImage = `url('${u}')`;
+        $(".icv-bg", el).style.backgroundImage = `url('${u}')`;
+        el.classList.add("icv-preview");
+      });
       let u = null, gone = false;
       try { u = await iconBlob(it.file); } catch (e) { gone = e.st === 404; }
       if (!el.isConnected || my !== turn) return;
+      settled = !!u || gone;
       if (!u && !gone) {   // rrjeti i dobët: ikona nuk hiqet nga radha, provohet sërish me prekje
         el.classList.remove("loading"); el.classList.add("err");
         $(".icv-hint", el).textContent = "S'u ngarkua · prek për ta provuar sërish";
@@ -6879,7 +6931,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       if (!el.dataset.cl) { el.dataset.cl = "1"; icvOpen = Math.max(0, icvOpen - 1); secureSync(); }
       el.classList.remove("open");
       setTimeout(() => { el.remove(); freeIcons(); }, 190);
-      if (toDates) navGo("#/ikona/datat/" + mm);
+      if (toDates) navGo(icDatesRoute(dayKey));
     };
     requestAnimationFrame(() => el.classList.add("open"));
     show(false);
@@ -6901,7 +6953,24 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     el.addEventListener("pointerdown", (e) => { y0 = e.clientY; });
     el.addEventListener("pointerup", (e) => { if (y0 != null && e.clientY - y0 > 120) close(false); y0 = null; });
   }
-  async function viewIcon(sub, mmArg) {
+  // Kalendari nuk varet nga ditët e mbushura me ikona. Ikona lidhet gjithmonë me datën e saj të saktë.
+  const icDatesRoute = (key) => `#/ikona/datat/${key.slice(5, 7)}/${key.slice(0, 4)}`;
+  function icCalendar(mmArg, yyArg, today) {
+    const mm = /^(?:0?[1-9]|1[0-2])$/.test(mmArg || "") ? pad2(+mmArg) : today.slice(5, 7);
+    const year = /^20\d{2}$/.test(yyArg || "") ? +yyArg : +today.slice(0, 4);
+    return {
+      mm, year,
+      days: Array.from({ length: new Date(year, +mm, 0).getDate() }, (_, i) => `${year}-${mm}-${pad2(i + 1)}`),
+      prev: isoDay2(new Date(year, +mm - 2, 1)), next: isoDay2(new Date(year, +mm, 1)),
+    };
+  }
+  function icCalendarCard(k, items, di, today, pending) {
+    const badge = k === today ? "<small>sot</small>" : "";
+    const date = `<b>${esc(fmtDay(k, true))}</b>`;
+    if (!items.length) return `<div class="icd icd-empty"${k === today ? ' aria-current="date"' : ''}><span class="icd-img icd-none">${icon("image")}<span>${pending ? "Po ngarkohet" : "Pa ikonë"}</span></span>${date}${badge}</div>`;
+    return `<button type="button" class="icd" data-day="${k}" style="--i:${di}"${k === today ? ' aria-current="date"' : ''}><span class="icd-img" data-ic="${esc(items[0].file)}">${items.length > 1 ? `<em>${items.length}</em>` : ""}</span>${date}${badge}</button>`;
+  }
+  async function viewIcon(sub, mmArg, yyArg) {
     freeIcons();
     const today = isoDay2(new Date());
     const head = (extra) => `<header class="page-head"><a class="back-btn" href="${sub === "datat" ? "#/ikona" : "#/lexo"}" aria-label="Kthehu">${icon("back")}</a><h1>${sub === "datat" ? "Të gjitha ditët" : "Ikona e ditës"}</h1>${authorOK() ? `<a class="icon-btn" href="#/autori-admin/ikonat/${today}" aria-label="Posto ikona">${icon("plus")}</a>` : ""}${window.FSCoins && !authorOK() ? FSCoins.chip() : ""}${extra || ""}</header>`;
@@ -6909,24 +6978,31 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     mainPane.innerHTML = emptyMain();
     setMode("list");
     if (sub === "datat") {
-      const L = mmArg ? null : await latestIconMonth();
-      const mm = mmArg || (L ? L.mm : pad2(new Date().getMonth() + 1));
-      const { groups, days } = L && L.mm === mm ? L : await monthIcons(mm);
-      if (!location.hash.startsWith("#/ikona")) return;
-      const prevM = pad2(((+mm + 10) % 12) + 1), nextM = pad2((+mm % 12) + 1);
+      const route = location.hash;
+      const cal = icCalendar(mmArg, yyArg, today);
       listPane.innerHTML = head() + `
-        <div class="icd-month"><a class="btn" href="#/ikona/datat/${prevM}">${icon("back")}</a><b>${MUAJ_G[+mm - 1].replace(/^./, (c) => c.toUpperCase())}</b><a class="btn" href="#/ikona/datat/${nextM}"><svg class="ic-fwd"><use href="#i-back"/></svg></a></div>
-        ${days.length ? `<div class="icd-grid">${days.map((k, di) => `<button class="icd" data-day="${k}" style="--i:${di}"><span class="icd-img" data-ic="${esc(groups[k][0].file)}">${groups[k].length > 1 ? `<em>${groups[k].length}</em>` : ""}</span><b>${esc(fmtDay(k, true))}</b>${k === today ? "<small>sot</small>" : ""}</button>`).join("")}</div>`
-          : `<div class="empty">${icon("image")}<h3>Asnjë ikonë këtë muaj</h3></div>`}`;
+        <section class="icd-archive" aria-label="Kalendari i ikonave">
+          <div class="icd-month">
+            <a class="btn" href="${icDatesRoute(cal.prev)}" aria-label="Muaji i mëparshëm">${icon("back")}</a>
+            <b>${MUAJ_G[+cal.mm - 1].replace(/^./, (c) => c.toUpperCase())} ${cal.year}</b>
+            <a class="btn" href="${icDatesRoute(cal.next)}" aria-label="Muaji pasardhës"><svg class="ic-fwd"><use href="#i-back"/></svg></a>
+          </div>
+          <div class="icd-grid">${cal.days.map((k, di) => icCalendarCard(k, [], di, today, true)).join("")}</div>
+        </section>`;
       enter(listPane);
-      hydrateIcons(listPane);
-      $$(".icd", listPane).forEach((b) => b.addEventListener("click", () => { haptic(12); iconViewer(b.dataset.day); }));
+      const grid = $(".icd-grid", listPane);
+      grid.addEventListener("click", (e) => {
+        const b = e.target.closest("button.icd[data-day]");
+        if (b && grid.contains(b)) { haptic(12); iconViewer(b.dataset.day); }
+      });
+      const { groups } = await monthIcons(cal.mm);
+      if (location.hash === route && grid.isConnected) icPaintArchive(grid, cal, groups, today);
       return;
     }
     const L = await latestIconMonth();
     if (!location.hash.startsWith("#/ikona")) return;
     if (!L) {
-      listPane.innerHTML = head() + `<div class="empty">${icon("image")}<h3>Ende asnjë ikonë</h3><p>Ikonat e çdo dite do të dalin këtu, secila me datën e vet. Duhet internet.</p></div>`;
+      listPane.innerHTML = head() + `<div class="empty">${icon("image")}<h3>Ende asnjë ikonë</h3><p>Ikonat e çdo dite do të dalin këtu, secila me datën e vet.</p><a class="btn ics-all" href="${icDatesRoute(today)}">${icon("calendar")}<span>Të gjitha ditët</span></a></div>`;
       enter(listPane); return;
     }
     const k = L.days[0], dayList = L.groups[k];
@@ -6938,7 +7014,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
           ${dayList.length > 1 ? `<em class="ics-n">${dayList.length}</em>` : ""}
         </button>
         <p class="ics-hint">${dayList.length > 1 ? `Prek kartën · ${dayList.length} ikona të kësaj dite` : "Prek kartën"}</p>
-        <a class="btn ics-all" href="#/ikona/datat/${L.mm}">${icon("calendar")}<span>Të gjitha ditët</span></a>
+        <a class="btn ics-all" href="${icDatesRoute(k)}">${icon("calendar")}<span>Të gjitha ditët</span></a>
         <button class="btn ik-dl${authorOK() ? " adm" : ""}" type="button">${icon("download")}<span>${authorOK() ? "Shkarko · Admin" : "Shkarko ikonën"}</span>${ikPrice()}</button>
       </section>`;
     enter(listPane);
@@ -12760,7 +12836,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     if (!list.length) { slot.innerHTML = `<p class="jx-ic-wait">${icon("image")}<span>Ikona e festës shfaqet këtu sapo të shtohet në ikonat e ditës.</span></p>`; return; }
     const im = list[0];
     slot.innerHTML = `<figure class="jx-icon"><button type="button" class="jx-ic-img" data-ic="${esc(im.file)}" aria-label="Hap ikonën e festës"></button>
-      <figcaption><b>${esc(im.title || im.shenjtori || J.feast)}</b>${list.length > 1 ? `<a href="#/ikona/datat/${mm}">+${list.length - 1} ikona të tjera të ditës ›</a>` : ""}</figcaption></figure>`;
+      <figcaption><b>${esc(im.title || im.shenjtori || J.feast)}</b>${list.length > 1 ? `<a href="${icDatesRoute(key)}">+${list.length - 1} ikona të tjera të ditës ›</a>` : ""}</figcaption></figure>`;
     hydrateIcons(slot);
     $(".jx-ic-img", slot).addEventListener("click", (e) => { const u = (e.currentTarget.style.backgroundImage.match(/url\(["']?(.*?)["']?\)/) || [])[1]; if (u) photoViewer([u], 0, im.title || J.feast); });
   }
@@ -18874,7 +18950,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       else if (view === "ora") viewByzClock();
       else if (view === "kambanorja") navReplace("#/shpirti");
       else if (view === "kandili") { navReplace("#/shpirti"); return; }
-      else if (view === "ikona") await viewIcon(parts[1], parts[2]);
+      else if (view === "ikona") await viewIcon(parts[1], parts[2], parts[3]);
       else if (view === "monedhat" && window.FSCoins) await FSCoins.page();
       else if (view === "dyqani" && window.FSCoins) await FSCoins.shop();
       else if (view === "arritjet" && window.FSArg) await FSArg.hub();
