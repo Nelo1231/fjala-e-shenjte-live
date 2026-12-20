@@ -6757,12 +6757,32 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     $$(".ics, .ib-stack", root).forEach((st) => { if ($('[data-ic].ld[style*="--k:0"], [data-ic].ld[style*="--k: 0"]', st)) icRest(st); });
   }
   const icRest = (st) => { if (st.isConnected) $$("[data-ic]:not(.ld)", st).forEach(icLoad); };
-  const icArchiveSig = (cal, groups) => JSON.stringify(cal.days.map((k) => (groups[k] || []).map((x) => x.file)));
-  function icPaintArchive(grid, cal, groups, today) {
-    const sig = icArchiveSig(cal, groups);
+  // Vetëm importet historike që janë tashmë publike në skedarët mujorë të Git-it.
+  // Mos përdor monthIcons(mm, true): ajo mund të përfshijë drafte ose materiale të fshehura të autorit.
+  async function archivedIconGroups(mm) {
+    const fromGit = await loadDayMonth(mm);
+    const rows = fromGit.filter((x) => x && /^img\/apostujt\/ig_[\w.-]+\.webp$/i.test(x.file || "")
+      && /^20\d{2}-\d{2}-\d{2}$/.test(x.dita || "") && x.dita.slice(5, 7) === mm
+      && !auHidFile(x.file) && !/\b(?:ai-generated|made with ai|krijuar me ai|gjeneruar me ai|midjourney|dall[ -]?e)\b/i.test([x.title, x.shenjtori, x.source, x.author, x.license].join(" ")));
+    // Ruaj zgjedhjet e autorit për heqjet, por mos bashko shtimet e tjera në arkiv.
+    const visible = window.FSAdmin && FSAdmin.icons ? FSAdmin.icons(rows, mm, false) : rows;
+    const original = new Set(rows.map((x) => x.file));
+    const groups = {}, seen = new Set();
+    for (const item of visible) {
+      if (item.adm || !original.has(item.file) || seen.has(item.file)) continue;
+      seen.add(item.file); (groups[item.dita] = groups[item.dita] || []).push(item);
+    }
+    return groups;
+  }
+  const icArchiveSig = (cal, groups, archive) => JSON.stringify(cal.days.map((k) => [(groups[k] || []).map((x) => x.file), (archive[k] || []).map((x) => x.file)]));
+  function icPaintArchive(grid, cal, groups, today, archive = {}) {
+    const sig = icArchiveSig(cal, groups, archive);
     if (grid.dataset.sig === sig) return;
     grid.dataset.sig = sig;
-    grid.innerHTML = cal.days.map((k, di) => icCalendarCard(k, groups[k] || [], di, today)).join("");
+    grid.innerHTML = cal.days.map((k, di) => {
+      const chosen = groups[k] || [], old = archive[k] || [];
+      return icCalendarCard(k, chosen, di, today, false, old);
+    }).join("");
     hydrateIcons(grid);
   }
   const icSig = (k, l) => [k, l.length].concat(l.slice(0, 3).map((x) => x.file)).join("|");
@@ -6780,7 +6800,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     if (match && grid) {
       const today = isoDay2(new Date()), cal = icCalendar(match[1], match[2], today);
       const { groups } = await monthIcons(cal.mm);
-      if (location.hash === h && grid.isConnected) icPaintArchive(grid, cal, groups, today);
+      const archive = await archivedIconGroups(cal.mm);
+      if (location.hash === h && grid.isConnected) icPaintArchive(grid, cal, groups, today, archive);
     }
     hydrateIcons(document);
   }
@@ -6864,9 +6885,11 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     try { if (window.FSAndroid && FSAndroid.setSecure) FSAndroid.setSecure(!authorOK() && (icvOpen > 0 || /^#\/ikona/.test(location.hash))); } catch (e) { /* */ }
   }
   // shikuesi në ekran të plotë: vetëm ikonat e një dite; në fund → faqja me datat
-  async function iconViewer(dayKey) {
+  async function iconViewer(dayKey, archive = false) {
     const mm = dayKey.slice(5, 7);
-    const { groups } = await monthIcons(mm);
+    const route = location.hash;
+    const groups = archive ? await archivedIconGroups(mm) : (await monthIcons(mm)).groups;
+    if (route !== location.hash) return;
     const seq = groups[dayKey] || [];
     if (!seq.length) return;
     const today = isoDay2(new Date());
@@ -6874,13 +6897,13 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const el = document.createElement("div");
     el.className = "icv";
     el.innerHTML = `<div class="icv-bg"></div><div class="icv-card"><div class="icv-img"></div><span class="icv-spin"></span></div>
-      <div class="icv-top"><span class="icv-date"></span><button class="icv-lk" type="button" aria-label="Pëlqej" aria-pressed="false">${icon("heart")}</button>${authorOK() ? `<button class="icv-lk icv-dl adm" type="button" aria-label="Shkarko · Admin" title="Shkarko · Admin">${icon("download")}</button>` : `<button class="icv-lk icv-dl" type="button" aria-label="Shkarko ikonën">${icon("download")}${ikPrice()}</button>`}<button class="icv-x" aria-label="Mbyll">${icon("close")}</button></div>
+      <div class="icv-top"><span class="icv-date"></span><button class="icv-lk" type="button" aria-label="Pëlqej" aria-pressed="false">${icon("heart")}</button>${archive ? "" : authorOK() ? `<button class="icv-lk icv-dl adm" type="button" aria-label="Shkarko · Admin" title="Shkarko · Admin">${icon("download")}</button>` : `<button class="icv-lk icv-dl" type="button" aria-label="Shkarko ikonën">${icon("download")}${ikPrice()}</button>`}<button class="icv-x" aria-label="Mbyll">${icon("close")}</button></div>
       <div class="icv-bar"></div><p class="icv-hint">Prek për ikonën tjetër</p>${window.FSCoins && !authorOK() ? `<div class="icv-cn">${FSCoins.chip({ tag: "span" })}<span class="cn-chip">${FSCoins.coin()}<small>Ikona</small> ${FSCoins.invChip("ikona")}</span></div>` : ""}`;
     document.body.appendChild(el);
     icvOpen++; secureSync();
     const show = async (dir) => {
       const it = seq[i];
-      $(".icv-date", el).textContent = fmtDay(dayKey) + (dayKey === today ? " · sot" : "") + (seq.length > 1 ? ` · ${i + 1}/${seq.length}` : "");
+      $(".icv-date", el).textContent = fmtDay(dayKey) + (archive ? " · Arkiv" : "") + (dayKey === today ? " · sot" : "") + (seq.length > 1 ? ` · ${i + 1}/${seq.length}` : "");
       $(".icv-bar", el).innerHTML = seq.length <= 40 ? seq.map((_, k) => `<i class="${k < i ? "done" : k === i ? "on" : ""}"></i>`).join("") : `<b>${i + 1} / ${seq.length}</b>`;
       el.classList.add("loading");
       el.classList.remove("err"); $(".icv-hint", el).textContent = "Prek për ikonën tjetër";
@@ -6964,11 +6987,16 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       prev: isoDay2(new Date(year, +mm - 2, 1)), next: isoDay2(new Date(year, +mm, 1)),
     };
   }
-  function icCalendarCard(k, items, di, today, pending) {
+  function icCalendarCard(k, items, di, today, pending, archive = []) {
+    const oldOnly = !items.length && !!archive.length;
+    const show = oldOnly ? archive : items;
     const badge = k === today ? "<small>sot</small>" : "";
     const date = `<b>${esc(fmtDay(k, true))}</b>`;
-    if (!items.length) return `<div class="icd icd-empty"${k === today ? ' aria-current="date"' : ''}><span class="icd-img icd-none">${icon("image")}<span>${pending ? "Po ngarkohet" : "Pa ikonë"}</span></span>${date}${badge}</div>`;
-    return `<button type="button" class="icd" data-day="${k}" style="--i:${di}"${k === today ? ' aria-current="date"' : ''}><span class="icd-img" data-ic="${esc(items[0].file)}">${items.length > 1 ? `<em>${items.length}</em>` : ""}</span>${date}${badge}</button>`;
+    const current = k === today ? ' aria-current="date"' : '';
+    if (!show.length) return `<div class="icd icd-empty"${current}><span class="icd-img icd-none">${icon("image")}<span>${pending ? "Po ngarkohet" : "Pa ikonë"}</span></span>${date}${badge}</div>`;
+    const card = `<button type="button" class="icd" data-day="${k}"${oldOnly ? ' data-archive="true"' : ''} style="--i:${di}"${current}><span class="icd-img" data-ic="${esc(show[0].file)}">${oldOnly ? '<span class="icd-tag">Arkiv</span>' : ""}${show.length > 1 ? `<em>${show.length}</em>` : ""}</span>${date}${badge}</button>`;
+    if (!oldOnly && archive.length) return `<div class="icd-stack">${card}<button class="icd-archive-link" type="button" data-day="${k}" data-archive="true">Arkivi (${archive.length})</button></div>`;
+    return card;
   }
   async function viewIcon(sub, mmArg, yyArg) {
     freeIcons();
@@ -6987,16 +7015,23 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
             <b>${MUAJ_G[+cal.mm - 1].replace(/^./, (c) => c.toUpperCase())} ${cal.year}</b>
             <a class="btn" href="${icDatesRoute(cal.next)}" aria-label="Muaji pasardhës"><svg class="ic-fwd"><use href="#i-back"/></svg></a>
           </div>
+          <p class="icd-archive-note">«Arkiv» shënon pamjet e mëparshme, të ndara nga ikonat e verifikuara.</p>
           <div class="icd-grid">${cal.days.map((k, di) => icCalendarCard(k, [], di, today, true)).join("")}</div>
         </section>`;
       enter(listPane);
       const grid = $(".icd-grid", listPane);
       grid.addEventListener("click", (e) => {
-        const b = e.target.closest("button.icd[data-day]");
-        if (b && grid.contains(b)) { haptic(12); iconViewer(b.dataset.day); }
+        const b = e.target.closest("button[data-day]");
+        if (b && grid.contains(b)) { haptic(12); iconViewer(b.dataset.day, b.dataset.archive === "true"); }
       });
       const { groups } = await monthIcons(cal.mm);
-      if (location.hash === route && grid.isConnected) icPaintArchive(grid, cal, groups, today);
+      if (location.hash !== route || !grid.isConnected) return;
+      icPaintArchive(grid, cal, groups, today);
+      const archive = await archivedIconGroups(cal.mm);
+      if (location.hash === route && grid.isConnected) {
+        const { groups: current } = await monthIcons(cal.mm);
+        if (location.hash === route && grid.isConnected) icPaintArchive(grid, cal, current, today, archive);
+      }
       return;
     }
     const L = await latestIconMonth();
