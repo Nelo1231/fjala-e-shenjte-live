@@ -8915,63 +8915,17 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const keyOf = (t) => { const s = String(t || ""); let v = keyMemo.get(s); if (v === undefined) { v = s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().slice(0, 48); if (keyMemo.size > 30000) keyMemo.clear(); keyMemo.set(s, v); } return v; };
     // çelësi i qëndrueshëm i një lajmi/videoje te të pëlqyerat
     function krId(x) { return "kr:" + (x.yt ? "yt:" + x.yt : x.t === "fb" && x.n ? "fb:" + x.n.g + ":" + x.n.id : (x.link || keyOf(x.title))); }
-    // Video / Reels: të fundit përpara, të përziera ndryshe në çdo hapje; ato që u panë herët e kaluara shtyhen pas.
-    // «fs.vid.seen» = 200 videot e fundit që qëndruan në ekran; mbi 180 ditë (ose pa datë) = arkiv: vetëm te faqet / Playlistat
-    const VSEEN = "fs.vid.seen", vSeed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
-    let vSeen = null, seenT = 0;
-    function seenMap() {
-      if (!vSeen) { let a = []; try { a = JSON.parse(localStorage.getItem(VSEEN) || "[]"); } catch (e) {} vSeen = new Map((Array.isArray(a) ? a : []).map((id, i) => [id, i])); }
-      return vSeen;
+    // Data e publikimit ka përparësi absolute. Pa datë do të thotë arkiv, jo video e re.
+    function mediaTime(x) {
+      const t = Date.parse(x.date || "");
+      return Number.isFinite(t) ? t : -Infinity;
     }
-    function seenAdd(x) {
-      if (!x || !x.yt) return;
-      const m = seenMap(); m.delete(x.yt); m.set(x.yt, 0);
-      const a = [...m.keys()].slice(-200); vSeen = new Map(a.map((id, i) => [id, i]));
-      try { localStorage.setItem(VSEEN, JSON.stringify(a)); } catch (e) {}
-    }
-    const jit = (id) => { let h = (vSeed ^ 2166136261) >>> 0; for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619); h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); h ^= h >>> 15; return (h >>> 0) / 4294967296; };
-    // asnjë kanal brenda 6 vendeve; në 30 të parat jo më shumë se 2 nga i njëjti kanal; as 3 radhazi në të njëjtën gjuhë (shqip / greqisht / anglisht)
-    // përzierja bëhet për 400 të parat (aq sa shihen); pjesa tjetër është ndarë tashmë nga vidOrder (+0.45 për kanal)
-    function declump(a, W = 6) {
-      const chn = (x) => String(x.src || "").split(" · ")[0].trim();
-      const lg = (x) => (x.alb ? "sq" : /[\u0370-\u03ff\u1f00-\u1fff]/.test(x.title || "") ? "el" : /[ëçË]/.test(x.title || "") ? "sq" : "en");
-      const rest = a.slice(0, 600).map((x) => ({ x, c: chn(x), l: lg(x) })), tail = a.slice(600), out = [], cnt = new Map(), MIX = Math.min(400, rest.length);
-      while (out.length < MIX) {
-        const rec = out.slice(-W).map((o) => o.c), l1 = out.length > 1 ? out[out.length - 1].l : "", same = l1 && out[out.length - 2].l === l1;
-        let pick = -1, ok = -1, far = -1;
-        for (let j = 0, n = Math.min(rest.length, 90); j < n; j++) {
-          const o = rest[j];
-          if (rec.includes(o.c)) continue;
-          if (far < 0) far = j;
-          if (out.length < 30 && (cnt.get(o.c) || 0) >= 2) continue;
-          if (ok < 0) ok = j;
-          if (!(same && o.l === l1)) { pick = j; break; }
-        }
-        const o = rest.splice(pick >= 0 ? pick : ok >= 0 ? ok : far >= 0 ? far : 0, 1)[0];
-        out.push(o); cnt.set(o.c, (cnt.get(o.c) || 0) + 1);
-      }
-      return out.concat(rest).map((o) => o.x).concat(tail);
-    }
-    // çelësi: log(1 + mosha në ditë) + përzierje (e njëjtë brenda një hapjeje) + dënimi i të parave; shqipja: bonus ose radha 2:3
-    function vidOrder(arr, alb) {
-      const now = Date.now(), m = seenMap(), n = m.size || 1, isAlb = (x) => ("alb" in x ? !!x.alb : !!x.al);
-      arr.forEach((x) => {
-        const t = Date.parse(x.date || ""), age = t ? Math.max(0, (now - t) / 864e5) : Infinity;
-        x.old = !(age <= 180);
-        x._k = (x.old ? 50 : Math.log1p(age)) + jit(String(x.yt || x.link || x.title)) * 2.2
-          + (m.has(x.yt) ? 2.5 + 1.5 * (m.get(x.yt) + 1) / n : 0) - (alb === "bonus" && isAlb(x) ? 0.7 : 0);
-      });
-      // sa më shumë kanale: çdo kanal e ka të dytin, të tretin… më pas (+0.45 për çdo vend brenda kanalit), pra të parat dalin nga shumë kanale
-      { const cr = new Map(); arr.filter((x) => !x.old).sort((p, q) => p._k - q._k).forEach((x) => { const c = pg(x), r = cr.get(c) || 0; cr.set(c, r + 1); x._k += Math.min(r, 40) * 0.45; }); }
-      const by = (a) => a.sort((p, q) => p._k - q._k);
-      let fresh = by(arr.filter((x) => !x.old));
-      const old = by(arr.filter((x) => x.old));
-      if (fresh.length < 40) old.forEach((x) => { x.old = false; });   // pak të reja: arkivi mbush pas tyre
-      if (alb === "2:3") {
-        const A = fresh.filter(isAlb), F = fresh.filter((x) => !isAlb(x)); fresh = [];
-        for (let a = 0, f = 0; a < A.length || f < F.length;) { for (let k = 0; k < 2 && a < A.length; k++) fresh.push(A[a++]); for (let k = 0; k < 3 && f < F.length; k++) fresh.push(F[f++]); }
-      }
-      return declump(fresh).concat(declump(old));
+    function vidOrder(arr, now = Date.now()) {
+      const since = now - 180 * 864e5;
+      const dated = arr.map((x) => ({ x, t: mediaTime(x) }));
+      const freshCount = dated.filter(({ t }) => t >= since).length;
+      for (const { x, t } of dated) x.old = t < since && freshCount >= 40;
+      return dated.sort((a,b) => a.t === b.t ? 0 : a.t < b.t ? 1 : -1).map(({x}) => x);
     }
     async function collect() {
       const [tv, sk, pl, rl] = await Promise.all([ liveJson("transmetimet").catch(() => null), liveJson("shkolla").catch(() => null), liveJson("playlistat", false, true).catch(() => null), liveJson("reels", false, true).catch(() => null)]);
@@ -8989,6 +8943,11 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
           if (keys.some((k) => newsSeen.has(k)) || (ph && x.t !== "adm" && newsSeen.has(ph))) return;
           if (ph && x.srcUrl) newsSeen.add(ph);
           keys.forEach((k) => newsSeen.add(k)); out.push(x); return;
+        }
+        if (x.video) {
+          const k = x.yt ? "yt:" + x.yt : x.link;
+          if (!k || seen.has(k)) return;
+          seen.add(k); out.push(x); return;
         }
         const kt = keyOf(x.title), k = x.link || kt;
         if (seen.has(k) || seen.has(kt)) return;
@@ -9031,7 +8990,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         own("news.ngj").forEach((k) => add(k, "ngj", "Radio Ngjallja", { lbl: k.cat || "", day: true }));
       } catch (e) { console.warn("[lajmet]", e); }
       const breathe = () => new Promise((r) => setTimeout(r, 0));
-      const ytD = new Map(), addD = (v) => { if (v && v.id && v.date && !ytD.has(v.id)) ytD.set(v.id, v.date); };
+      const ytD = new Map(), addD = (v) => { if (v && v.id && Number.isFinite(mediaTime(v)) && !ytD.has(v.id)) ytD.set(v.id, v.date); };
       [rl && rl.shorts, rl && rl.videos].forEach((o) => Object.values((o && typeof o === "object") ? o : {}).forEach((a) => Array.isArray(a) && a.forEach(addD)));
       ((tv && tv.videos) || []).forEach(addD); ((sk && sk.videos) || []).forEach(addD);
       await breathe();
@@ -9044,22 +9003,13 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         const tagF = (o) => { if (o && typeof o === "object") Object.entries(o).forEach(([k, a]) => { if (String(k).startsWith("film_") && Array.isArray(a)) a.forEach((v) => { if (v && typeof v === "object") v._film = k; }); }); };
         tagF(rl && rl.shorts); tagF(rl && rl.videos);
         [rl && rl.shorts, rl && rl.videos].forEach((o) => Object.entries((o && typeof o === "object") ? o : {}).forEach(([k, a]) => { if (ALB(k) && Array.isArray(a)) a.forEach((v) => { if (v && typeof v === "object") v._alb = 1; }); }));
-        // çdo hapje e app-it sjell reels në radhë tjetër (si te TikTok): përzierje me farë të ndryshme për çdo nisje
-        let seed = (Date.now() ^ (Math.random() * 1e9)) >>> 0;
-        const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
-        const mix = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
         // film_: kanali vetëm te «Ndaj» (src), jo si përshkrim (vendimi i autorit: citimi vetëm te teksti që ndahet)
-        const ytv = (v, short, al) => ({ t: "yt", title: v.title, ex: "", img: ytImg(v.id), film: !!v._film, date: v.date || ytD.get(v.id) || "", alb: !!v._alb, link: "https://youtu.be/" + v.id, yt: v.id, video: "yt", al: al !== false,
+        const ytv = (v, short, al) => ({ t: "yt", title: v.title, ex: "", img: ytImg(v.id), film: !!v._film, date: Number.isFinite(mediaTime(v)) ? v.date : ytD.get(v.id) || "", alb: !!v._alb, link: "https://youtu.be/" + v.id, yt: v.id, video: "yt", al: al !== false,
           short: short || (v.dur > 0 && v.dur <= 61), reel: !!short, src: v.ch || "YouTube", open() {} });
         const rr = (o) => { const q = Object.values((o && typeof o === "object") ? o : {}).filter(Array.isArray), r = []; for (let i = 0, n = Math.max(0, ...q.map((a) => a.length)); i < n; i++) q.forEach((a) => a[i] && r.push(a[i])); return r; };
-        const part = (o, alb) => Object.fromEntries(Object.entries((o && typeof o === "object") ? o : {}).filter(([k]) => ALB(k) === alb));
         const okS = (v) => v.id && v.title && !/^\s*(sigla|xhingl|jingle|spot)\b/i.test(v.title);
-        const shA = mix(rr(part(rl && rl.shorts, true)).filter(okS).map((v) => ytv(v, true, true))), shF = mix(rr(part(rl && rl.shorts, false)).filter(okS).map((v) => ytv(v, true, false)));
-        // reels: 2 shqip, 3 nga bota orthodhokse (larmi, pa i humbur tonat)
-        const sh = []; for (let a = 0, f = 0; a < shA.length || f < shF.length;) { for (let k = 0; k < 2 && a < shA.length; k++) sh.push(shA[a++]); for (let k = 0; k < 3 && f < shF.length; k++) sh.push(shF[f++]); }
-        const lv = rr(rl && rl.videos).filter((v) => v.id && v.title && !ytJingle(v));
-        // dy reels, pastaj një video e gjatë e fundit e kanaleve (KOASh, mitropolitë…)
-        for (let i = 0, j = 0; i < sh.length || j < lv.length;) { if (i < sh.length) put(sh[i++]); if (i < sh.length) put(sh[i++]); if (j < lv.length) put(ytv(lv[j++], false)); }
+        rr(rl && rl.shorts).filter(okS).forEach((v) => put(ytv(v, true, !!v._alb)));
+        rr(rl && rl.videos).filter((v) => v.id && v.title && !ytJingle(v)).forEach((v) => put(ytv(v, false)));
       }
       await breathe();
       const liveSvc = ((tv && tv.videos) || []).filter((v) => v.id && v.title && v.svc && !ytJingle(v));
@@ -9078,7 +9028,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         rc.playlists.unshift({ id: "live", title: "Live · Shërbesat", videos: liveSvc.map((v) => ({ id: v.id, title: pastTitle(v), date: v.date })), count: liveSvc.length });
       }
       const plQ = ((pl && pl.channels) || []).map((c) => (c.playlists || []).flatMap((p) => (p.videos || []).filter((v) => v.id && v.title).map((v) => ({ v, c, p }))));
-      for (let i = 0, n = Math.max(0, ...plQ.map((q) => q.length)); i < n; i++) plQ.forEach((q) => { const e = q[i]; if (e) put({ t: "yt", title: e.v.title, ex: "", img: ytImg(e.v.id), date: ytD.get(e.v.id) || "",
+      for (let i = 0, n = Math.max(0, ...plQ.map((q) => q.length)); i < n; i++) plQ.forEach((q) => { const e = q[i]; if (e) put({ t: "yt", title: e.v.title, ex: "", img: ytImg(e.v.id), date: ytD.get(e.v.id) || e.v.date || "",
         link: "https://youtu.be/" + e.v.id, yt: e.v.id, video: "yt", al: true, short: e.v.dur > 0 && e.v.dur <= 61, src: (e.c.id === "shkolla" ? "Kori bizantin" : e.c.name) + " · " + e.p.title, open() {} }); });
       // Lajmet: më të rejat të parat, sipas çastit të publikimit, pa përparësi për burimin.
       const newsTime = (x) => {
@@ -9093,8 +9043,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         const ta = newsTime(a), tb = newsTime(b);
         return ta === tb ? 0 : ta < tb ? 1 : -1;
       });
-      // Video dhe Reels: të fundit përpara, të përziera ndryshe në çdo hapje, të parat herën e kaluar pas (vidOrder)
-      { const ns = out.filter((x) => !x.video), all = ns.concat(vidOrder(out.filter((x) => x.video && !isReel(x)), "bonus"), vidOrder(out.filter((x) => isReel(x)), "2:3"));
+      // Dy radhë të ndara, të dyja kronologjike nga publikimi më i ri.
+      { const ns = out.filter((x) => !x.video), all = ns.concat(vidOrder(out.filter((x) => x.video && !isReel(x))), vidOrder(out.filter((x) => isReel(x))));
         out.length = 0; for (const x of all) out.push(x); }
       // si reels: vetëm lajmet me foto ose video (ato pa foto mbeten te Gazetat)
       return out.filter((x) => (x.img || x.video || pinT(x) || x.t === "adm") && !(x.yt && ytBad.has(x.yt)));   // njoftimet e autorit dalin edhe pa foto
@@ -9388,7 +9338,6 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       const pv = prev && $(".nr-vid:not([data-pre])", prev); if (pv) ytCmd(pv, "pauseVideo");
       $$(".nreel.active", el).forEach((r) => r.classList.remove("active"));
       el.children[i]?.classList.add("active");
-      clearTimeout(seenT); seenT = setTimeout(() => { const c = el && el.children[i]; if (active === i && c && !el.hidden && !document.hidden) seenAdd(list[+c.dataset.i]); }, 1500);
       clearTimeout(preT);
       const go = () => {
         if (active !== i || mode === "theniet" || !el) return;
@@ -9510,8 +9459,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       if (!stale || !built) return;
       built.then(() => {
         if (!stale) return;
-        // te Lajmet: sa kohë je më poshtë në listë (ose e prek), provohet sërish çdo 4 s; të rejat dalin kur kthehesh në krye dhe ndalesh
-        if (!liveCalm()) { if (mode === "lajmet" && !!el && !el.hidden && app.dataset.view === "feed" && !document.hidden) staleT = setTimeout(liveTry, 4000); return; }
+        // Mos ndërprit leximin apo videon; nxirr të rejat kur përdoruesi kthehet në krye.
+        if (!liveCalm()) { if (mode !== "theniet" && !plSel && !!el && !el.hidden && app.dataset.view === "feed" && !document.hidden) staleT = setTimeout(liveTry, 4000); return; }
         if (!quiet()) { staleT = setTimeout(liveTry, 2100); return; }
         stale = false;
         // të rejat dalin në krye të skedës që po shikon: pika e saj s'ka më nevojë
