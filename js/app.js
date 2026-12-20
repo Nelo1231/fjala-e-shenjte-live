@@ -17429,6 +17429,9 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
       <a href="${route}/${slug}"${set.active ? current : ""}>${escO(expanded)}</a>
     </nav>`;
   }
+  function svcRefrainLine(html) {
+    return html.replace(/([.!?)]|<\/(?:em|span)>)[ \t\u00a0]+(?=O\s+Zot,?\s+shpresa\s+jon[ëe](?=[\s,.!?:;]|$))/giu, "$1<br>");
+  }
   function datedServiceHtml(doc) {
     const pdf = typeof doc.pdf === "string" && DATED_PDF.test(doc.pdf) ? doc.pdf : "";
     const href = pdf && (location.host === "appassets.androidplatform.net" || location.protocol === "file:" ? LIVE_BASE + pdf : pdf);
@@ -17445,7 +17448,7 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
       }
       const role = typeof b.role === "string" ? `<strong class="sd-role">${escO(b.role)}:</strong> ` : "";
       const refs = Array.isArray(b.refs) ? b.refs.map((ref) => ` <em class="sd-note">(${escO(ref)})</em>`).join("") : "";
-      return `<p class="sd-${b.kind}${b.gap === true ? " sd-gap" : ""}">${role}${t}${refs}</p>`;
+      return `<p class="sd-${b.kind}${b.gap === true ? " sd-gap" : ""}">${role}${svcRefrainLine(t)}${refs}</p>`;
     }).join("");
     return `<section class="sd-sheet" aria-label="${escO(doc.titulli)}">${mark()}
       <header class="sd-head"><h2 class="sd-title">${escO(doc.titulli)}</h2>
@@ -17453,9 +17456,9 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
       ${pdf ? `<a class="sd-pdf" href="${escO(href)}" download="${escO(pdf.split("/").pop())}" data-sd-pdf="${escO(pdf)}">${icon("download")} Shkarko PDF</a>` : ""}</header>
       ${html}${mark(" sd-end")}</section>`;
   }
-  // Ruhet skedari i përgatitur, jo një PDF i rindërtuar nga ekrani.
-  async function datedPdfBlob(url, signal) {
-    const max = 12 * 1024 * 1024;
+  // Web ruan origjinalin. Për Android 4.1.2, kopja e faqosur pa ndryshime në pamje
+  // ka kodim UTF-8 të vlefshëm, sepse ura saveDownload shkruan skedarë si UTF-8.
+  async function datedPdfBlob(url, signal, max = 12 * 1024 * 1024) {
     const res = await fetch(url, { credentials: "omit", redirect: "error", signal });
     if (!res.ok || (res.url && res.url !== url) || Number(res.headers.get("content-length")) > max ||
         !/^application\/pdf(?:;|$)/i.test(res.headers.get("content-type") || "")) throw new Error("pdf-response");
@@ -17489,7 +17492,7 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
     const pdf = link.dataset.sdPdf;
     if ((!DATED_PDF.test(pdf) && !PAT_PDF_PATHS.has(pdf)) || link.getAttribute("aria-busy") === "true") return;
     const native = android && (location.host === "appassets.androidplatform.net" || location.protocol === "file:");
-    if (native && typeof android.shareFile !== "function") {
+    if (native && typeof android.saveDownload !== "function" && typeof android.shareFile !== "function") {
       toast("Ky version i APK-së nuk e hap dot PDF-në për ruajtje. Përdor variantin web.");
       return;
     }
@@ -17501,10 +17504,22 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
     link.setAttribute("aria-busy", "true");
     toast("Po shkarkohet PDF-ja…");
     try {
+      if (native && typeof android.saveDownload === "function") {
+        const compatible = LIVE_BASE + "pdf/per-shkarkim/" + pdf.slice(4);
+        try {
+          const copy = await datedPdfBlob(compatible, ctl.signal, 24 * 1024 * 1024);
+          const text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(await copy.arrayBuffer());
+          if (!/%%EOF\s*$/.test(text.slice(-512))) throw new Error("pdf-end");
+          // Filename, MIME, folder; the native bridge displays success or failure.
+          android.saveDownload(text, name, "application/pdf", "");
+          return;
+        } catch (err) {
+          // Nëse kopja për ruajtje direkte mungon, hape origjinalin te zgjedhësi.
+          if (ctl.signal.aborted || typeof android.shareFile !== "function") throw err;
+        }
+      }
       const blob = await datedPdfBlob(url, ctl.signal);
       if (native) {
-        // APK 4.1.2: saveFile writes only gallery media; shareFile hands the original
-        // bytes to Android as a document. The receiver, not this app, confirms saving.
         android.shareFile(await auB64(blob), "application/pdf", name, "");
         toast("Zgjidh ku ta ruash PDF-në.");
       } else {
@@ -19733,6 +19748,12 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
     if (!root) return;
     ctx = ctx || {};
     root.classList.add("svc-root");
+    // Fjalia pas Aliluia-s nis në rresht më vete, në çdo shërbesë.
+    $$("p", root).forEach((p) => {
+      if (!/shpresa jon[ëe]/i.test(p.textContent || "")) return;
+      const html = svcRefrainLine(p.innerHTML);
+      if (html !== p.innerHTML) p.innerHTML = html;
+    });
     // (1) shënimet
     $$(".blk-rubric, p.rub, .svc-note", root).forEach((el) => {
       if (el.closest(".lit-var, .lit-read, .okto, .okto-st")) return;
