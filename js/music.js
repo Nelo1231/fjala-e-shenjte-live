@@ -112,7 +112,7 @@
       if (H && H.load) {
         Promise.all([H.load("himnet").catch(() => null), H.load("kategorite").catch(() => null), H.load("himnet_autori").catch(() => null)]).then(([h, k, a]) => {
           // himnet që autori shton ose heq te data/himnet_e_mia.txt (GitHub)
-          const mine = ((a && a.videos) || []).filter((v) => v && /^[\w-]{11}$/.test(v.id || "") && v.t && STATIONS[v.l]), off = new Set(((a && a.hiq) || []).concat(mine.map((v) => v.id)));
+          const mine = ((a && a.videos) || []).filter((v) => v && /^[\w-]{11}$/.test(v.id || "") && v.t && STATIONS[v.l] && shqipOK(v)), off = new Set(((a && a.hiq) || []).concat(mine.map((v) => v.id)));
           catalog = enrich(mine.concat(((h && h.videos) || (window.FS_DATA.himnet && window.FS_DATA.himnet.videos) || []).concat(katMusic(k)).filter((v) => !off.has(v.id))));
           res(catalog);
         }, done);
@@ -152,8 +152,10 @@
     ["krishtlindje", /Christmas|Nativity of (?:Christ|our Lord|the Lord)|Augustus Reigned|Circumcision|Χριστούγεννα|Χριστουγ|Nașterea Domnului|Рождество Христово|Krishtlindj|ქრისტეშობ|საშობაო|შობის|შობამან|ალილო|ميلاد/i],
     ["triodi", /Let My Prayer Arise|Κατευθυνθήτω|Mary of Egypt|\bLent\b|Postul Mare|Великого поста|Τριώδιο|დიდმარხვ|მონანიების|Penitential|الصوم الكبير/i],
   ];
+  // Shqip: pranohen vetëm regjistrimet bizantine të Korit Shën Joan Kukuzeli.
+  const shqipOK = (v) => v.l !== "sq" || (v.c === "Kori Bizantin Shën Joan Kukuzeli" && v.b === 1);
   function enrich(list) {
-    return list.filter((v) => !NOT_HYMN.test(v.t || "")).map((v) => {
+    return list.filter((v) => v && shqipOK(v) && !NOT_HYMN.test(v.t || "")).map((v) => {
       if (v.tone && v.p) return v;
       const o = Object.assign({}, v), t = v.t || "";
       if (!o.tone) { const k = toneOf(t); if (k) o.tone = k; }
@@ -190,7 +192,7 @@
     queue = null; qEmit(); return null;
   }
   function playList(list, start, opts) {
-    const L = (list || []).filter((v) => v && v.id && !bad.has(v.id));
+    const L = (list || []).filter((v) => v && v.id && shqipOK(v) && !bad.has(v.id));
     if (!L.length) return;
     const at = start == null ? -1 : L.indexOf((list || [])[start]);
     queue = { list: L, i: -1, shuffle: !!(opts && opts.shuffle), order: [] };
@@ -322,7 +324,8 @@
       }
     }
     history.splice(0, Math.ceil(history.length / 2)); saveHist();   // u dëgjuan pothuaj të gjitha: lirohen më të vjetrat
-    return (catalog || [])[rand((catalog || []).length)] || null;
+    const fallback = state.mode === "sq" ? (catalog || []).filter((v) => v.l === "sq" && !bad.has(v.id)) : (catalog || []);
+    return fallback[rand(fallback.length)] || null;
   }
 
   function playVideo(v) {

@@ -255,26 +255,10 @@
 "b": 1
 },
 {
-"id": "LQaHDvPVq38",
-"t": "'Άξιον εστίν' Γρηγορίου Πρωτοψάλτου, ΄Ηχος Β΄- Χορός Ψαλτών \"Άγιος Ιωάννης ο Κουκουζέλης\"",
-"l": "sq",
-"tone": 2,
-"c": "Tropos Byzantine Choir",
-"b": 1
-},
-{
 "id": "9BAqfkz1grE",
 "t": "Aliluari i Ungjillit, Komp.nga Simon Karas T.T.1. Psal Kori bizantin i psaltëve \"Shën Joan Kukuzeli\"",
 "l": "sq",
 "c": "Kori Bizantin Shën Joan Kukuzeli",
-"b": 1
-},
-{
-"id": "PcBkDy8iZ54",
-"t": "\"Të meriton\" melodi me spathi, Ting.4.Baz.komp Krisanth Theodhosopulos Psal: Kryepsalt Theodhor Peci",
-"l": "sq",
-"tone": 4,
-"c": "Divna Ljubojević · Melodi",
 "b": 1
 },
 {
@@ -2639,13 +2623,6 @@
 "b": 1
 },
 {
-"id": "qQWwD3EaaOE",
-"t": "\"Të meriton\" e Patriarkanës Jakov Nafplioti. Psal live kori bizantin i psaltëve \"shën Joan Kukuzeli\"",
-"l": "sq",
-"c": "Iakovos Nafpliotis",
-"b": 1
-},
-{
 "id": "6mlqVsqsYd8",
 "t": "\"Të meriton\" Kompozuar nga Theodhor Peci. Psal live Kori bizantin i psaltëve \"Shën Joan Kukuzeli\"",
 "l": "sq",
@@ -2709,13 +2686,6 @@
 "b": 1
 },
 {
-"id": "Zv0vbt1jfYE",
-"t": "\"Te meriton\" e Jakov Nafpliotit  Psal: Theodhor Peci me psaltët e mitropolisë se Korçës",
-"l": "sq",
-"c": "Iakovos Nafpliotis",
-"b": 1
-},
-{
 "id": "s7Updyc8aGI",
 "t": "\"Të meriton\" e Patriarkanës psalur live në Tingull të Parë.",
 "l": "sq",
@@ -2758,13 +2728,6 @@
 "b": 1
 },
 {
-"id": "FoxFu33avZI",
-"t": "#1 Καθαρισμός Νεφρών από ΟΥΡΙΚΟ ΟΞΥ & Ουρική Αρθρίτιδα (Διατροφή + Συμπτώματα)",
-"l": "sq",
-"c": "Rogmes",
-"b": 1
-},
-{
 "id": "TvaK7V8kSqs",
 "t": "\"Të meriton me të vërtetë, të të lumërojmë ty Hyjlindësen\" nga Bari i Italisë",
 "l": "sq",
@@ -2804,13 +2767,6 @@
 "t": "\"Të meriton me të vërtetë\" në Tingull të Parë, kompozuar nga Nektar Vllahu.",
 "l": "sq",
 "c": "Kori Bizantin Shën Joan Kukuzeli",
-"b": 1
-},
-{
-"id": "Pdb_CR7OrfY",
-"t": "\"Të meriton me të vërtetë\" në Tingull të Katërt, melodi me spáthi, komp. nga Krisanth Theodhosopulos",
-"l": "sq",
-"c": "Divna Ljubojević · Melodi",
 "b": 1
 },
 {
@@ -2863,52 +2819,10 @@
 "b": 1
 },
 {
-"id": "aXr_Z9Xe5nU",
-"t": "2ο Σεμινάριο Συλλόγου Ιεροψαλτών Θηβών, με θέμα \"Αποστολικό ανάγνωσμα\"",
-"l": "sq",
-"c": "ΑΝΤΩΝΗΣ ΤΣΑΡΟΥΧΑΣ",
-"b": 1
-},
-{
-"id": "rjCkda3cVWg",
-"t": "Νέα Εισήγηση \"Εκ των αγράφων της Ψαλτικής του Θρασυβούλου Στανίτσα\"",
-"l": "sq",
-"c": "Thrasyvoulos Stanitsas",
-"b": 1
-},
-{
-"id": "pisyE1i1_XM",
-"t": "ΕΕΜΘ - 10.02.2021 - 35η Διαδικτυακὴ Σύναξη",
-"l": "sq",
-"c": "ΕΕΜΘ ΧΟΡΟΣ",
-"b": 1
-},
-{
-"id": "jn1ysnvUP9g",
-"t": "ΕΕΜΘ - 17.02.2022 - 36η Διαδικτυακὴ Σύναξη",
-"l": "sq",
-"c": "ΕΕΜΘ ΧΟΡΟΣ",
-"b": 1
-},
-{
-"id": "FWMu7rGaUw0",
-"t": "ΕΕΜΘ - 03.03.2022 - 38η Διαδικτυακή σύναξη",
-"l": "sq",
-"c": "ΕΕΜΘ ΧΟΡΟΣ",
-"b": 1
-},
-{
 "id": "9EP6YX0e0lU",
 "t": "\"Kryqit tënd po i falemi, o Krisht\" i Hierores T.2. Psalin: Theodhor Peci & Vishenso Bushi",
 "l": "sq",
 "c": "Kori Bizantin Shën Joan Kukuzeli",
-"b": 1
-},
-{
-"id": "ds8HJKUN3Zo",
-"t": "ΕΚΠΟΜΠΗ ΓΙΑ ΤΗΝ ΒΥΖΑΝΤΙΝΗ ΜΟΥΣΙΚΗ( κα.ΠΟΛΕΖΕ)",
-"l": "sq",
-"c": "ΓΙΩΡΓΟΣ ΛΕΜΟΝΟΠΟΥΛΟΣ",
 "b": 1
 },
 {
@@ -12497,60 +12411,6 @@
 "b": 1
 },
 {
-"id": "4woybQ8V4mQ",
-"t": "“Të himnojmë, të bekojmë” tingulli tërthor IV",
-"l": "sq",
-"x": 1,
-"tone": 8,
-"c": "RADIO NGJALLJA",
-"b": 1
-},
-{
-"id": "rGirxybQ4RY",
-"t": "Albanian orthodox chant - Christ is risen",
-"l": "sq",
-"x": 1,
-"p": "pashka",
-"c": "Illyricum Sacrum",
-"b": 1
-},
-{
-"id": "yc7gBM31cOA",
-"t": "Christ is Risen with Verses",
-"l": "sq",
-"x": 1,
-"p": "pashka",
-"c": "Dormition Greek Orthodox Church Vermont",
-"b": 1
-},
-{
-"id": "cYrxJOuGOBs",
-"t": "Sacred Liturgy Music – Christ Is Risen (Krishti u Ngjall) Orthodox Hymn",
-"l": "sq",
-"x": 1,
-"p": "pashka",
-"c": "BIBLEIT",
-"b": 1
-},
-{
-"id": "N3RpTM7yh0M",
-"t": "Krishti u Ngjall! Kryepeshkopi i Shqipërisë Fortlumturia e Tij +Anastasi Katedralja Orthodokse, 2017",
-"l": "sq",
-"x": 1,
-"p": "pashka",
-"c": "Anastasi Caca",
-"b": 1
-},
-{
-"id": "d8V0OnPrSxY",
-"t": "Hristos A Inviat - Christ Is Risen",
-"l": "sq",
-"x": 1,
-"p": "pashka",
-"c": "orthodoxnet",
-"b": 1
-},
-{
 "id": "4_RUUeZMgak",
 "t": "4. Bekimtoret e përmortshme...Shërbesa e Varrimit.",
 "l": "sq",
@@ -12583,67 +12443,11 @@
 "b": 1
 },
 {
-"id": "FE18zymiAN4",
-"t": "\"Himni i Kasianise\" - Psal Kori Bizantin \"Shen Joan Kukuzeli\"",
-"l": "sq",
-"x": 1,
-"c": "RADIO NGJALLJA",
-"b": 1
-},
-{
-"id": "o5QumS7bFQY",
-"t": "Lavdëroni Zotin...Muzikë bizantine shqip. Psalm 135",
-"l": "sq",
-"x": 1,
-"c": "Illyricum Sacrum",
-"b": 1
-},
-{
 "id": "hLAcpn8pdQk",
 "t": "Himne Ngjallësore në Tingull të Parë-Provë Korale viti 2013, në Shkollën e Muzikës Bizantine Tiranë.",
 "l": "sq",
 "x": 1,
 "c": "Kori Bizantin Shën Joan Kukuzeli",
-"b": 1
-},
-{
-"id": "vEX34D9juCE",
-"t": "Himni i Zotit",
-"l": "sq",
-"x": 1,
-"c": "Orthodhoks",
-"b": 1
-},
-{
-"id": "5tKCH4CSro8",
-"t": "Tiranë - Mbrëmje me muzikë bizantine_part_5",
-"l": "sq",
-"x": 1,
-"c": "albaniaorthodoxy",
-"b": 1
-},
-{
-"id": "kiFEtwZ9qcw",
-"t": "21 nëntor - Hyrja e Hyjlindëses Mari në Tempull",
-"l": "sq",
-"x": 1,
-"c": "Kisha Orthodhokse Autoqefale e Shqipërisë",
-"b": 1
-},
-{
-"id": "m1L1xBRrCM8",
-"t": "Ndenjësoret e së Mërkurës së Madhe. Psal Kori bizantin i psaltëve \"Shën Joan Kukuzeli\" 11 Prill 2023",
-"l": "sq",
-"x": 1,
-"c": "RADIO NGJALLJA",
-"b": 1
-},
-{
-"id": "rMCf-Fe1sGc",
-"t": "HIMNE DHE TROPARE TE SE KREMTES SE IPAPANDISE",
-"l": "sq",
-"x": 1,
-"c": "RADIO NGJALLJA",
 "b": 1
 },
 {
@@ -12655,67 +12459,11 @@
 "b": 1
 },
 {
-"id": "UGnzosDGPZU",
-"t": "Agni Parthene in Albanian | O zonjë Virgjëreshë e kulluar",
-"l": "sq",
-"x": 1,
-"c": "Drita Orthodhokse",
-"b": 1
-},
-{
-"id": "tYRC6eDCwdo",
-"t": "\"Bekimtoret e Ngjalljes\" -Kori bizantin i psaltëve \" shën Joan Kukuzeli \"",
-"l": "sq",
-"x": 1,
-"c": "Theodhor Peci",
-"b": 1
-},
-{
-"id": "nlt4FrwZCUA",
-"t": "Albanian Byzantine Hymn - \"Zoti është bashkë me ne\"",
-"l": "sq",
-"x": 1,
-"c": "The Ancient Light",
-"b": 1
-},
-{
 "id": "x1QcPdFbkBs",
 "t": "\"Tani fuqitë\" T.1 Komp. Konstandin Protopsalti. Psal Kryepsalt Theodhor Peci",
 "l": "sq",
 "x": 1,
 "c": "Kori Bizantin Shën Joan Kukuzeli",
-"b": 1
-},
-{
-"id": "70CuwitorMc",
-"t": "Himne të së Premtes së Madhe",
-"l": "sq",
-"x": 1,
-"c": "Illyricum Sacrum",
-"b": 1
-},
-{
-"id": "-lruxA8Sg-s",
-"t": "\"Ndenjesoret e te Merkures se Madhe\"",
-"l": "sq",
-"x": 1,
-"c": "RADIO NGJALLJA",
-"b": 1
-},
-{
-"id": "YThB0vK-rYA",
-"t": "\"Ndenjesoret e te Henes se madhe\"",
-"l": "sq",
-"x": 1,
-"c": "RADIO NGJALLJA",
-"b": 1
-},
-{
-"id": "NZzIaYpx3_4",
-"t": "\"Lavdia e Pasvargjeve\" te se Martes se Madhe",
-"l": "sq",
-"x": 1,
-"c": "RADIO NGJALLJA",
 "b": 1
 },
 {
@@ -12727,66 +12475,11 @@
 "b": 1
 },
 {
-"id": "_6el6URJM3U",
-"t": "Interpretim muzikor: Kori bizantin i psaltëve \"Shën Joan Kukuzeli\", Drejtues: z. Theodhor Peci",
-"l": "sq",
-"x": 1,
-"c": "RADIO NGJALLJA",
-"b": 1
-},
-{
 "id": "KWhPg2skemc",
 "t": "«Të Meriton...» | Tropar Hyjlindësor në Tingull të Dytë, kompozuar nga Theodhor Peci",
 "l": "sq",
 "x": 1,
 "c": "Kori Bizantin Shën Joan Kukuzeli",
-"b": 1
-},
-{
-"id": "gI8vVZ90l_Y",
-"t": "Na gëzo, o Zot | Psalmi 90 – Këngë Adhurimi Shqip",
-"l": "sq",
-"x": 1,
-"c": "Gjeje Jetën",
-"b": 1
-},
-{
-"id": "2QmGbsRFxIk",
-"t": "The Great Doxology in Albanian",
-"l": "sq",
-"x": 1,
-"c": "Illyricum Sacrum",
-"b": 1
-},
-{
-"id": "qQa8fxjQOlo",
-"t": "Byzantine Chant Albanian-Agni Parthene",
-"l": "sq",
-"x": 1,
-"c": "Regi Albaniae",
-"b": 1
-},
-{
-"id": "961ihcx4PoQ",
-"t": "Chant of the Georgian priest in Aramaic language, 50th psalm",
-"l": "sq",
-"x": 1,
-"c": "Badri Nozadze",
-"b": 1
-},
-{
-"id": "L3V-NoX0u6c",
-"t": "Agni Parthene - عذراء يا أم الاله / Christiane Najjar",
-"l": "sq",
-"x": 1,
-"c": "Christiane Najjar"
-},
-{
-"id": "N_LI_5PN_9k",
-"t": "KABARNOS - Agni Parthene (Live Nicosia)",
-"l": "sq",
-"x": 1,
-"c": "Nikodimos Kabarnos",
 "b": 1
 },
 {
@@ -12798,42 +12491,11 @@
 "b": 1
 },
 {
-"id": "PvuLkxgv5Qg",
-"t": ",,Псалми 135“ - Macedonian Orthodox Chant [Psalm 135]",
-"l": "sq",
-"x": 1,
-"c": "Vardarian"
-},
-{
-"id": "zKtncn33PJI",
-"t": "Bless The Lord (Psalm 102) Ευλόγη ή Ψυχή μού (πσαλμός 102) Pl. 4th",
-"l": "sq",
-"x": 1,
-"c": "vagos2006",
-"b": 1
-},
-{
 "id": "JUbOQkzhQwg",
 "t": "Himni Kerubik i së Shtunës së Madhe \"Le të heshtë\" (T.T.I)",
 "l": "sq",
 "x": 1,
 "c": "Kori Bizantin Shën Joan Kukuzeli",
-"b": 1
-},
-{
-"id": "LV04Ss5FiX0",
-"t": "PSALMI 6 Thirrje në ndihmë në vështirësi",
-"l": "sq",
-"x": 1,
-"c": "Padre Dario RCJ Rossetti",
-"b": 1
-},
-{
-"id": "8wMx8oNTAAo",
-"t": "Psalmi 10 // Ti sheh shqetësimin e dhimbjen",
-"l": "sq",
-"x": 1,
-"c": "Vatra Biblike",
 "b": 1
 },
 {
@@ -12853,27 +12515,11 @@
 "b": 1
 },
 {
-"id": "dckTYwsbu4E",
-"t": "Kori Bizantin Shën Joan Kukuzeli - Katedralja \"Ngjallja e Krishtit\" Tiranë, 24 Qershor 2020",
-"l": "sq",
-"x": 1,
-"c": "RADIO NGJALLJA",
-"b": 1
-},
-{
 "id": "98VQblGgdSE",
 "t": "Vajtimet e Përmbivarrëshme",
 "l": "sq",
 "x": 1,
 "c": "Kori Bizantin Shën Joan Kukuzeli",
-"b": 1
-},
-{
-"id": "KFOXyrWk_Fk",
-"t": "Pse është bukur të lutemi me psalmet?",
-"l": "sq",
-"x": 1,
-"c": "sterbeqi sterbeq",
 "b": 1
 },
 {
@@ -19650,83 +19296,11 @@
 "b": 1
 },
 {
-"id": "AN7a8e1UWGQ",
-"t": "Himn kushtuar Virgjëreshës Mari-Albanian orthodox chant",
-"l": "sq",
-"x": 1,
-"c": "Illyricum Sacrum",
-"b": 1
-},
-{
-"id": "nHta8pslbd8",
-"t": "Muzikë Bizantine Shqip - \"Çdo frymë\" - Theodhor Peci",
-"l": "sq",
-"x": 1,
-"c": "Joan Qako",
-"b": 1
-},
-{
-"id": "O5c-NCSl7XA",
-"t": "Koncert Bizantin - part 2, Krishtlindje 2008, Kisha Ortodokse Shqiperise",
-"l": "sq",
-"x": 1,
-"c": "Kisha Ortodokse",
-"b": 1
-},
-{
 "id": "g2gxu0QmF_M",
 "t": "Muzikë Bizantine Shqip - \"Zoti është bashkë me ne\" - Himn i Pasdarkës së Madhe",
 "l": "sq",
 "x": 1,
 "c": "Kori Bizantin Shën Joan Kukuzeli",
-"b": 1
-},
-{
-"id": "z1qHiIqruLQ",
-"t": "Tre Jerarkët Psalme Bizantine 30 1 2016",
-"l": "sq",
-"x": 1,
-"c": "Mitropolia e Shenjtë Korçë",
-"b": 1
-},
-{
-"id": "1O2_L78fp7M",
-"t": "Albanian Orthodox Chant - Muzikë Bizantine në Shqip",
-"l": "sq",
-"x": 1,
-"c": "Ortodoksia Shqipëtare",
-"b": 1
-},
-{
-"id": "DtTJ2smhndQ",
-"t": "Kori bizantin i psaltëve \"Shën Joan Kukuzeli\" në Festivalin e Muzikës Religjioze \"Music Edict\" Nish",
-"l": "sq",
-"x": 1,
-"c": "RADIO NGJALLJA",
-"b": 1
-},
-{
-"id": "oGebDqna_Uw",
-"t": "\" HIMNI I BESIMIT ORTHODHOKS \"",
-"l": "sq",
-"x": 1,
-"c": "Spiro Katundi",
-"b": 1
-},
-{
-"id": "MHlxc8jg4Oo",
-"t": "Tiranë Mbrëmje me muzikë bizantine part 1",
-"l": "sq",
-"x": 1,
-"c": "albaniaorthodoxy",
-"b": 1
-},
-{
-"id": "2KgTwTgG7ew",
-"t": "Gezohu,Virgjereshe Hirplote!!!Psalt murgu Aleksi.",
-"l": "sq",
-"x": 1,
-"c": "apantaortodoxias1",
 "b": 1
 },
 {
@@ -22334,43 +21908,11 @@
 "b": 1
 },
 {
-"id": "h9STBOSxGrI",
-"t": "Muzike bizantine shqip",
-"l": "sq",
-"x": 1,
-"c": "Illyricum Sacrum",
-"b": 1
-},
-{
-"id": "IpZWyrQrmuQ",
-"t": "Koncert Bizantin - part 10, Krishtlindje 2008, Kisha Ortodokse Shqiperise",
-"l": "sq",
-"x": 1,
-"c": "Kisha Ortodokse",
-"b": 1
-},
-{
 "id": "mVefyUWSiaM",
 "t": "Muzikë Bizantine Shqip - Vajtimet e Përmbivarrëshme (tre stancat)",
 "l": "sq",
 "x": 1,
 "c": "Kori Bizantin Shën Joan Kukuzeli",
-"b": 1
-},
-{
-"id": "bzXAJ8kFuHY",
-"t": "Pjesë nga Himni Akathist në Mitropolinë e Shenjtë Korçë 16 4 2015",
-"l": "sq",
-"x": 1,
-"c": "Mitropolia e Shenjtë Korçë",
-"b": 1
-},
-{
-"id": "fWVW2y7QNvQ",
-"t": "Tiranë - Mbrëmje me muzikë bizantine_part_3",
-"l": "sq",
-"x": 1,
-"c": "albaniaorthodoxy",
 "b": 1
 },
 {
@@ -23061,35 +22603,11 @@
 "b": 1
 },
 {
-"id": "8NXcTF7zwVc",
-"t": "Kori ortodoks rus në Katedralen \"Ngjallja e Krishtit\", Tiranë",
-"l": "sq",
-"x": 1,
-"c": "Illyricum Sacrum",
-"b": 1
-},
-{
-"id": "XBHffNByhbM",
-"t": "Koncert Bizantin - part 6, Krishtlindje 2008, Kisha Ortodokse Shqiperise",
-"l": "sq",
-"x": 1,
-"c": "Kisha Ortodokse",
-"b": 1
-},
-{
 "id": "o5bQUnvb_a8",
 "t": "Himni i Akademisë Teologjike \"Ngjallja e Krishtit\" shën Vlash, Durrës",
 "l": "sq",
 "x": 1,
 "c": "Kori Bizantin Shën Joan Kukuzeli",
-"b": 1
-},
-{
-"id": "VquJhE4ppbQ",
-"t": "\"Aliluia, Ja se ku vjen Dhëndëri\" Psal kori bizantin i psaltëve \"Shën Joan Kukuzeli\". 11 Prill 2023",
-"l": "sq",
-"x": 1,
-"c": "RADIO NGJALLJA",
 "b": 1
 },
 {
@@ -23339,27 +22857,11 @@
 "c": "Хор Св. Наум Охридски"
 },
 {
-"id": "SGtfEABi_Ww",
-"t": "Koncert Bizantin - part 4, Krishtlindje 2008, Kisha Ortodokse Shqiperise",
-"l": "sq",
-"x": 1,
-"c": "Kisha Ortodokse",
-"b": 1
-},
-{
 "id": "4BY_pxkTypY",
 "t": "Madhështimet e Hyjlindëses - Paraqitja e Zotit Krisht në Tempull, psal. Theodhor Peci.wmv",
 "l": "sq",
 "x": 1,
 "c": "Kori Bizantin Shën Joan Kukuzeli",
-"b": 1
-},
-{
-"id": "FrjYB5ILy2w",
-"t": "Kori bizantin i psaltëve \"Shën Joan Kukuzeli\". Drejtues: z. Theodhor Peci",
-"l": "sq",
-"x": 1,
-"c": "RADIO NGJALLJA",
 "b": 1
 },
 {
@@ -23594,27 +23096,11 @@
 "c": "Хор Св. Наум Охридски"
 },
 {
-"id": "tBiivUmaqFQ",
-"t": "Koncert Bizantin - part 12, Krishtlindje 2008, Kisha Ortodokse Shqiperise",
-"l": "sq",
-"x": 1,
-"c": "Kisha Ortodokse",
-"b": 1
-},
-{
 "id": "1jab8Plo_UI",
 "t": "Muzikë Bizantine Shqip - Himni Kerubik i së Shtunës së Madhe - psal: Theodhor Peci.wmv",
 "l": "sq",
 "x": 1,
 "c": "Kori Bizantin Shën Joan Kukuzeli",
-"b": 1
-},
-{
-"id": "0nPYyrHqUQI",
-"t": "Këngë shekujsh, zë i sotëm: Muzika Bizantine në Shqipëri",
-"l": "sq",
-"x": 1,
-"c": "RADIO NGJALLJA",
 "b": 1
 },
 {
@@ -23816,14 +23302,6 @@
 "c": "Хор Св. Наум Охридски"
 },
 {
-"id": "h79jhKHkFlU",
-"t": "Koncert Bizantin - part 13, Krishtlindje 2008, Kisha Ortodokse Shqiperise",
-"l": "sq",
-"x": 1,
-"c": "Kisha Ortodokse",
-"b": 1
-},
-{
 "id": "o3tKKN8ppC4",
 "t": "Përlëshorja e Theofanisë në disa gjuhë - Troparion of the Theophany in different languages",
 "l": "sq",
@@ -23925,14 +23403,6 @@
 "l": "mk",
 "x": 1,
 "c": "Хор Св. Наум Охридски",
-"b": 1
-},
-{
-"id": "y_mHeZEB-9g",
-"t": "Koncert Bizantin - part 17, Krishtlindje 2008, Kisha Ortodokse Shqiperise",
-"l": "sq",
-"x": 1,
-"c": "Kisha Ortodokse",
 "b": 1
 },
 {
@@ -24039,14 +23509,6 @@
 "c": "Хор Св. Наум Охридски"
 },
 {
-"id": "34zmFZHGfto",
-"t": "Koncert Bizantin - part 5, Krishtlindje 2008, Kisha Ortodokse Shqiperise",
-"l": "sq",
-"x": 1,
-"c": "Kisha Ortodokse",
-"b": 1
-},
-{
 "id": "TYuShee0A0k",
 "t": "Muzikë Bizantine Shqip - \"Lumurimet\" - Psal: Kori Bizantin \"shën Joan Kukuzeli\"",
 "l": "sq",
@@ -24150,14 +23612,6 @@
 "c": "Хор Св. Наум Охридски"
 },
 {
-"id": "ykZf5SgWpYI",
-"t": "Koncert Bizantin - part 11, Krishtlindje 2008, Kisha Ortodokse Shqiperise",
-"l": "sq",
-"x": 1,
-"c": "Kisha Ortodokse",
-"b": 1
-},
-{
 "id": "utgyhb4g5pA",
 "t": "Muzikë Bizantine Shqip - Gëzohu o Hirplotë - Psal: Theodhor Peci.wmv",
 "l": "sq",
@@ -24238,14 +23692,6 @@
 "b": 1
 },
 {
-"id": "P51anK53rJc",
-"t": "Koncert Bizantin - part 15, Krishtlindje 2008, Kisha Ortodokse Shqiperise",
-"l": "sq",
-"x": 1,
-"c": "Kisha Ortodokse",
-"b": 1
-},
-{
 "id": "ovAcT-ysuLY",
 "t": "Kanoni lutjesor-Paraklisi i Vogël i Hyjlindëses",
 "l": "sq",
@@ -24307,14 +23753,6 @@
 "l": "el",
 "x": 1,
 "c": "Nikodimos Kabarnos",
-"b": 1
-},
-{
-"id": "ll6KUUU8lKM",
-"t": "Koncert Bizantin - part 9, Krishtlindje 2008, Kisha Ortodokse Shqiperise",
-"l": "sq",
-"x": 1,
-"c": "Kisha Ortodokse",
 "b": 1
 },
 {
