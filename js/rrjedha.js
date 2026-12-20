@@ -327,7 +327,9 @@
       + '<div class="rr-isl-tabs" role="tablist" aria-label="Kreu"><i class="rr-isl-ind" aria-hidden="true"></i></div>'
       + '<button class="rr-isl-radio" type="button" aria-label="Radio Ngjallja · dëgjo live" aria-pressed="false"><svg aria-hidden="true" focusable="false"><use href="#i-radio"></use></svg><i aria-hidden="true"></i></button>';
     const $ = (s) => root.querySelector(s);
+    // flluska e kthimit rri gjithmonë në cepin lart majtas: jashtë ishullit (që nuk zhduket kur ishulli zbehet gjatë lëvizjes)
     const bw = $(".rr-isl-bw"), neck = $(".rr-isl-neck"), bk = $(".rr-isl-back"), L = $(".rr-isl-l"), M = $(".rr-isl-m"), Rt = $(".rr-isl-r");
+    document.body.appendChild(bw);   // jashtë ishullit: referencat u morën më lart
     const tx = $(".rr-isl-t"), tabsEl = $(".rr-isl-tabs"), ind = $(".rr-isl-ind"), radio = $(".rr-isl-radio");
     const st = { on: false, mode: "", w: 0, c: 0, title: "", back: false, m: null, mb: null, ma: null };
     let mounted = false;
@@ -423,7 +425,7 @@
       if (st.back === on) return;
       st.back = on;
       bk.tabIndex = on ? 0 : -1; bk.setAttribute("aria-hidden", on ? "false" : "true");
-      root.classList.toggle("rr-isl-hasback", on);
+      root.classList.toggle("rr-isl-hasback", on); document.documentElement.classList.toggle("rr-hasback", on);
       const S0 = st.mb ? seek(st.mb) : null;
       cancel(st.mb); st.mb = null;
       if (still() || lite()) return;
