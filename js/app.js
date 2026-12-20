@@ -17864,9 +17864,13 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       if (b.kind === "heading") return `<h3 class="sd-section${b.text === "Ndenjësoret" ? " sd-seats" : ""}">${escO(b.text)}</h3>`;
       if (b.kind === "sub") return `<h4 class="sd-sub${/^Pas stihologjisë së /u.test(b.text) ? " sd-seat" : ""}">${escO(b.text)}</h4>`;
       let t = fmt(b.text);
-      if (b.kind === "hymn" && /^[A-ZÇË]/.test(b.text)) {
-        const len = DATED_DIGRAPHS.has(b.text.slice(0, 2).toUpperCase()) ? 2 : 1;
-        t = `<span class="sd-initial">${escO(b.text.slice(0, len))}</span>` + fmt(b.text.slice(len));
+      if (b.kind === "hymn" || (!b.role && (youthVerse(b.text) || /^Ejani t[’']i falemi/iu.test(b.text)))) {
+        const m = /^[\s«“„'"(\[]*[A-ZÇË]/u.exec(b.text);
+        if (m) {
+          const at = m[0].length - 1;
+          const len = DATED_DIGRAPHS.has(b.text.slice(at, at + 2).toUpperCase()) ? 2 : 1;
+          t = fmt(b.text.slice(0, at)) + `<span class="sd-initial">${escO(b.text.slice(at, at + len))}</span>` + fmt(b.text.slice(at + len));
+        }
       }
       const role = typeof b.role === "string" ? `<strong class="sd-role">${escO(b.role)}:</strong> ` : "";
       const refs = Array.isArray(b.refs) ? b.refs.map((ref) => ` <em class="sd-note">(${escO(ref)})</em>`).join("") : "";
@@ -20205,10 +20209,19 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
         el.classList.add("okto-sub");
       });
       $$("p", root).forEach((p) => {
-        if (!/^Vargu?:?\s*Q[ëe] prej rinis[ëe]/iu.test((p.textContent || "").trim())) return;
+        const text = (p.textContent || "").trim();
+        if (!/^\s*(?:Vargu?:?\s*)?Q[ëe] prej rinis[ëe]/iu.test(text) || p.querySelector(".sd-initial")) return;
         const label = p.querySelector("b:first-child,strong:first-child,.vlab:first-child,.who:first-child");
         if (label && /^Vargu?:?$/iu.test(label.textContent.trim())) label.remove();
         else if (p.firstChild?.nodeType === 3) p.firstChild.textContent = p.firstChild.textContent.replace(/^\s*Vargu?:?\s*/iu, "");
+        const g = document.createTreeWalker(p, NodeFilter.SHOW_TEXT); let n;
+        while ((n = g.nextNode()) && !n.textContent.trim()) {}
+        const q = n && /^\s*Q/u.exec(n.textContent);
+        if (!q) return;
+        const tail = n.splitText(q[0].length - 1);
+        const letter = document.createElement("span");
+        letter.className = "sd-initial"; letter.style.cssText = "color:var(--sd-red,#d94a55);font-size:1.14em;font-weight:700";
+        letter.textContent = tail.textContent[0]; tail.textContent = tail.textContent.slice(1); tail.before(letter);
       });
     }
     // Fjalia pas Aliluia-s nis në rresht më vete, në çdo shërbesë.
