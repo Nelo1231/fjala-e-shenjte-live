@@ -83,7 +83,20 @@
     width:1.55rem
   }
 }
+/* shiritat anësorë shoqërojnë gjithë shërbesën: kokat lart e poshtë mbeten, mesi përsëritet (6 periudha × 304 px, pa tegel) */
+.sd-sheet .sd-reading {--sd-sw:8px}
+@container (min-width:42rem) {.sd-sheet .sd-reading {--sd-sw:1.55rem}}
+.sd-sheet .sd-reading > .sd-mark:is(.sd-art-majtas,.sd-art-djathtas) {display:none}
+.sd-sheet .sd-reading:has(> .sd-art-majtas)::before,
+.sd-sheet .sd-reading:has(> .sd-art-djathtas)::after {
+  content:"";position:absolute;top:0;bottom:0;width:var(--sd-sw);box-sizing:border-box;pointer-events:none;
+  border-style:solid;border-width:calc(var(--sd-sw) * 104 / 86) 0;border-image-slice:104 0 fill;
+  border-image-width:calc(var(--sd-sw) * 104 / 86) 0;border-image-repeat:stretch round
+}
+.sd-sheet .sd-reading:has(> .sd-art-majtas)::before {left:0;border-image-source:url("../img/sherbesa-zbukurime-majtas-7ac1712dd862.webp")}
+.sd-sheet .sd-reading:has(> .sd-art-djathtas)::after {right:0;border-image-source:url("../img/sherbesa-zbukurime-djathtas-0c941aea0cde.webp")}
 @media print {
+  .sd-sheet .sd-reading::before, .sd-sheet .sd-reading::after {display:none}
   .sd-sheet .sd-reading {padding-inline:0}
   .sd-sheet .sd-reading > .sd-mark:is(.sd-art-majtas,.sd-art-djathtas) {display:none}
 }
