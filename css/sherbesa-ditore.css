@@ -66,3 +66,24 @@
 .sd-variants a[aria-current="page"] {background:color-mix(in srgb,var(--sd-red),transparent 91%);color:var(--sd-red);font-weight:700;border-color:var(--sd-red)}
 .sd-variants a:focus-visible {outline:2px solid var(--sd-red);outline-offset:2px}
 @media print {.sd-variants {--sd-red:light-dark(#a81419,#ff9999);--sd-line:color-mix(in srgb,var(--sd-red),transparent 65%);display:none}}
+
+/* Original transparent ornaments, extracted from the service PDFs without their folio numbers. */
+.sun-body .verses > .sd-sheet.sd-decorated {container-type:inline-size}
+.sd-sheet .sd-mark.sd-art-krye {margin:0 auto clamp(.9rem,3vw,1.2rem)}
+.sd-sheet .sd-mark.sd-art-fund.sd-end {transform:none;margin:1.2rem auto 0}
+.sd-sheet .sd-reading {position:relative;padding-inline:11px}
+.sd-sheet .sd-reading > .sd-mark:is(.sd-art-majtas,.sd-art-djathtas) {
+  display:block;position:absolute;top:0;width:8px;height:auto;margin:0;pointer-events:none
+}
+.sd-sheet .sd-art-majtas {left:0}
+.sd-sheet .sd-art-djathtas {right:0}
+@container (min-width:42rem) {
+  .sd-sheet .sd-reading {padding-inline:2.4rem}
+  .sd-sheet .sd-reading > .sd-mark:is(.sd-art-majtas,.sd-art-djathtas) {
+    width:1.55rem
+  }
+}
+@media print {
+  .sd-sheet .sd-reading {padding-inline:0}
+  .sd-sheet .sd-reading > .sd-mark:is(.sd-art-majtas,.sd-art-djathtas) {display:none}
+}

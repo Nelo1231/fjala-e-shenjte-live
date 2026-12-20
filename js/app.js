@@ -17452,10 +17452,59 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
       return [{ kind: "heading", text: "Ndenjësoret" }, sub];
     });
   }
+  // Only the audited PDFs use these common original PDF ornaments. No arbitrary asset URLs.
+  const DATED_SERVICE_ART_PDFS = new Set([
+    "Mbremesore_31_Dhjetor_2026_Varianti_i_Zgjeruar.pdf",
+    "Mbremesorja_20_Dhjetor_2026.pdf",
+    "Mbremesorja_21_Dhjetor_2026.pdf",
+    "Mbremesorja_22_Dhjetor_2026_Shen_Naumi.pdf",
+    "Mbremesorja_23_Dhjetor_2026.pdf",
+    "Mbremesorja_25_Dhjetor_2026.pdf",
+    "Mbremesorja_26_Dhjetor_2026.pdf",
+    "Mbremesorja_27_Dhjetor_2026.pdf",
+    "Mbremesorja_28_Dhjetor_2026.pdf",
+    "Mbremesorja_29_Dhjetor_2026.pdf",
+    "Mbremesorja_30_Dhjetor_2026.pdf",
+    "Mbremesorja_31_Dhjetor_2026.pdf",
+    "Mbremesorja_dhe_Liturgjia_e_Shen_Vasilit_24_Dhjetor_2026.pdf",
+    "Mbremesorja_dhe_Liturgjia_e_Shen_Vasilit_24_Dhjetor_2026_Tete_Leximet.pdf",
+    "Mengjesore_25_Dhjetor_2026_Rendi_i_Zgjeruar.pdf",
+    "Mengjesorja_21_Dhjetor_2026.pdf",
+    "Mengjesorja_22_Dhjetor_2026.pdf",
+    "Mengjesorja_23_Dhjetor_2026_Shen_Naumi.pdf",
+    "Mengjesorja_24_Dhjetor_2026.pdf",
+    "Mengjesorja_25_Dhjetor_2026.pdf",
+    "Mengjesorja_26_Dhjetor_2026.pdf",
+    "Mengjesorja_27_Dhjetor_2026.pdf",
+    "Mengjesorja_28_Dhjetor_2026.pdf",
+    "Mengjesorja_29_Dhjetor_2026.pdf",
+    "Mengjesorja_30_Dhjetor_2026.pdf",
+    "Mengjesorja_31_Dhjetor_2026.pdf",
+    "Oret_e_Medha_24_Dhjetor_2026.pdf",
+  ]);
+  const DATED_SERVICE_ART = {"krye":["sherbesa-zbukurime-krye-61782881027a.webp",1364,122],"majtas":["sherbesa-zbukurime-majtas-7ac1712dd862.webp",86,2032],"djathtas":["sherbesa-zbukurime-djathtas-0c941aea0cde.webp",86,2032],"fund":["sherbesa-zbukurime-fund-1a16efde52d3.webp",1444,104]};
+  document.addEventListener("error", (event) => {
+    const art = event.target;
+    if (!(art instanceof HTMLImageElement) || !art.matches(".sd-decorated .sd-mark")) return;
+    const path = art.getAttribute("src") || "";
+    if ((location.host === "appassets.androidplatform.net" || location.protocol === "file:") &&
+        Object.values(DATED_SERVICE_ART).some(([name]) => path === "img/" + name)) {
+      art.src = LIVE_BASE + path;
+      return;
+    }
+    art.style.display = "none";
+  }, true);
+  function datedServiceArt(slot, end = false) {
+    const [name, w, h] = DATED_SERVICE_ART[slot];
+    return `<img class="sd-mark sd-art-${slot}${end ? " sd-end" : ""}" alt="" aria-hidden="true" src="img/${name}" width="${w}" height="${h}"${slot === "krye" ? "" : ' loading="lazy"'} decoding="async">`;
+  }
   function datedServiceHtml(doc, weekdayMatins) {
     const pdf = typeof doc.pdf === "string" && DATED_PDF.test(doc.pdf) ? doc.pdf : "";
     const href = pdf && (location.host === "appassets.androidplatform.net" || location.protocol === "file:" ? LIVE_BASE + pdf : pdf);
     const mark = (end = "") => `<img class="sd-mark${end}" alt="" aria-hidden="true" src="img/sherbesa-sanguin-krye.webp" width="1105" height="159">`;
+    const exact = DATED_SERVICE_ART_PDFS.has(pdf.split("/").pop());
+    const startMark = exact ? datedServiceArt("krye") : mark();
+    const endMark = exact ? datedServiceArt("fund", true) : mark(" sd-end");
     const fmt = (s) => escO(s).replace(/\((dyzet|dy|tri|tre|\d+)\s*her[ëe]\s*\.?\s*\)/gi, (_, n) =>
       `<em class="sd-note">(${({dy: 2, tri: 3, tre: 3, dyzet: 40})[n.toLowerCase()] || n} herë)</em>`);
     const html = datedMatinsSeats(doc.blocks, weekdayMatins).map((b) => {
@@ -17470,11 +17519,11 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
       const refs = Array.isArray(b.refs) ? b.refs.map((ref) => ` <em class="sd-note">(${escO(ref)})</em>`).join("") : "";
       return `<p class="sd-${b.kind}${b.gap === true ? " sd-gap" : ""}">${role}${svcRefrainLine(t)}${refs}</p>`;
     }).join("");
-    return `<section class="sd-sheet" aria-label="${escO(doc.titulli)}">${mark()}
+    return `<section class="sd-sheet${exact ? " sd-decorated" : ""}" aria-label="${escO(doc.titulli)}">${startMark}
       <header class="sd-head"><h2 class="sd-title">${escO(doc.titulli)}</h2>
       <p class="sd-date">${escO(doc.data)}</p><p class="sd-feast">${escO(doc.kremtja)}</p>
       ${pdf ? `<a class="sd-pdf" href="${escO(href)}" download="${escO(pdf.split("/").pop())}" data-sd-pdf="${escO(pdf)}">${icon("download")} Shkarko PDF</a>` : ""}</header>
-      ${html}${mark(" sd-end")}</section>`;
+      ${exact ? `<div class="sd-reading">${datedServiceArt("majtas")}${html}${datedServiceArt("djathtas")}</div>` : html}${endMark}</section>`;
   }
   // Web ruan origjinalin. Për Android 4.1.2, kopja e faqosur pa ndryshime në pamje
   // ka kodim UTF-8 të vlefshëm, sepse ura saveDownload shkruan skedarë si UTF-8.
@@ -20019,7 +20068,84 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
     })();
     return patCoverPool;
   }
-  function patEditionArt(article, key) {
+  const patFigureValid = (x) => x &&
+    Number.isInteger(x.w) && x.w > 0 && x.w <= 600 && Number.isInteger(x.h) && x.h > 0 && x.h <= 600 &&
+    typeof x.caption === "string" && x.caption.length <= 400 &&
+    typeof x.webp === "string" && x.webp.length <= 200000 && /^[A-Za-z0-9+/]+={0,2}$/.test(x.webp);
+  const patFiguresPending = new Map();
+  async function patArtJson(filename, validate) {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
+    try {
+      const r = await fetch(patEditionAsset("data/botimet/" + filename), { signal: ctl.signal, credentials: "omit", redirect: "error" });
+      if (!r.ok || Number(r.headers.get("content-length")) > 4 * 1024 * 1024) throw new Error("figures");
+      const json = await r.json();
+      if (!validate(json)) throw new Error("figures-data");
+      return json;
+    } finally { clearTimeout(timer); }
+  }
+  function patBookFigures(key) {
+    if (patFiguresPending.has(key)) return patFiguresPending.get(key);
+    const inFlight = patArtJson(key + ".json", (x) => Array.isArray(x) && x.length > 0 && x.length <= 95 && x.every(patFigureValid));
+    patFiguresPending.set(key, inFlight);
+    inFlight.finally(() => { if (patFiguresPending.get(key) === inFlight) patFiguresPending.delete(key); }).catch(() => {});
+    return inFlight;
+  }
+  function patInlineFigure(art, width, decorative) {
+    const fig = document.createElement("figure"), img = document.createElement("img"), caption = document.createElement("figcaption");
+    fig.className = "pat-inline-art" + (decorative ? " pat-inline-ornament" : "");
+    fig.style.setProperty("--pat-art-width", Math.round(width * 92) + "px");
+    img.loading = "lazy"; img.decoding = "async"; img.width = art.w; img.height = art.h;
+    img.alt = decorative ? "" : art.caption || "Figurë nga botimi";
+    img.src = "data:image/webp;base64," + art.webp;
+    fig.append(img);
+    if (!decorative && art.caption) { caption.textContent = art.caption; fig.append(caption); }
+    return fig;
+  }
+  async function patInsertInlineArt(article, key, readerKey, figuresPromise) {
+    const body = $(".pat-body", article);
+    const sections = Array.from(body.children);
+    const [plan, figures] = await Promise.all([patArtJson("rrjedha-" + key + ".json", (j) => {
+      const route = j && j.version === 1 && j.routes && Object.hasOwn(j.routes, readerKey) && j.routes[readerKey];
+      return j && Array.isArray(j.extra) && j.extra.length < 100 && j.extra.every(patFigureValid) &&
+        Array.isArray(route) && route.length < 160 && route.every((r) => Array.isArray(r) && r.length === 7 &&
+          r.slice(0,3).every(Number.isInteger) && r[0] >= 0 && r[1] >= -1 && r[2] >= -1 &&
+          (r[3] === "before" || r[3] === "after") && Number.isInteger(r[4]) &&
+          typeof r[5] === "number" && r[5] > 0 && r[5] <= 8 && (r[6] === 0 || r[6] === 1));
+    }), figuresPromise]);
+    if (!body.isConnected) return;
+    const nodes = new Map(sections.filter((x) => x.id).map((x) => [x.id, x]));
+    const groups = new Map();
+    for (const [si, ii, pi, side, idx, width, orn] of plan.routes[readerKey]) {
+      const art = idx < 0 ? plan.extra[-idx - 1] : figures[idx];
+      const unit = nodes.get(ii < 0 ? "pat-s" + si : "pat-" + si + "-" + ii);
+      if (!art || !unit) continue;
+      // The paragraph retains its original ID, type, metadata and searchable text.
+      let pos = pi < 0 ? unit : $(`[data-i="${pi}"]`, unit) || unit;
+      if (pos !== unit) pos = pos.closest("blockquote") || pos;
+      if (pos === unit && ii >= 0 && side === "before") pos = $("h3.pat-h", unit) || unit;
+      const fig = patInlineFigure(art, width, orn);
+      let group = groups.get(pos);
+      if (!group) { group = { before: document.createDocumentFragment(), after: document.createDocumentFragment() }; groups.set(pos, group); }
+      group[side].append(fig);
+    }
+    // If the reader already opened a chapter or resumed reading, preserve its visual
+    // position while the artwork above it obtains its reserved aspect-ratio boxes.
+    const paneY = mainPane.getBoundingClientRect().top;
+    let marker = null, y = 0;
+    if (mainPane.scrollTop > 160) {
+      marker = sections.find((el) => el.getBoundingClientRect().bottom >= paneY + 45);
+      if (marker) {
+        const paragraph = $$(".verse, .pat-h", marker).find((el) => el.getBoundingClientRect().bottom >= paneY + 45);
+        marker = paragraph || marker;
+        y = marker.getBoundingClientRect().top;
+      }
+    }
+    for (const [pos, group] of groups) {
+      pos.before(group.before); pos.after(group.after);
+    }
+    if (marker) mainPane.scrollTop += marker.getBoundingClientRect().top - y;
+  }
+  function patEditionArt(article, key, readerKey) {
     const details = $(".pat-art-figures", article), host = $(".pat-art-gallery", article), cover = $(".pat-art-cover", article);
     if (!details || !host) return;
     if (cover) patCovers().then((pool) => {
@@ -20028,23 +20154,18 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
       cover.addEventListener("load", () => { cover.hidden = false; }, { once: true });
       cover.src = "data:image/webp;base64," + image;
     });
+    let figureData;
+    const figures = () => figureData || (figureData = patBookFigures(key).catch((err) => { figureData = null; throw err; }));
+    patInsertInlineArt(article, key, readerKey, figures()).catch(() => {});
     let pending = false, loaded = false;
     details.addEventListener("toggle", async () => {
       if (!details.open || pending || loaded) return;
       pending = true;
-      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
       host.textContent = "Po hapen figurat…";
       try {
-        const url = patEditionAsset("data/botimet/" + key + ".json");
-        const r = await fetch(url, { signal: ctl.signal, credentials: "omit", redirect: "error" });
-        if (!r.ok || Number(r.headers.get("content-length")) > 4 * 1024 * 1024) throw new Error("figures");
-        const figures = await r.json();
-        if (!Array.isArray(figures) || !figures.length || figures.length > 95 || figures.some((x) => !x ||
-          !Number.isInteger(x.w) || x.w < 1 || x.w > 600 || !Number.isInteger(x.h) || x.h < 1 || x.h > 600 ||
-          typeof x.caption !== "string" || x.caption.length > 400 ||
-          typeof x.webp !== "string" || x.webp.length > 200000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(x.webp))) throw new Error("figures-data");
+        const images = await figures();
         if (!article.isConnected) return;
-        host.replaceChildren(...figures.map((f) => {
+        host.replaceChildren(...images.map((f) => {
           const figure = document.createElement("figure"), img = document.createElement("img"), caption = document.createElement("figcaption");
           img.loading = "lazy"; img.decoding = "async"; img.width = f.w; img.height = f.h; img.alt = f.caption;
           img.src = "data:image/webp;base64," + f.webp;
@@ -20054,7 +20175,7 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
         loaded = true;
       } catch (e) {
         host.textContent = "Figurat nuk u hapën. Mbylle dhe hape sërish këtë pjesë; figurat janë edhe në PDF.";
-      } finally { clearTimeout(timer); pending = false; }
+      } finally { pending = false; }
     });
   }
   const PAT_BOOKS = new Set(["maksim-mistagogjia", "maksim-dashuria", "maksim-fjala-asketike", "maksim-teologjia", "dorotheu"]);
@@ -20100,7 +20221,7 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
     if (artKey) {
       const article = $(".pat-edition", mainPane);
       patEditionInitials(article);
-      patEditionArt(article, artKey);
+      patEditionArt(article, artKey, key);
     }
     enter(mainPane);
     $$("[data-size]", mainPane).forEach((b) => b.addEventListener("click", () => {

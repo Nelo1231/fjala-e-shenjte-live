@@ -3880,3 +3880,11 @@ html .ur-kinds button { flex: 0 0 calc(50% - 4px); min-width: 0; }
 }
 .pat-edition :is(.pat-orn, .pat-sec, .pat-art-figures summary, .pat-h small, .pat-initial) { color: var(--pat-sanguin); }
 .pat-edition .pat-initial { font-size: 1.48em; font-weight: 700; line-height: .85; }
+
+
+/* Origjinalet nga botimi, në vendin e tyre brenda rrjedhës së leximit. */
+.pat-inline-art { box-sizing: border-box; display: block; width: min(100%, var(--pat-art-width, 29rem)); max-width: 100%; margin: 1.3em auto; text-align: center; break-inside: avoid; grid-column: 1 / -1; }
+.pat-inline-art img { display: block; width: 100%; height: auto; border-radius: .28rem; background: #fff; }
+.pat-inline-art figcaption { color: var(--ink-2); font: italic .83rem/1.45 Georgia, serif; padding: .42em .18em 0; text-wrap: balance; overflow-wrap: anywhere; }
+.pat-inline-art.pat-inline-ornament { margin-block: .55em; }
+.pat-inline-ornament img { border-radius: 0; }
