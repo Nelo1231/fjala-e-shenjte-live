@@ -78,6 +78,7 @@ def emit(dir, name, obj):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--output',type=Path,default=Path('data'))
+    p.add_argument('--add-variants', action='store_true', help='Append only variants to existing release bundles; keep other data intact')
     p.add_argument('--sources',type=Path,help='JSON with date → service → source description')
     p.add_argument('services',nargs='+',metavar='DATE,TAB,JSON,PDF')
     args=p.parse_args()
@@ -86,7 +87,7 @@ def main():
     for row in args.services:
         date,token,fn,pdf=row.split(',',3)
         tab,sep,variant=token.partition(':')
-        if not re.fullmatch(r'\d{4}-\d{2}-\d{2}',date) or tab not in {'men','mbr','oret'} or (sep and (tab,variant)!=('mbr','8-lexime')):
+        if not re.fullmatch(r'\d{4}-\d{2}-\d{2}',date) or tab not in {'men','mbr','oret'} or (sep and (tab,variant) not in {('mbr','8-lexime'), ('men','rendi-i-zgjeruar'), ('mbr','rendi-i-zgjeruar')}):
             raise ValueError('Invalid date/tab for ' + row)
         cfg=json.loads(Path(fn).read_text(encoding='utf8'))
         if pdf and not re.fullmatch(r'pdf/\d{4}/sherbesat/[A-Za-z0-9_-]+\.pdf',pdf):
@@ -97,6 +98,10 @@ def main():
         if pdf:doc['pdf']=pdf
         src=sources.get(date,{}).get(token)
         if src:doc['sources']=src
+        if args.add_variants:
+            if not variant: raise ValueError('--add-variants requires alternate services only')
+            if date not in bydate:
+                bydate[date]=json.loads((args.output / ('sherbesa-ditore-'+date+'.json')).read_text(encoding='utf8'))
         day=bydate.setdefault(date,{})
         if variant:
             if tab not in day:raise ValueError('Default service must precede its optional variant')
@@ -108,6 +113,6 @@ def main():
             day[tab]=doc
     args.output.mkdir(parents=True,exist_ok=True)
     for date,docs in bydate.items():emit(args.output,'sherbesa-ditore-'+date,docs)
-    emit(args.output,'sherbesa-ditore',{d:list(docs) for d,docs in bydate.items()})
+    if not args.add_variants: emit(args.output,'sherbesa-ditore',{d:list(docs) for d,docs in bydate.items()})
 
 if __name__=='__main__':main()

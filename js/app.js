@@ -17353,18 +17353,24 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
       Object.keys(v).length <= 3 && Object.entries(v).every(([k, val]) => DATED_SERVICE_TABS.has(k) && datedServiceValid(val)));
     const main = items && items[tab];
     if (!datedServiceValid(main)) return null;
-    const candidate = tab === "mbr" && main.alternates && main.alternates["8-lexime"];
-    const alt = datedServiceValid(candidate) ? candidate : null;
-    const active = !!alt && requested === "8-lexime";
-    return { doc: active ? alt : main, alt: !!alt, active };
+    const choice = ({
+      "2026-12-24/mbr": ["8-lexime", "3 lexime · rendi vendor", "8 lexime · variant opsional"],
+      "2026-12-25/men": ["rendi-i-zgjeruar", "Rendi vendor", "Rendi i zgjeruar · variant opsional"],
+      "2026-12-31/mbr": ["rendi-i-zgjeruar", "Rendi vendor", "Mbrëmësore me Liti · variant opsional"],
+    })[iso + "/" + tab];
+    const candidate = choice && main.alternates && main.alternates[choice[0]];
+    const alt = datedServiceValid(candidate) ? choice : null;
+    const active = !!alt && requested === alt[0];
+    return { doc: active ? candidate : main, alt, active };
   }
   function datedServiceVariants(set, iso, tab) {
     if (!set || !set.alt) return "";
     const route = `#/sherbesa-dites/${iso}/${tab}`;
+    const [slug, standard, expanded] = set.alt;
     const current = ' aria-current="page"';
-    return `<nav class="sd-variants" aria-label="Rendi i leximeve">
-      <a href="${route}"${set.active ? "" : current}>3 lexime · rendi vendor</a>
-      <a href="${route}/8-lexime"${set.active ? current : ""}>8 lexime · variant opsional</a>
+    return `<nav class="sd-variants" aria-label="Variantet e shërbesës">
+      <a href="${route}"${set.active ? "" : current}>${escO(standard)}</a>
+      <a href="${route}/${slug}"${set.active ? current : ""}>${escO(expanded)}</a>
     </nav>`;
   }
   function datedServiceHtml(doc) {
