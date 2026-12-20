@@ -14325,6 +14325,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     }
     const dlink = (k) => `#/sinaksari/${+k.slice(0, 2)}/${+k.slice(3)}`;
     const fc = quote && H.fathers[quote.a] && H.fathers[quote.a].c;
+    const site = typeof p.w === "string" && /^https:\/\/[a-z0-9.-]+(?:\/[^\s]*)?$/i.test(p.w) ? p.w : "";
     const el = document.createElement("div");
     el.className = "sheet hm-sheet";
     el.innerHTML = `<div class="sheet-card hm-card" role="dialog" aria-modal="true" aria-label="${esc(p.n)}">
@@ -14333,6 +14334,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       <p class="hm-reg">${esc(p.r)}${p.c ? " · shek. " + esc(p.c) : ""}</p>
       <h2>${esc(p.n)}</h2>
       <p class="hm-d">${esc(p.d)}</p>
+      ${site ? `<a class="btn hm-site" href="${esc(site)}" target="_blank" rel="noopener noreferrer">Faqja zyrtare</a>` : ""}
       ${hot.length ? `<h3>☦ Sot në Sinaksar</h3><ul class="hm-ul">${hot.map((t) => `<li><a href="${dlink(mm + "-" + dd)}">${esc(t[0])}</a>${t[2] ? ` <small>shek. ${esc(t[2])}</small>` : ""}</li>`).join("")}</ul>` : ""}
       ${p.s.length ? `<h3>Shenjtorët e vendit</h3><p class="hm-saints">${p.s.map((x) => `<span>${esc(x)}</span>`).join("")}</p>` : ""}
       ${quote ? `<h3>Fjalë e Etërve</h3><blockquote class="hm-q">“${esc(quote.t)}”<cite>— ${esc(quote.a)}${fc ? ", shek. " + esc(fc) : ""}</cite></blockquote>` : ""}
@@ -14344,6 +14346,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     requestAnimationFrame(() => el.classList.add("open"));
     const close = () => { el.classList.remove("open"); setTimeout(() => el.remove(), 300); };
     $(".hm-x", el).addEventListener("click", close);
+    if (site && android && android.openExternal) $(".hm-site", el).addEventListener("click", (e) => { e.preventDefault(); hmOpen(site); });
     el.addEventListener("click", (e) => { if (e.target === el) close(); });
     haptic(10);
   }
