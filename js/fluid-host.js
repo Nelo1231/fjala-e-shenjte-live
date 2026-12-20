@@ -251,7 +251,7 @@
       cell.append(e.node);register(cell,{...registered.get(e.node),id:e.id,kind:e.kind,route:e.route,relationships:e.relationships});
       if(rel){
         // e gjithë karta hap nënfaqet si shtresë mbi faqen (js/layers.js), pa hapur faqe të re
-        cell.dataset.noxfer='';e.node.setAttribute('aria-haspopup','dialog');
+        e.node.setAttribute('aria-haspopup','dialog');
         if(e.key==='leximet'&&/^(lexo|sot)$/.test(route())){
           e.node.setAttribute('role','button');
           e.node.addEventListener('keydown',ev=>{if(ev.key===' '){ev.preventDefault();if(!ev.repeat)e.node.click();}});

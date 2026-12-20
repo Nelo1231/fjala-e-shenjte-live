@@ -459,6 +459,8 @@ body.bible-full .nav { display: none; }
   background: radial-gradient(120% 90% at 50% 40%, #0d1a33 0%, #03060f 70%); border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); box-shadow: var(--shadow); touch-action: none; }
 @media (min-width: 640px) { .hm-stage { height: calc(100dvh - 240px); } }
 .hm-stage.full { position: fixed; z-index: 90; inset: 0; height: auto; min-height: 0; border-radius: 0; border: 0; }
+/* harta në ekran të plotë: disku i muzikës dhe ishulli fshihen (s'mbulojnë butonat ⤢/⌂ dhe grumbujt); ✕ e mbyll */
+html:has(.hm-stage.full) body #musicDisc.disc:not(.big), html:has(.hm-stage.full) body .rr-isl { visibility: hidden !important; pointer-events: none !important; }
 .hm-map, .hm-host { position: absolute; inset: 0; }
 .hm-host canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .hm-load { position: absolute; inset: 0; display: grid; place-items: center; color: #e8dcc0; font-family: var(--font-cap); letter-spacing: .06em; animation: pulse 1.6s ease-in-out infinite; }

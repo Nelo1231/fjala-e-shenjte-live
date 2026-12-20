@@ -268,7 +268,9 @@
   const admLayer = (name, v) => (v && window.FSAdmin ? window.FSAdmin.apply(name, v) : v);
   /* ---------- Përditësimet e përmbajtjes nga GitHub, pa APK të re ----------
      content-version.json (rrënja e depos; për një version lexohet edhe data/versions.json) mban versionin e përmbajtjes dhe
-     shenjën SHA-1 të çdo teksti data/<emri>.json. Kontrollohet kur aplikacioni hapet, kur rikthehet (≥2 min) dhe çdo 5 min.
+     shenjën SHA-1 të çdo teksti data/<emri>.json. Kontrollohet kur aplikacioni hapet, kur rikthehet dhe çdo ~60 s sa është
+     para syve (puls i vogël HEAD; lista e plotë lexohet vetëm kur publikimi ka ndryshuar; me Save-Data/2G më rrallë).
+     Tekstet e reja zënë vendin në kujtesë pa rihapje; kodi i ri vihet në punë me rifreskim të padukshëm në një çast të qetë.
      Merren vetëm tekstet me shenjë tjetër dhe vetëm nga adresa HTTPS e projektit (GitHub Pages; autori mund të zgjedhë një
      degë prove te raw.githubusercontent.com/Nelo1231/fjala-e-shenjte-live). Çdo skedar kontrollohet (shenja, JSON, forma) dhe
      vetëm pastaj vihet në punë; pa internet, me skedar të prishur ose të përgjysmuar mbetet kopja e fundit që punonte.
@@ -339,6 +341,7 @@
     // kopja e shkarkuar e një teksti, vetëm kur duhet (treguesi dhe kopja rregullohen vetë po të mos përputhen)
     const getting = {};
     function get(name) {
+      if (WEBP[name]) { const m = WEBP[name]; delete WEBP[name]; return webGet(name, m, false).catch(() => {}); }   // web: teksti i ndryshuar, pa CDN të vjetër
       if (OV[name] || !REC[name]) return Promise.resolve();
       return getting[name] || (getting[name] = tx("d", "readonly", (s) => s.get(name)).then((r) => {
         delete getting[name];
@@ -402,18 +405,42 @@
       if (name === "kategorite" && v) { try { katKl(v); window.dispatchEvent(new CustomEvent("fs-live", { detail: { name: "reels" } })); window.dispatchEvent(new CustomEvent("fs-kategorite")); } catch (e) { /* */ } }
       delete data[name]; delete loading[name];
       try { window.FSAdminHost?.reset([name]); } catch (e) { /* */ }
-      // vizatim i qetë vetëm kur po shihet pikërisht ky tekst e lexuesi është në krye të faqes
-      const seg = location.hash.replace(/^#\/?/, "").split("/")[0];
-      if (!document.hidden && seg && (seg === name || seg === name.replace(/_\d+$/, "")) &&
-          window.scrollY < 120 && listPane.scrollTop < 120 && mainPane.scrollTop < 120 &&
-          !activeEdit()) { try { route(); } catch (e) { /* */ } }
+      quiet(name);
+    }
+    // faqja që po shihet e ka përdorur këtë tekst: rivizatohet në heshtje vetëm kur lexuesi është në krye, pa prekje për 2 s,
+    // pa fletë/lexues/luajtës të hapur e pa formular në punë; përndryshe teksti i ri del te kalimi i radhës (data[name] u hoq)
+    const SEEN = {};   // emri → faqja (#…) që e kërkoi së fundi
+    let quietT = 0;
+    function quiet(name) {
+      const seg = location.hash.replace(/^#\/?/, "").split("/")[0], h = location.hash;
+      if (!(seg && (seg === name || seg === name.replace(/_\d+$/, ""))) && SEEN[name] !== h) return;
+      clearTimeout(quietT);
+      const go = (k) => {
+        quietT = 0;
+        if (location.hash !== h || document.hidden) return;
+        if (!calm(true) || Date.now() - (LJ.act || 0) < 2000) { if (k < 6) quietT = setTimeout(() => go(k + 1), 2100); return; }
+        try { route(); } catch (e) { /* */ }
+      };
+      quietT = setTimeout(() => go(0), 400);
+    }
+    // çast i qetë: asnjë formular në punë, asnjë fletë/lexues/luajtës i hapur, asgjë që luan; «top» = edhe në krye të faqes
+    function calm(top) {
+      try {
+        if (document.hidden || activeEdit()) return false;
+        if ([...document.querySelectorAll("audio,video")].some((m) => !m.paused && !m.ended)) return false;
+        if (window.Music && Music.playingNow && !Music.suspended) return false;
+        if (window.Radio && Radio.playing) return false;
+        if ([...document.querySelectorAll(".vp-sheet, .mz-player, .gzfs, .icv, .sheet:not([hidden]), dialog[open]")].some((e) => e.getClientRects().length) || mainPane.classList.contains("art-open")) return false;
+        if (top && (window.scrollY > 120 || listPane.scrollTop > 120 || mainPane.scrollTop > 120)) return false;
+        return true;
+      } catch (e) { return false; }
     }
     // kopja në punë kalon te «e mëparshmja» (ose shënohet se e mëparshmja ishte ajo e APK-së)
     const prevOf = async (name, bh) => (await get(name), OV[name] ? { n: name, h: OVH[name], v: OV[name], ver: (REC[name] || {}).ver || "" } : { n: name, h: bh || "", apk: true, ver: "apk" });
     // skedari që erdhi me shenjë tjetër nga ajo e listës (lista e vjetër, CDN e vonuar) nuk shkarkohet sërish
-    // për 30 min (emri + shenja e pritur; ruhet edhe pas mbylljes së aplikacionit) — pa MB të shkarkuar kot.
+    // për 10 min (emri + shenja e pritur; ruhet edhe pas mbylljes së aplikacionit) — pa MB të shkarkuar kot.
     // Lista e re me shenjë tjetër për të njëjtin skedar e provon menjëherë.
-    const MISS_MS = 30 * 60e3;
+    const MISS_MS = 10 * 60e3;
     const missed = (name, h) => { const x = (META.miss || {})[name]; return !!x && x.h === h && Date.now() - x.at < MISS_MS; };
     function miss(name, h) {
       const m = {}, now = Date.now();
@@ -425,7 +452,7 @@
       const r = await getJSON(`${baseUrl()}/data/${name}.json?v=${encodeURIComponent(m.h)}`, timeout); if (!r) return false;
       const buf = await r.arrayBuffer(); if (!buf.byteLength || (validate && buf.byteLength > 1e6)) return false;
       const hh = await sha12(buf, true); if (!hh) return false;
-      if (hh !== m.h) { miss(name, m.h); return false; }      // CDN e vjetër / skedar i prishur a i përgjysmuar: rishihet pas 30 min
+      if (hh !== m.h) { miss(name, m.h); return false; }      // CDN e vjetër / skedar i prishur a i përgjysmuar: rishihet pas 10 min
       let v; try { v = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(buf)); } catch (e) { return false; }
       if (v == null || typeof v !== "object" || (validate && !validate(v))) return false;
       let ref = null; try { ref = await load(name); } catch (e) { /* */ }
@@ -531,24 +558,124 @@
       for (const [p, buf] of got) if (!android.otaPut(p, b64(buf))) return;
       if (android.otaCommit(remote.app, JSON.stringify(got.map((x) => x[0])))) metaSet("codeNew", remote.app);
     }
+    /* ---------- Në kohë reale, pa rihapje ----------
+       Versioni web (Pages / localhost): faqja e hapur mban mend listën me të cilën nisi (webBase). Kur lista ndryshon,
+       tekstet e ndryshuara që faqja ka në kujtesë merren menjëherë (shenja SHA-1 kontrollohet), të tjerat kur kërkohen;
+       kodi i ri (index/js/css) pret një çast të qetë për një rifreskim të padukshëm. Android: kodi i përgatitur
+       (otaCommit) vihet në punë me android.otaApplyNow kur APK-ja e ka; përndryshe në hapjen e radhës, si më parë. */
+    let webBase = null, codeWait = "";
+    const WEBH = {}, WEBP = {};
+    async function webGet(name, m, ref) {
+      const r = await getJSON(`${baseUrl()}/data/${name}.json?v=${encodeURIComponent(m.h)}`, 40000); if (!r) return false;
+      const buf = await r.arrayBuffer(); if (!buf.byteLength) return false;
+      if ((await sha12(buf, true)) !== m.h) { WEBP[name] = m; return false; }   // CDN ende e vjetër: provohet herën tjetër
+      let v; try { v = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(buf)); } catch (e) { return false; }
+      if (v == null || typeof v !== "object" || (ref && !shapeOK(v, ref))) return false;
+      OV[name] = v; OVH[name] = m.h; use(name);
+      return true;
+    }
+    async function webCheck(remote) {
+      if (!webBase) { webBase = remote; return "ok"; }   // lista me të cilën nisi kjo faqe
+      let got = 0, bad = 0;
+      if (!remote.rollback) for (const name of Object.keys(remote.data)) {
+        const m = remote.data[name], had = (webBase.data[name] || {}).h;
+        if (SKIP.test(name) || !/^[A-Za-z0-9_-]+$/.test(name) || !m || !HEX.test(m.h || "") || !had || +m.n > 12e6) continue;
+        if ((WEBH[name] || had) === m.h) continue;
+        WEBH[name] = m.h;
+        if (data[name] === undefined && !OV[name]) { WEBP[name] = m; continue; }   // s'është hapur ende: merret kur kërkohet
+        let ref = null; try { ref = window.FS_DATA && window.FS_DATA[name]; } catch (e) { /* */ }
+        if (await webGet(name, m, ref).catch(() => false)) {
+          got++; delete data[name]; delete loading[name];
+          try { window.FSAdminHost?.reset([name]); } catch (e) { /* */ }
+          quiet(name);
+        } else { bad++; delete WEBH[name]; }
+      }
+      const cf = remote.codeFiles || {}, bf = webBase.codeFiles || {};
+      const changed = Object.keys(cf).filter((p) => CODE_OK.test(p) && cf[p] !== bf[p]);
+      if (changed.length && codeWait !== "web") {
+        if (changed.includes("sw.js")) swUpdate();
+        // rifreskimi pret derisa Pages të nxjerrë bashkë listën dhe faqen e re
+        const index = await getJSON(`${baseUrl()}/index.html?fs-update=${Date.now()}`, 8000);
+        if (!index || await sha12(await index.arrayBuffer(), true) !== cf["index.html"]) return "web-wait";
+        swUpdate(); codeWait = "web";
+      }
+      return bad ? "partial" : got ? "ok" : "same";
+    }
+    const swUpdate = () => { try { navigator.serviceWorker?.getRegistration().then((r) => r && r.update()).catch(() => {}); } catch (e) { /* */ } };
+    // rifreskimi i padukshëm për kodin e ri: vetëm në një çast të qetë; mbahen rruga dhe vendi i leximit
+    function applyCode() {
+      if (!codeWait || !calm(false)) return false;
+      try {
+        const key = scrollKey();
+        scrollLeave(key);
+        const f = scrollWant() || {};
+        sessionStorage.setItem(OTA_SCROLL, JSON.stringify({ at: Date.now(), hash: location.hash,
+          p: Object.assign(f, { l: listPane.scrollTop, m: mainPane.scrollTop }) }));
+      } catch (e) { /* */ }
+      if (codeWait === "android") {
+        try {
+          const info = JSON.parse(android.otaInfo());
+          if (HEX.test(info.pending)) metaSet("seen", info.pending);   // njoftimi i vetëm del pas rifreskimit
+          if (android.otaApplyNow(location.hash.replace(/^#/, ""))) { codeWait = ""; return true; }
+        } catch (e) { /* */ }
+        try { sessionStorage.removeItem(OTA_SCROLL); } catch (e) { /* */ }
+        return false;
+      }
+      codeWait = "";
+      location.reload();
+      return true;
+    }
+    // kalimi te një faqe tjetër: nëse kodi i ri pret, faqja e re hapet me të (vetëm kur faqja nis nga lart)
+    const navApply = () => !!codeWait && !scrollWant() && applyCode();
+    // pulsi: HEAD i vogël (Last-Modified + madhësia); lista e plotë lexohet vetëm kur ato ndryshojnë
+    let stamp = "", lastFull = 0, pulsing = null;
+    async function headStamp() {
+      const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 8000);
+      try {
+        const r = await fetch(`${baseUrl()}/content-version.json?h=${Date.now()}`, { method: "HEAD", cache: "no-store", credentials: "omit", signal: ctl.signal });
+        if (!r.ok) return null;
+        const lm = r.headers.get("last-modified") || "", ln = r.headers.get("content-length") || "";
+        return lm ? lm + "|" + ln : null;
+      } catch (e) { return null; } finally { clearTimeout(tm); }
+    }
+    function pulse() {
+      return pulsing || (pulsing = (async () => {
+        if (document.hidden || navigator.onLine === false) return "skip";
+        const s = await headStamp();
+        if (s && s === stamp) return "same";
+        if (!s && Date.now() - lastFull < 3 * 60e3) return "wait";   // pa shenjë HEAD: lista e plotë më së shumti çdo 3 min
+        lastFull = Date.now();
+        const r = await check(false, true);
+        if (s && (r === "ok" || r === "same")) stamp = s;              // ndryshe provohet sërish te pulsi tjetër
+        return r;
+      })().catch(() => "fail").finally(() => { pulsing = null; }));
+    }
+    const every = () => {
+      const c = navigator.connection || {};
+      return c.saveData || /2g/.test(c.effectiveType || "") ? 5 * 60e3 : c.effectiveType === "3g" ? 2 * 60e3 : 60e3;
+    };
     let running = null, forceQueued = null;
-    function check(force) {
+    function check(force, live) {
       if (!running) {
         const task = { force };
         running = task;
-        task.promise = runCheck(force).finally(() => { if (running === task) running = null; });
+        task.promise = runCheck(force, live).finally(() => { if (running === task) running = null; });
         return task.promise;
       }
       if (!force || running.force) return running.promise;
       // Butoni manual nuk humbet nëse një kontroll automatik sapo ka nisur.
       return forceQueued || (forceQueued = running.promise.then(() => check(true)).finally(() => { forceQueued = null; }));
     }
-    async function runCheck(force) {
+    async function runCheck(force, live) {
       const done = (why, extra) => { metaSet("last", Object.assign({ at: Date.now(), why, src: branch }, extra || {})); return why; };
       try {
         if (!navigator.onLine) return force ? done("offline") : "offline";
         if (ISPAGES || (!android && DEV)) {
-          if (!force) return "web";
+          if (!force) {
+            if (!live) return "web";
+            const remote = await remoteM(true);
+            return remote ? webCheck(remote) : "fail";
+          }
           const remote = await remoteM(true);
           const want = remote?.codeFiles?.["index.html"];
           if (!want || !HEX.test(want)) return done("fail");
@@ -558,8 +685,8 @@
           return done("web-ready", { ver: remote.ver });
         }
         await ready;
-        if (!force && Date.now() - (+META.at || 0) < 2 * 60e3) return "recent";
-        const remote = await remoteM(force); if (!remote) return done("fail");
+        if (!force && Date.now() - (+META.at || 0) < (live ? 20e3 : 2 * 60e3)) return "recent";
+        const remote = await remoteM(force || live); if (!remote) return done("fail");
         metaSet("at", Date.now());
         const bundled = await bundledM();
         datedRemote = { base: baseUrl(), at: Date.now(), promise: Promise.resolve(remote) };
@@ -581,6 +708,7 @@
           if (!bad && remote.ver) metaSet("ver", remote.ver);
         }
         await codeOta(remote, bundled);
+        if (android && android.otaApplyNow && pendingCode()) codeWait = "android";
         return done(bad ? "partial" : "ok", { ver: remote.ver, rb: remote.rollback, got, bad });
       } catch (e) { return done("fail"); }
     }
@@ -612,17 +740,32 @@
           } catch (e) { /* */ }
         }
       }, 1500);
-      setTimeout(() => check(false), 6000);
-      document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(() => check(false), 1500); });
-      addEventListener("online", () => { if (!document.hidden) check(false); });
-      setInterval(() => { if (!document.hidden) check(false); }, 5 * 60e3 + 5000);
+      // pulsi: pas hapjes, çdo ~60 s sa faqja shihet, menjëherë kur rikthehesh ose rikthehet interneti; i fshehur / pa rrjet: asgjë
+      let tm = 0, hidAt = 0;
+      const arm = (ms) => { clearTimeout(tm); tm = setTimeout(tick, ms); };
+      async function tick() {
+        tm = 0;
+        if (document.hidden) return;                 // rinis te «visibilitychange»
+        await pulse();
+        arm(every());
+      }
+      arm(6000);
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) { hidAt = Date.now(); clearTimeout(tm); tm = 0; return; }
+        const away = hidAt ? Date.now() - hidAt : 0; hidAt = 0;
+        // kodi i ri pret: kthimi në aplikacion (pas ≥2 s) është çasti i rifreskimit të padukshëm, kur lexuesi s'është në mes të faqes
+        if (codeWait && away >= 2000 && (away >= 5 * 60e3 || calm(true)) && applyCode()) return;
+        arm(800);
+      });
+      addEventListener("online", () => { if (!document.hidden) arm(500); });
     }
     const status = () => ({ src: branch, base: baseUrl(), ver: META.ver || "", last: META.last || null, copies: Object.keys(REC).length });
     const pendingCode = () => {
       try { const info = JSON.parse(android.otaInfo()); return HEX.test(info.pending) || info.pending === "-"; }
       catch (e) { return false; }
     };
-    return { ready, use, get, boot, bootstrapDated, check, setSource, source: () => branch, status, pendingCode, get BASE() { return baseUrl(); } };
+    const saw = (name) => { SEEN[name] = location.hash; };
+    return { ready, use, get, saw, boot, bootstrapDated, check, pulse, navApply, applyCode, codeWaiting: () => codeWait, setSource, source: () => branch, status, pendingCode, get BASE() { return baseUrl(); } };
   })();
   window.FSOta = OTD;
   const OTA_SCROLL = "fs.ota.scroll";
@@ -671,7 +814,8 @@
       const status = OTD.status(), count = status.last?.got || 0;
       const note = result === "ok" && count ? `U përditësuan ${count} skedarë pa mbyllur aplikacionin.` : (OTA_MESSAGE[result] || "Kontrolli përfundoi.");
       const pending = (result === "ok" || result === "partial") && OTD.pendingCode();
-      toast(note + (pending ? " Kodi i ri vihet në punë kur rihapet aplikacioni." : ""));
+      if (pending && OTD.codeWaiting() === "android" && OTD.applyCode()) return;   // rifreskim i padukshëm, pa mbyllur aplikacionin
+      toast(note + (pending ? (android && android.otaApplyNow ? " Kodi i ri vihet në punë në çastin e parë të qetë." : " Kodi i ri vihet në punë kur rihapet aplikacioni.") : ""));
     } finally {
       button.disabled = false;
       button.removeAttribute("aria-busy");
@@ -739,6 +883,7 @@
     } catch (e) { /* */ }
   }
   function load(name) {
+    OTD.saw(name);
     if (data[name] !== undefined) return Promise.resolve(data[name]);
     if (loading[name]) return loading[name];
     loading[name] = OTD.ready.then(() => OTD.get(name)).then(() => new Promise((resolve) => {
@@ -8222,7 +8367,15 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   // rreshtat e burimit brenda tekstit («Burimi: Radio Ngjallja — 28/11/2026», «Shënim: Burimi: …», «Media Ngjallja, 05.12.2026») nuk shfaqen;
   // citimet e librave dhe të Etërve (me faqe, vëllim, homili, psalm…) mbeten
   const bookCite = (s) => /\bfq\.?\s*\d|\bf\.\s*\d|\bfaqe\s*\d|\bvëll\.?\s*\d|\bkap\.?\s*\d|homili|predikim|\bpsalm|ungjill|\blibr(?:i|in|it|at|a)\b|isbn|\(\d{4}\)/i.test(String(s || ""));
-  const isSrcLine = (s) => { const t = String(s || "").trim(); return (/^(?:shënim\s*:\s*)?burim(?:i|et)?\s*:/i.test(t) && !bookCite(t)) || /^(?:media|radio)\s+ngjallja\s*[,—–-]\s*\d{1,2}[./]\d{1,2}[./]\d{2,4}\.?$/i.test(t); };
+  // stilet e faqes së burimit që rrodhën në tekst («#oa-…{display:grid !important}… @media(…){…}»): rreshti hiqet vetëm kur,
+  // pasi hiqen rregullat «zgjedhës{…}», s'mbetet pothuajse asgjë dhe ka deklarata CSS të vërteta (teksti i zakonshëm s'preket kurrë)
+  const cssLine = (t) => {
+    if (t.length < 12 || t.indexOf("{") < 0 || !/(?:!important|@media|[a-z-]{3,}\s*:\s*[^;{}]+[;}])/i.test(t)) return false;
+    let r = t, p; do { p = r; r = r.replace(/[^{}]*\{[^{}]*\}/g, ""); } while (r !== p);
+    r = r.replace(/^[^{}]*\}|\{[^{}]*$/g, "").trim();
+    return r.length <= t.length * 0.08;
+  };
+  const isSrcLine = (s) => { const t = String(s || "").trim(); return (/^(?:shënim\s*:\s*)?burim(?:i|et)?\s*:/i.test(t) && !bookCite(t)) || /^(?:media|radio)\s+ngjallja\s*[,—–-]\s*\d{1,2}[./]\d{1,2}[./]\d{2,4}\.?$/i.test(t) || cssLine(t); };
   // «… enoritë lokale. Burimi: Mitropolia … Media Ngjallja,05.09.2026» → bishti i burimit hiqet edhe kur s'ka rresht të vetin
   const cutSrcTail = (s) => { const t = String(s || ""), i = t.toLowerCase().lastIndexOf("burimi:"); if (i <= 0 || t.length - i > 180 || bookCite(t.slice(i))) return t; return t.slice(0, i).replace(/\s*shënim\s*:\s*$/i, "").trimEnd(); };
   const noSrcLines = (t) => String(t || "").split("\n").filter((l) => !isSrcLine(l)).map(cutSrcTail).join("\n");
@@ -17176,13 +17329,58 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   // Word (.docx) → HTML me faqosjen dhe pastrimi i HTML-së: js/docx-html.js (FSDocx), ngarkohet vetëm kur duhet
   let svaDxP = null;
   const svaDx = () => window.FSDocx ? Promise.resolve(window.FSDocx) : svaDxP || (svaDxP = new Promise((res, rej) => {
-    const sc = document.createElement("script"); sc.src = "js/docx-html.js?v=4.1.2.0";
+    const sc = document.createElement("script"); sc.src = "js/docx-html.js?v=4.1.2.2";
     sc.onload = () => (window.FSDocx ? res(window.FSDocx) : rej(new Error("docx")));
     sc.onerror = () => { svaDxP = null; rej(new Error("docx")); };
     document.head.appendChild(sc);
   }));
   // HTML-ja shfaqet gjithmonë e pastruar nga FSDocx.sanitize; pa modulin: vetëm teksti i thjeshtë
   const svaSan = (h) => (window.FSDocx && FSDocx.sanitize ? FSDocx.sanitize(String(h || "")) : "");
+  // grafikat e shërbesave: src relative (sherbesat/…, libra/…) vijnë nga depoja live dhe ruhen në telefon (fs-libra-v1) për pa internet;
+  // img/… janë të aplikacionit. HTML-ja e pastruar futet me data-src që shfletuesi të mos kërkojë skedarin te vetë aplikacioni.
+  const SVA_IMG_MAX = 12 * 1024 * 1024;   // imazhet e një shërbese, gjithsej
+  // skedarët e imazheve të një dite te html-ja (vetëm sherbesat/<data>/…, që fshihen bashkë me shërbesën)
+  const svaImgSrcs = (h, date) => [...new Set([...String(h || "").matchAll(/<img\b[^>]*?\ssrc="(sherbesat\/(\d{4}-\d\d-\d\d)\/[A-Za-z0-9_.-]+\.(?:webp|png|jpe?g|gif))"/gi)].filter((m) => m[2] === date).map((m) => m[1]))];
+  const svaLive = (src) => /^(?:sherbesat|libra)\//.test(src || "");
+  const svaImgHtml = (h) => String(h || "").replace(/<img src="/g, '<img loading="lazy" decoding="async" data-src="');
+  async function svaImgBlob(src, net) {
+    const u = LIVE_BASE + src, c = await vpdfC();
+    const hit = c && await c.match(u).catch(() => null);
+    if (hit) return hit.blob();
+    if (!net || !navigator.onLine) return null;
+    const r = await fetch(u).catch(() => null); if (!r || !r.ok) return null;
+    if (c) await c.put(u, r.clone()).catch(() => {});
+    return r.blob();
+  }
+  // dx: imazhet e Word-it para ngarkimit ({emri: blob-URL}), vetëm te parapamja
+  async function svaImgs(root, dx) {
+    if (!root) return;
+    await Promise.all([...root.querySelectorAll("img[data-src], img[data-dx]")].map(async (im) => {
+      const w = +im.getAttribute("width"); if (w > 0) im.style.width = w + "px";
+      im.addEventListener("error", () => { im.hidden = true; }, { once: true });
+      if (im.dataset.dx) { if (dx && dx[im.dataset.dx]) im.src = dx[im.dataset.dx]; else im.hidden = true; return; }
+      const src = im.dataset.src; im.removeAttribute("data-src");
+      if (!svaLive(src)) { im.src = src; return; }
+      const b = await svaImgBlob(src, false).catch(() => null);
+      if (b) { im.src = URL.createObjectURL(b); return; }
+      if (!navigator.onLine) { im.hidden = true; return; }
+      im.addEventListener("load", () => { svaImgBlob(src, true).catch(() => {}); }, { once: true });
+      im.src = LIVE_BASE + src;
+    }));
+  }
+  // për «Shkarko PDF»: imazhet bëhen data: (nga telefoni ose rrjeti), që PDF-ja t'i ketë edhe pa internet
+  async function svaPdfBody(h) {
+    const T0 = document.createElement("template"); T0.innerHTML = h;
+    await Promise.all([...T0.content.querySelectorAll("img")].map(async (im) => {
+      const src = im.getAttribute("src") || "", w = +im.getAttribute("width");
+      if (w > 0) im.setAttribute("style", `width:${w}px`);
+      if (!svaLive(src)) return;
+      const b = await svaImgBlob(src, true).catch(() => null);
+      if (!b) { im.remove(); return; }
+      im.setAttribute("src", `data:${b.type || "image/png"};base64,${await auB64(b)}`);
+    }));
+    return T0.innerHTML;
+  }
   // ngjyrat e Word-it (p.sh. rubrikat e kuqe) mbeten, por zbardhen / errësohen sa duhet që të lexohen në temën e errët dhe të çelët
   const svaLum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
   function svaTone(root) {
@@ -17198,7 +17396,12 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   }
   const svaPlain = (h) => { const T0 = document.createElement("template"); T0.innerHTML = svaSan(h); T0.content.querySelectorAll("br").forEach((b) => b.replaceWith("\n")); return [...T0.content.querySelectorAll("p, h1, h2, h3, h4")].map((e) => (/^H/.test(e.tagName) ? "# " : "") + e.textContent.trim()).filter((x) => x.replace(/^# /, "")).join("\n\n"); };
   // PDF nga teksti (A5): web → dritarja e printimit («Ruaj si PDF»); Android → savePdfHtml (PDF te Download)
-  function svaTextPdf(it, date) {
+  async function svaTextPdf(it, date) {
+    if (android && !android.savePdfHtml) { toast("Përditëso aplikacionin për PDF-në"); return; }
+    // dritarja hapet menjëherë (në prekjen e butonit), pastaj mbushet kur të jenë gati imazhet
+    const w = android ? null : window.open("", "_blank");
+    if (!android && !w) { toast("Lejo dritaret e reja (pop-up) për këtë faqe"); return; }
+    const san = it.html ? svaSan(it.html) : "", main = san ? (/<img /.test(san) ? await svaPdfBody(san) : san) : svaText(it.text);
     const d = new Date(date + "T12:00:00"), when = `${d.getDate()} ${MUAJ_G[d.getMonth()]} ${d.getFullYear()}`;
     const name = vpdfName({ title: `${it.title} ${date}` }).replace(/\.pdf$/, "");
     const html = `<!DOCTYPE html>
@@ -17213,13 +17416,13 @@ header p { margin: 0; font-style: italic; font-size: 10.5pt; color: #333; }
 h3 { color: #b0120d; text-align: center; font-size: 12pt; margin: 5mm 0 2mm; break-after: avoid; page-break-after: avoid; }
 p { margin: 0 0 2.2mm; text-align: justify; hyphens: none; orphans: 3; widows: 3; } p.verse { text-indent: 1.1em; }
 p.blk-rubric { color: #b0120d; font-style: italic; font-size: 10.5pt; text-indent: 0; text-align: center; } .sva-red, .dx-red { color: #b0120d; } .dx-s1 { font-size: 1.15em; } .dx-s2 { font-size: 1.35em; } .dx-s3 { font-size: 1.6em; } .dx-sm { font-size: .85em; } hr.dx-pg { border: 0; break-after: page; page-break-after: always; margin: 0; }
-p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, h4 { color: #b0120d; text-align: center; font-size: 12pt; }</style></head>
+p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; text-align-last: auto; } h1, h2, h4 { color: #b0120d; text-align: center; font-size: 12pt; }
+img { max-width: 100%; height: auto; vertical-align: middle; } figure.pat-inline-art { margin: 4mm auto; text-align: center; break-inside: avoid; page-break-inside: avoid; } figure.pat-inline-art img { display: block; margin: 0 auto; }
+figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5mm; text-align: center; }</style></head>
 <body><header><h1>${esc(it.title)}</h1><p>${esc([svaMeta(it), when].filter(Boolean).join(" · "))}</p>${it.note ? `<p>${esc(it.note)}</p>` : ""}</header>
-<main lang="sq">${it.html && svaSan(it.html) ? svaSan(it.html) : svaText(it.text)}</main></body></html>`;
-    if (android && android.savePdfHtml) { window.__pdfDone = () => { window.__pdfDone = null; }; android.savePdfHtml(html, name); toast("Po përgatitet PDF-ja…"); return; }
-    if (android) { toast("Përditëso aplikacionin për PDF-në"); return; }
-    const w = window.open("", "_blank");
-    if (!w) { toast("Lejo dritaret e reja (pop-up) për këtë faqe"); return; }
+<main lang="sq">${main}</main></body></html>`;
+    if (android) { window.__pdfDone = () => { window.__pdfDone = null; }; android.savePdfHtml(html, name); toast("Po përgatitet PDF-ja…"); return; }
+    if (w.closed) return;
     w.document.open();
     w.document.write(html.replace("</body>", `<script>addEventListener("load",function(){var go=function(){setTimeout(function(){focus();print();},250)};(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go,go);});<\/script></body>`));
     w.document.close();
@@ -17256,6 +17459,7 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
           <label><span>Shënim (sipas dëshirës)</span><input name="n" maxlength="200"></label>
           <label><span>Skedari: PDF ose Word (.docx)</span><input type="file" name="f" accept="application/pdf,.pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>
           <label><span>Teksti (nga Word-i, ose i shkruar)</span><textarea name="x" rows="6"></textarea></label>
+          <div class="sva-thumbs" hidden></div>
           <div class="sva-prev reader sun-body" hidden><div class="verses" lang="sq"></div></div>
           <progress max="100" value="0" hidden></progress><p class="vpp-msg" role="status"></p>
           <div class="sva-fbtn"><button class="btn primary" type="submit">${icon("plus")}<span>Publiko</span></button><button class="btn" type="reset">Anulo</button></div>
@@ -17286,17 +17490,34 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
   }
   function svaWire(row, date) {
     const f = $(".sva-form", row); if (!f) return;
-    let docx = null, docxHtml = "", docxParts = [], editId = "";
-    const msg = $(".vpp-msg", f), bar = $("progress", f), prev = $(".sva-prev", f), say = (t) => { msg.textContent = t; };
-    const showPrev = () => { const t = f.x.value.trim(); prev.hidden = !t && !docxHtml; const v = $(".verses", prev); v.classList.toggle("sva-html", !!docxHtml); v.innerHTML = docxHtml || svaText(t); svaTone(v); };
-    f.x.addEventListener("input", () => { docxHtml = ""; docxParts = []; showPrev(); });
-    f.addEventListener("reset", () => { docx = null; docxHtml = ""; docxParts = []; editId = ""; setTimeout(() => { prev.hidden = true; say(""); bar.hidden = true; }, 0); });
+    let docx = null, docxHtml = "", docxParts = [], editId = "", docxImgs = {};
+    const msg = $(".vpp-msg", f), bar = $("progress", f), prev = $(".sva-prev", f), thumbs = $(".sva-thumbs", f), say = (t) => { msg.textContent = t; };
+    // imazhet e Word-it para ngarkimit: blob-URL vetëm në këtë formë (nuk ruhen në html)
+    const imgsClear = () => { Object.values(docxImgs).forEach((x) => URL.revokeObjectURL(x.url)); docxImgs = {}; thumbs.hidden = true; thumbs.textContent = ""; };
+    const imgsTotal = () => Object.values(docxImgs).reduce((a, x) => a + x.bytes.length, 0);
+    const kb = (n) => (n >= 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(n / 1024)) + " KB");
+    const showPrev = () => {
+      const t = f.x.value.trim(); prev.hidden = !t && !docxHtml; const v = $(".verses", prev); v.classList.toggle("sva-html", !!docxHtml); v.innerHTML = docxHtml ? svaImgHtml(docxHtml) : svaText(t); svaTone(v);
+      const dx = {}; Object.entries(docxImgs).forEach(([k, x]) => { dx[k] = x.url; }); svaImgs(v, dx);
+      const L = Object.entries(docxImgs).filter(([k]) => docxHtml.includes(`data-dx="${k}"`));
+      thumbs.hidden = !L.length;
+      thumbs.innerHTML = L.length ? L.map(([k, x]) => `<figure><img src="${x.url}" alt=""><figcaption>${esc(k)} · ${kb(x.bytes.length)}</figcaption></figure>`).join("") + `<p>${L.length} imazhe · gjithsej ${kb(imgsTotal())}</p>` : "";
+    };
+    f.x.addEventListener("input", () => { docxHtml = ""; docxParts = []; imgsClear(); showPrev(); });
+    f.addEventListener("reset", () => { docx = null; docxHtml = ""; docxParts = []; editId = ""; imgsClear(); setTimeout(() => { prev.hidden = true; say(""); bar.hidden = true; }, 0); });
     f.f.addEventListener("change", async () => {
-      const file = f.f.files && f.f.files[0]; docx = null; docxHtml = ""; docxParts = [];
+      const file = f.f.files && f.f.files[0]; docx = null; docxHtml = ""; docxParts = []; imgsClear();
       if (!file) return;
       if (/\.docx$/i.test(file.name)) {
         say("Po lexohet Word-i…");
-        try { const buf = await file.arrayBuffer(), dx = await svaDx(), r = await dx.toHtml(buf.slice(0)); docxHtml = dx.sanitize(r.html || ""); docxParts = Array.isArray(r.parts) ? r.parts : []; f.x.value = svaPlain(docxHtml); docx = buf; showPrev(); say(["Kontrollo tekstin më poshtë para se ta publikosh.", ...(Array.isArray(r.warnings) ? r.warnings.map(String) : [])].join(" · ")); }
+        try {
+          const buf = await file.arrayBuffer(), dx = await svaDx(), r = await dx.toHtml(buf.slice(0));
+          (Array.isArray(r.images) ? r.images : []).forEach((x) => { if (x && x.name && x.bytes) docxImgs[x.name] = { type: x.type, bytes: x.bytes, url: URL.createObjectURL(new Blob([x.bytes], { type: x.type })) }; });
+          docxHtml = dx.sanitize(r.html || ""); docxParts = Array.isArray(r.parts) ? r.parts : []; f.x.value = svaPlain(docxHtml); docx = buf; showPrev();
+          const n = Object.keys(docxImgs).length, big = imgsTotal() > SVA_IMG_MAX;
+          say([big ? `Imazhet janë gjithsej ${kb(imgsTotal())}, më shumë se ${kb(SVA_IMG_MAX)}: zvogëloji në Word para publikimit.` : "Kontrollo tekstin më poshtë para se ta publikosh.",
+            n && !big ? `${n} imazhe do të ngarkohen bashkë me tekstin.` : "", ...(Array.isArray(r.warnings) ? r.warnings.map(String) : [])].filter(Boolean).join(" · "));
+        }
         catch (e) { say("Word-i nuk u lexua. Ruaje si .docx ose ngarko PDF."); }
       } else say("");
     });
@@ -17315,7 +17536,7 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
         try {
           const doc = await svaDayWrite(date, (A) => A.filter((x) => x && x.id !== it.id), `Shërbesat: fshi «${it.title}» · ${date}`);
           await svaSaved(date, doc);
-          for (const p of [it.pdf, it.docx].filter(Boolean)) { const g = await ghGet(p); if (g.sha) await ghDel(p, g.sha, `Shërbesat: fshi ${p}`); }
+          for (const p of [it.pdf, it.docx, ...svaImgSrcs(it.html, date)].filter(Boolean)) { const g = await ghGet(p); if (g.sha) await ghDel(p, g.sha, `Shërbesat: fshi ${p}`); }
           toast("U fshi ✓"); const d = $(".sva-adm", row); if (d) d.open = false; svaMount(date, svaTab);
         } catch (err) { toast(pgaErr(err)); }
       }
@@ -17328,6 +17549,7 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
       if (!title) { say("Shkruaj titullin."); return; }
       if (file && file.size > VPDF_MAX) { say("Skedari është më i madh se 45 MB."); return; }
       if (file && !isPdf && !docx) { say("Word-i nuk u lexua ende."); return; }
+      if (imgsTotal() > SVA_IMG_MAX) { say(`Imazhet janë gjithsej ${kb(imgsTotal())}, më shumë se ${kb(SVA_IMG_MAX)}. Zvogëloji në Word.`); return; }
       if (!isPdf && !text && !docxHtml && !(old && old.pdf)) { say("Zgjidh një PDF ose Word, ose shkruaj tekstin."); return; }
       if (!pgaTok()) { say("Vendos së pari çelësin e publikimit (Paneli i autorit → Programi)."); return; }
       btn.disabled = true;
@@ -17356,6 +17578,25 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
           if (old && old.docx) drop.push(old.docx);
           ent.docx = p;
         }
+        // imazhet e Word-it: secili te sherbesat/<data>/<emri>-img-<n>.<ext>, pastaj data-dx → src në html-në që ruhet
+        if (ent.html && /data-dx="/.test(ent.html)) {
+          const T0 = document.createElement("template"); T0.innerHTML = ent.html;
+          const L = [...T0.content.querySelectorAll("img[data-dx]")], names = [...new Set(L.map((im) => im.dataset.dx))].filter((k) => docxImgs[k]);
+          const slug = vpdfSlug(title), done = {}, c = await vpdfC();
+          bar.hidden = false;
+          for (let n = 0; n < names.length; n++) {
+            const k = names[n], x = docxImgs[k], p = `sherbesat/${date}/${slug}-img-${n + 1}.${k.split(".").pop()}`;
+            say(`Po ngarkohet imazhi ${n + 1}/${names.length}…`); bar.value = 0;
+            await ghPutB64(p, await auB64(new Blob([x.bytes], { type: x.type })), `Shërbesat: ${date} «${title}» · imazhi ${n + 1}`, (q) => { bar.value = Math.round(q * 100); });
+            done[k] = p;
+            if (c) await c.put(LIVE_BASE + p, new Response(new Blob([x.bytes], { type: x.type }), { headers: { "Content-Type": x.type } })).catch(() => {});
+          }
+          L.forEach((im) => { const p = done[im.dataset.dx]; if (p) { im.setAttribute("src", p); im.removeAttribute("data-dx"); } else im.remove(); });
+          T0.content.querySelectorAll("figure").forEach((fg) => { if (!fg.querySelector("img")) fg.remove(); });
+          ent.html = svaSan(T0.innerHTML);
+        }
+        // imazhet e vjetra që nuk përdoren më hiqen pas ruajtjes
+        if (old && old.html) { const now = new Set(svaImgSrcs(ent.html || "", date)); svaImgSrcs(old.html, date).forEach((p) => { if (!now.has(p)) drop.push(p); }); }
         say("Po ruhet dita…");
         const doc = await svaDayWrite(date, (A) => { const i = A.findIndex((x) => x && x.id === id); if (i >= 0) A[i] = ent; else A.push(ent); return A; }, `Shërbesat: ${old ? "ndrysho" : "shto"} «${ent.title}» · ${date}`);
         await svaSaved(date, doc);
@@ -17383,11 +17624,11 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
         <button class="btn vpp-dl" type="button">${icon("download")}<span>${pdf || it.pdf ? "Shkarko" : "Shkarko PDF"}</span></button></header>
       ${it.pdf && (it.text || it.html) ? `<div class="seg sva-seg"><a class="seg-a" href="${R}pdf" aria-checked="${pdf}">PDF</a><a class="seg-a" href="${R}tekst" aria-checked="${!pdf}">Teksti</a></div>` : ""}
       ${!pdf && Array.isArray(it.parts) && it.parts.length > 1 ? `<nav class="sva-parts" aria-label="Pjesët">${it.parts.filter((x) => x && x.title && /^[a-z0-9-]{1,40}$/.test(x.anchor || "")).map((x) => `<button type="button" class="chip" data-sva-go="${x.anchor}">${esc(x.title)}</button>`).join("")}</nav>` : ""}
-      ${pdf ? `<div class="fb-host"></div>` : `<article class="reader sun-body sva-read"><div class="verses${it.html && svaSan(it.html) ? " sva-html" : ""}" lang="sq">${it.html && svaSan(it.html) ? svaSan(it.html) : svaText(it.text)}</div></article>`}
+      ${pdf ? `<div class="fb-host"></div>` : `<article class="reader sun-body sva-read"><div class="verses${it.html && svaSan(it.html) ? " sva-html" : ""}" lang="sq">${it.html && svaSan(it.html) ? svaImgHtml(svaSan(it.html)) : svaText(it.text)}</div></article>`}
       ${it.note ? `<p class="art-src art-cite">${icon("candle")}<span>${esc(it.note)}</span></p>` : ""}`;
     mainPane.classList.add("art-open"); enter(mainPane); setMode("read"); mainPane.scrollTop = 0;
     $(".vpp-dl", mainPane).addEventListener("click", (e) => { haptic(6); if (it.pdf) vpdfSave(svaPdfX(it), e.currentTarget); else svaTextPdf(it, date); });
-    svaTone($(".sva-html", mainPane));
+    svaTone($(".sva-html", mainPane)); svaImgs($(".sva-html", mainPane));
     $(".sva-parts", mainPane)?.addEventListener("click", (e) => { const b = e.target.closest("[data-sva-go]"), el = b && ($(".sva-read", mainPane) || mainPane).querySelector(`[id="${b.dataset.svaGo}"], [id="sva-${b.dataset.svaGo}"]`); if (el) { haptic(6); mainPane.scrollTo({ top: el.offsetTop - 70, behavior: "smooth" }); } });
     if (pdf) { const host = $(".fb-host", mainPane); await vpdfInto(host, svaPdfX(it), `sva-${date}-${it.id}`, () => location.hash === here && host.isConnected); }
   }
@@ -18613,6 +18854,7 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
   window.addEventListener("hashchange", async () => {
     $$(".sheet").forEach((s) => (s.hidden = true));
     $("#musicDisc").classList.remove("big");
+    if (OTD.navApply()) return;   // kodi i ri pret: faqja e re hapet me të (rifreskim i padukshëm, rruga mbetet)
     const want = scrollWant();
     if (window.RR) await RR.ready();   // Rrjedha: një kuadër që pika të jetë në kompozitor para se faqja të ndërtohet
     await route(); restoreScroll(want);
@@ -21141,7 +21383,7 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
     let pane = listPane, idle = 0;
     const visible = (el) => el && el.offsetParent !== null;
     const cur = () => (visible(pane) ? pane : visible(listPane) ? listPane : mainPane);
-    const off = () => { if (app.dataset.view === "feed") return true; const L = document.querySelectorAll(".sheet, .composer, .icv, .kd-stage.quiet, .mz-player, .fbk"); return L.length > 0 && [...L].some(visible); };
+    const off = () => { if (app.dataset.view === "feed" || /^#\/harta\b/.test(location.hash)) return true; const L = document.querySelectorAll(".sheet, .composer, .icv, .kd-stage.quiet, .mz-player, .fbk"); return L.length > 0 && [...L].some(visible); };
     const update = (scrolling) => {
       const P = cur(), y = P.scrollTop, atTop = y < 40, R = P.getBoundingClientRect();
       box.style.setProperty("--pf-l", Math.round(R.left + 10) + "px");       // ngjitur me faqen që lexon (edhe kur ka shirit anësor)
@@ -21296,7 +21538,7 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
         scrollPos[scrollKey()] = saved.p;
         restoreScroll(saved.p);
       }
-      toast("Përditësimi u bë.");
+      toast("U përditësua");
     } catch (_) { /* */ }
   }).finally(() => { try { window.FX && FX.cover && FX.cover.ready && FX.cover.ready(); } catch (e) { /* */ } });
   setTimeout(() => { const sp = $("#splash"); if (sp && sp.isConnected) { sp.style.transition = "opacity .3s"; sp.style.opacity = "0"; setTimeout(() => sp.remove(), 340); } }, 6000);

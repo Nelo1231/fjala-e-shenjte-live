@@ -121,12 +121,28 @@ Teksti shfaqet ashtu siç është: aplikacioni nuk shton e nuk heq asgjë.
 ### Teksti me faqosje (`html`)
 
 Kur shërbesa ngarkohet nga Word-i, aplikacioni e ruan faqosjen këtu; edhe agjenti mund ta shkruajë vetë. Lejohen vetëm:
-- etiketat `p`, `br`, `h1`–`h4`, `b`/`strong`, `i`/`em`, `u`, `span`;
+- etiketat `p`, `br`, `h1`–`h4`, `b`/`strong`, `i`/`em`, `u`, `span`, si dhe `img`, `figure class="pat-inline-art"`, `figcaption` (shih «Grafikat» më poshtë);
 - `id` te `p` dhe `h1`–`h4` (`a-z 0-9 -`, për `parts`);
 - `style` me vetëm `text-align` (`left`, `center`, `right`, `justify`), `color` (`#rrggbb` ose `rgb(…)`) dhe `font-size` në `em` (0.7–2).
 
 Çdo gjë tjetër hiqet (teksti mbetet). Paragrafët pa drejtim dalin të drejtuar (justify, rreshti i fundit majtas); titujt dalin gjithmonë në qendër.
 E zeza dhe e bardha marrin ngjyrën e temës (e çelët / e errët); të kuqet dalin me ngjyrën e rubrikave. Njësoj edhe te «Shkarko PDF».
+
+#### Grafikat (imazhet) brenda `html`
+
+Kur Word-i ka imazhe (ikona, zbukurime, gravura), aplikacioni i ngarkon vetë te `sherbesat/<data>/<emri>-img-<n>.webp|png|jpg|gif`
+(imazhet mbi 1600 px ose 400 KB zvogëlohen në WebP; EMF/WMF dhe SVG nuk pranohen) dhe i vendos në vendin e tyre.
+Edhe agjenti mund të vendosë imazhe: ngarko skedarin te `sherbesat/<data>/` (si te pika 3) dhe shkruaje me `src` relative:
+
+```html
+<figure class="pat-inline-art"><img src="sherbesat/2026-12-24/mbremesorja-img-1.webp" alt="" width="400" height="300"><figcaption>Ikona e Lindjes</figcaption></figure>
+<p>… teksti me një kryq të vogël <img src="sherbesat/2026-12-24/kryq.png" alt="" width="16" height="16"> brenda rreshtit …</p>
+```
+
+- `img` pranohet vetëm me `src` relative `sherbesat/…`, `libra/…` ose `img/…` që mbaron me `.webp`, `.png`, `.jpg`, `.jpeg`, `.gif` (pa `..`, pa `http`, pa `data:`); atributet e lejuara: `alt`, `width`, `height` (px, numër i plotë).
+- `figure class="pat-inline-art"` (+ `figcaption`) = imazh në qendër, me pamjen e grafikave të librave; `img` brenda `<p style="text-align:…">` ndjek rreshtimin e paragrafit.
+- `width`/`height` janë madhësia e shfaqjes; në ekran të ngushtë imazhi ngushtohet vetë. Imazhet ruhen në telefon për pa internet dhe dalin edhe te «Shkarko PDF».
+- Kur shërbesa fshihet ose zëvendësohet nga aplikacioni, hiqen edhe imazhet e saj te `sherbesat/<data>/`.
 
 ## 3. Skedarët — `sherbesat/<VVVV-MM-DD>/<emri>.pdf` (ose `.docx`)
 
@@ -136,7 +152,7 @@ E zeza dhe e bardha marrin ngjyrën e temës (e çelët / e errët); të kuqet d
 
 ## 4. Rendi i shkrimit
 
-1. Ngarko PDF-në / Word-in te `sherbesat/<data>/`.
+1. Ngarko PDF-në / Word-in (dhe imazhet e `html`-së) te `sherbesat/<data>/`.
 2. Shkruaj (ose përditëso) `data/sherbesat_autori/<data>.json`.
 3. Përditëso `data/sherbesat_autori/index.json` (data + `n`, `updated` i ri).
 

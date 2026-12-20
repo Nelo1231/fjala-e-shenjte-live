@@ -79,13 +79,29 @@ def classify(title, body):
     return None
 
 
+_CSS_DECL = re.compile(r"!important|@media|[a-z-]{3,}\s*:\s*[^;{}]+[;}]", re.I)
+
+
+def _css_para(t):
+    """Paragraf që është vetëm stil i faqes («#oa-…{display:grid !important}…»): pas heqjes së rregullave s'mbetet pothuajse gjë."""
+    t = t.strip()
+    if len(t) < 12 or "{" not in t or not _CSS_DECL.search(t):
+        return False
+    r, p = t, None
+    while r != p:
+        p, r = r, re.sub(r"[^{}]*\{[^{}]*\}", "", r)
+    r = re.sub(r"^[^{}]*\}|\{[^{}]*$", "", r).strip()
+    return len(r) <= len(t) * 0.08
+
+
 def paras_of(body, limit=14000):
-    """Teksti i plotë i shkrimit si paragrafë të thjeshtë (pa HTML)."""
+    """Teksti i plotë i shkrimit si paragrafë të thjeshtë (pa HTML, pa stilet/skriptet e faqes)."""
+    body = re.sub(r"(?is)<(style|script|noscript)\b.*?</\1>", " ", body or "")
     paras = [ml.text(t) for _tag, t in re.findall(r"<(p|h[2-5]|blockquote|li)\b[^>]*>(.*?)</\1>", body, re.S | re.I)]
     if sum(len(t) for t in paras) < 400:
         b2 = re.sub(r"(?i)<br\s*/?>|</div>|</h\d>|</p>", "\n\n", body)
         paras = [ml.text(t) for t in re.split(r"\n\s*\n", b2)]
-    return "\n\n".join(t for t in paras if len(t) > 2)[:limit]
+    return "\n\n".join(t for t in paras if len(t) > 2 and not _css_para(t))[:limit]
 
 
 def koash_posts():

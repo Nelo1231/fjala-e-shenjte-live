@@ -1,15 +1,20 @@
 /* docx-html.js — Shndërron një skedar Word (.docx) në HTML të pastër, duke ruajtur faqosjen e autorit.
  * Pa librari: ZIP-i lexohet vetë, entry-t zbërthehen me DecompressionStream("deflate-raw").
  * API:
- *   FSDocx.toHtml(arrayBuffer) → Promise<{ html, parts:[{title, anchor}], warnings:[] }>
+ *   FSDocx.toHtml(arrayBuffer) → Promise<{ html, parts:[{title, anchor}], warnings:[], images:[{name, type, bytes, w, h}] }>
+ *     imazhet (w:drawing / v:imagedata → word/media/*) dalin në vendin e tyre si <img data-dx="emri" width height>;
+ *     paragrafi vetëm me imazh në qendër → <figure class="pat-inline-art"> (me <figcaption> kur paragrafi pas tij është «Caption»).
+ *     EMF/WMF dhe SVG hiqen me paralajmërim; imazhet e mëdha (>400 KB ose >1600 px) zvogëlohen në WebP.
  *     ruan: rreshtimin (w:jc), titujt (h1–h4, id p-N për h1–h3), b/i/u, ngjyrat (jo të zezën),
  *     madhësinë relative (dx-s1/2/3, dx-sm), <br>, ndarjet e faqeve (<hr class="dx-pg">), listat e thjeshta.
- *   FSDocx.sanitize(html) → string  — lë vetëm p, br, b, strong, i, em, u, span, h1–h4, hr
- *     dhe atributet style (color:#hex, text-align), class (dx-*), id (p-N). Gjithçka tjetër hiqet.
+ *   FSDocx.sanitize(html) → string  — lë vetëm p, br, b, strong, i, em, u, span, h1–h4, hr, img, figure, figcaption
+ *     dhe atributet style (color:#hex, text-align), class (dx-*; pat-inline-art te figure), id (p-N);
+ *     img vetëm me src relative të aplikacionit (sherbesat/ | libra/ | img/ … .webp/.png/.jpg/.gif) ose data-dx, + alt, width, height.
  */
 (function (root) {
   "use strict";
   var W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+  var RNS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 
   /* ---------- ZIP ---------- */
   function u16(d, o) { return d[o] | (d[o + 1] << 8); }
@@ -36,6 +41,84 @@
     if (en.m !== 8) return Promise.reject(new Error("Metodë kompresimi e panjohur: " + en.m));
     var s = new Blob([en.data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
     return new Response(s).text();
+  }
+  function entryBytes(zip, name) {
+    var en = zip[name];
+    if (!en) return Promise.resolve(null);
+    if (en.m === 0) return Promise.resolve(en.data.slice());
+    if (en.m !== 8) return Promise.resolve(null);
+    var s = new Blob([en.data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    return new Response(s).arrayBuffer().then(function (b) { return new Uint8Array(b); });
+  }
+
+  /* ---------- Imazhet ---------- */
+  var IMG_MAX_PX = 1600, IMG_MAX_B = 400 * 1024;
+  var EXT = { "image/png": "png", "image/jpeg": "jpg", "image/gif": "gif", "image/webp": "webp" };
+  function sniff(b) {
+    if (!b || b.length < 12) return "";
+    if (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) return "image/png";
+    if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+    if (b[0] === 0x47 && b[1] === 0x49 && b[2] === 0x46) return "image/gif";
+    if (b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50) return "image/webp";
+    if ((b[0] === 0x01 && b[1] === 0 && b[2] === 0 && b[3] === 0 && b.length > 44 && b[41] === 0x45 && b[42] === 0x4d && b[43] === 0x46) ||
+      (b[0] === 0xd7 && b[1] === 0xcd && b[2] === 0xc6 && b[3] === 0x9a) || (b[0] === 0x01 && b[1] === 0 && b[2] === 0x09 && b[3] === 0)) return "emf";
+    var head = ""; for (var i = 0; i < Math.min(b.length, 256); i++) head += String.fromCharCode(b[i]);
+    if (/<svg|<\?xml/i.test(head)) return "svg";
+    return "";
+  }
+  function canvasBlob(cv, type, q) {
+    if (cv.convertToBlob) return cv.convertToBlob({ type: type, quality: q }).catch(function () { return null; });
+    return new Promise(function (res) { cv.toBlob(res, type, q); });
+  }
+  /* zvogëlimi në shfletues: >1600 px ose >400 KB → WebP 0.85 (ose JPEG me sfond të bardhë kur WebP nuk kodohet) */
+  function shrink(bytes, type) {
+    if (typeof createImageBitmap !== "function") return Promise.resolve({ bytes: bytes, type: type, w: 0, h: 0 });
+    return createImageBitmap(new Blob([bytes], { type: type })).then(function (bm) {
+      var w = bm.width, h = bm.height, k = Math.min(1, IMG_MAX_PX / Math.max(w, h, 1));
+      if (k === 1 && bytes.length <= IMG_MAX_B) { if (bm.close) bm.close(); return { bytes: bytes, type: type, w: w, h: h }; }
+      var cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+      var cv = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(cw, ch) : (function () { var c = document.createElement("canvas"); c.width = cw; c.height = ch; return c; })();
+      var cx = cv.getContext("2d"); cx.drawImage(bm, 0, 0, cw, ch); if (bm.close) bm.close();
+      return canvasBlob(cv, "image/webp", 0.85).then(function (bl) {
+        if (bl && bl.type === "image/webp") return bl;
+        cx.globalCompositeOperation = "destination-over"; cx.fillStyle = "#fff"; cx.fillRect(0, 0, cw, ch);
+        return canvasBlob(cv, "image/jpeg", 0.85);
+      }).then(function (bl) {
+        if (!bl || !EXT[bl.type] || (k === 1 && bl.size >= bytes.length)) return { bytes: bytes, type: type, w: w, h: h };
+        return bl.arrayBuffer().then(function (ab) { return { bytes: new Uint8Array(ab), type: bl.type, w: cw, h: ch, small: 1 }; });
+      });
+    }).catch(function () { return { bytes: bytes, type: type, w: 0, h: 0 }; });
+  }
+  /* lidhjet e dokumentit (rId → word/media/…), vetëm imazhet e brendshme */
+  function readRels(t, base) {
+    var R = {}, d = xml(t); if (!d) return R;
+    var L = d.getElementsByTagName("Relationship");
+    for (var i = 0; i < L.length; i++) {
+      var r = L[i], tg = r.getAttribute("Target") || "";
+      if (!/\/image$/.test(r.getAttribute("Type") || "") || /^external$/i.test(r.getAttribute("TargetMode") || "")) continue;
+      var out = [];
+      (tg.charAt(0) === "/" ? tg.slice(1) : base + tg).split("/").forEach(function (x) { if (x === "..") out.pop(); else if (x && x !== ".") out.push(x); });
+      R[r.getAttribute("Id")] = out.join("/");
+    }
+    return R;
+  }
+  /* përgatit çdo imazh të lidhur: { ok:{name,type,bytes,w,h}, small } ose { bad:"emf"|"svg"|"?" } */
+  function prepImages(zip, rels) {
+    var byPath = {}, n = 0, M = {};
+    return Object.keys(rels).reduce(function (pr, rid) {
+      return pr.then(function () {
+        var p = rels[rid];
+        if (byPath[p]) { M[rid] = byPath[p]; return; }
+        return entryBytes(zip, p).then(function (b) {
+          var ty = sniff(b);
+          if (!EXT[ty]) { M[rid] = byPath[p] = { bad: ty || "?" }; return; }
+          return shrink(b, ty).then(function (r) {
+            n++;
+            M[rid] = byPath[p] = { ok: { name: "img" + n + "." + EXT[r.type], type: r.type, bytes: r.bytes, w: r.w, h: r.h }, small: !!r.small };
+          });
+        }).catch(function () { M[rid] = byPath[p] = { bad: "?" }; });
+      });
+    }, Promise.resolve()).then(function () { return M; });
   }
 
   /* ---------- XML ndihmës ---------- */
@@ -146,8 +229,9 @@
   }
 
   /* ---------- Shndërrimi ---------- */
-  function convert(docX, S, N) {
-    var warn = {}, out = [], parts = [], hid = 0, counters = {};
+  function convert(docX, S, N, IM) {
+    var warn = {}, out = [], parts = [], hid = 0, counters = {}, used = {}, lastFig = null;
+    IM = IM || {};
     var baseR = assign(assign({}, S.defR), S.defPara ? chain(S, S.defPara, "r") : {});
     var base = baseR.sz || 22;
     function w(k) { warn[k] = (warn[k] || 0) + 1; }
@@ -181,7 +265,7 @@
               else segs.push({ f: f, t: "<br>" });
             }
             else if (xl === "noBreakHyphen") segs.push({ f: f, t: "-" });
-            else if (xl === "drawing" || xl === "pict" || xl === "object") w("img");
+            else if (xl === "drawing" || xl === "pict" || xl === "object" || xl === "AlternateContent") pics(x, segs);
           }
         } else if (ln === "hyperlink" || ln === "ins" || ln === "smartTag" || ln === "fldSimple" || ln === "customXml" || ln === "moveTo") {
           collect(c, pr, inHead, segs);
@@ -191,10 +275,49 @@
       }
       return segs;
     }
+    /* imazhet e një objekti grafik: DrawingML (a:blip r:embed) ose VML (v:imagedata r:id); madhësia në px CSS */
+    function emu(v) { v = +v; return v > 0 ? Math.round(v / 9525) : 0; }
+    function pt(st, k) {
+      var m = new RegExp("(?:^|;)\\s*" + k + "\\s*:\\s*([\\d.]+)(pt|px|in|cm|mm)?", "i").exec(st || ""); if (!m) return 0;
+      var v = +m[1], u = (m[2] || "px").toLowerCase();
+      return Math.round(u === "pt" ? v * 96 / 72 : u === "in" ? v * 96 : u === "cm" ? v * 96 / 2.54 : u === "mm" ? v * 96 / 25.4 : v);
+    }
+    function pics(el, segs) {
+      if (el.localName === "AlternateContent") {
+        var ch = kid(el, "Choice"), fb = kid(el, "Fallback");
+        el = ch && ch.getElementsByTagNameNS("*", "blip").length ? ch : fb || ch || el;
+      }
+      var found = [], i, L = el.getElementsByTagNameNS("*", "blip");
+      for (i = 0; i < L.length; i++) {
+        var b = L[i], ex = null, up = b.parentNode;
+        while (up && up !== el && !ex) { if (up.localName === "inline" || up.localName === "anchor") ex = kid(up, "extent"); up = up.parentNode; }
+        if (!ex && el.localName === "drawing") { var ia = kid(el, "inline") || kid(el, "anchor"); ex = ia && kid(ia, "extent"); }
+        found.push({ rid: b.getAttributeNS(RNS, "embed") || b.getAttribute("r:embed"), w: ex ? emu(ex.getAttribute("cx")) : 0, h: ex ? emu(ex.getAttribute("cy")) : 0 });
+      }
+      if (!found.length) {
+        L = el.getElementsByTagNameNS("*", "imagedata");
+        for (i = 0; i < L.length; i++) {
+          var d = L[i], sh = d.parentNode, st = sh && sh.getAttribute ? sh.getAttribute("style") : "";
+          found.push({ rid: d.getAttributeNS(RNS, "id") || d.getAttribute("r:id"), w: pt(st, "width"), h: pt(st, "height") });
+        }
+      }
+      if (!found.length) { w("obj"); return; }
+      found.forEach(function (x) {
+        var m = x.rid && IM[x.rid];
+        if (!m) { w("obj"); return; }
+        if (m.bad) { w(m.bad === "emf" ? "emf" : m.bad === "svg" ? "svg" : "obj"); return; }
+        var o = m.ok, wd = x.w || o.w, ht = x.h || o.h;
+        if (wd && o.w && o.h && (!ht || Math.abs(wd / ht - o.w / o.h) > 0.02 * (o.w / o.h))) ht = Math.round(wd * o.h / o.w);
+        used[o.name] = m;
+        segs.push({ img: o.name, w: wd, h: ht });
+      });
+    }
+    function imgTag(s) { return '<img data-dx="' + s.img + '" alt=""' + (s.w ? ' width="' + Math.min(s.w, 9999) + '"' : "") + (s.h ? ' height="' + Math.min(s.h, 9999) + '"' : "") + ">"; }
     function joinSegs(segs) {
       var h = "", cur = null, buf = "";
       function flush() { if (cur && buf) h += wrap(cur, buf); buf = ""; }
       segs.forEach(function (s) {
+        if (s.img) { flush(); cur = null; h += imgTag(s); return; }
         var k = s.f.b + "" + s.f.i + s.f.u + s.f.c + s.f.s;
         if (!cur || cur.k !== k) { flush(); cur = assign({ k: k }, s.f); }
         buf += s.t;
@@ -226,6 +349,12 @@
       var lvl = headingLevel(S, sid, pp);
       var segs = collect(p, pr, !!lvl, []);
       if (inline) return joinSegs(segs.filter(function (s) { return !s.pg; }));
+      var fig = lastFig; lastFig = null;
+      /* «Caption» menjëherë pas një imazhi → <figcaption> brenda figurës */
+      if (fig && isCaption(S, sid)) {
+        var cap = joinSegs(segs.filter(function (s) { return !s.pg && !s.img; }));
+        if (plain(cap)) { out[fig.idx] = '<figure class="pat-inline-art">' + fig.imgs + "<figcaption>" + cap + "</figcaption></figure>"; return; }
+      }
       if (pp.pbb) out.push('<hr class="dx-pg">');
       var jc = pp.jc, al = "";
       if (jc === "both" || jc === "distribute") al = "justify";
@@ -236,6 +365,14 @@
       segs.forEach(function (s) { if (s.pg) chunks.push([]); else chunks[chunks.length - 1].push(s); });
       chunks.forEach(function (ch, idx) {
         if (idx > 0) out.push('<hr class="dx-pg">');
+        /* paragraf vetëm me imazhe: në qendër → figurë (stili i autorit), përndryshe me rreshtimin e paragrafit */
+        var onlyImg = !lvl && ch.some(function (s) { return s.img; }) && ch.every(function (s) { return s.img || !s.t || !plain(s.t).replace(/\u2003/g, ""); });
+        if (onlyImg) {
+          var imgs = ch.filter(function (s) { return s.img; }).map(imgTag).join(" ");
+          out.push(al === "center" ? '<figure class="pat-inline-art">' + imgs + "</figure>" : "<p" + (al ? ' style="text-align:' + al + '"' : "") + ">" + imgs + "</p>");
+          lastFig = { idx: out.length - 1, imgs: imgs };
+          return;
+        }
         var body = joinSegs(ch);
         if (idx === 0) body = pre + body;
         if (!body && chunks.length > 1) return;
@@ -279,10 +416,19 @@
     out = out.filter(function (x, i) { return x !== HR || (i > 0 && out[i - 1] !== HR); });
     while (out.length && out[0] === HR) out.shift();
     while (out.length && out[out.length - 1] === HR) out.pop();
-    var warnings = [];
-    if (warn.img) warnings.push("U hoqën " + warn.img + " imazhe/objekte grafike.");
+    var warnings = [], images = [], small = 0;
+    Object.keys(used).forEach(function (k) { images.push(used[k].ok); if (used[k].small) small++; });
+    if (warn.emf) warnings.push(warn.emf + " imazhe EMF/WMF nuk shfaqen dot në telefon dhe u hoqën (në Word: kliko djathtas → «Ruaj si foto» si PNG, pastaj fute sërish).");
+    if (warn.svg) warnings.push(warn.svg + " imazhe SVG u hoqën për siguri (përdor PNG ose JPG).");
+    if (warn.obj) warnings.push("U hoqën " + warn.obj + " objekte grafike pa foto (forma, diagrame, kuti teksti).");
+    if (small) warnings.push(small + " imazhe të mëdha u zvogëluan që të ngarkohen shpejt.");
     if (warn.tbl) warnings.push(warn.tbl + " tabela u kthyen në rreshta teksti.");
-    return { html: out.join("\n"), parts: parts, warnings: warnings };
+    return { html: out.join("\n"), parts: parts, warnings: warnings, images: images };
+  }
+  function isCaption(S, id) {
+    var seen = {};
+    while (id && S.map[id] && !seen[id]) { seen[id] = 1; if (/caption|legjend|p[eë]rshkrim|mbishkrim/i.test((S.map[id].name || "") + "|" + id)) return true; id = S.map[id].based; }
+    return false;
   }
   function plain(h) { return h.replace(/<br>/g, " ").replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim(); }
 
@@ -291,13 +437,15 @@
       var zip = readZip(buf), docName = "word/document.xml";
       if (!zip[docName]) docName = Object.keys(zip).filter(function (n) { return /^word\/document\d*\.xml$/.test(n); })[0];
       if (!docName) throw new Error("Nuk u gjet word/document.xml");
-      return Promise.all([entryText(zip, docName), entryText(zip, "word/styles.xml"), entryText(zip, "word/numbering.xml")]);
+      var relName = docName.replace(/^word\//, "word/_rels/") + ".rels";
+      return Promise.all([entryText(zip, docName), entryText(zip, "word/styles.xml"), entryText(zip, "word/numbering.xml"),
+        entryText(zip, relName).then(function (t) { return prepImages(zip, readRels(t, "word/")); }).catch(function () { return {}; })]);
     }).then(function (t) {
       var d = xml(t[0]);
       if (!d || d.getElementsByTagName("parsererror").length) throw new Error("document.xml i dëmtuar");
       var S = readStyles(xml(t[1])), N = { abs: {}, num: {} }, extra = [];
       try { N = readNumbering(xml(t[2])); } catch (e) { extra.push("Numërimi i listave u thjeshtua."); }
-      var r = convert(d, S, N);
+      var r = convert(d, S, N, t[3]);
       r.html = sanitize(r.html);
       r.warnings = r.warnings.concat(extra);
       return r;
@@ -305,9 +453,20 @@
   }
 
   /* ---------- Pastrimi (whitelist) ---------- */
-  var OK = { P: 1, BR: 1, B: 1, STRONG: 1, I: 1, EM: 1, U: 1, SPAN: 1, H1: 1, H2: 1, H3: 1, H4: 1, HR: 1 };
-  var DROP = { SCRIPT: 1, STYLE: 1, IFRAME: 1, OBJECT: 1, EMBED: 1, TEMPLATE: 1, NOSCRIPT: 1, SVG: 1, MATH: 1, HEAD: 1, TITLE: 1, TEXTAREA: 1, SELECT: 1, BUTTON: 1, IMG: 1, VIDEO: 1, AUDIO: 1, CANVAS: 1, FORM: 1, INPUT: 1, LINK: 1, META: 1, BASE: 1, FRAME: 1, FRAMESET: 1, APPLET: 1 };
+  var OK = { P: 1, BR: 1, B: 1, STRONG: 1, I: 1, EM: 1, U: 1, SPAN: 1, H1: 1, H2: 1, H3: 1, H4: 1, HR: 1, IMG: 1, FIGURE: 1, FIGCAPTION: 1 };
+  var DROP = { SCRIPT: 1, STYLE: 1, IFRAME: 1, OBJECT: 1, EMBED: 1, TEMPLATE: 1, NOSCRIPT: 1, SVG: 1, MATH: 1, HEAD: 1, TITLE: 1, TEXTAREA: 1, SELECT: 1, BUTTON: 1, PICTURE: 1, SOURCE: 1, VIDEO: 1, AUDIO: 1, CANVAS: 1, FORM: 1, INPUT: 1, LINK: 1, META: 1, BASE: 1, FRAME: 1, FRAMESET: 1, APPLET: 1 };
   var VOID = { BR: 1, HR: 1 };
+  /* imazhet: vetëm skedarë të aplikacionit / depos live (relative, pa «..»), ose data-dx (parapamja para ngarkimit, src e vë aplikacioni) */
+  var IMG_SRC = /^(?:sherbesat|libra|img)\/[\w./-]+\.(?:webp|png|jpe?g|gif)$/i, IMG_DX = /^img\d{1,4}\.(?:webp|png|jpg|gif)$/;
+  function imgAttrs(c) {
+    var src = c.getAttribute("src") || "", dx = c.getAttribute("data-dx") || "", a;
+    if (IMG_SRC.test(src) && src.indexOf("..") < 0 && src.indexOf("//") < 0) a = ' src="' + attrEsc(src) + '"';
+    else if (IMG_DX.test(dx)) a = ' data-dx="' + dx + '"';
+    else return null;
+    a += ' alt="' + attrEsc(String(c.getAttribute("alt") || "").slice(0, 200)) + '"';
+    ["width", "height"].forEach(function (k) { var v = c.getAttribute(k); if (v && /^\d{1,4}$/.test(v) && +v > 0) a += " " + k + '="' + +v + '"'; });
+    return a;
+  }
   var CLS = { "dx-s1": 1, "dx-s2": 1, "dx-s3": 1, "dx-sm": 1, "dx-pg": 1 };
   function cleanStyle(v) {
     var o = [];
@@ -332,9 +491,15 @@
         if (DROP[tg]) continue;
         if (!OK[tg]) { walk(c); continue; }
         var t = tg.toLowerCase(), a = "";
-        var st = c.getAttribute("style"), cl = c.getAttribute("class"), id = c.getAttribute("id");
+        if (tg === "IMG") { a = imgAttrs(c); if (a != null) h += "<img" + a + ">"; continue; }
+        if (tg === "FIGURE" || tg === "FIGCAPTION") {
+          if (tg === "FIGURE" && !/(^|\s)pat-inline-art(\s|$)/.test(c.getAttribute("class") || "")) { walk(c); continue; }
+          h += "<" + t + (tg === "FIGURE" ? ' class="pat-inline-art"' : "") + ">"; walk(c); h += "</" + t + ">"; continue;
+        }
+        var st =c.getAttribute("style"), cl = c.getAttribute("class"), id = c.getAttribute("id");
         if (cl) { cl = cl.split(/\s+/).filter(function (x) { return CLS[x]; }).join(" "); if (cl) a += ' class="' + cl + '"'; }
         if (id && /^p-\d+$/.test(id)) a += ' id="' + id + '"';
+        else if (id && /^[a-z0-9-]{1,40}$/.test(id)) a += ' id="sva-' + id.replace(/^sva-/, "") + '"';   // id-të e agjentit të autorit (pjesët): me parashtesë, pa u përplasur me id-të e aplikacionit
         if (st && t !== "br" && t !== "hr") { st = cleanStyle(st); if (st) a += ' style="' + attrEsc(st) + '"'; }
         if (VOID[tg]) { h += "<" + t + a + ">"; continue; }
         h += "<" + t + a + ">"; walk(c); h += "</" + t + ">";

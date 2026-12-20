@@ -638,9 +638,11 @@
     });
     // telefon: «Vazhdo leximin» hapet si shtresë mbi Lexo (si listat e tjera të titujve)
     if (W.AxLists) W.AxLists["#/vazhdo"] = async () => {
-      const hs = histGet(); if (!hs.length) return null;
-      return { title: "Vazhdo leximin", sym: ic("book"), items: hs.slice(0, 14).map((e, i) => ({ label: e.t + (e.s ? " · " + e.s : ""), icon: ic("book"), badge: (e.p || 0) + "%", invoke: () => resume(i) }))
-        .concat([{ route: "#/kerko", label: "Kërko në Shkrime", icon: ic("search") }]) };
+      const hs = histGet();
+      // ende asnjë lexim: shtresa hapet gjithsesi (si te listat e tjera), me librat ku nis leximi
+      const start = hs.length ? hs.slice(0, 14).map((e, i) => ({ label: e.t + (e.s ? " · " + e.s : ""), icon: ic("book"), badge: (e.p || 0) + "%", invoke: () => resume(i) }))
+        : [{ route: "#/psaltiri", label: "Ende asnjë lexim: nis me Psaltirin", icon: ic("book") }, { route: "#/ungjilli", label: "Ungjilli", icon: ic("book") }];
+      return { title: "Vazhdo leximin", sym: ic("book"), items: start.concat([{ route: "#/kerko", label: "Kërko në Shkrime", icon: ic("search") }]) };
     };
   }
 

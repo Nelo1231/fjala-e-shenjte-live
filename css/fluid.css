@@ -32,7 +32,7 @@ html.fx .pane, html.fx .pane-list, html.fx .pane-main { background: transparent 
 /* ---------- Materiali i kartave: kontur transparent → rrjedhje me drejtim → përmbajtja ---------- */
 html.fx .door, html.fx .qk, html.fx .kn-cta { transition: --fxm var(--fx-t, .62s) var(--fx-ease), box-shadow .5s var(--fx-ease), transform .5s var(--fx-ease), opacity .3s; }
 /* materiali rrjedh brenda formës me drejtim nga origjina (maskë e butë), vetëm gjatë shfaqjes */
-html.fx .door > *:not(.fx-skin), html.fx .qk > *:not(.fx-skin), html.fx .kn-cta > *:not(.fx-skin) { transition: opacity .34s var(--fx-ease) .16s, transform .42s var(--fx-ease) .16s; }
+html.fx .door > *, html.fx .qk > *, html.fx .kn-cta > * { transition: opacity .34s var(--fx-ease) .16s, transform .42s var(--fx-ease) .16s; }
 html.fx .card, html.fx .set-sec, html.fx .today-card, html.fx .news-card, html.fx .note-card, html.fx .list-item, html.fx .gzc, html.fx .tile, html.fx .site-link, html.fx .fast-card, html.fx .hub-card {
   transition: --fxm var(--fx-t, .62s) var(--fx-ease), opacity .4s var(--fx-ease);
 }
@@ -191,11 +191,6 @@ html.fx [data-artwork=sacred]{background-size:contain!important;background-posit
 html.fx img[data-artwork=sacred],html.fx [data-artwork=sacred] img{object-fit:contain!important}
 .v8-unit{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:center;position:relative;}
 .v8-unit>a{min-width:0}
-html.fx [data-fluid-material=paper]{--v8-surface:#f6efdf;--v8-ink:#30291f}
-html.fx [data-fluid-material=smoked-glass]{--v8-surface:#283735;--v8-ink:#fbf3e4}
-html.fx [data-fluid-material=image-glass]{--v8-surface:#deddd0;--v8-ink:#212e2c}
-html.fx[data-theme=dark]{--v8-surface:#302d2a;--v8-ink:#f9efdc}
-html.fx[data-theme=dark] [data-fluid-material=paper]{--v8-surface:#3e352b;--v8-ink:#fff2da}
 html.fx [data-probe]>[data-fluid-item]{box-sizing:border-box!important;min-width:0!important}
 
 /* V8 · materialet: motori vendos rendin, gjerësinë dhe lëvizjen; çdo komponent mban materialin e vet të app-it
