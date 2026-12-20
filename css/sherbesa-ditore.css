@@ -48,7 +48,7 @@
 .sd-sheet .sd-pdf:hover {background:var(--sd-control-hover)}
 .sd-sheet .sd-pdf:focus-visible {outline:2px solid var(--sd-red);outline-offset:3px}
 @media(max-width:420px) {
-  .sd-sheet p {text-align:start;text-indent:.85em}
+  .sd-sheet p {text-indent:.85em}
   .sd-sheet :is(.sd-date,.sd-feast,.sd-tone,.sd-center) {text-align:center;text-indent:0}
 }
 @media print {
