@@ -13587,15 +13587,26 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   // ---------- Lexuesi flipbook: faqet e PDF-së (pdf.js) me kthim faqesh si në libër ----------
   let PDFJS = null;
   const PDFJS_V = "3.11.174";
+  // pdf.js dhe «worker»-i ruhen në Cache API (adresa me version, nuk vjetrohen): librat e ruajtur hapen edhe pa internet
+  async function pdfJsSrc(f) {
+    const u = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_V}/${f}`;
+    try {
+      const c = "caches" in window ? await caches.open("fs-libra-v1") : null;
+      let r = c && await c.match(u);
+      if (!r) { const n = await fetch(u); if (n.ok) { if (c) await c.put(u, n.clone()).catch(() => {}); r = n; } }
+      if (r) return URL.createObjectURL(new Blob([await r.blob()], { type: "text/javascript" }));
+    } catch (e) { /* adresa direkte */ }
+    return u;
+  }
   function loadPdfJs() {
     if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
-    return PDFJS || (PDFJS = new Promise((res, rej) => {
+    return PDFJS || (PDFJS = Promise.all([pdfJsSrc("pdf.min.js"), pdfJsSrc("pdf.worker.min.js")]).then(([lib, wk]) => new Promise((res, rej) => {
       const sc = document.createElement("script");
-      sc.src = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_V}/pdf.min.js`;
-      sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_V}/pdf.worker.min.js`; res(window.pdfjsLib); };
+      sc.src = lib;
+      sc.onload = () => { window.pdfjsLib.GlobalWorkerOptions.workerSrc = wk; res(window.pdfjsLib); };
       sc.onerror = () => { PDFJS = null; rej(new Error("pdf.js")); };
       document.head.appendChild(sc);
-    }));
+    })));
   }
   async function flipBook(host, url, key, title) {
     host.innerHTML = `<div class="fbk"><div class="fbk-stage"><div class="fbk-load"><span class="fbk-spin"></span><b>Po hapet libri…</b><small></small></div></div>
@@ -13606,7 +13617,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     let doc;
     try {
       const lib = await loadPdfJs();
-      const nr = url.includes("/oa-pdf/");   // ndërmjetësi i Android-it jep skedarin e plotë; në web faqet e para vijnë me pjesë (Range)
+      const nr = url.includes("/oa-pdf/") || url.startsWith("blob:");   // ndërmjetësi i Android-it jep skedarin e plotë; në web faqet e para vijnë me pjesë (Range)
       const task = lib.getDocument({ url, disableRange: nr, disableStream: nr, disableAutoFetch: !nr });
       task.onProgress = (p) => { const sm = $(".fbk-load small", host); if (sm && p.total) sm.textContent = Math.round((p.loaded / p.total) * 100) + "%"; };
       doc = await task.promise;
@@ -17747,7 +17758,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       else if (view === "lutja") await viewPrayer();
       else if (view === "komboskini") viewRope();
       else if (view === "autori") viewAuthor();
-      else if (view === "veprat") await viewVeprat();
+      else if (view === "veprat") await viewVeprat(parts[1], parts[2]);
       else if (view === "autori-programi") await viewAuthorProgram();
       else if (view === "autori-permbajtja") await viewAuthorContent();
       else if (view === "kanuni") await viewRule(parts[1]);
@@ -18362,8 +18373,204 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const imports = $(".vp-imported", listPane);
     if (imports) imports.hidden = !$("[data-vp-q]:not([hidden])", imports);
     $(".vp-no-results", listPane).hidden = !terms.length || any;
+    const pp = $(".vpp", listPane);
+    if (pp) pp.classList.toggle("vpp-none", !!terms.length && !$(".vpp-item:not([hidden])", pp));
   }
-  async function viewVeprat() {
+  // ---------- Veprat e Etërve si PDF: librat që autori ngarkon vetë (depoja live: libra/<id>.pdf + data/veprat_pdf.json) ----------
+  // Lexohen si libër (flipBook me pdf.js); pasi hapen ose shkarkohen një herë, ruhen në Cache API dhe hapen edhe pa internet.
+  const VPDF_FILE = "data/veprat_pdf.json", VPDF_CACHE = "fs-libra-v1", VPDF_MAX = 45 * 1024 * 1024;
+  let vpdf = auLs("fsa.vpdf"), vpdfAt = 0, vpdfObj = "";
+  const vpdfItems = () => (vpdf && Array.isArray(vpdf.items) ? vpdf.items : []).filter((x) => x && /^[a-z0-9-]{1,80}$/.test(x.id || "") && /^libra\/[a-z0-9-]+\.pdf$/.test(x.file || "") && x.title);
+  const vpdfUrl = (x) => LIVE_BASE + x.file;
+  const vpdfC = () => ("caches" in window ? caches.open(VPDF_CACHE).catch(() => null) : Promise.resolve(null));
+  function vpdfSet(j) { if (!j || !Array.isArray(j.items)) return; vpdf = j; auLs("fsa.vpdf", j); }
+  // lista lexohet nga GitHub Pages (një herë në minutë); kopja më e re fiton; librat e fshirë dalin edhe nga memoria e telefonit
+  async function vpdfSync(force) {
+    if (!force && Date.now() - vpdfAt < 60e3) return false;
+    vpdfAt = Date.now();
+    const j = await auFetch(VPDF_FILE, 0, force);
+    if (!j || !Array.isArray(j.items) || (j._none ? vpdf && vpdf.updated : !auNewer(j, vpdf))) return false;
+    const was = JSON.stringify(vpdfItems());
+    vpdfSet(j);
+    try {
+      const c = await vpdfC(), keep = new Set(vpdfItems().map(vpdfUrl));
+      if (c) for (const k of await c.keys()) { const u = k.url.split("?")[0]; if (u.startsWith(LIVE_BASE + "libra/") && !keep.has(u)) await c.delete(k); }
+    } catch (e) { /* */ }
+    return JSON.stringify(vpdfItems()) !== was;
+  }
+  // PDF-ja: nga memoria e telefonit; përndryshe nga rrjeti (me përqindjen) dhe ruhet për herë tjetër
+  async function vpdfBlob(x, net, onProg) {
+    const u = vpdfUrl(x), c = await vpdfC();
+    const hit = c && await c.match(u).catch(() => null);
+    if (hit) return hit.blob();
+    if (!net) return null;
+    const r = await fetch(u);
+    if (!r.ok) throw new Error("http " + r.status);
+    const total = +r.headers.get("content-length") || x.size || 0;
+    let blob;
+    if (onProg && r.body && r.body.getReader) {
+      const rd = r.body.getReader(), parts = []; let got = 0;
+      for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; if (total) onProg(got / total); }
+      blob = new Blob(parts, { type: "application/pdf" });
+    } else blob = await r.blob();
+    if (c) await c.put(u, new Response(blob, { headers: { "Content-Type": "application/pdf" } })).catch(() => {});
+    return blob;
+  }
+  // kopertina: faqja e parë e PDF-së, e vizatuar një herë me pdf.js dhe e ruajtur si JPEG i vogël
+  async function vpdfCover(x, img) {
+    const k = vpdfUrl(x) + "?kopertina", c = await vpdfC();
+    const hit = c && await c.match(k).catch(() => null);
+    let blob = hit ? await hit.blob() : null;
+    if (!blob) {
+      const full = c && await c.match(vpdfUrl(x)).catch(() => null);
+      if (!full && !navigator.onLine) return;
+      const lib = await loadPdfJs();
+      const doc = await lib.getDocument(full ? { data: new Uint8Array(await full.arrayBuffer()) } : { url: vpdfUrl(x), disableAutoFetch: true, disableStream: true }).promise;
+      try {
+        const pg = await doc.getPage(1), v0 = pg.getViewport({ scale: 1 }), vp = pg.getViewport({ scale: 360 / v0.width });
+        const cv = document.createElement("canvas"); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+        await pg.render({ canvasContext: cv.getContext("2d"), viewport: vp }).promise;
+        blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", 0.82));
+      } finally { doc.destroy(); }
+      if (!blob) return;
+      if (c) await c.put(k, new Response(blob, { headers: { "Content-Type": "image/jpeg" } })).catch(() => {});
+    }
+    if (!img.isConnected) return;
+    img.src = URL.createObjectURL(blob); img.hidden = false; img.parentNode.classList.add("on");
+  }
+  const vpdfName = (x) => (String(x.title).replace(/[\\/:*?"<>|]+/g, " ").replace(/\s+/g, " ").trim() || "Libri") + ".pdf";
+  // «Shkarko»: web → skedar .pdf; Android → dritarja e ndarjes (Skedarët, Drive…), sepse WebView-ja nuk shkarkon skedarë
+  async function vpdfSave(x, btn) {
+    if (btn.disabled) return;
+    btn.disabled = true;
+    try {
+      const blob = await vpdfBlob(x, true);
+      if (android) {
+        if (android.shareFile && blob.size <= 25e6) { android.shareFile(await auB64(blob), "application/pdf", vpdfName(x), x.title); toast("Zgjidh ku ta ruash PDF-në"); }
+        else if (android.openExternal && navigator.onLine) android.openExternal(vpdfUrl(x));
+        else toast("Libri mbetet te aplikacioni: hapet edhe pa internet");
+      } else {
+        const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = vpdfName(x);
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60e3);
+        toast("PDF-ja u shkarkua");
+      }
+    } catch (e) { toast(navigator.onLine ? "Nuk u shkarkua. Provo sërish." : "Pa internet: libri shkarkohet herën e parë me internet."); }
+    btn.disabled = false;
+  }
+  const vppItem = (x, adm) => `<div class="vpp-item" data-vp-q="${escO(nrm([x.title, x.author, x.note].join(" ")))}" data-vpp="${x.id}">
+      <a class="vpp-card" href="#/veprat/pdf/${x.id}"><span class="vpp-cov"><img alt="" hidden><i>✠</i></span>
+        <span class="vpp-t"><b>${esc(x.title)}</b><small>${esc(x.author || "")}</small>${x.pages ? `<em>${x.pages} faqe</em>` : ""}</span></a>
+      ${adm ? `<div class="vpp-adm"><button type="button" class="chip" data-vpren>Riemërto</button><button type="button" class="chip" data-vpdel>Fshi</button></div>` : ""}</div>`;
+  const vppHtml = () => {
+    const L = vpdfItems(), adm = authorOK();
+    if (!L.length && !adm) return `<section class="vpp" hidden></section>`;
+    return `<section class="vpp"><h2 class="section-title lib-h">Libra PDF</h2>
+      ${L.length ? `<div class="vpp-grid">${L.map((x) => vppItem(x, adm)).join("")}</div>` : ""}
+      ${adm ? `<details class="vpp-up"><summary>${icon("plus")}<span>Ngarko libër (PDF)</span></summary>
+        <form class="vpp-form" autocomplete="off">
+          <label><span>Skedari PDF</span><input type="file" name="f" accept="application/pdf,.pdf" required></label>
+          <label><span>Titulli</span><input name="t" maxlength="140" required></label>
+          <label><span>Autori</span><input name="a" maxlength="80" placeholder="p.sh. Shën Maksim Pohuesi" required></label>
+          <label><span>Shënim (sipas dëshirës)</span><input name="n" maxlength="200"></label>
+          <progress max="100" value="0" hidden></progress><p class="vpp-msg" role="status"></p>
+          <button class="btn primary" type="submit">${icon("plus")}<span>Ngarko</span></button>
+        </form></details>` : ""}</section>`;
+  };
+  // ngarkimi i PDF-së te GitHub (si base64, me përqindjen e dërgimit)
+  function ghPutB64(path, b64, msg, onProg) {
+    return new Promise((res, rej) => {
+      const q = new XMLHttpRequest();
+      q.open("PUT", ghUrl(path));
+      Object.entries(Object.assign({ "Content-Type": "application/json" }, pgaHdr())).forEach(([k, v]) => q.setRequestHeader(k, v));
+      if (q.upload) q.upload.onprogress = (e) => { if (e.lengthComputable && onProg) onProg(e.loaded / e.total); };
+      q.onload = () => (q.status >= 200 && q.status < 300 ? res(true) : rej(new Error(q.status === 401 || q.status === 403 ? "auth" : q.status === 409 || q.status === 422 ? "conflict" : "http " + q.status)));
+      q.onerror = () => rej(new Error("net"));
+      q.send(JSON.stringify({ message: msg, content: b64, branch: "main" }));
+    });
+  }
+  const vpdfSlug = (t) => (nrm(t).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 48) || "liber") + "-" + Date.now().toString(36);
+  function vppWire() {
+    const sec = $(".vpp", listPane); if (!sec) return;
+    const L = vpdfItems();
+    (async () => { for (const x of L) { const im = $(`[data-vpp="${x.id}"] img`, sec); if (!im || !sec.isConnected) return; try { await vpdfCover(x, im); } catch (e) { /* pa kopertinë: mbetet kryqi */ } } })();
+    sec.addEventListener("click", async (e) => {
+      const it = e.target.closest("[data-vpp]"), x = it && vpdfItems().find((b) => b.id === it.dataset.vpp);
+      if (!x) return;
+      if (e.target.closest("[data-vpdel]")) {
+        if (!confirm(`Ta fshish «${x.title}» për të gjithë? PDF-ja hiqet nga depoja dhe nuk kthehet më.`)) return;
+        toast("Po fshij…");
+        try {
+          vpdfSet(await ghJson(VPDF_FILE, (A) => A.filter((b) => b.id !== x.id), `Veprat: fshi «${x.title}»`));
+          const g = await ghGet(x.file); if (g.sha) await ghDel(x.file, g.sha, `Veprat: fshi ${x.file}`);
+          const c = await vpdfC(); if (c) { await c.delete(vpdfUrl(x)).catch(() => {}); await c.delete(vpdfUrl(x) + "?kopertina").catch(() => {}); }
+          toast("U fshi ✓"); vppRefresh();
+        } catch (err) { toast(pgaErr(err)); }
+      } else if (e.target.closest("[data-vpren]")) {
+        const t = prompt("Titulli", x.title); if (t == null || !t.trim()) return;
+        const a = prompt("Autori", x.author || ""); if (a == null) return;
+        try {
+          vpdfSet(await ghJson(VPDF_FILE, (A) => A.map((b) => (b.id === x.id ? Object.assign({}, b, { title: t.trim().slice(0, 140), author: a.trim().slice(0, 80) }) : b)), `Veprat: riemërto «${t.trim()}»`));
+          toast("U ruajt ✓"); vppRefresh();
+        } catch (err) { toast(pgaErr(err)); }
+      }
+    });
+    const f = $(".vpp-form", sec); if (!f) return;
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = $("button[type=submit]", f), bar = $("progress", f), msg = $(".vpp-msg", f), say = (t) => { msg.textContent = t; };
+      if (btn.disabled) return;
+      const file = f.f.files && f.f.files[0], title = f.t.value.trim(), author = f.a.value.trim(), note = f.n.value.trim();
+      if (!file || !title || !author) { say("Zgjidh PDF-në dhe shkruaj titullin e autorin."); return; }
+      if (file.size > VPDF_MAX) { say("PDF-ja është më e madhe se 45 MB. Zvogëloje dhe provo sërish."); return; }
+      if (!pgaTok()) { say("Vendos së pari çelësin e publikimit (Paneli i autorit → Programi)."); return; }
+      btn.disabled = true; say("Po kontrollohet PDF-ja…");
+      try {
+        const buf = await file.arrayBuffer();
+        if (String.fromCharCode(...new Uint8Array(buf.slice(0, 5))) !== "%PDF-") { say("Skedari nuk është PDF."); btn.disabled = false; return; }
+        let pages = 0;
+        try { const d = await (await loadPdfJs()).getDocument({ data: new Uint8Array(buf.slice(0)) }).promise; pages = d.numPages; d.destroy(); } catch (err) { /* numri i faqeve s'është i domosdoshëm */ }
+        const blob = new Blob([buf], { type: "application/pdf" }), b64 = await auB64(blob);
+        bar.hidden = false; bar.value = 0; say("Po ngarkohet…");
+        let id = vpdfSlug(title);
+        for (let k = 0; ; k++) {
+          try { await ghPutB64(`libra/${id}.pdf`, b64, `Veprat: libër i ri «${title}»`, (p) => { bar.value = Math.round(p * 100); }); break; }
+          catch (err) { if (err.message !== "conflict" || k) throw err; id = vpdfSlug(title + " " + k); }
+        }
+        const ent = { id, title: title.slice(0, 140), author: author.slice(0, 80), file: `libra/${id}.pdf`, size: file.size, at: isoToday() };
+        if (note) ent.note = note.slice(0, 200);
+        if (pages) ent.pages = pages;
+        say("Po ruhet lista…");
+        const c = await vpdfC(); if (c) await c.put(vpdfUrl(ent), new Response(blob, { headers: { "Content-Type": "application/pdf" } })).catch(() => {});
+        vpdfSet(await ghJson(VPDF_FILE, (A) => A.filter((b) => b.id !== id).concat([ent]), `Veprat: shto «${ent.title}»`));
+        haptic([15, 30, 15]); toast("U publikua ✓ · e shohin të gjithë pas ~1 minute");
+        vppRefresh();
+      } catch (err) { say(err && err.message === "net" ? "Nuk u ngarkua. Kontrollo internetin." : pgaErr(err)); bar.hidden = true; btn.disabled = false; }
+    });
+  }
+  function vppRefresh() {
+    const sec = $(".vpp", listPane); if (!sec) return;
+    sec.outerHTML = vppHtml(); vppWire(); vpFilter();
+  }
+  // lexuesi: libri hapet si libër me faqe që kthehen; faqja e fundit mbahet mend për çdo libër
+  async function vpdfOpen(id) {
+    const x = vpdfItems().find((b) => b.id === id), here = location.hash;
+    if (!x) { mainPane.innerHTML = emptyMain(); setMode("list"); return; }
+    $$(".vpp-card", listPane).forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#/veprat/pdf/" + id));
+    mainPane.innerHTML = `<header class="page-head art-head vpp-head"><a class="back-btn art-back" href="#/veprat" aria-label="Kthehu">${icon("back")}</a><h2>${esc(x.title)}<small class="noli-sub">${esc(x.author || "")}</small></h2>
+        <button class="btn vpp-dl" type="button">${icon("download")}<span>Shkarko</span></button></header>
+      <div class="fb-host"></div>${x.note ? `<p class="art-src art-cite">${icon("book")}<span>${esc(x.note)}</span></p>` : ""}`;
+    mainPane.classList.add("art-open"); enter(mainPane); setMode("read"); mainPane.scrollTop = 0;
+    $(".vpp-dl", mainPane).addEventListener("click", (e) => { haptic(6); vpdfSave(x, e.currentTarget); });
+    const host = $(".fb-host", mainPane), still = () => location.hash === here && host.isConnected;
+    host.innerHTML = `<div class="fbk"><div class="fbk-stage"><div class="fbk-load"><span class="fbk-spin"></span><b>Po hapet libri…</b><small></small></div></div></div>`;
+    let blob = null;
+    try { blob = await vpdfBlob(x, navigator.onLine, (p) => { const sm = $(".fbk-load small", host); if (sm) sm.textContent = Math.round(p * 100) + "%"; }); } catch (e) { /* provohet adresa direkte */ }
+    if (!still()) return;
+    if (vpdfObj) URL.revokeObjectURL(vpdfObj);
+    vpdfObj = blob ? URL.createObjectURL(blob) : "";
+    await openBook(host, x.file, "vp-" + x.id, x.title, still, blob ? [vpdfObj] : [vpdfUrl(x)]);
+  }
+  async function viewVeprat(vsub, pid) {
     vpBase = await Promise.all(VEPRAT.map(async ([who, sub, ls, file]) => {
       if (ls) return [who, sub, ls.map(([k, t]) => [k, t, ""])];
       const b = await load(file);
@@ -18373,11 +18580,15 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     listPane.innerHTML = `<header class="page-head"><a class="back-btn" href="#/lexo" aria-label="Kthehu">${icon("back")}</a><h1>Veprat e Etërve</h1>${authorOK() ? `<a class="icon-btn" href="#/autori-permbajtja/veprat" aria-label="Shto tekst">${icon("plus")}</a>` : ""}</header>
       <form class="fb-find vp-find" role="search" aria-label="Kërko te Veprat e Etërve"><input type="search" placeholder="Kërko sipas titullit ose autorit…" aria-label="Titulli ose autori"></form>
       <p class="vp-no-results" role="status" hidden>Nuk u gjet asnjë libër.</p>
-      <div class="vp-classic" data-vp-html="${escO(classic)}">${classic}</div>`;
+      <div class="vp-classic" data-vp-html="${escO(classic)}">${classic}</div>
+      ${vppHtml()}`;
     const form = $(".vp-find", listPane);
     form.addEventListener("submit", (e) => e.preventDefault());
     form.addEventListener("input", vpFilter);
-    enter(listPane); mainPane.innerHTML = emptyMain(); setMode("list");
+    enter(listPane); vppWire();
+    if (vsub === "pdf" && pid) await vpdfOpen(pid);
+    else { mainPane.innerHTML = emptyMain(); setMode("list"); }
+    vpdfSync().then((ch) => { if (ch && location.hash.startsWith("#/veprat")) { vppRefresh(); if (vsub === "pdf" && pid && !$(".fb-host", mainPane)) vpdfOpen(pid); } }).catch(() => {});
     // dosjet: hapet vetëm njëra; e fundit e hapur mbahet mend
     $(".vp-classic", listPane).addEventListener("toggle", (e) => {
       const d = e.target; if (!d.classList || !d.classList.contains("vp-fold")) return;
@@ -19967,7 +20178,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     let pane = listPane, idle = 0;
     const visible = (el) => el && el.offsetParent !== null;
     const cur = () => (visible(pane) ? pane : visible(listPane) ? listPane : mainPane);
-    const off = () => { if (app.dataset.view === "feed") return true; const L = document.querySelectorAll(".sheet, .composer, .icv, .kd-stage.quiet, .mz-player"); return L.length > 0 && [...L].some(visible); };
+    const off = () => { if (app.dataset.view === "feed") return true; const L = document.querySelectorAll(".sheet, .composer, .icv, .kd-stage.quiet, .mz-player, .fbk"); return L.length > 0 && [...L].some(visible); };
     const update = (scrolling) => {
       const P = cur(), y = P.scrollTop, atTop = y < 40, R = P.getBoundingClientRect();
       box.style.setProperty("--pf-l", Math.round(R.left + 10) + "px");       // ngjitur me faqen që lexon (edhe kur ka shirit anësor)
