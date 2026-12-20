@@ -17432,13 +17432,33 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
   function svcRefrainLine(html) {
     return html.replace(/([.!?)]|<\/(?:em|span)>)[ \t\u00a0]+(?=O\s+Zot,?\s+shpresa\s+jon[ëe](?=[\s,.!?:;]|$))/giu, "$1<br>");
   }
-  function datedServiceHtml(doc) {
+  function datedMatinsSeats(blocks, weekdayMatins) {
+    if (!weekdayMatins) return blocks;
+    const groups = {
+      "Ndenjësorja e parë": "Pas stihologjisë së parë",
+      "Ndenjësorja e dytë": "Pas stihologjisë së dytë",
+      "Ndenjësorja e tretë": "Pas stihologjisë së tretë",
+      "Ndenjësoret e para": "Pas stihologjisë së parë",
+      "Ndenjësoret e dyta": "Pas stihologjisë së dytë",
+      "Ndenjësoret e treta": "Pas stihologjisë së tretë",
+    };
+    let opened = false;
+    return blocks.flatMap((block) => {
+      const subtitle = block.kind === "heading" && Object.hasOwn(groups, block.text) && groups[block.text];
+      if (!subtitle) return [block];
+      const sub = { kind: "sub", text: subtitle };
+      if (opened) return [sub];
+      opened = true;
+      return [{ kind: "heading", text: "Ndenjësoret" }, sub];
+    });
+  }
+  function datedServiceHtml(doc, weekdayMatins) {
     const pdf = typeof doc.pdf === "string" && DATED_PDF.test(doc.pdf) ? doc.pdf : "";
     const href = pdf && (location.host === "appassets.androidplatform.net" || location.protocol === "file:" ? LIVE_BASE + pdf : pdf);
     const mark = (end = "") => `<img class="sd-mark${end}" alt="" aria-hidden="true" src="img/sherbesa-sanguin-krye.webp" width="1105" height="159">`;
     const fmt = (s) => escO(s).replace(/\((dyzet|dy|tri|tre|\d+)\s*her[ëe]\s*\.?\s*\)/gi, (_, n) =>
       `<em class="sd-note">(${({dy: 2, tri: 3, tre: 3, dyzet: 40})[n.toLowerCase()] || n} herë)</em>`);
-    const html = doc.blocks.map((b) => {
+    const html = datedMatinsSeats(doc.blocks, weekdayMatins).map((b) => {
       if (b.kind === "heading") return `<h3 class="sd-section">${escO(b.text)}</h3>`;
       if (b.kind === "sub") return `<h4 class="sd-sub">${escO(b.text)}</h4>`;
       let t = fmt(b.text);
@@ -17649,7 +17669,7 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
           return daily ? [N, ...L, M, ...O, ["tip", "Tipikoja"]] : [M, N, ...L, ["tip", "Tipikoja"]]; })().map(([k, l]) => `<a class="seg-a" href="${R}${iso(sun)}/${k}" aria-checked="${tab === k}">${l}</a>`).join("")}</div>
       ${datedServiceVariants(datedSet, routeKey, tab)}
       ${datedDoc ? datedServiceSources(datedDoc) : ""}
-      <article class="reader sun-body"><div class="verses" lang="sq">${datedDoc ? datedServiceHtml(datedDoc) : tab === "tip" ? body : tab === "lit" ? await liturgyHtml(sun, tipDay(sun)) : daily && tab === "mbr" ? await (async () => {
+      <article class="reader sun-body"><div class="verses" lang="sq">${datedDoc ? datedServiceHtml(datedDoc, tab === "men" && sun.getDay() !== 0) : tab === "tip" ? body : tab === "lit" ? await liturgyHtml(sun, tipDay(sun)) : daily && tab === "mbr" ? await (async () => {
         const vkd = calDay(vD), vt = kalTone(vkd, vD), vT = okto.tones[vt - 1];
         return vD.getDay() === 0 ? composeSunday("mbr", vD, vt, vT, vkd) : composeDay("mbr", vD, vt, vT, vkd);
       })() : sun.getDay() === 0 ? await composeSunday(tab, sun, tone, T, kd) : await composeDay(tab, sun, tone, T, kd)}</div></article>`;
