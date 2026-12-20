@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-20T22:23:24.133Z",
+ "updated": "2026-12-20T23:02:21.571Z",
  "lajme": [
   {
    "data": "2026-12-20",
@@ -2204,6 +2204,18 @@
     "saintId": "shen-joani-i-kronshtatit",
     "verified": true,
     "ditaVjetore": "12-20"
+   },
+   {
+    "id": "ik20261221-auth-iuliani-viazmes-1797",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/c/ca/Holy_Blessed_Princess_Juliana_Vyazemskaya.jpg",
+    "dita": "2026-12-21",
+    "shenjtori": "Shën Iuliania e Viazmës · Fragment ikone, 1797",
+    "source": "https://commons.wikimedia.org/wiki/File:Holy_Blessed_Princess_Juliana_Vyazemskaya.jpg",
+    "author": "Autor anonim · Novotorzhskie Chudotvortsy, 1797 · Galeria Rajonale e Artit në Tver",
+    "license": "CC BY-SA 4.0 · https://creativecommons.org/licenses/by-sa/4.0/",
+    "saintId": "shen-iuliani-princesha-e-viazmes",
+    "verified": true,
+    "ditaVjetore": "12-21"
    }
   ],
   "order": {
@@ -2341,7 +2353,8 @@
    ],
    "2026-12-21": [
     "ik20261221-auth-45aacb3b6",
-    "ik20261221-auth-973bac735"
+    "ik20261221-auth-973bac735",
+    "ik20261221-auth-iuliani-viazmes-1797"
    ],
    "2026-12-24": [
     "ik20261224-auth-e0ac1a67c"
