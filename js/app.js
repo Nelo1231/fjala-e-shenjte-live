@@ -18685,6 +18685,9 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   });
   /* «Mbrapa» i telefonit (butoni ose gjesti, sipas mënyrës së telefonit): mbyll së pari panelin/lexuesin e hapur,
      pastaj kthen një faqe; kur nuk ka më faqe, të çon te Kreu; nga Kreu del nga aplikacioni. */
+  // faqet kryesore (shiriti i poshtëm): një «Mbrapa» nuk bën asgjë, i dyti brenda 2 s del nga aplikacioni
+  let backAt = 0, backTab = "";
+  const backMain = (h) => h === "#/" || /^#\/(lexo|shpirti|kisha|profili)$/.test(h) || /^#\/kreu\/[^/]+$/.test(h);
   window.FSBack = () => {
     try {
       const st = history.state || {};
@@ -18697,16 +18700,24 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
         try { if (window.Music && Music.closeSheet) Music.closeSheet(); } catch (e) { /* */ }
         return "ok";
       }
+      const here = navNorm(location.hash).split("?")[0];
+      if (backMain(here)) {
+        const now = Date.now();
+        if (now - backAt < 2000 && backTab === here) { backAt = 0; return "exit"; }
+        backAt = now; backTab = here; toast("Shtyp sërish «Mbrapa» për të dalë");
+        return "ok";
+      }
+      backAt = 0;
       if (navPrev != null) { history.back(); return "ok"; }
-      if (navNorm(location.hash) !== "#/") {
+      if (here !== "#/") {
         // faqja u hap drejtpërdrejt: si «Kthehu» i saj → te prindi; pa buton → te Kreu
         const vis = (x) => x && x.getClientRects().length && getComputedStyle(x).visibility !== "hidden";
         const bb = [...document.querySelectorAll(".pane-main a.back-btn[href^='#/'], .pane-list a.back-btn[href^='#/']")].find(vis);
         if (bb) navUp(bb.getAttribute("href")); else navReplace("#/");
         return "ok";
       }
-    } catch (e) { /* */ }
-    return "exit";
+    } catch (e) { try { navReplace("#/"); } catch (_) { /* */ } return "ok"; }   // gabim: te Kreu, kurrë jashtë aplikacionit
+    navReplace("#/"); return "ok";
   };
   /* Njoftimet (Android: onNewIntent / nisja; web: service worker): hap pikërisht faqen e njoftimit.
      Mbyll më parë lexuesin/gazetën në ekran të plotë dhe panelet; po faqja është ajo e hapur, rindërtohet. */
