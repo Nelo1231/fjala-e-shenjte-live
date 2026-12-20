@@ -418,19 +418,43 @@
       m[name] = { h, at: now };
       metaSet("miss", m);
     }
-    async function fetchData(name, m, ver, bh) {
-      const r = await getJSON(`${baseUrl()}/data/${name}.json?v=${encodeURIComponent(m.h)}`, 40000); if (!r) return false;
-      const buf = await r.arrayBuffer(); if (!buf.byteLength) return false;
+    async function fetchData(name, m, ver, bh, validate, timeout = 40000) {
+      const r = await getJSON(`${baseUrl()}/data/${name}.json?v=${encodeURIComponent(m.h)}`, timeout); if (!r) return false;
+      const buf = await r.arrayBuffer(); if (!buf.byteLength || (validate && buf.byteLength > 1e6)) return false;
       const hh = await sha12(buf, true); if (!hh) return false;
       if (hh !== m.h) { miss(name, m.h); return false; }      // CDN e vjetër / skedar i prishur a i përgjysmuar: rishihet pas 30 min
       let v; try { v = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(buf)); } catch (e) { return false; }
-      if (v == null || typeof v !== "object") return false;
+      if (v == null || typeof v !== "object" || (validate && !validate(v))) return false;
       let ref = null; try { ref = await load(name); } catch (e) { /* */ }
       if (ref && !shapeOK(v, ref)) return false;
       const prev = await prevOf(name, bh);
       if (!(await both((d, p) => { p.put(prev); d.put({ n: name, h: m.h, v, ver: ver || "", at: Date.now() }); }))) return false;
       activate(name, v, m.h, ver);
       return true;
+    }
+    // Lexuesi i datës mund të jetë shtuar nga OTA-ja e kodit pas botimit të APK-së.
+    // Vetëm ky katalog dhe dita e hapur; tekst i verifikuar nga manifesti, pa ekzekutuar JS nga rrjeti.
+    const datedPending = new Map();
+    let datedRemote = null;
+    function bootstrapDated(name, validate) {
+      if (!android || location.host !== "appassets.androidplatform.net" || !navigator.onLine ||
+          !/^sherbesa-ditore(?:-\d{4}-\d{2}-\d{2})?$/.test(name)) return Promise.resolve(false);
+      if (datedPending.has(name)) return datedPending.get(name);
+      const task = (async () => {
+        await ready;
+        if (await load(name)) return true; // respekton çdo kopje vendore ose të autorit që është tashmë në punë
+        const base = baseUrl();
+        if (!datedRemote || datedRemote.base !== base || Date.now() - datedRemote.at > 60000) {
+          datedRemote = { base, at: Date.now(), promise: remoteM(false) };
+        }
+        const remote = await datedRemote.promise;
+        if (!remote || remote.rollback || base !== baseUrl()) return false;
+        const m = remote.data[name];
+        if (!m || !HEX.test(m.h) || !Number.isSafeInteger(m.n) || m.n < 1 || m.n > 1e6 || missed(name, m.h)) return false;
+        return fetchData(name, m, remote.ver, "", validate, 8000);
+      })().catch(() => false).finally(() => datedPending.delete(name));
+      datedPending.set(name, task);
+      return task;
     }
     // GitHub ka sërish të njëjtin tekst si APK-ja: hiqet kopja e shkarkuar (e mbajtur si «e mëparshme»)
     async function dropToApk(name, bh) {
@@ -571,7 +595,7 @@
       setInterval(() => { if (!document.hidden) runCheck(false); }, 5 * 60e3 + 5000);
     }
     const status = () => ({ src: branch, base: baseUrl(), ver: META.ver || "", last: META.last || null, copies: Object.keys(REC).length });
-    return { ready, use, get, boot, check: runCheck, setSource, source: () => branch, status, get BASE() { return baseUrl(); } };
+    return { ready, use, get, boot, bootstrapDated, check: runCheck, setSource, source: () => branch, status, get BASE() { return baseUrl(); } };
   })();
   window.FSOta = OTD;
 
@@ -17312,9 +17336,21 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
       Array.isArray(doc.blocks) && doc.blocks.length > 0 && doc.blocks.length <= 5000 &&
       doc.blocks.every((b) => b && DATED_SERVICE_KINDS.has(b.kind) && typeof b.text === "string");
   }
+  async function datedServiceData(name, validate) {
+    const bundled = await load(name);
+    if (bundled) return bundled;
+    return await OTD.bootstrapDated(name, validate) ? load(name) : null;
+  }
+  function datedServiceIndexValid(v) {
+    const rows = Object.entries(v);
+    return !Array.isArray(v) && rows.length > 0 && rows.length <= 366 && rows.every(([date, tabs]) =>
+      /^\d{4}-\d{2}-\d{2}$/.test(date) && Array.isArray(tabs) && tabs.length > 0 && tabs.length <= 3 &&
+      tabs.every((tab) => DATED_SERVICE_TABS.has(tab)));
+  }
   async function datedService(iso, tab, supported, requested) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || !DATED_SERVICE_TABS.has(tab) || !supported.includes(tab)) return null;
-    const items = await load("sherbesa-ditore-" + iso);
+    const items = await datedServiceData("sherbesa-ditore-" + iso, (v) => !Array.isArray(v) &&
+      Object.keys(v).length <= 3 && Object.entries(v).every(([k, val]) => DATED_SERVICE_TABS.has(k) && datedServiceValid(val)));
     const main = items && items[tab];
     if (!datedServiceValid(main)) return null;
     const candidate = tab === "mbr" && main.alternates && main.alternates["8-lexime"];
@@ -17352,9 +17388,15 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
     return `<section class="sd-sheet" aria-label="${escO(doc.titulli)}">${mark()}
       <header class="sd-head"><h2 class="sd-title">${escO(doc.titulli)}</h2>
       <p class="sd-date">${escO(doc.data)}</p><p class="sd-feast">${escO(doc.kremtja)}</p>
-      ${pdf ? `<a class="sd-pdf" href="${escO(href)}" download>${icon("download")} Shkarko PDF</a>` : ""}</header>
+      ${pdf ? `<a class="sd-pdf" href="${escO(href)}"${android && android.openExternal ? ' data-sd-external' : ' download'}>${icon("download")} Shkarko PDF</a>` : ""}</header>
       ${html}${mark(" sd-end")}</section>`;
   }
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest?.(".sd-pdf[data-sd-external]");
+    if (!a || !android || !android.openExternal || !a.href.startsWith(LIVE_BASE + "pdf/")) return;
+    e.preventDefault();
+    android.openExternal(a.href);
+  });
   function datedServiceSources(doc) {
     const src = doc && doc.sources;
     if (!src) return "";
@@ -17386,7 +17428,7 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
     let tab = tabArg || (daily ? "men" : sunTab || (now.getDay() === 6 && now.getHours() >= 12 ? "mbr" : "men"));
     if (tab === "lit" && !hasLit) tab = "men";
     const routeKey = iso(sun);
-    const datedIndex = daily ? await load("sherbesa-ditore") : null;
+    const datedIndex = daily ? await datedServiceData("sherbesa-ditore", datedServiceIndexValid) : null;
     const supported = datedIndex && Array.isArray(datedIndex[routeKey]) ? datedIndex[routeKey] : [];
     if (tab === "oret" && !supported.includes("oret")) tab = "men";
     const datedSet = daily ? await datedService(routeKey, tab, supported, variant) : null;
