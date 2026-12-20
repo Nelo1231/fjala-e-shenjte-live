@@ -17025,6 +17025,281 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     }
     return x;
   }
+  // ---------- Shërbesat e ditës nga autori: PDF / Word / tekst për një datë (depoja live: data/sherbesat_autori/ + sherbesat/<data>/) ----------
+  // Faqja e Shërbesave hapet si gjithmonë; shërbesat e autorit dalin vetëm si butona të vegjël («Hap PDF» / «Hap tekstin»).
+  // Formati: tools/SHERBESAT_AUTORI.md. Pasi hapet një herë, dita (JSON-i) dhe PDF-ja ruhen në telefon (Cache API) për pa internet.
+  const SVA_DIR = "data/sherbesat_autori/", SVA_IDX = SVA_DIR + "index.json";
+  // llojet, me radhën liturgjike; shërbesat e bashkuara (Mbrëmësorja me Liturgjinë…) janë NJË shërbesë, një buton
+  const SVA_T = { oret: "Orët", "oret-mbreterore": "Orët Mbretërore", mengjesorja: "Mëngjesorja", liturgjia: "Liturgjia Hyjnore", parashenjteruara: "Liturgjia e Dhuratave të Parashenjtëruara",
+    mbremesorja: "Mbrëmësorja", "mbremesorja-vasili": "Mbrëmësorja me Liturgjinë e Shën Vasilit", "mbremesorja-gojarti": "Mbrëmësorja me Liturgjinë e Shën Gojartit", tjeter: "Shërbesë" };
+  const SVA_RITE = { gojarti: "Liturgjia e Shën Gojartit", vasili: "Liturgjia e Shën Vasilit" };
+  const SVA_ORD = Object.keys(SVA_T);
+  const svaLbl = (it) => (it.type === "liturgjia" && SVA_RITE[it.rite]) || SVA_T[it.type] || SVA_T.tjeter;
+  let sva = auLs("fsa.sva"), svaAt = 0, svaTab = "men";
+  const svaMem = {};
+  const svaDates = () => new Set((sva && Array.isArray(sva.items) ? sva.items : []).filter((x) => x && /^\d{4}-\d\d-\d\d$/.test(x.date || "") && x.n > 0).map((x) => x.date));
+  const svaOk = (it, date) => !!(it && /^[a-z0-9-]{1,80}$/.test(it.id || "") && typeof it.title === "string" && it.title.trim()
+    && (!it.pdf || (typeof it.pdf === "string" && it.pdf.startsWith(`sherbesat/${date}/`) && /^sherbesat\/\d{4}-\d\d-\d\d\/[a-z0-9-]+\.pdf$/.test(it.pdf)))
+    && (!it.docx || (typeof it.docx === "string" && /^sherbesat\/\d{4}-\d\d-\d\d\/[a-z0-9-]+\.docx$/.test(it.docx)))
+    && (it.pdf || (typeof it.text === "string" && it.text.trim()) || (typeof it.html === "string" && it.html.trim())));
+  const svaRank = (it) => { const k = SVA_ORD.indexOf(it.type); return k < 0 ? SVA_ORD.length : k; };
+  const svaTime = (it) => (/^\d\d:\d\d$/.test(it.time || "") ? it.time : "");
+  const svaItems = (date) => { const d = svaMem[date]; return (d && Array.isArray(d.items) ? d.items : []).filter((it) => svaOk(it, date))
+    .map((it, i) => [it, i]).sort(([a, i], [b, j]) => (svaTime(a) && svaTime(b) ? svaTime(a).localeCompare(svaTime(b)) : 0) || svaRank(a) - svaRank(b) || i - j).map(([it]) => it); };
+  const svaMeta = (it) => [svaLbl(it), svaTime(it)].filter(Boolean).join(" · ");
+  const svaSlug = (t) => nrm(t).replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
+  const svaPdfX = (it) => ({ file: it.pdf, title: it.title, size: it.size || 0 });
+  // lista e ditëve (e vogël): një herë në minutë; ditët shumë të vjetra dalin nga memoria e telefonit
+  async function svaSync(force) {
+    if (!force && Date.now() - svaAt < 60e3) return false;
+    svaAt = Date.now();
+    const j = await auFetch(SVA_IDX, 0, force);
+    if (!j || !Array.isArray(j.items) || (j._none ? sva && sva.updated : !auNewer(j, sva))) return false;
+    const was = [...svaDates()].join();
+    sva = j; auLs("fsa.sva", j);
+    try {
+      const c = await vpdfC(), old = new Date(Date.now() - 60 * 864e5).toISOString().slice(0, 10);
+      if (c) for (const k of await c.keys()) { const m = /\/(?:sherbesat|sherbesat_autori)\/(\d{4}-\d\d-\d\d)/.exec(k.url); if (m && k.url.startsWith(LIVE_BASE) && m[1] < old) await c.delete(k); }
+    } catch (e) { /* */ }
+    return [...svaDates()].join() !== was;
+  }
+  // dita: nga rrjeti kur ka internet (kopja më e re fiton), përndryshe nga memoria e telefonit
+  async function svaDay(date, net) {
+    const path = SVA_DIR + date + ".json", u = LIVE_BASE + path, c = await vpdfC();
+    if (!svaMem[date]) { const hit = c && await c.match(u).catch(() => null); if (hit) try { svaMem[date] = await hit.json(); } catch (e) { /* */ } }
+    if (net && navigator.onLine) {
+      const j = await auFetch(path);
+      if (j && !j._none && Array.isArray(j.items) && auNewer(j, svaMem[date])) {
+        svaMem[date] = j;
+        if (c) c.put(u, new Response(JSON.stringify(j), { headers: { "Content-Type": "application/json" } })).catch(() => {});
+      }
+    }
+    return svaMem[date] || null;
+  }
+  // teksti: paragrafët ndahen me një rresht bosh; «# » titull, «> » udhëzim (rubrikë); asgjë nuk shtohet as hiqet
+  const svaText = (t) => String(t || "").replace(/\r/g, "").split(/\n[ \t]*\n/).map((p) => p.trim()).filter(Boolean).map((p) => {
+    if (/^#\s+/.test(p)) { const h = p.replace(/^#\s+/, ""); return `<h3 class="blk-h" id="sva-${svaSlug(h)}">${esc(h)}</h3>`; }
+    if (/^>\s?/.test(p)) return `<p class="blk-rubric">${esc(p.replace(/^>\s?/gm, "")).replace(/\n/g, "<br>")}</p>`;
+    return `<p class="verse para">${esc(p).replace(/\n/g, "<br>")}</p>`;
+  }).join("");
+  // Word (.docx) → HTML me faqosjen dhe pastrimi i HTML-së: js/docx-html.js (FSDocx), ngarkohet vetëm kur duhet
+  let svaDxP = null;
+  const svaDx = () => window.FSDocx ? Promise.resolve(window.FSDocx) : svaDxP || (svaDxP = new Promise((res, rej) => {
+    const sc = document.createElement("script"); sc.src = "js/docx-html.js?v=4.1.2.0";
+    sc.onload = () => (window.FSDocx ? res(window.FSDocx) : rej(new Error("docx")));
+    sc.onerror = () => { svaDxP = null; rej(new Error("docx")); };
+    document.head.appendChild(sc);
+  }));
+  // HTML-ja shfaqet gjithmonë e pastruar nga FSDocx.sanitize; pa modulin: vetëm teksti i thjeshtë
+  const svaSan = (h) => (window.FSDocx && FSDocx.sanitize ? FSDocx.sanitize(String(h || "")) : "");
+  // ngjyrat e Word-it (p.sh. rubrikat e kuqe) mbeten, por zbardhen / errësohen sa duhet që të lexohen në temën e errët dhe të çelët
+  const svaLum = (c) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(c[0]) + 0.7152 * f(c[1]) + 0.0722 * f(c[2]); };
+  function svaTone(root) {
+    if (!root) return;
+    const tx = /\d+/g, ink = (getComputedStyle(root).color.match(tx) || []).map(Number); if (ink.length < 3) return;
+    const dark = svaLum(ink) > 0.4;
+    root.querySelectorAll("[style*='color']").forEach((el) => {
+      let c = (el.style.color.match(tx) || []).map(Number).slice(0, 3); if (c.length < 3) return;
+      if (Math.max(...c) - Math.min(...c) < 40 && (svaLum(c) < 0.06 || svaLum(c) > 0.8)) { el.style.removeProperty("color"); return; }   // e zeza / e bardha → ngjyra e temës
+      for (let k = 0; k < 12 && (dark ? svaLum(c) < 0.24 : svaLum(c) > 0.15); k++) c = c.map((v) => Math.round(dark ? v + (255 - v) * 0.18 : v * 0.82));
+      el.style.color = `rgb(${c.join(",")})`;
+    });
+  }
+  const svaPlain = (h) => { const T0 = document.createElement("template"); T0.innerHTML = svaSan(h); T0.content.querySelectorAll("br").forEach((b) => b.replaceWith("\n")); return [...T0.content.querySelectorAll("p, h1, h2, h3, h4")].map((e) => (/^H/.test(e.tagName) ? "# " : "") + e.textContent.trim()).filter((x) => x.replace(/^# /, "")).join("\n\n"); };
+  // PDF nga teksti (A5): web → dritarja e printimit («Ruaj si PDF»); Android → savePdfHtml (PDF te Download)
+  function svaTextPdf(it, date) {
+    const d = new Date(date + "T12:00:00"), when = `${d.getDate()} ${MUAJ_G[d.getMonth()]} ${d.getFullYear()}`;
+    const name = vpdfName({ title: `${it.title} ${date}` }).replace(/\.pdf$/, "");
+    const html = `<!DOCTYPE html>
+<html lang="sq"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(name)}</title>
+<base href="${esc(new URL(".", document.baseURI).href)}"><link rel="stylesheet" href="css/fontet.css">
+<style>@page { size: A5 portrait; margin: 16mm 14mm 15mm; @bottom-center { content: counter(page); font: 9.5pt "EB Garamond", Georgia, serif; color: #333; } }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font: 11.5pt/1.38 "EB Garamond", Garamond, Georgia, serif; color: #111; }
+@media screen { html { background: #7d7b78; } body { background: #fff; max-width: 148mm; margin: 12px auto; padding: 16mm 14mm; box-sizing: border-box; } }
+header { text-align: center; margin: 0 0 6mm; } h1 { color: #b0120d; font-size: 15pt; letter-spacing: .04em; text-transform: uppercase; margin: 0 0 2mm; line-height: 1.2; }
+header p { margin: 0; font-style: italic; font-size: 10.5pt; color: #333; }
+h3 { color: #b0120d; text-align: center; font-size: 12pt; margin: 5mm 0 2mm; break-after: avoid; page-break-after: avoid; }
+p { margin: 0 0 2.2mm; text-align: justify; hyphens: auto; orphans: 3; widows: 3; } p.verse { text-indent: 1.1em; }
+p.blk-rubric { color: #b0120d; font-style: italic; font-size: 10.5pt; text-indent: 0; text-align: center; } .sva-red, .dx-red { color: #b0120d; } .dx-s1 { font-size: 1.15em; } .dx-s2 { font-size: 1.35em; } .dx-s3 { font-size: 1.6em; } .dx-sm { font-size: .85em; } hr.dx-pg { border: 0; break-after: page; page-break-after: always; margin: 0; }
+p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, h4 { color: #b0120d; text-align: center; font-size: 12pt; }</style></head>
+<body><header><h1>${esc(it.title)}</h1><p>${esc([svaMeta(it), when].filter(Boolean).join(" · "))}</p>${it.note ? `<p>${esc(it.note)}</p>` : ""}</header>
+<main lang="sq">${it.html && svaSan(it.html) ? svaSan(it.html) : svaText(it.text)}</main></body></html>`;
+    if (android && android.savePdfHtml) { window.__pdfDone = () => { window.__pdfDone = null; }; android.savePdfHtml(html, name); toast("Po përgatitet PDF-ja…"); return; }
+    if (android) { toast("Përditëso aplikacionin për PDF-në"); return; }
+    const w = window.open("", "_blank");
+    if (!w) { toast("Lejo dritaret e reja (pop-up) për këtë faqe"); return; }
+    w.document.open();
+    w.document.write(html.replace("</body>", `<script>addEventListener("load",function(){var go=function(){setTimeout(function(){focus();print();},250)};(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(go,go);});<\/script></body>`));
+    w.document.close();
+  }
+  // shkrimi i ditës te GitHub: lexohet i fundit, ndryshohet, shkruhet (po ndryshoi ndërkohë, provohet sërish)
+  async function svaDayWrite(date, change, msg) {
+    const path = SVA_DIR + date + ".json";
+    for (let k = 0; k < 3; k++) {
+      const { sha, text } = await ghGet(path);
+      let d = null; try { d = JSON.parse(text || "null"); } catch (e) { /* */ }
+      const out = { date, updated: new Date().toISOString(), items: change(d && Array.isArray(d.items) ? d.items.slice() : []) };
+      try { await ghPut(path, JSON.stringify(out, null, 1) + "\n", msg, sha); return out; }
+      catch (e) { if (e.message !== "conflict") throw e; }
+    }
+    throw new Error("conflict");
+  }
+  async function svaSaved(date, doc) {
+    svaMem[date] = doc;
+    const c = await vpdfC(); if (c) await c.put(LIVE_BASE + SVA_DIR + date + ".json", new Response(JSON.stringify(doc), { headers: { "Content-Type": "application/json" } })).catch(() => {});
+    const n = doc.items.length;
+    const j = await ghJson(SVA_IDX, (L) => L.filter((x) => x && x.date !== date).concat(n ? [{ date, n }] : []).sort((a, b) => String(a.date).localeCompare(String(b.date))), `Shërbesat: ${date} (${n})`);
+    sva = j; auLs("fsa.sva", j);
+  }
+  const svaRowHtml = (date) => {
+    const L = svaItems(date), adm = authorOK();
+    if (!L.length && !adm) return "";
+    const b = (it) => `<a class="sva-b" href="#/sherbesa-autori/${date}/${it.id}/${it.pdf ? "pdf" : "tekst"}">${icon(it.pdf ? "book" : "scroll")}<span><b>${it.pdf ? "Hap PDF" : "Hap tekstin"}</b><small>${esc([svaMeta(it), it.title].join(" · "))}</small></span></a>`;
+    const ed = adm ? `<details class="sva-adm"><summary>${icon("plus")}<span>Shto shërbesë</span></summary>
+        ${L.length ? `<ul class="sva-ls">${L.map((it) => `<li data-sva-id="${it.id}"><span>${esc(svaMeta(it))} · ${esc(it.title)}</span><button type="button" class="chip" data-sva-ed>Ndrysho</button><button type="button" class="chip" data-sva-del>Fshi</button></li>`).join("")}</ul>` : ""}
+        <form class="vpp-form sva-form" autocomplete="off">
+          <label><span>Lloji</span><select name="k">${Object.entries(SVA_T).flatMap(([k, v]) => k === "liturgjia" ? [[k, v], ...Object.entries(SVA_RITE).map(([r, l]) => [k + ":" + r, l])] : [[k, v]]).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></label>
+          <label><span>Titulli</span><input name="t" maxlength="160" required></label>
+          <label><span>Ora (sipas dëshirës)</span><input name="o" type="time"></label>
+          <label><span>Shënim (sipas dëshirës)</span><input name="n" maxlength="200"></label>
+          <label><span>Skedari: PDF ose Word (.docx)</span><input type="file" name="f" accept="application/pdf,.pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>
+          <label><span>Teksti (nga Word-i, ose i shkruar)</span><textarea name="x" rows="6"></textarea></label>
+          <div class="sva-prev reader sun-body" hidden><div class="verses" lang="sq"></div></div>
+          <progress max="100" value="0" hidden></progress><p class="vpp-msg" role="status"></p>
+          <div class="sva-fbtn"><button class="btn primary" type="submit">${icon("plus")}<span>Publiko</span></button><button class="btn" type="reset">Anulo</button></div>
+        </form></details>` : "";
+    return `<div class="sva" data-sva="${date}">${L.map(b).join("")}${ed}</div>`;
+  };
+  // vendoset te faqja e Shërbesave të ditës, poshtë butonave të ditës (pa prekur shërbesën e Tipikosë)
+  async function svaMount(date, tab) {
+    svaTab = tab || "men"; listPane.dataset.svaDate = date;
+    const here = location.hash;
+    const paint = () => {
+      if (location.hash !== here) return;
+      const nav = $(".sun-nav", listPane); if (!nav) return;
+      const html = svaRowHtml(date), old = $(".sva", listPane);
+      if (old && old.dataset.k === html) return;
+      if (old && old.querySelector(".sva-adm[open]")) return;   // autori po shkruan: forma nuk prishet
+      if (old) old.remove();
+      if (!html) return;
+      nav.insertAdjacentHTML("afterend", html);
+      const row = $(".sva", listPane); row.dataset.k = html; svaWire(row, date);
+    };
+    if (svaDates().has(date) || authorOK()) { await svaDay(date, false); paint(); }
+    try {
+      await svaSync();
+      if (svaDates().has(date)) await svaDay(date, true); else delete svaMem[date];
+      paint();
+    } catch (e) { /* mbetet ajo që është */ }
+  }
+  function svaWire(row, date) {
+    const f = $(".sva-form", row); if (!f) return;
+    let docx = null, docxHtml = "", docxParts = [], editId = "";
+    const msg = $(".vpp-msg", f), bar = $("progress", f), prev = $(".sva-prev", f), say = (t) => { msg.textContent = t; };
+    const showPrev = () => { const t = f.x.value.trim(); prev.hidden = !t && !docxHtml; const v = $(".verses", prev); v.classList.toggle("sva-html", !!docxHtml); v.innerHTML = docxHtml || svaText(t); svaTone(v); };
+    f.x.addEventListener("input", () => { docxHtml = ""; docxParts = []; showPrev(); });
+    f.addEventListener("reset", () => { docx = null; docxHtml = ""; docxParts = []; editId = ""; setTimeout(() => { prev.hidden = true; say(""); bar.hidden = true; }, 0); });
+    f.f.addEventListener("change", async () => {
+      const file = f.f.files && f.f.files[0]; docx = null; docxHtml = ""; docxParts = [];
+      if (!file) return;
+      if (/\.docx$/i.test(file.name)) {
+        say("Po lexohet Word-i…");
+        try { const buf = await file.arrayBuffer(), dx = await svaDx(), r = await dx.toHtml(buf.slice(0)); docxHtml = dx.sanitize(r.html || ""); docxParts = Array.isArray(r.parts) ? r.parts : []; f.x.value = svaPlain(docxHtml); docx = buf; showPrev(); say(["Kontrollo tekstin më poshtë para se ta publikosh.", ...(Array.isArray(r.warnings) ? r.warnings.map(String) : [])].join(" · ")); }
+        catch (e) { say("Word-i nuk u lexua. Ruaje si .docx ose ngarko PDF."); }
+      } else say("");
+    });
+    row.addEventListener("click", async (e) => {
+      const li = e.target.closest("[data-sva-id]"); if (!li) return;
+      const it = svaItems(date).find((x) => x.id === li.dataset.svaId); if (!it) return;
+      if (e.target.closest("[data-sva-ed]")) {
+        if (it.html) await svaDx().catch(() => null);
+        f.reset(); setTimeout(() => {
+          editId = it.id; f.k.value = !SVA_T[it.type] ? "tjeter" : it.type === "liturgjia" && SVA_RITE[it.rite] ? "liturgjia:" + it.rite : it.type; f.t.value = it.title; f.o.value = it.time || ""; f.n.value = it.note || ""; f.x.value = it.text || ""; docxHtml = it.html ? svaSan(it.html) : ""; docxParts = Array.isArray(it.parts) ? it.parts : [];
+          showPrev(); say("Po ndryshon: " + it.title + (it.pdf ? " · PDF-ja mbetet po të mos zgjedhësh tjetër" : "")); f.t.focus();
+        }, 0);
+      } else if (e.target.closest("[data-sva-del]")) {
+        if (!confirm(`Ta fshish «${it.title}» të ${date} për të gjithë? Skedarët hiqen nga depoja.`)) return;
+        toast("Po fshij…");
+        try {
+          const doc = await svaDayWrite(date, (A) => A.filter((x) => x && x.id !== it.id), `Shërbesat: fshi «${it.title}» · ${date}`);
+          await svaSaved(date, doc);
+          for (const p of [it.pdf, it.docx].filter(Boolean)) { const g = await ghGet(p); if (g.sha) await ghDel(p, g.sha, `Shërbesat: fshi ${p}`); }
+          toast("U fshi ✓"); const d = $(".sva-adm", row); if (d) d.open = false; svaMount(date, svaTab);
+        } catch (err) { toast(pgaErr(err)); }
+      }
+    });
+    f.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = $("button[type=submit]", f); if (btn.disabled) return;
+      const file = f.f.files && f.f.files[0], title = f.t.value.trim(), text = f.x.value.replace(/\r/g, "").trim(), old = editId ? svaItems(date).find((x) => x.id === editId) : null;
+      const isPdf = !!(file && !/\.docx$/i.test(file.name));
+      if (!title) { say("Shkruaj titullin."); return; }
+      if (file && file.size > VPDF_MAX) { say("Skedari është më i madh se 45 MB."); return; }
+      if (file && !isPdf && !docx) { say("Word-i nuk u lexua ende."); return; }
+      if (!isPdf && !text && !docxHtml && !(old && old.pdf)) { say("Zgjidh një PDF ose Word, ose shkruaj tekstin."); return; }
+      if (!pgaTok()) { say("Vendos së pari çelësin e publikimit (Paneli i autorit → Programi)."); return; }
+      btn.disabled = true;
+      try {
+        const id = old ? old.id : vpdfSlug(title), ent = Object.assign({}, old || {}, { id, type: f.k.value.split(":")[0], title: title.slice(0, 160) });
+        const opt = (k, v) => { if (v) ent[k] = v; else delete ent[k]; };
+        opt("rite", f.k.value.split(":")[1] || ""); opt("time", /^\d\d:\d\d$/.test(f.o.value) ? f.o.value : ""); opt("note", f.n.value.trim().slice(0, 200)); opt("text", text); opt("html", docxHtml); if (docxHtml && docxParts.length) ent.parts = docxParts.filter((x) => x && x.title && x.anchor).slice(0, 40); else if (!docxHtml) delete ent.parts;
+        const drop = [];
+        const up = async (buf, ext) => {
+          if (ext === "pdf" && String.fromCharCode(...new Uint8Array(buf.slice(0, 5))) !== "%PDF-") throw new Error("notpdf");
+          bar.hidden = false; bar.value = 0; say("Po ngarkohet…");
+          const b64 = await auB64(new Blob([buf]));
+          for (let k = 0; ; k++) {
+            const p = `sherbesat/${date}/${vpdfSlug(title + (k ? " " + k : ""))}.${ext}`;
+            try { await ghPutB64(p, b64, `Shërbesat: ${date} «${title}»`, (x) => { bar.value = Math.round(x * 100); }); return p; }
+            catch (err) { if (err.message !== "conflict" || k) throw err; }
+          }
+        };
+        if (isPdf) {
+          const buf = await file.arrayBuffer(), p = await up(buf, "pdf");
+          if (old && old.pdf) drop.push(old.pdf);
+          ent.pdf = p; ent.size = file.size;
+          const c = await vpdfC(); if (c) await c.put(LIVE_BASE + p, new Response(new Blob([buf], { type: "application/pdf" }), { headers: { "Content-Type": "application/pdf" } })).catch(() => {});
+        } else if (docx) {
+          const p = await up(docx, "docx");
+          if (old && old.docx) drop.push(old.docx);
+          ent.docx = p;
+        }
+        say("Po ruhet dita…");
+        const doc = await svaDayWrite(date, (A) => { const i = A.findIndex((x) => x && x.id === id); if (i >= 0) A[i] = ent; else A.push(ent); return A; }, `Shërbesat: ${old ? "ndrysho" : "shto"} «${ent.title}» · ${date}`);
+        await svaSaved(date, doc);
+        for (const p of drop) { try { const g = await ghGet(p); if (g.sha) await ghDel(p, g.sha, `Shërbesat: zëvendëso ${p}`); } catch (err) { /* skedari i vjetër mbetet */ } }
+        haptic([15, 30, 15]); toast("U publikua ✓ · e shohin të gjithë pas ~1 minute");
+        const d = $(".sva-adm", row); if (d) d.open = false;
+        svaMount(date, svaTab);
+      } catch (err) { say(err && err.message === "notpdf" ? "Skedari nuk është PDF." : err && err.message === "net" ? "Nuk u ngarkua. Kontrollo internetin." : pgaErr(err)); bar.hidden = true; btn.disabled = false; }
+    });
+  }
+  // leximi: «Hap PDF» → libri (flipbook) me «Shkarko» lart; «Hap tekstin» → teksti me «Shkarko PDF» lart
+  async function viewSva(date, id, mode) {
+    if (!/^\d{4}-\d\d-\d\d$/.test(date || "")) { navReplace("#/sherbesa-dites"); return; }
+    const here = location.hash;
+    if (listPane.dataset.svaDate !== date || !$(".sun-nav", listPane)) await viewSunday(date, svaTab, true);
+    if (location.hash !== here) return;
+    if (!svaItems(date).some((x) => x.id === id)) await svaDay(date, true);
+    if (location.hash !== here) return;
+    const it = svaItems(date).find((x) => x.id === id), back = `#/sherbesa-dites/${date}/${svaTab}`;
+    if (!it) { mainPane.innerHTML = `<header class="page-head art-head"><a class="back-btn art-back" href="${back}" aria-label="Kthehu">${icon("back")}</a><h2>Shërbesa</h2></header><div class="empty">${icon("book")}<h3>Nuk u gjet</h3><p>${navigator.onLine ? "Provo sërish pas pak." : "Hapet herën e parë me internet."}</p></div>`; enter(mainPane); setMode("read"); return; }
+    if (it.html) await svaDx().catch(() => null);
+    if (location.hash !== here) return;
+    const pdf = mode !== "tekst" && it.pdf ? true : !it.text && !it.html && !!it.pdf, R = `#/sherbesa-autori/${date}/${it.id}/`;
+    mainPane.innerHTML = `<header class="page-head art-head vpp-head"><a class="back-btn art-back" href="${back}" aria-label="Kthehu">${icon("back")}</a><h2>${esc(it.title)}<small class="noli-sub">${esc(svaMeta(it))}</small></h2>
+        <button class="btn vpp-dl" type="button">${icon("download")}<span>${pdf || it.pdf ? "Shkarko" : "Shkarko PDF"}</span></button></header>
+      ${it.pdf && (it.text || it.html) ? `<div class="seg sva-seg"><a class="seg-a" href="${R}pdf" aria-checked="${pdf}">PDF</a><a class="seg-a" href="${R}tekst" aria-checked="${!pdf}">Teksti</a></div>` : ""}
+      ${!pdf && Array.isArray(it.parts) && it.parts.length > 1 ? `<nav class="sva-parts" aria-label="Pjesët">${it.parts.filter((x) => x && x.title && /^[a-z0-9-]{1,40}$/.test(x.anchor || "")).map((x) => `<button type="button" class="chip" data-sva-go="${x.anchor}">${esc(x.title)}</button>`).join("")}</nav>` : ""}
+      ${pdf ? `<div class="fb-host"></div>` : `<article class="reader sun-body sva-read"><div class="verses${it.html && svaSan(it.html) ? " sva-html" : ""}" lang="sq">${it.html && svaSan(it.html) ? svaSan(it.html) : svaText(it.text)}</div></article>`}
+      ${it.note ? `<p class="art-src art-cite">${icon("candle")}<span>${esc(it.note)}</span></p>` : ""}`;
+    mainPane.classList.add("art-open"); enter(mainPane); setMode("read"); mainPane.scrollTop = 0;
+    $(".vpp-dl", mainPane).addEventListener("click", (e) => { haptic(6); if (it.pdf) vpdfSave(svaPdfX(it), e.currentTarget); else svaTextPdf(it, date); });
+    svaTone($(".sva-html", mainPane));
+    $(".sva-parts", mainPane)?.addEventListener("click", (e) => { const b = e.target.closest("[data-sva-go]"), el = b && ($(".sva-read", mainPane) || mainPane).querySelector(`[id="${b.dataset.svaGo}"], [id="sva-${b.dataset.svaGo}"]`); if (el) { haptic(6); mainPane.scrollTo({ top: el.offsetTop - 70, behavior: "smooth" }); } });
+    if (pdf) { const host = $(".fb-host", mainPane); await vpdfInto(host, svaPdfX(it), `sva-${date}-${it.id}`, () => location.hash === here && host.isConnected); }
+  }
   async function viewSunday(isoStr, tabArg, daily) {
     const [okto, tp, sh] = await Promise.all([load("tetetingullshi"), load("tipikoja"), load("sherbesa"), load("kalendari")]);
     const sun = isoStr ? new Date(isoStr + "T12:00:00") : daily ? (() => { const x = new Date(); x.setHours(12, 0, 0, 0); return x; })() : sundayFor();
@@ -17118,6 +17393,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       })() : sun.getDay() === 0 ? await composeSunday(tab, sun, tone, T, kd) : await composeDay(tab, sun, tone, T, kd)}</div></article>`;
     enter(listPane);
     svcTidy($(".sun-body .verses", listPane), { matins: tab === "men", tip: ((tipDay(sun) || {}).men) || "", saints: ((tipDay(sun) || {}).saints) || "" });
+    if (daily) svaMount(iso(sun), tab); else delete listPane.dataset.svaDate;
     mainPane.innerHTML = emptyMain();
     setMode("list");
   }
@@ -17857,6 +18133,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       else if (view === "kalendari") await viewCalendar(parts[1], parts[2]);
       else if (view === "edjela") { navReplace(`#/sherbesa-dites/${parts[1] || isoToday()}/${parts[2] || "men"}`); return; }
       else if (view === "sherbesa-dites") await viewSunday(parts[1], parts[2], true);
+      else if (view === "sherbesa-autori") await viewSva(parts[1], parts[2], parts[3]);
       else if (view === "kisha") {
         if (parts[1] === "lajmet") { churchTab = "kisha"; await viewChurch(); }
         else if (parts[1] === "radio") { churchTab = "ngjallja"; await viewChurch(); }
@@ -18670,14 +18947,18 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       <div class="fb-host"></div>${x.note ? `<p class="art-src art-cite">${icon("book")}<span>${esc(x.note)}</span></p>` : ""}`;
     mainPane.classList.add("art-open"); enter(mainPane); setMode("read"); mainPane.scrollTop = 0;
     $(".vpp-dl", mainPane).addEventListener("click", (e) => { haptic(6); vpdfSave(x, e.currentTarget); });
-    const host = $(".fb-host", mainPane), still = () => location.hash === here && host.isConnected;
+    const host = $(".fb-host", mainPane);
+    await vpdfInto(host, x, "vp-" + x.id, () => location.hash === here && host.isConnected);
+  }
+  // PDF-ja (x.file te depoja live) në lexuesin flipbook: nga memoria e telefonit ose nga rrjeti, me përqindjen
+  async function vpdfInto(host, x, key, still) {
     host.innerHTML = `<div class="fbk"><div class="fbk-stage"><div class="fbk-load"><span class="fbk-spin"></span><b>Po hapet libri…</b><small></small></div></div></div>`;
     let blob = null;
     try { blob = await vpdfBlob(x, navigator.onLine, (p) => { const sm = $(".fbk-load small", host); if (sm) sm.textContent = Math.round(p * 100) + "%"; }); } catch (e) { /* provohet adresa direkte */ }
     if (!still()) return;
     if (vpdfObj) URL.revokeObjectURL(vpdfObj);
     vpdfObj = blob ? URL.createObjectURL(blob) : "";
-    await openBook(host, x.file, "vp-" + x.id, x.title, still, blob ? [vpdfObj] : [vpdfUrl(x)]);
+    await openBook(host, x.file, key, x.title, still, blob ? [vpdfObj] : [vpdfUrl(x)]);
   }
   async function viewVeprat(vsub, pid) {
     vpBase = await Promise.all(VEPRAT.map(async ([who, sub, ls, file]) => {
