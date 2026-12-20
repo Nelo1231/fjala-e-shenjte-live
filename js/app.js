@@ -17394,14 +17394,76 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
     return `<section class="sd-sheet" aria-label="${escO(doc.titulli)}">${mark()}
       <header class="sd-head"><h2 class="sd-title">${escO(doc.titulli)}</h2>
       <p class="sd-date">${escO(doc.data)}</p><p class="sd-feast">${escO(doc.kremtja)}</p>
-      ${pdf ? `<a class="sd-pdf" href="${escO(href)}"${android && android.openExternal ? ' data-sd-external' : ' download'}>${icon("download")} Shkarko PDF</a>` : ""}</header>
+      ${pdf ? `<a class="sd-pdf" href="${escO(href)}" download="${escO(pdf.split("/").pop())}" data-sd-pdf="${escO(pdf)}">${icon("download")} Shkarko PDF</a>` : ""}</header>
       ${html}${mark(" sd-end")}</section>`;
   }
-  document.addEventListener("click", (e) => {
-    const a = e.target.closest?.(".sd-pdf[data-sd-external]");
-    if (!a || !android || !android.openExternal || !a.href.startsWith(LIVE_BASE + "pdf/")) return;
+  // Ruhet skedari i përgatitur, jo një PDF i rindërtuar nga ekrani.
+  async function datedPdfBlob(url, signal) {
+    const max = 12 * 1024 * 1024;
+    const res = await fetch(url, { credentials: "omit", redirect: "error", signal });
+    if (!res.ok || (res.url && res.url !== url) || Number(res.headers.get("content-length")) > max ||
+        !/^application\/pdf(?:;|$)/i.test(res.headers.get("content-type") || "")) throw new Error("pdf-response");
+    const chunks = [];
+    let size = 0;
+    if (res.body && res.body.getReader) {
+      const reader = res.body.getReader();
+      try {
+        for (;;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          size += value.byteLength;
+          if (size > max) { await reader.cancel(); throw new Error("pdf-size"); }
+          chunks.push(value);
+        }
+      } finally { reader.releaseLock(); }
+    } else {
+      if (!Number(res.headers.get("content-length"))) throw new Error("pdf-length");
+      const bytes = await res.arrayBuffer();
+      size = bytes.byteLength;
+      chunks.push(bytes);
+    }
+    const blob = new Blob(chunks, { type: "application/pdf" });
+    if (size < 8 || size > max || await blob.slice(0, 5).text() !== "%PDF-") throw new Error("pdf-bytes");
+    return blob;
+  }
+  document.addEventListener("click", async (e) => {
+    const link = e.target?.closest?.(".sd-pdf[data-sd-pdf]");
+    if (!link) return;
     e.preventDefault();
-    android.openExternal(a.href);
+    const pdf = link.dataset.sdPdf;
+    if (!DATED_PDF.test(pdf) || link.getAttribute("aria-busy") === "true") return;
+    const native = location.host === "appassets.androidplatform.net" && android;
+    if (native && typeof android.saveFile !== "function") {
+      toast("Ky version i aplikacionit nuk e mbështet ruajtjen e skedarit.");
+      return;
+    }
+    const name = pdf.split("/").pop();
+    const url = native || location.protocol === "file:" ? LIVE_BASE + pdf : new URL(pdf, location.href).href;
+    if (!url.startsWith(LIVE_BASE) && new URL(url).origin !== location.origin) return;
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 45000);
+    link.setAttribute("aria-busy", "true");
+    toast("Po shkarkohet PDF-ja…");
+    try {
+      const blob = await datedPdfBlob(url, ctl.signal);
+      if (native) {
+        const result = android.saveFile(await auB64(blob), "application/pdf", name);
+        if (result === false) throw new Error("pdf-save");
+        if (result === true) toast("PDF-ja u ruajt te Shkarkimet.");
+      } else {
+        const objectUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = objectUrl; a.download = name; a.hidden = true; document.body.appendChild(a);
+        a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+        toast("Shkarkimi i PDF-së nisi.");
+      }
+    } catch (err) {
+      toast("PDF-ja nuk u shkarkua. Kontrollo lidhjen dhe provo përsëri.");
+    } finally {
+      clearTimeout(timer);
+      link.removeAttribute("aria-busy");
+    }
   });
   function datedServiceSources(doc) {
     const src = doc && doc.sources;
