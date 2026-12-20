@@ -17488,9 +17488,9 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
     e.preventDefault();
     const pdf = link.dataset.sdPdf;
     if ((!DATED_PDF.test(pdf) && !PAT_PDF_PATHS.has(pdf)) || link.getAttribute("aria-busy") === "true") return;
-    const native = location.host === "appassets.androidplatform.net" && android;
-    if (native && typeof android.saveFile !== "function") {
-      toast("Ky version i aplikacionit nuk e mbështet ruajtjen e skedarit.");
+    const native = android && (location.host === "appassets.androidplatform.net" || location.protocol === "file:");
+    if (native && typeof android.shareFile !== "function") {
+      toast("Ky version i APK-së nuk e hap dot PDF-në për ruajtje. Përdor variantin web.");
       return;
     }
     const name = pdf.split("/").pop();
@@ -17503,9 +17503,10 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
     try {
       const blob = await datedPdfBlob(url, ctl.signal);
       if (native) {
-        const result = android.saveFile(await auB64(blob), "application/pdf", name);
-        if (result === false) throw new Error("pdf-save");
-        if (result === true) toast("PDF-ja u ruajt te Shkarkimet.");
+        // APK 4.1.2: saveFile writes only gallery media; shareFile hands the original
+        // bytes to Android as a document. The receiver, not this app, confirms saving.
+        android.shareFile(await auB64(blob), "application/pdf", name, "");
+        toast("Zgjidh ku ta ruash PDF-në.");
       } else {
         const objectUrl = URL.createObjectURL(blob);
         const a = document.createElement("a");
