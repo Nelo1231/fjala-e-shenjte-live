@@ -531,14 +531,14 @@
       const drag = !!(m && ki.style.transition === "none");     // gishti po e tërheq furnizimin: kapsula e ndjek drejtpërdrejt
       indTo(m ? clamp(+m[1] / 100, 0, real.length - 1) : Math.max(0, k), first || drag);
     }
-    // kur furnizimi lëviz, ose videoja është në ekran të plotë, skedat fshihen (si më parë): ishulli zbehet bashkë me to
+    // I njëjti rregull për katër skedat: fshihet gjatë lëvizjes, pamjes së pastër ose ekranit të plotë.
     function dimSync() {
       const w = wrapEl;
       const want = st.mode === "tabs" && !!w && w.isConnected && (w.classList.contains("moving")
-        || (w.classList.contains("kr-vids") && !w.classList.contains("pl-peek") && !w.classList.contains("subs-on"))
+        || R.classList.contains("vfs") || D.fullscreenElement || D.webkitFullscreenElement
         || (R.classList.contains("kr-clean") && w.classList.contains("kr-news")));
-      if (root.classList.contains("dim") !== want) root.classList.toggle("dim", want);
-      if (R.classList.contains("rr-isl-dim") !== want) R.classList.toggle("rr-isl-dim", want);
+      if (root.classList.contains("dim") !== !!want) root.classList.toggle("dim", !!want);
+      if (R.classList.contains("rr-isl-dim") !== !!want) R.classList.toggle("rr-isl-dim", !!want);
     }
     function watchWrap(w) {
       if (w === wrapEl) return;
@@ -546,6 +546,8 @@
       wrapEl = w; wrapObs = new MutationObserver(dimSync); wrapObs.observe(w, { attributes: true, attributeFilter: ["class"] });
     }
     new MutationObserver(dimSync).observe(R, { attributes: true, attributeFilter: ["class"] });
+    D.addEventListener("fullscreenchange", dimSync);
+    D.addEventListener("webkitfullscreenchange", dimSync);
 
     // faqet pa kokë (p.sh. Profili): ishulli mban emrin e skedës; çdo faqe që s'është rrënja e një skede ka kthim.
     // Kreu (me të gjitha skedat e veta: Thëniet · Lajmet · Video · Reels) s'ka kurrë kthim: aty lëvizet me rrëshqitje
