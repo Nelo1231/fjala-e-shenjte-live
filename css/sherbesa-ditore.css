@@ -16,10 +16,11 @@
   font-family:Georgia,"Times New Roman",serif;
   font-size:clamp(1.04rem,2vw,1.18rem);
   line-height:1.55;
-  overflow-wrap:break-word;
+  overflow-wrap:normal;
   text-rendering:optimizeLegibility;
 }
-.sd-sheet p {margin:0 0 .65em;text-align:justify;text-indent:1em;hyphens:auto;}
+.sd-sheet p {margin:0 0 .65em;text-align:justify;text-indent:1em;text-justify:inter-word;text-wrap:pretty;}
+.sd-sheet a {overflow-wrap:anywhere}
 .sd-sheet .sd-mark {display:block;width:100%;height:auto;margin:0 0 .7rem}
 /* Retain the original transparent ornament; tint it only where the app uses a dark palette. */
 :root[data-theme="dark"] .sd-sheet .sd-mark {filter:brightness(0) saturate(100%) invert(72%) sepia(63%) saturate(1237%) hue-rotate(308deg)}
@@ -48,7 +49,7 @@
 .sd-sheet .sd-pdf:hover {background:var(--sd-control-hover)}
 .sd-sheet .sd-pdf:focus-visible {outline:2px solid var(--sd-red);outline-offset:3px}
 @media(max-width:420px) {
-  .sd-sheet p {text-indent:.85em}
+  .sd-sheet p {text-indent:.65em}
   .sd-sheet :is(.sd-date,.sd-feast,.sd-tone,.sd-center) {text-align:center;text-indent:0}
 }
 @media print {

@@ -1759,3 +1759,7 @@ html:not(#x) body .sp-steps.many .sp-step span { overflow-wrap: break-word; }
 .shv-bt { min-width: 0; display: grid; }
 .shv-bt b { font: 600 15px/1.25 var(--font); overflow-wrap: anywhere; }
 .shv-end { display: block; height: 1px; }
+
+/* Keep whole words in app text; ordinary hyphens already in the source stay visible. */
+html:root body, html:root body * { -webkit-hyphens: none !important; hyphens: none !important; }
+.reader .verses, .reader .verses p, .art-body p { text-wrap: pretty; }

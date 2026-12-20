@@ -289,7 +289,7 @@
     } catch (e) { /* */ }
     let branch = "main";
     const isAuthor = () => { try { return !!authorOK(); } catch (e) { return false; } };
-    const baseUrl = () => devBase || (branch !== "main" && BRANCH_OK.test(branch) && isAuthor() ? RAW + branch : PAGES);
+    const baseUrl = () => devBase || (!ISPAGES && branch !== "main" && BRANCH_OK.test(branch) && isAuthor() ? RAW + branch : PAGES);
     const ISPAGES = location.origin === "https://nelo1231.github.io";   // versioni web në GitHub Pages: shërbimi e ka rrjetin të parin
     const SKIP = /^(versions|content-version|imazhet.*|shenjtoret_dites|vcs_.*)$/;
     const HEX = /^[0-9a-f]{12}$/;
@@ -384,7 +384,7 @@
     const bundledM = () => bundledP || (bundledP = (async () => (await readManifest("content-version.json", 5000)) || (await readManifest("data/versions.json", 5000)))());
     // depoja pa manifest (404 te të dy): nuk pyetet sërish për 1 orë, që hapja të mos mbushet me 404
     async function remoteM(force) {
-      const B = baseUrl(), t = Math.floor(Date.now() / 60e3), MK = "fs.otd.miss";
+      const B = baseUrl(), t = force ? Date.now() : Math.floor(Date.now() / 60e3), MK = "fs.otd.miss";
       let miss = null; try { miss = JSON.parse(localStorage.getItem(MK) || "null"); } catch (e) { /* */ }
       if (!force && miss && miss.b === B && Date.now() - miss.at < 60 * 60e3) return null;
       let n404 = 0;
@@ -400,10 +400,13 @@
       else { delete OV[name]; delete OVH[name]; delete REC[name]; try { if (window.FS_DATA) delete window.FS_DATA[name]; } catch (e) { /* */ } }
       saveIdx();
       if (name === "kategorite" && v) { try { katKl(v); window.dispatchEvent(new CustomEvent("fs-live", { detail: { name: "reels" } })); window.dispatchEvent(new CustomEvent("fs-kategorite")); } catch (e) { /* */ } }
-      try { window.FSAdminHost && window.FSAdminHost.reset([name]); } catch (e) { delete data[name]; delete loading[name]; }
+      delete data[name]; delete loading[name];
+      try { window.FSAdminHost?.reset([name]); } catch (e) { /* */ }
       // vizatim i qetë vetëm kur po shihet pikërisht ky tekst e lexuesi është në krye të faqes
       const seg = location.hash.replace(/^#\/?/, "").split("/")[0];
-      if (!document.hidden && seg && (seg === name || seg === name.replace(/_\d+$/, "")) && window.scrollY < 120 && !document.activeElement?.matches?.("input,textarea")) { try { route(); } catch (e) { /* */ } }
+      if (!document.hidden && seg && (seg === name || seg === name.replace(/_\d+$/, "")) &&
+          window.scrollY < 120 && listPane.scrollTop < 120 && mainPane.scrollTop < 120 &&
+          !activeEdit()) { try { route(); } catch (e) { /* */ } }
     }
     // kopja në punë kalon te «e mëparshmja» (ose shënohet se e mëparshmja ishte ajo e APK-së)
     const prevOf = async (name, bh) => (await get(name), OV[name] ? { n: name, h: OVH[name], v: OV[name], ver: (REC[name] || {}).ver || "" } : { n: name, h: bh || "", apk: true, ver: "apk" });
@@ -528,19 +531,38 @@
       for (const [p, buf] of got) if (!android.otaPut(p, b64(buf))) return;
       if (android.otaCommit(remote.app, JSON.stringify(got.map((x) => x[0])))) metaSet("codeNew", remote.app);
     }
-    let busy = false;
+    let running = null, forceQueued = null;
+    function check(force) {
+      if (!running) {
+        const task = { force };
+        running = task;
+        task.promise = runCheck(force).finally(() => { if (running === task) running = null; });
+        return task.promise;
+      }
+      if (!force || running.force) return running.promise;
+      // Butoni manual nuk humbet nëse një kontroll automatik sapo ka nisur.
+      return forceQueued || (forceQueued = running.promise.then(() => check(true)).finally(() => { forceQueued = null; }));
+    }
     async function runCheck(force) {
-      if (busy) return "busy";
-      busy = true;
       const done = (why, extra) => { metaSet("last", Object.assign({ at: Date.now(), why, src: branch }, extra || {})); return why; };
       try {
-        if (ISPAGES) return "web";
-        await ready;
         if (!navigator.onLine) return force ? done("offline") : "offline";
+        if (ISPAGES || (!android && DEV)) {
+          if (!force) return "web";
+          const remote = await remoteM(true);
+          const want = remote?.codeFiles?.["index.html"];
+          if (!want || !HEX.test(want)) return done("fail");
+          // Mos e ringarko lexuesin kur Pages ende s'i ka nxjerrë bashkë listën dhe faqen e re.
+          const index = await getJSON(`${baseUrl()}/index.html?fs-update=${Date.now()}`, 8000);
+          if (!index || await sha12(await index.arrayBuffer(), true) !== want) return done("web-wait");
+          return done("web-ready", { ver: remote.ver });
+        }
+        await ready;
         if (!force && Date.now() - (+META.at || 0) < 2 * 60e3) return "recent";
         const remote = await remoteM(force); if (!remote) return done("fail");
         metaSet("at", Date.now());
         const bundled = await bundledM();
+        datedRemote = { base: baseUrl(), at: Date.now(), promise: Promise.resolve(remote) };
         let got = 0, bad = 0;
         if (remote.rollback) got = await doRollback(remote, bundled);
         else {
@@ -560,7 +582,7 @@
         }
         await codeOta(remote, bundled);
         return done(bad ? "partial" : "ok", { ver: remote.ver, rb: remote.rollback, got, bad });
-      } catch (e) { return done("fail"); } finally { busy = false; }
+      } catch (e) { return done("fail"); }
     }
     // Paneli i autorit: dega e GitHub-it nga merren përditësimet (vetëm për prova; «main» = e zakonshmja)
     async function setSource(b) {
@@ -590,14 +612,71 @@
           } catch (e) { /* */ }
         }
       }, 1500);
-      setTimeout(() => runCheck(false), 6000);
-      document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(() => runCheck(false), 1500); });
-      setInterval(() => { if (!document.hidden) runCheck(false); }, 5 * 60e3 + 5000);
+      setTimeout(() => check(false), 6000);
+      document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(() => check(false), 1500); });
+      addEventListener("online", () => { if (!document.hidden) check(false); });
+      setInterval(() => { if (!document.hidden) check(false); }, 5 * 60e3 + 5000);
     }
     const status = () => ({ src: branch, base: baseUrl(), ver: META.ver || "", last: META.last || null, copies: Object.keys(REC).length });
-    return { ready, use, get, boot, bootstrapDated, check: runCheck, setSource, source: () => branch, status, get BASE() { return baseUrl(); } };
+    const pendingCode = () => {
+      try { const info = JSON.parse(android.otaInfo()); return HEX.test(info.pending) || info.pending === "-"; }
+      catch (e) { return false; }
+    };
+    return { ready, use, get, boot, bootstrapDated, check, setSource, source: () => branch, status, pendingCode, get BASE() { return baseUrl(); } };
   })();
   window.FSOta = OTD;
+  const OTA_SCROLL = "fs.ota.scroll";
+  const OTA_MESSAGE = {
+    ok: "Përmbajtja është e përditësuar.", partial: "Disa skedarë nuk u morën. Kopjet ekzistuese mbeten.",
+    offline: "Nuk ka lidhje me internetin.", fail: "Burimi i përditësimeve nuk u lexua. Provo përsëri.",
+    "web-wait": "Versioni i ri ende nuk është gati në web. Provo pas pak.",
+  };
+  function activeEdit() {
+    return !!document.activeElement?.matches?.("input:not([type=button]):not([type=submit]), textarea, select, [contenteditable=true]") ||
+      [...document.querySelectorAll("form input, form textarea, form select, #auOtaBr, [contenteditable=true]")].some((el) => {
+        if (!el.getClientRects().length) return false;
+        if (el.isContentEditable) return true;   // redaktim i hapur: mos e ndërprit
+        if (el.type === "checkbox" || el.type === "radio") return el.checked !== el.defaultChecked;
+        if (el.tagName === "SELECT") return [...el.options].some((opt) => opt.selected !== opt.defaultSelected) &&
+          ([...el.options].some((opt) => opt.defaultSelected) || el.selectedIndex !== 0);
+        return el.value !== el.defaultValue;
+      });
+  }
+  async function manualContentUpdate(button, onStatus) {
+    if (!button || button.disabled) return;
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    const routeAtClick = location.hash;
+    toast("Po kontrolloj përditësimet…");
+    try {
+      const result = await OTD.check(true);
+      onStatus?.();
+      if (result === "web-ready") {
+        if (document.hidden || location.hash !== routeAtClick || !button.isConnected || activeEdit()) {
+          toast("Përditësimi është gati. Ruaj ndryshimet dhe shtyp përsëri «Kontrollo tani».");
+          return;
+        }
+        const playing = [...document.querySelectorAll("audio,video")].some((media) => !media.paused && !media.ended);
+        if (playing && !confirm("Rifreskimi ndërpret riprodhimin. Të vazhdohet?")) return;
+        try {
+          const key = scrollKey();
+          scrollLeave(key);
+          const f = scrollWant() || {};
+          sessionStorage.setItem(OTA_SCROLL, JSON.stringify({ at: Date.now(), hash: location.hash,
+            p: Object.assign(f, { l: listPane.scrollTop, m: mainPane.scrollTop }) }));
+        } catch (_) { /* aplikacioni hap të njëjtën rrugë edhe pa kujtesë të përkohshme */ }
+        location.reload();   // vetëm faqja: nuk mbyllet aplikacioni dhe nuk pastrohen ruajtjet
+        return;
+      }
+      const status = OTD.status(), count = status.last?.got || 0;
+      const note = result === "ok" && count ? `U përditësuan ${count} skedarë pa mbyllur aplikacionin.` : (OTA_MESSAGE[result] || "Kontrolli përfundoi.");
+      const pending = (result === "ok" || result === "partial") && OTD.pendingCode();
+      toast(note + (pending ? " Kodi i ri vihet në punë kur rihapet aplikacioni." : ""));
+    } finally {
+      button.disabled = false;
+      button.removeAttribute("aria-busy");
+    }
+  }
 
   /* ---------- Kategoritë dhe përmbajtja e shtuar nga GitHub (data/kategorite.json) ----------
      Shtohet mbi ç'ka aplikacioni (kurrë nuk e zëvendëson): vlerat e gabuara anashkalohen, fushat e panjohura injorohen.
@@ -9534,32 +9613,6 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       store.set("gz.arch", a);
     },
   };
-  // madhësia më e madhe e shkrimit (në px) me të cilën elementi nxë ende në lartësinë e dhënë
-  // ndarja rrokjesore shqipe (vetëm për fjalë të gjata, ≥ 10 shkronja): vendos “ndarje të fshehta” (&shy;)
-  // që shfaqen si “-” VETËM kur rreshti përndryshe do të kishte hapësira të mëdha
-  const SQ_V = "aeiouyëAEIOUYË", SQ_DI = ["dh", "gj", "ll", "nj", "rr", "sh", "th", "xh", "zh"];
-  function sqHyph(w) {
-    if (w.length < 10 || /[^a-zA-ZçÇëË]/.test(w)) return w;
-    const isV = (c) => SQ_V.includes(c), out = [];
-    let last = 0;
-    for (let i = 4; i < w.length - 4; i++) {
-      if (!isV(w[i - 1]) || isV(w[i])) continue;           // pas një zanoreje, para bashkëtingëllores
-      let j = i; while (j < w.length && !isV(w[j])) j++;    // grupi i bashkëtingëlloreve
-      const cl = w.slice(i, j), n = cl.length;
-      if (j >= w.length - 2) break;
-      let cut = i;                                          // V-CV
-      if (n >= 2) { const lc = cl.toLowerCase(); cut = SQ_DI.includes(lc.slice(0, 2)) && n === 2 ? i : (SQ_DI.includes(lc.slice(-2)) || /[bdtkpgfv][rl]$/.test(lc) && n >= 3 ? j - 2 : j - 1); }   // VC-CV; digrafet dhe “dr, tr, bl…” bashkë
-      if (cut - last >= 4 && w.length - cut >= 4) { out.push(w.slice(last, cut)); last = cut; }
-      i = j;
-    }
-    out.push(w.slice(last));
-    return out.join("\u00AD");
-  }
-  function gzHyphenate(root) {
-    const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    const nodes = []; while (tw.nextNode()) { const n = tw.currentNode; if (n.parentElement.closest("p, li")) nodes.push(n); }
-    nodes.forEach((n) => { n.nodeValue = n.nodeValue.replace(/[a-zA-ZçÇëË]{10,}/g, sqHyph); });
-  }
   // madhësia e shkrimit është e njëjtë në të gjithë gazetën (teksti, titujt, nëntitujt): faqosja mbushet me kolona,
   // foto dhe shkrime, jo duke zmadhuar / zvogëluar shkronjat
   function gzFit(el) { el.style.fontSize = ""; }
@@ -10629,7 +10682,6 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       <div class="gz-secs"${M ? ` style="grid-template-columns:repeat(${Math.max(1, Math.min(3, SECS.filter(([g]) => rest(by(g)).length).length))},1fr)"` : ""}>${M ? SECS.filter(([g]) => rest(by(g)).length).slice(0, 3).map(([g]) => sec(g, rest(by(g)))).join("") : sec("koash", rest(koash)) + sec("patr", rest(patr)) + sec("ugo", rest(ugo)) + (bota.length ? sec("bota", rest(bota)) : sec("ugos", rest(by("ugos"))))}</div>
       <footer class="gz-foot"><span>Fjala e Shenjtë · Nr. ${doy}</span><span>${M ? M.ed || "botim javor" : "botim i përditshëm"}</span><span>Faqe 1</span></footer>`;
     pages.innerHTML = ""; pages.appendChild(sheet);
-    gzHyphenate(sheet);
     await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]);
     const secs = $(".gz-secs", sheet);
     const leadEl = $(".gz-lead", sheet), side = $(".gz-side", sheet), briefs = $("#gzBriefs ul", sheet);
@@ -10778,7 +10830,6 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       let featHtml = "";
       if (fi >= 0 && queue.length > 4) { featHtml = feature(queue[fi].n, no % 2 === 1); var featE = queue.splice(fi, 1)[0]; } else featE = null;
       body.innerHTML = featHtml + queue.map(render).join("");
-      gzHyphenate(body);
       const W = body.clientWidth;
       const kids = [...body.children].filter((e) => !e.classList.contains("gz-feat"));
       // jashtë faqes = pjesa e fundit e elementit bie në kolonën pas kufirit të djathtë
@@ -11638,9 +11689,12 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         <a class="set-link" href="#/emri">${icon("calendar")}<span>Njerëzit e mi dhe ditët e emrit</span><i>›</i></a></section>
       <section class="set-sec glass"><h2 class="set-h">${icon("bell")}Njoftimet</h2>
         <a class="set-link" href="#/njoftimet">${icon("bell")}<span>Të gjitha njoftimet · zgjidh cilat do</span><i>›</i></a></section>
+      <section class="set-sec glass"><h2 class="set-h">${icon("refresh")}Përditësimet</h2>
+        <button class="set-link" type="button" id="setOtaNow">${icon("refresh")}<span>Kontrollo tani<small>Përditëso përmbajtjen pa e mbyllur aplikacionin</small></span><i>›</i></button></section>
       <p class="set-ver">Fjala e Shenjtë · v${esc(APP_VERSION)}</p>`;
     enter(listPane); mainPane.innerHTML = emptyMain(); setMode("list");
     try { window.FX && FX.bindSettings && FX.bindSettings(listPane, toast); } catch (e) { /* */ }
+    $("#setOtaNow", listPane)?.addEventListener("click", (e) => manualContentUpdate(e.currentTarget));
     $("#setAuTap", listPane)?.addEventListener("click", () => { haptic(10); auTap = true; auEditSet(true); toast("✎ Prek çdo gjë për ta redaktuar · çdo ndryshim del live"); if (navPrev != null) history.back(); else location.hash = "#/lexo"; });
     { let taps = 0, tt = 0; const sv = $(".set-ver", listPane);
       if (sv) sv.addEventListener("click", () => { clearTimeout(tt); tt = setTimeout(() => (taps = 0), 1500);
@@ -15539,20 +15593,22 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     });
     $("#auUpd").addEventListener("click", () => { toast("Po kontrolloj…"); checkAppUpdate(); });
     // Burimi i përditësimeve (OTD): dega, versioni i përmbajtjes dhe kontrolli i fundit
-    const otaSay = { ok: "u kontrollua", partial: "disa skedarë s'u morën", offline: "pa internet", fail: "burimi nuk u lexua", web: "versioni web" };
+    const otaSay = { ok: "u kontrollua", partial: "disa skedarë s'u morën", offline: "pa internet", fail: "burimi nuk u lexua", "web-ready": "gati për rifreskim", "web-wait": "publikimi ende po përhapet" };
     const otaShow = () => {
       const el = $("#auOtaSt"); if (!el) return;
       const s = OTD.status(), L = s.last;
-      $("#auOtaBr").value = s.src;
+      const field = $("#auOtaBr");
+      if (field.value === field.defaultValue) field.value = s.src;
+      field.defaultValue = s.src;
       el.textContent = [`Burimi: ${s.src}`, s.ver ? `përmbajtja ${s.ver}` : "", `${s.copies} tekste të shkarkuara`,
         L ? `${new Date(L.at).toLocaleString("sq-AL")}: ${otaSay[L.why] || L.why}${L.got ? ` · ${L.got} të reja` : ""}${L.rb ? ` · rollback ${L.rb}` : ""}` : ""].filter(Boolean).join(" · ");
     };
     OTD.ready.then(otaShow);
-    const otaRun = async () => { toast("Po kontrolloj…"); const r = await OTD.check(true); toast(r === "busy" ? "Kontrolli po vazhdon" : "Përditësimet: " + (otaSay[r] || r)); otaShow(); };
+    const otaRun = () => manualContentUpdate($("#auOtaGo"), otaShow);
     $("#auOtaSet").addEventListener("click", async () => {
       const b = $("#auOtaBr").value.trim() || "main";
       if (!(await OTD.setSource(b))) { toast("Emri i degës nuk pranohet"); return; }
-      haptic(14); otaRun();
+      haptic(14); $("#auOtaBr").defaultValue = b; otaRun();
     });
     $("#auOtaGo").addEventListener("click", otaRun);
     $("#auEditGo").addEventListener("click", () => { auTap = true; auEditSet(true); toast("✎ Prek çdo gjë për ta redaktuar · çdo ndryshim del live"); location.hash = "#/"; });
@@ -17144,7 +17200,7 @@ body { margin: 0; font: 11.5pt/1.38 "EB Garamond", Garamond, Georgia, serif; col
 header { text-align: center; margin: 0 0 6mm; } h1 { color: #b0120d; font-size: 15pt; letter-spacing: .04em; text-transform: uppercase; margin: 0 0 2mm; line-height: 1.2; }
 header p { margin: 0; font-style: italic; font-size: 10.5pt; color: #333; }
 h3 { color: #b0120d; text-align: center; font-size: 12pt; margin: 5mm 0 2mm; break-after: avoid; page-break-after: avoid; }
-p { margin: 0 0 2.2mm; text-align: justify; hyphens: auto; orphans: 3; widows: 3; } p.verse { text-indent: 1.1em; }
+p { margin: 0 0 2.2mm; text-align: justify; hyphens: none; orphans: 3; widows: 3; } p.verse { text-indent: 1.1em; }
 p.blk-rubric { color: #b0120d; font-style: italic; font-size: 10.5pt; text-indent: 0; text-align: center; } .sva-red, .dx-red { color: #b0120d; } .dx-s1 { font-size: 1.15em; } .dx-s2 { font-size: 1.35em; } .dx-s3 { font-size: 1.6em; } .dx-sm { font-size: .85em; } hr.dx-pg { border: 0; break-after: page; page-break-after: always; margin: 0; }
 p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, h4 { color: #b0120d; text-align: center; font-size: 12pt; }</style></head>
 <body><header><h1>${esc(it.title)}</h1><p>${esc([svaMeta(it), when].filter(Boolean).join(" · "))}</p>${it.note ? `<p>${esc(it.note)}</p>` : ""}</header>
@@ -17431,7 +17487,7 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
     if (!link) return;
     e.preventDefault();
     const pdf = link.dataset.sdPdf;
-    if (!DATED_PDF.test(pdf) || link.getAttribute("aria-busy") === "true") return;
+    if ((!DATED_PDF.test(pdf) && !PAT_PDF_PATHS.has(pdf)) || link.getAttribute("aria-busy") === "true") return;
     const native = location.host === "appassets.androidplatform.net" && android;
     if (native && typeof android.saveFile !== "function") {
       toast("Ky version i aplikacionit nuk e mbështet ruajtjen e skedarit.");
@@ -19869,9 +19925,100 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
   }
 
   // ---------- Veprat e Etërve: lexim i vazhdueshëm — i gjithë libri në një faqe, i ndarë në pjesë e kapituj ----------
+  // Botimet e faqosura: i njëjti tekst i lexueshëm, me PDF-në origjinale pranë.
+  const PAT_EDITION_PDF = Object.freeze({
+    "dorotheu": "pdf/libra/Ava_Dorotheu_Mesime_shpirterore.pdf",
+    "maksim": "pdf/libra/Shen_Maksim_Pohuesi_Kater_vepra.pdf",
+    "au-patristik01": "pdf/libra/Shen_Grigori_i_Nises_Jeta_e_Moisiut.pdf",
+    "au-patristik02": "pdf/libra/Didakeja_Mesimi_i_Dymbedhjete_Apostujve.pdf",
+    "au-patristik03": "pdf/libra/Shen_Vasili_i_Madh_Do_ti_shemb_hambaret_e_mi.pdf",
+    "au-patristik04": "pdf/libra/Shen_Ignati_i_Antiokise_Shtate_letra.pdf",
+    "au-patristik05": "pdf/libra/Evagri_Pontiku_Mbi_lutjen.pdf",
+    "au-patristik06": "pdf/libra/Shen_Vasili_i_Madh_Drejtuar_te_pasurve.pdf",
+    "au-patristik07": "pdf/libra/Shen_Joan_Gojarti_Mbi_prifterine.pdf",
+    "au-patristik08": "pdf/libra/Letra_drejtuar_Diognetit.pdf",
+    "au-patristik09": "pdf/libra/Martirizimi_i_Shen_Polikarpit.pdf",
+    "au-patristik10": "pdf/libra/Letra_e_dyte_e_Klementit.pdf",
+    "au-athanasi": "pdf/libra/Misherimi_i_Fjales_Minuel_Collaku.pdf",
+  });
+  const PAT_PDF_PATHS = new Set(Object.values(PAT_EDITION_PDF));
+  const patEditionPdf = (key) => Object.hasOwn(PAT_EDITION_PDF, key) ? PAT_EDITION_PDF[key] :
+    /^maksim-(mistagogjia|dashuria|fjala-asketike|teologjia)$/.test(key) ? PAT_EDITION_PDF.maksim : "";
+  const patEditionAsset = (f) => location.host === "appassets.androidplatform.net" || location.protocol === "file:" ? LIVE_BASE + f : new URL(f, location.href).href;
+  function patEditionInitials(article) {
+    const significant = $$(".pat-body > h2.pat-sec", article);
+    const starts = significant.length ? significant.map((h) => h.nextElementSibling).filter(Boolean) :
+      $$(".pat-body > section.pat-it", article);
+    for (const start of starts) {
+      const p = $("p.para:not(.blk-rubric):not(.au-c):not(.au-r), p.au-p:not(.blk-rubric):not(.au-c):not(.au-r)", start);
+      if (!p) continue;
+      const nodes = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
+      let n, m;
+      while ((n = nodes.nextNode()) && !(m = /dh|gj|ll|nj|rr|sh|th|xh|zh|[a-zëç]/iu.exec(n.nodeValue))) { /* ruaj thonjëzat hapëse */ }
+      if (!m || !n) continue;
+      const initial = document.createElement("span"); initial.className = "pat-initial";
+      const rg = document.createRange();
+      rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length);
+      rg.surroundContents(initial);
+    }
+  }
+  let patCoverPool = null;
+  function patCovers() {
+    if (!patCoverPool) patCoverPool = (async () => {
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 12000);
+      try {
+        const r = await fetch(patEditionAsset("data/botimet/kopertinat.json"), { signal: ctl.signal, credentials: "omit", redirect: "error" });
+        if (!r.ok || Number(r.headers.get("content-length")) > 512 * 1024) throw new Error("book-cover");
+        const j = await r.json();
+        if (!j || typeof j !== "object" || Array.isArray(j) || Object.keys(j).length !== PAT_PDF_PATHS.size) throw new Error("book-cover-data");
+        return j;
+      } catch (e) { patCoverPool = null; return null; }
+      finally { clearTimeout(timer); }
+    })();
+    return patCoverPool;
+  }
+  function patEditionArt(article, key) {
+    const details = $(".pat-art-figures", article), host = $(".pat-art-gallery", article), cover = $(".pat-art-cover", article);
+    if (!details || !host) return;
+    if (cover) patCovers().then((pool) => {
+      const image = pool && Object.hasOwn(pool, key) ? pool[key] : null;
+      if (!cover.isConnected || typeof image !== "string" || image.length > 60000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(image)) return;
+      cover.addEventListener("load", () => { cover.hidden = false; }, { once: true });
+      cover.src = "data:image/webp;base64," + image;
+    });
+    let pending = false, loaded = false;
+    details.addEventListener("toggle", async () => {
+      if (!details.open || pending || loaded) return;
+      pending = true;
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
+      host.textContent = "Po hapen figurat…";
+      try {
+        const url = patEditionAsset("data/botimet/" + key + ".json");
+        const r = await fetch(url, { signal: ctl.signal, credentials: "omit", redirect: "error" });
+        if (!r.ok || Number(r.headers.get("content-length")) > 4 * 1024 * 1024) throw new Error("figures");
+        const figures = await r.json();
+        if (!Array.isArray(figures) || !figures.length || figures.length > 95 || figures.some((x) => !x ||
+          !Number.isInteger(x.w) || x.w < 1 || x.w > 600 || !Number.isInteger(x.h) || x.h < 1 || x.h > 600 ||
+          typeof x.caption !== "string" || x.caption.length > 400 ||
+          typeof x.webp !== "string" || x.webp.length > 200000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(x.webp))) throw new Error("figures-data");
+        if (!article.isConnected) return;
+        host.replaceChildren(...figures.map((f) => {
+          const figure = document.createElement("figure"), img = document.createElement("img"), caption = document.createElement("figcaption");
+          img.loading = "lazy"; img.decoding = "async"; img.width = f.w; img.height = f.h; img.alt = f.caption;
+          img.src = "data:image/webp;base64," + f.webp;
+          caption.textContent = f.caption;
+          figure.append(img, caption); return figure;
+        }));
+        loaded = true;
+      } catch (e) {
+        host.textContent = "Figurat nuk u hapën. Mbylle dhe hape sërish këtë pjesë; figurat janë edhe në PDF.";
+      } finally { clearTimeout(timer); pending = false; }
+    });
+  }
   const PAT_BOOKS = new Set(["maksim-mistagogjia", "maksim-dashuria", "maksim-fjala-asketike", "maksim-teologjia", "dorotheu"]);
   function renderPatBook(key, book, si, ii) {
-    const meta = BOOKS[key];
+    const meta = BOOKS[key], editionPdf = patEditionPdf(key);
+    const artKey = editionPdf ? (key.startsWith("maksim-") ? "maksim" : key) : "";
     const kreu = (t) => /^Kreu\s+(\d+)$/.exec(String(t || "").trim());
     const many = book.sections.length > 1;
     const toc = [];
@@ -19898,15 +20045,21 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
           <button class="icon-btn" data-size="-1" aria-label="Shkronja më të vogla" style="font-size:14px">A−</button>
           <button class="icon-btn" data-size="1" aria-label="Shkronja më të mëdha" style="font-size:19px">A+</button>
         </div></header>
-      <article class="reader pat-reader" lang="sq">
-        <header class="pat-top">${book.author && book.author !== (book.title || meta.title) ? `<p class="pat-auth">${esc(book.author)}</p>` : ""}<h1>${esc(book.title || meta.title)}</h1><i class="pat-orn">✠</i></header>
+      <article class="reader pat-reader${editionPdf ? " pat-edition" : ""}" lang="sq">
+        <header class="pat-top">${artKey ? `<img class="pat-art-cover" alt="Kopertina e botimit" width="180" height="260" decoding="async" hidden>` : ""}${book.author && book.author !== (book.title || meta.title) ? `<p class="pat-auth">${esc(book.author)}</p>` : ""}<h1>${esc(book.title || meta.title)}</h1><i class="pat-orn" aria-hidden="true">✠</i>${editionPdf ? `<p class="pat-credit">Përgatiti: Minuel Çollaku</p><button class="btn sd-pdf" type="button" data-sd-pdf="${escO(editionPdf)}">${icon("download")}<span>Shkarko PDF</span></button>` : ""}</header>
         ${store.get("pat.pos." + key, 0) > 400 ? `<button class="pat-cont" type="button">${icon("book")}<span><b>Vazhdo leximin</b><small>aty ku e le</small></span><i>›</i></button>` : ""}
         ${tocItems.length > 1 ? `<details class="pat-toc2"${store.get("pat.pos." + key, 0) > 400 ? "" : " open"}><summary><span>Përmbajtja</span><small>${tocItems.length}</small></summary><ol aria-label="Përmbajtja">${tocItems.map(([id, n, t, sec, cnt]) => `<li><button data-pat="${id}"><em>${esc(n || "✠")}</em><span>${esc(t)}${cnt && cnt > 1 ? `<small>${cnt} kapituj</small>` : ""}</span><i>›</i></button></li>`).join("")}</ol></details>` : ""}
+        ${artKey ? `<details class="pat-art-figures"><summary>Figurat e botimit</summary><div class="pat-art-gallery" aria-live="polite"></div></details>` : ""}
         <div class="verses pat-body">${body}</div>
         <p class="pat-end">✠</p>
       </article>
       <div class="pat-prog" aria-hidden="true"><i></i></div>
       ${tocItems.length > 1 ? `<button class="pat-fab" type="button" aria-label="Përmbajtja">${icon("list")}</button>` : ""}`;
+    if (artKey) {
+      const article = $(".pat-edition", mainPane);
+      patEditionInitials(article);
+      patEditionArt(article, artKey);
+    }
     enter(mainPane);
     $$("[data-size]", mainPane).forEach((b) => b.addEventListener("click", () => {
       readSize = Math.max(15, Math.min(34, readSize + +b.dataset.size * 2));
@@ -20903,7 +21056,19 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
   try { if (matchMedia("(display-mode: standalone)").matches && !/[?&]n=1/.test(location.search) && !sessionStorage.getItem("fs.alive") && location.hash && location.hash !== "#/") history.replaceState(null, "", location.pathname + location.search + "#/"); sessionStorage.setItem("fs.alive", "1"); } catch (e) { /* */ }
   // kopertina tkurret te Kreu sapo faqja e parë është gati (pa pritur kufirin e sigurisë)
   let firstRoute; try { firstRoute = route(); } catch (e) { console.warn("[nisja] route", e); }
-  Promise.resolve(firstRoute).catch(() => {}).finally(() => { try { window.FX && FX.cover && FX.cover.ready && FX.cover.ready(); } catch (e) { /* */ } });
+  Promise.resolve(firstRoute).catch(() => {}).then(() => {
+    try {
+      const raw = sessionStorage.getItem(OTA_SCROLL);
+      if (!raw) return;
+      sessionStorage.removeItem(OTA_SCROLL);
+      const saved = JSON.parse(raw);
+      if (saved.hash === location.hash && Date.now() - saved.at < 120000) {
+        scrollPos[scrollKey()] = saved.p;
+        restoreScroll(saved.p);
+      }
+      toast("Përditësimi u bë.");
+    } catch (_) { /* */ }
+  }).finally(() => { try { window.FX && FX.cover && FX.cover.ready && FX.cover.ready(); } catch (e) { /* */ } });
   setTimeout(() => { const sp = $("#splash"); if (sp && sp.isConnected) { sp.style.transition = "opacity .3s"; sp.style.opacity = "0"; setTimeout(() => sp.remove(), 340); } }, 6000);
   // lajmet nga interneti nisen pasi mbaron hapja (që animacioni të mos ngecë)
   setTimeout(() => NewsLive.start(), 3200);

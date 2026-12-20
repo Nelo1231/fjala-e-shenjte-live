@@ -217,7 +217,7 @@
 }
 @page :first { @top-right { content: none; border: 0; } }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-body { margin: 0; font-family: "EB Garamond", Garamond, Georgia, "Times New Roman", serif; font-size: 12.5pt; line-height: 1.3; color: #111; hyphens: manual; -webkit-hyphens: manual; font-kerning: normal; font-variant-ligatures: common-ligatures; }
+body { margin: 0; font-family: "EB Garamond", Garamond, Georgia, "Times New Roman", serif; font-size: 12.5pt; line-height: 1.3; color: #111; hyphens: none; -webkit-hyphens: none; font-kerning: normal; font-variant-ligatures: common-ligatures; }
 @media screen { html { background: #7d7b78; } .sheet { background: #fff; width: 210mm; min-height: 297mm; margin: 14px auto; padding: 20mm 19mm 18mm 21mm; box-sizing: border-box; box-shadow: 0 3px 16px #0006; } }
 .tb { text-align: center; margin: 0 0 7mm; }
 .tb h1 { color: ${RED}; font-size: 17pt; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; line-height: 1.2; margin: 0 0 2.5mm; }

@@ -3857,3 +3857,26 @@ html .ur-kinds button { flex: 0 0 calc(50% - 4px); min-width: 0; }
 .hm-cdot.al { background: #e9504a; border-color: #fff3d6; }
 .hm-cdot.hot { background: #fff3c4; box-shadow: 0 0 0 3px rgba(243, 207, 122, .45); }
 .hm-cdot.ch { width: 9px; height: 9px; border-radius: 2px; background: #fff; border: 1.5px solid #7a1d17; }
+
+/* Botimi origjinal dhe leximi drejt në faqen e Etërve. */
+.pat-edition .pat-top .pat-credit { margin: .15rem 0 .45rem; color: var(--muted); font-size: .875rem; text-align: center; }
+.pat-edition .pat-top .sd-pdf { margin: .55rem auto 0; }
+.pat-edition .pat-body p { margin-inline: 0; padding-inline: 0; text-wrap: pretty; hyphens: none !important; -webkit-hyphens: none !important; text-align: justify; text-justify: inter-word; }
+.pat-edition .pat-body p.au-c { text-align: center; }
+.pat-edition .pat-body p.au-r { text-align: right; }
+.pat-edition .pat-art-cover { display: block; width: min(11.25rem, 65%); height: auto; aspect-ratio: 9 / 13; object-fit: contain; margin: 0 auto 1.1rem; filter: drop-shadow(0 .45rem .8rem rgba(0, 0, 0, .25)); }
+.pat-edition .pat-art-cover[hidden] { display: none; }
+.pat-art-figures { margin: .8rem 0 1.6rem; }
+.pat-art-figures summary { cursor: pointer; font-weight: 700; color: var(--accent); }
+.pat-art-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: 1rem; padding: 1rem 0; }
+.pat-art-gallery figure { min-width: 0; margin: 0; text-align: center; }
+.pat-art-gallery img { display: block; width: 100%; height: auto; max-height: 18rem; object-fit: contain; background: #fff; border-radius: .35rem; }
+.pat-art-gallery figcaption { font-size: .85rem; line-height: 1.3; margin-top: .35rem; }
+
+.pat-edition { --pat-sanguin: #9a2633; }
+:root[data-theme="dark"] .pat-edition { --pat-sanguin: #f3938d; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .pat-edition { --pat-sanguin: #f3938d; }
+}
+.pat-edition :is(.pat-orn, .pat-sec, .pat-art-figures summary, .pat-h small, .pat-initial) { color: var(--pat-sanguin); }
+.pat-edition .pat-initial { font-size: 1.48em; font-weight: 700; line-height: .85; }
