@@ -1,0 +1,61 @@
+/* Faqosje sanguin vetëm për shërbesat me tekst të verifikuar sipas datës. */
+.sun-body .verses > .sd-sheet {
+  --sd-red:#e00000;
+  box-sizing:border-box;
+  width:min(100%, 46rem);
+  min-width:0;
+  margin:0 auto;
+  padding:clamp(.8rem,4vw,2.65rem) clamp(.85rem,5vw,3.55rem);
+  border:1px solid #b4484d80;
+  border-inline:double 4px #b4484d80;
+  border-radius:.3rem;
+  background:#fffdf8;
+  color:#24211e;
+  font-family:Georgia,"Times New Roman",serif;
+  font-size:clamp(1.04rem,2vw,1.18rem);
+  line-height:1.55;
+  overflow-wrap:break-word;
+  text-rendering:optimizeLegibility;
+}
+.sd-sheet p {margin:0 0 .65em;text-align:justify;text-indent:1em;hyphens:auto;}
+.sd-sheet .sd-mark {display:block;width:100%;height:auto;margin:0 0 .7rem}
+.sd-sheet .sd-mark.sd-end {transform:rotate(180deg);margin:.9rem 0 0}
+.sd-sheet .sd-head {text-align:center;padding:0 0 1rem;margin:0 0 1.1rem;border-bottom:1px solid #ae171e4d}
+.sd-sheet .sd-title,.sd-sheet .sd-section,.sd-sheet .sd-sub {font-family:inherit;color:var(--sd-red);text-align:center;line-height:1.22;margin:1.18em 0 .38em}
+.sd-sheet .sd-title {font-size:clamp(1.35rem,5vw,2.12rem);margin:.2em 0 .35em}
+.sd-sheet .sd-section {font-size:1.3em}
+.sd-sheet .sd-sub {font-size:1.14em}
+.sd-sheet .sd-date,.sd-sheet .sd-feast,.sd-sheet .sd-tone,.sd-sheet .sd-center {text-align:center;text-indent:0;hyphens:none}
+.sd-sheet .sd-date {color:var(--sd-red);font-weight:700;margin:0 0 .25em}
+.sd-sheet .sd-feast,.sd-sheet .sd-center,.sd-sheet .sd-verse,.sd-sheet .sd-tone {font-style:italic}
+.sd-sheet .sd-feast {margin-bottom:.6em}
+.sd-sheet .sd-tone {color:var(--sd-red);margin:0 0 .16em}
+.sd-sheet .sd-tone + :is(.sd-hymn,.sd-plain,.sd-verse) {margin-top:.45em}
+.sd-sheet .sd-verse {text-align:start}
+.sd-sheet .sd-gap {margin-top:.85em}
+.sd-sheet .sd-role,.sd-sheet .sd-initial,.sd-sheet .sd-note {color:var(--sd-red)}
+.sd-sheet .sd-initial {font-size:1.14em;font-weight:700}
+.sd-sheet .sd-note {font-style:italic}
+.sd-sheet .sd-pdf {display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-height:44px;padding:.05em .8em;background:#fff2ee;color:var(--sd-red);font:700 .88rem/1.2 system-ui,sans-serif;text-decoration:none;border:1px solid #b4484d80;border-radius:.25rem}
+.sd-sheet .sd-pdf > svg {width:1.15em;height:1.15em}
+.sd-sheet .sd-pdf:hover {background:#fee5df}
+.sd-sheet .sd-pdf:focus-visible {outline:2px solid var(--sd-red);outline-offset:3px}
+@media(max-width:420px) {
+  .sun-body .verses > .sd-sheet {border-inline-width:3px}
+  .sd-sheet p {text-align:start;text-indent:.85em}
+  .sd-sheet :is(.sd-date,.sd-feast,.sd-tone,.sd-center) {text-align:center;text-indent:0}
+}
+@media print {
+  .sun-body .verses > .sd-sheet {border:0;margin:0;padding:0;width:100%;font-size:11pt;background:#fff;}
+  .sd-sheet .sd-pdf,.sd-sheet .sd-mark.sd-end {display:none}
+  .sd-sheet :is(h2,h3,h4,.sd-tone) {break-after:avoid}
+}
+.sd-sources {width:min(100%,46rem);box-sizing:border-box;margin:.8rem auto;color:inherit;font-size:.9rem;padding:.2rem .7rem}
+.sd-sources summary {cursor:pointer;font-weight:600;padding:.48rem 0}
+.sd-sources div {line-height:1.5}
+.sd-sources p {margin:.45em 0 0}
+.sd-variants {display:flex;flex-wrap:wrap;gap:.5rem;width:min(100%,46rem);box-sizing:border-box;margin:.8rem auto;padding:0 .7rem}
+.sd-variants a {display:inline-flex;align-items:center;min-height:44px;padding:.25em .8em;color:inherit;border:1px solid #b4484d80;border-radius:.35rem;font-size:.84rem;text-decoration:none}
+.sd-variants a[aria-current="page"] {background:#fff2ee;color:#a81419;font-weight:700;border-color:#a81419}
+.sd-variants a:focus-visible {outline:2px solid #e00000;outline-offset:2px}
+@media print {.sd-variants {display:none}}

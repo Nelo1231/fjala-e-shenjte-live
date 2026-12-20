@@ -17300,7 +17300,77 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
     $(".sva-parts", mainPane)?.addEventListener("click", (e) => { const b = e.target.closest("[data-sva-go]"), el = b && ($(".sva-read", mainPane) || mainPane).querySelector(`[id="${b.dataset.svaGo}"], [id="sva-${b.dataset.svaGo}"]`); if (el) { haptic(6); mainPane.scrollTo({ top: el.offsetTop - 70, behavior: "smooth" }); } });
     if (pdf) { const host = $(".fb-host", mainPane); await vpdfInto(host, svaPdfX(it), `sva-${date}-${it.id}`, () => location.hash === here && host.isConnected); }
   }
-  async function viewSunday(isoStr, tabArg, daily) {
+  // Tekstet liturgjike të miratuara janë të veçanta nga pamja e përgjithshme e Tipikosë.
+  const DATED_SERVICE_TABS = new Set(["men", "mbr", "oret"]);
+  const DATED_SERVICE_KINDS = new Set(["heading", "sub", "plain", "verse", "hymn", "tone", "center"]);
+  const DATED_PDF = /^pdf\/\d{4}\/sherbesat\/[A-Za-z0-9_-]+\.pdf$/;
+  const DATED_DCS = /^https:\/\/digitalchantstand\.goarch\.org\/goa\/dcs\/h\/s\/\d{4}\/\d{2}\/\d{2}\/[a-z0-9-]+\/gr(?:-en)?\/index\.html$/;
+  const DATED_PAT = /^https:\/\/www\.ec-patr\.net\/typikon\/TYPIKO_2\/\d{4}\/\d{4}-\d{2}-\d{2}\.htm$/;
+  const DATED_DIGRAPHS = new Set(["DH", "GJ", "LL", "NJ", "RR", "SH", "TH", "XH", "ZH"]);
+  function datedServiceValid(doc) {
+    return !!doc && typeof doc.titulli === "string" && typeof doc.kremtja === "string" && typeof doc.data === "string" &&
+      Array.isArray(doc.blocks) && doc.blocks.length > 0 && doc.blocks.length <= 5000 &&
+      doc.blocks.every((b) => b && DATED_SERVICE_KINDS.has(b.kind) && typeof b.text === "string");
+  }
+  async function datedService(iso, tab, supported, requested) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || !DATED_SERVICE_TABS.has(tab) || !supported.includes(tab)) return null;
+    const items = await load("sherbesa-ditore-" + iso);
+    const main = items && items[tab];
+    if (!datedServiceValid(main)) return null;
+    const candidate = tab === "mbr" && main.alternates && main.alternates["8-lexime"];
+    const alt = datedServiceValid(candidate) ? candidate : null;
+    const active = !!alt && requested === "8-lexime";
+    return { doc: active ? alt : main, alt: !!alt, active };
+  }
+  function datedServiceVariants(set, iso, tab) {
+    if (!set || !set.alt) return "";
+    const route = `#/sherbesa-dites/${iso}/${tab}`;
+    const current = ' aria-current="page"';
+    return `<nav class="sd-variants" aria-label="Rendi i leximeve">
+      <a href="${route}"${set.active ? "" : current}>3 lexime · rendi vendor</a>
+      <a href="${route}/8-lexime"${set.active ? current : ""}>8 lexime · variant opsional</a>
+    </nav>`;
+  }
+  function datedServiceHtml(doc) {
+    const pdf = typeof doc.pdf === "string" && DATED_PDF.test(doc.pdf) ? doc.pdf : "";
+    const href = pdf && (location.host === "appassets.androidplatform.net" || location.protocol === "file:" ? LIVE_BASE + pdf : pdf);
+    const mark = (end = "") => `<img class="sd-mark${end}" alt="" aria-hidden="true" src="img/sherbesa-sanguin-krye.webp" width="1105" height="159">`;
+    const fmt = (s) => escO(s).replace(/\((dyzet|dy|tri|tre|\d+)\s*her[ëe]\s*\.?\s*\)/gi, (_, n) =>
+      `<em class="sd-note">(${({dy: 2, tri: 3, tre: 3, dyzet: 40})[n.toLowerCase()] || n} herë)</em>`);
+    const html = doc.blocks.map((b) => {
+      if (b.kind === "heading") return `<h3 class="sd-section">${escO(b.text)}</h3>`;
+      if (b.kind === "sub") return `<h4 class="sd-sub">${escO(b.text)}</h4>`;
+      let t = fmt(b.text);
+      if (b.kind === "hymn" && /^[A-ZÇË]/.test(b.text)) {
+        const len = DATED_DIGRAPHS.has(b.text.slice(0, 2).toUpperCase()) ? 2 : 1;
+        t = `<span class="sd-initial">${escO(b.text.slice(0, len))}</span>` + fmt(b.text.slice(len));
+      }
+      const role = typeof b.role === "string" ? `<strong class="sd-role">${escO(b.role)}:</strong> ` : "";
+      const refs = Array.isArray(b.refs) ? b.refs.map((ref) => ` <em class="sd-note">(${escO(ref)})</em>`).join("") : "";
+      return `<p class="sd-${b.kind}${b.gap === true ? " sd-gap" : ""}">${role}${t}${refs}</p>`;
+    }).join("");
+    return `<section class="sd-sheet" aria-label="${escO(doc.titulli)}">${mark()}
+      <header class="sd-head"><h2 class="sd-title">${escO(doc.titulli)}</h2>
+      <p class="sd-date">${escO(doc.data)}</p><p class="sd-feast">${escO(doc.kremtja)}</p>
+      ${pdf ? `<a class="sd-pdf" href="${escO(href)}" download>${icon("download")} Shkarko PDF</a>` : ""}</header>
+      ${html}${mark(" sd-end")}</section>`;
+  }
+  function datedServiceSources(doc) {
+    const src = doc && doc.sources;
+    if (!src) return "";
+    const tip = typeof src.tip === "string" && src.tip ? `<span>${escO(src.tip)}</span>` : "";
+    const dcs = typeof src.dcs === "string" && DATED_DCS.test(src.dcs) ? `<a href="${escO(src.dcs)}" target="_blank" rel="noopener noreferrer">Teksti krahasues në GOARCH</a>` : "";
+    const pat = typeof src.pat === "string" && DATED_PAT.test(src.pat) ? `<a href="${escO(src.pat)}" target="_blank" rel="noopener noreferrer">Tipikoja e Patriarkanës Ekumenike</a>` : "";
+    const note = typeof src.note === "string" && src.note ? `<p>${escO(src.note)}</p>` : "";
+    if (!tip && !dcs && !pat && !note) return "";
+    return `<details class="sd-sources"><summary>Burimet e shërbesës</summary><div>${[tip,dcs,pat].filter(Boolean).join(" · ")}${note}</div></details>`;
+  }
+  function datedServiceCss() {
+    if (document.getElementById("sd-css")) return;
+    const l = document.createElement("link"); l.id = "sd-css"; l.rel = "stylesheet"; l.href = "css/sherbesa-ditore.css";
+    document.head.appendChild(l);
+  }
+  async function viewSunday(isoStr, tabArg, daily, variant) {
     const [okto, tp, sh] = await Promise.all([load("tetetingullshi"), load("tipikoja"), load("sherbesa"), load("kalendari")]);
     const sun = isoStr ? new Date(isoStr + "T12:00:00") : daily ? (() => { const x = new Date(); x.setHours(12, 0, 0, 0); return x; })() : sundayFor();
     const kd = calDay(sun);
@@ -17315,6 +17385,13 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
     const R = daily ? "#/sherbesa-dites/" : "#/edjela/", step = daily ? 1 : 7, hasLit = daily && (litDay(f, it) || Fast.hasLiturgy(it));
     let tab = tabArg || (daily ? "men" : sunTab || (now.getDay() === 6 && now.getHours() >= 12 ? "mbr" : "men"));
     if (tab === "lit" && !hasLit) tab = "men";
+    const routeKey = iso(sun);
+    const datedIndex = daily ? await load("sherbesa-ditore") : null;
+    const supported = datedIndex && Array.isArray(datedIndex[routeKey]) ? datedIndex[routeKey] : [];
+    if (tab === "oret" && !supported.includes("oret")) tab = "men";
+    const datedSet = daily ? await datedService(routeKey, tab, supported, variant) : null;
+    const datedDoc = datedSet && datedSet.doc;
+    if (datedDoc) datedServiceCss();
     if (!daily) sunTab = tab;
     const prev = new Date(sun); prev.setDate(prev.getDate() - step);
     const next = new Date(sun); next.setDate(next.getDate() + step);
@@ -17386,13 +17463,16 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
           <a class="btn" href="${R}${iso(next)}/${tab}">${next.getDate()} ${MUAJ_G[next.getMonth()].slice(0, 3)} <svg style="transform:scaleX(-1)"><use href="#i-back"/></svg></a></nav>
       </section>
       <div class="seg sun-seg">${(() => { const M = ["mbr", vD.getDay() === 0 ? "Mbrëmësorja e Madhe" : "Mbrëmësorja"], N = ["men", "Mëngjesorja"], L = hasLit ? [["lit", "Liturgjia"]] : [];
-          return daily ? [N, ...L, M, ["tip", "Tipikoja"]] : [M, N, ...L, ["tip", "Tipikoja"]]; })().map(([k, l]) => `<a class="seg-a" href="${R}${iso(sun)}/${k}" aria-checked="${tab === k}">${l}</a>`).join("")}</div>
-      <article class="reader sun-body"><div class="verses" lang="sq">${tab === "tip" ? body : tab === "lit" ? await liturgyHtml(sun, tipDay(sun)) : daily && tab === "mbr" ? await (async () => {
+          const O = supported.includes("oret") ? [["oret", "Orët"]] : [];
+          return daily ? [N, ...L, M, ...O, ["tip", "Tipikoja"]] : [M, N, ...L, ["tip", "Tipikoja"]]; })().map(([k, l]) => `<a class="seg-a" href="${R}${iso(sun)}/${k}" aria-checked="${tab === k}">${l}</a>`).join("")}</div>
+      ${datedServiceVariants(datedSet, routeKey, tab)}
+      ${datedDoc ? datedServiceSources(datedDoc) : ""}
+      <article class="reader sun-body"><div class="verses" lang="sq">${datedDoc ? datedServiceHtml(datedDoc) : tab === "tip" ? body : tab === "lit" ? await liturgyHtml(sun, tipDay(sun)) : daily && tab === "mbr" ? await (async () => {
         const vkd = calDay(vD), vt = kalTone(vkd, vD), vT = okto.tones[vt - 1];
         return vD.getDay() === 0 ? composeSunday("mbr", vD, vt, vT, vkd) : composeDay("mbr", vD, vt, vT, vkd);
       })() : sun.getDay() === 0 ? await composeSunday(tab, sun, tone, T, kd) : await composeDay(tab, sun, tone, T, kd)}</div></article>`;
     enter(listPane);
-    svcTidy($(".sun-body .verses", listPane), { matins: tab === "men", tip: ((tipDay(sun) || {}).men) || "", saints: ((tipDay(sun) || {}).saints) || "" });
+    if (!datedDoc) svcTidy($(".sun-body .verses", listPane), { matins: tab === "men", tip: ((tipDay(sun) || {}).men) || "", saints: ((tipDay(sun) || {}).saints) || "" });
     if (daily) svaMount(iso(sun), tab); else delete listPane.dataset.svaDate;
     mainPane.innerHTML = emptyMain();
     setMode("list");
@@ -18132,7 +18212,7 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
       else if (view === "shpirti") viewSpirit();
       else if (view === "kalendari") await viewCalendar(parts[1], parts[2]);
       else if (view === "edjela") { navReplace(`#/sherbesa-dites/${parts[1] || isoToday()}/${parts[2] || "men"}`); return; }
-      else if (view === "sherbesa-dites") await viewSunday(parts[1], parts[2], true);
+      else if (view === "sherbesa-dites") await viewSunday(parts[1], parts[2], true, parts[3]);
       else if (view === "sherbesa-autori") await viewSva(parts[1], parts[2], parts[3]);
       else if (view === "kisha") {
         if (parts[1] === "lajmet") { churchTab = "kisha"; await viewChurch(); }
