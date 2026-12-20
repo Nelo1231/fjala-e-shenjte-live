@@ -4216,19 +4216,26 @@ function pickPhoto(it) {
   }
   const capFirst = (x) => x.charAt(0).toUpperCase() + x.slice(1);
   /* Paravargu dhe vargu janë gjëra të ndryshme: dalin gjithmonë veç. Ku burimi s'ka «Varg:», paravargu mbaron te pika e parë. */
+  function prokLine(label, text) {
+    return `<p class="prok-v"><b>${esc(label)}:</b> ${esc(text)}</p>`;
+  }
   function prokHtml(pre) {
     if (!pre || !pre.length) return "";
     let L = pre.map((x) => String(x || "").trim()).filter(Boolean), notes = [], head = "";
     const h = L.findIndex((x) => /Paravargu/i.test(x));
     if (h >= 0) { notes = L.slice(0, h); head = L[h]; L = L.slice(h + 1); const o = /^(.*?Paravarg[^()]*\([^)]*\))\s*(\S.*)$/i.exec(head); if (o) { head = o[1]; L.unshift(o[2]); } }
     else if (L.length === 1 && !/[.!?]$/.test(L[0])) { head = L[0]; L = []; }
+    const inline = /^Par(?:a|ë)vargu?\s*:\s*(\S.*)$/iu.exec(head);
+    if (inline) { L.unshift(inline[1]); head = ""; }
     let txt = L.map((l, i) => (i && !/^[\p{Lu}«"'(]/u.test(l) ? " " : "\n") + l).join("");
     txt = txt.replace(/\s*\bVarg(?:u)?\s*:\s*/g, "\n");
     let seg = txt.split("\n").map((x) => x.trim()).filter(Boolean);
     if (seg.length === 1) { const m = /^(.+?[.!?])\s+(\p{Lu}.*)$/u.exec(seg[0]); if (m) seg = [m[1], m[2]]; }
-    return `<div class="prokimen">${notes.map((n) => `<p class="prok-n">${esc(n)}</p>`).join("")}${head ? `<p class="prok-h">${esc(head)}</p>` : ""}`
-      + (seg.length ? `<p class="prok-p">${esc(seg[0])}</p>` : "")
-      + seg.slice(1).map((v) => `<p class="prok-v"><b>Varg:</b> ${esc(v)}</p>`).join("") + `</div>`;
+    const meta = head.replace(/^Par(?:a|ë)vargu?\s*:?[\s·]*/iu, "").trim();
+    return `<div class="prokimen">${notes.map((n) => `<p class="prok-n">${esc(n)}</p>`).join("")}`
+      + (meta ? `<p class="prok-n">${esc(meta)}</p>` : "")
+      + (seg.length ? prokLine("Paravargu", seg[0]) : "")
+      + seg.slice(1).map((v) => prokLine("Vargu", v)).join("") + `</div>`;
   }
   // «Nga Letra … 4:9-16» → «Nga Letra … këndimi» dhe poshtë saj referenca e vargjeve
   function ngaHtml(ref, cls) {
@@ -16000,6 +16007,10 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const okto = (k, count, cutTani, extra) => {
       const sc = T.sections.find((x) => x.k === k);
       if (!sc) return "";
+      if (k === "paravargu") {
+        const lines = sc.blocks.filter((x) => x.t === "p" && x.x).map((x) => x.x);
+        return prokHtml(["Paravargu (" + TONE_FULL[tone] + ")", ...lines]);
+      }
       let n = 0, blocks = sc.blocks.filter((b) => b.t === "sub" || !count || ++n <= count);
       if (cutTani) { const i = blocks.findIndex((b) => b.t === "sub" && /^Tani/.test(b.x)); if (i >= 0) blocks = blocks.slice(0, i); }
       while (blocks.length && blocks[blocks.length - 1].t === "sub") blocks = blocks.slice(0, -1);
@@ -16128,7 +16139,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
           if (/ngjallësore/i.test(s) && T.sections.some((x) => x.k === "ndenjesoret" + n)) {
             const rep = /në vend të Hyjlindësor/i.test(s) ? s.split(/\bpsal(?:et|en)\b/i).slice(1).join(" ").trim() : "";
             ndH += rep ? okto("ndenjesoret" + n, 0, true, subH("Tani…") + slotH(rep, "", "Ndenjësorja", "e")) : okto("ndenjesoret" + n);
-          } else ndH += `<div class="tip-grp">${subH("Pas Stihologjisë " + parts[i])}${seqH(s)}</div>`;
+          } else ndH += `<div class="tip-grp">${subH("Pas stihologjisë së " + ["", "parë", "dytë", "tretë"][n])}${seqH(s)}</div>`;
         }
       } else if (/në vend të Hyjlindësor/i.test(ndCl)) {
         const rep = ndCl.split(/\bpsal(?:et|en)\b/i).slice(1).join(" ").trim();
@@ -16280,8 +16291,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const pts = txt.split(/\s*Varg\s*:\s*/).map((x) => x.trim()).filter(Boolean);
     if (!pts.length) return B;
     const P = pts[0], pH = `<p class="verse para prok-p">${esc(P)}</p>`;
-    const html = `<h3 class="blk-h">Paravargu${tone ? ` <small>${esc(tone.replace(/\bTërt\.(?=\s)/g, "Tërth."))}</small>` : ""}</h3>${pH}`
-      + pts.slice(1).map((v) => `<p class="verse para thv"><span class="vl"><b class="vlab">Varg:</b> ${esc(v)}</span></p>${pH}`).join("");
+    const html = (tone ? `<p class="prok-n">${esc(tone.replace(/\bTërt\.(?=\s)/g, "Tërth."))}</p>` : "")
+      + prokLine("Paravargu", P) + pts.slice(1).map((v) => prokLine("Vargu", v) + pH).join("");
     B.splice(a, e - a, { t: "html", html });
     return B;
   }
@@ -16330,7 +16341,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         const qq = B0.slice(a, z).filter((x) => x[0] === "q"), p1 = qq.find((x) => /^Paravargu\s*:/.test(x[1])), v1 = qq.find((x) => /^Vargu?\s*:/.test(x[1]));
         if (!p1 || !v1) return "";
         const P1 = p1[1].replace(/^Paravargu\s*:\s*/, "").replace(/\s*\(\d+ herë\)\s*$/, ""), V1 = v1[1].replace(/^Vargu?\s*:\s*/, "");
-        return `<div class="okto-st sv-pv"><span class="okto-src">${icon("music")} Paravargu · Mujoret</span><p class="okto-p"><b>Paravargu</b> <small>(2 herë)</small>: ${esc(P1)}</p><p class="okto-p"><b>Vargu:</b> ${esc(V1)}</p><p class="okto-p"><b>Paravargu</b> <small>(1 herë)</small>: ${esc(P1)}</p></div>`;
+        return `<div class="okto-st sv-pv"><span class="okto-src">${icon("music")} Mujoret</span><p class="okto-p"><b>Paravargu:</b> <small>(2 herë)</small> ${esc(P1)}</p><p class="okto-p"><b>Vargu:</b> ${esc(V1)}</p><p class="okto-p"><b>Paravargu:</b> <small>(1 herë)</small> ${esc(P1)}</p></div>`;
       }
       if (kind === "men" && /^Ungjilli mëngjesor i Mujorit$/.test(label)) {
         const a = B0.findIndex((x) => x[0] === "s" && /^Mëngjesor/.test(x[1])); if (a < 0) return "";
@@ -16579,8 +16590,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       const SVm = pv && /shenjt|apostu|profet|ungjillor|shën\s/i.test(pv[1]) && !/tingullit|kremtes/i.test(pv[1]) ? svCat(TD && TD.saints, "e " + pv[1]) : null;
       const mjPv = pv && mjF ? mjF("Paravargu i Mujorit", "") : "";
       if (mjPv) putAt((b) => b.t === "rubric" && /^Dhe psalet paravargu i të kremtes/.test(b.x), mjPv);
-      else if (SVm) putAt((b) => b.t === "rubric" && /^Dhe psalet paravargu i të kremtes/.test(b.x), `<div class="okto-st sv-pv"><span class="okto-src">${icon("music")} Paravargu · ${esc(SVm.label)}</span>
-        <p class="okto-p"><b>Paravargu</b> <small>(2 herë)</small>: ${esc(SVm.v1)}</p><p class="okto-p"><b>Vargu:</b> ${esc(SVm.v2)}</p><p class="okto-p"><b>Paravargu</b> <small>(1 herë)</small>: ${esc(SVm.v1)}</p></div>`);
+      else if (SVm) putAt((b) => b.t === "rubric" && /^Dhe psalet paravargu i të kremtes/.test(b.x), `<div class="okto-st sv-pv"><span class="okto-src">${icon("music")} ${esc(SVm.label)}</span>
+        <p class="okto-p"><b>Paravargu:</b> <small>(2 herë)</small> ${esc(SVm.v1)}</p><p class="okto-p"><b>Vargu:</b> ${esc(SVm.v2)}</p><p class="okto-p"><b>Paravargu:</b> <small>(1 herë)</small> ${esc(SVm.v1)}</p></div>`);
       else if (pv) putAt((b) => b.t === "rubric" && /^Dhe psalet paravargu i të kremtes/.test(b.x), menH(`Paravargu ${/^(?:e|i|të)\s/.test(pv[1]) ? pv[1] : "i " + pv[1]}`.replace(/\s+$/, ""), ""));
       const um = /UNGJILLI mëngjesor\s+([^.]*)/.exec(tx);
       if (um) putAt((b) => b.t === "rubric" && /Prifti lexon Ungjillin e Mëngjesores/.test(b.x), (mjF && !/ngjall/i.test(um[1]) && mjF("Ungjilli mëngjesor i Mujorit", "")) || menH(`Ungjilli mëngjesor ${um[1].replace(/,?\s*i cili lexohet.*$/, "").trim()}`, "", "Sipas Tipikosë"));
@@ -17432,25 +17443,58 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
   function svcRefrainLine(html) {
     return html.replace(/([.!?)]|<\/(?:em|span)>)[ \t\u00a0]+(?=O\s+Zot,?\s+shpresa\s+jon[ëe](?=[\s,.!?:;]|$))/giu, "$1<br>");
   }
-  function datedMatinsSeats(blocks, weekdayMatins) {
-    if (!weekdayMatins) return blocks;
-    const groups = {
-      "Ndenjësorja e parë": "Pas stihologjisë së parë",
-      "Ndenjësorja e dytë": "Pas stihologjisë së dytë",
-      "Ndenjësorja e tretë": "Pas stihologjisë së tretë",
-      "Ndenjësoret e para": "Pas stihologjisë së parë",
-      "Ndenjësoret e dyta": "Pas stihologjisë së dytë",
-      "Ndenjësoret e treta": "Pas stihologjisë së tretë",
-    };
-    let opened = false;
-    return blocks.flatMap((block) => {
-      const subtitle = block.kind === "heading" && Object.hasOwn(groups, block.text) && groups[block.text];
-      if (!subtitle) return [block];
-      const sub = { kind: "sub", text: subtitle };
-      if (opened) return [sub];
-      opened = true;
-      return [{ kind: "heading", text: "Ndenjësoret" }, sub];
-    });
+  const seatLabel = (t) => {
+    const m = /^(?:Ndj?enj[ëe]sorja|Ndj?enj[ëe]soret)(?:\s+(?:e|t[ëe]))?\s+(par[ëa]|dyt[ëa]|tret[ëa])[.!]?$/iu.exec(t.trim());
+    return m ? "Pas stihologjisë së " + ({ p: "parë", d: "dytë", t: "tretë" })[m[1][0].toLowerCase()] : "";
+  };
+  const prokTitle = (t) => /^Par(?:a|ë)vargu(?:\s+(?:i|e)\s+[^:.]+)?[.:]?$/iu.test(t.trim());
+  const youthVerse = (t) => /^Q[ëe]\s+prej\s+rinis[ëe]/iu.test(t.trim());
+  const sharedProkRef = [
+    [/^Prej barkut tim të linda, para yllit të mëngjesit\. Zoti u betua/, "Ps. 109:3–4"],
+    [/^I tha Zoti Zotit tim: Rri në të djathtën time/, "Ps. 109:1"],
+  ];
+  function withDatedProkRef(b, scales) {
+    if (!scales || b.refs?.length) return b;
+    const match = sharedProkRef.find(([rx]) => rx.test(b.text));
+    return match ? { ...b, refs: [match[1]] } : b;
+  }
+  const antiphonTail = (t) => /^(?:Ungjilli|Shkurtor|Dërgim|Sinaksari|Psalmi|Litani|O Perëndi|Dhoksologji|Kënga\b)/iu.test(t);
+  function datedServiceLayout(blocks, matins) {
+    let seats = false, scales = false, awaiting = false, inProk = false, refrain = "";
+    const out = [];
+    for (const b of blocks) {
+      const h = /^(heading|sub)$/.test(b.kind), direct = /^(?:Paravargu|Parëvargu)\s*:\s*(\S.*)$/iu.exec(b.text);
+      if (h && prokTitle(b.text)) { awaiting = true; inProk = false; continue; }
+      if (b.role === "Dhjaku" && prokTitle(b.text)) { awaiting = true; inProk = false; out.push(b); continue; }
+      if (h && /^Shkall[ëe]sat/iu.test(b.text)) { scales = true; awaiting = false; inProk = false; }
+      if (h && antiphonTail(b.text)) { scales = false; awaiting = false; inProk = false; }
+      if (h && b.kind === "heading" && /^Ndenj[ëe]soret$/iu.test(b.text)) seats = true;
+      const subtitle = matins && h && seatLabel(b.text);
+      if (subtitle) {
+        if (!seats) out.push({ kind: "heading", text: "Ndenjësoret" });
+        seats = true; out.push({ kind: "sub", text: subtitle }); continue;
+      }
+      if (direct || b.role === "Paravargu" || (awaiting && /^(plain|verse|hymn)$/.test(b.kind) && (!b.role || /^(Psalti|Kori|Paravargu)$/.test(b.role)))) {
+        const t = direct ? direct[1] : b.text;
+        out.push(withDatedProkRef({ ...b, kind: "verse", role: "Paravargu", text: t }, scales));
+        awaiting = false; inProk = true; refrain = t.replace(/\s*\(\d+ herë\)\s*$/u, ""); continue;
+      }
+      if (awaiting && b.kind !== "tone") awaiting = false;
+      if (inProk && b.role === "Vargu") { out.push(withDatedProkRef(b, scales)); continue; }
+      if (inProk && !b.role && b.text === refrain) {
+        const c = { ...b };
+        if (scales && c.refs) delete c.refs;
+        out.push(c); continue;
+      }
+      if (inProk && b.kind !== "tone") { inProk = false; scales = false; }
+      if (scales || (b.role === "Vargu" && youthVerse(b.text))) {
+        const c = { ...b };
+        if (scales) delete c.refs;
+        if (youthVerse(c.text) && c.role === "Vargu") delete c.role;
+        out.push(c);
+      } else out.push(b);
+    }
+    return out;
   }
   // Only the audited PDFs use these common original PDF ornaments. No arbitrary asset URLs.
   const DATED_SERVICE_ART_PDFS = new Set([
@@ -17498,7 +17542,7 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
     const [name, w, h] = DATED_SERVICE_ART[slot];
     return `<img class="sd-mark sd-art-${slot}${end ? " sd-end" : ""}" alt="" aria-hidden="true" src="img/${name}" width="${w}" height="${h}"${slot === "krye" ? "" : ' loading="lazy"'} decoding="async">`;
   }
-  function datedServiceHtml(doc, weekdayMatins) {
+  function datedServiceHtml(doc, matins) {
     const pdf = typeof doc.pdf === "string" && DATED_PDF.test(doc.pdf) ? doc.pdf : "";
     const href = pdf && (location.host === "appassets.androidplatform.net" || location.protocol === "file:" ? LIVE_BASE + pdf : pdf);
     const mark = (end = "") => `<img class="sd-mark${end}" alt="" aria-hidden="true" src="img/sherbesa-sanguin-krye.webp" width="1105" height="159">`;
@@ -17507,9 +17551,9 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
     const endMark = exact ? datedServiceArt("fund", true) : mark(" sd-end");
     const fmt = (s) => escO(s).replace(/\((dyzet|dy|tri|tre|\d+)\s*her[ëe]\s*\.?\s*\)/gi, (_, n) =>
       `<em class="sd-note">(${({dy: 2, tri: 3, tre: 3, dyzet: 40})[n.toLowerCase()] || n} herë)</em>`);
-    const html = datedMatinsSeats(doc.blocks, weekdayMatins).map((b) => {
-      if (b.kind === "heading") return `<h3 class="sd-section">${escO(b.text)}</h3>`;
-      if (b.kind === "sub") return `<h4 class="sd-sub">${escO(b.text)}</h4>`;
+    const html = datedServiceLayout(doc.blocks, matins).map((b) => {
+      if (b.kind === "heading") return `<h3 class="sd-section${b.text === "Ndenjësoret" ? " sd-seats" : ""}">${escO(b.text)}</h3>`;
+      if (b.kind === "sub") return `<h4 class="sd-sub${/^Pas stihologjisë së /u.test(b.text) ? " sd-seat" : ""}">${escO(b.text)}</h4>`;
       let t = fmt(b.text);
       if (b.kind === "hymn" && /^[A-ZÇË]/.test(b.text)) {
         const len = DATED_DIGRAPHS.has(b.text.slice(0, 2).toUpperCase()) ? 2 : 1;
@@ -17517,7 +17561,8 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
       }
       const role = typeof b.role === "string" ? `<strong class="sd-role">${escO(b.role)}:</strong> ` : "";
       const refs = Array.isArray(b.refs) ? b.refs.map((ref) => ` <em class="sd-note">(${escO(ref)})</em>`).join("") : "";
-      return `<p class="sd-${b.kind}${b.gap === true ? " sd-gap" : ""}">${role}${svcRefrainLine(t)}${refs}</p>`;
+      const num = Number.isInteger(b.ordinal) && b.ordinal > 0 ? `<span class="sd-role">${b.ordinal}.</span> ` : "";
+      return `<p class="sd-${b.kind}${b.gap === true ? " sd-gap" : ""}${num ? " sd-poliel" : ""}">${num}${role}${svcRefrainLine(t)}${refs}</p>`;
     }).join("");
     return `<section class="sd-sheet${exact ? " sd-decorated" : ""}" aria-label="${escO(doc.titulli)}">${startMark}
       <header class="sd-head"><h2 class="sd-title">${escO(doc.titulli)}</h2>
@@ -17718,7 +17763,7 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
           return daily ? [N, ...L, M, ...O, ["tip", "Tipikoja"]] : [M, N, ...L, ["tip", "Tipikoja"]]; })().map(([k, l]) => `<a class="seg-a" href="${R}${iso(sun)}/${k}" aria-checked="${tab === k}">${l}</a>`).join("")}</div>
       ${datedServiceVariants(datedSet, routeKey, tab)}
       ${datedDoc ? datedServiceSources(datedDoc) : ""}
-      <article class="reader sun-body"><div class="verses" lang="sq">${datedDoc ? datedServiceHtml(datedDoc, tab === "men" && sun.getDay() !== 0) : tab === "tip" ? body : tab === "lit" ? await liturgyHtml(sun, tipDay(sun)) : daily && tab === "mbr" ? await (async () => {
+      <article class="reader sun-body"><div class="verses" lang="sq">${datedDoc ? datedServiceHtml(datedDoc, tab === "men") : tab === "tip" ? body : tab === "lit" ? await liturgyHtml(sun, tipDay(sun)) : daily && tab === "mbr" ? await (async () => {
         const vkd = calDay(vD), vt = kalTone(vkd, vD), vT = okto.tones[vt - 1];
         return vD.getDay() === 0 ? composeSunday("mbr", vD, vt, vT, vkd) : composeDay("mbr", vD, vt, vT, vkd);
       })() : sun.getDay() === 0 ? await composeSunday(tab, sun, tone, T, kd) : await composeDay(tab, sun, tone, T, kd)}</div></article>`;
@@ -19747,7 +19792,8 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
       if (sm && !src) src = sm[1];
       const t = m.replace(/<small>[\s\S]*?<\/small>/, "").replace(/<svg[\s\S]*?<\/svg>/, "").replace(/<\/?summary>/g, "")
         .replace(/,\s*Ndenjësoret\b/i, "").replace(/\s*\(\d+\)\s*$/, "").trim();
-      return `<summary class="okto-s2">${t}</summary>`;
+      const roman = /^Pas\s+stihologjis[ëe]\s+(I{1,3})$/iu.exec(t);
+      return `<summary class="okto-s2">${seatLabel(t) || (roman ? "Pas stihologjisë së " + ["", "parë", "dytë", "tretë"][roman[1].length] : t)}</summary>`;
     });
     return `<section class="okto-grp"><h4 class="okto-gh">${icon("music")} Ndenjësoret${src ? ` <small>${src}</small>` : ""}</h4>${body}</section>`;
   }
@@ -19817,6 +19863,27 @@ p { text-align-last: left; } p[style*="text-align"] { text-indent: 0; } h1, h2, 
     if (!root) return;
     ctx = ctx || {};
     root.classList.add("svc-root");
+    if (ctx.matins) {
+      let seats = false;
+      $$("h2,h3,h4,h5,.okto-sub,summary", root).forEach((el) => {
+        const t = (el.textContent || "").replace(/\s+/g, " ").trim();
+        if (/^Ndenjësoret$/u.test(t)) seats = true;
+        const group = seatLabel(t);
+        if (!group) return;
+        if (!seats) {
+          const h = document.createElement("h3"); h.className = "blk-h"; h.textContent = "Ndenjësoret";
+          (el.matches("summary") ? el.parentElement : el).before(h); seats = true;
+        }
+        el.replaceChildren(group);
+        el.classList.add("okto-sub");
+      });
+      $$("p", root).forEach((p) => {
+        if (!/^Vargu?:?\s*Q[ëe] prej rinis[ëe]/iu.test((p.textContent || "").trim())) return;
+        const label = p.querySelector("b:first-child,strong:first-child,.vlab:first-child,.who:first-child");
+        if (label && /^Vargu?:?$/iu.test(label.textContent.trim())) label.remove();
+        else if (p.firstChild?.nodeType === 3) p.firstChild.textContent = p.firstChild.textContent.replace(/^\s*Vargu?:?\s*/iu, "");
+      });
+    }
     // Fjalia pas Aliluia-s nis në rresht më vete, në çdo shërbesë.
     $$("p", root).forEach((p) => {
       if (!/shpresa jon[ëe]/i.test(p.textContent || "")) return;

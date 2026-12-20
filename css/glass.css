@@ -2434,10 +2434,10 @@ h1, h2, h3, h4 { text-wrap: balance; }
 .set-h { justify-content: center; text-align: center; }
 .art-title, .reader .reading-title, .gz-title { text-align: center; }
 .persons-h, .sx-h, .blk-h { text-align: center; }
-/* paravargu (prokimeni): gjithmonë në qendër, titulli si rubrikë */
-.prokimen p { text-align: center !important; text-align-last: center; hyphens: none; }
-.prokimen p:first-child { font-family: var(--font-cap); letter-spacing: .06em; font-size: 14.5px; margin-bottom: 6px; }
-.prokimen p:first-child::before, .prokimen p:first-child::after { content: "☩"; color: var(--gold); font-size: .85em; margin: 0 .55em; opacity: .85; }
+/* Paravargu dhe vargu përdorin të njëjtin rresht liturgjik. */
+.prokimen .prok-v, .reader .prok-v, .prokimen .prok-p { text-align: start !important; text-align-last: start; font-style: italic; hyphens: none; }
+.prok-v > b, .sv-pv .okto-p > b { color: var(--sd-red, #cf3246); font-style: normal; }
+.prok-n { font-style: italic; }
 
 /* karta «Sot në Kishë» merr ngjyrën e temës (jo më purpur në të gjitha temat) */
 :root[data-palette] .today-card, :root[data-theme="dark"][data-palette] .today-card {
@@ -3888,3 +3888,15 @@ html .ur-kinds button { flex: 0 0 calc(50% - 4px); min-width: 0; }
 .pat-inline-art figcaption { color: var(--ink-2); font: italic .83rem/1.45 Georgia, serif; padding: .42em .18em 0; text-wrap: balance; overflow-wrap: anywhere; }
 .pat-inline-art.pat-inline-ornament { margin-block: .55em; }
 .pat-inline-ornament img { border-radius: 0; }
+
+/* Sipas librit: një titull në qendër; ndarjet pas stihologjisë majtas, kuq e pjerrtas. */
+.sd-sheet .sd-seats { text-transform: uppercase; }
+.sd-sheet .sd-sub.sd-seat, .svc-root .okto-sub.sd-seat,
+.okto-grp .okto summary.okto-s2, .okto-grp .tip-grp > .okto-sub:first-child {
+  text-align: start; justify-content: start; color: var(--sd-red, #cf3246);
+  font: italic normal 1em/1.35 var(--font); letter-spacing: normal;
+}
+.okto-gh { color: var(--sd-red, #cf3246); text-transform: uppercase; }
+.okto-gh small { text-transform: none; }
+.sd-sheet p.sd-poliel { font-style: normal; text-align: justify; }
+.sd-sheet p.sd-poliel .sd-role { font-weight: 400; }
