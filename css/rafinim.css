@@ -187,6 +187,10 @@ body { font-kerning: normal; font-variant-ligatures: common-ligatures; }
 .sva-html img { max-width: 100%; height: auto; vertical-align: middle; }
 .sva-html .pat-inline-art img { margin-inline: auto; }
 .sva-html .pat-inline-art img + img { margin-top: 8px; }
+/* grafikat pa sfond nga Word-i (dx-art): pa kartën e bardhë të fotove; boja e zezë (dx-ink) ndriçohet në ngjyrë pergamene në temën e errët */
+.sva-html img.dx-art, .pat-inline-art img.dx-art { background: none; border-radius: 0; box-shadow: none; }
+:root[data-theme="dark"] img.dx-ink { filter: invert(1) sepia(.35) brightness(.92); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) img.dx-ink { filter: invert(1) sepia(.35) brightness(.92); } }
 .sva-thumbs { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
 .sva-thumbs[hidden] { display: none; }
 .sva-thumbs figure { margin: 0; width: 88px; text-align: center; font: 500 11px/1.3 var(--font-ui); color: var(--ink-2, var(--ink)); overflow-wrap: anywhere; }

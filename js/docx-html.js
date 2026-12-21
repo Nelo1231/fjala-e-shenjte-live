@@ -1,7 +1,7 @@
 /* docx-html.js — Shndërron një skedar Word (.docx) në HTML të pastër, duke ruajtur faqosjen e autorit.
  * Pa librari: ZIP-i lexohet vetë, entry-t zbërthehen me DecompressionStream("deflate-raw").
  * API:
- *   FSDocx.toHtml(arrayBuffer) → Promise<{ html, parts:[{title, anchor}], warnings:[], images:[{name, type, bytes, w, h}] }>
+ *   FSDocx.toHtml(arrayBuffer) → Promise<{ html, parts:[{title, anchor}], warnings:[], images:[{name, type, bytes, w, h, art}] }>  (art: 1 grafikë pa sfond → class="dx-art", 2 bojë e zezë → "dx-art dx-ink")
  *     imazhet (w:drawing / v:imagedata → word/media/*) dalin në vendin e tyre si <img data-dx="emri" width height>;
  *     paragrafi vetëm me imazh në qendër → <figure class="pat-inline-art"> (me <figcaption> kur paragrafi pas tij është «Caption»).
  *     EMF/WMF dhe SVG hiqen me paralajmërim; imazhet e mëdha (>400 KB ose >1600 px) zvogëlohen në WebP.
@@ -89,6 +89,71 @@
       });
     }).catch(function () { return { bytes: bytes, type: type, w: 0, h: 0 }; });
   }
+  /* grafikat e pastra (zbukurime, linja, gërma nisëse): sfondi i njëtrajtshëm që prek skajet hiqet (alfa 0, skaje të buta),
+     ngjyrat e bojës mbeten; fotot (shumë ngjyra/gradientë) nuk preken. → { bytes, type, w, h, art:1, ink:1 (bojë e zezë), k } ose null */
+  function artify(bytes, type) {
+    if (typeof createImageBitmap !== "function" || type === "image/gif") return Promise.resolve(null);
+    return createImageBitmap(new Blob([bytes], { type: type })).then(function (bm) {
+      var w = bm.width, h = bm.height;
+      if (w < 16 || h < 16 || w * h > 1700 * 1700) { if (bm.close) bm.close(); return null; }
+      var cv = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(w, h) : (function () { var c = document.createElement("canvas"); c.width = w; c.height = h; return c; })();
+      var cx = cv.getContext("2d", { willReadFrequently: true }); cx.drawImage(bm, 0, 0); if (bm.close) bm.close();
+      var id = cx.getImageData(0, 0, w, h), d = id.data, N = w * h, i, x, y;
+      /* ngjyra e sfondit: më e shpeshta në skaje (6 bit për kanal); duhet ≥ 70% e skajeve */
+      var H = {}, nb = 0, best = -1, bk = 0, tr = 0;
+      function key(q) { return (d[q] >> 2) << 12 | (d[q + 1] >> 2) << 6 | (d[q + 2] >> 2); }
+      function bump(p) { p *= 4; nb++; if (d[p + 3] < 16) { tr++; return; } var k = key(p); H[k] = (H[k] || 0) + 1; if (H[k] > best) { best = H[k]; bk = k; } }
+      for (x = 0; x < w; x++) { bump(x); bump((h - 1) * w + x); }
+      for (y = 1; y < h - 1; y++) { bump(y * w); bump(y * w + w - 1); }
+      if (tr > nb * 0.7 || best < nb * 0.7) return null;   // tashmë e tejdukshme, ose sfond jo i njëtrajtshëm
+      var br = 0, bg = 0, bb = 0, bn = 0;
+      for (i = 0; i < N; i++) { var q = i * 4; if (d[q + 3] > 200 && key(q) === bk) { br += d[q]; bg += d[q + 1]; bb += d[q + 2]; bn++; } }
+      br /= bn; bg /= bn; bb /= bn;
+      var LO = 14, HI = 150, S = N > 400000 ? 3 : 1;
+      function dist(q) { return Math.max(Math.abs(d[q] - br), Math.abs(d[q + 1] - bg), Math.abs(d[q + 2] - bb)); }
+      /* foto apo grafikë: shumica e pikave janë sfond dhe boja (larg sfondit) ka pak ngjyra */
+      var CH = {}, ink = 0, dark = 0, near = 0, tot = 0;
+      for (i = 0; i < N; i += S) {
+        var q2 = i * 4, ds = dist(q2); tot++;
+        if (ds < LO) { near++; continue; }
+        if (ds < HI) continue;
+        ink++; var k2 = (d[q2] >> 5) << 6 | (d[q2 + 1] >> 5) << 3 | (d[q2 + 2] >> 5); CH[k2] = (CH[k2] || 0) + 1;
+        var mx = Math.max(d[q2], d[q2 + 1], d[q2 + 2]), mn = Math.min(d[q2], d[q2 + 1], d[q2 + 2]);
+        if (mx < 90 && mx - mn < 40) dark++;
+      }
+      if (near < tot * 0.3 || ink < 12) return null;
+      var bins = Object.keys(CH).map(function (k) { return CH[k]; }).sort(function (a, b) { return b - a; }), top = 0;
+      for (i = 0; i < Math.min(6, bins.length); i++) top += bins[i];
+      if (top < ink * 0.85) return null;
+      /* çdo pikë afër sfondit (edhe brendësitë e mbyllura nga linjat) → alfa sipas largësisë, ngjyra zbërthehet nga sfondi (skaje të buta pa hale) */
+      var x0 = w, y0 = h, x1 = -1, y1 = -1;
+      for (i = 0; i < N; i++) {
+        var o = i * 4;
+        var dd = dist(o);
+        if (dd < HI) {
+          var a = (dd - LO) / (HI - LO);
+          if (a <= 0) { d[o + 3] = 0; continue; }
+          d[o] = Math.max(0, Math.min(255, Math.round((d[o] - br * (1 - a)) / a)));
+          d[o + 1] = Math.max(0, Math.min(255, Math.round((d[o + 1] - bg * (1 - a)) / a)));
+          d[o + 2] = Math.max(0, Math.min(255, Math.round((d[o + 2] - bb * (1 - a)) / a)));
+          d[o + 3] = Math.round(d[o + 3] * a);
+        }
+        if (d[o + 3] > 8) { x = i % w; y = (i - x) / w; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      }
+      if (x1 < 0) return null;
+      x0 = Math.max(0, x0 - 2); y0 = Math.max(0, y0 - 2); x1 = Math.min(w - 1, x1 + 2); y1 = Math.min(h - 1, y1 + 2);
+      cx.putImageData(id, 0, 0);
+      var cw = x1 - x0 + 1, chh = y1 - y0 + 1;
+      var out = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(cw, chh) : (function () { var c = document.createElement("canvas"); c.width = cw; c.height = chh; return c; })();
+      out.getContext("2d").drawImage(cv, x0, y0, cw, chh, 0, 0, cw, chh);
+      return canvasBlob(out, "image/webp", 0.9).then(function (bl) {
+        return bl && bl.type === "image/webp" ? bl : canvasBlob(out, "image/png");
+      }).then(function (bl) {
+        if (!bl || !EXT[bl.type]) return null;
+        return bl.arrayBuffer().then(function (ab) { return { bytes: new Uint8Array(ab), type: bl.type, w: cw, h: chh, art: 1, ink: dark > ink * 0.85 ? 1 : 0, k: [cw / w, chh / h] }; });
+      });
+    }).catch(function () { return null; });
+  }
   /* lidhjet e dokumentit (rId → word/media/…), vetëm imazhet e brendshme */
   function readRels(t, base) {
     var R = {}, d = xml(t); if (!d) return R;
@@ -112,9 +177,9 @@
         return entryBytes(zip, p).then(function (b) {
           var ty = sniff(b);
           if (!EXT[ty]) { M[rid] = byPath[p] = { bad: ty || "?" }; return; }
-          return shrink(b, ty).then(function (r) {
+          return shrink(b, ty).then(function (r) { return artify(r.bytes, r.type).then(function (a) { return a || r; }); }).then(function (r) {
             n++;
-            M[rid] = byPath[p] = { ok: { name: "img" + n + "." + EXT[r.type], type: r.type, bytes: r.bytes, w: r.w, h: r.h }, small: !!r.small };
+            M[rid] = byPath[p] = { ok: { name: "img" + n + "." + EXT[r.type], type: r.type, bytes: r.bytes, w: r.w, h: r.h, art: r.art ? (r.ink ? 2 : 1) : 0, k: r.k }, small: !!r.small };
           });
         }).catch(function () { M[rid] = byPath[p] = { bad: "?" }; });
       });
@@ -307,12 +372,13 @@
         if (!m) { w("obj"); return; }
         if (m.bad) { w(m.bad === "emf" ? "emf" : m.bad === "svg" ? "svg" : "obj"); return; }
         var o = m.ok, wd = x.w || o.w, ht = x.h || o.h;
+        if (o.k && wd) { if (x.w) wd = Math.max(1, Math.round(wd * o.k[0])); if (x.h) ht = Math.max(1, Math.round(ht * o.k[1])); }   // pas prerjes së skajeve bosh
         if (wd && o.w && o.h && (!ht || Math.abs(wd / ht - o.w / o.h) > 0.02 * (o.w / o.h))) ht = Math.round(wd * o.h / o.w);
         used[o.name] = m;
-        segs.push({ img: o.name, w: wd, h: ht });
+        segs.push({ img: o.name, w: wd, h: ht, art: o.art });
       });
     }
-    function imgTag(s) { return '<img data-dx="' + s.img + '" alt=""' + (s.w ? ' width="' + Math.min(s.w, 9999) + '"' : "") + (s.h ? ' height="' + Math.min(s.h, 9999) + '"' : "") + ">"; }
+    function imgTag(s) { return '<img data-dx="' + s.img + '" alt=""' + (s.art ? ' class="dx-art' + (s.art === 2 ? " dx-ink" : "") + '"' : "") + (s.w ? ' width="' + Math.min(s.w, 9999) + '"' : "") + (s.h ? ' height="' + Math.min(s.h, 9999) + '"' : "") + ">"; }
     function joinSegs(segs) {
       var h = "", cur = null, buf = "";
       function flush() { if (cur && buf) h += wrap(cur, buf); buf = ""; }
@@ -465,6 +531,8 @@
     else return null;
     a += ' alt="' + attrEsc(String(c.getAttribute("alt") || "").slice(0, 200)) + '"';
     ["width", "height"].forEach(function (k) { var v = c.getAttribute(k); if (v && /^\d{1,4}$/.test(v) && +v > 0) a += " " + k + '="' + +v + '"'; });
+    var cl = (c.getAttribute("class") || "").split(/\s+/).filter(function (x) { return x === "dx-art" || x === "dx-ink"; });
+    if (cl.indexOf("dx-art") >= 0) a += ' class="' + cl.join(" ") + '"';   // grafikë pa sfond (dx-ink: bojë e zezë, ndriçohet në temën e errët)
     return a;
   }
   var CLS = { "dx-s1": 1, "dx-s2": 1, "dx-s3": 1, "dx-sm": 1, "dx-pg": 1 };

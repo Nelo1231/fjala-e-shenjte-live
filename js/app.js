@@ -1147,6 +1147,27 @@
     if (!el.classList.contains("enter")) el.classList.add("enter");
     oneCite(el); window.FluidHost?.mount(el); try { pcDecor(el); } catch (e) { /* zbukurim */ }
   }
+  // Hapja e librit / shërbesës: blloku i tërë del nga ishulli (zbehje + ngjitje e lehtë + shkallë .96→1); librat hapen
+  // edhe si kopertinë nga kurrizi. Vetëm transform/opacity, një herë për çdo hapje, pa mbetje stili (fill: none)
+  let boNav = 0, boDone = "", boDown = false;
+  window.addEventListener("hashchange", () => { boNav++; });
+  document.addEventListener("pointerdown", () => { boDown = true; }, true);
+  ["pointerup", "pointercancel"].forEach((t) => document.addEventListener(t, () => { boDown = false; }, true));
+  function bookIn(el, kind) {
+    const tok = location.hash + "|" + boNav;
+    if (!el || !el.animate || !el.isConnected || boDone === tok) return;
+    boDone = tok;
+    const calm = document.documentElement.classList.contains("lite") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (calm || boDown) { el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150, easing: "ease-out" }); return; }
+    const r = el.getBoundingClientRect(), I = document.querySelector(".rr-isl"), ib = I && I.getBoundingClientRect();
+    const org = kind === "book" ? "0% 50%" : ib && ib.width ? `${Math.round(ib.left + ib.width / 2 - r.left)}px ${Math.round(Math.max(0, ib.bottom - r.top))}px` : "50% 0%";
+    const from = kind === "book" ? "perspective(1400px) translateY(12px) rotateY(-16deg) scale(.96)" : "translateY(14px) scale(.96)";
+    const a = el.animate([{ opacity: 0, transform: from, transformOrigin: org }, { opacity: 1, transform: "none", transformOrigin: org }],
+      { duration: kind === "book" ? 560 : 480, easing: "cubic-bezier(.2,.8,.2,1)" });
+    el.style.willChange = "transform, opacity";
+    const done = () => { el.style.willChange = ""; if (!el.getAttribute("style")) el.removeAttribute("style"); };
+    a.onfinish = done; a.oncancel = done;
+  }
   // Një burim i vetëm, i vogël, në fund: rreshti «Burimi: Romfea.gr — 21/11/2026» brenda tekstit hiqet dhe
   // emri i burimit origjinal futet te rreshti i burimit në fund (jo dy-tre citime njëra pas tjetrës)
   const CITE_RX = /^(burimi|burim|burimet|source|sources|πηγή|πηγές|источник|sursa|izvor)\s*:/i;
@@ -6763,11 +6784,12 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   const icRest = (st) => { if (st.isConnected) $$("[data-ic]:not(.ld)", st).forEach(icLoad); };
   // Vetëm importet historike që janë tashmë publike në skedarët mujorë të Git-it.
   // Mos përdor monthIcons(mm, true): ajo mund të përfshijë drafte ose materiale të fshehura të autorit.
+  const icAiRx = /\b(?:ai-generated|made with ai|krijuar me ai|gjeneruar me ai|midjourney|dall[ -]?e)\b/i;
   async function archivedIconGroups(mm) {
     const fromGit = await loadDayMonth(mm);
     const rows = fromGit.filter((x) => x && /^img\/apostujt\/ig_[\w.-]+\.webp$/i.test(x.file || "")
       && /^20\d{2}-\d{2}-\d{2}$/.test(x.dita || "") && x.dita.slice(5, 7) === mm
-      && !auHidFile(x.file) && !/\b(?:ai-generated|made with ai|krijuar me ai|gjeneruar me ai|midjourney|dall[ -]?e)\b/i.test([x.title, x.shenjtori, x.source, x.author, x.license].join(" ")));
+      && x.dita <= isoDay2(new Date()) && !auHidFile(x.file) && !icAiRx.test([x.title, x.shenjtori, x.source, x.author, x.license].join(" ")));
     // Ruaj zgjedhjet e autorit për heqjet, por mos bashko shtimet e tjera në arkiv.
     const visible = window.FSAdmin && FSAdmin.icons ? FSAdmin.icons(rows, mm, false) : rows;
     const original = new Set(rows.map((x) => x.file));
@@ -6826,10 +6848,12 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   };
   async function monthIcons(mm, all) {
     const groups = {};
-    // Publiku sheh vetëm ikonat e zgjedhura; importet mbeten te paneli për shqyrtim.
-    let src = all ? (await loadDayMonth(mm)).filter((im) => /(^|\/)ig_/.test(String(im.file || ""))) : [];
+    // Ikonat automatike (Instagrami i Kishës, data/imazhet_MM.json) dalin bashkë me ato të autorit;
+    // heqjet dhe renditja e autorit fitojnë. Publiku nuk sheh kurrë ditët që s'kanë ardhur ende (ora lokale).
+    let src = (await loadDayMonth(mm)).filter((im) => /(^|\/)ig_/.test(String(im.file || "")) && (all || !icAiRx.test([im.title, im.shenjtori, im.source, im.author, im.license].join(" "))));
     if (window.FSAdmin && FSAdmin.icons) src = FSAdmin.icons(src, mm, all);
-    src.filter((im) => !auHidFile(im.file)).forEach((im) => { const k = keyOfIcon(im); if (k) (groups[k] = groups[k] || []).push(im); });
+    const tday = isoDay2(new Date()), seenF = new Set();
+    src.filter((im) => !auHidFile(im.file)).forEach((im) => { const k = keyOfIcon(im); if (!k || (!all && k > tday) || seenF.has(k + "|" + im.file)) return; seenF.add(k + "|" + im.file); (groups[k] = groups[k] || []).push(im); });
     // brenda ditës: rendi hierarkik (Krishti → Hyjlindësja → festat → Pagëzori → apostujt → hierarkët → dëshmorët →
     // murgjit → të tjerët), pastaj kronologjik (sipas orës së postimit në emrin e skedarit)
     const RANK = [/krisht|zot(it)?\b|shpëtimtar|pantokrator|ngjallj|lindja e krishtit|shpërfytyrim|pagëzimi i zotit|kryqi/i, /hyjlindës|virgjër|shën mari|zonja/i,
@@ -6992,6 +7016,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     };
   }
   function icCalendarCard(k, items, di, today, pending, archive = []) {
+    if (k > today) { items = []; archive = []; }   // dita që s'ka ardhur: asnjë ikonë para kohe
+    archive = archive.filter((x) => !items.some((y) => y.file === x.file));   // automatiket janë tani te grupi i ditës
     const oldOnly = !items.length && !!archive.length;
     const show = oldOnly ? archive : items;
     const badge = k === today ? "<small>sot</small>" : "";
@@ -14063,7 +14089,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       busy = true;
       const old = $(".fbk-view", stage), nv = await build(n);
       $(".fbk-load", stage)?.remove();
-      if (!old || !dir) { if (old) old.remove(); stage.appendChild(nv); }
+      if (!old || !dir) { if (old) old.remove(); stage.appendChild(nv); if (!old) bookIn(stage, "book"); }
       else if (dir > 0) { stage.insertBefore(nv, old); old.classList.add("turn-out"); await new Promise((r) => setTimeout(r, 430)); old.remove(); }
       else { nv.classList.add("turn-in"); stage.appendChild(nv); await new Promise((r) => setTimeout(r, 430)); old.remove(); nv.classList.remove("turn-in"); }
       cur = n; label(); busy = false;
@@ -17396,7 +17422,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   // Word (.docx) → HTML me faqosjen dhe pastrimi i HTML-së: js/docx-html.js (FSDocx), ngarkohet vetëm kur duhet
   let svaDxP = null;
   const svaDx = () => window.FSDocx ? Promise.resolve(window.FSDocx) : svaDxP || (svaDxP = new Promise((res, rej) => {
-    const sc = document.createElement("script"); sc.src = "js/docx-html.js?v=4.1.2.2";
+    const sc = document.createElement("script"); sc.src = "js/docx-html.js?v=4.1.2.3";
     sc.onload = () => (window.FSDocx ? res(window.FSDocx) : rej(new Error("docx")));
     sc.onerror = () => { svaDxP = null; rej(new Error("docx")); };
     document.head.appendChild(sc);
@@ -17696,6 +17722,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     mainPane.classList.add("art-open"); enter(mainPane); setMode("read"); mainPane.scrollTop = 0;
     $(".vpp-dl", mainPane).addEventListener("click", (e) => { haptic(6); if (it.pdf) vpdfSave(svaPdfX(it), e.currentTarget); else svaTextPdf(it, date); });
     svaTone($(".sva-html", mainPane)); svaImgs($(".sva-html", mainPane));
+    bookIn($(".sva-read", mainPane), "book");
     $(".sva-parts", mainPane)?.addEventListener("click", (e) => { const b = e.target.closest("[data-sva-go]"), el = b && ($(".sva-read", mainPane) || mainPane).querySelector(`[id="${b.dataset.svaGo}"], [id="sva-${b.dataset.svaGo}"]`); if (el) { haptic(6); mainPane.scrollTo({ top: el.offsetTop - 70, behavior: "smooth" }); } });
     if (pdf) { const host = $(".fb-host", mainPane); await vpdfInto(host, svaPdfX(it), `sva-${date}-${it.id}`, () => location.hash === here && host.isConnected); }
   }
@@ -18200,6 +18227,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
         return vD.getDay() === 0 ? composeSunday("mbr", vD, vt, vT, vkd) : composeDay("mbr", vD, vt, vT, vkd);
       })() : sun.getDay() === 0 ? await composeSunday(tab, sun, tone, T, kd) : await composeDay(tab, sun, tone, T, kd)}</div></article>`;
     enter(listPane);
+    if (location.hash.startsWith("#/sherbesa-dites")) bookIn($(".sun-body", listPane));
     if (!datedDoc) svcTidy($(".sun-body .verses", listPane), { matins: tab === "men", tip: ((tipDay(sun) || {}).men) || "", saints: ((tipDay(sun) || {}).saints) || "" });
     if (daily) svaMount(iso(sun), tab); else delete listPane.dataset.svaDate;
     mainPane.innerHTML = emptyMain();
@@ -20712,6 +20740,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       let k = -1; tocEls.forEach((el, i) => { if (el && el.offsetTop - 90 <= y) k = i; });
       tocBtns.forEach((b, i) => b.classList.toggle("cur", i === k));
     };
+    bookIn($(".pat-reader", mainPane), "book");
     mainPane.addEventListener("scroll", onPos, { passive: true });
     setTimeout(onPos, 120);
     // vendi i leximit mbahet mend për çdo libër

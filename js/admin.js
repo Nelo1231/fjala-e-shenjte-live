@@ -1102,6 +1102,7 @@
   }
   function saintIconRecord(day, id) {
     if (!/^\d{4}-\d\d-\d\d$/.test(day || "") || !id) return "";
+    if (day > todayIso()) return "";   // ikona e një dite del vetëm atë ditë (ora lokale), kurrë një ditë përpara
     const k = cur().ikona || {}, hide = new Set(k.hide || []);
     const rows = (k.add || []).filter((x) => verifiedSaintIcon(x) && x.saintId === id && due(x._nga) && !hide.has(x.id));
     const exact = rows.filter((x) => x.dita === day);
