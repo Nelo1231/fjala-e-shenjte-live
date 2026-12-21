@@ -11940,7 +11940,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       <section class="set-sec glass"><h2 class="set-h">${icon("bell")}Njoftimet</h2>
         <a class="set-link" href="#/njoftimet">${icon("bell")}<span>Të gjitha njoftimet · zgjidh cilat do</span><i>›</i></a></section>
       <section class="set-sec glass"><h2 class="set-h">${icon("refresh")}Përditësimet</h2>
-        <button class="set-link" type="button" id="setOtaNow">${icon("refresh")}<span>Kontrollo tani<small>Përditëso përmbajtjen pa e mbyllur aplikacionin</small></span><i>›</i></button></section>
+        <button class="set-link" type="button" id="setOtaNow">${icon("refresh")}<span>Kontrollo tani</span><i>›</i></button></section>
       <p class="set-ver">Fjala e Shenjtë · v${esc(APP_VERSION)}</p>`;
     enter(listPane); mainPane.innerHTML = emptyMain(); setMode("list");
     try { window.FX && FX.bindSettings && FX.bindSettings(listPane, toast); } catch (e) { /* */ }
