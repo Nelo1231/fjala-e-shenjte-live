@@ -20636,114 +20636,15 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     })();
     return patCoverPool;
   }
-  const patFigureValid = (x) => x &&
-    Number.isInteger(x.w) && x.w > 0 && x.w <= 600 && Number.isInteger(x.h) && x.h > 0 && x.h <= 600 &&
-    typeof x.caption === "string" && x.caption.length <= 400 &&
-    typeof x.webp === "string" && x.webp.length <= 200000 && /^[A-Za-z0-9+/]+={0,2}$/.test(x.webp);
-  const patFiguresPending = new Map();
-  async function patArtJson(filename, validate) {
-    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 20000);
-    try {
-      const r = await fetch(patEditionAsset("data/botimet/" + filename), { signal: ctl.signal, credentials: "omit", redirect: "error" });
-      if (!r.ok || Number(r.headers.get("content-length")) > 4 * 1024 * 1024) throw new Error("figures");
-      const json = await r.json();
-      if (!validate(json)) throw new Error("figures-data");
-      return json;
-    } finally { clearTimeout(timer); }
-  }
-  function patBookFigures(key) {
-    if (patFiguresPending.has(key)) return patFiguresPending.get(key);
-    const inFlight = patArtJson(key + ".json", (x) => Array.isArray(x) && x.length > 0 && x.length <= 95 && x.every(patFigureValid));
-    patFiguresPending.set(key, inFlight);
-    inFlight.finally(() => { if (patFiguresPending.get(key) === inFlight) patFiguresPending.delete(key); }).catch(() => {});
-    return inFlight;
-  }
-  function patInlineFigure(art, width, decorative) {
-    const fig = document.createElement("figure"), img = document.createElement("img"), caption = document.createElement("figcaption");
-    fig.className = "pat-inline-art" + (decorative ? " pat-inline-ornament" : "");
-    fig.style.setProperty("--pat-art-width", Math.round(width * 92) + "px");
-    img.loading = "lazy"; img.decoding = "async"; img.width = art.w; img.height = art.h;
-    img.alt = decorative ? "" : art.caption || "Figurë nga botimi";
-    img.src = "data:image/webp;base64," + art.webp;
-    fig.append(img);
-    if (!decorative && art.caption) { caption.textContent = art.caption; fig.append(caption); }
-    return fig;
-  }
-  async function patInsertInlineArt(article, key, readerKey, figuresPromise) {
-    const body = $(".pat-body", article);
-    const sections = Array.from(body.children);
-    const [plan, figures] = await Promise.all([patArtJson("rrjedha-" + key + ".json", (j) => {
-      const route = j && j.version === 1 && j.routes && Object.hasOwn(j.routes, readerKey) && j.routes[readerKey];
-      return j && Array.isArray(j.extra) && j.extra.length < 100 && j.extra.every(patFigureValid) &&
-        Array.isArray(route) && route.length < 160 && route.every((r) => Array.isArray(r) && r.length === 7 &&
-          r.slice(0,3).every(Number.isInteger) && r[0] >= 0 && r[1] >= -1 && r[2] >= -1 &&
-          (r[3] === "before" || r[3] === "after") && Number.isInteger(r[4]) &&
-          typeof r[5] === "number" && r[5] > 0 && r[5] <= 8 && (r[6] === 0 || r[6] === 1));
-    }), figuresPromise]);
-    if (!body.isConnected) return;
-    const nodes = new Map(sections.filter((x) => x.id).map((x) => [x.id, x]));
-    const groups = new Map();
-    for (const [si, ii, pi, side, idx, width, orn] of plan.routes[readerKey]) {
-      const art = idx < 0 ? plan.extra[-idx - 1] : figures[idx];
-      const unit = nodes.get(ii < 0 ? "pat-s" + si : "pat-" + si + "-" + ii);
-      if (!art || !unit) continue;
-      // The paragraph retains its original ID, type, metadata and searchable text.
-      let pos = pi < 0 ? unit : $(`[data-i="${pi}"]`, unit) || unit;
-      if (pos !== unit) pos = pos.closest("blockquote") || pos;
-      if (pos === unit && ii >= 0 && side === "before") pos = $("h3.pat-h", unit) || unit;
-      const fig = patInlineFigure(art, width, orn);
-      let group = groups.get(pos);
-      if (!group) { group = { before: document.createDocumentFragment(), after: document.createDocumentFragment() }; groups.set(pos, group); }
-      group[side].append(fig);
-    }
-    // If the reader already opened a chapter or resumed reading, preserve its visual
-    // position while the artwork above it obtains its reserved aspect-ratio boxes.
-    const paneY = mainPane.getBoundingClientRect().top;
-    let marker = null, y = 0;
-    if (mainPane.scrollTop > 160) {
-      marker = sections.find((el) => el.getBoundingClientRect().bottom >= paneY + 45);
-      if (marker) {
-        const paragraph = $$(".verse, .pat-h", marker).find((el) => el.getBoundingClientRect().bottom >= paneY + 45);
-        marker = paragraph || marker;
-        y = marker.getBoundingClientRect().top;
-      }
-    }
-    for (const [pos, group] of groups) {
-      pos.before(group.before); pos.after(group.after);
-    }
-    if (marker) mainPane.scrollTop += marker.getBoundingClientRect().top - y;
-  }
-  function patEditionArt(article, key, readerKey) {
-    const details = $(".pat-art-figures", article), host = $(".pat-art-gallery", article), cover = $(".pat-art-cover", article);
-    if (!details || !host) return;
-    if (cover) patCovers().then((pool) => {
+  // Në leximin me lëvizje mbeten teksti dhe kopertina; figurat janë në PDF.
+  function patEditionCover(article, key) {
+    const cover = $(".pat-art-cover", article);
+    if (!cover) return;
+    patCovers().then((pool) => {
       const image = pool && Object.hasOwn(pool, key) ? pool[key] : null;
       if (!cover.isConnected || typeof image !== "string" || image.length > 60000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(image)) return;
       cover.addEventListener("load", () => { cover.hidden = false; }, { once: true });
       cover.src = "data:image/webp;base64," + image;
-    });
-    let figureData;
-    const figures = () => figureData || (figureData = patBookFigures(key).catch((err) => { figureData = null; throw err; }));
-    patInsertInlineArt(article, key, readerKey, figures()).catch(() => {});
-    let pending = false, loaded = false;
-    details.addEventListener("toggle", async () => {
-      if (!details.open || pending || loaded) return;
-      pending = true;
-      host.textContent = "Po hapen figurat…";
-      try {
-        const images = await figures();
-        if (!article.isConnected) return;
-        host.replaceChildren(...images.map((f) => {
-          const figure = document.createElement("figure"), img = document.createElement("img"), caption = document.createElement("figcaption");
-          img.loading = "lazy"; img.decoding = "async"; img.width = f.w; img.height = f.h; img.alt = f.caption;
-          img.src = "data:image/webp;base64," + f.webp;
-          caption.textContent = f.caption;
-          figure.append(img, caption); return figure;
-        }));
-        loaded = true;
-      } catch (e) {
-        host.textContent = "Figurat nuk u hapën. Mbylle dhe hape sërish këtë pjesë; figurat janë edhe në PDF.";
-      } finally { pending = false; }
     });
   }
   const PAT_BOOKS = new Set(["maksim-mistagogjia", "maksim-dashuria", "maksim-fjala-asketike", "maksim-teologjia", "dorotheu"]);
@@ -20780,7 +20681,6 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
         <header class="pat-top">${artKey ? `<img class="pat-art-cover" alt="Kopertina e botimit" width="180" height="260" decoding="async" hidden>` : ""}${book.author && book.author !== (book.title || meta.title) ? `<p class="pat-auth">${esc(book.author)}</p>` : ""}<h1>${esc(book.title || meta.title)}</h1><i class="pat-orn" aria-hidden="true">✠</i>${editionPdf ? `<p class="pat-credit">Përgatiti: Minuel Çollaku</p><button class="btn sd-pdf" type="button" data-sd-pdf="${escO(editionPdf)}">${icon("download")}<span>Shkarko PDF</span></button>` : ""}</header>
         ${store.get("pat.pos." + key, 0) > 400 ? `<button class="pat-cont" type="button">${icon("book")}<span><b>Vazhdo leximin</b><small>aty ku e le</small></span><i>›</i></button>` : ""}
         ${tocItems.length > 1 ? `<details class="pat-toc2"${store.get("pat.pos." + key, 0) > 400 ? "" : " open"}><summary><span>Përmbajtja</span><small>${tocItems.length}</small></summary><ol aria-label="Përmbajtja">${tocItems.map(([id, n, t, sec, cnt]) => `<li><button data-pat="${id}"><em>${esc(n || "✠")}</em><span>${esc(t)}${cnt && cnt > 1 ? `<small>${cnt} kapituj</small>` : ""}</span><i>›</i></button></li>`).join("")}</ol></details>` : ""}
-        ${artKey ? `<details class="pat-art-figures"><summary>Figurat e botimit</summary><div class="pat-art-gallery" aria-live="polite"></div></details>` : ""}
         <div class="verses pat-body">${body}</div>
         <p class="pat-end">✠</p>
       </article>
@@ -20789,7 +20689,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     if (artKey) {
       const article = $(".pat-edition", mainPane);
       patEditionInitials(article);
-      patEditionArt(article, artKey, key);
+      patEditionCover(article, artKey);
     }
     enter(mainPane);
     $$("[data-size]", mainPane).forEach((b) => b.addEventListener("click", () => {
