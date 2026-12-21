@@ -14,19 +14,20 @@
     ro: { label: "Română", name: "Kore bizantine rumune · Tronos" },
     ru: { label: "Русский", name: "Kore ortodokse ruse · Valaam · Sretenski" },
     ka: { label: "ქართული", name: "Kore ortodokse gjeorgjiane · Sameba · Svetitskhoveli" },
+    gr: { label: "Gregoriane", name: "Këngë gregoriane" },
     ar: { label: "العربية", name: "Kore bizantine arabe · Patriarkana e Antiokisë" },
     sr: { label: "Српски", name: "Kore ortodokse serbe · Melodi · Kovilj · Dečani" },
     mk: { label: "Македонски", name: "Kore ortodokse maqedonase · Jovan Kukuzel" },
     bg: { label: "Български", name: "Kore bizantine bullgare" },
   };
   // Mix: kryesisht kori shqip dhe greqisht, me arabisht, gjeorgjisht e gjuhët e tjera
-  const MIX_WEIGHTS = { el: 0.19, sq: 0.15, ka: 0.13, ar: 0.11, athos: 0.09, ro: 0.08, ru: 0.06, sr: 0.06, en: 0.05, mk: 0.04, bg: 0.04 };   // larmi: greqisht (me Kabarnos), shqip, gjeorgjisht, arabisht dhe gjuhët e tjera (shuma = 1)
+  const MIX_WEIGHTS = { gr: 0.075, el: 0.19, sq: 0.15, ka: 0.13, ar: 0.11, athos: 0.09, ro: 0.08, ru: 0.06, sr: 0.06, en: 0.05, mk: 0.04, bg: 0.04 };   // larmi: greqisht (me Kabarnos), shqip, gjeorgjisht, arabisht dhe gjuhët e tjera (peshat normalizohen)
   const TONE_NAME = { 1: "Tingulli i Parë", 2: "Tingulli i Dytë", 3: "Tingulli i Tretë", 4: "Tingulli i Katërt", 5: "Tingulli Tërthor i të Parit", 6: "Tingulli Tërthor i të Dytit", 7: "Tingulli i Rëndë", 8: "Tingulli Tërthor i të Katërtit" };
   const PERIOD_NAME = { krishtlindje: "Krishtlindja", theofania: "Theofania", triodi: "Triodi", javaemadhe: "Java e Madhe", pashka: "Pesëdhjetorja · Pashka" };
 
   const LS = "fs.music";
   const saved = read();
-  const state = { mode: (saved.mode === "gr" ? "ar" : saved.mode) || "mix", cur: "sq", video: null };
+  const state = { mode: (saved.mode === "mix" || STATIONS[saved.mode]) ? saved.mode : "mix", cur: "sq", video: null };
   let player = null, ready = false, playing = false, wantPlay = true, errors = 0, ytState = -1, userPaused = false, suspended = false;
   const listeners = [];
   const HIST = "fs.music.hist";
@@ -90,40 +91,68 @@
         if (seg && !seg.querySelector('[data-lang="' + x.id + '"]')) {
           const b = document.createElement("button");
           b.setAttribute("role", "radio"); b.dataset.lang = x.id; b.textContent = STATIONS[x.id].label; b.setAttribute("aria-checked", String(state.mode === x.id));
-          b.addEventListener("click", (e) => { e.stopPropagation(); setMode(x.id); });
           seg.appendChild(b);
         }
       });
       (Array.isArray(M.videos) ? M.videos : []).forEach((v) => { if (v && typeof v.id === "string" && /^[\w-]{11}$/.test(v.id) && typeof v.t === "string" && v.t.trim() && typeof v.l === "string" && STATIONS[v.l]) out.push({ id: v.id, t: v.t.trim(), l: v.l, p: typeof v.p === "string" ? v.p : "" }); });
-      renderSrc();
     } catch (e) { /* */ }
     return out;
   }
 
   /* ---------- Katalogu i himneve ---------- */
-  let catalog = null;
+  let catalog = null, catalogLoad = null, gregLoad = null, gregRetryAfter = 0;
+  const GREG_DATA = "himnet_gregoriane";
+  const GREG_URL = "https://nelo1231.github.io/fjala-e-shenjte-live/data/himnet_gregoriane.json";
+  const gregorians = (g) => (Array.isArray(g?.videos) ? g.videos : []).filter((v) => v && v.l === "gr" && /^[\w-]{11}$/.test(v.id || "") && typeof v.t === "string" && v.t.trim());
+  const readHost = (name) => Promise.resolve().then(() => window.FSAdminHost?.load?.(name)).catch(() => null);
+
+  // APK-të e vjetra nuk e kanë këtë skedar në paketë; OTA mund ta sjellë pas nisjes së luajtësit.
+  async function loadGregorian(force) {
+    const current = gregorians(window.FS_DATA?.[GREG_DATA]);
+    if (current.length) return current;
+    if (gregLoad) return gregLoad;
+    if (!force && Date.now() < gregRetryAfter) return [];
+    gregLoad = (async () => {
+      const local = gregorians(await readHost(GREG_DATA));
+      if (local.length) return local;
+      if (navigator.onLine === false) return [];
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 7000);
+      try {
+        const r = await fetch(GREG_URL, { signal: ctl.signal, credentials: "omit" });
+        return r.ok ? gregorians(await r.json()) : [];
+      } catch (_) {
+        return [];
+      } finally { clearTimeout(timer); }
+    })().then((tracks) => {
+      if (tracks.length) (window.FS_DATA ||= {})[GREG_DATA] = { videos: tracks };
+      else gregRetryAfter = Date.now() + 30000;
+      return tracks;
+    }).finally(() => { gregLoad = null; });
+    return gregLoad;
+  }
+
   function loadCatalog() {
-    return new Promise((res) => {
-      if (catalog) return res(catalog);
-      window.FS_DATA = window.FS_DATA || {};
-      const done = () => { catalog = enrich(((window.FS_DATA.himnet && window.FS_DATA.himnet.videos) || []).concat(katMusic(null))); res(catalog); };
-      // me aplikacionin: himnet e përditësuara nga GitHub (kopja e ruajtur) + data/kategorite.json (stacione e himne të shtuara)
-      const H = window.FSAdminHost;
-      if (H && H.load) {
-        Promise.all([H.load("himnet").catch(() => null), H.load("kategorite").catch(() => null), H.load("himnet_autori").catch(() => null)]).then(([h, k, a]) => {
-          // himnet që autori shton ose heq te data/himnet_e_mia.txt (GitHub)
-          const mine = ((a && a.videos) || []).filter((v) => v && /^[\w-]{11}$/.test(v.id || "") && v.t && STATIONS[v.l] && shqipOK(v)), off = new Set(((a && a.hiq) || []).concat(mine.map((v) => v.id)));
-          catalog = enrich(mine.concat(((h && h.videos) || (window.FS_DATA.himnet && window.FS_DATA.himnet.videos) || []).concat(katMusic(k)).filter((v) => !off.has(v.id))));
-          res(catalog);
-        }, done);
-        return;
-      }
-      if (window.FS_DATA.himnet) return done();
-      const s = document.createElement("script");
-      s.src = "data/himnet.js";
-      s.onload = done; s.onerror = done;
-      document.head.appendChild(s);
-    });
+    if (catalog) return Promise.resolve(catalog);
+    if (catalogLoad) return catalogLoad;
+    window.FS_DATA ||= {};
+    const bundled = () => window.FS_DATA.himnet;
+    const base = window.FSAdminHost?.load
+      ? Promise.all([readHost("himnet"), readHost("kategorite"), readHost("himnet_autori")])
+      : new Promise((resolve) => {
+        const done = () => resolve([bundled(), null, null]);
+        if (bundled()) return done();
+        const s = document.createElement("script");
+        s.src = "data/himnet.js";
+        s.onload = done; s.onerror = done;
+        document.head.appendChild(s);
+      });
+    catalogLoad = Promise.all([base, loadGregorian(false)]).then(([[h, k, a], gr]) => {
+      const mine = ((a && a.videos) || []).filter((v) => v && /^[\w-]{11}$/.test(v.id || "") && v.t && STATIONS[v.l] && shqipOK(v));
+      const off = new Set(((a && a.hiq) || []).concat(mine.map((v) => v.id)));
+      catalog = enrich(mine.concat(((h || bundled())?.videos || []).concat(katMusic(k), gr).filter((v) => !off.has(v.id))));
+      return catalog;
+    }).finally(() => { catalogLoad = null; });
+    return catalogLoad;
   }
 
   // vetëm himne: këngë popullore, kolona filmash e montazhe «epike» nuk luhen
@@ -195,7 +224,7 @@
     const L = (list || []).filter((v) => v && v.id && shqipOK(v) && !bad.has(v.id));
     if (!L.length) return;
     const at = start == null ? -1 : L.indexOf((list || [])[start]);
-    queue = { list: L, i: -1, shuffle: !!(opts && opts.shuffle), order: [] };
+    queue = { list: L, i: -1, shuffle: !!(opts && opts.shuffle), isolated: !!(opts && opts.isolated), order: [] };
     qOrder(queue, at < 0 ? null : at);
     queue.i = at < 0 ? -1 : (queue.shuffle ? -1 : at - 1);
     userPaused = false; wantPlay = true; suspended = false;
@@ -269,7 +298,8 @@
     const fresh = (catalog || []).filter((v) => !hs.has(v.id));
     const all = fresh.filter((v) => v.l === lang);
     const general = all.filter((v) => !v.p);
-    const pool = state.mode === "mix" ? fresh : all;
+    if (lang === "gr") return all.filter((v) => !bad.has(v.id));   // nuk ndjek rregullat bizantine të tingujve dhe të së kremtes
+    const pool = state.mode === "mix" ? fresh.filter((v) => v.l !== "gr") : all;
     const inLang = (arr) => { const a = arr.filter((v) => v.l === lang); return a.length >= 2 ? a : arr; };
     // 1) e kremte Zotërore/Hyjlindësore: vetëm himnet e saj
     const F = feastOf();
@@ -305,7 +335,11 @@
   }
 
   function nextVideo() {
-    if (queue) { const q = qStep(1); if (q) { qEmit(); return q; } }
+    if (queue) {
+      const isolated = queue.isolated, q = qStep(1);
+      if (q) { qEmit(); return q; }
+      if (isolated) { wantPlay = false; userPaused = true; if (ready) { try { player.pauseVideo(); } catch (_) { /* */ } } return null; }
+    }
     for (let k = 0; k < 4; k++) {
       const lang = pickLang();
       const pool = candidates(lang);
@@ -324,7 +358,7 @@
       }
     }
     history.splice(0, Math.ceil(history.length / 2)); saveHist();   // u dëgjuan pothuaj të gjitha: lirohen më të vjetrat
-    const fallback = state.mode === "sq" ? (catalog || []).filter((v) => v.l === "sq" && !bad.has(v.id)) : (catalog || []);
+    const fallback = /^(sq|gr)$/.test(state.mode) ? (catalog || []).filter((v) => v.l === state.mode && !bad.has(v.id)) : (catalog || []).filter((v) => v.l !== "gr");
     return fallback[rand(fallback.length)] || null;
   }
 
@@ -353,7 +387,8 @@
   async function create() {
     if (player) return;
     await loadCatalog();
-    const first = nextVideo();
+    if (player) return;
+    const first = queue?.isolated && state.video ? state.video : nextVideo();
     state.video = first;
     player = new YT.Player("ytPlayer", {
       width: "100%", height: "100%",
@@ -362,13 +397,20 @@
       events: {
         onReady(e) {
           ready = true; if (e && e.target && e.target.playVideo) player = e.target;   // lojtari i vërtetë vjen nga ngjarja
-          try { if (wantPlay && !suspended && !userPaused) player.playVideo(); } catch (_) { /* rikuperohet te prekja e radhës */ }
+          try {
+            if (wantPlay && !suspended && !userPaused) {
+              if (state.mode === "gr" && state.video?.l !== "gr") {
+                const v = nextVideo();
+                if (v) playVideo(v);
+              } else player.playVideo();
+            }
+          } catch (_) { /* rikuperohet te prekja e radhës */ }
           emit();
         },
         onStateChange(e) {
           ytState = e.data;
           playing = e.data === YT.PlayerState.PLAYING;
-          if (playing && (suspended || userPaused)) { try { player.pauseVideo(); } catch (x) { /* */ } playing = false; }
+          if (playing && (suspended || userPaused || (state.mode === "gr" && !state.video))) { try { player.pauseVideo(); } catch (x) { /* */ } playing = false; }
           if (playing) errors = 0;
           if (e.data === YT.PlayerState.ENDED) playVideo(nextVideo());   // pa fund, 24/7
           emit();
@@ -384,7 +426,7 @@
 
   // Roja: nëse muzika ndalet vetë (rrjet, sistemi), e rinis — por jo kur luan radioja.
   setInterval(() => {
-    if (!wantPlay || userPaused || suspended) return;
+    if (!wantPlay || userPaused || suspended || (state.mode === "gr" && !state.video && ready)) return;
     if (!ready) { loadApi(); return; }
     const S = window.YT && YT.PlayerState;
     if (S && ytState !== S.PLAYING && ytState !== S.BUFFERING) {
@@ -393,18 +435,20 @@
   }, 4000);
 
   function title() {
-    try { const d = ready && player.getVideoData(); if (d && d.title) return d.title; } catch (e) { /* */ }
-    return (state.video && state.video.t) || STATIONS[state.cur].name;
+    try { const d = ready && player.getVideoData(); if (d && d.title && (state.video ? d.video_id === state.video.id : state.mode !== "gr")) return d.title; } catch (e) { /* */ }
+    return state.video?.t || (state.mode === "gr" ? STATIONS.gr.name : STATIONS[state.cur].name);
   }
 
   function contextLabel() {
+    if (state.video?.l === "gr") return "Këngë gregoriane";
+    if (state.mode === "gr" && !state.video) return STATIONS.gr.name;
     const L = liturgy();
     if (L.period) return PERIOD_NAME[L.period];
     return (L.sunday ? "E diel · " : "Java · ") + TONE_NAME[L.tone];
   }
 
   function emit(note) {
-    const st = STATIONS[state.cur];
+    const st = state.video?.l === "gr" ? { label: "Latinisht", name: "Këngë gregoriane" } : STATIONS[state.cur];
     const t = title();
     const sub = note || (suspended ? "Radio Ngjallja po luan" : playing ? `${contextLabel()} · ${st.label}` : "Po ngarkohet…");
     if (!$("musicTitle") || !$("musicPlay")) return;   // paneli i muzikës ende pa u vizatuar
@@ -444,41 +488,80 @@
     else { try { player.playVideo(); } catch (_) { playVideo(state.video || nextVideo()); } }
   }
   function pause() { userPaused = true; if (ready) player.pauseVideo(); emit(); }
-  function toggle() { playing ? pause() : play(); }
+  function toggle() { if (playing) pause(); else if (state.mode === "gr" && !state.video) setMode("gr"); else play(); }
   function next() { userPaused = false; wantPlay = true; ready ? playVideo(nextVideo()) : play(); }
 
-  // ndërrimi i gjuhës: një prekje mjafton — kënga e re nis menjëherë
+  // Një prekje ndërron stacionin edhe kur lista përkatëse mungonte në nisje.
+  let selection = 0;
   function setMode(mode) {
+    if (mode !== "mix" && !Object.prototype.hasOwnProperty.call(STATIONS, mode)) return;
+    const token = ++selection;
     state.mode = mode; save(); queue = null; qEmit();
     document.querySelectorAll("#musicSheet [data-lang]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.lang === mode)));
-    renderSrc();
     history.length = 0;
     if (window.Radio && window.Radio.playing) window.Radio.stop(true);
-    suspended = false; userPaused = false; wantPlay = true;
+    suspended = false; userPaused = false; wantPlay = true; errors = 0;
+    if (!catalog?.some((v) => v.l === "gr") && mode === "gr") {
+      state.video = null; playing = false;
+      if (ready) { try { player.pauseVideo(); } catch (_) { /* */ } }
+      emit("Po ngarkohen këngët gregoriane…");
+      Promise.all([loadCatalog(), loadGregorian(true)]).then(([, gr]) => {
+        if (!catalog.some((v) => v.l === "gr") && gr.length) catalog = catalog.concat(enrich(gr));
+        if (token !== selection || state.mode !== mode || queue || suspended || userPaused) return;
+        if (!catalog.some((v) => v.l === "gr" && !bad.has(v.id))) {
+          emit("Këngët gregoriane nuk u ngarkuan. Preke sërish butonin për të riprovuar.");
+          return;
+        }
+        if (ready) {
+          if (state.video?.l !== "gr") { try { player.unMute(); } catch (_) { /* */ } playVideo(nextVideo()); }
+        } else loadApi();
+      });
+      return;
+    }
     if (ready) { try { player.unMute(); } catch (e) { /* */ } playVideo(nextVideo()); }
     else loadApi();
     emit();
   }
 
-  function renderSrc() {
-    const names = state.mode === "mix" ? Object.values(STATIONS) : [STATIONS[state.mode]];
-    $("musicSrc").innerHTML = names.map((st) => st.channel ? `<a href="https://www.youtube.com/channel/${st.channel}" target="_blank" rel="noopener">${st.name}</a>` : `<span>${st.name}</span>`).join(" · ");
+  // Videoja mbetet në të njëjtin element, që kënga të mos rinisë pas hapjes/mbylljes.
+  // Vetëm trupi poshtë saj lëviz; slot-i i videos nuk është pjesë e atij scroll-i.
+  function placeVideo() {
+    const panel = $("musicSheet"), disc = $("musicDisc"), slot = panel?.querySelector(".music-video-slot");
+    if (!slot || !disc || panel.hidden) return;
+    const {left, top, width, height} = slot.getBoundingClientRect();
+    if (!width || !height) return;
+    const vals = {x: left, y: top, w: width, h: height};
+    for (const [k, v] of Object.entries(vals)) disc.style.setProperty("--music-" + k, v + "px");
+  }
+  function openSheet() {
+    $("musicSheet").hidden = false;
+    placeVideo();
+    const d = $("musicDisc"); d.classList.add("big"); d.setAttribute("aria-expanded", "true");
+    loadApi(); emit();
+  }
+  function closeSheet() {
+    $("musicSheet").hidden = true;
+    const d = $("musicDisc"); d.classList.remove("big"); d.setAttribute("aria-expanded", "false");
   }
 
-  function openSheet() { $("musicSheet").hidden = false; $("musicDisc").classList.add("big"); loadApi(); emit(); }
-  function closeSheet() { $("musicSheet").hidden = true; $("musicDisc").classList.remove("big"); }
-
   function init() {
-    renderSrc();
     document.querySelectorAll("#musicSheet [data-lang]").forEach((b) => {
       b.setAttribute("aria-checked", String(b.dataset.lang === state.mode));
-      b.addEventListener("click", (e) => { e.stopPropagation(); setMode(b.dataset.lang); });
     });
     $("musicPlay").addEventListener("click", toggle);
     $("musicNext").addEventListener("click", next);
     $("musicDisc").addEventListener("click", () => ($("musicSheet").hidden ? openSheet() : closeSheet()));
     $("musicSheet").addEventListener("click", (e) => {
+      const station = e.target.closest("button[data-lang]");
+      if (station) { e.stopPropagation(); setMode(station.dataset.lang); return; }
       if (e.target.id === "musicSheet" || e.target.closest('[data-act="close"]')) closeSheet();
+    });
+    const card = $("musicSheet").querySelector(".music-card");
+    if (card && window.ResizeObserver) new ResizeObserver(placeVideo).observe(card);
+    window.addEventListener("resize", placeVideo);
+    window.visualViewport?.addEventListener("resize", placeVideo);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !$("musicSheet").hidden) closeSheet();
     });
     if ("mediaSession" in navigator) {
       try {

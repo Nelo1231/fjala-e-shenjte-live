@@ -40,7 +40,7 @@ html.rr .rr-isl-ruler { position: absolute; left: 0; top: 0; visibility: hidden;
 /* Kreu: skedat e furnizimit brenda ishullit, me kapsulë të artë që rrjedh nga njëra te tjetra */
 html.rr .rr-isl-tabs { position: absolute; inset: 0; z-index: 2; display: flex; padding: 0 41px; opacity: 0; pointer-events: none; transition: opacity .2s; }
 html.rr .rr-isl.on.tabs .rr-isl-tabs { opacity: 1; }
-html.rr .rr-isl.on.tabs:not(.dim) .rr-isl-tabs { pointer-events: auto; }
+html.rr .rr-isl.on.tabs:not(.dim) .rr-isl-tab { pointer-events: auto; }
 html.rr .rr-isl-tab { position: relative; z-index: 1; flex: 1 1 0; min-width: 0; height: 38px; margin: 0; padding: 0 2px; border: 0; background: none; cursor: pointer;
   font: 650 14px/1 var(--font-ui, system-ui), sans-serif; letter-spacing: .01em; color: rgba(255, 246, 236, .66); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   transition: color .25s; -webkit-tap-highlight-color: transparent; }
@@ -100,6 +100,9 @@ html.rr .app { overflow-x: clip; }
     top: calc(var(--safe-t, 0px) + 18px) !important; bottom: auto !important; left: calc(var(--rr-isl-l, 12px) + 3px) !important; right: auto !important;
     width: 32px !important; height: 32px !important; border-width: 3px !important; transform: none !important;
     box-shadow: 0 0 0 1px rgba(241, 204, 114, .34) !important; transition: opacity .18s, box-shadow .3s !important; }
+  /* I njëjti buton real në të gjitha faqet: rrotullimi dhe videoja e brendshme nuk marrin prekjen. */
+  html.rr.rr-isl-dock:not(.rr-isl-dim) body #musicDisc.disc:not(.big) { touch-action: manipulation; }
+  html.rr.rr-isl-dock body #musicDisc.disc:not(.big) .disc-inner { pointer-events: none; }
   html.rr.rr-isl-dock.rr-isl-dim body #musicDisc.disc:not(.big), html.rr:not(.rr-isl-dock) body #musicDisc.disc:not(.big) { opacity: 0 !important; pointer-events: none !important; }
   html.rr.rr-isl-dock body #musicDisc.disc.radio:not(.big) { box-shadow: 0 0 0 1.5px rgba(255, 69, 58, .8) !important; }
   /* Profili s'ka kokë: përmbajtja nis poshtë ishullit (asnjë buton nën të) */
@@ -128,7 +131,8 @@ html.rr .app:not(.flex-mode) .nav.rr-touch::after { opacity: 1; transition-durat
 /* fleta që po mbyllet: kopje pa prekje që tkurret drejt ishullit (ose diskut) */
 html.rr .sheet.rr-ghost { pointer-events: none !important; }
 /* «Kthehu» gjithmonë në cepin lart majtas dhe gjithmonë i dukshëm (edhe kur ishulli zbehet gjatë lëvizjes) */
-html.rr .rr-isl-bw { position: fixed; z-index: 46; top: calc(var(--safe-t, 0px) + 15px); left: 12px; right: auto; transform: none !important; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .42)); }
+/* Mbështjellësja nuk merr prekje; vetëm butoni i dukshëm «Kthehu». */
+html.rr .rr-isl-bw { position: fixed; z-index: 46; pointer-events: none; top: calc(var(--safe-t, 0px) + 15px); left: 12px; right: auto; transform: none !important; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, .42)); }
 html.rr .rr-isl-bw .rr-isl-back { background: linear-gradient(180deg, #261a16 0%, #100a09 52%, #080505 100%); box-shadow: inset 0 0 0 1px rgba(241, 204, 114, .24); }
 html.rr .rr-isl-neck { display: none !important; }
 html.rr.rr-hasback .rr-isl-back { opacity: 1 !important; visibility: visible; transform: none !important; pointer-events: auto; }

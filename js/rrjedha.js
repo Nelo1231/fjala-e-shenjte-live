@@ -817,24 +817,17 @@
     h.addEventListener("pointercancel", up);
   }
 
-  /* ---------- fletët (.sheet) dalin nga ishulli dhe kthehen në të; luajtësi i muzikës rrjedh nga disku ----------
-     Fletët hapen e mbyllen kudo me «hidden» (ose shtohen e hiqen te body): këtu vetëm shihen, pa prekur thirrjet.
-     Mbyllja: fleta e vërtetë mbyllet menjëherë; një kopje pa prekje tkurret drejt burimit dhe tretet.
-     Disku: rrjedh nga vendi i vet (kapaku i ishullit, ose cepi pa ishull) deri te vendi i videos dhe kthehet atje;
-     vetëm shkallëzim i njëtrajtshëm dhe prerje (rreth → drejtkëndësh), që videoja të mos deformohet kurrë. */
+  /* ---------- Fletët dalin nga ishulli dhe kthehen në të. Paneli i muzikës rri fiks. ---------- */
   (() => {
     const live = new Map();                                    // fleta e hapur → { card, top, m, on }
-    const discEl = () => D.getElementById("musicDisc");
     const cardOf = (sh) => sh.querySelector(".sheet-card, .vp-card");
-    const isSheet = (n) => n.nodeType === 1 && n.classList.contains("sheet") && !n.classList.contains("rr-ghost");
+    const isSheet = (n) => n.nodeType === 1 && n.classList.contains("sheet") && n.id !== "musicSheet" && !n.classList.contains("rr-ghost");
     const isOpen = (sh) => isSheet(sh) && !sh.hidden && sh.isConnected && !!cardOf(sh);
     const mid = (b) => ({ x: b.x + b.w / 2, y: b.y + b.h / 2 });
     const look = (S) => [{ transform: `scale(${r4(S.s.x)})` }, { opacity: r4(clamp(S.o.x, 0, 1)) }];
-    let dockC = null;                                          // qendra e diskut në vendin e vet (matja e fundit)
-    // burimi: disku për luajtësin e muzikës, ishulli për të tjerat; pa ishull: vetë karta
     function aim(sh, card) {
       const r = card.getBoundingClientRect(), I = Isl.box();
-      const O = sh.id === "musicSheet" && dockC ? dockC : I && I.w > 20 ? mid(I) : { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+      const O = I && I.w > 20 ? mid(I) : { x: r.left + r.width / 2, y: r.top + r.height / 2 };
       card.style.transformOrigin = `${r1(O.x - r.left)}px ${r1(O.y - r.top)}px`;
     }
     function enter(sh) {
@@ -843,7 +836,6 @@
       st.on = () => { st.top = card.scrollTop; };
       live.set(sh, st);
       card.addEventListener("scroll", st.on, { passive: true });
-      if (sh.id === "musicSheet") Disc.back();
       if (still() || lite()) return;
       aim(sh, card);
       const m = (st.m = play([card, sh], { s: sp(.82, 1, 300, .6), o: sp(0, 1, 600, 1, 0, 2e-3) }, look, { fill: "none" }));
@@ -869,52 +861,7 @@
       m.done.then(end, end); setTimeout(end, 900);
     }
 
-    const Disc = (() => {
-      let m = null, F = null, L = null, rad = 14, hold = false;
-      const box = (b) => ({ x: b.left, y: b.top, w: b.width, h: b.height });
-      // ecuria p: 0 = disku në vendin e vet, 1 = videoja në vend; elementi mbetet «big» gjatë gjithë lëvizjes
-      const frames = (S) => {
-        const p = S.p.x, a = mid(F), b = mid(L);
-        const h = Math.max(2, F.h + (L.h - F.h) * p), w = F.w + (L.w - F.w) * p, s = h / L.h;
-        const ix = Math.max(0, (L.w - w / s) / 2), cr = (F.h / 2 + (rad - F.h / 2) * clamp(p, 0, 1)) / s;
-        return [{ transform: `translate(${r1((a.x - b.x) * (1 - p))}px,${r1((a.y - b.y) * (1 - p))}px) scale(${r4(s)})`, clipPath: `inset(0 ${r1(ix)}px round ${r1(cr)}px)` }];
-      };
-      function go(d, to) {
-        const S0 = m ? seek(m) : null;
-        cancel(m);
-        hold = !to;
-        const mm = (m = play([d], { p: sp(S0 ? S0.p.x : 1 - to, to, to ? 300 : 420, to ? .74 : 1, S0 ? S0.p.v : 0, 2e-3) }, frames, { fill: to ? "none" : "forwards" }));
-        mm.done.then((ok) => {
-          if (!ok || m !== mm) return;
-          m = null;
-          if (hold) { hold = false; quiet(() => d.classList.remove("big")); }
-          cancel(mm);
-        });
-      }
-      // klasa «big» u shtua (hapje) ose u hoq (mbyllje); old = klasa para ndryshimit
-      function change(old) {
-        const d = discEl(); if (!d) return;
-        const big = d.classList.contains("big"), was = /(^|\s)big(\s|$)/.test(old);
-        if (big === was) return;
-        let A, B;                                              // të dy vendet: klasa hiqet e vihet për një matje (pa vizatim ndërmjet)
-        quiet(() => {
-          d.classList.remove("big"); A = box(d.getBoundingClientRect()); if (+getComputedStyle(d).opacity < .5) A.w = 0;
-          d.classList.add("big"); B = box(d.getBoundingClientRect()); rad = parseFloat(getComputedStyle(d).borderTopLeftRadius) || 14;
-        });
-        const vis = A.w > 4 && B.w > 4 && !(R.classList.contains("rr-isl-dock") && R.classList.contains("rr-isl-dim"));
-        dockC = vis ? mid(A) : null;
-        if (!vis || still() || lite()) { cancel(m); m = null; hold = false; if (!big) quiet(() => d.classList.remove("big")); return; }
-        F = A; L = B;
-        go(d, big ? 1 : 0);
-      }
-      // fleta e muzikës u rihap ndërsa disku po kthehej: rikthehet te videoja nga aty ku është
-      const back = () => { const d = discEl(); if (d && hold && F && L) go(d, 1); };
-      return { change, back };
-    })();
-
     function handle(recs) {
-      const d = discEl();
-      for (const r of recs) if (r.target === d && r.attributeName === "class") { Disc.change(r.oldValue || ""); break; }   // disku para fletës
       for (const r of recs) {
         if (r.type === "childList") {
           r.addedNodes.forEach((n) => { if (isSheet(n)) { watch(n); if (isOpen(n)) enter(n); } });
@@ -925,17 +872,10 @@
       }
     }
     const mo = new MutationObserver(handle);
-    // ndryshimet tona të klasës së diskut (për matje) nuk janë ngjarje; gjithçka tjetër përpunohet menjëherë
-    function quiet(fn) {
-      fn();
-      const d = discEl(), rest = mo.takeRecords().filter((r) => !(r.target === d && r.attributeName === "class"));
-      if (rest.length) handle(rest);
-    }
     const watched = new WeakSet();
     function watch(sh) { if (!watched.has(sh)) { watched.add(sh); mo.observe(sh, { attributes: true, attributeFilter: ["hidden"] }); } }
     mo.observe(D.body, { childList: true });
-    D.querySelectorAll("body > .sheet").forEach(watch);
-    const d0 = discEl(); if (d0) mo.observe(d0, { attributes: true, attributeFilter: ["class"], attributeOldValue: true });
+    D.querySelectorAll("body > .sheet").forEach((sh) => { if (isSheet(sh)) watch(sh); });
   })();
 
   window.RR = { isl: Isl, lift, reveal, back, land, after, ready: () => readyP || Promise.resolve(), pour, subs, out, grab, buzz, Spring, play, seek };

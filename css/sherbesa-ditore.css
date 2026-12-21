@@ -27,7 +27,7 @@
 @media (prefers-color-scheme:dark) {
   :root:not([data-theme="light"]) .sd-sheet .sd-mark {filter:brightness(0) saturate(100%) invert(72%) sepia(63%) saturate(1237%) hue-rotate(308deg)}
 }
-.sd-sheet .sd-mark.sd-end {transform:rotate(180deg);margin:.9rem 0 0}
+.sd-sheet .sd-mark.sd-end {margin:.9rem 0 0}
 .sd-sheet .sd-head {text-align:center;padding:0 0 1rem;margin:0 0 1.1rem;border-bottom:1px solid var(--sd-line)}
 .sd-sheet .sd-title,.sd-sheet .sd-section,.sd-sheet .sd-sub {font-family:inherit;color:var(--sd-red);text-align:center;line-height:1.22;margin:1.18em 0 .38em}
 .sd-sheet .sd-title {font-size:clamp(1.35rem,5vw,2.12rem);margin:.2em 0 .35em}
