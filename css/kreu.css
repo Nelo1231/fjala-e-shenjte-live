@@ -164,3 +164,6 @@ html:not(#x) body .nreel .nr-ctl > .nr-pp { display: none !important; }
 @media (max-width: 340px), (max-height: 520px) and (max-width: 639px) {
   html:not(#x) .app:not(.flex-mode)[data-view="feed"] .feed-wrap .reel-rail { bottom: calc(var(--safe-b) + 65px) !important; }
 }
+
+/* Vetëm titujt e lajmeve në Kreu; hyrjet dhe skedat e tjera nuk preken. */
+.feed-wrap.kr-news:not(.kr-vids, .kr-reels) > .nfeed .nreel .nr-body > .nr-t { text-align: center; }
