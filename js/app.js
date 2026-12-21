@@ -18788,6 +18788,11 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   // faqet kryesore (shiriti i poshtëm): një «Mbrapa» nuk bën asgjë, i dyti brenda 2 s del nga aplikacioni
   let backAt = 0, backTab = "";
   const backMain = (h) => h === "#/" || /^#\/(lexo|shpirti|kisha|profili)$/.test(h) || /^#\/kreu\/[^/]+$/.test(h);
+  // dalja me dy «Mbrapa» = mbyllje e plotë: kur aplikacioni rikthehet, nis nga e para (si skedë e re)
+  const fsFresh = () => { let t = 0; try { t = +localStorage.getItem("fsExitAt") || 0; localStorage.removeItem("fsExitAt"); } catch (_) {} if (t) location.replace(location.pathname + location.search + "#/"); };
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") fsFresh(); });
+  window.addEventListener("pageshow", (e) => { if (e.persisted) fsFresh(); });
+  try { localStorage.removeItem("fsExitAt"); } catch (_) {}
   window.FSBack = () => {
     try {
       const st = history.state || {};
@@ -18803,7 +18808,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       const here = navNorm(location.hash).split("?")[0];
       if (backMain(here)) {
         const now = Date.now();
-        if (now - backAt < 2000 && backTab === here) { backAt = 0; return "exit"; }
+        if (now - backAt < 2000 && backTab === here) { backAt = 0; try { localStorage.setItem("fsExitAt", String(now)); } catch (_) {} return "exit"; }
         backAt = now; backTab = here; toast("Shtyp sërish «Mbrapa» për të dalë");
         return "ok";
       }
@@ -21580,8 +21585,9 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       const P = cur(), y = P.scrollTop, atTop = y < 40, R = P.getBoundingClientRect();
       box.style.setProperty("--pf-l", Math.round(R.left + 10) + "px");       // ngjitur me faqen që lexon (edhe kur ka shirit anësor)
       box.style.setProperty("--pf-w", Math.round(R.width - 20) + "px");
-      box.classList.toggle("show-find", !off() && (scrolling || atTop || !bar.hidden));
-      box.classList.toggle("show-top", !off() && scrolling && y > 320);
+      const atEnd = P.scrollHeight - y - P.clientHeight < 150;   // në fund: asgjë mbi rreshtin e fundit
+      box.classList.toggle("show-find", !off() && (atTop || !bar.hidden || (scrolling && !atEnd)));
+      box.classList.toggle("show-top", !off() && scrolling && y > 320 && !atEnd);
     };
     // kur lëviz faqen me shiritin hapur, shiriti fshihet (kërkimi/filtri mbetet; lupa e rihap)
     let quiet = 0, y0 = null;
