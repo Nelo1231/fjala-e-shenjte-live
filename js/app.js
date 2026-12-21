@@ -17903,6 +17903,13 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       return refs.length === b.refs.length ? b : { ...b, refs };
     });
   }
+  const DATED_OPTIONAL = /^(?:\(Tjetër\)|Tjetër(?:\s*\(opsionale?\))?)$/iu;
+  function datedSheepClose(b) {
+    if (b.kind !== "hymn" || !/^Shqerra jote\b/iu.test(b.text.trim())) return b;
+    const text = b.text.replace(/,?\s+(?:(?:edhe|dhe)\s+)?shpëtoji\s+shpirtrat\s+tanë(?:\s+prej vdekjes)?[.!]?\s*$/iu,
+      " dhe shpëtoi shpirtrat tanë.");
+    return text === b.text ? b : { ...b, text };
+  }
   function datedFoldPlan(blocks, matins) {
     const heading = (b) => b.kind === "heading";
     const out = [];
@@ -17915,6 +17922,16 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       }
       const x = blocks[i], t = x.text;
       if (!/^(heading|sub)$/.test(x.kind)) continue;
+      if (DATED_OPTIONAL.test(t.trim())) {
+        // A given alternate owns its tone/model and the following hymn, not the doxology or main hymn after it.
+        let k = i + 1;
+        while (k < blocks.length && blocks[k].kind === "tone") k++;
+        if (blocks[k]?.kind === "hymn") {
+          out.push({ i, end: k + 1, name: "(Tjetër)", optional: true });
+          i = k;
+        }
+        continue;
+      }
       let end = blocks.findIndex((b, k) => k > i && heading(b));
       if (end < 0) end = blocks.length;
       let name = t;
@@ -17945,7 +17962,10 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     for (let i = 0; i < blocks.length; i++) {
       const g = groups.get(i);
       if (!g) { html += draw(blocks[i]); continue; }
-      html += `<details class="psg sd-fold"><summary><span class="psg-ic">${icon("book")}</span><span class="psg-t"><b>${escO(g.name)}</b></span><span class="psg-go">Shfaq</span></summary><div class="psg-body">${blocks.slice(i + (g.keepStart ? 0 : 1), g.end).map(draw).join("")}</div></details>`;
+      const summary = g.optional
+        ? `<span class="psg-t"><b>${escO(g.name)}</b></span><span aria-hidden="true">⌄</span>`
+        : `<span class="psg-ic">${icon("book")}</span><span class="psg-t"><b>${escO(g.name)}</b></span><span class="psg-go">Shfaq</span>`;
+      html += `<details class="psg sd-fold${g.optional ? " sd-alternate" : ""}"><summary>${summary}</summary><div class="psg-body">${blocks.slice(i + (g.keepStart ? 0 : 1), g.end).map(draw).join("")}</div></details>`;
       i = g.end - 1;
     }
     return html;
@@ -18005,7 +18025,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const endMark = exact ? datedServiceArt("fund", true) : mark(" sd-end");
     const fmt = (s) => escO(s).replace(/\((dyzet|dy|tri|tre|\d+)\s*her[ëe]\s*\.?\s*\)/gi, (_, n) =>
       `<em class="sd-note">(${({dy: 2, tri: 3, tre: 3, dyzet: 40})[n.toLowerCase()] || n} herë)</em>`);
-    const blocks = datedPraiseRefs(datedDoxLayout(datedReadingRefs(datedPolieleLayout(datedServiceLayout(doc.blocks, matins)))));
+    const blocks = datedPraiseRefs(datedDoxLayout(datedReadingRefs(datedPolieleLayout(datedServiceLayout(doc.blocks.map(datedSheepClose), matins)))));
     const draw = (b) => {
       if (b.kind === "heading") return `<h3 class="sd-section${b.text === "Ndenjësoret" ? " sd-seats" : ""}">${escO(b.text)}</h3>`;
       if (b.kind === "sub") return `<h4 class="sd-sub${/^Pas stihologjisë së /u.test(b.text) ? " sd-seat" : ""}">${escO(b.text)}</h4>`;
