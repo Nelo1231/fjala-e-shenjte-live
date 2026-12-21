@@ -17869,7 +17869,301 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       p.classList.remove("sd-el-par");
     }
   }
+  // Titujt liturgjikë shqip/greqisht; format standard të rubrikave bizantine.
+  const SD_EL_HEADINGS = {
+    "mbremesore e madhe": "Μέγας Ἑσπερινός",
+    "mbremesore e madhe me liti": "Μέγας Ἑσπερινὸς μετὰ Λιτῆς",
+    "mbremesore e perditshme": "Καθημερινὸς Ἑσπερινός",
+    "mbremesorja e madhe dhe liturgjia e shen vasilit te madh": "Μέγας Ἑσπερινὸς καὶ Θεία Λειτουργία τοῦ Μεγάλου Βασιλείου",
+    "mengjesore e perditshme": "Καθημερινὸς Ὄρθρος",
+    "mengjesore e se dieles": "Ὄρθρος Κυριακῆς",
+    "mengjesore kremtuese": "Ἑόρτιος Ὄρθρος",
+    "mengjesorja e krishtlindjes": "Ὄρθρος τῶν Χριστουγέννων",
+    "oret e medha te krishtlindjes": "Μεγάλαι Ὧραι τῶν Χριστουγέννων",
+    "anafora": "Ἀναφορά",
+    "bekimi i pese bukeve": "Ἀρτοκλασία",
+    "bekimtoret ngjallesore": "Ἀναστάσιμα Εὐλογητάρια",
+    "burimet": "Πηγές",
+    "dhoksologjia e madhe": "Μεγάλη Δοξολογία",
+    "dhoksologjia e vogel": "Μικρὰ Δοξολογία",
+    "degjimi": "Ὑπακοή",
+    "dergimesoret": "Ἐξαποστειλάρια",
+    "dergimesorja": "Ἐξαποστειλάριον",
+    "fillimi": "Ἔναρξις",
+    "gjashte psalmet": "Ἑξάψαλμος",
+    "himni kerubik": "Χερουβικὸς Ὕμνος",
+    "kanonet e krishtlindjes": "Κανόνες τῶν Χριστουγέννων",
+    "kanoni": "Κανών",
+    "kungimi": "Θεία Κοινωνία",
+    "lavderimet": "Αἶνοι",
+    "leximet biblike": "Ἁγιογραφικὰ Ἀναγνώσματα",
+    "litani e vogel": "Μικρὰ Συναπτή",
+    "litia": "Λιτή",
+    "liturgjia e shen vasilit te madh": "Θεία Λειτουργία τοῦ Μεγάλου Βασιλείου",
+    "lutja e gjere": "Ἐκτενὴς Δέησις",
+    "lutja para kungimit": "Εὐχὴ πρὸ τῆς Θείας Μεταλήψεως",
+    "lutjet per katikumenet": "Εὐχαὶ τῶν Κατηχουμένων",
+    "madherimet": "Μεγαλυνάρια",
+    "madherimet e hyjlindeses": "Μεγαλυνάρια τῆς Θεοτόκου",
+    "ndenjesoret": "Καθίσματα",
+    "ndenjesorja e pare": "Πρῶτον Κάθισμα",
+    "ndenjesorja e dyte": "Δεύτερον Κάθισμα",
+    "ndenjesorja e trete": "Τρίτον Κάθισμα",
+    "pas stihologjise se pare": "Μετὰ τὴν Α΄ Στιχολογίαν",
+    "pas stihologjise se dyte": "Μετὰ τὴν Β΄ Στιχολογίαν",
+    "pas stihologjise se trete": "Μετὰ τὴν Γ΄ Στιχολογίαν",
+    "ora e pare": "Ὥρα Πρώτη",
+    "ora e trete": "Ὥρα Τρίτη",
+    "ora e gjashte": "Ὥρα Ἕκτη",
+    "ora e nente": "Ὥρα Ἐνάτη",
+    "paqesoret": "Εἰρηνικά",
+    "paravargu": "Προκείμενον",
+    "paravargu i shenjtit": "Προκείμενον τοῦ Ἁγίου",
+    "pasvargjet": "Ἀπόστιχα",
+    "perendi eshte zoti": "Θεὸς Κύριος",
+    "plotesoret": "Πληρωτικά",
+    "polielet": "Πολυέλεος",
+    "perleshimi": "Ἀπόλυσις",
+    "perleshoret": "Ἀπολυτίκια",
+    "perleshorja": "Ἀπολυτίκιον",
+    "shkallesat": "Ἀναβαθμοί",
+    "shkurtoret": "Κοντάκια",
+    "shkurtorja": "Κοντάκιον",
+    "shtepia": "Οἶκος",
+    "shtepite": "Οἶκοι",
+    "sinaksari": "Συναξάριον",
+    "thirrtoret": "Κύριε ἐκέκραξα",
+    "trishenjti": "Τρισάγιον",
+    "tropari ngjallesor": "Ἀναστάσιμον Τροπάριον",
+    "ungjilli i mengjesores": "Εὐαγγέλιον τοῦ Ὄρθρου",
+    "ungjilli mengjesor": "Ἑωθινὸν Εὐαγγέλιον",
+    "vargezimet e lavderimeve": "Στιχηρὰ τῶν Αἴνων",
+    "zbritesoret": "Καταβασίαι",
+    "zbritesoret dyshe": "Διπλαῖ Καταβασίαι",
+    "zbritesoret e kenges ix": "Καταβασίαι τῆς Θ΄ ᾨδῆς",
+    "zbritesorja e kenges ix": "Καταβασία τῆς Θ΄ ᾨδῆς",
+    "zbritesorja ix": "Καταβασία τῆς Θ΄ ᾨδῆς",
+    "zbritesorja": "Καταβασία",
+    "a": "Α΄",
+    "b": "Β΄",
+    "apostulli": "Ἀπόστολος",
+    "e deshmoreve (nga kremtorja)": "Τῶν Μαρτύρων (ἐκ τοῦ Μηναίου)",
+    "falenderimi pas kungimit": "Εὐχαριστία μετὰ τὴν Θείαν Μετάληψιν",
+    "fjalet e urta dhe urtesia e solomonit": "Παροιμίαι καὶ Σοφία Σολομῶντος",
+    "himni trishenjtor": "Τρισάγιος Ὕμνος",
+    "hyrja": "Εἴσοδος",
+    "hyrja e madhe": "Μεγάλη Εἴσοδος",
+    "hyrja me ungjillin": "Εἴσοδος μετὰ τοῦ Εὐαγγελίου",
+    "kanoni a · peze": "Κανὼν Α΄ · Πεζός",
+    "kanoni b · jamvik": "Κανὼν Β΄ · Ἰαμβικός",
+    "kanoni a · peze · i shen kozmait": "Κανὼν Α΄ · Πεζός · τοῦ Ἁγίου Κοσμᾶ",
+    "kanoni b · jamvik · i shen joanit te damaskut": "Κανὼν Β΄ · Ἰαμβικός · τοῦ Ἁγίου Ἰωάννου τοῦ Δαμασκηνοῦ",
+    "kungatorja": "Κοινωνικόν",
+    "lexim nga profecia e isaias": "Προφητείας Ἡσαΐου τὸ Ἀνάγνωσμα",
+    "lexim nga profecia e jeremias": "Προφητείας Ἰερεμίου τὸ Ἀνάγνωσμα",
+    "lexim nga profecia e mikeas": "Προφητείας Μιχαίου τὸ Ἀνάγνωσμα",
+    "psalmi nistor": "Προοιμιακὸς Ψαλμός",
+    "perleshimi i vogel": "Μικρὰ Ἀπόλυσις",
+    "simboli i besimit": "Σύμβολον τῆς Πίστεως",
+    "stasa e pare e kathizmes i": "Πρώτη Στάσις τοῦ Α΄ Καθίσματος",
+    "stihologjia": "Στιχολογία",
+    "stihologjia e lavderimeve": "Στιχολογία τῶν Αἴνων",
+    "tjeter (nga kremtorja)": "Ἕτερον (ἐκ τοῦ Μηναίου)",
+    "tjeter (opsionale)": "Ἕτερον",
+    "(tjeter)": "(Ἕτερον)",
+    "tjeter": "Ἕτερον",
+    "tropari i dyte": "Δεύτερον Τροπάριον",
+    "tropari i pare": "Πρῶτον Τροπάριον",
+    "ungjilli": "Εὐαγγέλιον",
+    "ungjilli sipas llukait": "Τὸ κατὰ Λουκᾶν Εὐαγγέλιον",
+    "ungjilli sipas mattheut": "Τὸ κατὰ Ματθαῖον Εὐαγγέλιον",
+    "vargezimet e thirrtoreve": "Στιχηρὰ τοῦ Κύριε ἐκέκραξα",
+    "vargezimet e vetemelodishme": "Στιχηρὰ Ἰδιόμελα",
+    "sherbesa perandorake": "Βασιλικὴ Ἀκολουθία",
+    "shfaq": "Ἐμφάνιση",
+    "fshih": "Ἀπόκρυψη",
+    "rendi vendor": "Τοπικὴ Τάξις",
+    "rendi i zgjeruar · variant opsional": "Ἐκτενὴς Τάξις · Προαιρετική",
+    "mbremesore me liti · variant opsional": "Ἑσπερινὸς μετὰ Λιτῆς · Προαιρετικός",
+    "3 lexime · rendi vendor": "3 ἀναγνώσματα · Τοπικὴ Τάξις",
+    "8 lexime · variant opsional": "8 ἀναγνώσματα · Προαιρετικά",
+    "akrostiku (perkthim)": "Ἀκροστιχίς (μετάφρασις)",
+    "anestis ek nekron": "Ἀνέστης ἐκ νεκρῶν",
+    "angjelike dhinamis": "Ἀγγελικαὶ Δυνάμεις",
+    "apostoli ek peraton": "Ἀπόστολοι ἐκ περάτων",
+    "avlon pimenikon": "Αὐλῶν ποιμενικῶν",
+    "e angjelike": "Αἱ ἀγγελικαί",
+    "e anisise": "Τῆς Ἁγίας Ἀνυσίας",
+    "e hyjlindeses": "Τῆς Θεοτόκου",
+    "e hyjprinderve": "Τῶν Θεοπατόρων",
+    "e kanonit i": "Τοῦ Α΄ Κανόνος",
+    "e kanonit ii": "Τοῦ Β΄ Κανόνος",
+    "e kasianise": "Τῆς Κασσιανῆς",
+    "e melanise": "Τῆς Ἁγίας Μελανίας",
+    "e parakremtes": "Τῶν Προεορτίων",
+    "e rrethprerjes": "Τῆς Περιτομῆς",
+    "e shen stefanit": "Τοῦ Ἁγίου Στεφάνου",
+    "e shen vasilit": "Τοῦ Μεγάλου Βασιλείου",
+    "e deshmores": "Τῆς Μάρτυρος",
+    "e deshmoreve": "Τῶν Μαρτύρων",
+    "e foshnjave": "Τῶν Νηπίων",
+    "e oshenares melania": "Τῆς Ὁσίας Μελανίας",
+    "e oshenarit": "Τοῦ Ὁσίου",
+    "e shenjtit": "Τοῦ Ἁγίου",
+    "e shenjtores": "Τῆς Ἁγίας",
+    "e se dieles pas krishtlindjes": "Τῆς Κυριακῆς μετὰ τὴν Χριστοῦ Γέννησιν",
+    "e se kremtes": "Τῆς Ἑορτῆς",
+    "e vetemelodishme": "Ἰδιόμελον",
+    "edhokas simiosin": "Ἔδωκας σημείωσιν",
+    "en si pater akrivos": "Ἐν σοὶ Πάτερ ἀκριβῶς",
+    "epefanis simeron": "Ἐπεφάνης σήμερον",
+    "episkepsato imas": "Ἐπεσκέψατο ἡμᾶς",
+    "fos analioton": "Φῶς ἀναλλοίωτον",
+    "gjinekes akutisthite": "Γυναῖκες ἀκουτίσθητε",
+    "hyjlindesore": "Θεοτοκία",
+    "hyjlindesorja": "Θεοτοκίον",
+    "hyjlindesorja dogmatike": "Δογματικὸν Θεοτοκίον",
+    "heris askitikon": "Χαίροις ἀσκητικῶν",
+    "kheris askitikon": "Χαίροις ἀσκητικῶν",
+    "i anatolit": "Ἀνατολίου",
+    "i gjermanoit": "Γερμανοῦ",
+    "i joan murgut": "Ἰωάννου Μοναχοῦ",
+    "i parthenos": "Ἡ Παρθένος",
+    "i parthenos simeron": "Ἡ Παρθένος σήμερον",
+    "i te njejtit": "Τοῦ αὐτοῦ",
+    "i vetemelodishem": "Ἰδιόμελον",
+    "ikos tu efratha": "Οἶκος τοῦ Ἐφραθᾶ",
+    "irmosi": "Εἱρμός",
+    "kateplagji josif": "Κατεπλάγη Ἰωσήφ",
+    "kur lexohet stasa": "Ὅταν ἀναγινώσκεται ἡ Στάσις",
+    "lexim prej letres se pavlit drejtuar galatianeve.": "Πρὸς Γαλάτας Ἐπιστολῆς Παύλου τὸ Ἀνάγνωσμα.",
+    "lexim prej letres se pavlit drejtuar hebrenjve.": "Πρὸς Ἑβραίους Ἐπιστολῆς Παύλου τὸ Ἀνάγνωσμα.",
+    "menjehere pas saj fillon liturgjia hyjnore.": "Εὐθὺς μετὰ ταύτην ἄρχεται ἡ Θεία Λειτουργία.",
+    "ngjallesore": "Ἀναστάσιμα",
+    "o efshimon josif": "Ὁ εὐσχήμων Ἰωσήφ",
+    "o ex ipsistu klithis": "Ὁ ἐξ ὑψίστου κληθείς",
+    "o ipsothis en to stavro": "Ὁ ὑψωθεὶς ἐν τῷ Σταυρῷ",
+    "o tu paradoksu": "Ὢ τοῦ παραδόξου",
+    "olin apothemeni": "Ὅλην ἀποθέμενοι",
+    "os gjeneon en martisi": "Ὡς γενναῖον ἐν Μάρτυσιν",
+    "os gjeneon en martisin": "Ὡς γενναῖον ἐν Μάρτυσιν",
+    "panefimi martires": "Πανεύφημοι Μάρτυρες",
+    "perseri e parakremtes": "Πάλιν τῶν Προεορτίων",
+    "perzgjedhje per lindjen e krishtit": "Ἐκλογὴ εἰς τὴν Χριστοῦ Γέννησιν",
+    "shen andreas.": "Ἅγιος Ἀνδρέας.",
+    "ta ano ziton": "Τὰ ἄνω ζητῶν",
+    "tahi prokatalave": "Ταχὺ προκατάλαβε",
+    "ti ipermakho": "Τῇ ὑπερμάχῳ",
+    "tin iper imon": "Τὴν ὑπὲρ ἡμῶν",
+    "tin oreotita": "Τὴν ὡραιότητα",
+    "tin sofian": "Τὴν σοφίαν",
+    "tin sofian ke logon": "Τὴν σοφίαν καὶ Λόγον",
+    "tis mathites sinelthomen": "Τοῖς μαθηταῖς συνέλθωμεν",
+    "to prostahthen": "Τὸ προσταχθέν",
+    "to tafon su": "Τὸν τάφον σου",
+    "ton mathiton oronton se": "Τῶν μαθητῶν ὁρώντων σε",
+    "ton nimfona su vlepo": "Τὸν νυμφῶνά σου βλέπω",
+    "ton sinanarhon logon": "Τὸν συνάναρχον Λόγον",
+    "ton tafon su sotir": "Τὸν τάφον σου, Σωτήρ",
+    "ton tafos su sotir": "Τὸν τάφον σου, Σωτήρ",
+    "ton uranion": "Τῶν οὐρανίων",
+    "triadik": "Τριαδικόν",
+    "triimeros anestis": "Τριήμερος ἀνέστης",
+    "tu lithu sfragjisthentos": "Τοῦ λίθου σφραγισθέντος",
+    "te parakremtes": "Τῶν Προεορτίων",
+    "te rrethprerjes": "Τῆς Περιτομῆς",
+    "te shen vasilit": "Τοῦ Μεγάλου Βασιλείου",
+    "te vetemelodishme": "Ἰδιόμελα",
+    "te vetemelodishme te shen vasilit": "Ἰδιόμελα τοῦ Μεγάλου Βασιλείου",
+    "vetemelodishme": "Ἰδιόμελα",
+    "ote ek tu ksilu se nekron": "Ὅτε ἐκ τοῦ ξύλου σε νεκρόν",
+    "parakremtja e krishtlindjes": "Προεόρτια τῶν Χριστουγέννων",
+    "deshmorja juliana": "Ἡ Μάρτυς Ἰουλιανή",
+    "deshmorja anastasia": "Ἡ Μάρτυς Ἀναστασία",
+    "oshenar naumi ne oher, mrekulliberes": "Ὁ Ὅσιος Ναοὺμ τῆς Ἀχρίδος, ὁ Θαυματουργός",
+    "oshenari naumi i ohrit": "Ὁ Ὅσιος Ναοὺμ τῆς Ἀχρίδος",
+    "vigjilja e krishtlindjes": "Παραμονὴ τῶν Χριστουγέννων",
+    "deshmorja evgjenia": "Ἡ Μάρτυς Εὐγενία",
+    "sherbesa e bashkuar": "Συνδυασμένη Ἀκολουθία",
+    "lindja trupore e zotit tone jisu krisht": "Ἡ κατὰ σάρκα Γέννησις τοῦ Κυρίου ἡμῶν Ἰησοῦ Χριστοῦ",
+    "mbledhja adhuruese ne nderim te hyjlindeses se tereshenjte": "Σύναξις τῆς Ὑπεραγίας Θεοτόκου",
+    "e diela pas krishtlindjes": "Κυριακὴ μετὰ τὴν Χριστοῦ Γέννησιν",
+    "hyjprinderit dhe shen stefani": "Οἱ Θεοπάτορες καὶ ὁ Ἅγιος Στέφανος",
+    "kryedhjakon stefani, deshmori i pare": "Στέφανος ὁ Πρωτομάρτυς καὶ Ἀρχιδιάκονος",
+    "20.000 deshmoret ne nikomedi": "Οἱ Ἅγιοι 20.000 Μάρτυρες ἐν Νικομηδείᾳ",
+    "pas kremtes se krishtlindjes": "Μεθέορτα τῶν Χριστουγέννων",
+    "foshnjat e shenjta te betlehemit": "Τὰ Ἅγια Νήπια τῆς Βηθλεέμ",
+    "oshenar markeli": "Ὁ Ὅσιος Μάρκελλος",
+    "oshenare anisia dhe shenjtoret e dites": "Ἡ Ὁσιομάρτυς Ἀνυσία καὶ οἱ Ἅγιοι τῆς ἡμέρας",
+    "oshenarja anisia": "Ἡ Ὁσιομάρτυς Ἀνυσία",
+    "mbyllja e krishtlindjes": "Ἀπόδοσις τῶν Χριστουγέννων",
+    "perleshimi i se kremtes": "Ἀπόδοσις τῆς Ἑορτῆς",
+    "rrethprerja trupore e zotit jisu krisht": "Ἡ κατὰ σάρκα Περιτομὴ τοῦ Κυρίου Ἰησοῦ Χριστοῦ",
+    "shen vasili i madh": "Ὁ Ἅγιος Βασίλειος ὁ Μέγας"
+  };
+  const SD_EL_ORDER = {i:"Α΄",ii:"Β΄",iii:"Γ΄",iv:"Δ΄",v:"Ε΄",vi:"ΣΤ΄",vii:"Ζ΄",viii:"Η΄",ix:"Θ΄",x:"Ι΄",xix:"ΙΘ΄",xx:"Κ΄",1:"Α΄",2:"Β΄",3:"Γ΄"};
+  const SD_EL_HD_SELECTOR = ".sd-title, .sd-feast, .sd-section, .sd-sub, .sd-tone, .sd-fold summary .psg-t > b, .sd-kz button[data-kz-set]";
+  const sdElHeadOrig = new WeakMap();
+  function sdElHeading(text) {
+    const key = String(text).normalize("NFD").replace(/\p{M}+/gu, "").toLowerCase().trim();
+    const named = SD_EL_HEADINGS[key];
+    if (named) return named;
+    const ord = (r) => SD_EL_ORDER[r] || (/^\d+$/u.test(r) ? r : "");
+    const tone = /^ting\. (?:(terth\.) )?(i|ii|iii|iv|i rende)$/u.exec(key);
+    if (tone) return tone[2] === "i rende" ? "Ἦχος βαρύς" : "Ἦχος " + (tone[1] ? "πλ. " : "") + ord(tone[2]);
+    const section = /^(kenga|kathizma|ndarja|qendrimi|andifoni|kanoni|polieli|leximi|ngjallesore|ungjilli mengjesor ngjallesor) ([ivx]+|\d+)$/u.exec(key);
+    if (section && ord(section[2])) return ({kenga:"ᾨδὴ",kathizma:"Κάθισμα",ndarja:"Στάσις",qendrimi:"Στάσις",andifoni:"Ἀντίφωνον",kanoni:"Κανὼν",polieli:"Πολυέλεος",leximi:"Ἀνάγνωσμα",ngjallesore:"Ἀναστάσιμον","ungjilli mengjesor ngjallesor":"Ἑωθινὸν Εὐαγγέλιον"})[section[1]] + " " + ord(section[2]);
+    const psalm = /^psalmi (\d+)$/u.exec(key);
+    if (psalm) return "Ψαλμὸς " + psalm[1];
+    const ref = /^(fjalet e urta|zanafilla|gjen\.|isaia|isa\.|mikea|mik\.|dan\.|num\.|var\.|baruhu|hebrenjve|heb\.|galatianeve|mattheu|sipas mattheut|llk\.|joani) (\d.*)$/u.exec(key);
+    if (ref) {
+      const books = {"fjalet e urta":"Παροιμίαι",zanafilla:"Γένεσις","gjen.":"Γεν.","isa.":"Ἡσ.",isaia:"Ἡσαΐας",mikea:"Μιχαίας","mik.":"Μιχ.","dan.":"Δαν.","num.":"Ἀριθ.","var.":"Βαρ.",baruhu:"Βαρούχ",hebrenjve:"Πρὸς Ἑβραίους","heb.":"Ἑβρ.",galatianeve:"Πρὸς Γαλάτας",mattheu:"Κατὰ Ματθαῖον","sipas mattheut":"Κατὰ Ματθαῖον","llk.":"Κατὰ Λουκᾶν",joani:"Κατὰ Ἰωάννην"};
+      if (books[ref[1]]) return books[ref[1]] + " " + String(text).trim().slice(String(text).trim().search(/\d/u));
+    }
+    const date = /^(per )?(\d{1,2}) (dhjetor|janar)( \d{4})?$/u.exec(key);
+    if (date) return (date[1] ? "γιὰ " : "") + date[2] + (date[3] === "dhjetor" ? " Δεκεμβρίου" : " Ἰανουαρίου") + (date[4] || "");
+    if (key.includes(" · ")) {
+      const a = String(text).split(/\s+·\s+/u), b = a.map(sdElHeading);
+      if (b.every(Boolean)) return b.join(" · ");
+    }
+    if (key.includes(", ")) {
+      const i = String(text).lastIndexOf(", ");
+      const a = sdElHeading(String(text).slice(0, i)), b = sdElHeading(String(text).slice(i + 2));
+      if (a && b) return a + ", " + b;
+    }
+    return "";
+  }
+  function sdElTitles(sheet, mode) {
+    const roots = [sheet];
+    const prev = sheet.closest(".sun-body")?.previousElementSibling;
+    if (prev?.matches(".sd-variants")) roots.push(prev);
+    for (const root of roots) {
+      const selector = root === sheet ? SD_EL_HD_SELECTOR : "a";
+      root.querySelectorAll(selector).forEach((el) => {
+        let item = sdElHeadOrig.get(el);
+        if (!item) {
+          if (mode === "0") return;
+          const sq = el.textContent.trim(), gr = sdElHeading(sq);
+          if (!gr) return;
+          item = { sq, gr, html: el.innerHTML, mode: "0" };
+          sdElHeadOrig.set(el, item);
+        }
+        if (item.mode === mode) return;
+        item.mode = mode;
+        el.classList.toggle("sd-el-title-par", mode === "2");
+        if (mode === "0") { el.innerHTML = item.html; return; }
+        const part = (lang, title) => {
+          const span = document.createElement("span");
+          span.lang = lang; span.textContent = title;
+          return span;
+        };
+        if (mode === "2") el.replaceChildren(part("el", item.gr), part("sq", item.sq));
+        else el.replaceChildren(part("el", item.gr));
+      });
+    }
+  }
   function sdElRevertAll() {
+    document.querySelectorAll('.sd-sheet[data-el-done]').forEach((sh) => sdElTitles(sh, '0'));
     document.querySelectorAll(".sd-sheet p.sd-el-isgr").forEach((p) => sdElShow(p, false, false));
     document.querySelectorAll(".sd-sheet p.sd-el-par").forEach((p) => sdElPar(p, false));
   }
@@ -17879,13 +18173,14 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     sheet.querySelectorAll(".sd-el-seg button[data-el-m]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.elM === mode)));
     sheet.classList.toggle("sd-el-on", on);
     sheet.classList.toggle("sd-el-paron", par);
+    sdElTitles(sheet, mode);
     if (!par) sheet.querySelectorAll("p.sd-el-par").forEach((p) => sdElPar(p, false));
     if (mode !== "1") sheet.querySelectorAll("p.sd-el-isgr").forEach((p) => sdElShow(p, false, false));
     if (!on) return;
     const map = await sdElData(sheet.dataset.elIso || "");
     if (sdElMode() !== mode || !sheet.isConnected) return;
     sheet.querySelectorAll("p").forEach((p) => {
-      if (p.closest(".sd-head, .sd-el-seg")) { p.dataset.elK = "-"; return; }
+      if (p.closest(".sd-head, .sd-el-seg") || sdElHeadOrig.has(p)) { p.dataset.elK = "-"; return; }
       if (!p.dataset.elK) p.dataset.elK = sdElKey(sdElText(p));
       if (!map[p.dataset.elK]) return;
       if (par) sdElPar(p, true);
@@ -17902,7 +18197,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   function sdElMount(sheet) {
     if (sheet.dataset.elDone) return;
     sheet.dataset.elDone = "1";
-    if (!document.getElementById("sd-el-css")) { const l = document.createElement("link"); l.id = "sd-el-css"; l.rel = "stylesheet"; l.href = "css/sherbesa-el.css?v=5"; document.head.appendChild(l); }
+    if (!document.getElementById("sd-el-css")) { const l = document.createElement("link"); l.id = "sd-el-css"; l.rel = "stylesheet"; l.href = "css/sherbesa-el.css?v=6"; document.head.appendChild(l); }
     sheet.dataset.elIso = (/^#\/sherbesa-dites\/(\d{4}-\d{2}-\d{2})/.exec(location.hash) || [])[1] || "";
     const b = document.createElement("div");
     b.className = "sd-el-seg"; b.setAttribute("role", "group"); b.setAttribute("aria-label", "Gjuha e shërbesës");

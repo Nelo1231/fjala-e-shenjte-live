@@ -16,3 +16,11 @@
 /* Troparet: kryeradha dhe rreshtimi ruajnë të njëjtën pamje në të dyja gjuhët. */
 .sd-sheet p.sd-hymn {text-align:justify;text-align-last:auto}
 .sd-sheet.sd-el-paron p.sd-hymn.sd-el-par > .sd-el-pc {text-align:justify;text-align-last:auto;text-indent:1em}
+
+/* Titujt paralelë ecin në të njëjtat dy kolona si teksti. */
+.sd-sheet .sd-el-title-par {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:1.1rem;text-indent:0;text-align:center;text-align-last:auto}
+.sd-sheet .sd-el-title-par > span,.sd-variants .sd-el-title-par > span {min-width:0;overflow-wrap:anywhere}
+.sd-sheet .sd-el-title-par > [lang="el"] {padding-inline-end:1.1rem;margin-inline-end:-1.1rem;border-inline-end:1px solid var(--sd-line,rgba(201,0,0,.18))}
+.sd-variants .sd-el-title-par {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.45em;text-align:center}
+@media (max-width:420px) {.sd-sheet .sd-el-title-par {column-gap:.55rem}.sd-sheet .sd-el-title-par > [lang="el"] {padding-inline-end:.55rem;margin-inline-end:-.55rem}}
+@media print {.sd-el-title-par > [lang="el"] {display:none!important}.sd-el-title-par {display:block!important}}
