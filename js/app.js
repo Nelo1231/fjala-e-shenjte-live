@@ -17962,9 +17962,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     for (let i = 0; i < blocks.length; i++) {
       const g = groups.get(i);
       if (!g) { html += draw(blocks[i]); continue; }
-      const summary = g.optional
-        ? `<span class="psg-t"><b>${escO(g.name)}</b></span><span aria-hidden="true">⌄</span>`
-        : `<span class="psg-ic">${icon("book")}</span><span class="psg-t"><b>${escO(g.name)}</b></span><span class="psg-go">Shfaq</span>`;
+      const summary = `<span class="psg-ic">${icon("book")}</span><span class="psg-t"><b>${escO(g.name)}</b></span><span class="psg-go">Shfaq</span>`;
       html += `<details class="psg sd-fold${g.optional ? " sd-alternate" : ""}"><summary>${summary}</summary><div class="psg-body">${blocks.slice(i + (g.keepStart ? 0 : 1), g.end).map(draw).join("")}</div></details>`;
       i = g.end - 1;
     }
