@@ -14,7 +14,7 @@
     ro: { label: "Română", name: "Kore bizantine rumune · Tronos" },
     ru: { label: "Русский", name: "Kore ortodokse ruse · Valaam · Sretenski" },
     ka: { label: "ქართული", name: "Kore ortodokse gjeorgjiane · Sameba · Svetitskhoveli" },
-    gr: { label: "Latinisht", name: "Këngë gregoriane" },
+    gr: { label: "Gregoriane", name: "Këngë gregoriane" },
     ar: { label: "العربية", name: "Kore bizantine arabe · Patriarkana e Antiokisë" },
     sr: { label: "Српски", name: "Kore ortodokse serbe · Melodi · Kovilj · Dečani" },
     mk: { label: "Македонски", name: "Kore ortodokse maqedonase · Jovan Kukuzel" },
@@ -27,7 +27,7 @@
 
   const LS = "fs.music";
   const saved = read();
-  const state = { mode: (saved.mode === "gr" ? "ar" : saved.mode) || "mix", cur: "sq", video: null };
+  const state = { mode: (saved.mode === "mix" || STATIONS[saved.mode]) ? saved.mode : "mix", cur: "sq", video: null };
   let player = null, ready = false, playing = false, wantPlay = true, errors = 0, ytState = -1, userPaused = false, suspended = false;
   const listeners = [];
   const HIST = "fs.music.hist";
@@ -331,7 +331,7 @@
       }
     }
     history.splice(0, Math.ceil(history.length / 2)); saveHist();   // u dëgjuan pothuaj të gjitha: lirohen më të vjetrat
-    const fallback = state.mode === "sq" ? (catalog || []).filter((v) => v.l === "sq" && !bad.has(v.id)) : (catalog || []).filter((v) => v.l !== "gr");
+    const fallback = /^(sq|gr)$/.test(state.mode) ? (catalog || []).filter((v) => v.l === state.mode && !bad.has(v.id)) : (catalog || []).filter((v) => v.l !== "gr");
     return fallback[rand(fallback.length)] || null;
   }
 
