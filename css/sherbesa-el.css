@@ -10,8 +10,7 @@
 /* Paralel: greqisht majtas, shqip djathtas, rresht për rresht; të paçiftuarit mbeten në gjithë gjerësinë */
 .sd-sheet.sd-el-paron p.sd-el-par {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:1.1rem;text-indent:0;text-align:start;text-align-last:auto}
 .sd-sheet.sd-el-paron p.sd-el-par > .sd-el-pc {display:block;text-align:start;min-width:0;overflow-wrap:anywhere}
-.sd-sheet.sd-el-paron p.sd-el-par > .sd-el-pgr {padding-inline-end:1.1rem;margin-inline-end:-1.1rem;border-inline-end:1px solid var(--sd-line,rgba(201,0,0,.18))}
-@media (max-width:420px) {.sd-sheet.sd-el-paron p.sd-el-par {column-gap:.55rem;font-size:.86em;line-height:1.4}.sd-sheet.sd-el-paron p.sd-el-par > .sd-el-pgr {padding-inline-end:.55rem;margin-inline-end:-.55rem}.sd-sheet .sd-el-seg button {padding:.36em .6em;font-size:.8rem}}
+@media (max-width:420px) {.sd-sheet.sd-el-paron p.sd-el-par {column-gap:.55rem;font-size:.86em;line-height:1.4}.sd-sheet .sd-el-seg button {padding:.36em .6em;font-size:.8rem}}
 
 /* Troparet: kryeradha dhe rreshtimi ruajnë të njëjtën pamje në të dyja gjuhët. */
 .sd-sheet p.sd-hymn {text-align:justify;text-align-last:auto}
@@ -20,7 +19,10 @@
 /* Titujt paralelë ecin në të njëjtat dy kolona si teksti. */
 .sd-sheet .sd-el-title-par {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:1.1rem;text-indent:0;text-align:center;text-align-last:auto}
 .sd-sheet .sd-el-title-par > span,.sd-variants .sd-el-title-par > span {min-width:0;overflow-wrap:anywhere}
-.sd-sheet .sd-el-title-par > [lang="el"] {padding-inline-end:1.1rem;margin-inline-end:-1.1rem;border-inline-end:1px solid var(--sd-line,rgba(201,0,0,.18))}
 .sd-variants .sd-el-title-par {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.45em;text-align:center}
-@media (max-width:420px) {.sd-sheet .sd-el-title-par {column-gap:.55rem}.sd-sheet .sd-el-title-par > [lang="el"] {padding-inline-end:.55rem;margin-inline-end:-.55rem}}
+@media (max-width:420px) {.sd-sheet .sd-el-title-par {column-gap:.55rem}}
+/* Vija qëndron në qendër të hapësirës, jo në skajin e tekstit. */
+.sd-sheet.sd-el-paron p.sd-el-par,.sd-sheet .sd-el-title-par {position:relative}
+.sd-sheet.sd-el-paron p.sd-el-par::after,.sd-sheet .sd-el-title-par::after {content:"";position:absolute;inset-block:0;left:50%;width:1px;transform:translateX(-50%);background:var(--sd-line,rgba(201,0,0,.18));pointer-events:none}
+@media print {.sd-sheet .sd-el-title-par::after {display:none}}
 @media print {.sd-el-title-par > [lang="el"] {display:none!important}.sd-el-title-par {display:block!important}}
