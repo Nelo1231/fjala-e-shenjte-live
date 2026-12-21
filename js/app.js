@@ -18052,6 +18052,23 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const [name, w, h] = DATED_SERVICE_ART[slot];
     return `<img class="sd-mark sd-art-${slot}${end ? " sd-end" : ""}" alt="" aria-hidden="true" src="img/${name}" width="${w}" height="${h}"${slot === "krye" ? "" : ' loading="lazy"'} decoding="async">`;
   }
+  function datedOdeNineOrder(blocks) {
+    const headings = /^(?:heading|sub|tone)$/u;
+    const ode = blocks.findIndex((b, i) => headings.test(b.kind) && /^Kënga IX$/iu.test(b.text.trim())
+      && /^Dhjaku$/iu.test(blocks[i + 1]?.role || "")
+      && /^Hyjlindësen dhe Mëmën e Dritës/iu.test(blocks[i + 1].text.trim())
+      && headings.test(blocks[i + 2]?.kind || "")
+      && /^Madhë(?:r|sht)imet e Hyjlindëses$/iu.test(blocks[i + 2].text.trim()));
+    if (ode < 0) return blocks;
+    for (let i = ode + 3; i < blocks.length; i++) {
+      const b = blocks[i], t = b.text.trim();
+      if (headings.test(b.kind) && /^(?:Irmosi|Zbritësorja(?:\s+(?:e Këngës\s+)?IX)?)$/iu.test(t)) {
+        return [...blocks.slice(0, ode), ...blocks.slice(ode + 1, i), blocks[ode], ...blocks.slice(i)];
+      }
+      if (b.kind === "heading" || /^Dhjaku$|^Prifti$/iu.test(b.role || "")) break;
+    }
+    return blocks;
+  }
   function datedServiceHtml(doc, matins) {
     const pdf = typeof doc.pdf === "string" && DATED_PDF.test(doc.pdf) ? doc.pdf : "";
     const href = pdf && (location.host === "appassets.androidplatform.net" || location.protocol === "file:" ? LIVE_BASE + pdf : pdf);
@@ -18079,7 +18096,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       const num = Number.isInteger(b.ordinal) && b.ordinal > 0 ? `<span class="sd-role">${b.ordinal}.</span> ` : "";
       return `<p class="sd-${b.kind}${b.gap === true ? " sd-gap" : ""}${num ? " sd-poliel" : ""}">${num}${role}${svcRefrainLine(t)}${refs}</p>`;
     };
-    const html = datedFoldHtml(blocks, draw, matins);
+    const html = datedFoldHtml(matins ? datedOdeNineOrder(blocks) : blocks, draw, matins);
     return `<section class="sd-sheet${exact ? " sd-decorated" : ""}" aria-label="${escO(doc.titulli)}">${startMark}
       <header class="sd-head"><h2 class="sd-title">${escO(doc.titulli)}</h2>
       <p class="sd-date">${escO(doc.data)}</p><p class="sd-feast">${escO(doc.kremtja)}</p>
