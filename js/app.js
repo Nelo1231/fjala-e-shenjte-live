@@ -19379,7 +19379,6 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     [["viti", "Rrota e Vitit"], ["pashkalia", "Pashkalia"]],
     [["shqyrtimi", "Shqyrtimi"], ["rrefimi", "Rrëfimi"], ["kungimi", "Kungimi"]],
     [["veprat", "Veprat e Etërve"], ["eterit", "Thesari i Etërve"]],
-    [["sherbesa-dites", "Shërbesat e ditës"], ["tipikoja-ditet", "Tipikoja"]],
   ];
   function famBar() {
     const path = location.hash.replace(/^#\/?/, "");
