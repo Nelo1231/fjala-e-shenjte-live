@@ -20586,8 +20586,8 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   // ---------- Veprat e Etërve: lexim i vazhdueshëm — i gjithë libri në një faqe, i ndarë në pjesë e kapituj ----------
   // Botimet e faqosura: i njëjti tekst i lexueshëm, me PDF-në origjinale pranë.
   const PAT_EDITION_PDF = Object.freeze({
-    "dorotheu": "pdf/libra/Ava_Dorotheu_Mesime_shpirterore.pdf",
-    "maksim": "pdf/libra/Shen_Maksim_Pohuesi_Kater_vepra.pdf",
+    "dorotheu": "pdf/libra/Ava_Dorotheu_Mesime_shpirterore_Gravura_e_Kuqe.pdf",
+    "maksim": "pdf/libra/Shen_Maksim_Pohuesi_Kater_vepra_Gravura_e_Kuqe.pdf",
     "au-patristik01": "pdf/libra/Shen_Grigori_i_Nises_Jeta_e_Moisiut.pdf",
     "au-patristik02": "pdf/libra/Didakeja_Mesimi_i_Dymbedhjete_Apostujve.pdf",
     "au-patristik03": "pdf/libra/Shen_Vasili_i_Madh_Do_ti_shemb_hambaret_e_mi.pdf",
@@ -20598,7 +20598,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     "au-patristik08": "pdf/libra/Letra_drejtuar_Diognetit.pdf",
     "au-patristik09": "pdf/libra/Martirizimi_i_Shen_Polikarpit.pdf",
     "au-patristik10": "pdf/libra/Letra_e_dyte_e_Klementit.pdf",
-    "au-athanasi": "pdf/libra/Misherimi_i_Fjales_Minuel_Collaku.pdf",
+    "au-athanasi": "pdf/libra/Misherimi_i_Fjales_Minuel_Collaku_Gravura_e_Kuqe.pdf",
   });
   const PAT_PDF_PATHS = new Set(Object.values(PAT_EDITION_PDF));
   const patEditionPdf = (key) => Object.hasOwn(PAT_EDITION_PDF, key) ? PAT_EDITION_PDF[key] :
