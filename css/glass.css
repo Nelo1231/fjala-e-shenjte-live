@@ -3916,3 +3916,6 @@ html .ur-kinds button { flex: 0 0 calc(50% - 4px); min-width: 0; }
 
 /* Vendos pamjen e lehtë ndërsa merret origjinali. */
 .icv.loading.icv-preview .icv-spin { opacity: 0; }
+
+/* lajmet: paragrafi i parë me të njëjtën madhësi e peshë si pjesa tjetër (mbetet vetëm germa e madhe) */
+.art-body .sm-lead, .ar-text .sm-lead, .art-body p.ar-first, .ar-text p.ar-first { font-size: inherit !important; font-weight: inherit !important; line-height: inherit !important; letter-spacing: inherit !important; color: inherit !important; }
