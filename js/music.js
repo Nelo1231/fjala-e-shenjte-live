@@ -14,13 +14,14 @@
     ro: { label: "Română", name: "Kore bizantine rumune · Tronos" },
     ru: { label: "Русский", name: "Kore ortodokse ruse · Valaam · Sretenski" },
     ka: { label: "ქართული", name: "Kore ortodokse gjeorgjiane · Sameba · Svetitskhoveli" },
+    gr: { label: "Latinisht", name: "Këngë gregoriane" },
     ar: { label: "العربية", name: "Kore bizantine arabe · Patriarkana e Antiokisë" },
     sr: { label: "Српски", name: "Kore ortodokse serbe · Melodi · Kovilj · Dečani" },
     mk: { label: "Македонски", name: "Kore ortodokse maqedonase · Jovan Kukuzel" },
     bg: { label: "Български", name: "Kore bizantine bullgare" },
   };
   // Mix: kryesisht kori shqip dhe greqisht, me arabisht, gjeorgjisht e gjuhët e tjera
-  const MIX_WEIGHTS = { el: 0.19, sq: 0.15, ka: 0.13, ar: 0.11, athos: 0.09, ro: 0.08, ru: 0.06, sr: 0.06, en: 0.05, mk: 0.04, bg: 0.04 };   // larmi: greqisht (me Kabarnos), shqip, gjeorgjisht, arabisht dhe gjuhët e tjera (shuma = 1)
+  const MIX_WEIGHTS = { gr: 0.075, el: 0.19, sq: 0.15, ka: 0.13, ar: 0.11, athos: 0.09, ro: 0.08, ru: 0.06, sr: 0.06, en: 0.05, mk: 0.04, bg: 0.04 };   // larmi: greqisht (me Kabarnos), shqip, gjeorgjisht, arabisht dhe gjuhët e tjera (peshat normalizohen)
   const TONE_NAME = { 1: "Tingulli i Parë", 2: "Tingulli i Dytë", 3: "Tingulli i Tretë", 4: "Tingulli i Katërt", 5: "Tingulli Tërthor i të Parit", 6: "Tingulli Tërthor i të Dytit", 7: "Tingulli i Rëndë", 8: "Tingulli Tërthor i të Katërtit" };
   const PERIOD_NAME = { krishtlindje: "Krishtlindja", theofania: "Theofania", triodi: "Triodi", javaemadhe: "Java e Madhe", pashka: "Pesëdhjetorja · Pashka" };
 
@@ -106,14 +107,15 @@
     return new Promise((res) => {
       if (catalog) return res(catalog);
       window.FS_DATA = window.FS_DATA || {};
-      const done = () => { catalog = enrich(((window.FS_DATA.himnet && window.FS_DATA.himnet.videos) || []).concat(katMusic(null))); res(catalog); };
+      const gregorians = (g) => (Array.isArray(g?.videos) ? g.videos : []).filter((v) => v && v.l === "gr" && /^[\w-]{11}$/.test(v.id || "") && typeof v.t === "string" && v.t.trim());
+      const done = () => { catalog = enrich(((window.FS_DATA.himnet && window.FS_DATA.himnet.videos) || []).concat(katMusic(null), gregorians(window.FS_DATA.himnet_gregoriane))); res(catalog); };
       // me aplikacionin: himnet e përditësuara nga GitHub (kopja e ruajtur) + data/kategorite.json (stacione e himne të shtuara)
       const H = window.FSAdminHost;
       if (H && H.load) {
-        Promise.all([H.load("himnet").catch(() => null), H.load("kategorite").catch(() => null), H.load("himnet_autori").catch(() => null)]).then(([h, k, a]) => {
+        Promise.all([H.load("himnet").catch(() => null), H.load("kategorite").catch(() => null), H.load("himnet_autori").catch(() => null), H.load("himnet_gregoriane").catch(() => null)]).then(([h, k, a, g]) => {
           // himnet që autori shton ose heq te data/himnet_e_mia.txt (GitHub)
           const mine = ((a && a.videos) || []).filter((v) => v && /^[\w-]{11}$/.test(v.id || "") && v.t && STATIONS[v.l] && shqipOK(v)), off = new Set(((a && a.hiq) || []).concat(mine.map((v) => v.id)));
-          catalog = enrich(mine.concat(((h && h.videos) || (window.FS_DATA.himnet && window.FS_DATA.himnet.videos) || []).concat(katMusic(k)).filter((v) => !off.has(v.id))));
+          catalog = enrich(mine.concat(((h && h.videos) || (window.FS_DATA.himnet && window.FS_DATA.himnet.videos) || []) .concat(katMusic(k), gregorians(g || window.FS_DATA.himnet_gregoriane)).filter((v) => !off.has(v.id))));
           res(catalog);
         }, done);
         return;
@@ -269,7 +271,8 @@
     const fresh = (catalog || []).filter((v) => !hs.has(v.id));
     const all = fresh.filter((v) => v.l === lang);
     const general = all.filter((v) => !v.p);
-    const pool = state.mode === "mix" ? fresh : all;
+    if (lang === "gr") return all;   // nuk ndjek rregullat bizantine të tingujve dhe të së kremtes
+    const pool = state.mode === "mix" ? fresh.filter((v) => v.l !== "gr") : all;
     const inLang = (arr) => { const a = arr.filter((v) => v.l === lang); return a.length >= 2 ? a : arr; };
     // 1) e kremte Zotërore/Hyjlindësore: vetëm himnet e saj
     const F = feastOf();
@@ -328,7 +331,7 @@
       }
     }
     history.splice(0, Math.ceil(history.length / 2)); saveHist();   // u dëgjuan pothuaj të gjitha: lirohen më të vjetrat
-    const fallback = state.mode === "sq" ? (catalog || []).filter((v) => v.l === "sq" && !bad.has(v.id)) : (catalog || []);
+    const fallback = state.mode === "sq" ? (catalog || []).filter((v) => v.l === "sq" && !bad.has(v.id)) : (catalog || []).filter((v) => v.l !== "gr");
     return fallback[rand(fallback.length)] || null;
   }
 

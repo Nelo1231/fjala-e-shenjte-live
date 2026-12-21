@@ -17784,6 +17784,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   };
   const prokTitle = (t) => /^Par(?:a|ë)vargu(?:\s+(?:i|e)\s+[^:.]+)?[.:]?$/iu.test(t.trim());
   const youthVerse = (t) => /^Q[ëe]\s+prej\s+rinis[ëe]/iu.test(t.trim());
+  const sionVerse = (t) => /^Ju që urreni Sionin(?:[,\s]|$)/iu.test(t.trim());
   const sharedProkRef = [
     [/^Prej barkut tim të linda, para yllit të mëngjesit\. Zoti u betua/, "Ps. 109:3–4"],
     [/^I tha Zoti Zotit tim: Rri në të djathtën time/, "Ps. 109:1"],
@@ -18009,7 +18010,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       if (b.kind === "heading") return `<h3 class="sd-section${b.text === "Ndenjësoret" ? " sd-seats" : ""}">${escO(b.text)}</h3>`;
       if (b.kind === "sub") return `<h4 class="sd-sub${/^Pas stihologjisë së /u.test(b.text) ? " sd-seat" : ""}">${escO(b.text)}</h4>`;
       let t = fmt(b.text);
-      if (b.kind === "hymn" || (!b.role && (youthVerse(b.text) || /^Ejani t[’']i falemi/iu.test(b.text)))) {
+      if (b.kind === "hymn" || sionVerse(b.text) || (!b.role && (youthVerse(b.text) || /^Ejani t[’']i falemi/iu.test(b.text)))) {
         const m = /^[\s«“„'"(\[]*[A-ZÇË]/u.exec(b.text);
         if (m) {
           const at = m[0].length - 1;
@@ -18017,7 +18018,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
           t = fmt(b.text.slice(0, at)) + `<span class="sd-initial">${escO(b.text.slice(at, at + len))}</span>` + fmt(b.text.slice(at + len));
         }
       }
-      const role = typeof b.role === "string" ? `<strong class="sd-role">${escO(b.role)}:</strong> ` : "";
+      const role = typeof b.role === "string" && !(sionVerse(b.text) && /^Vargu$/iu.test(b.role)) ? `<strong class="sd-role">${escO(b.role)}:</strong> ` : "";
       const refs = Array.isArray(b.refs) ? b.refs.map((ref) => ` <em class="sd-note">(${escO(ref)})</em>`).join("") : "";
       const num = Number.isInteger(b.ordinal) && b.ordinal > 0 ? `<span class="sd-role">${b.ordinal}.</span> ` : "";
       return `<p class="sd-${b.kind}${b.gap === true ? " sd-gap" : ""}${num ? " sd-poliel" : ""}">${num}${role}${svcRefrainLine(t)}${refs}</p>`;
