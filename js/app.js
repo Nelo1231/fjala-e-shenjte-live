@@ -468,7 +468,7 @@
     let datedRemote = null;
     function bootstrapDated(name, validate) {
       if (!android || location.host !== "appassets.androidplatform.net" || !navigator.onLine ||
-          !/^sherbesa-ditore(?:-\d{4}-\d{2}-\d{2})?$/.test(name)) return Promise.resolve(false);
+          !/^(?:sherbesa-ditore(?:-\d{4}-\d{2}-\d{2})?|sherbesa_el\/(?:fixed|\d{4}-\d{2}-\d{2}))$/.test(name)) return Promise.resolve(false);
       if (datedPending.has(name)) return datedPending.get(name);
       const task = (async () => {
         await ready;
@@ -17811,10 +17811,13 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   }
   async function sdElData(iso) {
     if (sdElMap && sdElIso === iso) return sdElMap;
-    const [fx, day] = await Promise.all([load("sherbesa_el/fixed"), /^\d{4}-\d{2}-\d{2}$/.test(iso) ? load("sherbesa_el/" + iso) : null]);
+    const validGreek = (v) => !Array.isArray(v) && Object.values(v).every((r) => r && typeof r.el === "string");
+    const getGreek = (key) => datedServiceData("sherbesa_el/" + key, validGreek);
+    const [fx, day] = await Promise.all([getGreek("fixed"), /^\d{4}-\d{2}-\d{2}$/.test(iso) ? getGreek(iso) : null]);
     const ok = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : {};
-    sdElMap = Object.assign({}, ok(fx), ok(day)); sdElIso = iso;
-    return sdElMap;
+    const map = Object.assign({}, ok(fx), ok(day));
+    if (Object.keys(map).length) { sdElMap = map; sdElIso = iso; }
+    return map;
   }
   // rolet në anën greke: rubrikat liturgjike greke (ana shqipe i mban shqip)
   const SD_EL_ROLE = { prifti: "Ὁ Ἱερεύς", dhjaku: "Ὁ Διάκονος", lexuesi: "Ὁ Ἀναγνώστης", psalti: "Ὁ Ψάλτης", kori: "Ὁ Χορός", populli: "Ὁ Λαός",
@@ -17823,6 +17826,14 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   function sdElRoles(p) {
     return [...p.querySelectorAll(":scope > .sd-role")].map((x) => { const c = x.cloneNode(true); c.textContent = sdElRoleGr(c.textContent); c.setAttribute("lang", "el"); return c.outerHTML; }).join(" ");
   }
+  function sdElHymnText(p, text) {
+    if (!p.classList.contains("sd-hymn")) return escO(text);
+    const first = /^[^\p{L}\p{N}]*([\p{Script=Greek}]\p{M}*)/u.exec(text);
+    if (!first) return escO(text);
+    const i = first[0].length - first[1].length;
+    const letter = first[1].normalize("NFD").replace(/^./u, (ch) => ch.toUpperCase()).normalize("NFC");
+    return escO(text.slice(0, i)) + '<span class="sd-initial">' + escO(letter) + '</span>' + escO(text.slice(first[0].length));
+  }
   function sdElShow(p, el, anim) {
     const gr = el ? sdElMap && sdElMap[p.dataset.elK] : null;
     if (el && !(gr && typeof gr.el === "string")) return;
@@ -17830,7 +17841,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       if (el) {
         if (!sdElOrig.has(p)) sdElOrig.set(p, p.innerHTML);
         const roles = sdElRoles(p);
-        p.innerHTML = `${roles ? roles + " " : ""}<span class="sd-el-gr" lang="el">${escO(gr.el)}</span>`;
+        p.innerHTML = `${roles ? roles + " " : ""}<span class="sd-el-gr" lang="el">${sdElHymnText(p, gr.el)}</span>`;
         p.classList.add("sd-el-isgr");
       } else {
         if (sdElOrig.has(p)) { p.innerHTML = sdElOrig.get(p); sdElOrig.delete(p); }
@@ -17851,7 +17862,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       if (!sdElOrig.has(p)) sdElOrig.set(p, p.innerHTML);
       const orig = sdElOrig.get(p);
       const roles = sdElRoles(p);
-      p.innerHTML = `<span class="sd-el-pc sd-el-pgr" lang="el">${roles ? roles + " " : ""}${escO(gr.el)}</span><span class="sd-el-pc sd-el-psq" lang="sq">${orig}</span>`;
+      p.innerHTML = `<span class="sd-el-pc sd-el-pgr" lang="el">${roles ? roles + " " : ""}${sdElHymnText(p, gr.el)}</span><span class="sd-el-pc sd-el-psq" lang="sq">${orig}</span>`;
       p.classList.add("sd-el-par");
     } else if (p.classList.contains("sd-el-par")) {
       if (sdElOrig.has(p)) { p.innerHTML = sdElOrig.get(p); sdElOrig.delete(p); }
@@ -17889,8 +17900,9 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     role: (t) => sdElRoleGr(t),
   };
   function sdElMount(sheet) {
+    if (sheet.dataset.elDone) return;
     sheet.dataset.elDone = "1";
-    if (!document.getElementById("sd-el-css")) { const l = document.createElement("link"); l.id = "sd-el-css"; l.rel = "stylesheet"; l.href = "css/sherbesa-el.css?v=4"; document.head.appendChild(l); }
+    if (!document.getElementById("sd-el-css")) { const l = document.createElement("link"); l.id = "sd-el-css"; l.rel = "stylesheet"; l.href = "css/sherbesa-el.css?v=5"; document.head.appendChild(l); }
     sheet.dataset.elIso = (/^#\/sherbesa-dites\/(\d{4}-\d{2}-\d{2})/.exec(location.hash) || [])[1] || "";
     const b = document.createElement("div");
     b.className = "sd-el-seg"; b.setAttribute("role", "group"); b.setAttribute("aria-label", "Gjuha e shërbesës");
@@ -18488,6 +18500,10 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
         return vD.getDay() === 0 ? composeSunday("mbr", vD, vt, vT, vkd) : composeDay("mbr", vD, vt, vT, vkd);
       })() : sun.getDay() === 0 ? await composeSunday(tab, sun, tone, T, kd) : await composeDay(tab, sun, tone, T, kd)}</div></article>`;
     enter(listPane);
+    if (datedDoc) {
+      const sheet = $(".sun-body .sd-sheet", listPane);
+      if (sheet) sdElMount(sheet);
+    }
     if (location.hash.startsWith("#/sherbesa-dites")) bookIn($(".sun-body", listPane));
     if (!datedDoc) svcTidy($(".sun-body .verses", listPane), { matins: tab === "men", tip: ((tipDay(sun) || {}).men) || "", saints: ((tipDay(sun) || {}).saints) || "" });
     if (daily) svaMount(iso(sun), tab); else delete listPane.dataset.svaDate;

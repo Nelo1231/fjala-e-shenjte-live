@@ -12,3 +12,7 @@
 .sd-sheet.sd-el-paron p.sd-el-par > .sd-el-pc {display:block;text-align:start;min-width:0;overflow-wrap:anywhere}
 .sd-sheet.sd-el-paron p.sd-el-par > .sd-el-pgr {padding-inline-end:1.1rem;margin-inline-end:-1.1rem;border-inline-end:1px solid var(--sd-line,rgba(201,0,0,.18))}
 @media (max-width:420px) {.sd-sheet.sd-el-paron p.sd-el-par {column-gap:.55rem;font-size:.86em;line-height:1.4}.sd-sheet.sd-el-paron p.sd-el-par > .sd-el-pgr {padding-inline-end:.55rem;margin-inline-end:-.55rem}.sd-sheet .sd-el-seg button {padding:.36em .6em;font-size:.8rem}}
+
+/* Troparet: kryeradha dhe rreshtimi ruajnë të njëjtën pamje në të dyja gjuhët. */
+.sd-sheet p.sd-hymn {text-align:justify;text-align-last:auto}
+.sd-sheet.sd-el-paron p.sd-hymn.sd-el-par > .sd-el-pc {text-align:justify;text-align-last:auto;text-indent:1em}
