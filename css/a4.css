@@ -9,8 +9,8 @@
 .a4-card .a4-msg { margin: 0; text-align: center; font-size: 14px; opacity: .85; }
 .a4-card .a4-x { justify-content: center; }
 .page-head .a4-btn svg { width: 22px; height: 22px; }
-.a4-card .a4-par { display: flex; align-items: flex-start; gap: 10px; padding: 8px 14px; border: 1px dashed currentColor; border-radius: 12px; cursor: pointer; opacity: .92; }
-.a4-card .a4-par input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--accent); }
-.a4-card .a4-par > span { display: grid; gap: 2px; font-size: 15px; }
-.a4-card .a4-par b { font-weight: 600; }
-.a4-card .a4-par small { font-size: 12.5px; opacity: .78; }
+.a4-card .a4-lang { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid currentColor; border-radius: 12px; overflow: hidden; opacity: .95; }
+.a4-card .a4-lang button { padding: 9px 6px; border: 0; border-inline-start: 1px solid currentColor; background: transparent; color: inherit; font: inherit; font-size: 15px; cursor: pointer; transition: none; }
+.a4-card .a4-lang button:first-child { border-inline-start: 0; }
+.a4-card .a4-lang button[aria-checked="true"] { background: var(--accent); color: #fff; font-weight: 600; }
+.a4-card .a4-lang button:not([aria-checked="true"]) { color: inherit !important; background: transparent !important; }

@@ -17792,7 +17792,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   const sdElNum = { dy: 2, tri: 3, tre: 3, dyzet: 40 };
   const sdElOrig = new WeakMap();
   let sdElMap = null, sdElIso = "";
-  // mënyra: "0" vetëm shqip · "1" prek-për-greqisht · "2" paralel (greqisht majtas, shqip djathtas)
+  // mënyra: "0" vetëm shqip · "1" vetëm greqisht (të çiftuarit; "1" i vjetër prek-për-greqisht → këtu) · "2" paralel (greqisht majtas, shqip djathtas)
   const sdElMode = () => { try { const v = localStorage.getItem(SD_EL_LS); return v === "1" || v === "2" ? v : "0"; } catch (e) { return "0"; } };
   const sdElOn = () => sdElMode() !== "0";
   function sdElKey(s) {
@@ -17816,20 +17816,26 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     sdElMap = Object.assign({}, ok(fx), ok(day)); sdElIso = iso;
     return sdElMap;
   }
+  // rolet në anën greke: rubrikat liturgjike greke (ana shqipe i mban shqip)
+  const SD_EL_ROLE = { prifti: "Ὁ Ἱερεύς", dhjaku: "Ὁ Διάκονος", lexuesi: "Ὁ Ἀναγνώστης", psalti: "Ὁ Ψάλτης", kori: "Ὁ Χορός", populli: "Ὁ Λαός",
+    igumeni: "Ὁ Προεστώς", kryeprifti: "Ὁ Ἀρχιερεύς", peshkopi: "Ὁ Ἀρχιερεύς", vargu: "Στίχος", paravargu: "Προκείμενον", a: "Α΄", b: "Β΄" };
+  const sdElRoleGr = (t) => { const m = /^\s*([^\s:]+)\s*:\s*$/.exec(t); const g = m && SD_EL_ROLE[m[1].toLowerCase()]; return g ? g + ":" : t; };
+  function sdElRoles(p) {
+    return [...p.querySelectorAll(":scope > .sd-role")].map((x) => { const c = x.cloneNode(true); c.textContent = sdElRoleGr(c.textContent); c.setAttribute("lang", "el"); return c.outerHTML; }).join(" ");
+  }
   function sdElShow(p, el, anim) {
     const gr = el ? sdElMap && sdElMap[p.dataset.elK] : null;
     if (el && !(gr && typeof gr.el === "string")) return;
     const swap = () => {
       if (el) {
         if (!sdElOrig.has(p)) sdElOrig.set(p, p.innerHTML);
-        const roles = [...p.querySelectorAll(":scope > .sd-role")].map((x) => x.outerHTML).join(" ");
+        const roles = sdElRoles(p);
         p.innerHTML = `${roles ? roles + " " : ""}<span class="sd-el-gr" lang="el">${escO(gr.el)}</span>`;
         p.classList.add("sd-el-isgr");
       } else {
         if (sdElOrig.has(p)) { p.innerHTML = sdElOrig.get(p); sdElOrig.delete(p); }
         p.classList.remove("sd-el-isgr");
       }
-      p.setAttribute("title", el ? "Teksti grek — prek për shqip" : "Prek për origjinalin grek");
     };
     const calm = !anim || document.documentElement.classList.contains("lite") || matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (calm) return swap();
@@ -17844,7 +17850,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       if (p.classList.contains("sd-el-isgr")) sdElShow(p, false, false);
       if (!sdElOrig.has(p)) sdElOrig.set(p, p.innerHTML);
       const orig = sdElOrig.get(p);
-      const roles = [...p.querySelectorAll(":scope > .sd-role")].map((x) => x.outerHTML).join(" ");
+      const roles = sdElRoles(p);
       p.innerHTML = `<span class="sd-el-pc sd-el-pgr" lang="el">${roles ? roles + " " : ""}${escO(gr.el)}</span><span class="sd-el-pc sd-el-psq" lang="sq">${orig}</span>`;
       p.classList.add("sd-el-par");
     } else if (p.classList.contains("sd-el-par")) {
@@ -17863,25 +17869,16 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     sheet.classList.toggle("sd-el-on", on);
     sheet.classList.toggle("sd-el-paron", par);
     if (!par) sheet.querySelectorAll("p.sd-el-par").forEach((p) => sdElPar(p, false));
-    if (!on) {
-      sheet.querySelectorAll("p.sd-el-isgr").forEach((p) => sdElShow(p, false, false));
-      sheet.querySelectorAll("p.sd-el-has").forEach((p) => { p.classList.remove("sd-el-has"); p.removeAttribute("tabindex"); p.removeAttribute("title"); });
-      return;
-    }
+    if (mode !== "1") sheet.querySelectorAll("p.sd-el-isgr").forEach((p) => sdElShow(p, false, false));
+    if (!on) return;
     const map = await sdElData(sheet.dataset.elIso || "");
     if (sdElMode() !== mode || !sheet.isConnected) return;
     sheet.querySelectorAll("p").forEach((p) => {
       if (p.closest(".sd-head, .sd-el-seg")) { p.dataset.elK = "-"; return; }
       if (!p.dataset.elK) p.dataset.elK = sdElKey(sdElText(p));
       if (!map[p.dataset.elK]) return;
-      if (par) {
-        if (p.classList.contains("sd-el-has")) { p.classList.remove("sd-el-has"); p.removeAttribute("tabindex"); p.removeAttribute("title"); }
-        sdElPar(p, true);
-        return;
-      }
-      if (p.classList.contains("sd-el-has")) return;
-      p.classList.add("sd-el-has"); p.tabIndex = 0;
-      p.setAttribute("title", "Prek për origjinalin grek");
+      if (par) sdElPar(p, true);
+      else if (!p.classList.contains("sd-el-isgr")) sdElShow(p, true, false);   // «Ελληνικά»: çdo paragraf i çiftuar në greqisht
     });
   }
   // për js/a4.js (PDF paralel): çelësi dhe greqishtja e një paragrafi të shërbesës
@@ -17889,15 +17886,16 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     data: (iso) => sdElData(iso || ""),
     of: (p) => { const g = sdElMap && sdElMap[p.dataset.elK || sdElKey(sdElText(p))]; return g && typeof g.el === "string" ? g.el : ""; },
     refresh: () => sdElRefresh(),
+    role: (t) => sdElRoleGr(t),
   };
   function sdElMount(sheet) {
     sheet.dataset.elDone = "1";
-    if (!document.getElementById("sd-el-css")) { const l = document.createElement("link"); l.id = "sd-el-css"; l.rel = "stylesheet"; l.href = "css/sherbesa-el.css?v=2"; document.head.appendChild(l); }
+    if (!document.getElementById("sd-el-css")) { const l = document.createElement("link"); l.id = "sd-el-css"; l.rel = "stylesheet"; l.href = "css/sherbesa-el.css?v=4"; document.head.appendChild(l); }
     sheet.dataset.elIso = (/^#\/sherbesa-dites\/(\d{4}-\d{2}-\d{2})/.exec(location.hash) || [])[1] || "";
     const b = document.createElement("div");
     b.className = "sd-el-seg"; b.setAttribute("role", "group"); b.setAttribute("aria-label", "Gjuha e shërbesës");
     b.innerHTML = '<button type="button" data-el-m="0" aria-pressed="false">Shqip</button>' +
-      '<button type="button" data-el-m="1" aria-pressed="false" title="Prek një himn për ta parë në origjinalin grek"><span class="sd-el-b" lang="el">ΕΛ</span><span>Shqip · <span lang="el">Ελληνικά</span></span></button>' +
+      '<button type="button" data-el-m="1" aria-pressed="false" lang="el" title="Tekstet e çiftuara në origjinalin grek">Ελληνικά</button>' +
       '<button type="button" data-el-m="2" aria-pressed="false" title="Greqisht majtas, shqip djathtas">Paralel</button>';
     const head = sheet.querySelector(".sd-head");
     if (head) head.appendChild(b); else sheet.prepend(b);
@@ -17920,17 +17918,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     if (b) {
       try { localStorage.setItem(SD_EL_LS, b.dataset.elM); } catch (err) { /* */ }
       sdElRefresh();
-      return;
     }
-    if (sdElMode() !== "1") return;
-    const p = e.target.closest && e.target.closest(".sd-sheet p.sd-el-has");
-    if (!p || e.target.closest("a, button, summary")) return;
-    if (String(getSelection && getSelection()).trim()) return;
-    sdElShow(p, !p.classList.contains("sd-el-isgr"), true);
-  });
-  document.addEventListener("keydown", (e) => {
-    if ((e.key !== "Enter" && e.key !== " ") || !e.target.matches || !e.target.matches(".sd-sheet p.sd-el-has")) return;
-    e.preventDefault(); sdElShow(e.target, !e.target.classList.contains("sd-el-isgr"), true);
   });
   // PDF-ja / shtypja marrin gjithmonë tekstin shqip
   document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-a4], .sd-pdf")) sdElRevertAll(); }, true);

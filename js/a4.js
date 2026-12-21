@@ -99,7 +99,7 @@
         if (!s) continue;
         if (par && window.FSEl) {
           pe = window.FSEl.of(c) || "";
-          if (pe) pr = [...c.querySelectorAll(":scope > .sd-role")].map((x) => `<b>${inl(x)}</b>`).join(" ");
+          if (pe) pr = [...c.querySelectorAll(":scope > .sd-role")].map((x) => `<b>${esc(window.FSEl.role ? window.FSEl.role(tx(x)) : tx(x))}</b>`).join(" ");
         }
         if (cl.contains("okto-sub")) {
           if (isTone(s)) { const i = s.indexOf(" · "); add("tone", esc(i > 0 ? s.slice(0, i) : s), g); if (i > 0) add("pros", esc(s.slice(i + 3)), g); }
@@ -218,7 +218,10 @@
     return B.map((b) => {
       let h = one(b);
       // paralel: greqisht majtas, shqip djathtas, në po atë rresht; të paçiftuarit mbeten në gjithë gjerësinë
-      if (par && b.el) h = `<div class="pr"><div class="pg" lang="el">${one(Object.assign({}, b, { h: (b.rl ? b.rl + " " : "") + esc(b.el) }))}</div><div class="ps">${h}</div></div>`;
+      if (par && b.el) {
+        const g = one(Object.assign({}, b, { h: (b.rl ? b.rl + " " : "") + esc(b.el) }));
+        h = par === "el" ? `<div class="gro" lang="el">${g}</div>` : `<div class="pr"><div class="pg" lang="el">${g}</div><div class="ps">${h}</div></div>`;
+      }
       prev = LV[b.k] ? "h" : "p";
       return h;
     }).join("\n");
@@ -302,8 +305,10 @@ sup { font-size: .62em; }
     return { iso, tab, svc, sub, tone, date, name: `Sherbesa-${fold(svc)}-${iso}` };
   }
 
+  // opt.lang: "sq" (parazgjedhja) · "el" (të çiftuarit në greqisht) · "par" (greqisht majtas, shqip djathtas); opt.par i vjetër = "par"
   function build(mode, opt) {
-    const par = !!(opt && opt.par && window.FSEl);
+    const lang = window.FSEl && opt ? (opt.par ? "par" : opt.lang === "el" || opt.lang === "par" ? opt.lang : "sq") : "sq";
+    const par = lang !== "sq";
     const root = document.querySelector(".sun-body .verses") || document.querySelector(".klt");
     if (!root) return null;
     const M = meta(), hymns = mode === "hymns";
@@ -314,7 +319,7 @@ sup { font-size: .62em; }
     const h1 = B.findIndex((b) => b.k === "h1");
     if (h1 >= 0 && h1 < 3) { title = plain(B[h1].h); B.splice(h1, 1); }
     if (hymns) B = hymnsOnly(B);
-    const run = `${M.svc}${hymns ? " · Himnet" : ""}${par ? " · Ελληνικά–Shqip" : ""}${M.date ? " — " + M.date : ""}`;
+    const run = `${M.svc}${hymns ? " · Himnet" : ""}${lang === "par" ? " · Ελληνικά–Shqip" : lang === "el" ? " · Ελληνικά" : ""}${M.date ? " — " + M.date : ""}`;
     const metaLine = [M.date, M.tone].filter(Boolean).join(" · ");
     const html = `<!DOCTYPE html>
 <html lang="sq"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -325,9 +330,9 @@ sup { font-size: .62em; }
 <body><div class="sheet">
 <header class="tb"><h1>${esc(title)}</h1>${M.sub ? `<p class="sub">${esc(M.sub)}</p>` : ""}${metaLine ? `<p class="meta">${esc(metaLine)}</p>` : ""}</header>
 <main lang="sq">
-${render(B, hymns, par)}
+${render(B, hymns, lang === "sq" ? "" : lang)}
 </main></div></body></html>`;
-    return { html, name: M.name + (par ? "-paralel" : ""), title, blocks: B.length, paired: par ? B.filter((b) => b.el).length : 0 };
+    return { html, name: M.name + (lang === "par" ? "-paralel" : lang === "el" ? "-greqisht" : ""), title, blocks: B.length, paired: par ? B.filter((b) => b.el).length : 0 };
   }
 
   // shfletuesi: dritare më vete me faqen e faqosur dhe dialogu i printimit («Ruaj si PDF»)
@@ -352,9 +357,9 @@ ${render(B, hymns, par)}
     sheet.className = "sheet a4-sheet";
     sheet.innerHTML = `<div class="sheet-card a4-card" role="dialog" aria-modal="true" aria-labelledby="a4T">
       <h2 id="a4T">Shkarko PDF</h2>
+      ${window.FSEl && /^#\/sherbesa-dites\/\d{4}-\d{2}-\d{2}/.test(location.hash) ? `<div class="a4-lang" role="radiogroup" aria-label="Gjuha e PDF-së"><button type="button" role="radio" data-lang="sq" aria-checked="true">Shqip</button><button type="button" role="radio" data-lang="el" aria-checked="false" lang="el">Ελληνικά</button><button type="button" role="radio" data-lang="par" aria-checked="false">Paralel</button></div>` : ""}
       <button class="btn primary a4-go" type="button" data-mode="full">${ic("cross")}<span>E plotë<small>A4 · me pjesët e priftit dhe dhjakut</small></span></button>
       <button class="btn a4-go" type="button" data-mode="hymns">${ic("music")}<span>Vetëm himnet<small>A4 · pa litanitë, rolet dhe rubrikat</small></span></button>
-      ${window.FSEl && /^#\/sherbesa-dites\/\d{4}-\d{2}-\d{2}/.test(location.hash) ? `<label class="a4-par"><input type="checkbox"> <span><b>Paralel: <span lang="el">Ελληνικά</span> | Shqip</b><small>greqisht majtas, shqip djathtas · për «E plotë» dhe «Vetëm himnet»</small></span></label>` : ""}
       ${pdf ? `<button class="btn a4-go a4-orig sd-pdf" type="button" data-sd-pdf="${esc(pdf)}">${ic("download")}<span>PDF-ja e shërbesës<small>faqosja origjinale e plotë</small></span></button>` : ""}
       <p class="a4-msg" hidden></p>
       <button class="btn a4-x" type="button">Anulo</button>
@@ -363,21 +368,23 @@ ${render(B, hymns, par)}
     const msg = (t) => { const p = sheet && sheet.querySelector(".a4-msg"); if (p) { p.textContent = t; p.hidden = !t; } };
     sheet.addEventListener("click", (e) => {
       if (e.target === sheet || e.target.closest(".a4-x")) { close(); return; }
+      const lb = e.target.closest(".a4-lang [data-lang]");
+      if (lb) { sheet.querySelectorAll(".a4-lang [data-lang]").forEach((x) => x.setAttribute("aria-checked", String(x === lb))); return; }
       const b = e.target.closest(".a4-go");
       if (!b || sheet.dataset.busy) return;
       // PDF-ja e shërbesës: e shkarkon dëgjuesi «.sd-pdf[data-sd-pdf]» i app.js; fleta mbyllet pas tij
       if (b.classList.contains("a4-orig")) { setTimeout(close, 0); return; }
-      const pc = sheet.querySelector(".a4-par input");
-      if (pc && pc.checked) {
+      const lc = sheet.querySelector('.a4-lang [aria-checked="true"]'), lang = lc ? lc.dataset.lang : "sq";
+      if (lang !== "sq") {
         // greqishtja ngarkohet njëherë, pastaj e njëjta rrugë
         sheet.dataset.busy = "1"; msg("Po ngarkohet greqishtja…");
-        window.FSEl.data(meta().iso).then(() => { if (!sheet) return; delete sheet.dataset.busy; msg(""); go(b, true); }, () => { if (sheet) { delete sheet.dataset.busy; msg("Greqishtja nuk u ngarkua"); } });
+        window.FSEl.data(meta().iso).then(() => { if (!sheet) return; delete sheet.dataset.busy; msg(""); go(b, lang); }, () => { if (sheet) { delete sheet.dataset.busy; msg("Greqishtja nuk u ngarkua"); } });
         return;
       }
-      go(b, false);
+      go(b, "sq");
     });
-    function go(b, par) {
-      const doc = build(b.dataset.mode, { par });
+    function go(b, lang) {
+      const doc = build(b.dataset.mode, { lang });
       if (!doc) { msg("Shërbesa nuk u gjet"); return; }
       const A = window.FSAndroid;
       if (A && A.savePdfHtml) {
