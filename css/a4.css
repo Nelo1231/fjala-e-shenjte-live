@@ -13,4 +13,4 @@
 .a4-card .a4-lang button { padding: 9px 6px; border: 0; border-inline-start: 1px solid currentColor; background: transparent; color: inherit; font: inherit; font-size: 15px; cursor: pointer; transition: none; }
 .a4-card .a4-lang button:first-child { border-inline-start: 0; }
 .a4-card .a4-lang button[aria-checked="true"] { background: var(--accent); color: #fff; font-weight: 600; }
-.a4-card .a4-lang button:not([aria-checked="true"]) { color: inherit !important; background: transparent !important; }
+.a4-card .a4-lang button:not([aria-checked="true"]), .a4-card .a4-lang button:first-child:not([aria-checked="true"]) { color: var(--ink, #f3e6cf) !important; -webkit-text-fill-color: var(--ink, #f3e6cf); background: transparent !important; }
