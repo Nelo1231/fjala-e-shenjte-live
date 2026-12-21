@@ -9865,6 +9865,26 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   };
   // madhësia e shkrimit është e njëjtë në të gjithë gazetën (teksti, titujt, nëntitujt): faqosja mbushet me kolona,
   // foto dhe shkrime, jo duke zmadhuar / zvogëluar shkronjat
+  const SQ_V = "aeiouyëAEIOUYË", SQ_DI = ["dh", "gj", "ll", "nj", "rr", "sh", "th", "xh", "zh"];
+  function sqHyph(w) {
+    if (w.length < 10 || /[^a-zA-ZçÇëË]/.test(w)) return w;
+    const isV = (c) => SQ_V.includes(c), out = [];
+    let last = 0;
+    for (let i = 4; i < w.length - 4; i++) {
+      if (!isV(w[i - 1]) || isV(w[i])) continue;           // pas një zanoreje, para bashkëtingëllores
+      let j = i; while (j < w.length && !isV(w[j])) j++;    // grupi i bashkëtingëlloreve
+      const cl = w.slice(i, j), n = cl.length;
+      if (j >= w.length - 2) break;
+      let cut = i;                                          // V-CV
+      if (n >= 2) { const lc = cl.toLowerCase(); cut = SQ_DI.includes(lc.slice(0, 2)) && n === 2 ? i : (SQ_DI.includes(lc.slice(-2)) || /[bdtkpgfv][rl]$/.test(lc) && n >= 3 ? j - 2 : j - 1); }   // VC-CV; digrafet dhe “dr, tr, bl…” bashkë
+      if (cut - last >= 4 && w.length - cut >= 4) { out.push(w.slice(last, cut)); last = cut; }
+      i = j;
+    }
+    out.push(w.slice(last));
+    return out.join("\u00AD");
+  }
+  // madhësia e shkrimit është e njëjtë në të gjithë gazetën (teksti, titujt, nëntitujt): faqosja mbushet me kolona,
+  // foto dhe shkrime, jo duke zmadhuar / zvogëluar shkronjat
   function gzFit(el) { el.style.fontSize = ""; }
   // seksionet e gazetës (renditja e faqeve); pa emrat e faqeve burim në tituj
   const GZ_SECS = [
