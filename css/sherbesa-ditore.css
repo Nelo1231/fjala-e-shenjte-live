@@ -102,3 +102,7 @@
   .sd-sheet .sd-reading {padding-inline:0}
   .sd-sheet .sd-reading > .sd-mark:is(.sd-art-majtas,.sd-art-djathtas) {display:none}
 }
+
+/* shiritat anësorë hiqen nga shërbesat (kërkesë e autorit) */
+.sd-sheet .sd-reading {padding-inline:0 !important}
+.sd-sheet .sd-reading::before, .sd-sheet .sd-reading::after, .sd-sheet .sd-reading > .sd-mark:is(.sd-art-majtas,.sd-art-djathtas) {display:none !important}
