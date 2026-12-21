@@ -17371,17 +17371,35 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   let sunTab = null;
   // titulli i ditës: fjalia e parë e Tipikosë, pa u ndalur te shkurtimet («Dësh.», «Osh.», «Shën.», «Ap.»…)
   const SUN_ABBR = new Set(["dësh", "dëshm", "kryedësh", "hierodësh", "osh", "oshën", "sh", "shën", "shënj", "ap", "pr", "prof", "ep", "kryeep", "ting", "tërth", "shën", "st", "mt", "mk", "llk", "jn"]);
+  // shkurtim = fjalë e shkurtër, ose një nga «SUN_ABBR», ose çdo shkurtim i legjendës së Kalendarit (Dëshg., Oshg., Dëshmg. …)
+  const isSaintAbbr = (w) => { const l = w.toLowerCase(); return (w.length <= 2 && /^\p{Lu}/u.test(w)) || SUN_ABBR.has(l) || FULL_ABBR.some((r) => r[0].toLowerCase() === l + "."); };
+  // ndan rreshtin e Sinaksarit në fjali pa u ndalur te shkurtimet
+  function saintSplit(x) {
+    x = String(x || ""); const out = []; let start = 0;
+    const re = /[.;]/g; let m;
+    while ((m = re.exec(x))) {
+      const before = x.slice(0, m.index), w = (/(\p{L}+)$/u.exec(before) || ["", ""])[1];
+      if (m[0] === ";" || /\d+\s*LLK$/i.test(before) || !w || !isSaintAbbr(w)) {
+        let end = m.index + 1; const par = /^\s*\([^)]*\)/.exec(x.slice(end)); if (par) end += par[0].length;
+        const s = x.slice(start, end).trim(); if (s) out.push(s); start = end; re.lastIndex = end;
+      }
+    }
+    const rest = x.slice(start).trim(); if (rest) out.push(rest);
+    return out;
+  }
   function sunTitle(x) {
     x = String(x || ""); const re = /\./g; let m;
     while ((m = re.exec(x))) {
       const before = x.slice(0, m.index), w = (/(\p{L}+)$/u.exec(before) || ["", ""])[1];
-      if (/\d+\s*LLK$/i.test(before) || !w || !(w.length <= 2 || SUN_ABBR.has(w.toLowerCase()))) {
+      if (/\d+\s*LLK$/i.test(before) || !w || !isSaintAbbr(w)) {
         let end = m.index + 1; const par = /^\s*\([^)]*\)/.exec(x.slice(end)); if (par) end += par[0].length;
         return x.slice(0, end);
       }
     }
     return x;
   }
+  // emri i plotë i shenjtorit të parë të ditës, me shkurtimet të shkruara plotësisht
+  const saintHead = (x) => fullForms(sunTitle(x).replace(/[.;]\s*$/, "").trim());
   // ---------- Shërbesat e ditës nga autori: PDF / Word / tekst për një datë (depoja live: data/sherbesat_autori/ + sherbesat/<data>/) ----------
   // Faqja e Shërbesave hapet si gjithmonë; shërbesat e autorit dalin vetëm si butona të vegjël («Hap PDF» / «Hap tekstin»).
   // Formati: tools/SHERBESAT_AUTORI.md. Pasi hapet një herë, dita (JSON-i) dhe PDF-ja ruhen në telefon (Cache API) për pa internet.
@@ -18249,7 +18267,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       <header class="page-head"><a class="back-btn" href="${daily ? "#/" : "#/shpirti"}" aria-label="Kthehu">${icon("back")}</a><h1>${daily ? "Shërbesat e ditës" : "E Diela"}</h1>${daily ? `<button class="icon-btn a4-btn" type="button" data-a4 aria-label="Shkarko A4" title="Shkarko A4">${icon("download")}</button>` : ""}</header>
       <section class="sun-hero">
         <p class="eyebrow">${sun.getDate()} ${MUAJ_G[sun.getMonth()]} ${sun.getFullYear()}</p>
-        <h2>${esc(kd ? sunTitle(kd.x).replace(/(\d+) LLK\./, "E Diela e $1-të e Llukait") : f.feast || (it && (it.blocks.find((b) => b.t === "saints") || {}).x) || (daily ? capFirst(WD_FULL[sun.getDay()]) : "E Diela"))}</h2>
+        <h2>${esc(kd ? fullForms(sunTitle(kd.x)).replace(/(\d+) LLK\./, "E Diela e $1-të e Llukait") : f.feast || (it && (it.blocks.find((b) => b.t === "saints") || {}).x) || (daily ? capFirst(WD_FULL[sun.getDay()]) : "E Diela"))}</h2>
         <div class="sun-tone">${icon("music")} <b>${esc(TONE_FULL[tone])}</b>${kd && kd.um ? ` · Ungjilli Mëngjesor ${esc(kd.um)}` : ""}</div>
         ${kd && kd.ap ? `<p class="sun-reads">Apostulli: <b>${esc(kd.ap)}</b> · Ungjilli: <b>${esc(kd.ev)}</b></p>` : ""}
         ${daily && tab === "mbr" ? `<p class="sun-eve">${icon("candle")} Psalet ${wdAcc(sun)} në mbrëmje, ${sun.getDate()} ${MUAJ_G[sun.getMonth()]} · Mbrëmësorja e datës ${vD.getDate()} ${MUAJ_G[vD.getMonth()]} (${WD_FULL[vD.getDay()]})</p>` : ""}
@@ -18382,7 +18400,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     if (tp) tp.sections.forEach((sec, mi) => sec.items.forEach((it) => {
       const sb = it.blocks.find((b) => b.t === "saints");
       if (!sb) return;
-      const parts = sb.x.split(/[.;]\s*/);
+      const parts = saintSplit(sb.x).map((s) => s.replace(/[.;]\s*$/, ""));
       parts.forEach((p) => { if (re.test(nrm(p))) add(mi + 1, parseInt(it.title, 10), "", p.trim()); re.lastIndex = 0; });
     }));
     // Sinaksari i plotë: çdo shenjtor i çdo dite të vitit (vetëm fjalët me shkronjë të madhe, pra emrat)
@@ -18683,7 +18701,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
           const lit = litDay(f, it);
           if (!lit) continue;
           const sb = it && it.blocks.find((b) => b.t === "saints");
-          const what = ortho(f.feast || (sb ? sb.x.split(/[.;]/)[0].trim() : "") || (day.getDay() === 0 ? "E Diela" : ""));
+          const what = ortho(f.feast || (sb ? saintHead(sb.x) : "") || (day.getDay() === 0 ? "E Diela" : ""));
           const big = f.great ? "✝✝ " : "✝ ";
           const eve = new Date(day); eve.setDate(eve.getDate() - 1); eve.setHours(20, 0, 0, 0);
           const plan = store.get("kungimi.plan", "");
@@ -21050,7 +21068,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const WD = ["E diel", "E hënë", "E martë", "E mërkurë", "E enjte", "E premte", "E shtunë"];
     // kreu: shenjtorët e ditës (blloku «saints» hiqet nga trupi që të mos përsëritet); toni si etiketë
     const sb = (it.blocks || []).find((b) => b.t === "saints"), tb = (it.blocks || []).find((b) => b.t === "fast" && /tingull/i.test(b.x));
-    const ss = sb ? sb.x.split(/(?<=\.)\s+/) : [];
+    const ss = sb ? saintSplit(sb.x) : [];
     const head = f.feast || ss[0] || (d.getDay() === 0 ? "E diela — dita e Zotit" : "Tipikoja e ditës");
     const rest = (f.feast ? ss.join(" ") : ss.slice(1).join(" ")).trim();
     const tone = tb ? (tb.x.match(/Tingulli[^.]*/i) || [""])[0] : "";
@@ -21810,7 +21828,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
         const sec = dt.getFullYear() === 2026 ? tp.sections[dt.getMonth()] : null;
         const it = sec && sec.items.find((x) => parseInt(x.title, 10) === dt.getDate());
         const sb = it && it.blocks.find((b) => b.t === "saints");
-        const feast = f.feast || (k === 0 && td && td.title) || (sb ? sb.x.split(/[.;]/)[0] : "");
+        const feast = f.feast || (k === 0 && td && td.title) || (sb ? saintHead(sb.x) : "");
         const names = Persons.all().filter((x) => Persons.feasts(x, tp).some((m) => m.inDays === k)).map((x) => x.name).join(", ");
         days.push({ d: dkey(dt), date: `${["E DIEL", "E HËNË", "E MARTË", "E MËRKURË", "E ENJTE", "E PREMTE", "E SHTUNË"][dt.getDay()]} · ${dt.getDate()} ${MUAJ_G[dt.getMonth()].toUpperCase()}`,
           verse: ortho(p.v[vi]), ref: psalmRef(p.n, vi + 1), link: `/psaltiri/${p.n}/${vi + 1}`, feast: ortho(feast),
