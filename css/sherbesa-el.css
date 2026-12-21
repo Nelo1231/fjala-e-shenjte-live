@@ -1,0 +1,25 @@
+/* ΕΛ — shqip ⇄ greqisht te shërbesat e datës (js/app.js: sdEl*) */
+.sd-sheet .sd-el-seg {display:flex;flex-wrap:wrap;justify-content:center;gap:0;width:max-content;max-width:100%;margin:.7rem auto 0;border:1px solid var(--sd-line,rgba(201,0,0,.28));border-radius:999px;overflow:hidden;background:var(--sd-control,rgba(201,0,0,.06))}
+.sd-sheet .sd-el-seg button {display:inline-flex;align-items:center;gap:.4em;padding:.38em .8em;border:0;border-inline-start:1px solid var(--sd-line,rgba(201,0,0,.2));background:transparent;color:var(--sd-red,#c90000);font:inherit;font-size:.84rem;line-height:1.2;cursor:pointer}
+.sd-sheet .sd-el-seg button:first-child {border-inline-start:0}
+.sd-sheet .sd-el-seg button:hover {background:var(--sd-control-hover,rgba(201,0,0,.12))}
+.sd-sheet .sd-el-seg button:focus-visible {outline:2px solid var(--sd-red,#c90000);outline-offset:-3px}
+.sd-sheet .sd-el-seg button[aria-pressed="true"] {background:var(--sd-red,#c90000);color:#fff}
+.sd-sheet .sd-el-seg button[aria-pressed="true"] .sd-el-b {border-color:rgba(255,255,255,.75)}
+.sd-sheet .sd-el-b {display:inline-grid;place-items:center;min-width:1.9em;height:1.5em;padding:0 .3em;border-radius:.4em;border:1px solid currentColor;font-weight:700;font-size:.82em;letter-spacing:.02em}
+.sd-sheet [lang="el"] {font-family:"GFS Didot","Noto Serif","Noto Serif Display","Gentium Plus","Palatino Linotype","Times New Roman",serif;font-variant-ligatures:common-ligatures;hyphens:manual}
+.sd-sheet.sd-el-on p.sd-el-has {cursor:pointer;border-radius:.35em;transition:opacity .14s ease,background-color .2s ease}
+.sd-sheet.sd-el-on p.sd-el-has:hover {background:color-mix(in srgb,var(--sd-red,#c90000),transparent 95%)}
+.sd-sheet.sd-el-on p.sd-el-has:focus-visible {outline:2px solid var(--sd-line,rgba(201,0,0,.4));outline-offset:3px}
+.sd-sheet.sd-el-on p.sd-el-has::after {content:"SQ";display:inline-block;margin-inline-start:.45em;padding:0 .32em;border:1px solid var(--sd-line,rgba(201,0,0,.3));border-radius:.3em;font:700 .62rem/1.45 system-ui,sans-serif;letter-spacing:.04em;color:var(--sd-red,#c90000);vertical-align:.18em;opacity:.75}
+.sd-sheet.sd-el-on p.sd-el-has.sd-el-isgr::after {content:"ΕΛ";opacity:1;background:var(--sd-control,rgba(201,0,0,.08))}
+.sd-sheet p.sd-el-fade {opacity:.12}
+html.lite .sd-sheet p.sd-el-has {transition:none}
+@media (prefers-reduced-motion: reduce) {.sd-sheet p.sd-el-has {transition:none}}
+@media print {.sd-sheet .sd-el-seg {display:none} .sd-sheet p.sd-el-has::after {display:none}}
+/* Paralel: greqisht majtas, shqip djathtas, rresht për rresht; të paçiftuarit mbeten në gjithë gjerësinë */
+.sd-sheet.sd-el-paron p.sd-el-par {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:1.1rem;text-indent:0;text-align:start;text-align-last:auto}
+.sd-sheet.sd-el-paron p.sd-el-par > .sd-el-pc {display:block;text-align:start;min-width:0;overflow-wrap:anywhere}
+.sd-sheet.sd-el-paron p.sd-el-par > .sd-el-pgr {padding-inline-end:1.1rem;margin-inline-end:-1.1rem;border-inline-end:1px solid var(--sd-line,rgba(201,0,0,.18))}
+.sd-sheet.sd-el-paron p.sd-el-par::after {display:none}
+@media (max-width:420px) {.sd-sheet.sd-el-paron p.sd-el-par {column-gap:.55rem;font-size:.86em;line-height:1.4}.sd-sheet.sd-el-paron p.sd-el-par > .sd-el-pgr {padding-inline-end:.55rem;margin-inline-end:-.55rem}.sd-sheet .sd-el-seg button {padding:.36em .6em;font-size:.8rem}}

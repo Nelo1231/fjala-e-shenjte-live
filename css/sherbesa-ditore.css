@@ -46,6 +46,7 @@
 .sd-sheet .sd-note {font-style:italic}
 .sd-sheet .sd-pdf {display:inline-flex;align-items:center;justify-content:center;gap:.4em;min-height:44px;padding:.05em .8em;background:var(--sd-control);color:var(--sd-red);font:700 .88rem/1.2 system-ui,sans-serif;text-decoration:none;border:1px solid var(--sd-line,#b4484d80);border-radius:.25rem}
 .sd-sheet .sd-pdf > svg {width:1.15em;height:1.15em}
+.sd-sheet button.sd-pdf {cursor:pointer}
 .sd-sheet .sd-pdf:hover {background:var(--sd-control-hover)}
 .sd-sheet .sd-pdf:focus-visible {outline:2px solid var(--sd-red);outline-offset:3px}
 @media(max-width:420px) {
@@ -57,10 +58,6 @@
   .sd-sheet .sd-pdf,.sd-sheet .sd-mark.sd-end {display:none}
   .sd-sheet :is(h2,h3,h4,.sd-tone) {break-after:avoid}
 }
-.sd-sources {width:min(100%,46rem);box-sizing:border-box;margin:.8rem auto;color:inherit;font-size:.9rem;padding:.2rem .7rem}
-.sd-sources summary {cursor:pointer;font-weight:600;padding:.48rem 0}
-.sd-sources div {line-height:1.5}
-.sd-sources p {margin:.45em 0 0}
 .sd-variants {--sd-red:light-dark(#a81419,#ff9999);--sd-line:color-mix(in srgb,var(--sd-red),transparent 65%);display:flex;flex-wrap:wrap;gap:.5rem;width:min(100%,46rem);box-sizing:border-box;margin:.8rem auto;padding:0 .7rem}
 .sd-variants a {display:inline-flex;align-items:center;min-height:44px;padding:.25em .8em;color:inherit;border:1px solid var(--sd-line,#b4484d80);border-radius:.35rem;font-size:.84rem;text-decoration:none}
 .sd-variants a[aria-current="page"] {background:color-mix(in srgb,var(--sd-red),transparent 91%);color:var(--sd-red);font-weight:700;border-color:var(--sd-red)}
@@ -102,3 +99,14 @@
   .sd-sheet .sd-reading {padding-inline:0}
   .sd-sheet .sd-reading > .sd-mark:is(.sd-art-majtas,.sd-art-djathtas) {display:none}
 }
+/* Kanoni ⇄ Zbritësoret (Mëngjesorja e datës) */
+.sd-kz {--sd-red:light-dark(#a81419,#ff9999);display:grid;grid-template-columns:1fr 1fr;gap:.4rem;max-width:26rem;margin:1.1rem auto .6rem;padding:4px;border:1px solid color-mix(in srgb,var(--sd-red),transparent 65%);border-radius:999px}
+.sd-kz button {min-height:44px;padding:.25em .9em;border:0;border-radius:999px;background:none;color:inherit;font:inherit;font-size:.92rem;cursor:pointer}
+.sd-kz button[aria-pressed="true"] {background:var(--sd-red);color:light-dark(#fff,#1a0b0b);font-weight:700}
+.sd-kz button:focus-visible {outline:2px solid var(--sd-red);outline-offset:2px}
+.sd-kz-part[hidden] {display:none !important}
+@media print {.sd-kz {display:none}}
+
+/* shiritat anësorë hiqen nga shërbesat (kërkesë e autorit) */
+.sd-sheet .sd-reading {padding-inline:0 !important}
+.sd-sheet .sd-reading::before, .sd-sheet .sd-reading::after, .sd-sheet .sd-reading > .sd-mark:is(.sd-art-majtas,.sd-art-djathtas) {display:none !important}

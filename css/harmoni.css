@@ -32,3 +32,20 @@
   .ch-doors > :last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 6px); }
 }
 @media (min-width: 640px) { .ch-doors > :last-child:nth-child(3n+1) { grid-column: 2; } }
+/* Kisha: pllakat mbushin lartësinë e lirë midis ishullit dhe shiritit poshtë (pa hapësirë bosh kot): rreshta të barabartë që
+   shtrihen deri ~16px mbi shiritin; në ekranet e ulëta/horizontale faqja rrjedh si më parë (lartësia minimale e pllakave mbetet). */
+.app:not([data-mode="read"]):not([data-view="feed"]) .pane-list:has(> .ch-doors) { display: flex; flex-direction: column; }
+.pane-list:has(> .ch-doors) > * { flex: none; }
+.pane-list:has(> .ch-doors)::after { content: none; display: none; }   /* fundi i faqes: vetëm 84px e rr-fix (~16px mbi shiritin) */
+html .app .pane-list > .ch-doors { flex: 1 0 auto; max-height: 1000px; margin-bottom: 0; grid-auto-rows: 1fr; align-content: stretch; align-items: stretch; }
+html.fx .app .pane-list > .ch-doors[data-fluid-group] { align-items: stretch !important; grid-auto-rows: 1fr; }
+html .app .pane-list > .ch-doors > * { align-self: stretch !important; }
+html .app .pane-list > .ch-doors .door { height: 100%; }
+html.fx .app .pane-list > .ch-doors .v8-unit > .v8-bud b, html .app .pane-list > .ch-doors > .door b { margin-top: auto !important; margin-bottom: auto; }
+/* në telefonat e gjatë: simboli dhe titulli rriten bashkë me pllakën (vetëm madhësia e shkronjës, teksti kurrë i shtrembëruar) */
+@media (max-width: 639px) and (min-height: 700px) {
+  html .app .pane-list > .ch-doors .door .dm { width: clamp(42px, 5.6dvh, 54px) !important; height: clamp(42px, 5.6dvh, 54px) !important; }
+  html .app .pane-list > .ch-doors .door .dm svg { width: clamp(21px, 2.75dvh, 26px); height: clamp(21px, 2.75dvh, 26px); }
+  html.fx .app .pane-list > .ch-doors .v8-unit > .v8-bud b, html .app .pane-list > .ch-doors > .door b { font-size: clamp(15px, 1.95dvh, 18.5px); }
+  html .app .pane-list > .ch-doors { row-gap: clamp(10px, 1.6dvh, 16px) !important; }
+}

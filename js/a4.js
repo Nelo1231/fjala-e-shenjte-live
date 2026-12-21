@@ -35,10 +35,13 @@
 
   // shërbesa e ekranit → radhë blloqesh {k: lloji, h: html, g: grupi}
   // grupet: psg (psalmet e palosura), priv (uratat / «me zë të ulët»), read (leximet), var (pjesët e ndryshueshme të Liturgjisë), hy (himnet)
-  function collect(root) {
+  // kz: te Mëngjesorja e datës, cila pjesë merret — «kanon» ose «zb» (zbritësoret); tjetra lihet jashtë
+  // par: PDF paralel — paragrafët e çiftuar marrin edhe greqishten (window.FSEl nga app.js), rolet në të dyja anët
+  function collect(root, kz, par) {
     const B = [];
+    let pe = "", pr = "";
     const notesOn = !!root.closest(".nt-on");   // shënimet e fshehura në ekran nuk dalin as në A4
-    const add = (k, h, g, x) => { if (plain(h)) B.push(Object.assign({ k, h, g }, x || {})); };
+    const add = (k, h, g, x) => { if (plain(h)) B.push(Object.assign({ k, h, g }, pe ? { el: pe, rl: pr } : null, x || {})); };
     const sumText = (sm, drop) => {
       if (!sm) return "";
       const s = sm.cloneNode(true);
@@ -48,10 +51,12 @@
     };
     const walk = (el, g) => {
       for (const c of el.children) {
+        pe = ""; pr = "";
         const t = c.tagName.toUpperCase(), cl = c.classList;
         if (t === "SVG" || t === "BUTTON" || t === "SCRIPT" || t === "STYLE" || t === "IMG" || t === "AUDIO" || t === "VIDEO") continue;
         if (cl.contains("okto-src") || cl.contains("score-btn") || cl.contains("sun-full")) continue;
         if (cl.contains("svc-nt") && !notesOn) continue;
+        if (kz && cl.contains("sd-kz-part") && c.dataset.kz !== kz) continue;
         if (t === "DETAILS") {
           const sm = c.querySelector(":scope > summary");
           if (cl.contains("psg")) {
@@ -92,6 +97,10 @@
         }
         const s = tx(c);
         if (!s) continue;
+        if (par && window.FSEl) {
+          pe = window.FSEl.of(c) || "";
+          if (pe) pr = [...c.querySelectorAll(":scope > .sd-role")].map((x) => `<b>${inl(x)}</b>`).join(" ");
+        }
         if (cl.contains("okto-sub")) {
           if (isTone(s)) { const i = s.indexOf(" · "); add("tone", esc(i > 0 ? s.slice(0, i) : s), g); if (i > 0) add("pros", esc(s.slice(i + 3)), g); }
           else add("sub", esc(s), g);
@@ -145,7 +154,7 @@
       switch (b.k) {
         case "role": {
           const kori = /^(Kori|Psalt|Populli)/i.test(b.who || "");
-          if (kori && s.length >= 30 && !RESP.test(s) && !/^.{0,45}…$/.test(s)) { keep({ k: "hymn", h: b.h, g: b.g }); zone = false; }
+          if (kori && s.length >= 30 && !RESP.test(s) && !/^.{0,45}…$/.test(s)) { keep({ k: "hymn", h: b.h, g: b.g, el: b.el }); zone = false; }
           else zone = true;
           continue;
         }
@@ -180,9 +189,9 @@
   const nextKept = (keep, i) => { for (let j = i + 1; j < keep.length; j++) if (keep[j]) return j; return -1; };
 
   const ini = (h) => (/^\s*<b class="vlab"/.test(h) ? h : h.replace(/^((?:\s|<(?!b class="vlab")[^>]+>|[“"«(])*)(\p{L})/u, '$1<span class="ini">$2</span>'));
-  function render(B, hymns) {
+  function render(B, hymns, par) {
     let prev = "h";
-    return B.map((b) => {
+    const one = (b) => {
       let h;
       switch (b.k) {
         case "h1": h = `<h2 class="h1">${b.h}</h2>`; break;
@@ -204,6 +213,12 @@
         case "read": h = `<p class="rd">${b.h}</p>`; break;
         default: h = `<p class="pa">${hymns || prev === "h" ? ini(b.h) : b.h}</p>`;
       }
+      return h;
+    };
+    return B.map((b) => {
+      let h = one(b);
+      // paralel: greqisht majtas, shqip djathtas, në po atë rresht; të paçiftuarit mbeten në gjithë gjerësinë
+      if (par && b.el) h = `<div class="pr"><div class="pg" lang="el">${one(Object.assign({}, b, { h: (b.rl ? b.rl + " " : "") + esc(b.el) }))}</div><div class="ps">${h}</div></div>`;
       prev = LV[b.k] ? "h" : "p";
       return h;
     }).join("\n");
@@ -252,6 +267,15 @@ h4 { font-size: 12pt; font-weight: 600; font-style: italic; margin: 3.5mm 0 1.2m
 .role .who { color: ${RED}; font-weight: 700; font-variant-caps: small-caps; letter-spacing: .03em; }
 .st, sup { color: ${RED}; }
 sup { font-size: .62em; }
+.pr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 7mm; margin: 0 0 1.8mm; }
+.pr > div { min-width: 0; overflow-wrap: break-word; }
+.pr .pg { position: relative; }
+.pr .pg::after { content: ""; position: absolute; top: .3em; bottom: .3em; right: -3.5mm; border-right: .4pt solid #c9a5a3; }
+.pr p { margin-bottom: 0; text-align: left; text-align-last: auto; font-size: 11.5pt; }
+.pr .hy, .pr .pa { text-indent: 4mm; }
+.pr .vs { margin-left: 3mm; }
+.pr .dox { text-align: center; }
+[lang="el"] { font-family: "EB Garamond", "GFS Didot", "Noto Serif", "Gentium Plus", "Palatino Linotype", "Times New Roman", serif; }
 `;
   }
 
@@ -278,16 +302,19 @@ sup { font-size: .62em; }
     return { iso, tab, svc, sub, tone, date, name: `Sherbesa-${fold(svc)}-${iso}` };
   }
 
-  function build(mode) {
+  function build(mode, opt) {
+    const par = !!(opt && opt.par && window.FSEl);
     const root = document.querySelector(".sun-body .verses") || document.querySelector(".klt");
     if (!root) return null;
     const M = meta(), hymns = mode === "hymns";
-    let B = collect(root);
+    // «E plotë»: me kanonin (si shërbesa e plotë); «Vetëm himnet»: ajo që është zgjedhur në ekran (Kanoni / Zbritësoret)
+    const kzOn = root.querySelector(".sd-kz-part[data-kz]:not([hidden])");
+    let B = collect(root, hymns ? (kzOn ? kzOn.dataset.kz : "zb") : "kanon", par);
     let title = M.svc;
     const h1 = B.findIndex((b) => b.k === "h1");
     if (h1 >= 0 && h1 < 3) { title = plain(B[h1].h); B.splice(h1, 1); }
     if (hymns) B = hymnsOnly(B);
-    const run = `${M.svc}${hymns ? " · Himnet" : ""}${M.date ? " — " + M.date : ""}`;
+    const run = `${M.svc}${hymns ? " · Himnet" : ""}${par ? " · Ελληνικά–Shqip" : ""}${M.date ? " — " + M.date : ""}`;
     const metaLine = [M.date, M.tone].filter(Boolean).join(" · ");
     const html = `<!DOCTYPE html>
 <html lang="sq"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -298,9 +325,9 @@ sup { font-size: .62em; }
 <body><div class="sheet">
 <header class="tb"><h1>${esc(title)}</h1>${M.sub ? `<p class="sub">${esc(M.sub)}</p>` : ""}${metaLine ? `<p class="meta">${esc(metaLine)}</p>` : ""}</header>
 <main lang="sq">
-${render(B, hymns)}
+${render(B, hymns, par)}
 </main></div></body></html>`;
-    return { html, name: M.name, title, blocks: B.length };
+    return { html, name: M.name + (par ? "-paralel" : ""), title, blocks: B.length, paired: par ? B.filter((b) => b.el).length : 0 };
   }
 
   // shfletuesi: dritare më vete me faqen e faqosur dhe dialogu i printimit («Ruaj si PDF»)
@@ -315,16 +342,20 @@ ${render(B, hymns)}
   }
 
   let sheet = null;
-  function close() { if (sheet) { sheet.remove(); sheet = null; } }
-  function open() {
+  function close() { if (sheet) { sheet.remove(); sheet = null; if (window.FSEl) window.FSEl.refresh(); } }
+  // pdf: shtegu i PDF-së së shërbesës (nëse ka); pa të merret nga butoni «Shkarko PDF» i faqes
+  function open(pdf) {
     close();
+    if (typeof pdf !== "string") { const t = document.querySelector("[data-a4][data-pdf]"); pdf = t ? t.dataset.pdf : ""; }
     const ic = (n) => `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`;
     sheet = document.createElement("div");
     sheet.className = "sheet a4-sheet";
     sheet.innerHTML = `<div class="sheet-card a4-card" role="dialog" aria-modal="true" aria-labelledby="a4T">
-      <h2 id="a4T">Shkarko A4</h2>
-      <button class="btn primary a4-go" type="button" data-mode="full">${ic("cross")}<span>E plotë<small>me pjesët e priftit dhe dhjakut</small></span></button>
-      <button class="btn a4-go" type="button" data-mode="hymns">${ic("music")}<span>Vetëm himnet</span></button>
+      <h2 id="a4T">Shkarko PDF</h2>
+      <button class="btn primary a4-go" type="button" data-mode="full">${ic("cross")}<span>E plotë<small>A4 · me pjesët e priftit dhe dhjakut</small></span></button>
+      <button class="btn a4-go" type="button" data-mode="hymns">${ic("music")}<span>Vetëm himnet<small>A4 · pa litanitë, rolet dhe rubrikat</small></span></button>
+      ${window.FSEl && /^#\/sherbesa-dites\/\d{4}-\d{2}-\d{2}/.test(location.hash) ? `<label class="a4-par"><input type="checkbox"> <span><b>Paralel: <span lang="el">Ελληνικά</span> | Shqip</b><small>greqisht majtas, shqip djathtas · për «E plotë» dhe «Vetëm himnet»</small></span></label>` : ""}
+      ${pdf ? `<button class="btn a4-go a4-orig sd-pdf" type="button" data-sd-pdf="${esc(pdf)}">${ic("download")}<span>PDF-ja e shërbesës<small>faqosja origjinale e plotë</small></span></button>` : ""}
       <p class="a4-msg" hidden></p>
       <button class="btn a4-x" type="button">Anulo</button>
     </div>`;
@@ -334,7 +365,19 @@ ${render(B, hymns)}
       if (e.target === sheet || e.target.closest(".a4-x")) { close(); return; }
       const b = e.target.closest(".a4-go");
       if (!b || sheet.dataset.busy) return;
-      const doc = build(b.dataset.mode);
+      // PDF-ja e shërbesës: e shkarkon dëgjuesi «.sd-pdf[data-sd-pdf]» i app.js; fleta mbyllet pas tij
+      if (b.classList.contains("a4-orig")) { setTimeout(close, 0); return; }
+      const pc = sheet.querySelector(".a4-par input");
+      if (pc && pc.checked) {
+        // greqishtja ngarkohet njëherë, pastaj e njëjta rrugë
+        sheet.dataset.busy = "1"; msg("Po ngarkohet greqishtja…");
+        window.FSEl.data(meta().iso).then(() => { if (!sheet) return; delete sheet.dataset.busy; msg(""); go(b, true); }, () => { if (sheet) { delete sheet.dataset.busy; msg("Greqishtja nuk u ngarkua"); } });
+        return;
+      }
+      go(b, false);
+    });
+    function go(b, par) {
+      const doc = build(b.dataset.mode, { par });
       if (!doc) { msg("Shërbesa nuk u gjet"); return; }
       const A = window.FSAndroid;
       if (A && A.savePdfHtml) {
@@ -348,14 +391,14 @@ ${render(B, hymns)}
       } else if (A) msg("Përditëso aplikacionin për PDF-në");
       else if (openBrowser(doc)) close();
       else msg("Lejo dritaret e reja (pop-up) për këtë faqe");
-    });
+    }
   }
 
   document.addEventListener("click", (e) => {
     const b = e.target.closest && e.target.closest("[data-a4]");
     if (!b) return;
     e.preventDefault();
-    open();
+    open(b.dataset.pdf || "");
   });
 
   window.A4 = { build, open, close };

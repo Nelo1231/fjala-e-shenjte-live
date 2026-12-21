@@ -758,6 +758,11 @@
         arm(800);
       });
       addEventListener("online", () => { if (!document.hidden) arm(500); });
+      // dritarja rimerr vëmendjen / faqja rikthehet nga bfcache: kontroll i shpejtë (HEAD i vogël), më së shumti një herë në 20 s
+      let nudgeAt = Date.now();   // jo gjatë hapjes: pulsi i parë mbetet pas 6 s
+      const nudge = () => { if (document.hidden || navigator.onLine === false || Date.now() - nudgeAt < 20e3) return; nudgeAt = Date.now(); arm(800); };
+      addEventListener("focus", nudge);
+      addEventListener("pageshow", (e) => { if (e.persisted) nudge(); });
     }
     const status = () => ({ src: branch, base: baseUrl(), ver: META.ver || "", last: META.last || null, copies: Object.keys(REC).length });
     const pendingCode = () => {
@@ -1379,7 +1384,9 @@
         im.onload = () => { bg._nat = { w: im.naturalWidth, h: im.naturalHeight }; fitIcon(bg); if (fitRO) fitRO.observe(bg); };
         im.src = src;
       };
-      window.addEventListener("resize", () => document.querySelectorAll(".reel-bg.icon").forEach(fitIcon));
+      // një herë për kuadër (resize ndizet dhjetëra herë gjatë rrotullimit / tastierës), jo për çdo ngjarje
+      let fitRaf = 0;
+      window.addEventListener("resize", () => { if (!fitRaf) fitRaf = requestAnimationFrame(() => { fitRaf = 0; document.querySelectorAll(".reel-bg.icon").forEach(fitIcon); }); }, { passive: true });
       const check = (bg) => {
         if (bg.dataset.wchk) return; bg.dataset.wchk = 1;
         const m = (bg.style.backgroundImage || "").match(/url\(["']?([^"')]+)/);
@@ -9177,11 +9184,13 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         return Number.isFinite(t) ? t : -Infinity;
       };
       // të ngjitura (admin, fusha pin = ISO deri kur): para të gjithave ndërsa pin është në të ardhmen; shumë të ngjitura: pin më i ri i pari
-      const pinT = (x) => { const p = x.pin ? Date.parse(x.pin) : NaN; return Number.isFinite(p) && p > Date.now() ? p : 0; };
+      const nowT = Date.now(), pinT = (x) => { const p = x.pin ? Date.parse(x.pin) : NaN; return Number.isFinite(p) && p > nowT ? p : 0; };
+      // çelësat e renditjes llogariten një herë për element (jo Date.parse në çdo krahasim të sort-it)
+      const sortK = new Map(); out.forEach((x) => { if (!sortK.has(x)) sortK.set(x, [pinT(x), newsTime(x)]); });
       out.sort((a, b) => {
-        const pa = pinT(a), pb = pinT(b);
+        const ka = sortK.get(a), kb = sortK.get(b), pa = ka[0], pb = kb[0];
         if (pa || pb) { if (pa !== pb) return pa < pb ? 1 : -1; }
-        const ta = newsTime(a), tb = newsTime(b);
+        const ta = ka[1], tb = kb[1];
         return ta === tb ? 0 : ta < tb ? 1 : -1;
       });
       // Dy radhë të ndara, të dyja kronologjike nga publikimi më i ri.
@@ -9863,6 +9872,27 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       store.set("gz.arch", a);
     },
   };
+  // ndarja rrokjesore shqipe (vetëm për fjalë të gjata, ≥ 10 shkronja): vendos “ndarje të fshehta” (&shy;)
+  // që shfaqen si “-” VETËM kur rreshti përndryshe do të kishte hapësira të mëdha
+  // (e përdorin faqosja e gazetës dhe fleta e parë — pa të të gjitha gazetat dilnin bosh me «sqHyph is not defined»)
+  const SQ_V = "aeiouyëAEIOUYË", SQ_DI = ["dh", "gj", "ll", "nj", "rr", "sh", "th", "xh", "zh"];
+  function sqHyph(w) {
+    if (w.length < 10 || /[^a-zA-ZçÇëË]/.test(w)) return w;
+    const isV = (c) => SQ_V.includes(c), out = [];
+    let last = 0;
+    for (let i = 4; i < w.length - 4; i++) {
+      if (!isV(w[i - 1]) || isV(w[i])) continue;           // pas një zanoreje, para bashkëtingëllores
+      let j = i; while (j < w.length && !isV(w[j])) j++;    // grupi i bashkëtingëlloreve
+      const cl = w.slice(i, j), n = cl.length;
+      if (j >= w.length - 2) break;
+      let cut = i;                                          // V-CV
+      if (n >= 2) { const lc = cl.toLowerCase(); cut = SQ_DI.includes(lc.slice(0, 2)) && n === 2 ? i : (SQ_DI.includes(lc.slice(-2)) || /[bdtkpgfv][rl]$/.test(lc) && n >= 3 ? j - 2 : j - 1); }   // VC-CV; digrafet dhe “dr, tr, bl…” bashkë
+      if (cut - last >= 4 && w.length - cut >= 4) { out.push(w.slice(last, cut)); last = cut; }
+      i = j;
+    }
+    out.push(w.slice(last));
+    return out.join("\u00AD");
+  }
   // madhësia e shkrimit është e njëjtë në të gjithë gazetën (teksti, titujt, nëntitujt): faqosja mbushet me kolona,
   // foto dhe shkrime, jo duke zmadhuar / zvogëluar shkronjat
   function gzFit(el) { el.style.fontSize = ""; }
@@ -15085,7 +15115,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         <div class="kal-acts">
           <a class="btn" href="#/sinaksari/${mo + 1}/${dd}">${icon("calendar")}<span>Sinaksari</span></a>
           ${tit ? `<a class="btn" href="#/tipikoja-ditet/${y}-${String(mo + 1).padStart(2, "0")}-${String(dd).padStart(2, "0")}">${icon("book")}<span>Tipikoja</span></a>` : ""}
-          ${date.getDay() === 0 ? `<a class="btn primary" href="#/sherbesa-dites/${y}-${String(mo + 1).padStart(2, "0")}-${String(dd).padStart(2, "0")}/men">${icon("music")}<span>Shërbesat e ditës</span></a>` : ""}
+          <a class="btn primary kal-svc" href="#/sherbesa-dites/${y}-${String(mo + 1).padStart(2, "0")}-${String(dd).padStart(2, "0")}/men">${icon("music")}<span>Shërbesat e ditës</span></a>
         </div>
       </section>
       ${tit ? (() => {
@@ -17351,17 +17381,35 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   let sunTab = null;
   // titulli i ditës: fjalia e parë e Tipikosë, pa u ndalur te shkurtimet («Dësh.», «Osh.», «Shën.», «Ap.»…)
   const SUN_ABBR = new Set(["dësh", "dëshm", "kryedësh", "hierodësh", "osh", "oshën", "sh", "shën", "shënj", "ap", "pr", "prof", "ep", "kryeep", "ting", "tërth", "shën", "st", "mt", "mk", "llk", "jn"]);
+  // shkurtim = fjalë e shkurtër, ose një nga «SUN_ABBR», ose çdo shkurtim i legjendës së Kalendarit (Dëshg., Oshg., Dëshmg. …)
+  const isSaintAbbr = (w) => { const l = w.toLowerCase(); return (w.length <= 2 && /^\p{Lu}/u.test(w)) || SUN_ABBR.has(l) || FULL_ABBR.some((r) => r[0].toLowerCase() === l + "."); };
+  // ndan rreshtin e Sinaksarit në fjali pa u ndalur te shkurtimet
+  function saintSplit(x) {
+    x = String(x || ""); const out = []; let start = 0;
+    const re = /[.;]/g; let m;
+    while ((m = re.exec(x))) {
+      const before = x.slice(0, m.index), w = (/(\p{L}+)$/u.exec(before) || ["", ""])[1];
+      if (m[0] === ";" || /\d+\s*LLK$/i.test(before) || !w || !isSaintAbbr(w)) {
+        let end = m.index + 1; const par = /^\s*\([^)]*\)/.exec(x.slice(end)); if (par) end += par[0].length;
+        const s = x.slice(start, end).trim(); if (s) out.push(s); start = end; re.lastIndex = end;
+      }
+    }
+    const rest = x.slice(start).trim(); if (rest) out.push(rest);
+    return out;
+  }
   function sunTitle(x) {
     x = String(x || ""); const re = /\./g; let m;
     while ((m = re.exec(x))) {
       const before = x.slice(0, m.index), w = (/(\p{L}+)$/u.exec(before) || ["", ""])[1];
-      if (/\d+\s*LLK$/i.test(before) || !w || !(w.length <= 2 || SUN_ABBR.has(w.toLowerCase()))) {
+      if (/\d+\s*LLK$/i.test(before) || !w || !isSaintAbbr(w)) {
         let end = m.index + 1; const par = /^\s*\([^)]*\)/.exec(x.slice(end)); if (par) end += par[0].length;
         return x.slice(0, end);
       }
     }
     return x;
   }
+  // emri i plotë i shenjtorit të parë të ditës, me shkurtimet të shkruara plotësisht
+  const saintHead = (x) => fullForms(sunTitle(x).replace(/[.;]\s*$/, "").trim());
   // ---------- Shërbesat e ditës nga autori: PDF / Word / tekst për një datë (depoja live: data/sherbesat_autori/ + sherbesat/<data>/) ----------
   // Faqja e Shërbesave hapet si gjithmonë; shërbesat e autorit dalin vetëm si butona të vegjël («Hap PDF» / «Hap tekstin»).
   // Formati: tools/SHERBESAT_AUTORI.md. Pasi hapet një herë, dita (JSON-i) dhe PDF-ja ruhen në telefon (Cache API) për pa internet.
@@ -17565,13 +17613,13 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const here = location.hash;
     const paint = () => {
       if (location.hash !== here) return;
-      const nav = $(".sun-nav", listPane); if (!nav) return;
+      const nav = $(".sun-hero", listPane); if (!nav) return;
       const html = svaRowHtml(date), old = $(".sva", listPane);
       if (old && old.dataset.k === html) return;
       if (old && old.querySelector(".sva-adm[open]")) return;   // autori po shkruan: forma nuk prishet
       if (old) old.remove();
       if (!html) return;
-      nav.insertAdjacentHTML("afterend", html);
+      nav.insertAdjacentHTML("beforeend", html);
       const row = $(".sva", listPane); row.dataset.k = html; svaWire(row, date);
     };
     if (svaDates().has(date) || authorOK()) { await svaDay(date, false); paint(); }
@@ -17704,7 +17752,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   async function viewSva(date, id, mode) {
     if (!/^\d{4}-\d\d-\d\d$/.test(date || "")) { navReplace("#/sherbesa-dites"); return; }
     const here = location.hash;
-    if (listPane.dataset.svaDate !== date || !$(".sun-nav", listPane)) await viewSunday(date, svaTab, true);
+    if (listPane.dataset.svaDate !== date || !$(".sun-hero", listPane)) await viewSunday(date, svaTab, true);
     if (location.hash !== here) return;
     if (!svaItems(date).some((x) => x.id === id)) await svaDay(date, true);
     if (location.hash !== here) return;
@@ -17738,6 +17786,156 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       Array.isArray(doc.blocks) && doc.blocks.length > 0 && doc.blocks.length <= 5000 &&
       doc.blocks.every((b) => b && DATED_SERVICE_KINDS.has(b.kind) && typeof b.text === "string");
   }
+  /* ΕΛ — shqip ⇄ greqisht te shërbesat e datës: butoni lart e ndez; kur është ndezur, prekja e një himni
+     të çiftuar e kthen në origjinalin grek dhe përsëri. Tekstet: data/sherbesa_el/fixed + <data> (vetëm kur ndizet). */
+  const SD_EL_LS = "fs-sd-el";
+  const sdElNum = { dy: 2, tri: 3, tre: 3, dyzet: 40 };
+  const sdElOrig = new WeakMap();
+  let sdElMap = null, sdElIso = "";
+  // mënyra: "0" vetëm shqip · "1" prek-për-greqisht · "2" paralel (greqisht majtas, shqip djathtas)
+  const sdElMode = () => { try { const v = localStorage.getItem(SD_EL_LS); return v === "1" || v === "2" ? v : "0"; } catch (e) { return "0"; } };
+  const sdElOn = () => sdElMode() !== "0";
+  function sdElKey(s) {
+    const n = String(s).normalize("NFC")
+      .replace(/\((dyzet|dy|tri|tre|\d+)\s*her[ëe]\s*\.?\s*\)/gi, (_, x) => `(${sdElNum[x.toLowerCase()] || x} herë)`)
+      .toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+    let h = 0x811c9dc5;
+    for (const c of n) { h ^= c.codePointAt(0); h = Math.imul(h, 0x01000193) >>> 0; }
+    return n.slice(0, 32).trim() + "#" + h.toString(36);
+  }
+  function sdElText(p) {
+    const c = p.cloneNode(true);
+    c.querySelectorAll(".sd-role").forEach((x) => x.remove());
+    c.querySelectorAll("em.sd-note").forEach((x) => { if (!/^\(\d+ herë\)$/.test(x.textContent.trim())) x.remove(); });
+    return c.textContent;
+  }
+  async function sdElData(iso) {
+    if (sdElMap && sdElIso === iso) return sdElMap;
+    const [fx, day] = await Promise.all([load("sherbesa_el/fixed"), /^\d{4}-\d{2}-\d{2}$/.test(iso) ? load("sherbesa_el/" + iso) : null]);
+    const ok = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : {};
+    sdElMap = Object.assign({}, ok(fx), ok(day)); sdElIso = iso;
+    return sdElMap;
+  }
+  function sdElShow(p, el, anim) {
+    const gr = el ? sdElMap && sdElMap[p.dataset.elK] : null;
+    if (el && !(gr && typeof gr.el === "string")) return;
+    const swap = () => {
+      if (el) {
+        if (!sdElOrig.has(p)) sdElOrig.set(p, p.innerHTML);
+        const roles = [...p.querySelectorAll(":scope > .sd-role")].map((x) => x.outerHTML).join(" ");
+        p.innerHTML = `${roles ? roles + " " : ""}<span class="sd-el-gr" lang="el">${escO(gr.el)}</span>`;
+        p.classList.add("sd-el-isgr");
+      } else {
+        if (sdElOrig.has(p)) { p.innerHTML = sdElOrig.get(p); sdElOrig.delete(p); }
+        p.classList.remove("sd-el-isgr");
+      }
+      p.setAttribute("title", el ? "Teksti grek — prek për shqip" : "Prek për origjinalin grek");
+    };
+    const calm = !anim || document.documentElement.classList.contains("lite") || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (calm) return swap();
+    p.classList.add("sd-el-fade");
+    setTimeout(() => { swap(); requestAnimationFrame(() => p.classList.remove("sd-el-fade")); }, 140);
+  }
+  // paralel: një paragraf i çiftuar → dy kolona në po atë rresht (greqisht | shqip); rolet në të dyja
+  function sdElPar(p, on) {
+    if (on) {
+      const gr = sdElMap && sdElMap[p.dataset.elK];
+      if (!(gr && typeof gr.el === "string") || p.classList.contains("sd-el-par")) return;
+      if (p.classList.contains("sd-el-isgr")) sdElShow(p, false, false);
+      if (!sdElOrig.has(p)) sdElOrig.set(p, p.innerHTML);
+      const orig = sdElOrig.get(p);
+      const roles = [...p.querySelectorAll(":scope > .sd-role")].map((x) => x.outerHTML).join(" ");
+      p.innerHTML = `<span class="sd-el-pc sd-el-pgr" lang="el">${roles ? roles + " " : ""}${escO(gr.el)}</span><span class="sd-el-pc sd-el-psq" lang="sq">${orig}</span>`;
+      p.classList.add("sd-el-par");
+    } else if (p.classList.contains("sd-el-par")) {
+      if (sdElOrig.has(p)) { p.innerHTML = sdElOrig.get(p); sdElOrig.delete(p); }
+      p.classList.remove("sd-el-par");
+    }
+  }
+  function sdElRevertAll() {
+    document.querySelectorAll(".sd-sheet p.sd-el-isgr").forEach((p) => sdElShow(p, false, false));
+    document.querySelectorAll(".sd-sheet p.sd-el-par").forEach((p) => sdElPar(p, false));
+  }
+  function sdElRefresh() { document.querySelectorAll(".sd-sheet[data-el-done]").forEach(sdElMark); }
+  async function sdElMark(sheet) {
+    const mode = sdElMode(), on = mode !== "0", par = mode === "2";
+    sheet.querySelectorAll(".sd-el-seg button[data-el-m]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.elM === mode)));
+    sheet.classList.toggle("sd-el-on", on);
+    sheet.classList.toggle("sd-el-paron", par);
+    if (!par) sheet.querySelectorAll("p.sd-el-par").forEach((p) => sdElPar(p, false));
+    if (!on) {
+      sheet.querySelectorAll("p.sd-el-isgr").forEach((p) => sdElShow(p, false, false));
+      sheet.querySelectorAll("p.sd-el-has").forEach((p) => { p.classList.remove("sd-el-has"); p.removeAttribute("tabindex"); p.removeAttribute("title"); });
+      return;
+    }
+    const map = await sdElData(sheet.dataset.elIso || "");
+    if (sdElMode() !== mode || !sheet.isConnected) return;
+    sheet.querySelectorAll("p").forEach((p) => {
+      if (p.closest(".sd-head, .sd-el-seg")) { p.dataset.elK = "-"; return; }
+      if (!p.dataset.elK) p.dataset.elK = sdElKey(sdElText(p));
+      if (!map[p.dataset.elK]) return;
+      if (par) {
+        if (p.classList.contains("sd-el-has")) { p.classList.remove("sd-el-has"); p.removeAttribute("tabindex"); p.removeAttribute("title"); }
+        sdElPar(p, true);
+        return;
+      }
+      if (p.classList.contains("sd-el-has")) return;
+      p.classList.add("sd-el-has"); p.tabIndex = 0;
+      p.setAttribute("title", "Prek për origjinalin grek");
+    });
+  }
+  // për js/a4.js (PDF paralel): çelësi dhe greqishtja e një paragrafi të shërbesës
+  window.FSEl = {
+    data: (iso) => sdElData(iso || ""),
+    of: (p) => { const g = sdElMap && sdElMap[p.dataset.elK || sdElKey(sdElText(p))]; return g && typeof g.el === "string" ? g.el : ""; },
+    refresh: () => sdElRefresh(),
+  };
+  function sdElMount(sheet) {
+    sheet.dataset.elDone = "1";
+    if (!document.getElementById("sd-el-css")) { const l = document.createElement("link"); l.id = "sd-el-css"; l.rel = "stylesheet"; l.href = "css/sherbesa-el.css?v=2"; document.head.appendChild(l); }
+    sheet.dataset.elIso = (/^#\/sherbesa-dites\/(\d{4}-\d{2}-\d{2})/.exec(location.hash) || [])[1] || "";
+    const b = document.createElement("div");
+    b.className = "sd-el-seg"; b.setAttribute("role", "group"); b.setAttribute("aria-label", "Gjuha e shërbesës");
+    b.innerHTML = '<button type="button" data-el-m="0" aria-pressed="false">Shqip</button>' +
+      '<button type="button" data-el-m="1" aria-pressed="false" title="Prek një himn për ta parë në origjinalin grek"><span class="sd-el-b" lang="el">ΕΛ</span><span>Shqip · <span lang="el">Ελληνικά</span></span></button>' +
+      '<button type="button" data-el-m="2" aria-pressed="false" title="Greqisht majtas, shqip djathtas">Paralel</button>';
+    const head = sheet.querySelector(".sd-head");
+    if (head) head.appendChild(b); else sheet.prepend(b);
+    sdElMark(sheet);
+  }
+  if (document.body) {
+    let sdElQ = false;
+    new MutationObserver(() => {
+      if (sdElQ || !/^#\/sherbesa-dites\//.test(location.hash)) return;
+      sdElQ = true;
+      requestAnimationFrame(() => {
+        sdElQ = false; document.querySelectorAll(".sd-sheet:not([data-el-done])").forEach(sdElMount);
+        // paragrafë të rinj (p.sh. Kanoni ⇄ Zbritësoret) marrin edhe ata greqishten
+        if (sdElOn()) document.querySelectorAll(".sd-sheet[data-el-done]").forEach((sh) => { if (sh.querySelector("p:not([data-el-k])")) sdElMark(sh); });
+      });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest(".sd-el-seg button[data-el-m]");
+    if (b) {
+      try { localStorage.setItem(SD_EL_LS, b.dataset.elM); } catch (err) { /* */ }
+      sdElRefresh();
+      return;
+    }
+    if (sdElMode() !== "1") return;
+    const p = e.target.closest && e.target.closest(".sd-sheet p.sd-el-has");
+    if (!p || e.target.closest("a, button, summary")) return;
+    if (String(getSelection && getSelection()).trim()) return;
+    sdElShow(p, !p.classList.contains("sd-el-isgr"), true);
+  });
+  document.addEventListener("keydown", (e) => {
+    if ((e.key !== "Enter" && e.key !== " ") || !e.target.matches || !e.target.matches(".sd-sheet p.sd-el-has")) return;
+    e.preventDefault(); sdElShow(e.target, !e.target.classList.contains("sd-el-isgr"), true);
+  });
+  // PDF-ja / shtypja marrin gjithmonë tekstin shqip
+  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-a4], .sd-pdf")) sdElRevertAll(); }, true);
+  addEventListener("beforeprint", sdElRevertAll);
+  addEventListener("afterprint", () => sdElRefresh());
   async function datedServiceData(name, validate) {
     const bundled = await load(name);
     if (bundled) return bundled;
@@ -17995,9 +18193,52 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const [name, w, h] = DATED_SERVICE_ART[slot];
     return `<img class="sd-mark sd-art-${slot}${end ? " sd-end" : ""}" alt="" aria-hidden="true" src="img/${name}" width="${w}" height="${h}"${slot === "krye" ? "" : ' loading="lazy"'} decoding="async">`;
   }
-  function datedServiceHtml(doc, matins) {
+  /* Kanoni ⇄ Zbritësoret te Mëngjesorja e datës: kur shërbesa ka vendin e kanonit (Kënga VIII + irmosi i Këngës IX)
+     pa zbritësoret e saj, në ekran dalin zbritësoret e periudhës (zbForDay, libri «Zbritësoret e Vitit»); «Kanoni» kthen
+     tekstin e shërbesës. Tingulli i Madhërimeve ndjek atë që psalet. Rendi i zgjeruar (me kanonin e plotë) nuk preket. */
+  const SD_KZ_SS = "fs-sd-kz";
+  const sdKzMode = () => { try { return sessionStorage.getItem(SD_KZ_SS) === "kanon" ? "kanon" : "zb"; } catch (e) { return "zb"; } };
+  function datedKzPlan(blocks, zb, draw) {
+    if (!zb || !zb.top || !zb.top.length) return blocks;
+    const H = (b, rx) => /^(heading|sub)$/.test(b.kind) && rx.test(b.text);
+    if (blocks.some((b) => H(b, /^Zbritëso|^Kanon/iu))) return blocks;   // shërbesa ka vetë zbritësoret / kanonin e plotë
+    const k8 = blocks.findIndex((b) => b.kind === "heading" && /^Kënga VIII$/u.test(b.text));
+    const k9 = blocks.findIndex((b, i) => i > k8 && b.kind === "heading" && /^Kënga IX$/u.test(b.text));
+    if (k8 < 0 || k9 < 0) return blocks;
+    let e9 = blocks.findIndex((b, i) => i > k9 && b.kind === "heading"); if (e9 < 0) e9 = blocks.length;
+    const mg = blocks.findIndex((b, i) => i > k9 && i < e9 && H(b, /^Madhërimet/u));
+    const ir = blocks.findIndex((b, i) => i > Math.max(k9, mg) && i < e9 && b.kind === "tone" && /^Irmos/u.test(b.text));
+    if (ir < 0) return blocks;
+    const mgTone = mg < 0 ? -1 : blocks.findIndex((b, i) => i > mg && i < ir && b.kind === "tone" && /^Ting\./u.test(b.text));
+    const zTone = String(zb.tone || "").split(" · ")[0].replace(/\.\s*$/u, "").trim();
+    const conv = (L) => L.filter((b) => b.t !== "h" || !/^Kënga IX$/u.test(b.x)).map((b) => b.t === "h" ? { kind: "sub", text: b.x } : b.t === "verse" ? { kind: "plain", text: b.x } : { kind: "hymn", text: b.x });
+    const on = sdKzMode(), part = (k, inner) => ({ kind: "raw", text: "", html: `<div class="sd-kz-part" data-kz="${k}"${on === k ? "" : " hidden"}>${inner}</div>` });
+    const drawAll = (L) => L.map(draw).join("");
+    const zbTop = drawAll([{ kind: "heading", text: "Zbritësoret" }, ...(zTone ? [{ kind: "tone", text: zTone }] : []), ...conv(zb.top)]);
+    const zbIx = drawAll([{ kind: "tone", text: "Zbritësorja" }, ...(zTone ? [{ kind: "tone", text: zTone }] : []), ...conv(zb.ix || [])]);
+    const btn = (k, l) => `<button type="button" data-kz-set="${k}" aria-pressed="${on === k}">${l}</button>`;
+    const out = blocks.slice(0, k8);
+    out.push({ kind: "raw", text: "", html: `<div class="sd-kz" role="group" aria-label="Kanoni ose Zbritësoret">${btn("kanon", "Kanoni")}${btn("zb", "Zbritësoret")}</div>` });
+    out.push(part("kanon", drawAll(blocks.slice(k8, k9))), part("zb", zbTop));
+    for (let i = k9; i < ir; i++) {
+      if (i === mgTone && zTone && zTone !== blocks[i].text) out.push(part("kanon", draw(blocks[i])), part("zb", draw({ ...blocks[i], text: zTone })));
+      else out.push(blocks[i]);
+    }
+    out.push(part("kanon", drawAll(blocks.slice(ir, e9))));
+    if (zb.ix && zb.ix.length) out.push(part("zb", zbIx));
+    return out.concat(blocks.slice(e9));
+  }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest(".sd-kz button[data-kz-set]");
+    if (!b) return;
+    const k = b.dataset.kzSet, sheet = b.closest(".sd-sheet") || document;
+    try { sessionStorage.setItem(SD_KZ_SS, k); } catch (err) { /* */ }
+    sheet.querySelectorAll(".sd-kz button[data-kz-set]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.kzSet === k)));
+    sheet.querySelectorAll(".sd-kz-part[data-kz]").forEach((x) => { x.hidden = x.dataset.kz !== k; });
+    haptic(6);
+  });
+  function datedServiceHtml(doc, matins, kz) {
     const pdf = typeof doc.pdf === "string" && DATED_PDF.test(doc.pdf) ? doc.pdf : "";
-    const href = pdf && (location.host === "appassets.androidplatform.net" || location.protocol === "file:" ? LIVE_BASE + pdf : pdf);
     const mark = (end = "") => `<img class="sd-mark${end}" alt="" aria-hidden="true" src="img/sherbesa-sanguin-krye.webp" width="1105" height="159">`;
     const exact = DATED_SERVICE_ART_PDFS.has(pdf.split("/").pop());
     const startMark = exact ? datedServiceArt("krye") : mark();
@@ -18022,11 +18263,11 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       const num = Number.isInteger(b.ordinal) && b.ordinal > 0 ? `<span class="sd-role">${b.ordinal}.</span> ` : "";
       return `<p class="sd-${b.kind}${b.gap === true ? " sd-gap" : ""}${num ? " sd-poliel" : ""}">${num}${role}${svcRefrainLine(t)}${refs}</p>`;
     };
-    const html = datedFoldHtml(blocks, draw, matins);
+    const html = datedFoldHtml(matins ? datedKzPlan(blocks, kz, draw) : blocks, (b) => (b.kind === "raw" ? b.html : draw(b)), matins);
     return `<section class="sd-sheet${exact ? " sd-decorated" : ""}" aria-label="${escO(doc.titulli)}">${startMark}
       <header class="sd-head"><h2 class="sd-title">${escO(doc.titulli)}</h2>
       <p class="sd-date">${escO(doc.data)}</p><p class="sd-feast">${escO(doc.kremtja)}</p>
-      ${pdf ? `<a class="sd-pdf" href="${escO(href)}" download="${escO(pdf.split("/").pop())}" data-sd-pdf="${escO(pdf)}">${icon("download")} Shkarko PDF</a>` : ""}</header>
+      ${svcDlBtn(pdf)}</header>
       ${exact ? `<div class="sd-reading">${datedServiceArt("majtas")}${html}${datedServiceArt("djathtas")}</div>` : html}${endMark}</section>`;
   }
   // Web ruan origjinalin. Për Android 4.1.2, kopja e faqosur pa ndryshime në pamje
@@ -18110,19 +18351,13 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       link.removeAttribute("aria-busy");
     }
   });
-  function datedServiceSources(doc) {
-    const src = doc && doc.sources;
-    if (!src) return "";
-    const tip = typeof src.tip === "string" && src.tip ? `<span>${escO(src.tip)}</span>` : "";
-    const dcs = typeof src.dcs === "string" && DATED_DCS.test(src.dcs) ? `<a href="${escO(src.dcs)}" target="_blank" rel="noopener noreferrer">Teksti krahasues në GOARCH</a>` : "";
-    const pat = typeof src.pat === "string" && DATED_PAT.test(src.pat) ? `<a href="${escO(src.pat)}" target="_blank" rel="noopener noreferrer">Tipikoja e Patriarkanës Ekumenike</a>` : "";
-    const note = typeof src.note === "string" && src.note ? `<p>${escO(src.note)}</p>` : "";
-    if (!tip && !dcs && !pat && !note) return "";
-    return `<details class="sd-sources"><summary>Burimet e shërbesës</summary><div>${[tip,dcs,pat].filter(Boolean).join(" · ")}${note}</div></details>`;
+  // një buton i vetëm «Shkarko PDF»: hap fletën me mënyrat (e plotë / vetëm himnet) dhe PDF-në e shërbesës (js/a4.js)
+  function svcDlBtn(pdf) {
+    return `<button class="sd-pdf sd-dl" type="button" data-a4${pdf ? ` data-pdf="${escO(pdf)}"` : ""} aria-haspopup="dialog">${icon("download")} Shkarko PDF</button>`;
   }
   function datedServiceCss() {
     if (document.getElementById("sd-css")) return;
-    const l = document.createElement("link"); l.id = "sd-css"; l.rel = "stylesheet"; l.href = "css/sherbesa-ditore.css?v=2";
+    const l = document.createElement("link"); l.id = "sd-css"; l.rel = "stylesheet"; l.href = "css/sherbesa-ditore.css?v=4";
     document.head.appendChild(l);
   }
   async function viewSunday(isoStr, tabArg, daily, variant) {
@@ -18147,6 +18382,8 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const datedSet = daily ? await datedService(routeKey, tab, supported, variant) : null;
     const datedDoc = datedSet && datedSet.doc;
     if (datedDoc) datedServiceCss();
+    // zbritësoret e periudhës për Mëngjesoren e datës (jo te rendi i zgjeruar, që ka kanonin e plotë)
+    const datedKz = datedDoc && tab === "men" && !datedSet.active ? await zbForDay(sun, ((tipDay(sun) || {}).men) || "").catch(() => null) : null;
     if (!daily) sunTab = tab;
     const prev = new Date(sun); prev.setDate(prev.getDate() - step);
     const next = new Date(sun); next.setDate(next.getDate() + step);
@@ -18207,22 +18444,22 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     }).join("") : `<div class="empty"><p>Tipikoja e kësaj të diele nuk është në aplikacion (vetëm viti 2026). Më poshtë janë himnet ngjallësore të tingullit.</p></div>
         ${T.sections.map((sc) => sectionHtml(sc.k, 0)).join("")}`;
     listPane.innerHTML = `
-      <header class="page-head"><a class="back-btn" href="${daily ? "#/" : "#/shpirti"}" aria-label="Kthehu">${icon("back")}</a><h1>${daily ? "Shërbesat e ditës" : "E Diela"}</h1>${daily ? `<button class="icon-btn a4-btn" type="button" data-a4 aria-label="Shkarko A4" title="Shkarko A4">${icon("download")}</button>` : ""}</header>
+      <header class="page-head"><a class="back-btn" href="${daily ? "#/" : "#/shpirti"}" aria-label="Kthehu">${icon("back")}</a><h1>${daily ? "Shërbesat e ditës" : "E Diela"}</h1></header>
       <section class="sun-hero">
-        <p class="eyebrow">${sun.getDate()} ${MUAJ_G[sun.getMonth()]} ${sun.getFullYear()}</p>
-        <h2>${esc(kd ? sunTitle(kd.x).replace(/(\d+) LLK\./, "E Diela e $1-të e Llukait") : f.feast || (it && (it.blocks.find((b) => b.t === "saints") || {}).x) || (daily ? capFirst(WD_FULL[sun.getDay()]) : "E Diela"))}</h2>
+        <nav class="sun-nav" aria-label="Ditët"><a class="sun-pn" href="${R}${iso(prev)}/${tab}" aria-label="${daily ? "Dita e kaluar" : "E diela e kaluar"}: ${prev.getDate()} ${MUAJ_G[prev.getMonth()]}">‹ ${prev.getDate()} ${MUAJ_G[prev.getMonth()].slice(0, 3)}</a>
+          <p class="eyebrow">${sun.getDate()} ${MUAJ_G[sun.getMonth()]} ${sun.getFullYear()}</p>
+          <a class="sun-pn" href="${R}${iso(next)}/${tab}" aria-label="${daily ? "Dita tjetër" : "E diela tjetër"}: ${next.getDate()} ${MUAJ_G[next.getMonth()]}">${next.getDate()} ${MUAJ_G[next.getMonth()].slice(0, 3)} ›</a></nav>
+        <h2>${esc(kd ? fullForms(sunTitle(kd.x)).replace(/(\d+) LLK\./, "E Diela e $1-të e Llukait") : f.feast || (it && (it.blocks.find((b) => b.t === "saints") || {}).x) || (daily ? capFirst(WD_FULL[sun.getDay()]) : "E Diela"))}</h2>
         <div class="sun-tone">${icon("music")} <b>${esc(TONE_FULL[tone])}</b>${kd && kd.um ? ` · Ungjilli Mëngjesor ${esc(kd.um)}` : ""}</div>
         ${kd && kd.ap ? `<p class="sun-reads">Apostulli: <b>${esc(kd.ap)}</b> · Ungjilli: <b>${esc(kd.ev)}</b></p>` : ""}
         ${daily && tab === "mbr" ? `<p class="sun-eve">${icon("candle")} Psalet ${wdAcc(sun)} në mbrëmje, ${sun.getDate()} ${MUAJ_G[sun.getMonth()]} · Mbrëmësorja e datës ${vD.getDate()} ${MUAJ_G[vD.getMonth()]} (${WD_FULL[vD.getDay()]})</p>` : ""}
-        <nav class="sun-nav"><a class="btn" href="${R}${iso(prev)}/${tab}">${icon("back")} ${prev.getDate()} ${MUAJ_G[prev.getMonth()].slice(0, 3)}</a>
-          <a class="btn" href="${R}${iso(next)}/${tab}">${next.getDate()} ${MUAJ_G[next.getMonth()].slice(0, 3)} <svg style="transform:scaleX(-1)"><use href="#i-back"/></svg></a></nav>
       </section>
       <div class="seg sun-seg">${(() => { const M = ["mbr", vD.getDay() === 0 ? "Mbrëmësorja e Madhe" : "Mbrëmësorja"], N = ["men", "Mëngjesorja"], L = hasLit ? [["lit", "Liturgjia"]] : [];
           const O = supported.includes("oret") ? [["oret", "Orët"]] : [];
           return daily ? [N, ...L, M, ...O, ["tip", "Tipikoja"]] : [M, N, ...L, ["tip", "Tipikoja"]]; })().map(([k, l]) => `<a class="seg-a" href="${R}${iso(sun)}/${k}" aria-checked="${tab === k}">${l}</a>`).join("")}</div>
       ${datedServiceVariants(datedSet, routeKey, tab)}
-      ${datedDoc ? datedServiceSources(datedDoc) : ""}
-      <article class="reader sun-body"><div class="verses" lang="sq">${datedDoc ? datedServiceHtml(datedDoc, tab === "men") : tab === "tip" ? body : tab === "lit" ? await liturgyHtml(sun, tipDay(sun)) : daily && tab === "mbr" ? await (async () => {
+      ${daily && !datedDoc ? `<div class="sd-dlrow">${svcDlBtn("")}</div>` : ""}
+      <article class="reader sun-body"><div class="verses" lang="sq">${datedDoc ? datedServiceHtml(datedDoc, tab === "men", datedKz) : tab === "tip" ? body : tab === "lit" ? await liturgyHtml(sun, tipDay(sun)) : daily && tab === "mbr" ? await (async () => {
         const vkd = calDay(vD), vt = kalTone(vkd, vD), vT = okto.tones[vt - 1];
         return vD.getDay() === 0 ? composeSunday("mbr", vD, vt, vT, vkd) : composeDay("mbr", vD, vt, vT, vkd);
       })() : sun.getDay() === 0 ? await composeSunday(tab, sun, tone, T, kd) : await composeDay(tab, sun, tone, T, kd)}</div></article>`;
@@ -18343,7 +18580,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     if (tp) tp.sections.forEach((sec, mi) => sec.items.forEach((it) => {
       const sb = it.blocks.find((b) => b.t === "saints");
       if (!sb) return;
-      const parts = sb.x.split(/[.;]\s*/);
+      const parts = saintSplit(sb.x).map((s) => s.replace(/[.;]\s*$/, ""));
       parts.forEach((p) => { if (re.test(nrm(p))) add(mi + 1, parseInt(it.title, 10), "", p.trim()); re.lastIndex = 0; });
     }));
     // Sinaksari i plotë: çdo shenjtor i çdo dite të vitit (vetëm fjalët me shkronjë të madhe, pra emrat)
@@ -18644,7 +18881,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
           const lit = litDay(f, it);
           if (!lit) continue;
           const sb = it && it.blocks.find((b) => b.t === "saints");
-          const what = ortho(f.feast || (sb ? sb.x.split(/[.;]/)[0].trim() : "") || (day.getDay() === 0 ? "E Diela" : ""));
+          const what = ortho(f.feast || (sb ? saintHead(sb.x) : "") || (day.getDay() === 0 ? "E Diela" : ""));
           const big = f.great ? "✝✝ " : "✝ ";
           const eve = new Date(day); eve.setDate(eve.getDate() - 1); eve.setHours(20, 0, 0, 0);
           const plan = store.get("kungimi.plan", "");
@@ -18787,6 +19024,11 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   // faqet kryesore (shiriti i poshtëm): një «Mbrapa» nuk bën asgjë, i dyti brenda 2 s del nga aplikacioni
   let backAt = 0, backTab = "";
   const backMain = (h) => h === "#/" || /^#\/(lexo|shpirti|kisha|profili)$/.test(h) || /^#\/kreu\/[^/]+$/.test(h);
+  // dalja me dy «Mbrapa» = mbyllje e plotë: kur aplikacioni rikthehet, nis nga e para (si skedë e re)
+  const fsFresh = () => { let t = 0; try { t = +localStorage.getItem("fsExitAt") || 0; localStorage.removeItem("fsExitAt"); } catch (_) {} if (t) location.replace(location.pathname + location.search + "#/"); };
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") fsFresh(); });
+  window.addEventListener("pageshow", (e) => { if (e.persisted) fsFresh(); });
+  try { localStorage.removeItem("fsExitAt"); } catch (_) {}
   window.FSBack = () => {
     try {
       const st = history.state || {};
@@ -18802,7 +19044,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       const here = navNorm(location.hash).split("?")[0];
       if (backMain(here)) {
         const now = Date.now();
-        if (now - backAt < 2000 && backTab === here) { backAt = 0; return "exit"; }
+        if (now - backAt < 2000 && backTab === here) { backAt = 0; try { localStorage.setItem("fsExitAt", String(now)); } catch (_) {} return "exit"; }
         backAt = now; backTab = here; toast("Shtyp sërish «Mbrapa» për të dalë");
         return "ok";
       }
@@ -19332,7 +19574,6 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     [["viti", "Rrota e Vitit"], ["pashkalia", "Pashkalia"]],
     [["shqyrtimi", "Shqyrtimi"], ["rrefimi", "Rrëfimi"], ["kungimi", "Kungimi"]],
     [["veprat", "Veprat e Etërve"], ["eterit", "Thesari i Etërve"]],
-    [["sherbesa-dites", "Shërbesat e ditës"], ["tipikoja-ditet", "Tipikoja"]],
   ];
   function famBar() {
     const path = location.hash.replace(/^#\/?/, "");
@@ -20998,7 +21239,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const WD = ["E diel", "E hënë", "E martë", "E mërkurë", "E enjte", "E premte", "E shtunë"];
     // kreu: shenjtorët e ditës (blloku «saints» hiqet nga trupi që të mos përsëritet); toni si etiketë
     const sb = (it.blocks || []).find((b) => b.t === "saints"), tb = (it.blocks || []).find((b) => b.t === "fast" && /tingull/i.test(b.x));
-    const ss = sb ? sb.x.split(/(?<=\.)\s+/) : [];
+    const ss = sb ? saintSplit(sb.x) : [];
     const head = f.feast || ss[0] || (d.getDay() === 0 ? "E diela — dita e Zotit" : "Tipikoja e ditës");
     const rest = (f.feast ? ss.join(" ") : ss.slice(1).join(" ")).trim();
     const tone = tb ? (tb.x.match(/Tingulli[^.]*/i) || [""])[0] : "";
@@ -21576,8 +21817,9 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       const P = cur(), y = P.scrollTop, atTop = y < 40, R = P.getBoundingClientRect();
       box.style.setProperty("--pf-l", Math.round(R.left + 10) + "px");       // ngjitur me faqen që lexon (edhe kur ka shirit anësor)
       box.style.setProperty("--pf-w", Math.round(R.width - 20) + "px");
-      box.classList.toggle("show-find", !off() && (scrolling || atTop || !bar.hidden));
-      box.classList.toggle("show-top", !off() && scrolling && y > 320);
+      const atEnd = P.scrollHeight - y - P.clientHeight < 150;   // në fund: asgjë mbi rreshtin e fundit
+      box.classList.toggle("show-find", !off() && (atTop || !bar.hidden || (scrolling && !atEnd)));
+      box.classList.toggle("show-top", !off() && scrolling && y > 320 && !atEnd);
     };
     // kur lëviz faqen me shiritin hapur, shiriti fshihet (kërkimi/filtri mbetet; lupa e rihap)
     let quiet = 0, y0 = null;
@@ -21757,7 +21999,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
         const sec = dt.getFullYear() === 2026 ? tp.sections[dt.getMonth()] : null;
         const it = sec && sec.items.find((x) => parseInt(x.title, 10) === dt.getDate());
         const sb = it && it.blocks.find((b) => b.t === "saints");
-        const feast = f.feast || (k === 0 && td && td.title) || (sb ? sb.x.split(/[.;]/)[0] : "");
+        const feast = f.feast || (k === 0 && td && td.title) || (sb ? saintHead(sb.x) : "");
         const names = Persons.all().filter((x) => Persons.feasts(x, tp).some((m) => m.inDays === k)).map((x) => x.name).join(", ");
         days.push({ d: dkey(dt), date: `${["E DIEL", "E HËNË", "E MARTË", "E MËRKURË", "E ENJTE", "E PREMTE", "E SHTUNË"][dt.getDay()]} · ${dt.getDate()} ${MUAJ_G[dt.getMonth()].toUpperCase()}`,
           verse: ortho(p.v[vi]), ref: psalmRef(p.n, vi + 1), link: `/psaltiri/${p.n}/${vi + 1}`, feast: ortho(feast),
@@ -21773,16 +22015,17 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     if (sc) { sc.outerHTML = Streak.html(); }
     if (ms) { goldBurst(); toast("🔥 " + ms.msg); }
   }, 3300);
-  if (window.FSCoins) FSCoins.init({ store, pid: () => pid, author: () => authorOK(), icon, esc, toast, haptic, load,
-    show: (h) => { listPane.innerHTML = h; enter(listPane); mainPane.innerHTML = emptyMain(); setMode("list"); }, pane: () => listPane });
-  if (window.FSArg) FSArg.init({ store, pid: () => pid, author: () => authorOK(), icon, esc, toast, haptic,
+  // secili modul nis veçmas: një gabim te njëri nuk ndal OTA-n (sinjali «gati») as shërbyesin
+  if (window.FSCoins) boot(() => FSCoins.init({ store, pid: () => pid, author: () => authorOK(), icon, esc, toast, haptic, load,
+    show: (h) => { listPane.innerHTML = h; enter(listPane); mainPane.innerHTML = emptyMain(); setMode("list"); }, pane: () => listPane }));
+  if (window.FSArg) boot(() => FSArg.init({ store, pid: () => pid, author: () => authorOK(), icon, esc, toast, haptic,
     show: (h) => { listPane.innerHTML = h; enter(listPane); mainPane.innerHTML = emptyMain(); setMode("list"); }, pane: () => listPane,
-    monthIcons, hydrateIcons, pascha: (y) => Fast.pascha(y), viewIcon: (k) => iconViewer(k) });
-  OTD.boot();
+    monthIcons, hydrateIcons, pascha: (y) => Fast.pascha(y), viewIcon: (k) => iconViewer(k) }));
+  boot(() => OTD.boot());
   if ("serviceWorker" in navigator && location.protocol.startsWith("http") && !android) {
     // instalimi i shërbyesit (ruajtja e ~5 MB për punë pa internet) nis pasi hapja ka mbaruar, që të mos zërë rrjetin e nisjes
     const swReg = () => (window.requestIdleCallback || ((f) => setTimeout(f, 1500)))(() => navigator.serviceWorker.register("sw.js").catch(() => {}), { timeout: 5000 });
     if (document.readyState === "complete") setTimeout(swReg, 2500); else addEventListener("load", () => setTimeout(swReg, 2500), { once: true });
-    WebNotify.start(); pushPrefs();
+    boot(() => WebNotify.start()); boot(pushPrefs);
   }
 })();

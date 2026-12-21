@@ -62,8 +62,9 @@ for pat in ["js/*.js", "css/*.css", "img/*.svg", "img/*.png", "img/*.webp", "img
         code[rel(f)] = h(f)
 
 data = {}
-for f in sorted(glob.glob(os.path.join(ROOT, "data", "*.json"))):
-    name = os.path.splitext(os.path.basename(f))[0]
+# data/sherbesa_el/*.json: tekstet greke të shërbesave (emri "sherbesa_el/<data>", ngarkohen me load())
+for f in sorted(glob.glob(os.path.join(ROOT, "data", "*.json"))) + sorted(glob.glob(os.path.join(ROOT, "data", "sherbesa_el", "*.json"))):
+    name = os.path.splitext(os.path.relpath(f, os.path.join(ROOT, "data")).replace("\\", "/"))[0]
     if DATA_SKIP.match(name):
         continue
     d = json.load(open(f, encoding="utf-8"))          # JSON i prishur ndalon këtu, jo te përdoruesit

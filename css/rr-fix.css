@@ -4,5 +4,5 @@
    mbulonte butonin e fundit (p.sh. friza .pc-frieze te Lexo, Kanuni, Dyqani, Viti, Shërbesat, Arritjet…), sepse përmbajtja
    mbaronte 128 px mbi fund. Hapësira poshtë rritet sa që gjëja e fundit të mbarojë mbi «Në krye» (130 + 42 + 4 px). */
 @media (max-width: 639px) {
-  html .app:not(.flex-mode) .pane-list, html .app:not(.flex-mode) .pane-main { padding-bottom: calc(var(--safe-b, 0px) + 176px) !important; }
+  html .app:not(.flex-mode) .pane-list, html .app:not(.flex-mode) .pane-main { padding-bottom: calc(var(--safe-b, 0px) + 84px) !important; }
 }
