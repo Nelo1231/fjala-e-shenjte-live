@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-20T23:02:21.571Z",
+ "updated": "2026-12-21T06:24:46.817Z",
  "lajme": [
   {
    "data": "2026-12-20",
@@ -2216,6 +2216,24 @@
     "saintId": "shen-iuliani-princesha-e-viazmes",
     "verified": true,
     "ditaVjetore": "12-21"
+   },
+   {
+    "id": "ikmxww3zofyqar",
+    "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxww3zo27t33.jpg",
+    "dita": "2026-12-21",
+    "shenjtori": "Shën Julita"
+   },
+   {
+    "id": "ikmxww3zs9ergv",
+    "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxww3zs41xo3.jpg",
+    "dita": "2026-12-21",
+    "shenjtori": "Shën Julita"
+   },
+   {
+    "id": "ikmxww3ztjqceb",
+    "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxww3ztdmkl7.jpg",
+    "dita": "2026-12-21",
+    "shenjtori": "Shën Julita"
    }
   ],
   "order": {
@@ -2352,6 +2370,9 @@
     "ik20261220-red-joani-i-kronshtatit-sfond-blu"
    ],
    "2026-12-21": [
+    "ikmxww3zofyqar",
+    "ikmxww3zs9ergv",
+    "ikmxww3ztjqceb",
     "ik20261221-auth-45aacb3b6",
     "ik20261221-auth-973bac735",
     "ik20261221-auth-iuliani-viazmes-1797"
