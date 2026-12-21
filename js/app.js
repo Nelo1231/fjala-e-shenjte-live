@@ -3209,7 +3209,7 @@ function pickPhoto(it) {
       mainPane.innerHTML = `
         <header class="page-head art-head"><a class="back-btn art-back" href="${back}" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${src === "kisha" ? "Kisha" : src === "shenjt" ? "Jeta e shenjtorit" : "Radio Ngjallja"}</h2>
           <button class="icon-btn" id="artShare" aria-label="Ndaj">${icon("send")}</button></header>
-        <article class="article${src === "shenjt" ? " art-sh" : ""}">
+        <article class="article${src === "shenjt" ? " art-sh" : " art-news"}">
           ${isSaint ? saintCoverSlot(localDay || saintLocalDay(a.dateText), id, a.title) : a.img ? `<div class="art-hero" style="background-image:url('${esc(a.img)}')"></div>` : ""}
           <p class="news-date">${a.date ? fmtDate(a.date) : esc(a.dateText || "")}</p>
           <h1 class="art-title">${esc(a.title)}</h1>

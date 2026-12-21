@@ -166,4 +166,83 @@ html:not(#x) body .nreel .nr-ctl > .nr-pp { display: none !important; }
 }
 
 /* Vetëm titujt e lajmeve në Kreu; hyrjet dhe skedat e tjera nuk preken. */
-.feed-wrap.kr-news:not(.kr-vids, .kr-reels) > .nfeed .nreel .nr-body > .nr-t { text-align: center; }
+/* Kreu / Lajmet: titulli ka boshtin e ekranit, jo të kolonës pranë butonave. */
+html body .feed-wrap.kr-news:not(.kr-vids, .kr-reels) > .nfeed .nreel:not(.is-vid) .nr-body {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 52rem;
+  margin-inline: auto;
+  padding-inline: clamp(20px, 6vw, 52px);
+}
+html body .feed-wrap.kr-news:not(.kr-vids, .kr-reels) > .nfeed .nreel:not(.is-vid) .nr-t {
+  color: #ff777e;
+  font-size: clamp(25px, 7.6vw, 42px);
+  font-weight: 700;
+  line-height: 1.08;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  -webkit-line-clamp: 4;
+}
+@media (max-width: 639px) {
+  .feed-wrap.kr-news:not(.kr-vids, .kr-reels) > .nfeed .nreel:not(.is-vid) .nr-ex {
+    margin-inline-end: 44px;
+  }
+}
+@media (max-height: 650px) {
+  html body .feed-wrap.kr-news:not(.kr-vids, .kr-reels) > .nfeed .nreel:not(.is-vid) .nr-t {
+    font-size: clamp(23px, 6.8vw, 34px);
+    -webkit-line-clamp: 3;
+  }
+  html body .feed-wrap.kr-news:not(.kr-vids, .kr-reels) > .nfeed .nreel:not(.is-vid):not(.no-ph) {
+    padding-top: calc(var(--safe-t) + 68px);
+  }
+}
+
+/* Ritëm i përbashkët për artikujt, pa ndryshuar rubrikat liturgjike apo Sinaksarin. */
+:is(.adm-art, .art-news, .ar-doc) {
+  --news-red: #ac2030;
+  --news-text: clamp(18px, var(--read-size, 19px), 24px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) :is(.adm-art, .art-news, .ar-doc) { --news-red: #ff858a; }
+}
+:root[data-theme="dark"] :is(.adm-art, .art-news, .ar-doc) { --news-red: #ff858a; }
+:is(.adm-art, .art-news) > .art-title, .ar-doc > h1 {
+  color: var(--news-red);
+  font-size: clamp(29px, 7vw, 44px);
+  font-weight: 700;
+  line-height: 1.13;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  margin: .35em auto .65em;
+}
+:is(.adm-art, .art-news) > .art-body, .ar-doc > .ar-text {
+  max-width: 65ch;
+  margin-inline: auto;
+  font-family: var(--font, Georgia, serif);
+  font-size: var(--news-text);
+  line-height: 1.68;
+  text-align: start;
+  overflow-wrap: break-word;
+}
+:is(.adm-art, .art-news, .ar-doc) :is(.art-body, .ar-text) p:not(.ar-fn, .sm-verses) {
+  font-size: inherit;
+  line-height: inherit;
+  margin-block: 0 .95em;
+  text-align: start;
+  text-align-last: auto;
+  text-indent: 0;
+  hyphens: manual;
+  -webkit-hyphens: manual;
+  text-wrap: pretty;
+}
+:is(.adm-art, .art-news, .ar-doc) :is(.art-body, .ar-text) p:is(.ar-first, .sm-lead)::first-letter,
+:is(.adm-art, .art-news, .ar-doc) :is(.art-body, .ar-text) p:is(.ar-first, .sm-lead) .dc {
+  float: none;
+  font: inherit;
+  color: inherit;
+  margin: 0;
+  padding: 0;
+}
