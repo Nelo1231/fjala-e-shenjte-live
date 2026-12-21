@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-21T17:35:28.186Z",
+ "updated": "2026-12-21T23:03:46.805Z",
  "lajme": [
    {
     "data": "2026-12-21",
@@ -2427,6 +2427,90 @@
     "dita": "2026-12-21",
     "shenjtori": "Shën Themistokliu",
     "publicByAuthor": true
+   },
+   {
+    "id": "ik20261228-auth-nikomedia-menologu",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/d/d3/20%2C000_martyrs_of_Nicomedia_%28Menologion_of_Basil_II%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+    "dita": "2026-12-28",
+    "shenjtori": "Njëzet mijë dëshmorët e Nikomedisë · Menologu i Vasilit II",
+    "source": "https://commons.wikimedia.org/wiki/File:20,000_martyrs_of_Nicomedia_(Menologion_of_Basil_II).jpg",
+    "author": "Miniaturistët bizantinë të Menologut të Vasilit II · Biblioteka Apostolike e Vatikanit, Vat. gr. 1613, f. 279",
+    "license": "Public domain",
+    "saintId": "te-njezet-mije-deshmoret-e-nikomedise",
+    "verified": true,
+    "ditaVjetore": "12-28"
+   },
+   {
+    "id": "ik20261228-auth-domna-menologu",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Anthimus%2C_Bishop_of_Nicomedia%2C_and_those_with_him_%28Menologion_of_Basil_II%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+    "dita": "2026-12-28",
+    "shenjtori": "Shën Anthimi dhe dëshmorët e Nikomedisë, ndër ta Shën Domna · Menologu i Vasilit II",
+    "source": "https://commons.wikimedia.org/wiki/File:Anthimus,_Bishop_of_Nicomedia,_and_those_with_him_(Menologion_of_Basil_II).jpg",
+    "author": "Miniaturistët bizantinë të Menologut të Vasilit II · Biblioteka Apostolike e Vatikanit, Vat. gr. 1613, f. 280",
+    "license": "Public domain",
+    "saintId": "deshmore-domna-e-nikomedise",
+    "verified": true,
+    "ditaVjetore": "12-28"
+   },
+   {
+    "id": "ik20261229-auth-foshnjat-menologu",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/6/66/Menologion_of_Basil_II_-_Massacre_of_the_Innocents.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+    "dita": "2026-12-29",
+    "shenjtori": "Foshnjat e shenjta të Betlehemit · Menologu i Vasilit II",
+    "source": "https://commons.wikimedia.org/wiki/File:Menologion_of_Basil_II_-_Massacre_of_the_Innocents.jpg",
+    "author": "Miniaturistët bizantinë të Menologut të Vasilit II · Biblioteka Apostolike e Vatikanit, Vat. gr. 1613, f. 281",
+    "license": "Public domain",
+    "saintId": "foshnjat-e-shenjta-te-betlehemit-katermbedhjete-mije-deshmore",
+    "verified": true,
+    "ditaVjetore": "12-29"
+   },
+   {
+    "id": "ik20261229-auth-markeli-menologu",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/2/22/Menologion_of_Basil_II_-_Marcellus%2C_Abbot_of_Acoemetes.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+    "dita": "2026-12-29",
+    "shenjtori": "Shën Markeli i Manastirit të të Pafjeturve · Menologu i Vasilit II",
+    "source": "https://commons.wikimedia.org/wiki/File:Menologion_of_Basil_II_-_Marcellus,_Abbot_of_Acoemetes.jpg",
+    "author": "Miniaturistët bizantinë të Menologut të Vasilit II · Biblioteka Apostolike e Vatikanit, Vat. gr. 1613, f. 282",
+    "license": "Public domain",
+    "saintId": "oshenar-markeli-i-pagjumi-nga-apamea",
+    "verified": true,
+    "ditaVjetore": "12-29"
+   },
+   {
+    "id": "ik20261230-auth-anisia-menologu",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/f/f9/Anysia_at_Thessaloniki_%28Menologion_of_Basil_II%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+    "dita": "2026-12-30",
+    "shenjtori": "Shën Anisia e Selanikut · Menologu i Vasilit II",
+    "source": "https://commons.wikimedia.org/wiki/File:Anysia_at_Thessaloniki_(Menologion_of_Basil_II).jpg",
+    "author": "Miniaturistët bizantinë të Menologut të Vasilit II · Biblioteka Apostolike e Vatikanit, Vat. gr. 1613, f. 283",
+    "license": "Public domain",
+    "saintId": "virgjeresha-deshmore-e-shenjte-anisia-e-selanikut",
+    "verified": true,
+    "ditaVjetore": "12-30"
+   },
+   {
+    "id": "ik20261231-auth-melania-menologu",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/0/08/Melania_the_Younger%2C_nun_of_Rome_%28Menologion_of_Basil_II%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+    "dita": "2026-12-31",
+    "shenjtori": "Shën Melania e Romës · Menologu i Vasilit II",
+    "source": "https://commons.wikimedia.org/wiki/File:Melania_the_Younger,_nun_of_Rome_(Menologion_of_Basil_II).jpg",
+    "author": "Miniaturistët bizantinë të Menologut të Vasilit II · Biblioteka Apostolike e Vatikanit, Vat. gr. 1613, f. 285",
+    "license": "Public domain",
+    "saintId": "melania-e-romes-dhe-pasuria-qe-u-be-qiell",
+    "verified": true,
+    "ditaVjetore": "12-31"
+   },
+   {
+    "id": "ik20261231-auth-zotiku-menologu",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/0/07/Zoticus%2C_Keeper_of_Orphans_%28Menologion_of_Basil_II%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+    "dita": "2026-12-31",
+    "shenjtori": "Shën Zotiku, kujdestari i jetimëve · Menologu i Vasilit II",
+    "source": "https://commons.wikimedia.org/wiki/File:Zoticus,_Keeper_of_Orphans_(Menologion_of_Basil_II).jpg",
+    "author": "Miniaturistët bizantinë të Menologut të Vasilit II · Biblioteka Apostolike e Vatikanit, Vat. gr. 1613, f. 286",
+    "license": "Public domain",
+    "saintId": "zotiku-kujdestari-i-jetimeve-deshmori-i-dashurise",
+    "verified": true,
+    "ditaVjetore": "12-31"
    }
   ],
   "order": {
@@ -2593,6 +2677,21 @@
    ],
    "2026-12-26": [
     "ik20261226-auth-mbledhja-hyjlindeses-jarosllavl"
+   ],
+   "2026-12-28": [
+    "ik20261228-auth-nikomedia-menologu",
+    "ik20261228-auth-domna-menologu"
+   ],
+   "2026-12-29": [
+    "ik20261229-auth-foshnjat-menologu",
+    "ik20261229-auth-markeli-menologu"
+   ],
+   "2026-12-30": [
+    "ik20261230-auth-anisia-menologu"
+   ],
+   "2026-12-31": [
+    "ik20261231-auth-melania-menologu",
+    "ik20261231-auth-zotiku-menologu"
    ]
   },
   "hide": [
@@ -2646,6 +2745,28 @@
    },
    "12-26": {
     "intro:Më 26 të këtij muaji, nderojmë kujtimin e Mbledhjes të së Tërëshenjtës Mari dhe largimi i tyre në Egjipt, (sipas Matth. 2,13-15).": "sinaksi-i-hyjlindeses-se-gjitheshenjte"
+   },
+   "12-28": {
+    "intro:Më 28 të këtij muaji, nderojmë kujtimin e 20 000 dëshmorëve nga Nikomedia, të cilët mbaruan në zjarr bashkë më kryetarët e tyre me emrat: Indi, Gorgoni, Petro, Zinon, Mardoni, Dhorotheu, Theofil dhjaku, Migdoni, Gliqeri, Domna, Sekundi dhe Vavila në vitin 285-305.": "te-njezet-mije-deshmoret-e-nikomedise",
+    "li:Kujtimin e martirëve të shenjtë të Nikomedisë që mbaruan në shumë tortura: Domna dhe Theofila; Indi eunuku; Petro dhe Gorgoni; Zeni; Dhorotheu, Mardoni dhe Migdoni, oborrtarë; Gliqeri, prift; Theofili, dhjak.": "deshmore-domna-e-nikomedise"
+   },
+   "12-29": {
+    "intro:Më 29 të këtij muaji, nderojmë kujtimin e 14 000 foshnjave të therura nga Herodi.": "foshnjat-e-shenjta-te-betlehemit-katermbedhjete-mije-deshmore",
+    "h:14 000 foshnjat e masakruar nga Herodi": "foshnjat-e-shenjta-te-betlehemit-katermbedhjete-mije-deshmore",
+    "li:Kujtimin e oshënarit Markeli, igumeni në Manastirin e Akimitit në Pont, në shekullin e 5-të.": "oshenar-markeli-i-pagjumi-nga-apamea"
+   },
+   "12-30": {
+    "intro:Më 30 të këtij muaji, nderojmë Kujtimin e dëshmores grua Anisia nga Selanikut mes viteve 285-305.": "virgjeresha-deshmore-e-shenjte-anisia-e-selanikut",
+    "h:Anisia, martire": "virgjeresha-deshmore-e-shenjte-anisia-e-selanikut"
+   },
+   "12-31": {
+    "intro:Më 31 të këtij muaji, nderojmë kujtimin e dëshmores Melania nga Roma; jetoi në një manastir në Jerusalem dhe vdiq në shekullin e 5të.": "melania-e-romes-dhe-pasuria-qe-u-be-qiell",
+    "li:Kujtimin e shën Zotikut të jetimores nga Roma; vdiq në Konstandinopojë në shekullin e 4-5-të.": "zotiku-kujdestari-i-jetimeve-deshmori-i-dashurise",
+    "h:Zotiku i jetimores": "zotiku-kujdestari-i-jetimeve-deshmori-i-dashurise"
+   },
+   "12-22": {
+    "intro:Më 22 të këtij muaji, nderojmë kujtimin e dëshmores së madhe Anastasia Farmakolitria nga Roma në vitin 305.": "shenjtja-anastasia-cliruesja-nga-helmet-dhe-rruga-e-martirizimit",
+    "h:Anastasia farmakolitria, Krisogoni dhe Zoili, martire": "shenjtja-anastasia-cliruesja-nga-helmet-dhe-rruga-e-martirizimit"
    }
   }
  }
