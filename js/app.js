@@ -18123,7 +18123,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   }
   function datedServiceCss() {
     if (document.getElementById("sd-css")) return;
-    const l = document.createElement("link"); l.id = "sd-css"; l.rel = "stylesheet"; l.href = "css/sherbesa-ditore.css?v=2";
+    const l = document.createElement("link"); l.id = "sd-css"; l.rel = "stylesheet"; l.href = "css/sherbesa-ditore.css?v=3";
     document.head.appendChild(l);
   }
   async function viewSunday(isoStr, tabArg, daily, variant) {
