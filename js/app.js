@@ -2199,7 +2199,7 @@ function pickPhoto(it) {
     listPane.innerHTML = `${churchTop("hub", "")}
       <div class="doors ch-doors" data-fluid-group>
         ${dr("#/sherbesat", icon("candle"), "Shërbesat")}${dr("#/biblioteka", icon("scroll"), "Biblioteka e Kishës")}
-        ${dr("#/gazetat", icon("news"), "Gazetat")}${dr("#/kisha/r", icon("radio"), "Radio Ngjallja")}${dr("#/programi", icon("calendar"), "Programi i Kishës")}${dr("#/transmetime", icon("video"), "Shërbesat live")}${dr("#/himne-bizantine", icon("music"), "Himne bizantine")}
+        ${dr("#/gazetat", icon("news"), "Gazetat")}${dr("#/kisha/r", icon("radio"), "Radio Ngjallja")}${dr("#/programi", icon("calendar"), "Programi i Kishës")}${dr("#/transmetime", icon("video"), "Shërbesat live")}${dr("#/himne-bizantine", icon("music"), "Himne bizantine")}${dr("#/himne-gregoriane", icon("music"), "Këngë gregoriane")}
       </div>`;   // lajmet (të Kishës, të Radios, të botës) janë te Kreu → «Lajmet»
     enter(listPane);
     mainPane.innerHTML = emptyMain();
@@ -18945,7 +18945,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       app.dataset.view = "read";
       RadioKreuBadge.paint();   // jashtë Kreut: pika e kuqe e përmbajtjes së re del te butoni «Kreu»
       listPane.onclick = null; mainPane.onclick = null;
-      const navOf = { monedhat: "pelqyerat", dyqani: "pelqyerat", arritjet: "pelqyerat", medaljet: "pelqyerat", albumi: "pelqyerat", pelqyerat: "pelqyerat", profili: "pelqyerat", shenime: "pelqyerat", kisha: "kisha", lajm: "kisha", postim: parts[1] === "shkolla" ? "kreu" : "kisha", seksion: "kisha", arkiv: "kisha", lajme: "kisha", gazeta: "kisha", mitropolite: "kisha", fanari: "kisha", vatikani: "kisha", gazetat: "kisha", kishat: "kisha", sherbesat: "kisha", biblioteka: "kisha", shkolla: "kisha", "himne-bizantine": "kisha", shpirti: "shpirti", lutja: "shpirti", fjala: "shpirti", emri: "shpirti",
+      const navOf = { monedhat: "pelqyerat", dyqani: "pelqyerat", arritjet: "pelqyerat", medaljet: "pelqyerat", albumi: "pelqyerat", pelqyerat: "pelqyerat", profili: "pelqyerat", shenime: "pelqyerat", kisha: "kisha", lajm: "kisha", postim: parts[1] === "shkolla" ? "kreu" : "kisha", seksion: "kisha", arkiv: "kisha", lajme: "kisha", gazeta: "kisha", mitropolite: "kisha", fanari: "kisha", vatikani: "kisha", gazetat: "kisha", kishat: "kisha", sherbesat: "kisha", biblioteka: "kisha", shkolla: "kisha", "himne-bizantine": "kisha", "himne-gregoriane": "kisha", shpirti: "shpirti", lutja: "shpirti", fjala: "shpirti", emri: "shpirti",
         noli: "lexo", perleshoret: "lexo", diptiket: "shpirti", viti: "shpirti", pashkalia: "shpirti", mbrojtesi: "shpirti", urime: "shpirti", kuiz: "shpirti", komboskini: "shpirti", rrefimi: "shpirti", autori: "pelqyerat", "autori-admin": "pelqyerat", "autori-programi": "pelqyerat", "autori-permbajtja": "pelqyerat", kanuni: "shpirti", kathizma: "shpirti", shqyrtimi: "shpirti", frymemarrja: "shpirti", edjela: "shpirti", ikona: "shpirti", numerimi: "shpirti", sfida: "shpirti", kungimi: "shpirti", mjekesia: "shpirti", lindja: "shpirti", lavdi: "shpirti", kalendari: "shpirti", cilesimet: "pelqyerat", njoftimet: "pelqyerat", transmetime: "kisha", programi: "kisha", kinema: "lexo" };
       // Atlas IX kudo: në telefon një listë titujsh (AxLists: Lojërat, Biblioteka, Gazetat…) nuk hapet kurrë si faqja e vjetër.
       // Edhe kur vjen nga «Kthehu», nga historia ose nga një lidhje: hapet faqja e skedës dhe lista sipër si shtresë.
@@ -19017,6 +19017,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       else if (view === "gazetat") viewGazetat();
       else if (view === "shkolla") { await viewShkolla(); }
       else if (view === "himne-bizantine") await viewHimneByz(parts[1]);
+      else if (view === "himne-gregoriane") await viewHimneByz(null, true);
       else if (view === "ora") viewByzClock();
       else if (view === "kambanorja") navReplace("#/shpirti");
       else if (view === "kandili") { navReplace("#/shpirti"); return; }
@@ -19132,11 +19133,13 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   }
   // faqja e gazetave si kioskë gazetash: çdo gazetë me kokën dhe ngjyrën e vet (css/gazeta.css)
   // Himne bizantine: kodi (js/himnet-bizantine.js + css) ngarkohet vetëm kur hapet seksioni
-  async function viewHimneByz(lang) {
+  async function viewHimneByz(lang, gregorian = false) {
+    const requested = location.hash;
     if (!document.getElementById("himneByzCss")) { const l = document.createElement("link"); l.id = "himneByzCss"; l.rel = "stylesheet"; l.href = "css/himnet-bizantine.css?v=" + APP_VERSION; document.head.appendChild(l); }
-    if (!window.FSHimne) await new Promise((r) => { const sc = document.createElement("script"); sc.src = "js/himnet-bizantine.js?v=" + APP_VERSION; sc.onload = r; sc.onerror = r; document.head.appendChild(sc); });
-    if (!window.FSHimne || !window.Music) { listPane.innerHTML = `<header class="page-head"><a class="back-btn" href="#/kisha" aria-label="Kthehu">${icon("back")}</a><h1>Himne bizantine</h1></header><p class="muted" style="padding:16px">Himnet nuk u hapën.</p>`; }
-    else FSHimne.render(listPane, { icon, esc, lang });
+    if (!window.FSHimne) await new Promise((r) => { const sc = document.createElement("script"); sc.src = "js/himnet-bizantine.js?v=" + APP_VERSION + ".greg1"; sc.onload = r; sc.onerror = r; document.head.appendChild(sc); });
+    if (requested !== location.hash) return;
+    if (!window.FSHimne || !window.Music) { listPane.innerHTML = `<header class="page-head"><a class="back-btn" href="#/kisha" aria-label="Kthehu">${icon("back")}</a><h1>${gregorian ? "Këngë gregoriane" : "Himne bizantine"}</h1></header><p class="muted" style="padding:16px">Himnet nuk u hapën.</p>`; }
+    else FSHimne.render(listPane, { icon, esc, lang, gregorian, gregorianCatalog: () => load("himnet_gregoriane") });
     enter(listPane); mainPane.innerHTML = emptyMain(); setMode("list");
   }
   function viewGazetat() {

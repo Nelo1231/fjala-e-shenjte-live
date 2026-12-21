@@ -12,15 +12,17 @@
   let inst = null;
 
   function render(root, ctx) {
-    const M = window.Music, icon = ctx.icon, esc = ctx.esc;
+    const M = window.Music, icon = ctx.icon, esc = ctx.esc, gregorian = !!ctx.gregorian;
+    const queueOpts = () => ({ shuffle: S.shuffle, isolated: gregorian });
     if (inst) inst.dead = true;
     const S = { lang: "all", perf: "", q: "", shuffle: false, n: PAGE, all: [], list: [] };
     const me = (inst = { dead: false, sync });
-    root.innerHTML = `<header class="page-head"><a class="back-btn" href="#/kisha" aria-label="Kthehu">${icon("back")}</a><h1>Himne bizantine</h1></header>
+    root.innerHTML = `<header class="page-head"><a class="back-btn" href="#/kisha" aria-label="Kthehu">${icon("back")}</a><h1>${gregorian ? "Këngë gregoriane" : "Himne bizantine"}</h1></header>
       <div class="hb">
         <div class="hb-now" id="hbNow" hidden></div>
         <form class="search" id="hbForm" role="search"><span>${icon("search")}</span><input id="hbQ" type="search" placeholder="Kërko himn ose kor…" autocomplete="off" enterkeyhint="search"></form>
         <div class="hb-chips" id="hbLangs" role="tablist"></div>
+        <div class="hb-chips"><a class="chip" href="${gregorian ? "#/himne-bizantine" : "#/himne-gregoriane"}">${gregorian ? "Himne bizantine" : "Këngë gregoriane"}</a></div>
         <select class="hb-perf" id="hbPerf" aria-label="Kori ose psalti" hidden></select>
         <div class="hb-acts"><button type="button" class="btn primary grow" id="hbAll">${icon("play")}<span>Luaj të gjitha</span></button><button type="button" class="chip" id="hbShuf" aria-pressed="false">Rastësisht</button></div>
         <p class="hb-n" id="hbN"></p>
@@ -38,6 +40,7 @@
       S.list = base.filter((v) => (!S.perf || v.c === S.perf) && matches(v));
     }
     function drawChips() {
+      if (gregorian) { $("hbLangs").hidden = true; return; }
       const cnt = {}; S.all.forEach((v) => { const k = langOf(v); cnt[k] = (cnt[k] || 0) + 1; });
       const mk = (k, t, n) => `<button type="button" class="chip${S.lang === k ? " on" : ""}" data-lang="${k}" role="tab" aria-selected="${S.lang === k}">${esc(t)} <small>${n}</small></button>`;
       $("hbLangs").innerHTML = mk("all", "Të gjitha", S.all.length) + LANGS.filter(([k]) => (cnt[k] || 0) >= MIN).map(([k, t]) => mk(k, t, cnt[k])).join("");
@@ -64,7 +67,7 @@
     function sync() {
       if (me.dead || !root.isConnected) return;
       const cur = M.current, now = $("hbNow"); if (!now) return;   // faqja u mbyll
-      if (!cur) { now.hidden = true; return; }
+      if (!cur || (cur.l === "gr") !== gregorian) { now.hidden = true; return; }
       const pl = M.playingNow;
       now.hidden = false;
       now.innerHTML = `<button type="button" class="hb-t" data-act="sheet"><b>${esc(cur.t)}</b>${cur.c ? `<span class="sub">${esc(cur.c)}</span>` : ""}</button>
@@ -84,21 +87,23 @@
     $("hbForm").addEventListener("submit", (e) => { e.preventDefault(); $("hbQ").blur(); });
     $("hbPerf").addEventListener("change", (e) => { S.perf = e.target.value; S.n = PAGE; compute(); drawList(false); });
     $("hbShuf").addEventListener("click", () => { S.shuffle = !S.shuffle; $("hbShuf").classList.toggle("on", S.shuffle); $("hbShuf").setAttribute("aria-pressed", String(S.shuffle)); M.setShuffle(S.shuffle); });
-    $("hbAll").addEventListener("click", () => { if (S.list.length) M.playList(S.list, null, { shuffle: S.shuffle }); });
+    $("hbAll").addEventListener("click", () => { if (S.list.length) M.playList(S.list, null, queueOpts()); });
     root.addEventListener("click", (e) => {
+      if (me.dead || !$("hbList")) return;
       const lg = e.target.closest("[data-lang]");
       if (lg && root.contains(lg)) { S.lang = lg.dataset.lang; S.perf = ""; refresh(); return; }
       const rw = e.target.closest(".hb-row");
-      if (rw) { M.playList(S.list, +rw.dataset.i, { shuffle: S.shuffle }); setTimeout(sync, 60); return; }
+      if (rw) { M.playList(S.list, +rw.dataset.i, queueOpts()); setTimeout(sync, 60); return; }
       const a = e.target.closest("[data-act]");
       if (!a) return;
       if (a.dataset.act === "prev") M.prev(); else if (a.dataset.act === "next") M.next(); else if (a.dataset.act === "toggle") M.toggle(); else if (a.dataset.act === "sheet") M.openSheet();
       setTimeout(sync, 80);
     });
 
-    M.loadCatalog().then((cat) => {
+    const source = gregorian ? ctx.gregorianCatalog().then((d) => d && d.videos) : M.loadCatalog();
+    source.then((cat) => {
       if (me.dead || !$("hbList")) return;
-      S.all = (cat || []).filter((v) => byz(v) && !M.isBad(v.id));
+      S.all = (Array.isArray(cat) ? cat : []).filter((v) => v && /^[\w-]{11}$/.test(v.id || "") && typeof v.t === "string" && (gregorian ? v.l === "gr" : byz(v)) && !M.isBad(v.id));
       if (ctx.lang && LANGS.some(([k]) => k === ctx.lang)) S.lang = ctx.lang;
       refresh(); sync();
     });

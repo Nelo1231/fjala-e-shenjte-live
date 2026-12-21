@@ -195,7 +195,7 @@
     const L = (list || []).filter((v) => v && v.id && shqipOK(v) && !bad.has(v.id));
     if (!L.length) return;
     const at = start == null ? -1 : L.indexOf((list || [])[start]);
-    queue = { list: L, i: -1, shuffle: !!(opts && opts.shuffle), order: [] };
+    queue = { list: L, i: -1, shuffle: !!(opts && opts.shuffle), isolated: !!(opts && opts.isolated), order: [] };
     qOrder(queue, at < 0 ? null : at);
     queue.i = at < 0 ? -1 : (queue.shuffle ? -1 : at - 1);
     userPaused = false; wantPlay = true; suspended = false;
@@ -305,7 +305,11 @@
   }
 
   function nextVideo() {
-    if (queue) { const q = qStep(1); if (q) { qEmit(); return q; } }
+    if (queue) {
+      const isolated = queue.isolated, q = qStep(1);
+      if (q) { qEmit(); return q; }
+      if (isolated) { wantPlay = false; userPaused = true; if (ready) { try { player.pauseVideo(); } catch (_) { /* */ } } return null; }
+    }
     for (let k = 0; k < 4; k++) {
       const lang = pickLang();
       const pool = candidates(lang);
@@ -353,7 +357,7 @@
   async function create() {
     if (player) return;
     await loadCatalog();
-    const first = nextVideo();
+    const first = queue?.isolated && state.video ? state.video : nextVideo();
     state.video = first;
     player = new YT.Player("ytPlayer", {
       width: "100%", height: "100%",
@@ -398,13 +402,14 @@
   }
 
   function contextLabel() {
+    if (state.video?.l === "gr") return "Këngë gregoriane";
     const L = liturgy();
     if (L.period) return PERIOD_NAME[L.period];
     return (L.sunday ? "E diel · " : "Java · ") + TONE_NAME[L.tone];
   }
 
   function emit(note) {
-    const st = STATIONS[state.cur];
+    const st = state.video?.l === "gr" ? { label: "Latinisht", name: "Këngë gregoriane" } : STATIONS[state.cur];
     const t = title();
     const sub = note || (suspended ? "Radio Ngjallja po luan" : playing ? `${contextLabel()} · ${st.label}` : "Po ngarkohet…");
     if (!$("musicTitle") || !$("musicPlay")) return;   // paneli i muzikës ende pa u vizatuar
@@ -478,7 +483,7 @@
     $("musicNext").addEventListener("click", next);
     $("musicDisc").addEventListener("click", () => ($("musicSheet").hidden ? openSheet() : closeSheet()));
     $("musicSheet").addEventListener("click", (e) => {
-      if (e.target.id === "musicSheet" || e.target.closest('[data-act="close"]')) closeSheet();
+      if (e.target.id === "musicSheet" || e.target.closest('[data-act="close"], #musicGregorian')) closeSheet();
     });
     if ("mediaSession" in navigator) {
       try {
