@@ -95,7 +95,6 @@
         }
       });
       (Array.isArray(M.videos) ? M.videos : []).forEach((v) => { if (v && typeof v.id === "string" && /^[\w-]{11}$/.test(v.id) && typeof v.t === "string" && v.t.trim() && typeof v.l === "string" && STATIONS[v.l]) out.push({ id: v.id, t: v.t.trim(), l: v.l, p: typeof v.p === "string" ? v.p : "" }); });
-      renderSrc();
     } catch (e) { /* */ }
     return out;
   }
@@ -499,7 +498,6 @@
     const token = ++selection;
     state.mode = mode; save(); queue = null; qEmit();
     document.querySelectorAll("#musicSheet [data-lang]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.lang === mode)));
-    renderSrc();
     history.length = 0;
     if (window.Radio && window.Radio.playing) window.Radio.stop(true);
     suspended = false; userPaused = false; wantPlay = true; errors = 0;
@@ -525,16 +523,28 @@
     emit();
   }
 
-  function renderSrc() {
-    const names = state.mode === "mix" ? Object.values(STATIONS) : [STATIONS[state.mode]];
-    $("musicSrc").innerHTML = names.map((st) => st.channel ? `<a href="https://www.youtube.com/channel/${st.channel}" target="_blank" rel="noopener">${st.name}</a>` : `<span>${st.name}</span>`).join(" · ");
+  // Videoja mbetet në të njëjtin element, që kënga të mos rinisë pas hapjes/mbylljes.
+  // Vetëm trupi poshtë saj lëviz; slot-i i videos nuk është pjesë e atij scroll-i.
+  function placeVideo() {
+    const panel = $("musicSheet"), disc = $("musicDisc"), slot = panel?.querySelector(".music-video-slot");
+    if (!slot || !disc || panel.hidden) return;
+    const {left, top, width, height} = slot.getBoundingClientRect();
+    if (!width || !height) return;
+    const vals = {x: left, y: top, w: width, h: height};
+    for (const [k, v] of Object.entries(vals)) disc.style.setProperty("--music-" + k, v + "px");
+  }
+  function openSheet() {
+    $("musicSheet").hidden = false;
+    placeVideo();
+    const d = $("musicDisc"); d.classList.add("big"); d.setAttribute("aria-expanded", "true");
+    loadApi(); emit();
+  }
+  function closeSheet() {
+    $("musicSheet").hidden = true;
+    const d = $("musicDisc"); d.classList.remove("big"); d.setAttribute("aria-expanded", "false");
   }
 
-  function openSheet() { $("musicSheet").hidden = false; $("musicDisc").classList.add("big"); loadApi(); emit(); }
-  function closeSheet() { $("musicSheet").hidden = true; $("musicDisc").classList.remove("big"); }
-
   function init() {
-    renderSrc();
     document.querySelectorAll("#musicSheet [data-lang]").forEach((b) => {
       b.setAttribute("aria-checked", String(b.dataset.lang === state.mode));
     });
@@ -544,7 +554,14 @@
     $("musicSheet").addEventListener("click", (e) => {
       const station = e.target.closest("button[data-lang]");
       if (station) { e.stopPropagation(); setMode(station.dataset.lang); return; }
-      if (e.target.id === "musicSheet" || e.target.closest('[data-act="close"], #musicGregorian')) closeSheet();
+      if (e.target.id === "musicSheet" || e.target.closest('[data-act="close"]')) closeSheet();
+    });
+    const card = $("musicSheet").querySelector(".music-card");
+    if (card && window.ResizeObserver) new ResizeObserver(placeVideo).observe(card);
+    window.addEventListener("resize", placeVideo);
+    window.visualViewport?.addEventListener("resize", placeVideo);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !$("musicSheet").hidden) closeSheet();
     });
     if ("mediaSession" in navigator) {
       try {

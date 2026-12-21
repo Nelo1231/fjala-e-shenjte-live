@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="css/fontet.css?v=4.1.2.0">
   <script>/* tema e zgjedhur, para vizatimit të parë (pa ndezje) */try{var t=JSON.parse(localStorage.getItem("fs.theme")||'"auto"'),r=document.documentElement;if(t==="light")r.dataset.theme="light";else if(t==="dark"||t==="blu"){r.dataset.theme="dark";if(t==="blu")r.dataset.palette="blu";}}catch(e){}</script>
   <script>/* OTA: gabim JS para gatishmërisë → Java kthen versionin e ri te i mëparshmi (nuk bën asgjë në APK-në e rregullt) */addEventListener("error",function(e){if(window.__fsReady||!window.FSAndroid||!window.FSAndroid.otaFail)return;try{window.FSAndroid.otaFail(String(e.message||"").slice(0,160))}catch(x){}});</script>
-  <link rel="stylesheet" href="css/app.css?v=4.1.2.34">
+  <link rel="stylesheet" href="css/app.css?v=4.1.2.35">
   <link rel="stylesheet" href="css/glass.css?v=4.1.2.43">
   <link rel="stylesheet" href="css/rafinim.css?v=4.1.2.5">
   <link rel="stylesheet" href="css/lojerat.css?v=4.1.2.0">
@@ -90,7 +90,7 @@
   </div>
 
   <!-- Disku i muzikës (luajtësi i YouTube brenda tij, gjithmonë i dukshëm) -->
-  <button class="disc" id="musicDisc" data-fluid-kind="media" data-fluid-preserve="disc" aria-label="Muzikë bizantine">
+  <button class="disc" id="musicDisc" data-fluid-kind="media" data-fluid-preserve="disc" aria-label="Muzikë bizantine" aria-controls="musicSheet" aria-expanded="false">
     <div class="disc-inner"><div id="ytPlayer"></div></div>
   </button>
 
@@ -102,34 +102,38 @@
   <!-- Fleta e muzikës -->
   <div class="sheet" id="musicSheet" hidden>
     <div class="sheet-card music-card" role="dialog" aria-modal="true" aria-label="Muzikë bizantine">
-      <div class="music-video-slot" aria-hidden="true"></div>
-      <p class="music-title" id="musicTitle">Muzikë bizantine</p>
-      <p class="music-sub" id="musicSub">Po ngarkohet…</p>
-      <p class="music-ctx" id="musicCtx"></p>
-      <div class="music-controls">
-        <button class="round-btn big" id="musicPlay" aria-label="Luaj"><svg><use href="#i-play"/></svg></button>
-        <button class="round-btn" id="musicNext" aria-label="Tjetra"><svg><use href="#i-next"/></svg></button>
+      <div class="music-top">
+        <div class="music-video-slot" aria-hidden="true"></div>
+        <button class="music-close" type="button" data-act="close" aria-label="Mbyll">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
       </div>
-      <div class="seg" role="radiogroup" aria-label="Gjuha e këngës">
-        <button role="radio" data-lang="mix" aria-checked="true">Mix</button>
-        <button role="radio" data-lang="sq" aria-checked="false">Shqip</button>
-        <button role="radio" data-lang="el" aria-checked="false">Ελληνικά</button>
-        <button role="radio" data-lang="ar" aria-checked="false">العربية</button>
-        <button role="radio" data-lang="en" aria-checked="false">English</button>
+      <div class="music-body">
+        <p class="music-title" id="musicTitle">Muzikë bizantine</p>
+        <p class="music-sub" id="musicSub">Po ngarkohet…</p>
+        <p class="music-ctx" id="musicCtx"></p>
+        <div class="music-controls">
+          <button class="round-btn big" id="musicPlay" aria-label="Luaj"><svg><use href="#i-play"/></svg></button>
+          <button class="round-btn" id="musicNext" aria-label="Tjetra"><svg><use href="#i-next"/></svg></button>
+        </div>
+        <div class="seg" role="radiogroup" aria-label="Gjuha e këngës">
+          <button role="radio" data-lang="mix" aria-checked="true">Mix</button>
+          <button role="radio" data-lang="sq" aria-checked="false">Shqip</button>
+          <button role="radio" data-lang="el" aria-checked="false">Ελληνικά</button>
+          <button role="radio" data-lang="ar" aria-checked="false">العربية</button>
+          <button role="radio" data-lang="en" aria-checked="false">English</button>
+        </div>
+        <div class="seg music-more" role="radiogroup" aria-label="Kore të tjera">
+          <button role="radio" data-lang="athos" aria-checked="false">Athos</button>
+          <button role="radio" data-lang="ro" aria-checked="false">Română</button>
+          <button role="radio" data-lang="ru" aria-checked="false">Русский</button>
+          <button role="radio" data-lang="ka" aria-checked="false">ქართული</button>
+          <button role="radio" data-lang="sr" aria-checked="false">Српски</button>
+          <button role="radio" data-lang="mk" aria-checked="false">Македонски</button>
+          <button role="radio" data-lang="bg" aria-checked="false">Български</button>
+          <button role="radio" data-lang="gr" aria-checked="false">Gregoriane</button>
+        </div>
       </div>
-      <div class="seg music-more" role="radiogroup" aria-label="Kore të tjera">
-        <button role="radio" data-lang="athos" aria-checked="false">Athos</button>
-        <button role="radio" data-lang="ro" aria-checked="false">Română</button>
-        <button role="radio" data-lang="ru" aria-checked="false">Русский</button>
-        <button role="radio" data-lang="ka" aria-checked="false">ქართული</button>
-        <button role="radio" data-lang="sr" aria-checked="false">Српски</button>
-        <button role="radio" data-lang="mk" aria-checked="false">Македонски</button>
-        <button role="radio" data-lang="bg" aria-checked="false">Български</button>
-        <button role="radio" data-lang="gr" aria-checked="false">Gregoriane</button>
-      </div>
-      <p class="music-src" id="musicSrc"></p>
-      <a id="musicGregorian" class="btn ghost wide" href="#/himne-gregoriane">Këngë gregoriane</a>
-      <button class="btn ghost wide" data-act="close">Mbyll</button>
     </div>
   </div>
 
@@ -274,7 +278,7 @@
 
   <script defer src="js/cross.js?v=4.1.2.0"></script>
   <script defer src="js/share.js?v=4.1.2.0"></script>
-  <script defer src="js/music.js?v=4.1.2.8"></script>
+  <script defer src="js/music.js?v=4.1.2.9"></script>
   <script defer src="js/radio.js?v=4.1.2.0"></script>
   <script defer src="js/lexime.js?v=4.1.2.1"></script>
   <script defer src="js/fluid.js?v=4.1.2.5"></script>
@@ -285,7 +289,7 @@
   <script defer src="js/contours.js?v=4.1.2.2"></script>
   <script defer src="js/fluid-host.js?v=4.1.2.5"></script>
   <script defer src="js/fjala-motion.js?v=4.1.2.1"></script>
-  <script defer src="js/rrjedha.js?v=4.1.2.16"></script>
+  <script defer src="js/rrjedha.js?v=4.1.2.17"></script>
   <script defer src="js/layers.js?v=4.1.2.2"></script>
   <script defer src="js/admin.js?v=4.1.2.9-ikonat"></script>
   <script defer src="js/lojerat.js?v=4.1.2.0"></script>
@@ -296,7 +300,7 @@
   <script defer src="js/qiri.js?v=4.1.2.0"></script>
   <script defer src="js/vecori.js?v=4.1.2.1"></script>
   <style>.kr-seg button.kr-has-radio-new{position:relative}.kr-seg button.kr-has-radio-new::after{content:"";position:absolute;inset-block-start:5px;inset-inline-end:5px;width:6px;height:6px;border-radius:50%;background:#ff4d5b;pointer-events:none}</style>
-  <script defer src="js/app.js?v=4.1.2.61"></script>
+  <script defer src="js/app.js?v=4.1.2.62"></script>
 </body>
 </html>
 
