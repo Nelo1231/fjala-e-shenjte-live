@@ -5608,6 +5608,10 @@ function pickPhoto(it) {
   const auBack = (f) => (AU_FUSHA.find((x) => x[0] === f) || AU_FUSHA[0])[2];
   async function viewAuBook(view, si, ii) {
     const id = view.slice(3), meta0 = auItems().find((a) => a.id === id);
+    if (meta0?.fusha === "biblioteka" && meta0.lloji === "liber" &&
+        typeof meta0.pdf === "string" && /^pdf\/libra\/[a-z0-9-]+\.pdf$/.test(meta0.pdf)) {
+      return renderVpdfBook({ ...meta0, file: meta0.pdf }, "#/biblioteka", "au-pdf-" + id);
+    }
     const openedAt = location.hash;
     const b = id === "preview" ? auPreview : await auBook(id);
     if (location.hash !== openedAt) return;
@@ -19755,16 +19759,20 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   }
   // lexuesi: libri hapet si libër me faqe që kthehen; faqja e fundit mbahet mend për çdo libër
   async function vpdfOpen(id) {
-    const x = vpdfItems().find((b) => b.id === id), here = location.hash;
+    const x = vpdfItems().find((b) => b.id === id);
     if (!x) { mainPane.innerHTML = emptyMain(); setMode("list"); return; }
     $$(".vpp-card", listPane).forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#/veprat/pdf/" + id));
-    mainPane.innerHTML = `<header class="page-head art-head vpp-head"><a class="back-btn art-back" href="#/veprat" aria-label="Kthehu">${icon("back")}</a><h2>${esc(x.title)}<small class="noli-sub">${esc(x.author || "")}</small></h2>
+    return renderVpdfBook(x, "#/veprat", "vp-" + x.id);
+  }
+  async function renderVpdfBook(x, back, readingKey) {
+    const here = location.hash;
+    mainPane.innerHTML = `<header class="page-head art-head vpp-head"><a class="back-btn art-back" href="${back}" aria-label="Kthehu">${icon("back")}</a><h2>${esc(x.title)}<small class="noli-sub">${esc(x.author || "")}</small></h2>
         <button class="btn vpp-dl" type="button">${icon("download")}<span>Shkarko</span></button></header>
       <div class="fb-host"></div>${x.note ? `<p class="art-src art-cite">${icon("book")}<span>${esc(x.note)}</span></p>` : ""}`;
     mainPane.classList.add("art-open"); enter(mainPane); setMode("read"); mainPane.scrollTop = 0;
     $(".vpp-dl", mainPane).addEventListener("click", (e) => { haptic(6); vpdfSave(x, e.currentTarget); });
     const host = $(".fb-host", mainPane);
-    await vpdfInto(host, x, "vp-" + x.id, () => location.hash === here && host.isConnected);
+    await vpdfInto(host, x, readingKey, () => location.hash === here && host.isConnected);
   }
   // PDF-ja (x.file te depoja live) në lexuesin flipbook: nga memoria e telefonit ose nga rrjeti, me përqindjen
   async function vpdfInto(host, x, key, still) {
