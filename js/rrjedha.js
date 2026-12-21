@@ -324,7 +324,6 @@
     root.innerHTML = '<div class="rr-isl-bw"><i class="rr-isl-neck" aria-hidden="true"></i><button class="rr-isl-back" type="button" aria-label="Kthehu" tabindex="-1" aria-hidden="true"><svg aria-hidden="true" focusable="false"><use href="#i-back"></use></svg></button></div>'
       + '<i class="rr-isl-l" aria-hidden="true"></i><i class="rr-isl-m" aria-hidden="true"></i><i class="rr-isl-r" aria-hidden="true"></i>'
       + '<span class="rr-isl-t" aria-hidden="true"></span>'
-      + '<button class="rr-isl-music" type="button" tabindex="-1" aria-label="Hap panelin e muzikës" aria-controls="musicSheet"></button>'
       + '<div class="rr-isl-tabs" role="tablist" aria-label="Kreu"><i class="rr-isl-ind" aria-hidden="true"></i></div>'
       + '<button class="rr-isl-radio" type="button" aria-label="Radio Ngjallja · dëgjo live" aria-pressed="false"><svg aria-hidden="true" focusable="false"><use href="#i-radio"></use></svg><i aria-hidden="true"></i></button>';
     const $ = (s) => root.querySelector(s);
@@ -604,10 +603,6 @@
       radio.classList.toggle("live", on); radio.setAttribute("aria-pressed", String(on));
       radio.setAttribute("aria-label", on ? "Ndal Radio Ngjallja" : "Radio Ngjallja · dëgjo live");
     };
-    $(".rr-isl-music").addEventListener("click", () => {
-      if (window.Music?.openSheet) window.Music.openSheet();
-      else disc()?.click();
-    });
     radio.addEventListener("click", () => {
       if (!lite() && !still()) play([radio], { s: sp(.8, 1, 380, .4) }, (S) => [{ scale: String(r4(S.s.x)) }], { fill: "none" });
       buzz("click");
