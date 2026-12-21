@@ -1084,6 +1084,8 @@
     const https = (s) => { try { const u = new URL(s); return u.protocol === "https:" && !u.username && !u.password; } catch (_) { return false; } };
     return https(x.file) && https(x.source);
   }
+  // Botimet që autori zgjedh vetë shfaqen vetëm te galeria e ditës.
+  const authorDayIcon = (x) => x.publicByAuthor === true && ownImg(x.file);
   function synaxSaintId(day, key) {
     if (!/^\d{4}-\d\d-\d\d$/.test(day || "") || !/^(intro|li|h|name):/.test(key || "")) return "";
     const dates = cur().ikona?.sinaksar;
@@ -1094,7 +1096,7 @@
   function icons(list, mm, all) {
     try {
       const k = cur().ikona || {}, hide = new Set(k.hide || []);
-      const adds = (k.add || []).filter((x) => x && x.dita && (!mm || x.dita.slice(5, 7) === mm) && (all || (due(x._nga) && verifiedSaintIcon(x)))).map((x) => ({ file: imgUrl(x.file), adm: x.id, dita: x.dita, _nga: x._nga || "", shenjtori: x.shenjtori || "", title: x.shenjtori || "", source: "admin", author: x.author || "", sourcePage: x.source || "", license: x.license || "", licenseUrl: x.licenseUrl || "" }));
+      const adds = (k.add || []).filter((x) => x && x.dita && (!mm || x.dita.slice(5, 7) === mm) && (all || (due(x._nga) && (verifiedSaintIcon(x) || authorDayIcon(x))))).map((x) => ({ file: imgUrl(x.file), adm: x.id, dita: x.dita, _nga: x._nga || "", shenjtori: x.shenjtori || "", title: x.shenjtori || "", source: "admin", author: x.author || "", sourcePage: x.source || "", license: x.license || "", licenseUrl: x.licenseUrl || "" }));
       return list.concat(adds).filter((im) => all || !hide.has(ikId(im))).map((im) => (all ? Object.assign({}, im, { _hid: hide.has(ikId(im)) }) : im));
     } catch (e) { console.warn("[admin]", e); return list; }
   }
@@ -1117,7 +1119,7 @@
   const iconOrder = (dita) => ((cur().ikona || {}).order || {})[dita] || null;
   async function viewIcons(day) {
     const dita = /^\d{4}-\d\d-\d\d$/.test(day) ? day : todayIso();
-    const lp = shell("Ikonat e ditës", ROOT, `<p class="adm-lead">Këtu ruhen edhe ikonat në pritje të verifikimit. Publiku sheh vetëm ikonat me shenjtorin dhe burimin e verifikuar.</p>
+    const lp = shell("Ikonat e ditës", ROOT, `<p class="adm-lead">Ikonat që poston këtu dalin te «Ikonat e ditës». Importet automatike mbeten në pritje të verifikimit.</p>
       <label class="adm-f adm-f-day"><span>Dita</span><input type="date" id="ikD" value="${dita}"></label>
       <div id="ikL"><p class="adm-empty">Po lexohen…</p></div>
       <form class="adm-ik-add" id="ikF"><h3 class="adm-h2">Shto ikonë</h3>
@@ -1208,7 +1210,7 @@
           try {
             if (fs.length > 1) btn.querySelector("span").textContent = `Po ngjiten ${i + 1}/${fs.length}…`;
             const ti = own[i] || t;
-            const file = await takePhoto(f), v = { id: "ik" + uid(), file, dita: day, shenjtori: ti };
+            const file = await takePhoto(f), v = { id: "ik" + uid(), file, dita: day, shenjtori: ti, publicByAuthor: true };
             if (ng) v._nga = new Date(ng).toISOString();
             pushOp({ o: "ikShto", v, s: `Shto ikonën: ${short(ti, 40)} (${fmtDate(day)})${v._nga ? " · del më " + fmtWhen(v._nga) : ""}` });
             if (day === dita) { L.splice(n, 0, { file: imgUrl(file), adm: v.id, dita: day, shenjtori: ti }); }

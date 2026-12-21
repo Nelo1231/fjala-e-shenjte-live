@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-21T11:00:28.200Z",
+ "updated": "2026-12-21T11:04:10.606Z",
  "lajme": [
   {
    "id": "red-20261220-shkoder-leja-e-legalizimit",
@@ -2237,25 +2237,29 @@
     "id": "ikmxww3zofyqar",
     "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxww3zo27t33.jpg",
     "dita": "2026-12-21",
-    "shenjtori": "Shën Julita"
+    "shenjtori": "Shën Julita",
+    "publicByAuthor": true
    },
    {
     "id": "ikmxww3zs9ergv",
     "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxww3zs41xo3.jpg",
     "dita": "2026-12-21",
-    "shenjtori": "Shën Julita"
+    "shenjtori": "Shën Julita",
+    "publicByAuthor": true
    },
    {
     "id": "ikmxww3ztjqceb",
     "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxww3ztdmkl7.jpg",
     "dita": "2026-12-21",
-    "shenjtori": "Shën Julita"
+    "shenjtori": "Shën Julita",
+    "publicByAuthor": true
    },
    {
     "id": "ikmxx5ylyot1w4",
     "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mxx5ylyjly9c.jpg",
     "dita": "2026-12-21",
-    "shenjtori": "Shën Themistokliu"
+    "shenjtori": "Shën Themistokliu",
+    "publicByAuthor": true
    }
   ],
   "order": {
