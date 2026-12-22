@@ -414,6 +414,7 @@
     const made=[];
     all.forEach((n,i)=>{
       const k=(n.className||'')+'|'+(n.getAttribute('href')||'')+'|'+(n.textContent||'').trim().slice(0,40);const c=(seen.get(k)||0)+1;seen.set(k,c);
+      if(L&&!first[i]&&n.querySelector('[data-bud]')&&!n.parentElement?.closest(SKIN_SEL)){n._skinKey=k+'|'+c;skinIO.observe(n);return;}   // karta që varet nga simboli e mban formën edhe te telefonat e dobët
       if(L&&!first[i]){n._skinKey='lite';n.classList.add('fx-skin-lite');return;}
       if(!now1(i)){n._skinKey=k+'|'+c;skinIO.observe(n);}else made.push(skin(n,k+'|'+c,pos[i]));});
     for(const n of made)if(n)skinRO.observe(n);
