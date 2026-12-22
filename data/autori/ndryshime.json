@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T20:46:29.625Z",
+ "updated": "2026-12-22T20:46:52.828Z",
  "items": [
   {
    "id": "mxywx28as7s",
@@ -20,6 +20,14 @@
    "s": "Dëshmorja e madhe Anastasia",
    "n": 0,
    "x": "Dëshmore e madhe Anastasia"
+  },
+  {
+   "id": "mxz6co9v3ac",
+   "r": "*",
+   "k": "t:41908a68",
+   "op": "fshi",
+   "at": "2026-12-22T20:46:52.387Z",
+   "s": "Sipas kalendarit të Kishës"
   }
  ]
 }
