@@ -390,7 +390,7 @@
       const f = (S) => {
         const w = Math.max(H, S.w.x), c = S.c.x, sy = r4(clamp(S.y.x, .8, 1.2));
         const dl = r1(c - w / 2 - (C2 - W2 / 2)), dr = r1(c + w / 2 - (C2 + W2 / 2)), dc = r1(c - C2);
-        const fr = [{ transform: `translateX(${dl}px) scaleY(${sy})` }, { transform: `translateX(${dc}px) scale(${r4(Math.max(0, w - H) / Math.max(1, W2 - H))},${sy})` },
+        const fr = [{ transform: `translateX(${dl}px) scaleY(${sy})` }, { transform: `translateX(${dl}px) scaleY(${sy})`, width: `${r1(w)}px` },   // trupi: një copë e vetme qelqi, pa bashkime
           { transform: `translateX(${dr}px) scaleY(${sy})` }, { transform: `translateX(${dl}px)` }, { transform: `translateX(${dc}px)` }, { transform: `translateX(${dc}px)` },
           { transform: `translateX(${dr}px)` }];
         if (dk) fr.push({ translate: `${dl}px 0px` });

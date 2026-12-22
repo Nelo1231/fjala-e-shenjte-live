@@ -6,3 +6,86 @@
 @media (max-width: 639px) {
   html .app:not(.flex-mode) .pane-list, html .app:not(.flex-mode) .pane-main { padding-bottom: calc(var(--safe-b, 0px) + 84px) !important; }
 }
+
+/* ---------- Qelqi (glassmorphism): ishulli, «Kthehu», shiriti poshtë, kërkimi dhe «Në krye» — një recetë e vetme ---------- */
+html.rr {
+  --gx-tint: linear-gradient(180deg, rgba(255, 246, 228, .13), rgba(255, 246, 228, .04) 46%, rgba(255, 246, 228, .07)), rgba(20, 13, 11, .42);
+  --gx-rim: rgba(255, 240, 210, .26);
+  --gx-blur: blur(16px) saturate(170%);
+  --gx-shadow: 0 8px 22px -6px rgba(0, 0, 0, .42);
+}
+:root[data-theme="light"].rr { --gx-tint: linear-gradient(180deg, rgba(255, 246, 228, .16), rgba(255, 246, 228, .04) 46%, rgba(255, 246, 228, .08)), rgba(44, 22, 18, .7); }
+/* telefonat e dobët: pa mjegullim (kushton në çdo kuadër), pak më i mbushur që shkrimi të lexohet */
+html.rr.rr.lite { --gx-tint: linear-gradient(180deg, rgba(255, 246, 228, .12), rgba(255, 246, 228, .03) 46%, rgba(255, 246, 228, .06)), rgba(20, 13, 11, .74); --gx-blur: none; }
+
+/* ishulli: një copë e vetme qelqi (pa bashkime); prindi pa «filter» dhe pa «will-change: opacity»,
+   se ndryshe mjegullimi nuk e sheh faqen poshtë */
+html.rr:not(#gx) .rr-isl { filter: none; will-change: transform; }
+html.rr:not(#gx) .rr-isl > :is(.rr-isl-l, .rr-isl-r) { display: none; }
+html.rr:not(#gx) .rr-isl > .rr-isl-m { left: 0; right: auto; width: 100%; border-radius: 19px;
+  box-shadow: inset 0 0 0 1px var(--gx-rim), var(--gx-shadow);
+  background: var(--gx-tint); -webkit-backdrop-filter: var(--gx-blur); backdrop-filter: var(--gx-blur); }
+html.rr:not(#gx) .rr-isl-t, html.rr:not(#gx) .rr-isl-tab { text-shadow: 0 1px 3px rgba(0, 0, 0, .55); }
+html.rr:not(#gx) .rr-isl-tab { color: rgba(255, 246, 236, .84); }
+html.rr:not(#gx) .rr-isl-tab[aria-selected="true"] { color: #fbe3a6; }
+
+/* «Kthehu» */
+html.rr:not(#gx) .rr-isl-bw { filter: none; }
+html.rr:not(#gx) .rr-isl-bw .rr-isl-back { background: var(--gx-tint); -webkit-backdrop-filter: var(--gx-blur); backdrop-filter: var(--gx-blur);
+  box-shadow: inset 0 0 0 1px var(--gx-rim), var(--gx-shadow); }
+
+/* shiriti poshtë */
+html.rr:not(#gx):not(#gy):not(#gz) .app:not(.flex-mode) .nav { background: var(--gx-tint) !important;
+  -webkit-backdrop-filter: var(--gx-blur) !important; backdrop-filter: var(--gx-blur) !important;
+  box-shadow: inset 0 0 0 1px var(--gx-rim), var(--gx-shadow) !important; }
+html.rr:not(#gx) .app:not(.flex-mode) .nav .nav-btn { text-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
+
+/* kërkimi, «Në krye» dhe fusha e kërkimit */
+html.rr:not(#gx):not(#gy):not(#gz) .pfab > button:not(.on), html.rr:not(#gx):not(#gy):not(#gz) .pf-bar { color: #f6e3b4; border-color: transparent;
+  background: var(--gx-tint) !important; -webkit-backdrop-filter: var(--gx-blur) !important; backdrop-filter: var(--gx-blur) !important;
+  box-shadow: inset 0 0 0 1px var(--gx-rim), var(--gx-shadow) !important; }
+html.rr:not(#gx) .pf-bar :is(input, .pf-n) { color: #fff4e0; }
+html.rr:not(#gx) .pf-bar input::placeholder { color: rgba(255, 244, 224, .72); }
+@media (prefers-reduced-transparency: reduce) { html.rr { --gx-tint: #1b1210; --gx-blur: none; } }
+
+/* ---------- Veprat e Etërve: rafti me kopertina dhe faqja e librit ---------- */
+.vp-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 24px 18px; margin: 18px 6px 28px; }
+.vp-bk { display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--ink); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+.vp-bk[hidden] { display: none; }
+.vp-cv { display: block; width: 100%; height: 172px; transition: transform .22s cubic-bezier(.2, .8, .2, 1); }
+.vp-cv img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 9px 12px rgba(0, 0, 0, .38)); }
+.vp-cv.vp-no::before { content: "☦"; display: grid; place-items: center; margin: 34px auto; width: 104px; height: 104px; border-radius: 50%; font-size: 46px; color: #b3221c; background: #faf0de; box-shadow: 0 9px 18px -6px rgba(0, 0, 0, .45); }
+.vp-bk:active .vp-cv { transform: scale(.96); }
+.vp-cv.vp-bkc { position: relative; max-width: 168px; height: auto; aspect-ratio: 9 / 13; border-radius: 3px 9px 9px 3px; overflow: hidden; background: #fffdf8;
+  box-shadow: 0 14px 26px -10px rgba(0, 0, 0, .55), 0 2px 5px rgba(0, 0, 0, .3); }
+.vp-cv.vp-bkc::after { content: ""; position: absolute; inset: 0; pointer-events: none; box-shadow: inset 0 0 0 1px rgba(90, 50, 30, .18);
+  background: linear-gradient(90deg, rgba(60, 30, 15, .34), rgba(255, 255, 255, .22) 3%, rgba(60, 30, 15, .16) 6%, transparent 11%); }
+.vp-bkc img { position: absolute; inset: 0; object-fit: cover; filter: none; }
+.vp-bkc img[hidden] { display: none; }
+.vp-ph { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 10px; padding: 12px; color: #8d1f1a; }
+.vp-ph i { font: 400 26px/1 serif; }
+.vp-ph b { font: 600 14px/1.3 Cinzel, Georgia, serif; }
+.vp-bk > b { margin-top: 12px; font: 600 17px/1.25 "EB Garamond", Georgia, serif; }
+.vp-bk > small { margin-top: 3px; font-size: 14px; color: var(--ink-2); }
+.vp-page { max-width: 560px; margin: 14px auto 0; padding: 0 6px; text-align: center; }
+.vp-page > .vp-cv { height: min(66vw, 270px); margin: 0 auto 18px; }
+html .pat-edition .pat-art-cover { width: auto; max-width: 78%; height: auto; max-height: 250px; aspect-ratio: auto; }
+.vp-page h1 { margin: 0; font: 600 25px/1.25 Cinzel, Georgia, serif; color: var(--ink); }
+.vp-who { margin: 6px 0 20px; color: var(--ink-2); font-size: 17px; }
+.vp-acts { display: grid; gap: 10px; max-width: 330px; margin: 0 auto 26px; }
+.vp-acts .btn, .vp-flip .btn { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 48px; font-size: 17px; }
+.vp-page .kl-list { text-align: start; }
+html .pat-edition .vp-flip, html .pat-edition .pat-top .pat-auth { text-align: center !important; text-indent: 0; }
+html .pat-edition .vp-flip { margin: 12px 0 14px; }
+
+/* ---------- Shtresat me kategori dhe rreshtat e listave: më të mëdha, më të lexueshme ---------- */
+html .ax-sheet .ax-sub { font-size: 18px; padding: 8px 18px 8px 8px; gap: 11px; min-height: 54px; }
+html .ax-sheet .ax-sub-i { width: 38px; height: 38px; }
+html .ax-sheet .ax-sub-i :is(svg, .pt-ico, .ib-pc) { width: 21px !important; height: 21px !important; }
+html .ax-sheet .ax-sub.has-sub { padding-right: 32px; }
+html .ax-sheet .ax-sub.has-sub::after { right: 13px; }
+html .ax-sheet .ax-sub-n { height: 23px; min-width: 23px; line-height: 23px; font-size: 12.5px; }
+html .ax-sheet .ax-sh-g { gap: 11px 9px; }
+html .kl-i { font-size: 18.5px; line-height: 1.3; min-height: 58px; }
+html .kl-i svg { width: 22px; height: 22px; }
+@media (max-width: 359px) { html .ax-sheet .ax-sub { font-size: 16.5px; } }

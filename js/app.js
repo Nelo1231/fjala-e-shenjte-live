@@ -20244,14 +20244,62 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     rows.forEach((r) => { if (r[3]) r[1] = r[2].length === 1 ? "Një vepër" : r[2].length + " vepra"; });
     return rows;
   }
-  const vpClassicHtml = (rows) => rows.map(([who, sub, ls, own], i) => `<details class="vp-auth vp-fold" data-vp="${i}" data-vp-q="${escO(nrm([who, sub, ...ls.map(([, title]) => title)].join(" ")))}"${store.get("vp.open", -1) === i ? " open" : ""}><summary class="vp-h"><i>☦</i><span><b>${esc(who)}</b><small>${esc(sub)}${own ? "" : ` · ${ls.length} pjesë`}</small></span><em class="vp-chev">›</em></summary>
-        <nav class="kl-list" data-fluid-group>${ls.map(([k, t, n]) => `<a class="kl-i${n ? " vp-n" : ""}" href="#/${k}">${n ? `<em>${esc(n)}</em>` : icon("book")}<span>${esc(t)}</span><i>›</i></a>`).join("")}</nav></details>`).join("");
+  // rafti: çdo libër një kopertinë; prekja hap faqen e librit (#/veprat/libri/<id>) me «Hap si libër» (PDF) dhe «Lexo tekstin»
+  const vpBookId = (k) => { const h = String(k).split("/")[0]; return h.startsWith("maksim-") ? "maksim" : h; };
+  function vpBooks(rows) {
+    const out = [], by = new Map();
+    rows.forEach(([who, , ls]) => ls.forEach(([k, t, n]) => {
+      const id = vpBookId(k); let x = by.get(id);
+      if (!x) { x = { id, who, parts: [] }; by.set(id, x); out.push(x); }
+      x.parts.push([k, t, n]);
+    }));
+    out.forEach((x) => {
+      x.title = x.id === "maksim" ? "Katër vepra" : x.id === "dorotheu" ? "Mësime shpirtërore" : x.parts[0][1];
+      x.pdf = PAT_EDITION_PDF[x.id] || "";
+    });
+    return out;
+  }
+  // vetëm ikona e librit (figura e prerë nga kopertina), pa fletë; librat pa botim marrin kryqin
+  const patIcon = (id) => Object.hasOwn(PAT_EDITION_PDF, id) ? patEditionAsset(`data/botimet/ikona/${id}.webp`) : "";
+  const vpFace = (x) => { const s = patIcon(x.id); return `<span class="vp-cv${s ? "" : " vp-no"}">${s ? `<img src="${escO(s)}" alt="" loading="lazy" decoding="async" onerror="this.parentNode.classList.add('vp-no');this.remove()">` : ""}</span>`; };
+  // rafti: kopertina e plotë, si libër; brenda faqes së librit vetëm ikona
+  const vpCover = (x) => `<span class="vp-cv vp-bkc"><span class="vp-ph" aria-hidden="true"><i>☦</i><b>${esc(x.title)}</b></span><img alt="" data-vp-cover="${escO(x.id)}" width="180" height="260" decoding="async" hidden></span>`;
+  let vpPool = null;
+  function vpCovers(root) {
+    const ims = $$("img[data-vp-cover]", root); if (!ims.length) return;
+    if (!vpPool) vpPool = fetch(patEditionAsset("data/botimet/kopertinat.json"), { credentials: "omit" }).then((r) => r.ok ? r.json() : Promise.reject(new Error("covers"))).catch(() => { vpPool = null; return null; });
+    vpPool.then((pool) => ims.forEach((im) => {
+      const c = pool && Object.hasOwn(pool, im.dataset.vpCover) ? pool[im.dataset.vpCover] : null;
+      if (!im.isConnected || typeof c !== "string" || !/^[A-Za-z0-9+/]+={0,2}$/.test(c)) return;
+      im.addEventListener("load", () => { im.hidden = false; }, { once: true });
+      im.src = "data:image/webp;base64," + c;
+    }));
+  }
+  const vpClassicHtml = (rows) => `<div class="vp-shelf">${vpBooks(rows).map((x) => `<a class="vp-bk" href="#/veprat/libri/${escO(x.id)}" data-vp-q="${escO(nrm([x.who, x.title, ...x.parts.map(([, t]) => t)].join(" ")))}">${vpCover(x)}<b>${esc(x.title)}</b><small>${esc(x.who)}</small></a>`).join("")}</div>`;
+  const vpPdfItem = (x) => ({ id: x.id, title: x.title, author: x.who, file: x.pdf });
+  function vpBookPage(id) {
+    const x = vpBooks(vpMergeRows(vpBase)).find((q) => q.id === id);
+    if (!x) { mainPane.innerHTML = emptyMain(); setMode("list"); return; }
+    // «Vazhdo leximin»: pjesa ku ke mbetur, ndryshe e para
+    const seen = x.parts.find(([k]) => store.get("pat.pos." + k.split("/")[0], 0) > 400), go = seen || x.parts[0];
+    const href = x.id === "dorotheu" && seen ? "dorotheu" : go[0];
+    mainPane.innerHTML = `<header class="page-head"><a class="back-btn" href="#/veprat" aria-label="Kthehu">${icon("back")}</a><h2>${esc(x.who)}</h2></header>
+      <article class="vp-page">${vpFace(x)}
+        <h1>${esc(x.title)}</h1><p class="vp-who">${esc(x.who)}</p>
+        <div class="vp-acts">${x.pdf ? `<a class="btn primary" href="#/veprat/flip/${escO(x.id)}">${icon("book")}<span>Hap si libër</span></a>` : ""}
+          <a class="btn${x.pdf ? "" : " primary"}" href="#/${escO(href)}">${icon("list")}<span>${seen ? "Vazhdo leximin" : "Lexo tekstin"}</span></a>
+          ${x.pdf ? `<button class="btn vp-dl" type="button">${icon("download")}<span>Shkarko PDF</span></button>` : ""}</div>
+        ${x.parts.length > 1 ? `<h2 class="section-title">Përmbajtja</h2><nav class="kl-list" data-fluid-group>${x.parts.map(([k, t, n]) => `<a class="kl-i${n ? " vp-n" : ""}" href="#/${escO(k)}">${n ? `<em>${esc(n)}</em>` : icon("book")}<span>${esc(t)}</span><i>›</i></a>`).join("")}</nav>` : ""}
+      </article>`;
+    enter(mainPane); setMode("read"); mainPane.scrollTop = 0; bookIn($(".vp-page", mainPane), "sheet");
+    const dl = $(".vp-dl", mainPane); if (dl) dl.addEventListener("click", () => { haptic(6); vpdfSave(vpPdfItem(x), dl); });
+  }
   // pas sinkronizimit të listës: rindërto grupet pa e rihapur faqen
   function vpRefresh() {
     const host = $(".vp-classic", listPane);
     if (host && vpBase) {
       const html = vpClassicHtml(vpMergeRows(vpBase));
-      if (html !== host.dataset.vpHtml) { host.innerHTML = html; host.dataset.vpHtml = html; }
+      if (html !== host.dataset.vpHtml) { host.innerHTML = html; host.dataset.vpHtml = html; vpCovers(host); }
     }
     vpFilter();
   }
@@ -20487,16 +20535,13 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const form = $(".vp-find", listPane);
     form.addEventListener("submit", (e) => e.preventDefault());
     form.addEventListener("input", vpFilter);
-    enter(listPane); vppWire();
+    enter(listPane); vppWire(); vpCovers(listPane);
+    const vpX = vsub === "flip" && pid ? vpBooks(rows).find((q) => q.id === pid && q.pdf) : null;
     if (vsub === "pdf" && pid) await vpdfOpen(pid);
+    else if (vpX) await renderVpdfBook(vpPdfItem(vpX), "#/veprat/libri/" + vpX.id, "vpb-" + vpX.id);
+    else if ((vsub === "libri" || vsub === "flip") && pid) vpBookPage(pid);
     else { mainPane.innerHTML = emptyMain(); setMode("list"); }
     vpdfSync().then((ch) => { if (ch && location.hash.startsWith("#/veprat")) { vppRefresh(); if (vsub === "pdf" && pid && !$(".fb-host", mainPane)) vpdfOpen(pid); } }).catch(() => {});
-    // dosjet: hapet vetëm njëra; e fundit e hapur mbahet mend
-    $(".vp-classic", listPane).addEventListener("toggle", (e) => {
-      const d = e.target; if (!d.classList || !d.classList.contains("vp-fold")) return;
-      if (d.open) { $$(".vp-fold[open]", listPane).forEach((x) => x !== d && (x.open = false)); store.set("vp.open", +d.dataset.vp); haptic(8); }
-      else if (store.get("vp.open", -1) === +d.dataset.vp) store.set("vp.open", -1);
-    }, true);
   }
   // «Libraria e Kishës» u shkri me Bibliotekën: lidhjet e vjetra hapin Bibliotekën e Kishës
   async function viewLibraria() { navReplace("#/biblioteka"); }
@@ -21316,32 +21361,6 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       rg.surroundContents(initial);
     }
   }
-  let patCoverPool = null;
-  function patCovers() {
-    if (!patCoverPool) patCoverPool = (async () => {
-      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 12000);
-      try {
-        const r = await fetch(patEditionAsset("data/botimet/kopertinat.json"), { signal: ctl.signal, credentials: "omit", redirect: "error" });
-        if (!r.ok || Number(r.headers.get("content-length")) > 512 * 1024) throw new Error("book-cover");
-        const j = await r.json();
-        if (!j || typeof j !== "object" || Array.isArray(j) || Object.keys(j).length !== PAT_PDF_PATHS.size) throw new Error("book-cover-data");
-        return j;
-      } catch (e) { patCoverPool = null; return null; }
-      finally { clearTimeout(timer); }
-    })();
-    return patCoverPool;
-  }
-  // Në leximin me lëvizje mbeten teksti dhe kopertina; figurat janë në PDF.
-  function patEditionCover(article, key) {
-    const cover = $(".pat-art-cover", article);
-    if (!cover) return;
-    patCovers().then((pool) => {
-      const image = pool && Object.hasOwn(pool, key) ? pool[key] : null;
-      if (!cover.isConnected || typeof image !== "string" || image.length > 60000 || !/^[A-Za-z0-9+/]+={0,2}$/.test(image)) return;
-      cover.addEventListener("load", () => { cover.hidden = false; }, { once: true });
-      cover.src = "data:image/webp;base64," + image;
-    });
-  }
   const PAT_BOOKS = new Set(["maksim-mistagogjia", "maksim-dashuria", "maksim-fjala-asketike", "maksim-teologjia", "dorotheu"]);
   function renderPatBook(key, book, si, ii) {
     const meta = BOOKS[key], editionPdf = patEditionPdf(key);
@@ -21367,13 +21386,14 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     }).join("");
     const tocItems = many ? toc.filter((x) => x[3]) : toc;
     mainPane.innerHTML = `
-      <header class="page-head"><a class="back-btn" href="${meta.back || "#/veprat"}" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${esc(book.author || meta.title)}</h2>
+      <header class="page-head"><a class="back-btn" href="${artKey ? "#/veprat/libri/" + artKey : meta.back || "#/veprat"}" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${esc(book.author || meta.title)}</h2>
         <div class="reader-tools">
           <button class="icon-btn" data-size="-1" aria-label="Shkronja më të vogla" style="font-size:14px">A−</button>
           <button class="icon-btn" data-size="1" aria-label="Shkronja më të mëdha" style="font-size:19px">A+</button>
         </div></header>
       <article class="reader pat-reader${editionPdf ? " pat-edition" : ""}" lang="sq">
-        <header class="pat-top">${artKey ? `<img class="pat-art-cover" alt="Kopertina e botimit" width="180" height="260" decoding="async" hidden>` : ""}${book.author && book.author !== (book.title || meta.title) ? `<p class="pat-auth">${esc(book.author)}</p>` : ""}<h1>${esc(book.title || meta.title)}</h1><i class="pat-orn" aria-hidden="true">✠</i>${editionPdf ? `<p class="pat-credit">Përgatiti: Minuel Çollaku</p><button class="btn sd-pdf" type="button" data-sd-pdf="${escO(editionPdf)}">${icon("download")}<span>Shkarko PDF</span></button>` : ""}</header>
+        <header class="pat-top">${artKey ? `<img class="pat-art-cover" src="${escO(patIcon(artKey))}" alt="" decoding="async" onerror="this.remove()">` : ""}${book.author && book.author !== (book.title || meta.title) ? `<p class="pat-auth">${esc(book.author)}</p>` : ""}<h1>${esc(book.title || meta.title)}</h1><i class="pat-orn" aria-hidden="true">✠</i>${editionPdf ? `<p class="pat-credit">Përgatiti: Minuel Çollaku</p><button class="btn sd-pdf" type="button" data-sd-pdf="${escO(editionPdf)}">${icon("download")}<span>Shkarko PDF</span></button>` : ""}</header>
+        ${editionPdf ? `<p class="vp-flip"><a class="btn" href="#/veprat/flip/${artKey}">${icon("book")}<span>Hap si libër</span></a></p>` : ""}
         ${store.get("pat.pos." + key, 0) > 400 ? `<button class="pat-cont" type="button">${icon("book")}<span><b>Vazhdo leximin</b><small>aty ku e le</small></span><i>›</i></button>` : ""}
         ${tocItems.length > 1 ? `<details class="pat-toc2"${store.get("pat.pos." + key, 0) > 400 ? "" : " open"}><summary><span>Përmbajtja</span><small>${tocItems.length}</small></summary><ol aria-label="Përmbajtja">${tocItems.map(([id, n, t, sec, cnt]) => `<li><button data-pat="${id}"><em>${esc(n || "✠")}</em><span>${esc(t)}${cnt && cnt > 1 ? `<small>${cnt} kapituj</small>` : ""}</span><i>›</i></button></li>`).join("")}</ol></details>` : ""}
         <div class="verses pat-body">${body}</div>
@@ -21384,7 +21404,6 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     if (artKey) {
       const article = $(".pat-edition", mainPane);
       patEditionInitials(article);
-      patEditionCover(article, artKey);
     }
     enter(mainPane);
     $$("[data-size]", mainPane).forEach((b) => b.addEventListener("click", () => {
