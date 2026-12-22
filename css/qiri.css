@@ -1,32 +1,29 @@
 /* ---------- Qiriri: kandilari me rërë (js/qiri.js) ---------- */
 .qr { --qr-gold: #f1cc72; }
-.qr-stage { position: relative; overflow: hidden; isolation: isolate; border-radius: 24px; margin: 2px 0 14px; padding: 34px 10px 0;
-  background:
-    radial-gradient(90% 55% at 50% 100%, rgba(120, 70, 25, .35), transparent 70%),
-    radial-gradient(120% 90% at 50% 40%, #24140a 0%, #120a06 55%, #080406 100%);
+.qr-stage { position: relative; overflow: hidden; isolation: isolate; border-radius: 24px; margin: 2px 0 14px;
   box-shadow: inset 0 1px 0 rgba(255, 220, 160, .08), inset 0 -30px 60px rgba(0, 0, 0, .45), 0 18px 40px -20px rgba(0, 0, 0, .7);
-  min-height: 250px; display: flex; flex-direction: column; justify-content: flex-end; user-select: none; -webkit-user-select: none; }
+ display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; }
 .qr-amb { position: absolute; inset: 0; z-index: 0; pointer-events: none; opacity: 0; will-change: opacity;
   background: radial-gradient(75% 60% at 50% 62%, rgba(255, 166, 72, .36), rgba(255, 120, 40, .1) 55%, transparent 78%); }
 .qr-cv { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
 /* qiriri prej dylli bletësh: digjet nga maja, trupi shkurtohet sipas kohës */
-.qr-c { position: relative; flex: none; display: flex; align-items: flex-end; justify-content: center; width: calc(var(--w) + 8px); height: calc(var(--h) + 2px);
+.qr-c { flex: none; display: flex; align-items: flex-end; justify-content: center;
   margin: 0; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .qr-c:focus-visible { outline: 2px solid var(--qr-gold); outline-offset: 4px; border-radius: 6px; }
 .qr-body { position: relative; display: block; width: var(--w); height: calc(16px + (var(--h) - 16px) * (1 - .93 * var(--burn, 0)));
   clip-path: inset(-60px -8px 0 -8px); }   /* pikat nuk dalin poshtë rërës */
-.qr-wax { position: absolute; inset: 0; border-radius: 3px 3px 1px 1px; background: url("../img/qiri.webp") center bottom / 100% var(--h) no-repeat;
-  filter: drop-shadow(0 5px 6px rgba(0, 0, 0, .5)); }
+.qr-wax { position: absolute; inset: 0;
+ }
 .qr-wax::after { content: ""; position: absolute; inset: 0; border-radius: inherit;
-  background: linear-gradient(90deg, rgba(60, 30, 0, .32), transparent 26%, rgba(255, 240, 200, .14) 44%, transparent 62%, rgba(50, 24, 0, .36)); }
+ }
 /* buza e majës: dylli i shkrirë e lë të gropëzuar */
-.qr-wax::before { content: ""; position: absolute; z-index: 1; left: 4%; right: 4%; top: -2px; height: max(3px, calc(var(--w) * .26)); border-radius: 50%;
+.qr-wax::before { content: ""; position: absolute; z-index: 1; height: max(3px, calc(var(--w) * .26)); border-radius: 50%;
   background: radial-gradient(ellipse at 50% 35%, #b78434, #e6bd66 62%, #f6d98e 80%); box-shadow: 0 1px 1px rgba(80, 40, 0, .35); }
 .qr-drip { position: absolute; z-index: 2; top: var(--y, 0); width: max(3px, calc(var(--w) * .2)); height: var(--len); border-radius: 2px 2px 4px 4px / 2px 2px 7px 7px;
   background: linear-gradient(90deg, rgba(170, 110, 30, .85), rgba(255, 236, 170, .95) 42%, rgba(255, 250, 220, .98) 54%, rgba(200, 140, 45, .9));
   box-shadow: 0 1px 1px rgba(90, 45, 0, .3); transform-origin: top; }
 .qr-drip.l { left: -1px; } .qr-drip.r { right: -1px; }
-.qr-drip::after { content: ""; position: absolute; left: -1px; right: -1px; bottom: -3px; height: 6px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fffbe0, #f2c25a 60%, #b9802a); }
+.qr-drip::after { content: ""; position: absolute; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fffbe0, #f2c25a 60%, #b9802a); }
 /* pika e gjallë që formohet te buza dhe rrëshqet poshtë */
 .qr-drop { position: absolute; z-index: 3; top: 1px; right: -2px; width: max(3px, calc(var(--w) * .2)); height: max(4px, calc(var(--w) * .28)); opacity: 0;
   border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; background: radial-gradient(circle at 35% 30%, #fffde8, #f2c55e 60%, #c08428); }
@@ -49,7 +46,7 @@
 .qr-taper i { position: absolute; left: 0; right: 0; top: 0; height: 9px; border-radius: 3px 3px 0 0; background: linear-gradient(90deg, #6f4612, #c99a4a); }
 
 .qr-hint { position: absolute; left: 0; right: 0; top: 10px; z-index: 5; margin: 0; text-align: center; pointer-events: none;
-  font: 600 12px/1.2 var(--font-cap, serif); letter-spacing: .14em; text-transform: uppercase; color: var(--qr-gold);
+  font: 600 12px/1.2 var(--font-cap, serif); letter-spacing: .14em; text-transform: uppercase;
   text-shadow: 0 0 12px rgba(255, 170, 60, .5); opacity: 0; transform: translateY(-4px); transition: opacity .5s, transform .5s; }
 .qr-hint.on { opacity: .92; transform: none; }
 
@@ -117,16 +114,9 @@
     radial-gradient(1.2px 1.2px at 7% 34%, rgba(255, 226, 160, .3), transparent 60%),
     radial-gradient(90% 55% at 50% 100%, rgba(120, 70, 25, .35), transparent 70%),
     radial-gradient(120% 90% at 50% 40%, #24140a 0%, #120a06 55%, #080406 100%); }
-.qr-stage::before { content: ""; position: absolute; z-index: 0; pointer-events: none; left: 12px; right: 12px; top: 20px; bottom: 0;
-  border: 1px solid rgba(241, 204, 114, .2); border-bottom: 0; border-radius: 999px 999px 0 0;
-  background: radial-gradient(80% 60% at 50% 100%, rgba(241, 204, 114, .07), transparent 70%);
-  box-shadow: inset 0 0 0 5px rgba(0, 0, 0, .18), inset 0 0 0 6px rgba(241, 204, 114, .08); }
-.qr-stage::after { content: ""; position: absolute; z-index: 0; pointer-events: none; left: 50%; top: 5px; width: 20px; height: 30px; margin-left: -10px; opacity: .6;
-  background:
-    linear-gradient(#e9c57a, #e9c57a) 50% 0 / 2px 100% no-repeat,
-    linear-gradient(#e9c57a, #e9c57a) 50% 5px / 10px 2px no-repeat,
-    linear-gradient(#e9c57a, #e9c57a) 50% 11px / 20px 2px no-repeat,
-    linear-gradient(#e9c57a, #e9c57a) 50% 25px / 12px 2px no-repeat;
+.qr-stage::before { content: ""; position: absolute; z-index: 0; pointer-events: none; bottom: 0;
+ }
+.qr-stage::after { left: 50%; top: 5px; width: 20px; height: 30px; margin-left: -10px;
   filter: drop-shadow(0 0 6px rgba(255, 190, 90, .5)); transition: opacity .4s; }
 .qr-stage:has(.qr-hint.on)::after { opacity: 0; }
 
@@ -243,14 +233,14 @@
 .qs-box::after { content: ""; position: absolute; left: -10px; right: -10px; bottom: 0; height: 1px; pointer-events: none; background: linear-gradient(90deg, transparent, rgba(241, 204, 114, .38), transparent); }
 .qs-svg { position: absolute; left: 0; bottom: 0; display: block; overflow: visible; max-width: none; }
 .qs-lbl { margin: 12px 0 14px; min-height: 2.5em; max-width: 100%; text-align: center; font: 600 12.5px/1.25 var(--font-cap, serif); font-variant: small-caps; letter-spacing: .05em;
-  color: #f7e6b8; text-shadow: 0 1px 2px rgba(0, 0, 0, .9), 0 0 10px rgba(0, 0, 0, .7); }
-.qs-lbl i { font-style: normal; color: #ffd27a; font-weight: 700; }
+ text-shadow: 0 1px 2px rgba(0, 0, 0, .9), 0 0 10px rgba(0, 0, 0, .7); }
+.qs-lbl i { font-style: normal; font-weight: 700; }
 
 /* qiri i hollë prej dylli: i pjerrët, pikat vetëm pranë majës */
 .qr-c { position: absolute; width: calc(var(--w) + 16px); height: calc(var(--h) + 2px); }
 .qr-c.spent { height: auto; }
 .qr-body { transform: rotate(var(--lean, 0deg)); transform-origin: 50% 100%; }
-.qr-wax { border-radius: 2px 2px 0 0; background: linear-gradient(90deg, #8f5f14, #dba84a 26%, #fbe39c 46%, #e9bf62 64%, #9a6a1c); filter: none; box-shadow: 1px 2px 3px rgba(0, 0, 0, .5); }
+.qr-wax { background: linear-gradient(90deg, #8f5f14, #dba84a 26%, #fbe39c 46%, #e9bf62 64%, #9a6a1c); filter: none; box-shadow: 1px 2px 3px rgba(0, 0, 0, .5); }
 .qr-c.dead .qr-wax, .qr-c.spent .qr-wax, .qr-c.ghost .qr-wax, .qr-c.unlit .qr-wax { filter: none; }
 .qr-c.dead .qr-wax { background: linear-gradient(90deg, #8a6a3a, #d4b878 26%, #f3e3b6 46%, #dcc18a 64%, #8c6c3c); }
 .qr-c.spent .qr-wax { opacity: .78; }
@@ -295,7 +285,7 @@ html.lite .qr-wax { filter: none; }
 .qr-shop { color: var(--accent); font-weight: 600; }
 /* premium: qiri i lartë prej dylli me reliev të gdhendur (img/qiri.webp), pika dylli te maja dhe flakë e madhe */
 .qr-c.pm .qr-wax { border-radius: 3px 3px 1px 1px; background: url("../img/qiri.webp") center bottom / 100% var(--h) no-repeat; filter: drop-shadow(0 5px 6px rgba(0, 0, 0, .5)); box-shadow: none; opacity: 1; }
-.qr-c.pm.dead .qr-wax, .qr-c.pm.spent .qr-wax, .qr-c.pm.ghost .qr-wax, .qr-c.pm.unlit .qr-wax { background: url("../img/qiri.webp") center bottom / 100% var(--h) no-repeat; filter: drop-shadow(0 5px 6px rgba(0, 0, 0, .5)); }
+.qr-c.pm.dead .qr-wax, .qr-c.pm.spent .qr-wax, .qr-c.pm.ghost .qr-wax, .qr-c.pm.unlit .qr-wax { background: url("../img/qiri.webp") center bottom / 100% var(--h) no-repeat; }
 .qr-c.pm.dead .qr-wax { filter: drop-shadow(0 5px 6px rgba(0, 0, 0, .5)) saturate(.82) brightness(.93); }
 .qr-c.pm.spent .qr-wax { filter: drop-shadow(0 4px 5px rgba(0, 0, 0, .5)) brightness(.78) saturate(.8); }
 .qr-c.pm.ghost .qr-wax, .qr-c.pm.unlit .qr-wax { filter: drop-shadow(0 5px 6px rgba(0, 0, 0, .5)) brightness(.86); }

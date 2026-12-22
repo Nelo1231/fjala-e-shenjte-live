@@ -64,7 +64,7 @@ html.rr .rr-isl-radio.live > i { opacity: 1; transform: none; animation: rrLive 
 @keyframes rrLive { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 html.rr .rr-isl-radio:focus-visible, html.rr .rr-isl-back:focus-visible { outline: 2px solid rgba(251, 227, 166, .7); outline-offset: 2px; }
 /* flluska e kthimit dhe qafa */
-html.rr .rr-isl-bw { position: absolute; top: 0; right: calc(100% + 6px); width: 38px; height: 38px; will-change: transform; }
+html.rr .rr-isl-bw { width: 38px; height: 38px; will-change: transform; }
 html.rr .rr-isl-back {
   left: 0; width: 38px; border: 0; padding: 0; margin: 0; border-radius: 50%; display: grid; place-items: center; color: #f4e4c1; cursor: pointer;
   box-shadow: inset 0 0 0 1px var(--isl-rim); opacity: 0; transform: translateX(44px) scale(.45); pointer-events: none; -webkit-tap-highlight-color: transparent;

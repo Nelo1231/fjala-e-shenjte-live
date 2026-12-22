@@ -71,7 +71,7 @@ svg { width: 22px; height: 22px; flex: none; }
 
 /* ---------- REELS ---------- */
 .feed {
-  height: 100%; overflow-y: auto; scroll-snap-type: y mandatory; overscroll-behavior: contain;
+  height: 100%; overflow-y: auto;
   scrollbar-width: none; -webkit-overflow-scrolling: touch;
 }
 .feed::-webkit-scrollbar { display: none; }
@@ -108,7 +108,6 @@ svg { width: 22px; height: 22px; flex: none; }
   background: rgba(0, 0, 0, .42); box-shadow: 0 1px 3px rgba(0, 0, 0, .35);   /* pa blur/drop-shadow: 24 ikona të turbullta ngadalësonin çdo prekje */
 }
 .rail-btn.on svg { color: #ff3b5c; animation: pop .35s; }
-@keyframes pop { 40% { transform: scale(1.3); } }
 
 
 .burst {inset: 0; display: grid; place-items: center; }
@@ -246,7 +245,7 @@ html:has(#musicSheet:not([hidden])) #musicDisc.disc.big { display: block !import
 
 .chip {
   display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 14px; border-radius: 999px;
-  border: 1px solid var(--line); font-size: 15px; color: var(--ink);
+ font-size: 15px; color: var(--ink);
 }
 .chip svg { width: 18px; height: 18px; }
 .chip.on { color: var(--accent); border-color: var(--accent); }
@@ -306,7 +305,7 @@ details.kath .list-item { padding-left: 16px; }
 .empty h3 { font-family: var(--font-cap); color: var(--accent); font-weight: 500; letter-spacing: .06em; }
 
 .btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 16px;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 16px;
   border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font-size: 16px;
 }
 .btn.primary { background: var(--accent); border-color: var(--accent); }
@@ -357,7 +356,7 @@ details.kath .list-item { padding-left: 16px; }
 .quote-big { font-size: calc(var(--read-size) + 6px); line-height: 1.45; margin: 30px 0 14px; text-align: center; }
 
 /* ---------- Fleta e vargut ---------- */
-.sheet, .composer { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+.sheet { position: fixed; inset: 0; z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
 .sheet-card {
   width: min(560px, 100%); background: var(--card); border-radius: 22px 22px 0 0; padding: 18px 16px calc(var(--safe-b) + 14px); max-height: 90dvh; overflow: auto;
 }
@@ -380,9 +379,8 @@ details.kath .list-item { padding-left: 16px; }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 
 /* ---------- Kontrolle të përbashkëta ---------- */
-.seg { display: inline-flex; background: var(--bg-2); border: 1px solid var(--line); border-radius: 999px; padding: 3px; gap: 2px; }
+.seg { display: inline-flex; border-radius: 999px; padding: 3px; gap: 2px; }
 .seg button { min-height: 36px; padding: 0 12px; border-radius: 999px; font-size: 14px; color: var(--ink-2); white-space: nowrap; }
-.seg button[aria-checked="true"] { background: var(--accent); color: var(--accent-ink); }
 .switch { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; min-height: 40px; cursor: pointer; }
 .switch input { width: 20px; height: 20px; accent-color: var(--accent); }
 
@@ -413,11 +411,9 @@ details.kath .list-item { padding-left: 16px; }
 .reel-rail { bottom: calc(var(--safe-b) + 84px) !important; gap: 18px !important; }
 .rail-btn svg { width: 26px !important; height: 26px !important; padding: 10px !important; }
 .rail-btn span { font-size: 11px; }
-.rail-btn:active svg { transform: scale(.88); transition: transform var(--d-pop) var(--spring); }
 @media (max-width: 380px) { .reel-body { padding-left: 54px !important; padding-right: 54px !important; } }
 
 .tile, .card, .news-card, .note-card, .site-link { transition: transform var(--d-pop) var(--spring), box-shadow .18s ease; }
-.tile:active, .news-card:active, .note-card:active, .site-link:active { transform: scale(.97); }
 
 /* Leximi: pasazhet e plota të justifikuara */
 .reader .verses { text-align: justify; hyphens: manual; -webkit-hyphens: manual; }
@@ -438,8 +434,7 @@ details.kath .list-item { padding-left: 16px; }
 .share-label { font: 600 12px var(--font-ui); text-transform: uppercase; letter-spacing: .08em; color: var(--ink-2); margin: 14px 0 6px; }
 .share-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px 6px; }
 .share-grid button { display: flex; flex-direction: column; align-items: center; gap: 6px; font: 12px var(--font-ui); color: var(--ink); padding: 4px 0; }
-.tgt { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; color: #fff; transition: transform var(--d-pop) var(--spring); }
-.share-grid button:active .tgt { transform: scale(.9); }
+.tgt { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; color: #fff; }
 .tgt svg { width: 26px; height: 26px; }
 .tgt.ig { background: radial-gradient(circle at 30% 110%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285aeb 90%); }
 .tgt.ig-story { background: conic-gradient(from 200deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5, #feda75); }
@@ -447,7 +442,7 @@ details.kath .list-item { padding-left: 16px; }
 .tgt.mail { background: #6b5443; } .tgt.tg { background: #2aabee; } .tgt.neutral { background: var(--bg-2); color: var(--ink); border: 1px solid var(--line); }
 
 /* Shënimet & profilet */
-.profile-chip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font-size: 14px; min-height: 40px; }
+.profile-chip { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 4px; border-radius: 999px; font-size: 14px; min-height: 40px; }
 .avatar { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); font-family: var(--font-cap); font-size: 14px; flex: none; }
 .profile-list { list-style: none; padding: 0; margin: 6px 0 12px; }
 .profile-list li { display: flex; align-items: center; gap: 6px; }
@@ -466,7 +461,7 @@ details.kath .list-item { padding-left: 16px; }
 .note-passage p { margin: 0; font-style: italic; }
 .note-ref { font-family: var(--font-cap); font-style: normal !important; color: var(--accent); font-size: 13px; letter-spacing: .05em; margin-top: 4px !important; }
 .notes { margin-top: 14px; }
-.note-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; box-shadow: var(--shadow); cursor: pointer; }
+.note-card { border-radius: var(--radius); padding: 16px; margin-bottom: 12px; cursor: pointer; }
 .note-card blockquote { margin: 0; font-style: italic; color: var(--ink-2); font-size: 16px; }
 .note-text { margin: 10px 0 6px; font-size: 18px; white-space: pre-wrap; }
 .note-date { margin: 0; font-size: 13px; color: var(--ink-2); }
@@ -480,7 +475,7 @@ details.kath .list-item { padding-left: 16px; }
 @media (max-width: 360px) { .site-links { grid-template-columns: repeat(3, 1fr); } }
 .section-title { font-family: var(--font-cap); font-weight: 500; color: var(--accent); font-size: 16px; letter-spacing: .06em; margin: 22px 0 10px; }
 .news-list.loading { opacity: .5; }
-.news-card { display: block; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin-bottom: 14px; color: inherit; text-decoration: none; box-shadow: var(--shadow); }
+.news-card { display: block; overflow: hidden; margin-bottom: 14px; color: inherit; text-decoration: none; }
 .news-img { aspect-ratio: 16 / 9; background: var(--bg-2) center/cover; }
 .news-body { padding: 12px 14px 14px; }
 .news-body h3 { margin: 2px 0 6px; font-size: 18px; line-height: 1.3; }
@@ -488,8 +483,8 @@ details.kath .list-item { padding-left: 16px; }
 .news-ex { margin: 0; font-size: 15px; color: var(--ink-2); line-height: 1.4; }
 
 /* Librat e shërbesave: Tipikoja, Shërbesa, Profecitë */
-.blk-h { font-family: var(--font-cap); color: var(--accent); text-align: center; letter-spacing: .06em; font-size: 15px; margin: 22px 0 8px; }
-.blk-rubric { color: #b3261e; font-style: italic; font-size: calc(var(--read-size) - 3px); margin: 10px 0; text-align: justify; }
+.blk-h { font-family: var(--font-cap); color: var(--accent); letter-spacing: .06em; font-size: 15px; margin: 22px 0 8px; }
+.blk-rubric { font-style: italic; margin: 10px 0; text-align: justify; }
 .blk-fast { text-align: center; color: #b3261e; font-style: italic; font-size: 15px; margin: 4px 0 12px; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .blk-rubric, :root:not([data-theme="light"]) .blk-fast { color: #ef8a80; } }
 .blk-saints { font-style: italic; color: var(--ink-2); text-align: center !important; margin: 0 0 8px; }
@@ -510,15 +505,14 @@ details.kath .list-item { padding-left: 16px; }
 
 /* ---------- Radio Ngjallja ---------- */
 .radio-card {
-  display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 20px; margin: 0 0 14px; color: #fff;
-  background: linear-gradient(135deg, #273a37 0%, #1b2a28 55%, #4a1010 100%); box-shadow: var(--shadow); position: relative; overflow: hidden;
+  display: flex; align-items: center; gap: 14px; padding: 16px; margin: 0 0 14px; color: #fff;
+  background: linear-gradient(135deg, #273a37 0%, #1b2a28 55%, #4a1010 100%); position: relative; overflow: hidden;
 }
 .radio-card h2 { margin: 0; font-family: var(--font-cap); font-weight: 500; font-size: 20px; letter-spacing: .04em; }
 .rc-info { flex: 1; min-width: 0; }
 .rc-sub { margin: 2px 0 0; font-size: 14px; opacity: .8; }
 .rc-live { margin: 0 0 2px; font: 700 11px var(--font-ui); letter-spacing: .12em; color: #ff8a80; display: flex; align-items: center; gap: 6px; }
-.rc-btn { width: 58px; height: 58px; border-radius: 50%; background: #f1cc72; color: #2a1a12; display: grid; place-items: center; flex: none; box-shadow: 0 6px 18px rgba(0,0,0,.35); transition: transform var(--d-pop) var(--spring); }
-.rc-btn:active { transform: scale(.92); }
+.rc-btn { width: 58px; height: 58px; border-radius: 50%; background: #f1cc72; color: #2a1a12; display: grid; place-items: center; flex: none; box-shadow: 0 6px 18px rgba(0,0,0,.35); }
 .rc-btn svg { width: 26px; height: 26px; }
 .rc-wave { display: flex; align-items: flex-end; gap: 3px; height: 34px; width: 34px; flex: none; }
 .rc-wave i { flex: 1; background: #f1cc72; border-radius: 2px; height: 20%; opacity: .5; }
@@ -560,8 +554,6 @@ button:active, .btn:active, .chip:active, .tile:active, .site-link:active, .news
 .rail-btn svg { transition: transform var(--d-pop) var(--spring), color .2s; }
 
 /* Reels: kalim i butë kur rrëshqet */
-.reel .reel-body { transition: transform .7s var(--ease-out), opacity .7s ease; }
-.reel .reel-bg { transition: transform 1.2s var(--ease-out), filter 1s; }
 .reel .reel-cross { transition: opacity .8s .05s, transform .9s var(--spring) .05s !important; transform: translateY(10px) scale(.8); }
 .reel.active .reel-cross { transform: none; }
 .reel.active .rail-btn:active svg { transform: scale(.82); }
@@ -571,10 +563,9 @@ button:active, .btn:active, .chip:active, .tile:active, .site-link:active, .news
 }
 
 /* ---------- Lutja: qiri & komboskini ---------- */
-.pt-ico { position: absolute; right: 14px; top: 12px; width: 38px; height: 50px; color: #f1cc72; opacity: .9; }
+.pt-ico { position: absolute; right: 14px; top: 12px; opacity: .9; }
 
 .candle { position: relative; width: 26px; height: 100px; display: flex; flex-direction: column; align-items: center; }
-.wax { width: 22px; flex: 1; }
 .flame { position: relative; }
 .flame i {
   position: absolute;
@@ -585,7 +576,6 @@ button:active, .btn:active, .chip:active, .tile:active, .site-link:active, .news
   60% { transform: scale(1.05, .95) rotate(-2deg); opacity: 1; }
   100% { transform: scale(.97, 1.04) rotate(1deg); opacity: .9; }
 }
-@keyframes ignite { from { transform: scale(.1); opacity: 0; } }
 
 .candle-stand {
   position: relative; border-radius: 22px; padding: 26px 16px 10px; margin-bottom: 14px; overflow: hidden;
@@ -681,15 +671,6 @@ button:active, .btn:active, .chip:active, .tile:active, .site-link:active, .news
 @keyframes tip { from { transform: translateX(-50%) rotate(-6deg) scaleY(.85); opacity: .6; } to { transform: translateX(-40%) rotate(5deg) scaleY(1.15); opacity: .95; } }
 @keyframes halo { from { opacity: .75; transform: translateX(-50%) scale(.92); } to { opacity: 1; transform: translateX(-50%) scale(1.06); } }
 .wick { width: 2px; height: 9px; background: linear-gradient(#1b120b, #4a3420); border-radius: 1px; }
-.wax {
-  position: relative; border-radius: 6px 6px 3px 3px;
-  background: linear-gradient(90deg, #c99a48 0%, #f2d48c 22%, #fff1c6 42%, #f0cf82 62%, #b9873a 100%);
-  box-shadow: inset 0 10px 14px -8px rgba(255, 210, 120, .9), inset 0 -8px 12px rgba(0, 0, 0, .18);
-}
-.wax::before { /* pika dylli që rrjedh */
-  content: ""; position: absolute; top: 4px; left: 4px; width: 5px; height: 22px; border-radius: 3px 3px 6px 6px;
-  background: linear-gradient(#fff3cf, #e8c272); opacity: .85;
-}
 .candle-stand { box-shadow: inset 0 -40px 80px rgba(0, 0, 0, .55); }
 .candle-stand::before { /* drita e qirinjve mbi mjedis */
   content: ""; position: absolute; inset: 0; pointer-events: none;
@@ -729,21 +710,21 @@ button:active, .btn:active, .chip:active, .tile:active, .site-link:active, .news
 
 /* ---------- Sot në Kishë ---------- */
 .today-card {
-  position: relative; overflow: hidden; border-radius: 22px; padding: 18px 16px 14px; margin: 0 0 16px; color: #f8ead0;
-  background: radial-gradient(130% 100% at 0% 0%, #3b2a10 0%, #1d140a 60%, #120c06 100%); box-shadow: var(--shadow);
+  position: relative; overflow: hidden; padding: 18px 16px 14px; margin: 0 0 16px; color: #f8ead0;
+  background: radial-gradient(130% 100% at 0% 0%, #3b2a10 0%, #1d140a 60%, #120c06 100%);
 }
 .today-card::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(60% 50% at 90% 0%, rgba(241, 204, 114, .22), transparent 70%); }
 .today-card .eyebrow { color: #e2bd62; }
 .today-title { margin: 2px 0 4px; font-family: var(--font-cap); font-weight: 500; font-size: 22px; letter-spacing: .03em; color: #fff4d6; }
 .today-comm { margin: 0 0 6px; font-size: 15px; opacity: .85; font-style: italic; }
  .today-geron {
-  display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; text-decoration: none; color: #fff4d6;
+  display: flex; align-items: center; gap: 10px; padding: 10px 12px; text-decoration: none; color: #fff4d6;
   background: rgba(255, 255, 255, .07); border: 1px solid rgba(226, 189, 98, .3); position: relative; z-index: 1;
 }
  .today-geron svg { width: 22px; height: 22px; color: #e2bd62; flex: none; }
  .today-geron span { display: flex; flex-direction: column; min-width: 0; }
  .today-geron b { font-family: var(--font-cap); font-weight: 500; letter-spacing: .04em; font-size: 14px; }
- .today-geron small { font-size: 12.5px; opacity: .8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+ .today-geron small { font-size: 12.5px; opacity: .8; overflow: hidden; text-overflow: ellipsis; }
 .today-geron small { white-space: normal; }
 .today-saints { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 0 10px; position: relative; z-index: 1; padding-bottom: 2px; }
 .today-saints::-webkit-scrollbar { display: none; }
@@ -769,7 +750,7 @@ button:active, .btn:active, .chip:active, .tile:active, .site-link:active, .news
 @keyframes calIn { from { opacity: 0; transform: translateX(var(--dx)); } to { opacity: 1; transform: none; } }
 .cal-w { text-align: center; font-size: 11px; color: var(--ink-2); font-weight: 600; padding: 2px 0; }
 .cal-c { position: relative; aspect-ratio: 1; min-width: 0; min-height: 0; height: auto; border-radius: 10px; display: flex; align-items: center; justify-content: center;
-  font-size: 14px; color: var(--ink); text-decoration: none; background: var(--bg-2); transition: transform var(--d-pop) var(--spring); }
+  font-size: 14px; color: var(--ink); text-decoration: none; background: var(--bg-2); }
 .cal-c:active { transform: scale(.9); }
 .cal-c.cal-e { background: none; }
 .cal-c b { font-weight: 600; }
@@ -792,7 +773,7 @@ button:active, .btn:active, .chip:active, .tile:active, .site-link:active, .news
 .tp-marks { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; padding-left: 8px; }
 .tp-marks .cal-x { font-size: 14px; }
 
-.fast-card { --fc: var(--f-free); border: 1px solid var(--line); border-left: 4px solid var(--fc); border-radius: 14px;
+.fast-card { --fc: var(--f-free); border: 1px solid var(--line); border-left: 4px solid var(--fc);
   padding: 10px 14px; margin: 10px 0 14px; background: color-mix(in srgb, var(--fc) 7%, var(--card)); text-align: left; }
 .fast-card.lv-fish { --fc: var(--f-fish); } .fast-card.lv-oil { --fc: var(--f-oil); }
 .fast-card.lv-strict { --fc: var(--f-strict); } .fast-card.lv-dairy { --fc: var(--f-dairy); }
@@ -857,7 +838,7 @@ button:active, .btn:active, .chip:active, .tile:active, .site-link:active, .news
 
 /* pllakat e reja te Lexo */
 .ftile { position: relative; overflow: hidden; display: flex; flex-direction: column; gap: 2px; min-height: 118px; padding: 14px; border-radius: 20px;
-  text-decoration: none; color: #fff6e3; transition: transform var(--d-pop) var(--spring); }
+  text-decoration: none; color: #fff6e3; }
 .ftile:active { transform: scale(.96); }
 .ftile strong { font-family: var(--font-cap); font-weight: 500; letter-spacing: .04em; font-size: 15px; margin-top: auto; position: relative; z-index: 1; }
 .ftile > span:last-child { font-size: 12.5px; opacity: .8; position: relative; z-index: 1; }
@@ -943,8 +924,6 @@ button:active, .btn:active, .chip:active, .tile:active, .site-link:active, .news
 .rc-drop { position: absolute; top: 2px; right: -2px; border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%; opacity: 0; }
 .rc:nth-child(2n) .rc-drop { left: -2px; right: auto; animation-delay: -4s; animation-duration: 14s; }
 .rc:nth-child(3n) .rc-drop { animation-delay: -7s; }
-@keyframes dropRun { 0%, 55% { opacity: 0; transform: translateY(0) scale(.4); } 62% { opacity: 1; transform: translateY(0) scale(1); }
-  92% { opacity: 1; transform: translateY(calc(var(--H) * .35)) scale(.9, 1.2); } 100% { opacity: 0; transform: translateY(calc(var(--H) * .4)) scale(.6); } }
 .rc-row { gap: 8px; align-items: flex-end; min-height: 80px; }
 .stand-lbl { text-align: center; font-family: var(--font-cap); letter-spacing: .1em; font-size: 12px; text-transform: uppercase; color: #f1cc72; margin: 6px 0 4px; position: relative; z-index: 1; }
 .stand-lbl.dead { margin-top: 18px; color: #d8c7a8; }
@@ -977,7 +956,7 @@ html.paused *, html.paused *::before, html.paused *::after,
 @media (prefers-reduced-motion: reduce) { .draw-rays, .dc-back::after, .nameday, .sf span { animation: none !important; } }
 
 /* xham i turbullt: kokat e faqeve dhe dritaret */
-.sheet, .composer {background: rgba(20, 8, 4, .42);
+.sheet {background: rgba(20, 8, 4, .42);
   animation: sheetFade .28s ease both; }
 @keyframes sheetFade { from { background: rgba(20, 8, 4, 0); -webkit-backdrop-filter: blur(0); backdrop-filter: blur(0); } }
 /* tekstet e gjata nuk dalin jashtë kartave */
@@ -1015,20 +994,19 @@ html.paused *, html.paused *::before, html.paused *::after,
 .dp-candle { margin-bottom: 4px; }
 .dp-pray { width: 100%; padding: 16px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); text-align: center; }
 .dp-pray.dead { background: color-mix(in srgb, #6b5a8a 12%, var(--card)); }
-.dp-text { font-size: var(--read-size, 19px); line-height: 1.6; margin: 6px 0 0; }
+.dp-text { font-size: var(--read-size, 19px); margin: 6px 0 0; }
 .dp-text b { color: var(--accent); }
 
 /* Plotëso vargun */
-.qz-card { margin: 4px 16px 14px; padding: 22px 18px; border-radius: 22px; text-align: center; color: #fff6e3;
-  background: radial-gradient(120% 120% at 50% 0%, #2d4a1f 0%, #10190b 80%); }
-.qz-card .eyebrow { color: #f1cc72; }
-.qz-verse { font-size: 20px; line-height: 1.55; margin: 6px 0 0; }
-.qz-gap { display: inline-block; min-width: 70px; border-bottom: 2px solid #f1cc72; color: #f1cc72; transition: all .3s; }
+.qz-card { margin: 4px 16px 14px; text-align: center; color: #fff6e3;
+ }
+.qz-verse { margin: 6px 0 0; }
+.qz-gap { display: inline-block; min-width: 70px; color: #f1cc72; transition: all .3s; }
 .qz-gap.ok { color: #9be38a; border-color: #9be38a; } .qz-gap.no { color: #ffb4a8; border-color: #ffb4a8; }
 .qz-opts { display: grid; gap: 8px; margin: 0 16px; }
-.qz-opt { justify-content: center; min-height: 52px; font-size: 16px; }
-.qz-opt.right { background: #2e7d32; border-color: #2e7d32; color: #fff; animation: pop .35s; }
-.qz-opt.wrong { background: #b3261e; border-color: #b3261e; color: #fff; animation: shake .4s; }
+.qz-opt { justify-content: center; min-height: 52px; }
+.qz-opt.right { color: #fff; animation: pop .35s; }
+.qz-opt.wrong { color: #fff; animation: shake .4s; }
 @keyframes pop { 50% { transform: scale(1.06); } }
 @keyframes shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 .qz-next { display: flex; justify-content: center; gap: 8px; margin: 16px; }
@@ -1070,7 +1048,7 @@ html.has-qiri .rc-pool { left: 6%; right: 6%; }
 /* ---------- v1.9: përshëndetja dhe dita e emrit tënd ---------- */
 .greet { margin: -6px 18px 10px; font-family: var(--font-cap); color: var(--accent); font-size: 17px; letter-spacing: .03em; }
 .my-nd { display: flex; gap: 10px; align-items: center; margin: 0 16px 12px; padding: 10px 14px; border-radius: 16px; text-decoration: none;
-  color: var(--ink); background: color-mix(in srgb, var(--gold) 12%, var(--card)); border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); font-size: 14px; }
+  color: var(--ink); font-size: 14px; }
 .my-nd svg { width: 22px; height: 22px; color: var(--gold); flex: none; }
 .my-nd b { color: var(--accent); }
 .onboard input { width: 100%; font: inherit; font-size: 18px; text-align: center; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
@@ -1126,26 +1104,9 @@ html.has-qiri .rc-pool { left: 6%; right: 6%; }
 .match-ov.strike .m-hint { opacity: 0; }
 
 /* ---------- Temjanica ---------- */
-.cs-stage { position: relative; display: flex; flex-direction: column; align-items: center; padding: 6px 0 0; min-height: 360px;
-  background: radial-gradient(80% 60% at 50% 40%, #3a2410, #120a06 75%); border-radius: 22px; margin: 4px 0 12px; overflow: hidden; }
-.cs-swing { position: relative; width: 190px; transform-origin: 50% 4px; cursor: pointer; }
-.censer { width: 190px; height: auto; display: block; filter: drop-shadow(0 12px 18px rgba(0,0,0,.55)); }
-.cs-bell { transform-box: fill-box; transform-origin: 50% 0; }
-@keyframes bellJ { from { transform: rotate(-18deg); } to { transform: rotate(18deg); } }
-.cs-coal { opacity: 0; transition: opacity 1.2s; }
-.censer.coal-on .cs-coal { opacity: 1; animation: coalPulse 1.8s ease-in-out infinite alternate; }
-@keyframes coalPulse { from { filter: brightness(.85); } to { filter: brightness(1.35); } }
-.censer.coal-on { filter: drop-shadow(0 12px 18px rgba(0,0,0,.55)) drop-shadow(0 0 18px rgba(255,120,30,.45)); }
-.cs-src { position: absolute; left: 50%; top: 42%; width: 2px; height: 2px; }
-.cs-hint { color: #f0e2c4; opacity: .85; font-size: 14px; text-align: center; margin: 6px 20px 14px; }
-.cs-actions { display: flex; gap: 8px; justify-content: center; }
-.cs-actions .btn { gap: 6px; }
-.cs-prayer { text-align: center; font-style: italic; color: var(--ink-2); margin: 14px 16px; }
-.cs-prayer small { display: block; font-style: normal; color: var(--accent); margin-top: 2px; }
 .smoke-cv { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 90; pointer-events: none; }
 
 /* ---------- Sfida dhe Lavdi ---------- */
-.ch-t { background: radial-gradient(120% 120% at 80% 0%, #5a3a0f 0%, #1c1206 75%); }
 .ch-hero { margin: 6px 16px 14px; padding: 22px 18px; border-radius: 22px; text-align: center; color: #fff6e3; background: radial-gradient(120% 120% at 50% 0%, #5a3a0f, #1c1206 80%); }
 .ch-hero h2 { font-family: var(--font-cap); font-size: 20px; margin: 6px 0 14px; line-height: 1.35; }
 .ch-hero .eyebrow { color: #f1cc72; margin-top: 10px; }
@@ -1158,39 +1119,26 @@ html.has-qiri .rc-pool { left: 6%; right: 6%; }
 .ch-grid span.ok { background: linear-gradient(#f1cc72, #c8962e); color: #2a1a06; border-color: transparent; font-weight: 700; }
 .ch-grid span.now { outline: 2px solid var(--accent); outline-offset: 1px; }
 .ch-grid span.future { opacity: .45; }
-.gr-card { margin: 6px 16px 10px; padding: 18px; border-radius: 22px; color: #fff6e3; background: radial-gradient(120% 120% at 50% 0%, #6a2242, #22091a 80%); }
-.gr-card .eyebrow { color: #f1cc72; }
-.gr-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; }
-.gr-row span { width: 26px; height: 26px; flex: none; border-radius: 50%; display: grid; place-items: center; background: rgba(241,204,114,.25); color: #f1cc72; font-weight: 700; }
-.gr-row input { flex: 1; min-width: 0; font: inherit; color: #fff6e3; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.15); border-radius: 12px; padding: 10px 12px; }
-.gr-row input::placeholder { color: rgba(255,246,227,.45); }
-.gr-card .btn { width: 100%; justify-content: center; margin-top: 8px; gap: 6px; }
-.gr-count { text-align: center; color: var(--ink-2); font-size: 13px; margin: 4px 0; }
-.gr-list { list-style: none; padding: 0; margin: 0 16px 30px; }
-.gr-list li { padding: 10px 0; border-bottom: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; }
-.gr-list b { color: var(--accent); font-size: 13px; }
-.gr-list span { font-size: 15px; }
 
 /* ---------- v2.0.1: tekst i justifikuar pa ndarje fjalësh, Sinaksari, Biblioteka ---------- */
-.reader p, .verse, .sx-body p, .art-body p, .dp-text, .just, .bib-body p, .gloss dd, .faq p, .news-ex, .gr-list span {
+.reader p, .verse, .sx-body p, .art-body p, .dp-text, .just, .bib-body p, .gloss dd, .faq p, .news-ex {
   text-align: justify; text-justify: inter-word; hyphens: manual; -webkit-hyphens: manual; word-break: normal; overflow-wrap: break-word; }
 .sx-reader .sx-intro { font-style: italic; color: var(--ink-2); text-align: center; margin: 0 0 14px; }
-.sx-li { position: relative; padding-left: 18px; margin: 0 0 8px; font-size: var(--read-size); line-height: 1.55; }
+.sx-li { position: relative; padding-left: 18px; margin: 0 0 8px; font-size: var(--read-size); }
 .sx-li::before { content: "✦"; position: absolute; left: 0; top: .1em; color: var(--gold); font-size: .7em; }
-.sx-end { font-style: italic; text-align: center !important; color: var(--accent); margin: 14px 0 22px; }
-.sx-h { font-family: var(--font-cap); color: var(--accent); text-align: center; font-size: 20px; margin: 30px 0 12px; letter-spacing: .03em; scroll-margin-top: 70px; }
+.sx-end { font-style: italic; text-align: center !important; margin: 14px 0 22px; }
+.sx-h { font-family: var(--font-cap); color: var(--accent); font-size: 20px; margin: 30px 0 12px; letter-spacing: .03em; scroll-margin-top: 70px; }
 .sx-h::after { content: ""; display: block; width: 60px; height: 2px; margin: 8px auto 0; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
-.sx-p { font-size: var(--read-size); line-height: 1.65; margin: 0 0 12px; text-indent: 1.2em; }
+.sx-p { font-size: var(--read-size); margin: 0 0 12px; text-indent: 1.2em; }
 .sx-days .list-item { gap: 12px; align-items: center; }
 .sx-link { margin: 0 0 12px; gap: 6px; }
 .seg-a { text-align: center; padding: 8px 4px; border-radius: 99px; text-decoration: none; color: var(--ink-2); font-size: 14px; }
-.seg-a[aria-checked="true"] { background: var(--accent); color: var(--accent-ink); }
 .bib-body { margin: 0 16px 30px; }
 .prayer-card, .faq { background: var(--card); border: 1px solid var(--line); border-radius: 16px; margin: 0 0 10px; padding: 0 16px; }
 .prayer-card summary, .faq summary { padding: 14px 0; font-family: var(--font-cap); color: var(--accent); cursor: pointer; list-style: none; }
 .prayer-card summary::-webkit-details-marker, .faq summary::-webkit-details-marker { display: none; }
 .prayer-card[open] summary, .faq[open] summary { border-bottom: 1px solid var(--line); margin-bottom: 10px; }
-.prayer-card p { font-size: var(--read-size); line-height: 1.6; margin: 0 0 12px; }
+.prayer-card p { font-size: var(--read-size); margin: 0 0 12px; }
 .gloss div { padding: 10px 0; border-bottom: 1px solid var(--line); }
 .gloss dt { font-family: var(--font-cap); color: var(--accent); }
 .gloss dd { margin: 2px 0 0; }
@@ -1221,7 +1169,7 @@ html.has-qiri .rc-pool { left: 6%; right: 6%; }
 .kg-cup svg { width: 46px; height: 60px; color: #f1cc72; filter: drop-shadow(0 0 12px rgba(241,204,114,.6)); }
 .kg-hero h2 { font-family: var(--font-cap); margin: 8px 0 4px; }
 .kg-hero p { margin: 0; opacity: .85; text-align: center !important; }
-.kg-form { display: grid; gap: 10px; margin: 0 16px 16px; padding: 16px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); }
+.kg-form { display: grid; gap: 10px; margin: 0 16px 16px; padding: 16px; border-radius: 18px; }
 .kg-form label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--ink-2); }
 .kg-form input, .kg-form select { font: inherit; font-size: 16px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-width: 0; }
 .kg-form .btn { justify-content: center; gap: 6px; }
@@ -1280,23 +1228,6 @@ html.has-qiri .rc-pool { left: 6%; right: 6%; }
 .reel-text:has(.ln) { white-space: normal; }
 
 /* ---------- Studio e Kartolinave ---------- */
-.pc-sheet { align-items: center; padding: 12px; z-index: 85; }
-.pc-card { width: 100%; max-width: 440px; max-height: 96vh; overflow-y: auto; border-radius: 24px; padding: 14px 16px 16px; }
-.pc-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-.pc-head h2 { margin: 0; font-family: var(--font-cap); color: var(--accent); font-size: 18px; }
-.pc-preview { display: grid; place-items: center; background: var(--bg-2); border-radius: 16px; padding: 10px; }
-.pc-preview canvas { width: auto; max-width: 100%; max-height: 52vh; border-radius: 8px; box-shadow: 0 12px 30px rgba(0,0,0,.35); }
-.pc-styles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 10px; }
-.pc-sw { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border: 2px solid transparent; border-radius: 14px; background: var(--card); font: inherit; font-size: 11.5px; color: var(--ink); line-height: 1.2; cursor: pointer; }
-.pc-sw[aria-checked="true"] { border-color: var(--accent); }
-.pc-sw i { width: 100%; aspect-ratio: 4 / 3; border-radius: 9px; box-shadow: inset 0 0 0 2px rgba(0,0,0,.08); }
-.pc-pergamene i { background: radial-gradient(circle, #fbf1d8, #e3c793 70%, #b48a4a); }
-.pc-bizantine i { background: linear-gradient(#0b1230, #24123a 60%, #3a1420); box-shadow: inset 0 0 0 3px #d4ad55; }
-.pc-afresk i { background: radial-gradient(circle, #a83a28, #6a1a10); box-shadow: inset 0 0 0 4px #c99a4a; }
-.pc-fmt { display: grid; grid-template-columns: 1fr 1fr; margin: 0 0 12px; }
-.pc-fmt small { opacity: .65; font-size: 11px; }
-.pc-actions { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
-.pc-actions .btn { justify-content: center; gap: 6px; }
 .tp-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .tp-acts .sx-link { margin: 0; }
 .card-actions { flex-wrap: wrap; }
@@ -1323,8 +1254,6 @@ html.has-qiri .rc-pool { left: 6%; right: 6%; }
 
 /* ---------- v2.0.5: Kalendari, Shpirti, lëvizja premium ---------- */
 .pane > .page-head {will-change: transform; }
-.pane.scrolled > .page-head { box-shadow: 0 8px 24px rgba(0,0,0,.08); }
-.th-t { background: radial-gradient(120% 120% at 80% 0%, #5a4a2a 0%, #1c160a 75%); }
 .kal-cal .cal-c.sel { outline: 2px solid var(--accent); outline-offset: -2px; transform: scale(1.06); }
 .kal-day { margin: 0 16px 14px; padding: 16px; border-radius: 20px; background: var(--card); border: 1px solid var(--line); }
 .kal-day.great { border-color: #c62828; box-shadow: 0 0 0 1px #c62828 inset; }
@@ -1378,7 +1307,7 @@ html.has-qiri .rc-pool { left: 6%; right: 6%; }
 .okto summary::-webkit-details-marker { display: none; }
 .okto summary svg { width: 16px; height: 16px; }
 .okto summary small { font-family: var(--font); color: var(--ink-2); font-size: 12px; }
-.okto-p { font-size: var(--read-size); line-height: 1.6; margin: 0 0 10px; }
+.okto-p { font-size: var(--read-size); margin: 0 0 10px; }
 .okto-sub { font-style: italic; color: var(--accent); margin: 8px 0 4px; font-size: 15px; text-align: left !important; }
 
 /* uratat e priftit: të fshehura */
@@ -1399,8 +1328,6 @@ html.has-qiri .rc-pool { left: 6%; right: 6%; }
 .lit-wrap { margin: 6px 0 10px; text-align: center; }
 .lit-wrap > .urata-body { text-align: left; }
 .lit-wrap > .urata-body > .lit-hd { display: none; }
-.lit-btn::after { content: "▸"; font-size: 11px; opacity: .7; }
-.lit-btn[aria-expanded="true"]::after { content: "▾"; }
 .okto.again { opacity: .8; border-left-style: dashed; }
 .okto.again summary { font-size: 14px; }
 
@@ -1424,11 +1351,11 @@ html.has-qiri .rc-pool { left: 6%; right: 6%; }
 .okto-st .okto-p { margin: 2px 0 0; }
 
 /* ---------- v2.1.5: koka si “dynamic bar” për të gjitha faqet ---------- */
-.pane > .page-head { position: sticky; top: 0; z-index: 6; background: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
-  border-radius: 18px; box-shadow: none !important; margin-left: -6px; margin-right: -6px; padding: 0 6px; }
-.pane.scrolled > .page-head { top: 8px; background: color-mix(in srgb, var(--card) 80%, transparent) !important;
+.pane > .page-head { z-index: 6; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+  border-radius: 18px; margin-left: -6px; margin-right: -6px; padding: 0 6px; }
+.pane.scrolled > .page-head {
   -webkit-backdrop-filter: blur(18px) saturate(1.5) !important; backdrop-filter: blur(18px) saturate(1.5) !important;
-  box-shadow: 0 10px 28px rgba(30,15,5,.16), inset 0 0 0 1px color-mix(in srgb, var(--line) 70%, transparent) !important; }
+ }
 /* shiriti i poshtëm: të njëjtat ngjyra kudo, edhe te Kreu */
 .nav { color: var(--ink); }
 .app[data-view="feed"] .nav { background: color-mix(in srgb, var(--bg) 78%, transparent) !important; border-top-color: var(--line); }
@@ -1453,10 +1380,10 @@ body { line-height: 1.6; font-feature-settings: "kern", "liga", "onum"; }
 .page-head h1, .page-head h2 { letter-spacing: .04em; }
 
 /* gradientet: më të buta (pa ngjyra të forta që lodhin) */
-.ftile, .bap-invite, .nameday, .streak, .ch-hero, .gr-card, .kg-hero, .sun-hero, .soul-ask, .cd-hero, .name-hero, .qz-card, .bap-hero { filter: saturate(.86); }
+.ftile, .bap-invite, .nameday, .streak, .ch-hero, .kg-hero, .sun-hero, .soul-ask, .cd-hero, .name-hero, .qz-card, .bap-hero { filter: saturate(.86); }
 .ftile strong { text-shadow: 0 1px 2px rgba(0,0,0,.25); }
 
-.sheet, .composer { -webkit-backdrop-filter: blur(8px) !important; backdrop-filter: blur(8px) !important; }
+.sheet { -webkit-backdrop-filter: blur(8px) !important; backdrop-filter: blur(8px) !important; }
 
 /* shtypja: një animacion i vetëm, i butë e premium, për çdo element që preket */
 button, a, .btn, .chip, .tile, .ftile, .list-item, .nav-btn, .medal, .cal-c, .seg-a, .seg button, .rail-btn, .news-card, .scroll-roll, .urata-btn, .okto summary {
@@ -1474,10 +1401,10 @@ button, a, .btn, .chip, .tile, .ftile, .list-item, .nav-btn, .medal, .cal-c, .se
 
 /* Kungimi: librat, plani, urimi */
 .kg-books { display: grid; gap: 10px; margin: 0 16px 12px; }
-.kg-book { display: flex; gap: 10px; align-items: center; padding: 12px; border-radius: 16px; background: var(--card); border: 1px solid var(--line); text-decoration: none; color: var(--ink); }
+.kg-book { display: flex; gap: 10px; align-items: center; padding: 12px; border-radius: 16px; text-decoration: none; color: var(--ink); }
 .kg-book svg { width: 22px; height: 22px; color: var(--accent); flex: none; }
 .kg-book span { display: flex; flex-direction: column; } .kg-book small { color: var(--ink-2); font-size: 12.5px; }
-.kg-plan { margin: 0 16px 14px; padding: 14px 16px; border-radius: 18px; background: color-mix(in srgb, var(--gold) 10%, var(--card)); border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent); }
+.kg-plan { margin: 0 16px 14px; padding: 14px 16px; border-radius: 18px; }
 .kg-plan .eyebrow { margin-bottom: 8px; }
 .kg-plan-row { display: flex; gap: 8px; }
 .kg-plan-row input { flex: 1; min-width: 0; font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px; }
@@ -1503,7 +1430,7 @@ button, a, .btn, .chip, .tile, .ftile, .list-item, .nav-btn, .medal, .cal-c, .se
 .er-rose b.east-l { color: #fff; text-shadow: 0 0 8px #f1cc72; font-size: 1.15em; }
 
 /* v2.1.9 — fotot nuk merren veçmas (vetëm të ndara bashkë me tekstin dhe shenjën e aplikacionit) */
-.reel-bg, .ic-img, .ic-frame, .dc-photo, #sharePreview, .score-pages img, img {
+.reel-bg, .dc-photo, #sharePreview, .score-pages img, img {
   -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none;
 }
 
@@ -1566,56 +1493,9 @@ button, a, .btn, .chip, .tile, .ftile, .list-item, .nav-btn, .medal, .cal-c, .se
 @media (prefers-reduced-motion: reduce) { .match-ov.m2:not(.striking) .m2-hand { animation: none; } }
 
 /* ---------- Temjanica v2: lavjerrës me gisht, qymyr me xixa, kokërr temjani ---------- */
-.cs-stage.cs2 { min-height: 400px; transition: background 1.6s; touch-action: none; }
-.cs-stage.cs2.warm1 { background: radial-gradient(80% 60% at 50% 46%, #4a2c12, #140b06 75%); }
-.cs-stage.cs2.warm { background: radial-gradient(80% 62% at 50% 48%, #5a3414, #160c06 78%); }
-.cs2 .cs-swing { will-change: transform; cursor: grab; z-index: 2; }
-.cs2 .cs-swing:active { cursor: grabbing; }
-.cs2 .cs-swing.jingle .cs-bell { animation: bellJ .14s ease-in-out 6 alternate; animation-delay: var(--d); }
-.cs-glow { position: absolute; left: 50%; top: 200px; width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%; pointer-events: none; opacity: 0;
-  background: radial-gradient(rgba(255,150,50,.32), rgba(255,110,30,.1) 40%, transparent 70%); transition: opacity 1.6s; }
-.cs2.warm .cs-glow { opacity: 1; animation: csGlow 2.6s ease-in-out infinite alternate; }
-@keyframes csGlow { to { transform: scale(1.12); opacity: .8; } }
-.censer.coal-lighting .cs-coal { opacity: 1; animation: coalLight 1.6s ease-out both; }
-@keyframes coalLight { 0% { opacity: 0; filter: brightness(.3); } 30% { opacity: .5; filter: brightness(.6); } 55% { opacity: .35; } 100% { opacity: 1; filter: brightness(1.2); } }
-.cs-embers { position: absolute; left: 0; right: 0; top: 47%; height: 0; pointer-events: none; }
-.cs-embers i { position: absolute; bottom: 0; width: 3px; height: 3px; border-radius: 50%; background: #ffd27a; box-shadow: 0 0 6px 2px rgba(255,140,40,.9);
-  animation: csEmber 1.6s ease-out forwards; }
-@keyframes csEmber { 0% { opacity: 1; transform: translate(0, 0); } 100% { opacity: 0; transform: translate(var(--dx), -70px) scale(.3); } }
-.cs-count { position: absolute; right: 14px; top: 10px; margin: 0; font-size: 12px; color: #f1cc72; opacity: .8; }
 /* kapaku hapet anash, qymyri duket; kokrrat e temjanit bien brenda mbi qymyr */
-.cs-lidg { transform-box: view-box; transform-origin: 140px 150px; transition: transform .7s cubic-bezier(.3,1.3,.5,1); }
-.censer.lid-open .cs-lidg { transform: translate(58px, -40px) rotate(26deg); }
-.cs-holes { opacity: 0; transition: opacity 1.2s; }
-.censer.coal-on .cs-holes {animation: coalPulse 1.8s ease-in-out infinite alternate; }
-.cs-lump { fill: #2b211b; stroke: #120b07; stroke-width: .8; transition: fill 1s; }
-.censer.coal-lighting .cs-lump { animation: lumpLight 1.6s ease-in both; animation-delay: calc(var(--k) * .16s); }
-.censer.coal-on .cs-lump { fill: #c2410f; animation: lumpGlow 2.2s ease-in-out infinite alternate; animation-delay: calc(var(--k) * -.37s); }
-@keyframes lumpLight { 0% { fill: #2b211b; } 50% { fill: #6b1e0a; } 100% { fill: #d4500f; } }
-@keyframes lumpGlow { 0% { fill: #a8340c; } 50% { fill: #e86a17; } 100% { fill: #ffb347; } }
-.censer .cs-coal { mix-blend-mode: screen; }
-.cs-g2 { fill: #f3dfae; stroke: #9a7432; stroke-width: .6; opacity: 0; animation: grainFall .7s cubic-bezier(.55,0,1,.45) forwards; }
-@keyframes grainFall { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 1; transform: translateY(var(--land)); } }
-.cs-g2.melt { animation: grainFall 0s forwards, grainMelt 2.6s ease-out forwards; }
-@keyframes grainMelt { 0% { fill: #f3dfae; } 30% { fill: #ffcf6a; } 100% { fill: #3a1d0c; opacity: .2; } }
 
 /* ---------- Temjanica v3 (ar + argjend, 12 zile) dhe Kacia ---------- */
-.cs-kind { margin: 0 auto 8px; max-width: 280px; }
-.censer { overflow: visible; }
-.cs-chain { stroke: #b8862a; stroke-width: 2.6; stroke-dasharray: 5 2.4; fill: none; stroke-linecap: round; }
-.cs-chain2 { stroke: #fff0b8; stroke-width: .9; stroke-dasharray: 2 5.4; stroke-dashoffset: -1; fill: none; opacity: .8; }
-.censer.temj .cs-lidg { transform-origin: 154px 174px; }
-.censer.temj.lid-open .cs-lidg { transform: translate(52px, -30px) rotate(24deg); }
-.censer .cs-holes { opacity: 0; transition: opacity .8s; }
-.censer.coal-on .cs-holes { opacity: .8; }
-.censer.kac .cs-lidg { transform-origin: 120px 140px; }
-.censer.kac.lid-open .cs-lidg { transform: rotate(78deg); }
-.cs2.kind-k .cs-swing { width: min(360px, 104%); transform-origin: 94% 54%; margin: 70px 0 30px -4%; }
-.cs2.kind-k .censer { width: 100%; }
-.cs2.kind-k .cs-src { left: 24%; top: 34%; }
-.cs2.kind-t .censer { width: 200px; }
-.cs2.kind-t .cs-swing { width: 200px; }
-.cs2.kind-t .cs-src { top: 40%; }
 
 /* ---------- v2.8: koka e faqes nuk noton më; lupa lart majtas + «Në krye» ---------- */
 .pane > .page-head, .pane.scrolled > .page-head, .pane.hdr-hide > .page-head {
@@ -1669,7 +1549,7 @@ button, a, .btn, .chip, .tile, .ftile, .list-item, .nav-btn, .medal, .cal-c, .se
 .lx-src {font-weight: 600; color: var(--ink-2); margin: 0 0 12px; font-size: 14px; }
 
 /* ikonat nuk ruhen e nuk ndahen: pa menu të gjatë të imazhit, pa përzgjedhje, pa tërheqje */
-.icv, .icv-img, .icv-bg, .icv-card, .icd-img, .ics-card, .jx-ic-img, [data-ic], .reel-bg, .reel-fill, .ic-img, .ic-frame, .dc-photo { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
+.icv, .icv-img, .icv-bg, .icv-card, .icd-img, .ics-card, .jx-ic-img, [data-ic], .reel-bg, .reel-fill, .dc-photo { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-user-drag: none; }
 
 /* 7.12.2026: vargu i hapur nga njoftimi / kërkimi theksohet qartë */
 .reader .verse.focus { background: color-mix(in srgb, var(--gold) 24%, transparent) !important; box-shadow: inset 3px 0 0 var(--gold); border-radius: 8px; }
@@ -1687,11 +1567,11 @@ html:not(#x) body .svc-root .okto-src.src-dup { display: none !important; }
 
 /* Shërbesat live · zgjedhja e datës */
 .lv-dp { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0 4px; }
-.lv-dpi { display: inline-flex; align-items: center; gap: 8px; flex: 1 1 200px; min-width: 0; min-height: 40px; padding: 0 12px; border-radius: 12px; background: var(--card, #ffffff14); border: 1px solid var(--line, #ffffff26); }
+.lv-dpi { display: inline-flex; align-items: center; min-width: 0; min-height: 40px; border-radius: 12px; background: var(--card, #ffffff14); border: 1px solid var(--line, #ffffff26); }
 .lv-dpi svg { width: 18px; height: 18px; flex: none; }
-.lv-dpi span { font-size: 13.5px; white-space: nowrap; }
+.lv-dpi span { white-space: nowrap; }
 .lv-dpi input { flex: 1; min-width: 0; max-width: 100%; background: transparent; border: 0; color: inherit; font: inherit; font-size: 14px; text-align: right; color-scheme: light dark; }
-.lv-dp .chip { min-height: 40px; padding: 0 14px; }
+.lv-dp .chip { min-height: 40px; }
 .lv-dp .chip.on { background: var(--accent, #b4893c); color: #fff; }
 .lv-none { text-align: center; padding: 14px 0 6px; }
 .lv-near { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding-bottom: 12px; }

@@ -227,9 +227,9 @@
   // grupet që kanë karta me nënkategori: lidhen një herë (karta hap shtresën e nënkategorive, js/layers.js)
   const linked=new WeakSet();
   // Kartat me simbol (dyert, hyrjet, grupet, gazetat, listat, thirrjet) marrin të njëjtën logjikë kudo: një qelizë me formë të vetën.
-  const BUD_SEL='a.door, a.qk, a.kn-cta, a.game-cta, a.ch-n, a.gzc, a.kl-i, button.nt-b, a.hub-card, button.mtf-open';
+  const BUD_SEL='a.door, a.qk, a.kl-i, button.nt-b, button.mtf-open';
   function symOf(node){
-    let s=node.querySelector(':scope > .v8-sym, :scope > .dm, :scope > .kn-cta-ic, :scope > .gc-ic, :scope > .gzc-paper, :scope > .mtf-ic');
+    let s=node.querySelector(':scope > .v8-sym, :scope > .dm, :scope > .mtf-ic');
     if(!s){const f=node.firstElementChild;
       if(f&&(f.matches('svg')||(f.matches('span, i, em')&&(f.querySelector('svg')||(f.textContent.trim().length>0&&f.textContent.trim().length<=3&&!f.children.length)))))s=f;}
     if(!s||s.closest('[data-artwork]'))return null;
@@ -347,7 +347,7 @@
      i kartës (gjithmonë e njëjta për të njëjtën kartë), matet me një ResizeObserver të vetëm, pa lëvizje gjatë leximit. */
   const SKIN_SEL=['.fast-card','.today-card.td-tile','.today-geron','.py-go','.sp-hero','.sp-way','.radio-card','.qz-daily','.qz-mode2','.qz-rank','.qz-badges',
     '.set-sec','.set-fold','.set-link','.soul-ask','.me-card','.nd-bulk','.list-item','.cd-hero','.cd-tri','.jr-card','.jr-hero','.lv-card','.lv-hero','.mzw-post','.pg-ev','.pgr',
-    '.kn-card','.vp-h','.kal-tip','.news-card','.note-card','.card','.hub-card:not(.v8-bud)','.gzc:not(.v8-bud)','.kl-i:not(.v8-bud)','.lg-card','.ql-card','.lj-card'].join(',');
+    '.kn-card','.kal-tip','.news-card','.note-card','.card','.kl-i:not(.v8-bud)','.lg-card','.ql-card','.lj-card'].join(',');
   const LQ_OFF='.kn-card,.lv-card,.mzw-post,.set-link,.list-item,.pg-ev';   // postera, foto dhe rreshta: vetëm forma
   // matja e të gjitha kartave para çdo shkrimi (forma vendoset në hapin e ResizeObserver-it, para vizatimit: pa blic)
   const skinRO=new ResizeObserver(es=>{const ns=es.map(e=>e.target).filter(n=>n._skinRead&&n.isConnected);ns.forEach(n=>n._skinRead());ns.forEach(n=>n._skinWrite());});

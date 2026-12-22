@@ -50,7 +50,6 @@ html.fx .v8-bud .v8-sym:not(.gzc-paper) { border: 1.5px solid transparent !impor
   box-shadow: 0 0 0 3px rgba(232, 217, 254, .07), 0 8px 18px -8px rgba(0, 0, 0, .65), 0 0 18px var(--tone-glow, rgba(232, 217, 254, .18)) !important; }
 html.fx .v8-bud .v8-sym:not(.gzc-paper) svg { color: #fff5d8; }
 html.fx .v8-bud .v8-sym .dm-n { color: #fff5d8 !important; }
-html.fx .v8-bud .kn-cta::after, html.fx .v8-bud .game-cta::after, html.fx .v8-bud.kn-cta::after, html.fx .v8-bud.game-cta::after { display: none !important; }
 
 /* ---------- «Sot në Kishë»: pllaka bojë me fushën e modulit ---------- */
 html .tc3 .td-tile, html.fx .tc3 .td-tile.fx-tinted, html .tc3 > .today-geron {
@@ -96,13 +95,10 @@ html[data-theme="dark"] { --ax-bg: radial-gradient(60% 36% at 14% 0%, color-mix(
 
 /* shtresa: bojë me tonin e kategorisë; lëvizjen e jep Rrjedha (js/rrjedha.js) */
 .ax-sheet { position: fixed; z-index: 81; left: 12px; right: 12px; max-height: calc(100dvh - 120px); overflow: auto; overscroll-behavior: contain;
-  padding: 16px 14px 14px; border-radius: 28px; color: #fbf3e2; scrollbar-width: none;
-  background: radial-gradient(90% 60% at 0% 0%, color-mix(in oklab, var(--t3, #eca878) 26%, transparent), transparent 62%),
-              radial-gradient(90% 70% at 88% 4%, rgba(255, 244, 220, .14), transparent 48%),
-              linear-gradient(165deg, var(--t0, #5a1c28) 0%, var(--t1, #33101a) 60%, var(--t2, #1d0a0f) 100%);
-  box-shadow: 0 0 0 1px rgba(255, 245, 216, .14) inset, 0 30px 60px -24px rgba(0, 0, 0, .7); }
+ border-radius: 28px; color: #fbf3e2; scrollbar-width: none;
+ }
 .ax-sheet::-webkit-scrollbar { display: none; }
-.ax-sheet.behind { filter: blur(6px) brightness(.8); pointer-events: none; }
+.ax-sheet.behind { pointer-events: none; }
 .ax-sh-h { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; }
 .ax-sh-h h2 { flex: 1; margin: 0; font: 600 19px/1.2 "Cinzel", Georgia, serif; color: #fff4d6; letter-spacing: .02em; }
 .ax-sh-sym { flex: none; width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; color: #fff5d8; font-style: normal; overflow: hidden;
@@ -230,12 +226,11 @@ html .fast-card.fk2.fk2-free:not(#x) { --fc: #f3d389;
 .fk2-ring.fk2-none i { color: #e88a7a; font-family: system-ui, sans-serif; }
 /* shtresat me tituj të gjatë (artikuj, faqe): një kolonë */
 .ax-sheet.wide .ax-sh-g { grid-template-columns: 1fr; }
-.ax-sheet.wide .ax-sub { min-height: 0; flex-direction: row; align-items: center; padding: 14px 40px 14px 14px; }
+.ax-sheet.wide .ax-sub { min-height: 0; flex-direction: row; align-items: center; }
 .ax-sub.ax-wait, .door.ax-wait, a.ax-wait { animation: axWait 1s ease-in-out infinite; }
 /* kartat me rreth-burim nuk shkallëzohen kurrë (rrethi mbetet i palëvizur) */
 .v8-bud.ax-wait, .fx-skin-bud.ax-wait, a.ax-wait:has(.v8-sym, [data-bud]) { animation: none; }
 @keyframes axWait { 50% { transform: scale(.97); } }
-.ch-all-w { text-align: center; margin: 14px 0 6px; }
 /* shtresa pa panel: vetëm kartelat notojnë mbi sfondin kryesor të turbulluar (velloja) */
 .ax-sheet, .ax-sheet.on { background: none !important; box-shadow: none !important; padding: 10px 2px 14px; }
 .ax-sheet .ax-sh-h { padding: 0 4px; }
@@ -251,7 +246,7 @@ html .fast-card.fk2.fk2-free:not(#x) { --fc: #f3d389;
 .ax-sheet .ax-sub:nth-child(3n) { border-radius: 24px 21px 28px 17px / 20px 27px 22px 25px; }
 .ax-sheet .ax-sub > span { min-width: 0; }
 .ax-sheet .ax-sub-i { width: 36px; height: 36px; }
-html .ax-sheet .ax-sub-i :is(svg, .pt-ico, .ib-pc) { position: static !important; inset: auto !important; width: 19px !important; height: 19px !important; margin: 0 !important; color: #f6dc9a; opacity: 1; }
+html .ax-sheet .ax-sub-i :is(svg, .pt-ico, .ib-pc) { position: static !important; inset: auto !important; margin: 0 !important; color: #f6dc9a; opacity: 1; }
 .ax-sheet .ax-sub-i .dm-n { font-size: 12.5px; }
 .ax-sheet .ax-sub-n { position: static; flex: none; order: 3; margin-left: -2px; height: 20px; min-width: 20px; line-height: 20px; font-size: 10.5px; }
 .ax-sheet .ax-sub.has-sub { padding-right: 30px; }
@@ -293,7 +288,6 @@ html:not(#x) .miat-fab.on { color: #ff5c78; }
 /* shiriti prej xhami kudo (si te Kreu): faqet rrjedhin nën të, shiriti noton sipër */
 @media (max-width: 639px) {
   html .app:not(.flex-mode) .pane { grid-area: 1 / 1 / -1 / -1; }
-  html .app:not(.flex-mode) .pane-list, html .app:not(.flex-mode) .pane-main { padding-bottom: calc(var(--safe-b) + 116px); }
   html .app:not(.flex-mode) .nav { position: relative; z-index: 6; }
   html.fx:not(#x) .app:not(.flex-mode) .nav, html:not(#x) .app:not(.flex-mode) .nav {
     background: rgba(20, 14, 12, .3) !important; color: #fff6ec;
@@ -305,7 +299,7 @@ html:not(#x) .miat-fab.on { color: #ff5c78; }
 .feed .reel-rail { z-index: 3; }
 /* shiriti prej xhami: njësoj në çdo faqe dhe në çdo gjerësi (edhe i palosshmi i hapur) */
 html:not(#x) .app .nav, html.fx:not(#x) .app .nav, html.fx:not(#x)[data-theme] .app .nav {
-  background: rgba(20, 14, 12, .3) !important; color: #fff6ec;
+ color: #fff6ec;
   -webkit-backdrop-filter: blur(18px) saturate(1.35) !important; backdrop-filter: blur(18px) saturate(1.35) !important;
   box-shadow: 0 0 0 1px rgba(255, 246, 236, .18) inset, 0 14px 30px -14px rgba(0, 0, 0, .6) !important; }
 html:not(#x) .app .nav-btn:not([aria-current="page"]) { color: rgba(255, 246, 236, .9) !important; text-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
@@ -319,9 +313,8 @@ html body .disc:not(.big), html body .app[data-view] ~ .disc:not(.big) {
 .ax-sheet .ax-sub-n.ax-sub-d { background: rgba(255, 246, 236, .16); color: #fbe3a6; box-shadow: inset 0 0 0 1px rgba(251, 227, 166, .4); padding: 0 8px; }
 /* shiriti: xham i errët i qëndrueshëm (shkrimi lexohet mbi çdo sfond); butoni aktiv me shkrim ari */
 html:not(#x) .app .nav, html.fx:not(#x) .app .nav, html.fx:not(#x)[data-theme] .app .nav {
-  background: linear-gradient(180deg, rgba(28, 20, 18, .52), rgba(16, 11, 10, .66)) !important;
   -webkit-backdrop-filter: blur(20px) saturate(1.5) !important; backdrop-filter: blur(20px) saturate(1.5) !important; }
-html:not(#x) .app .nav-btn, html:not(#x) .app .nav-btn span { color: rgba(255, 246, 236, .92) !important; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
+html:not(#x) .app .nav-btn, html:not(#x) .app .nav-btn span { color: rgba(255, 246, 236, .92) !important; }
 html:not(#x) .app .nav-btn[aria-current="page"], html:not(#x) .app .nav-btn[aria-current="page"] span, html:not(#x) .app .nav-btn[aria-current="page"] svg { color: #fbe3a6 !important; }
 /* «Të miat» rri në shirit; zemra lart djathtas nuk shfaqet */
 .miat-fab { display: none !important; }
@@ -329,7 +322,6 @@ html:not(#x) .app .nav-btn[aria-current="page"], html:not(#x) .app .nav-btn[aria
 @media (max-width: 639px) {
   html.fx .app .nav, html .app .nav { margin-bottom: calc(var(--safe-b) + 3px) !important; padding-top: 2px !important; padding-bottom: 2px !important; }
   html .app .nav-btn { min-height: 46px; }
-  html .app:not(.flex-mode) .pane-list, html .app:not(.flex-mode) .pane-main { padding-bottom: calc(var(--safe-b) + 128px) !important; }
 }
 /* shiriti pak më i tejdukshëm (turbullimi më i fortë e mban shkrimin të lexueshëm) */
 html:not(#x) .app .nav, html.fx:not(#x) .app .nav, html.fx:not(#x)[data-theme] .app .nav {
@@ -410,7 +402,7 @@ html:not(#x) .app .nav, html.fx:not(#x) .app .nav, html.fx:not(#x)[data-theme] .
 .nr-play { position: absolute; z-index: 2; left: 50%; top: 36%; transform: translate(-50%, -50%); width: 74px; height: 74px; border-radius: 50%; border: 0; display: grid; place-items: center; color: #fff;
   background: rgba(20, 14, 12, .4); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 0 0 1.5px rgba(255, 246, 236, .5) inset, 0 10px 30px -8px rgba(0, 0, 0, .7); cursor: pointer; }
 .nr-play svg { width: 30px; height: 30px; margin-left: 4px; }
-.nreel .nr-vid { position: absolute; z-index: 3; left: 0; right: 0; top: calc(var(--safe-t) + 96px); aspect-ratio: 16 / 9; max-height: 56%; background: #000; }
+.nreel .nr-vid { position: absolute; left: 0; right: 0; aspect-ratio: 16 / 9; background: #000; }
 .nreel .nr-vid iframe { width: 100%; height: 100%; border: 0; display: block; }
 .nreel.playing .nr-play, .nreel.playing .nr-ph { visibility: hidden; }
 .nr-wait { color: rgba(255, 246, 236, .8); text-align: center; padding: 45vh 24px 0; margin: 0; font: 500 15px var(--font-ui, system-ui); }
@@ -418,7 +410,7 @@ html:not(#x) .app .nav, html.fx:not(#x) .app .nav, html.fx:not(#x)[data-theme] .
 @media (min-width: 640px) {
   .nreel .nr-ph { height: 70%; }
   .nreel .nr-body { max-width: 760px; margin: 0 auto; padding-bottom: calc(var(--safe-b) + 40px); padding-right: 140px; }
-  .nreel .nr-vid { left: 50%; right: auto; width: min(900px, 86%); transform: translateX(-50%); }
+  .nreel .nr-vid { left: 50%; right: auto; width: min(900px, 86%); }
 }
 @media (min-width: 640px) and (pointer: coarse), (min-width: 640px) and (hover: none) { .nreel .nr-body { padding-bottom: calc(var(--safe-b) + 110px); } }
 @media (max-height: 520px) { .nreel .nr-ph { padding-top: calc(var(--safe-t) + 84px); height: 64%; } .nr-t { -webkit-line-clamp: 2; font-size: 21px; } .nr-ex { display: none; } }
@@ -475,31 +467,25 @@ html body .nreel.playing .nr-shade { z-index: 1; height: 42%; }
 /* ===== Lajmet / Video si reels «premium»: kopertina shkrihet me gjithë ekranin =====
    sfondi = vetë imazhi (i turbullt, i ngopur, lëviz ngadalë), vinjetë e butë; fotoja pa kufij të fortë (skajet zbehen);
    videoja «kamuflohet»: shiritat e zinj të YouTube-it bëhen sfond (lighten), skajet treten në errësirë */
-html body .nreel .nr-fill { inset: -14%; background-position: 50% 40%; filter: blur(46px) saturate(1.55) brightness(.52); transform: scale(1.08); }
+html body .nreel .nr-fill { transform: scale(1.08); }
 html body .nreel.active .nr-fill { animation: nrDrift 22s ease-in-out infinite alternate; }
 @keyframes nrDrift { from { transform: scale(1.08) translate3d(-1.5%, -1%, 0); } to { transform: scale(1.2) translate3d(1.5%, 1.5%, 0); } }
 html body .nreel::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(130% 85% at 50% 38%, transparent 42%, rgba(9, 6, 5, .55) 78%, rgba(9, 6, 5, .85) 100%),
-    linear-gradient(rgba(9, 6, 5, .5), transparent 18%); }
+ }
 html body .nreel .nr-ph { left: 50%; top: 41%; right: auto; bottom: auto; width: auto; height: auto; max-width: 100%; max-height: 58%; padding: 0; object-fit: fill;
   transform: translate(-50%, -50%); border-radius: 0;
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 13%, #000 87%, transparent), linear-gradient(to right, transparent, #000 9%, #000 91%, transparent);
   -webkit-mask-composite: source-in; mask-image: linear-gradient(to bottom, transparent, #000 13%, #000 87%, transparent), linear-gradient(to right, transparent, #000 9%, #000 91%, transparent); mask-composite: intersect; }
 @media (min-width: 640px) { html body .nreel .nr-ph { max-width: min(92%, 1100px); max-height: 62%; } }
-html body .nreel .nr-vid { background: transparent; mix-blend-mode: lighten;
+html body .nreel .nr-vid {
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 80%, transparent 97%); mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 80%, transparent 97%); }
 html body .nreel .nr-vid:fullscreen { mix-blend-mode: normal; -webkit-mask-image: none; mask-image: none; background: #000; }
-html body .nreel.playing .nr-fill { filter: blur(50px) saturate(1.5) brightness(.44); }
 @media (prefers-reduced-motion: reduce) { html body .nreel.active .nr-fill { animation: none; } }
 /* shtresat: gjithmonë në qendër, kompakte (2–3 kapsula në rresht), pa scroll të gjatë */
 html .ax-sheet .ax-sh-h { justify-content: center; position: relative; padding: 0 48px; }
 html .ax-sheet .ax-sh-h h2 { flex: 0 1 auto; text-align: center; }
 html .ax-sheet .ax-sh-h .ax-x { position: absolute; right: 2px; top: 50%; transform: translateY(-50%); }
-html .ax-sheet .ax-sh-g { justify-content: center; gap: 8px 7px; }
-html .ax-sheet .ax-sub { padding: 5px 13px 5px 5px; gap: 8px; font-size: 14.5px; }
-html .ax-sheet .ax-sub-i { width: 32px; height: 32px; }
-html .ax-sheet .ax-sub.has-sub { padding-right: 27px; }
-html .ax-sheet .ax-sub.has-sub::after { right: 10px; }
+html .ax-sheet .ax-sh-g { justify-content: center; }
 html .ax-sheet.many .ax-sub { padding: 4px 11px 4px 4px; gap: 7px; font-size: 13.5px; }
 html .ax-sheet.many .ax-sub-i { width: 28px; height: 28px; }
 html .ax-sheet.many .ax-sub-i :is(svg, .pt-ico, .ib-pc) { width: 16px !important; height: 16px !important; }
@@ -516,40 +502,35 @@ html .fast-card.fk3:not(#x) { text-align: center; padding: 16px 12px 14px; borde
               linear-gradient(180deg, #2a3235, #192022 55%, #0f1517) !important;
   box-shadow: 0 0 0 1px rgba(255, 245, 216, .1) inset, 0 1px 0 rgba(255, 245, 216, .12) inset, 0 18px 34px -22px rgba(0, 0, 0, .75) !important; }
 .fk3-h { display: flex; flex-direction: column; align-items: center; gap: 0; }
-.fk3 .fk2-ring { width: 50px; height: 50px; margin: 0 0 7px; box-shadow: 0 0 22px -6px color-mix(in oklab, var(--fc) 70%, transparent); }
-.fk3 .fk2-ring > :not(i) { width: 34px !important; height: 34px !important; }
+.fk3 .fk2-ring { margin: 0 0 7px; box-shadow: 0 0 22px -6px color-mix(in oklab, var(--fc) 70%, transparent); }
 .fk3-t { font: 600 20px/1.12 "EB Garamond", Georgia, serif; color: #fff4d6; letter-spacing: .01em; }
 .fk3-p { margin-top: 4px; font: 500 10.5px/1.2 "Cinzel", Georgia, serif; letter-spacing: .16em; text-transform: uppercase; color: var(--fc); }
 .fk3 .fk2-tags { justify-content: center; margin: 10px 0 0; }
-.fast-card.fk3 .fk-note, .fast-card.fk3 .fk-sum, .fast-card.fk3 .fast-tip { margin: 8px auto 0; max-width: 30ch; font-size: 13px; line-height: 1.35; color: rgba(246, 236, 216, .62); text-align: center; }
+.fast-card.fk3 .fk-note, .fast-card.fk3 .fk-sum, .fast-card.fk3 .fast-tip { margin: 8px auto 0; max-width: 30ch; font-size: 13px; line-height: 1.35; text-align: center; }
 .fk3-sec { margin: 12px 0 0; }
-.fk3-cap { display: flex; align-items: center; gap: 10px; margin: 0 6px 8px; font: 500 9.5px/1 "Cinzel", Georgia, serif; letter-spacing: .2em; text-transform: uppercase; color: rgba(246, 236, 216, .5); }
+.fk3-cap { display: flex; align-items: center; gap: 10px; margin: 0 6px 8px; font: 500 9.5px/1 "Cinzel", Georgia, serif; letter-spacing: .2em; text-transform: uppercase; }
 .fk3-cap::before, .fk3-cap::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 245, 216, .18)); }
 .fk3-cap::after { background: linear-gradient(270deg, transparent, rgba(255, 245, 216, .18)); }
 .fk3-sec.ok .fk3-cap { color: var(--fc); }
 .fk3-sec.ok .fk3-cap::before { background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--fc) 55%, transparent)); }
 .fk3-sec.ok .fk3-cap::after { background: linear-gradient(270deg, transparent, color-mix(in oklab, var(--fc) 55%, transparent)); }
 .fk3-g { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 0; }
-.fk3-c { flex: 0 0 25%; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; }
-.fk3-i { position: relative; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; }
-.fk3-i > img { width: 38px !important; height: 38px !important; border-radius: 50% !important; margin: 0 !important; display: block; }
+.fk3-c { min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.fk3-i { position: relative; display: grid; place-items: center; }
+.fk3-i > img { border-radius: 50% !important; margin: 0 !important; display: block; }
 .fk3-c b { font: 500 12.5px/1.1 "EB Garamond", Georgia, serif; white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .fk3-c.ok .fk3-i { box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--fc) 80%, transparent), 0 0 0 4px rgba(255, 245, 216, .05), 0 6px 14px -6px color-mix(in oklab, var(--fc) 80%, transparent); }
-.fk3-c.ok b { color: #fbf3e2; }
 .fk3-c.no .fk3-i { box-shadow: 0 0 0 1px rgba(255, 245, 216, .12); }
-.fk3-c.no .fk3-i > img { filter: grayscale(1) brightness(.62) contrast(.9); opacity: .7; }
-.fk3-c.no .fk3-i::after { content: ""; position: absolute; left: 50%; top: 50%; width: 46px; height: 1.6px; border-radius: 2px; background: rgba(232, 138, 122, .85);
+.fk3-c.no .fk3-i::after { content: ""; position: absolute; left: 50%; top: 50%; height: 1.6px; border-radius: 2px; background: rgba(232, 138, 122, .85);
   transform: translate(-50%, -50%) rotate(-45deg); box-shadow: 0 0 0 1px rgba(16, 22, 23, .55); }
-.fk3-c.no b { color: rgba(246, 236, 216, .48); }
 html .fast-card.fk3.fk2-free:not(#x) { padding: 18px 12px; }
 .fast-card.fk3.fk2-free .fk3-t { font-size: 22px; }
 .fast-card.fk3.fk2-free .fk3-p { color: #b5e8c9; }
 .tc3 .fast-card.fk3 { text-align: center; }
-.fk3-g { max-width: 380px; margin: 0 auto; }
+.fk3-g { margin: 0 auto; }
 /* fk3: kompakte dhe e lexueshme — një rresht për seksion kur mundet, tekste më të qarta */
 .fk3-c { flex: 0 0 calc(100% / var(--cols, 4)); }
 .fk3-g { max-width: none; }
-.fk3-sec.no .fk3-i, .fk3-sec.no .fk3-i > img { width: 30px !important; height: 30px !important; }
 .fk3-sec.no .fk3-i::after { width: 36px; }
 .fk3-sec.no .fk3-c b { font-size: 11px; white-space: normal; line-height: 1.05; text-align: center; overflow: visible; }
 .fk3 .fk2-ring { width: 46px; height: 46px; margin-bottom: 6px; }
@@ -612,17 +593,17 @@ html body .nreel .nr-vid { mix-blend-mode: normal !important; -webkit-mask-image
 html:not(.vfs) body .nreel.horiz:not(.vert) .nr-vid:not(:fullscreen) { overflow: hidden;
   --vw: min(var(--rw, 100vw), calc(var(--rh, 100vh) * var(--ar, 1.7778))); width: var(--vw) !important; height: calc(var(--vw) / var(--ar, 1.7778)) !important;
   left: 50% !important; top: 46% !important; right: auto !important; bottom: auto !important; transform: translate(-50%, -50%) !important;
-  box-shadow: 0 18px 60px rgba(0, 0, 0, .45); }
+ }
 html:not(.vfs) body .nreel.horiz:not(.vert).is-vid.show-txt .nr-vid:not(:fullscreen) { --ah: calc(var(--rh, 100vh) * .56); --vw: min(var(--rw, 100vw), calc(var(--ah) * var(--ar, 1.7778))); top: calc(var(--ah) / 2) !important; }
 html.vfs body .nreel .nr-vid { position: fixed !important; inset: 0 !important; width: 100vw !important; height: 100vh !important; transform: none !important; }
-html body .nreel.playing .nr-fill { background-size: 100% 100% !important; filter: blur(42px) saturate(1.8) brightness(.8) !important; }
+html body .nreel.playing .nr-fill { background-size: 100% 100% !important; }
 html body .nreel.playing::after { background: radial-gradient(130% 85% at 50% 45%, transparent 55%, rgba(9, 6, 5, .45) 100%); }
 /* «Playlistat» del vetëm kur prek videon */
 .kr-vids .kr-pl { opacity: 0; pointer-events: none; transform: translateY(-4px); transition: opacity .22s ease, transform .22s ease; }
 .kr-vids.pl-peek .kr-pl { opacity: 1; pointer-events: auto; transform: none; }
 /* Kreshma: butoni «Ruaje si foto» */
 .fast-card.fk3 { position: relative; }
-.fast-card .fk3-save { position: absolute; z-index: 4; top: 54px; right: 14px; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+.fast-card .fk3-save { position: absolute; z-index: 4; top: 54px; right: 14px; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; place-items: center; cursor: pointer;
   color: #f4d27a; background: rgba(255, 244, 214, .08); box-shadow: 0 0 0 1px rgba(244, 210, 122, .4) inset; -webkit-tap-highlight-color: transparent; }
 .fast-card .fk3-save svg { width: 17px; height: 17px; }
 .fast-card .fk3-save:active { transform: scale(.92); }
@@ -696,7 +677,7 @@ html.kr-clean body .nreel.is-vid .rail-btn[data-nr="txt"] { opacity: 0 !importan
 
 /* Kreu: tri skedat me gjerësi të barabartë, treguesi qendërzohet saktë mbi secilën */
 html body .kr-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
-html body .kr-seg button { display: flex; align-items: center; justify-content: center; min-width: 84px; padding: 9px 14px; text-align: center; }
+html body .kr-seg button { display: flex; align-items: center; justify-content: center; min-width: 84px; text-align: center; }
 html body .kr-seg .kr-ind { left: 3px; width: calc((100% - 6px) / 2); }
 html body .kr-seg:has(button:nth-of-type(3)) .kr-ind { width: calc((100% - 6px) / 3); }
 
@@ -712,8 +693,6 @@ html body .kr-seg:has(button:nth-of-type(3)) .kr-ind { width: calc((100% - 6px) 
 /* Lajmet/Video: i gjithë ekrani merr ngjyrat e fotos (të turbullta, të gjalla); fotoja shkrihet në to, pa zona të zeza */
 html body .nreel .nr-fill { inset: -18%; background-size: 100% 100%; background-position: 50% 50%; filter: blur(48px) saturate(1.9) brightness(.86) !important; }
 html body .nreel.playing .nr-fill { filter: blur(48px) saturate(1.9) brightness(.8) !important; }
-html body .nreel::after { background: radial-gradient(140% 90% at 50% 40%, transparent 55%, rgba(9, 6, 5, .22) 85%, rgba(9, 6, 5, .4) 100%),
-    linear-gradient(rgba(9, 6, 5, .32), transparent 16%); }
 html body .nreel .nr-shade { background: linear-gradient(transparent, rgba(8, 5, 4, .34) 40%, rgba(8, 5, 4, .58)); }
 html body .nreel .nr-body .nr-t, html body .nreel .nr-body .nr-ex, html body .nreel .nr-meta { text-shadow: 0 1px 2px rgba(0, 0, 0, .55), 0 2px 14px rgba(0, 0, 0, .5); }
 html body .nreel .nr-ph { -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent), linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
@@ -815,13 +794,12 @@ html body .feed-wrap.kr-reels .nreel.is-vid .rail-btn[data-nr="txt"] { opacity: 
 /* Lajmet: fotoja sipër, teksti poshtë saj si përshkrim (si te YouTube / TikTok) — teksti nuk e mbulon kurrë foton */
 html body .nreel:not(.is-vid):not(.no-ph) { display: flex !important; flex-direction: column; }
 html body .nreel:not(.is-vid):not(.no-ph) .nr-ph { position: relative !important; left: auto; top: auto; right: auto; bottom: auto; transform: none;
-  flex: 1 1 0; min-height: 26%; width: 100%; height: auto; max-width: 100%; max-height: none; margin-top: calc(var(--safe-t) + 74px);
-  object-fit: contain; object-position: 50% 50%; z-index: 1; }
-html body .nreel:not(.is-vid):not(.no-ph) .nr-body { position: relative !important; flex: none; top: auto; bottom: auto; max-height: 60%; overflow: hidden; padding-top: 12px; }
+ object-position: 50% 50%; z-index: 1; }
+html body .nreel:not(.is-vid):not(.no-ph) .nr-body { position: relative !important; flex: none; top: auto; bottom: auto; max-height: 60%; overflow: hidden; }
 html body .nreel:not(.is-vid):not(.no-ph) .nr-shade { display: none; }
 /* Lajmet: fotoja dhe teksti si një grup në mes të ekranit (jo ngjitur me skedat lart) */
-html body .nreel:not(.is-vid):not(.no-ph) { justify-content: center; padding-top: calc(var(--safe-t) + 64px); box-sizing: border-box; }
-html body .nreel:not(.is-vid):not(.no-ph) .nr-ph { flex: 0 1 auto; margin-top: 0; min-height: 0; max-height: 50%; height: auto; }
+html body .nreel:not(.is-vid):not(.no-ph) { justify-content: center; box-sizing: border-box; }
+html body .nreel:not(.is-vid):not(.no-ph) .nr-ph { margin-top: 0; min-height: 0; }
 /* Lajmet: grupi edhe më poshtë (kërkesa e autorit) */
 html body .nreel:not(.is-vid):not(.no-ph) { padding-top: calc(var(--safe-t) + 136px); }
 html body .nreel:not(.is-vid):not(.no-ph) .nr-ph { max-height: 46%; }
@@ -844,7 +822,7 @@ html body .sun-hero .eyebrow { color: rgba(241, 204, 114, .92) !important; lette
 .update-card .upd-list li::marker { color: #c9a45a; }
 
 /* 6.12.2026 (autori): butonat e shkarkimit nuk shfaqen; dy prekje mbi medalionin / kokën e shërbesës hapin ruajtjen */
-.fast-card .fk3-save, .page-head .a4-btn { display: none !important; }
+.fast-card .fk3-save { display: none !important; }
 .fast-card .fk2-ring, .sun-hero { touch-action: manipulation; }
 
 /* 6.12.2026: medalioni i Eukaristisë në krye të çdo Liturgjie (Gojarti · Vasili · Parashenjtëruarat) */
