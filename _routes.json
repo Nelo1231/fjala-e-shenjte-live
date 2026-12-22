@@ -1,7 +1,8 @@
 {
   "version": 1,
   "include": [
-    "/share/lajmi/*"
+    "/share/lajmi/*",
+    "/api/kisha-news/*"
   ],
   "exclude": []
 }

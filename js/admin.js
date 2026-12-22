@@ -15,6 +15,8 @@
 (() => {
   "use strict";
   const LIVE = "https://nelo1231.github.io/fjala-e-shenjte-live/";
+  // Shtresa publike është e njëjtë në çdo pajisje; Git main është burimi autoritativ i botimit.
+  const PUBLIC_NEWS = "https://raw.githubusercontent.com/Nelo1231/fjala-e-shenjte-live/main/";
   const publicArticleUrl = (id) => "https://fjala.pages.dev/share/lajmi/" + encodeURIComponent(id);
   const REPO = "Nelo1231/fjala-e-shenjte-live", TOK = "fsa.ghtoken";
   const FILE = "data/admin/shtresa.json", IMG_DIR = "data/admin/img/", IMG_OLD = "img/admin/";
@@ -230,21 +232,26 @@
     });
     return out;
   }
-  const apply = (name, src) => { try { return applyTo(cur(), name, src); } catch (e) { console.warn("[admin]", e); return src; } };
+  const apply = (name, src) => { try { return applyTo(["lajme_bota","vatikan"].includes(name) && !location.hash.startsWith("#/autori-admin") ? pub : cur(), name, src); } catch (e) { console.warn("[admin]", e); return src; } };
 
   /* ---------- Leximi i shtresës për të gjithë: pa cache kur ka rrjet; kopja e fundit për offline ---------- */
   let syncAt = 0, syncPending = null;
   async function fetchPub() {
-    const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
-    try {
-      const r = await fetch(`${LIVE}${FILE}?t=${Date.now()}`, { cache: "no-store", credentials: "omit", signal: ctl.signal });
-      if (r.status === 404) return empty();
-      return r.ok ? fix(await r.json()) : null;
-    } catch (e) { return null; } finally { clearTimeout(tm); }
+    for (const base of [PUBLIC_NEWS, LIVE, "https://fjala.pages.dev/"]) {
+      const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
+      try {
+        const r = await fetch(`${base}${FILE}?t=${Date.now()}`, { cache: "no-store", credentials: "omit", signal: ctl.signal });
+        if (!r.ok) continue;
+        const doc = await r.json();
+        if (!doc || doc.v !== 1 || !Array.isArray(doc.lajme) || (pub.updated && (!doc.updated || doc.updated < pub.updated))) continue;
+        return fix(doc);
+      } catch (_) {} finally { clearTimeout(tm); }
+    }
+    return null;
   }
   function sync(force) {
     if (syncPending) return syncPending;
-    if (!force && (document.hidden || navigator.onLine === false || Date.now() - syncAt < 60e3)) return Promise.resolve();
+    if (!force && (document.hidden || navigator.onLine === false || Date.now() - syncAt < 30e3)) return Promise.resolve();
     syncPending = (async () => {
       const j = await fetchPub();
       // GitHub Pages vonohet rreth një minutë pas publikimit: kopja më e re fiton.
@@ -274,7 +281,7 @@
   }
 
   /* ---------- Pamja për të gjithë: lajmet tona, kartat ---------- */
-  const news = () => (cur().lajme || []).filter((a) => a && a.id && a.titulli && !a.hid && due(a.nga)).sort((a, b) => String(b.nga || b.data || b.at || "").localeCompare(String(a.nga || a.data || a.at || "")));
+  const news = () => (pub.lajme || []).filter((a) => a && a.id && a.titulli && !a.hid && due(a.nga)).sort((a, b) => String(b.nga || b.data || b.at || "").localeCompare(String(a.nga || a.data || a.at || "")));
   function newsCard(a) {
     const img = a.foto ? imgUrl(a.foto) : "";
     return `<a class="adm-nc" href="#/lajmi/${encodeURIComponent(a.id)}">${img ? `<span class="adm-nc-ph"><img src="${esc(img)}" alt="" loading="lazy" decoding="async"></span>` : ""}
@@ -335,16 +342,7 @@
   }
   function artHtml(a, extra) {
     const img = a.foto ? imgUrl(a.foto) : "", b = artBody(a.teksti, a.id === "red-20261215-simpoziumi-elefteri-vlore"), srcT = b.src || String(a.burimi || "").trim(), url = /^https?:\/\//i.test(a.urlBurimi || "") ? a.urlBurimi : "";
-    const credit = String(a.fotoKredi || "").trim();
-    const validCommons = /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/i.test(a.fotoBurimi || "");
-    const validLicense = /^https:\/\/creativecommons\.org\/licenses\/[a-z-]+\/[0-9.]+\/$/i.test(a.fotoLicenca || "");
-    const license = validLicense ? credit.match(/CC [A-Z-]+ [0-9.]+/) : null;
-    let creditHtml = validCommons ? `<a href="${esc(a.fotoBurimi)}" target="_blank" rel="noopener noreferrer">${esc(credit)}</a>` : esc(credit);
-    if (license && validCommons) {
-      const i = license.index;
-      creditHtml = `<a href="${esc(a.fotoBurimi)}" target="_blank" rel="noopener noreferrer">${esc(credit.slice(0, i).trimEnd().replace(/\($/, "").trimEnd())}</a> · <a href="${esc(a.fotoLicenca)}" rel="license noopener noreferrer" target="_blank">${esc(license[0])}</a>`;
-    }
-    return `<article class="article adm-art">${img ? `<div class="art-hero" style="background-image:url('${esc(img)}')"></div>` : ""}${credit ? `<p class="adm-credit">${creditHtml}</p>` : ""}
+    return `<article class="article adm-art">${img ? `<div class="art-hero" style="background-image:url('${esc(img)}')"></div>` : ""}
       <p class="news-date">${esc(fmtDate(a.nga || a.data || a.at))}</p><h1 class="art-title">${esc(a.titulli || "")}</h1>
       <div class="art-body" lang="sq">${b.html}</div>
       ${(a.fotot || []).length ? `<div class="art-gal">${a.fotot.map((f) => `<figure class="art-fig"><img src="${esc(imgUrl(f))}" alt="" loading="lazy" decoding="async"></figure>`).join("")}</div>` : ""}
@@ -397,8 +395,9 @@
 
   async function viewNews(id) {
     const h = H(), [lp, mp] = h.panes();
-    const a = (cur().lajme || []).find((x) => x.id === id && ((!x.hid && due(x.nga)) || h.authorOK()));
-    const back = `<header class="page-head"><a class="back-btn" href="#/kreu" aria-label="Kthehu">${icon("back")}</a><h1>${esc(a ? a.titulli : "Lajmi")}</h1>${a && !a.hid && due(a.nga) ? `<button class="icon-btn" type="button" data-adm-share aria-label="Ndaj">${icon("send")}</button>` : ""}</header>`;
+    const published = (pub.lajme || []).find(x => x.id === id && !x.hid && due(x.nga));
+    const a = published || (h.authorOK() ? (cur().lajme || []).find(x => x.id === id) : null);
+    const back = `<header class="page-head"><a class="back-btn" href="#/kreu" aria-label="Kthehu">${icon("back")}</a><h1>${esc(a ? a.titulli : "Lajmi")}</h1>${published ? `<button class="icon-btn" type="button" data-adm-share aria-label="Ndaj">${icon("send")}</button>` : ""}</header>`;
     if (!a) {
       lp.innerHTML = back + `<div class="empty">${icon("news")}<h3>${navigator.onLine ? "Po vjen" : "Pa internet"}</h3><p>${navigator.onLine ? "Lajmi sapo u publikua: hapet pas rreth një minute." : "Lajmi hapet me internet herën e parë."}</p></div>`;
       if (navigator.onLine) sync(true).then(() => { if ((cur().lajme || []).some((x) => x.id === id)) h.route(); });
@@ -590,6 +589,7 @@
       state.msg = "U publikua ✓ · del te të gjithë pas rreth një minute"; state.err = "";
       haptic([15, 30, 15]); toast(state.msg);
       refreshApp(Object.keys(DS));
+      window.dispatchEvent(new CustomEvent("fs-live", { detail: { name: "lajme_bota" } }));
       return true;
     } catch (e) {
       state.msg = ""; state.err = errText(e);
@@ -1362,7 +1362,20 @@
 
   // lajmet tona për rrjedhën e Kreut (Lajmet): vetëm ato të dukshme, me foto të gatshme
   const feedNews = () => { try { return news().map((a) => Object.assign({}, a, { foto: a.foto ? imgUrl(a.foto) : "", url: publicArticleUrl(a.id) })); } catch (e) { return []; } };
-  window.FSAdmin = Object.freeze({ apply, after, has, view, sync, publish, icons, iconOrder, saintIcon, saintIconRecord, synaxSaintId, img: imgUrl, news: feedNews,
+  // Kreditet e detyrueshme, të ndara nga leximi dhe pamja e ikonave.
+  function credits() {
+    const out = [], seen = new Set(), safe = u => /^https:\/\//i.test(u || "") ? u : "";
+    const optional = (s) => /\bCC0\b|public[ -]?domain|publicdomain\/|domen(?:i)? publik|\bPDM\b/i.test(s || "");
+    const add = (c) => {
+      if (!c.author || optional([c.author,c.license,c.licenseUrl].join(" "))) return;
+      const k = c.source || c.author;
+      if (seen.has(k)) return; seen.add(k); out.push(c);
+    };
+    (pub.lajme || []).filter(a => a && !a.hid && due(a.nga)).forEach(a => add({title:a.titulli,author:a.fotoKredi,source:safe(a.fotoBurimi),license:"",licenseUrl:safe(a.fotoLicenca)}));
+    (pub.ikona?.add || []).filter(a => a && due(a._nga)).forEach(a => add({title:a.shenjtori || a.title || "Ikonë",author:a.author,source:safe(a.source),license:a.license || "",licenseUrl:safe(a.licenseUrl)}));
+    return out;
+  }
+  window.FSAdmin = Object.freeze({ credits, apply, after, has, view, sync, publish, icons, iconOrder, saintIcon, saintIconRecord, synaxSaintId, img: imgUrl, news: feedNews,
     // kartat që autori i ka fshehur (p.sh. «#/lajmi/<id>»): Gazeta i lë jashtë njësoj
-    hidden: (r) => !!((cur().karta || {})[r] || {}).hid, get pending() { return ops.length; } });
+    hidden: (r) => !!(((String(r || "").startsWith("#/lajmi/") ? pub : cur()).karta || {})[r] || {}).hid, get pending() { return ops.length; } });
 })();

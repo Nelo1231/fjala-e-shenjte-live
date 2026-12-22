@@ -2075,7 +2075,7 @@ function pickPhoto(it) {
   }
 
   async function fetchNews() {
-    const url = SITE + "wp-json/wp/v2/posts?per_page=40&_embed=wp:featuredmedia&_fields=id,date,link,title,excerpt,content,_links,_embedded";
+    const url = "https://fjala.pages.dev/api/kisha-news/koash";
     const r = await fetch(url, { credentials: "omit" });
     if (!r.ok) throw new Error("HTTP " + r.status);
     const posts = await r.json();
@@ -2177,6 +2177,12 @@ function pickPhoto(it) {
     ytVertical(id, title).then((v) => { try { android.setFsOrientation(v ? "portrait" : "landscape"); } catch (e) { /* */ } });
   }
   function fetchHtml(url, time) {
+    // Radio Ngjallja nuk ka CORS: një pikë publike e përbashkët për web dhe Android, pa rrugë arbitrare.
+    try { const u = new URL(url); if (u.origin === "https://media.ngjallja.org" && !u.search && !u.hash && /^\/(?:[A-Za-z0-9_-]+(?:\/[A-Za-z0-9_-]+){0,4}\/?|)$/.test(u.pathname)) {
+      const path = u.pathname.replace(/^\/|\/$/g, "");
+      const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), time || 15000);
+      return fetch("https://fjala.pages.dev/api/kisha-news/ngj" + (path ? "?path=" + encodeURIComponent(path) : ""), { credentials: "omit", signal: ctl.signal }).then(r => { if (!r.ok) throw Error("HTTP " + r.status); return r.text(); }).finally(() => clearTimeout(tm));
+    } } catch (_) {}
     if (android && android.fetchText) {
       return new Promise((res, rej) => {
         const id = "f" + Date.now() + rand(1000);
@@ -2208,7 +2214,7 @@ function pickPhoto(it) {
       const dt = el.querySelector(".small-post-meta span, .post-meta span");
       let date = null;
       const m = dt && dt.textContent.trim().match(/^(\p{L}+)\s+(\d{1,2}),\s*(\d{4})/u);
-      if (m && MUAJT_EN[m[1].toLowerCase()] != null) date = new Date(+m[3], MUAJT_EN[m[1].toLowerCase()], +m[2]).toISOString();
+      if (m && MUAJT_EN[m[1].toLowerCase()] != null) date = new Date(Date.UTC(+m[3], MUAJT_EN[m[1].toLowerCase()], +m[2])).toISOString();
       out.push({
         title: (img && img.getAttribute("alt")) || a.textContent.trim(), link,
         img: img ? img.getAttribute("data-src") : "", date, excerpt: (el.querySelector(".description")?.textContent || "").trim(),
@@ -3186,13 +3192,7 @@ function pickPhoto(it) {
       hero.setAttribute("role", "img");
       hero.setAttribute("aria-label", slot.dataset.title || "Ikona e shenjtorit");
       slot.replaceChildren(hero);
-      const credits = iconCreditHtml(entry);
-      if (credits) {
-        const p = document.createElement("p");
-        p.className = "art-src art-cite";
-        p.innerHTML = credits;
-        slot.append(p);
-      }
+      // Kreditet e licencave ruhen veçmas te Imazhet; ikona qëndron pa shënime.
     };
     im.src = file;
   }
@@ -3334,7 +3334,7 @@ function pickPhoto(it) {
   // Internet i ngadaltë (2G) ose «Kursim të dhënash»: 4 herë më rrallë. Faqja e fshehur ose pa internet: asgjë.
   // Lajmet e reja dalin te Kreu → Lajmet (pika e kuqe te skeda; lista rindërtohet vetëm kur s'e prek, si çdo «fs-live»).
   const NewsLive = (() => {
-    const TICK = 60e3, KR_DOCS = ["reels", "transmetimet", "playlistat", "shkolla"];
+    const TICK = 60e3, KR_DOCS = ["lajme_bota", "mitropolite", "vatikan", "reels", "transmetimet", "playlistat", "shkolla"];
     let timer = null, tick = 0, busy = false, last = 0, ngjAt = 0;
     const slow = () => { try { const c = navigator.connection; return !!(c && (c.saveData || /(^|-)2g$/.test(c.effectiveType || ""))); } catch (e) { return false; } };
     const LANG = /\/2026\/(en|el|fr|it|de|es|ro|sr|bg|ar|ko)\//;
@@ -3363,7 +3363,7 @@ function pickPhoto(it) {
           RadioKreuBadge.mark("lajmet");
           toast(`🔔 Lajm i ri: ${shortText(fresh[0].title, 80)}`);
         }
-        if (!old || fresh.length) { try { dispatchEvent(new CustomEvent("fs-live", { detail: { name: "lajmet-kisha" } })); } catch (e) { /* */ } }
+        if (!old || JSON.stringify(old.items) !== JSON.stringify(items)) { try { dispatchEvent(new CustomEvent("fs-live", { detail: { name: "lajmet-kisha" } })); } catch (e) { /* */ } }
         if (location.hash.replace(/^#\/?/, "") === "kisha" && churchTab === src && $("#newsList")) { $("#newsList").innerHTML = newsHtml(items); newsFold($("#newsList"), ".news-card"); }
       } catch (e) { /* pa internet ose burim jashtë funksionit */ }
     }
@@ -3376,9 +3376,9 @@ function pickPhoto(it) {
       if (resume !== true && sl && tick % 4) return;
       busy = true; last = now;
       try {
-        if (await koashNew()) await pull("kisha", "news", fetchNews);
+        // E njëjta listë për web dhe APK, nga i njëjti shërbim publik.
+        await Promise.allSettled([pull("kisha", "news", fetchNews), pull("ngjallja", "news.ngj", fetchNgjallja)]);
         if (resume === true || tick % 2 === 0) for (const n of KR_DOCS) { if (document.hidden) break; await ljPulse(n); }
-        if (android && !document.hidden && now - ngjAt >= (resume === true ? 2 : sl ? 15 : 5) * 60e3) { ngjAt = now; await pull("ngjallja", "news.ngj", fetchNgjallja); }
       } finally { busy = false; }
     }
     function start() {
@@ -7008,8 +7008,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       card.classList.remove("in", "next"); void card.offsetWidth; card.classList.add(dir ? "next" : "in");
       $(".icv-img", el).style.backgroundImage = u ? `url('${u}')` : "";
       $(".icv-img", el).dataset.auFile = it.file || "";
-      const credits = iconCreditHtml(it);
-      if (credits) $(".icv-hint", el).innerHTML = credits;
+      // Pa etiketa licence mbi ikonën; burimet janë te Imazhet.
       lkMark();
       if (window.FSArg) FSArg.icon(it.file, dayKey);
       $(".icv-bg", el).style.backgroundImage = u ? `url('${u}')` : "";
@@ -20651,10 +20650,11 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const im = await load("imazhet");
     listPane.innerHTML = `
       <header class="page-head"><a class="back-btn" href="#/lexo" aria-label="Kthehu">${icon("back")}</a><h1>Imazhet</h1></header>
-      <p class="muted">Licencat e fotografive (kërkohen nga licencat Creative Commons).</p>
+      <p class="muted">Burimet e imazheve.</p>
       <ol class="credits">${((im && im.images) || []).map((c) => `
         <li><strong>${esc(c.title)}</strong><br>${esc(c.author || "Autor i panjohur")} · ${esc(c.license)}<br>
-        <a href="${esc(c.source)}" target="_blank" rel="noopener">${esc(c.source)}</a></li>`).join("")}</ol>`;
+        <a href="${esc(c.source)}" target="_blank" rel="noopener">${esc(c.source)}</a></li>`).join("")}</ol>
+      ${(window.FSAdmin?.credits?.() || []).length ? `<h2>Fotografitë e lajmeve dhe ikonat</h2><ol class="credits">${FSAdmin.credits().map(c => `<li><strong>${esc(c.title)}</strong><br>${esc(c.author)}${c.license ? " · " + esc(c.license) : ""}<br>${c.source ? `<a href="${esc(c.source)}" target="_blank" rel="noopener">Burimi</a>` : ""}${c.licenseUrl ? ` · <a href="${esc(c.licenseUrl)}" target="_blank" rel="license noopener">Licenca</a>` : ""}</li>`).join("")}</ol>` : ""}`;
     mainPane.innerHTML = emptyMain();
     setMode("list");
   }

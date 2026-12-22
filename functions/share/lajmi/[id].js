@@ -14,6 +14,13 @@ export async function onRequest({request,env,params}){
  if(!["GET","HEAD"].includes(request.method))return new Response("Method not allowed",{status:405,headers:{Allow:"GET, HEAD"}});
  const id=String(params.id||"");if(!/^[A-Za-z0-9_-]{1,180}$/.test(id))return new Response("Not found",{status:404});
  let a=null;
- try{const r=await env.ASSETS.fetch(new URL("/data/admin/shtresa.json",request.url));if(!r.ok)throw Error("overlay");const d=await r.json();a=(d.lajme||[]).find(x=>x&&x.id===id&&x.titulli&&!x.hid&&(!x.nga||Date.parse(x.nga)<=Date.now()));if(d.karta?.["#/lajmi/"+id]?.hid)a=null}catch(_){return new Response("Provo përsëri",{status:503,headers:{"Retry-After":"30","Cache-Control":"no-store"}})}
+ try{
+  const read=async p=>{try{const r=await p();if(!r.ok)return null;const d=await r.json();return d?.v===1&&Array.isArray(d.lajme)?d:null}catch(_){return null}};
+  const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),4000);
+  const [asset,main]=await Promise.all([read(()=>env.ASSETS.fetch(new URL("/data/admin/shtresa.json",request.url))),read(()=>fetch("https://raw.githubusercontent.com/Nelo1231/fjala-e-shenjte-live/main/data/admin/shtresa.json?t="+Math.floor(Date.now()/30000),{signal:ctl.signal,credentials:"omit"}))]);clearTimeout(timer);
+  const d=!asset?main:!main||String(asset.updated||"")>=String(main.updated||"")?asset:main;
+  if(!d)throw Error("overlay");
+  a=(d.lajme||[]).find(x=>x&&x.id===id&&x.titulli&&!x.hid&&(!x.nga||Date.parse(x.nga)<=Date.now()));if(d.karta?.["#/lajmi/"+id]?.hid)a=null
+ }catch(_){return new Response("Provo përsëri",{status:503,headers:{"Retry-After":"30","Cache-Control":"no-store"}})}
  return new Response(request.method==="HEAD"?null:page(a,id),{status:a?200:404,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":a?"public, max-age=120":"no-store","X-Content-Type-Options":"nosniff","Referrer-Policy":"no-referrer"}});
 }
