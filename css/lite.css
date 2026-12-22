@@ -82,7 +82,7 @@ html.lite .door:active, html.lite .qk:active, html.lite .tile:active, html.lite 
 
 /* telefonat e dobët: njësoj si më sipër, pa asnjë animacion të materialit dhe pa përzierje */
 html.lite .fx-grain { display: none !important; }
-html.lite i.fx-liquid::before, html.lite i.fx-liquid::after { mix-blend-mode: normal; animation: none !important; }
+html.lite i.fx-liquid::before, html.lite i.fx-liquid::after { mix-blend-mode: normal; }
 html.lite i.fx-liquid::before { opacity: .56; }
 html.lite i.fx-liquid::after { opacity: .46; }
 html.lite:not(#x):not(#y) .app .nav { -webkit-backdrop-filter: none !important; backdrop-filter: none !important;

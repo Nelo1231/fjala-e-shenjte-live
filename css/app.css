@@ -643,7 +643,6 @@ button:active, .btn:active, .chip:active, .tile:active, .site-link:active, .news
   content: ""; position: absolute; left: 50%; bottom: -6px; width: 120px; height: 120px; transform: translateX(-50%);
   border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle, rgba(255, 196, 92, .38) 0%, rgba(255, 150, 50, .14) 35%, transparent 70%);
-  animation: halo 3.2s ease-in-out infinite alternate;
 }
 .flame i {
   inset: 0; border-radius: 50% 50% 46% 46% / 64% 64% 36% 36%;
@@ -669,14 +668,12 @@ button:active, .btn:active, .chip:active, .tile:active, .site-link:active, .news
   100% { transform: scale(1, 1) skewX(0deg); }
 }
 @keyframes tip { from { transform: translateX(-50%) rotate(-6deg) scaleY(.85); opacity: .6; } to { transform: translateX(-40%) rotate(5deg) scaleY(1.15); opacity: .95; } }
-@keyframes halo { from { opacity: .75; transform: translateX(-50%) scale(.92); } to { opacity: 1; transform: translateX(-50%) scale(1.06); } }
 .wick { width: 2px; height: 9px; background: linear-gradient(#1b120b, #4a3420); border-radius: 1px; }
 .candle-stand { box-shadow: inset 0 -40px 80px rgba(0, 0, 0, .55); }
 .candle-stand::before { /* drita e qirinjve mbi mjedis */
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(60% 55% at 50% 62%, rgba(255, 170, 70, .22), transparent 70%); animation: halo2 3.6s ease-in-out infinite alternate;
+  background: radial-gradient(60% 55% at 50% 62%, rgba(255, 170, 70, .22), transparent 70%);
 }
-@keyframes halo2 { from { opacity: .7; } to { opacity: 1; } }
 .spark { position: absolute; bottom: 120px; width: 3px; height: 3px; border-radius: 50%; background: #ffd27a; box-shadow: 0 0 6px 2px rgba(255, 190, 90, .7); opacity: 0; animation: sparkRise 4s linear infinite; pointer-events: none; }
 @keyframes sparkRise { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: .9; } 100% { transform: translate(var(--dx, 10px), -150px); opacity: 0; } }
 .smoke { position: absolute; bottom: 150px; width: 14px; height: 14px; border-radius: 50%; background: rgba(220, 220, 220, .12); filter: blur(6px); opacity: 0; animation: smoke 6s ease-out infinite; pointer-events: none; }
@@ -1066,9 +1063,7 @@ html.has-qiri .rc-pool { left: 6%; right: 6%; }
 /* ---------- v2.0: dylli natyral ---------- */
 /* dylli ndriçohet nga brenda pranë flakës (si dylli i vërtetë) */
 .rc-body::before { content: ""; position: absolute; left: -2px; right: -2px; top: -6px; height: 34%; z-index: 1; pointer-events: none; border-radius: 40% 40% 0 0;
-  background: radial-gradient(70% 55% at 50% 0%, rgba(255,196,96,.75), rgba(255,160,60,.28) 45%, transparent 75%); mix-blend-mode: screen;
-  animation: waxGlow 2.6s ease-in-out infinite alternate; }
-@keyframes waxGlow { 0% { opacity: .75; } 40% { opacity: 1; } 70% { opacity: .82; } 100% { opacity: .95; } }
+  background: radial-gradient(70% 55% at 50% 0%, rgba(255,196,96,.75), rgba(255,160,60,.28) 45%, transparent 75%); mix-blend-mode: screen; }
 .rc-body::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit;
   background: linear-gradient(90deg, rgba(60,30,0,.28), transparent 25%, rgba(255,240,200,.18) 42%, transparent 60%, rgba(60,30,0,.32)); }
 /* buza e shkrirë dhe e parregullt e majës */

@@ -361,8 +361,8 @@
     // materiali i gjallë: dy dritë të lëngshme me tonin e kartës lëvizin ngadalë brenda formës (asnjë bllok i ngurtë)
     if(!node.matches(LQ_OFF)){const t=TONES[Math.floor(rnd()*TONES.length)],t2=TONES[Math.floor(rnd()*TONES.length)],lq=document.createElement('i');
       lq.className='fx-liquid';lq.setAttribute('aria-hidden','true');lq.dataset.fluidDecoration='';
-      lq.style.setProperty('--lq1',t[3].replace(/,/g,' '));lq.style.setProperty('--lq2',t2[3].replace(/,/g,' '));lq.style.setProperty('--lqd',(-rnd()*20).toFixed(1)+'s');
-      if((pos||getComputedStyle(node).position)==='static')node.style.position='relative';node.prepend(lq);lqIO.observe(lq);}
+      lq.style.setProperty('--lq1',t[3].replace(/,/g,' '));lq.style.setProperty('--lq2',t2[3].replace(/,/g,' '));
+      if((pos||getComputedStyle(node).position)==='static')node.style.position='relative';node.prepend(lq);}
     let d='';
     node._skinRead=()=>{const w=node.offsetWidth,h=node.offsetHeight;if(w<60||h<30){d='';return;}
       if(sym){const sr=sym.getBoundingClientRect(),nr=node.getBoundingClientRect();o.cx=sr.left-nr.left+sr.width/2;o.sl=o.sr=Math.max(30,sr.width*1.05);
@@ -391,8 +391,6 @@
     q.forEach((n,i)=>{const s=skin(n,n._skinKey,pos[i]);if(s)skinRO.observe(s);});
   }
   const skinIO=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){skinIO.unobserve(e.target);skinQ.push(e.target);}if(skinQ.length&&!skinQT)skinQT=RIC(skinRun,{timeout:250});},{rootMargin:'1400px 0px'});
-  // materiali i gjallë animohet vetëm kur karta është në ekran (kartat jashtë s'harxhojnë GPU)
-  const lqIO=new IntersectionObserver(es=>{for(const e of es){const on=e.isIntersecting;if(e.target.classList.contains('lq-on')!==on)e.target.classList.toggle('lq-on',on);}},{rootMargin:'80px 0px'});
   /* html.lite: formë marrin vetëm kartat e ekranit të parë; të tjerat mbajnë qoshet organike statike (css/lite.css) */
   function skinAll(root){
     if(!root?.querySelectorAll)return;
