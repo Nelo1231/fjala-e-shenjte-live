@@ -288,11 +288,25 @@ html.fx:root .pane-list:has(> .vc-lexo) .qks > .v8-unit { grid-column: auto !imp
 html.fx:root .pane-list:has(> .vc-lexo) .qks > .v8-unit:last-child:nth-child(odd) { grid-column: 1 / -1 !important; }
 /* Shërbesa me një prift / me disa priftërinj */
 html:root:not([data-pr="n"]) body .pr-n.pr-n.pr-n.pr-n, html:root[data-pr="n"] body .pr-1.pr-1.pr-1.pr-1 { display: none !important; }
-html:root .pr-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; width: min(100%, 25rem); box-sizing: border-box; margin: 1rem auto .2rem; padding: 4px; border: 1px solid rgba(236, 200, 116, .5); border-radius: 999px; background: rgba(20, 14, 12, .82); }
-html:root .pr-seg button { min-height: 46px; padding: .3em .4em; border: 0; border-radius: 999px; background: transparent; color: #f6ead0; font-family: inherit; font-size: 17px; font-weight: 600; line-height: 1.15; text-shadow: none; }
+html:root .pr-seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; width: min(100%, 25rem); box-sizing: border-box; margin: 1rem auto .2rem; padding: 4px; border: 1px solid rgba(236, 200, 116, .5); border-radius: 999px; background: rgba(20, 14, 12, .82); }
+html:root .pr-seg button { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 46px; padding: .3em .2em; border: 0; border-radius: 999px; background: transparent; color: #f6ead0; font-family: inherit; font-size: 17px; font-weight: 600; line-height: 1.15; text-shadow: none; }
 html:root .pr-seg button[aria-pressed="true"] { background: linear-gradient(170deg, #f8dc92, #dba648); color: #2b1a08; font-weight: 700; }
+/* tri zgjedhje (me kryeprift): të gjitha në një rresht, me të njëjtën gjerësi */
+html:root .pr-seg[data-pr-hier] { grid-auto-flow: row; grid-template-columns: .82fr 1.12fr 1.06fr; }
+html:root .pr-seg[data-pr-hier] button { font-size: clamp(12px, 3.7vw, 17px); white-space: nowrap; letter-spacing: 0; }
 html:root .pr-seg button:focus-visible { outline: 2px solid #f8dc92; outline-offset: 2px; }
 html:root[data-theme="light"] .pr-seg { background: #fffaf0; border-color: rgba(110, 62, 20, .45); }
 html:root[data-theme="light"] .pr-seg button { color: #42230f; }
 html:root[data-theme="light"] .pr-seg button[aria-pressed="true"] { background: linear-gradient(170deg, #8f2a22, #6d1914); color: #fff6e2; }
 @media print { .pr-seg { display: none !important; } }
+/* Rreshtimi: pa boshllëqe të çuditshme (js/app.js: .jst-l) */
+html:root body p.jst-l.jst-l.jst-l { text-align: start !important; }
+html:root body p.jst.jst.jst { text-wrap: wrap; }
+.jst-x { display: inline-block; height: 0; }
+.sd-el-par .jst-x, .sd-el-isgr .jst-x { display: none; }
+@media print { .jst-x { display: none; } }
+@media (max-width: 760px) {
+  html:root :is(.sd-sheet, .el-sheet).sd-el-paron .sd-el-par.sd-el-par > .sd-el-pc { text-align: start; text-align-last: auto; text-wrap: pretty; }
+}
+/* Folësi që vazhdon nuk emërtohet sërish */
+html:root body p.who-c :is(strong.sd-role, .spk, .who) { display: none; }

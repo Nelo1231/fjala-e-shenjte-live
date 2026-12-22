@@ -20,7 +20,7 @@
       if (c.nodeType === 3) { out += esc(c.nodeValue); return; }
       if (c.nodeType !== 1) return;
       const t = c.tagName.toUpperCase(), cl = c.classList;
-      if (t === "SVG" || t === "BUTTON" || t === "IMG" || t === "SCRIPT" || cl.contains("who") || cl.contains("spk") || cl.contains("okto-src") || cl.contains("score-btn") || cl.contains("sun-full")) return;
+      if (t === "SVG" || t === "BUTTON" || t === "IMG" || t === "SCRIPT" || cl.contains("who") || cl.contains("spk") || (t === "STRONG" && cl.contains("sd-role")) || cl.contains("okto-src") || cl.contains("score-btn") || cl.contains("sun-full")) return;
       if (t === "BR") { out += "<br>"; return; }
       if (cl.contains("vl")) { out += `<span class="vl">${inl(c)}</span>`; return; }
       if (cl.contains("vlab")) { out += `<b class="vlab">${inl(c)}</b>`; return; }
@@ -41,7 +41,8 @@
     const B = [];
     let pe = "", pr = "";
     const notesOn = !!root.closest(".nt-on");   // shënimet e fshehura në ekran nuk dalin as në A4
-    const add = (k, h, g, x) => { if (plain(h)) B.push(Object.assign({ k, h, g }, pe ? { el: pe, rl: pr } : null, x || {})); };
+    let wc = false;   // folësi vazhdon: emri i tij s'përsëritet
+    const add = (k, h, g, x) => { if (plain(h)) B.push(Object.assign({ k, h, g }, pe ? { el: pe, rl: pr } : null, x || {}, wc ? { wc } : null)); };
     const sumText = (sm, drop) => {
       if (!sm) return "";
       const s = sm.cloneNode(true);
@@ -51,7 +52,7 @@
     };
     const walk = (el, g) => {
       for (const c of el.children) {
-        pe = ""; pr = "";
+        pe = ""; pr = ""; wc = c.classList.contains("who-c");
         const t = c.tagName.toUpperCase(), cl = c.classList;
         if (t === "SVG" || t === "BUTTON" || t === "SCRIPT" || t === "STYLE" || t === "IMG" || t === "AUDIO" || t === "VIDEO") continue;
         if (cl.contains("okto-src") || cl.contains("score-btn") || cl.contains("sun-full")) continue;
@@ -65,6 +66,7 @@
             const grp = cl.contains("sd-prayer") ? "priv" : "psg";
             if (par && b && window.FSEl?.heading) pe = window.FSEl.heading(b) || "";
             add(grp === "priv" ? "rubh" : "h3", esc(b ? tx(b) : sumText(sm, "small")), grp);
+            const ps = b && /^Psalmi nistor$/i.test(tx(b)) && sm.querySelector("small"); if (ps) { pe = ""; add("sub", esc(tx(ps)), grp); }
             const body = c.querySelector(":scope > .psg-body") || c;
             walk(body, grp);
             continue;
@@ -217,7 +219,7 @@
         case "dox": h = `<p class="dox">${b.h}</p>`; break;
         case "rubric": case "rubv": h = `<p class="rub">${b.h}</p>`; break;
         case "ref": h = `<p class="ref">${b.h}</p>`; break;
-        case "role": h = `<p class="role${b.who ? "" : " cont"}">${b.who ? `<span class="who">${esc(cap(b.who))}:</span> ` : ""}${b.h.replace(/^\s+/, "")}</p>`; break;
+        case "role": h = `<p class="role${b.who && !b.wc ? "" : " cont"}">${b.who && !b.wc ? `<span class="who">${esc(cap(b.who))}:</span> ` : ""}${b.h.replace(/^\s+/, "")}</p>`; break;
         case "hymn": h = `<p class="hy">${ini(b.h)}</p>`; break;
         case "read": h = `<p class="rd">${b.h}</p>`; break;
         default: h = `<p class="pa">${hymns || prev === "h" ? ini(b.h) : b.h}</p>`;
@@ -228,7 +230,7 @@
       let h = one(b);
       // paralel: greqisht majtas, shqip djathtas, në po atë rresht; të paçiftuarit mbeten në gjithë gjerësinë
       if (par && b.el) {
-        const g = one(Object.assign({}, b, { h: (b.rl ? b.rl + " " : "") + esc(b.el) }));
+        const g = one(Object.assign({}, b, { h: (b.rl && b.k !== "role" ? b.rl + " " : "") + esc(b.el), who: b.k === "role" && b.rl ? plain(b.rl).replace(/:\s*$/, "") : b.who }));
         h = par === "el" ? `<div class="gro" lang="el">${g}</div>` : `<div class="pr"><div class="pg" lang="el">${g}</div><div class="ps">${h}</div></div>`;
       }
       prev = LV[b.k] ? "h" : "p";

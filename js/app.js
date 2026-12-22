@@ -18742,6 +18742,116 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       sdElRefresh();
     }
   });
+  // Emri i atij që flet del vetëm kur ndërrohet folësi (autori, 22.12.2026): «Kryeprifti: Amin.», pastaj vazhdon ai pa emër, edhe brenda
+  // palosjes që vjen menjëherë pas. Pas një palosjeje, një pjese pa folës ose një titulli të madh, emri del sërish.
+  const WHO = /^(?:Kryeprift|Prift|Dhjak|Psalt|Kori\b|Lexues|Popull|Igumen|Prelat|Peshkop)/iu, WHO_SKIP = ".svc-nt, .rub, .blk-rubric, .sd-tone, .chant-tone, .okto-sub, .sd-date, .sd-feast";
+  const WHO_ROOT = ":is(.sd-sheet, .el-sheet, .svc-root, .klt)";
+  function whoOnce(root) {
+    const other = document.documentElement.dataset.pr === "n" ? "pr-1" : "pr-n";
+    let cur = "";
+    const name = (p) => {
+      if (p.dataset.who == null) {
+        const h = sdElOrig.get(p), box = h == null ? p : Object.assign(document.createElement("p"), { innerHTML: h });
+        const R = [...box.children].filter((x) => x.matches("strong.sd-role, .spk, .who"));
+        p.dataset.who = R.length === 1 ? R[0].textContent.replace(/[:\s]+$/, "").trim() : R.length ? "+" : "";
+      }
+      return p.dataset.who;
+    };
+    const walk = (el) => {
+      for (const c of el.children) {
+        if (c.tagName === "P") {
+          if (c.matches(WHO_SKIP) || c.classList.contains(other)) continue;
+          const w = name(c), sp = WHO.test(w);
+          c.classList.toggle("who-c", sp && w === cur);
+          cur = sp ? w : "";
+        } else if (c.tagName === "DETAILS") { walk(c); cur = ""; }
+        else if (/^H[1-3]$/.test(c.tagName) || c.classList.contains("sd-kz-part")) { cur = ""; if (c.children.length && !/^H/.test(c.tagName)) { walk(c); cur = ""; } }
+        else if (c.tagName !== "SUMMARY" && c.children.length) walk(c);
+      }
+    };
+    walk(root);
+  }
+  if (document.body) {
+    let q = 0, qt = 0;
+    const all = () => { cancelAnimationFrame(q); clearTimeout(qt); q = 0; document.querySelectorAll(WHO_ROOT).forEach((r) => { if (!r.parentElement.closest(WHO_ROOT)) whoOnce(r); }); };
+    const kick = () => { if (!q) { q = requestAnimationFrame(all); qt = setTimeout(all, 60); } };
+    new MutationObserver((ms) => { if (ms.some((m) => m.target.nodeType === 1 && m.target.tagName !== "P" && m.target.closest(".sun-body, .klt, .sd-sheet, .verses") || [...m.addedNodes].some((n) => n.nodeType === 1 && (n.matches(WHO_ROOT) || n.querySelector(WHO_ROOT))))) kick(); }).observe(document.body, { childList: true, subtree: true });
+    new MutationObserver(kick).observe(document.documentElement, { attributes: true, attributeFilter: ["data-pr"] });
+    kick();
+  }
+  // Rreshtimi në të dy anët pa boshllëqe: fjalët nuk ndahen kurrë (autori), prandaj çdo paragraf provon hapësira pak më të ngushta
+  // ose më të gjera dhe mban më të mirën. Rreshti që prapë do të hapej tepër nuk tendoset: mbaron pak më shkurt (.jst-x mban tepricën).
+  if (typeof IntersectionObserver === "function" && document.body) {
+    const SEL = ":is(.sd-sheet, .el-sheet, .reader .verses, .klt, .art-body, .ar-text, .sm-verses, .mz-art, .pat-k, .pat-it) p";
+    const TRY = [[0, 0], [-.035, 0], [-.03, -.008], [-.05, -.014], [.01, .008], [.02, .016]], CAP = .48;
+    const seen = new WeakSet(), wait = new Set();
+    let raf = 0, tmr = 0, scanQ = 0;
+    const eachSpace = (p, f) => {
+      const w = document.createTreeWalker(p, NodeFilter.SHOW_TEXT), r = document.createRange();
+      let n;
+      while ((n = w.nextNode())) for (let i = n.data.indexOf(" "); i >= 0; i = n.data.indexOf(" ", i + 1)) { r.setStart(n, i); r.setEnd(n, i + 1); f(n, i, r.getBoundingClientRect(), r); }
+    };
+    // sa tepër hapen fjalët (shuma e tepricave, në em)
+    const loose = (p, fs) => { let s = 0; eachSpace(p, (n, i, q) => { const g = q.width / fs - CAP; if (g > .01) s += g; }); return s; };
+    const set = (p, t) => { p.style.wordSpacing = t && t[0] ? t[0] + "em" : ""; p.style.letterSpacing = t && t[1] ? t[1] + "em" : ""; };
+    const clear = (p) => { set(p, null); p.classList.remove("jst", "jst-l"); const X = p.querySelectorAll(".jst-x"); if (X.length) { X.forEach((x) => x.remove()); p.normalize(); } };
+    // rreshtat e hapur: ku mbarojnë dhe sa tepricë kanë
+    const openLines = (p, fs) => {
+      const out = []; let cnt = 0, gap = 0;
+      eachSpace(p, (n, i, q, r) => {
+        let brk = q.width < .5;
+        if (!brk && i > 0 && i + 1 < n.data.length) { r.setStart(n, i - 1); r.setEnd(n, i); const a = r.getBoundingClientRect(); r.setStart(n, i + 1); r.setEnd(n, i + 2); const b = r.getBoundingClientRect(); brk = b.top > a.top + fs * .6; }
+        if (!brk) { cnt++; gap = Math.max(gap, q.width); return; }
+        if (gap > CAP * fs + .5 && cnt) out.push({ n, i, w: cnt * (gap - CAP * fs) - 1 });
+        cnt = 0; gap = 0;
+      });
+      return out;
+    };
+    const run = () => {
+      cancelAnimationFrame(raf); clearTimeout(tmr); raf = 0; heard(mo.takeRecords());
+      const all = [...wait].slice(0, 14); all.forEach((p) => wait.delete(p));
+      let L = all.filter((p) => p.isConnected && p.offsetHeight);
+      L.forEach(clear);
+      L = L.map((p) => { const c = getComputedStyle(p), fs = parseFloat(c.fontSize) || 18; return { p, fs, ok: c.textAlign === "justify" && c.display !== "grid" && p.offsetHeight > (parseFloat(c.lineHeight) || fs * 1.3) * 1.5, best: 1e9, t: TRY[0] }; }).filter((x) => x.ok);
+      L.forEach((x) => x.p.classList.add("jst"));
+      let open = L;
+      for (const t of TRY) {
+        if (!open.length) break;
+        if (t !== TRY[0]) open.forEach((x) => set(x.p, t));
+        open.forEach((x) => { const g = loose(x.p, x.fs); if (g < x.best - .02) { x.best = g; x.t = t; } });
+        open = open.filter((x) => x.best > 0);
+      }
+      L.forEach((x) => set(x.p, x.t));
+      open.forEach((x) => { x.lines = openLines(x.p, x.fs); });
+      open.forEach((x) => x.lines.reverse().forEach((l) => {
+        const s = document.createElement("span"); s.className = "jst-x"; s.setAttribute("aria-hidden", "true"); s.style.width = Math.max(0, l.w).toFixed(1) + "px";
+        if (l.i > 0) l.n.splitText(l.i).before(s); else l.n.before(s);
+      }));
+      // siguria: po të mos ketë dalë mirë, paragrafi rreshtohet majtas
+      open.filter((x) => loose(x.p, x.fs) > Math.max(.6, x.best * .5)).forEach((x) => { clear(x.p); x.p.classList.add("jst-l"); });
+      mo.takeRecords();
+      if (wait.size) kick();
+    };
+    const kick = () => { if (!raf) { raf = requestAnimationFrame(run); tmr = setTimeout(run, 60); } };
+    const io = new IntersectionObserver((es) => { es.forEach((e) => { if (e.isIntersecting) { io.unobserve(e.target); wait.add(e.target); } }); if (wait.size) kick(); }, { rootMargin: "900px 0px" });
+    const scan = () => { scanQ = 0; document.querySelectorAll(SEL).forEach((p) => { if (!seen.has(p)) { seen.add(p); io.observe(p); } }); };
+    const again = () => document.querySelectorAll(SEL).forEach((p) => { io.unobserve(p); io.observe(p); });
+    // kur ndërrohet gjuha, paragrafi ka tekst tjetër: matet sërish
+    const heard = (ms) => {
+      if (!ms.length) return;
+      ms.forEach((m) => { const p = m.target.nodeType === 1 && m.target.tagName === "P" ? m.target : null; if (p && seen.has(p)) { io.unobserve(p); io.observe(p); } });
+      if (!scanQ) scanQ = setTimeout(scan, 120);
+    };
+    const mo = new MutationObserver(heard);
+    mo.observe(document.body, { childList: true, subtree: true });
+    let w0 = innerWidth, rt = 0;
+    const later = () => { clearTimeout(rt); rt = setTimeout(again, 250); };
+    addEventListener("resize", () => { if (innerWidth === w0) return; w0 = innerWidth; later(); });
+    let rs = "";   // madhësia e shkrimit dhe «një prift / disa priftërinj»
+    new MutationObserver(() => { const v = document.documentElement.style.getPropertyValue("--read-size") + document.documentElement.dataset.pr; if (v !== rs) { rs = v; later(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ["style", "data-pr"] });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
+    scan();
+  }
   // PDF-ja / shtypja marrin gjithmonë tekstin shqip
   document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-a4], .sd-pdf")) sdElRevertAll(); }, true);
   addEventListener("beforeprint", sdElRevertAll);
@@ -19002,7 +19112,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       const g = groups.get(i);
       if (!g) { html += draw(blocks[i]); continue; }
       if (/^Me zë të ulët$/i.test(g.name)) { g.name = "Uratë"; if (g.nameEl) g.nameEl = "Εὐχή"; }   // shënimi s'del as si titull i palosjes
-      const summary = `<span class="psg-ic">${icon("book")}</span><span class="psg-t"><b${typeof g.nameEl === "string" && g.nameEl.trim() ? ` data-sd-greek="${escO(g.nameEl)}"` : ""}>${escO(g.name)}</b></span><span class="psg-go">Shfaq</span>`;
+      const summary = `<span class="psg-ic">${icon("book")}</span><span class="psg-t"><b${typeof g.nameEl === "string" && g.nameEl.trim() ? ` data-sd-greek="${escO(g.nameEl)}"` : ""}>${escO(g.name)}</b>${/^Psalmi nistor$/iu.test(g.name.trim()) ? "<small>Psalmi 103</small>" : ""}</span><span class="psg-go">Shfaq</span>`;
       html += `<details class="psg sd-fold${g.optional ? " sd-alternate" : ""}${g.prayer ? " sd-prayer" : ""}"><summary>${summary}</summary><div class="psg-body">${DATED_PETITIONS.test(g.name) ? datedFoldHtml(blocks.slice(i + 1, g.end), draw, false) : blocks.slice(i + (g.keepStart ? 0 : 1), g.end).map(draw).join("")}</div></details>`;
       i = g.end - 1;
     }
