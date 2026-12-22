@@ -19110,7 +19110,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   // shërbesat e datës: çdo bllok i prekur del në dy trajta
   function datedPriests(blocks) {
     const out = [], lit = blocks.some((b) => LIT_CUT_B.test(b.text || ""));
-    let light = 0;
+    let light = 0, xmas = false;
     blocks.forEach((b, i) => {
       const t = String(b.text || "").trim(), two = (role) => out.push({ ...b, pr: "1" }, { ...b, pr: "n", role });
       if (b.kind === "note" || b.kind === "raw") { out.push(b); return; }
@@ -19119,6 +19119,9 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
         const el = String(b.el || ""), k = el.indexOf("Σῶσον");
         two("Priftërinjtë"); out.push({ ...b, text: e[1], el: k > 0 ? el.slice(k) : "", pr: "n", role: "Psalti" }); return;
       }
+      // Hyrtorja e Krishtlindjes (25 dhe 26 dhjetor): e psalin priftërinjtë, psalti përsërit «Shpëtona…» (autori, 22.12.2026)
+      if (lit && /^Prej barkut tim të linda, para yllit/iu.test(t)) { xmas = true; two("Priftërinjtë"); return; }
+      if (xmas) { xmas = false; if (/^Shpëtona,? o i Bir/iu.test(t)) { two("Priftërinjtë"); out.push({ ...b, pr: "n", role: "Psalti" }); return; } }
       if (lit && b.role === "Psalti" && PR_TRIS.test(t)) { two("Psalti dhe priftërinjtë"); return; }
       if (lit && PR_ASK.test(t)) { out.push({ ...b, pr: "1", text: "Falmë, o vëlla dhe bashkëmeshtar.", el: b.el ? String(b.el).replace(/,\s*ἤ:?\s*$/u, ".") : b.el }); return; }
       if (lit && PR_ASKN.test(t)) { out.push({ ...b, pr: "n" }); return; }
