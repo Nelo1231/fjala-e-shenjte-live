@@ -25,7 +25,8 @@ args = [a for a in sys.argv[1:] if not a.startswith("--")]
 opt = {a[2:].split("=", 1)[0]: (a.split("=", 1)[1] if "=" in a else "1") for a in sys.argv[1:] if a.startswith("--")}
 ROOT = os.path.abspath(args[0]) if args else os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.abspath(opt["out"]) if opt.get("out") else None
-MAKE_JS = "no-js" not in opt and OUT is None
+JS_OLD = "js-old" in opt and OUT is None   # --js-old: vetëm .js-të që ekzistojnë dhe kanë mbetur pas .json-it (versioni web i lexon ato)
+MAKE_JS = ("no-js" not in opt or JS_OLD) and OUT is None
 TEXT = (".html", ".js", ".css", ".json", ".svg", ".webmanifest")
 # këto kanë mënyrën e tyre të sinkronizimit ose nuk janë tekste të aplikacionit
 DATA_SKIP = re.compile(r"^(versions|content-version|imazhet.*|shenjtoret_dites|vcs_.*)$")
@@ -79,7 +80,9 @@ for f in sorted(glob.glob(os.path.join(ROOT, "data", "*.json"))) + sorted(glob.g
         try:
             same = old is not None and json.loads(old[m.end():].rstrip().rstrip(";")) == d
         except ValueError:
-            same = False
+            same = JS_OLD                                  # .js me shtojcë të vetën (p.sh. lajme_bota.js): nuk preket
+        if JS_OLD and old is None:
+            continue
         if not same:
             open(jp, "w", encoding="utf-8", newline="\n").write(js)
             print("rindërtuar", name + ".js")

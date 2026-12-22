@@ -116,7 +116,8 @@ jobs:
           # lista e shenjave (content-version.json) del në të njëjtin commit me të dhënat: telefoni s'gjen kurrë
           # skedarë që s'përputhen me listën. --freeze-code: sinkronizimi nuk prek kurrë kodin (codeFiles/app)
           regen() {
-            python3 tools/gen_versions.py . --no-js --freeze-code
+            python3 tools/gen_versions.py . --js-old --freeze-code
+            git add -u -- 'data/*.js'
             git add content-version.json data/versions.json
           }
           regen

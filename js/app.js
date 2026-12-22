@@ -321,6 +321,7 @@
     const ISPAGES = location.origin === "https://nelo1231.github.io" || location.origin === "https://fjala.pages.dev";   // versioni web në GitHub Pages: shërbimi e ka rrjetin të parin
     const SKIP = /^(versions|content-version|imazhet.*|shenjtoret_dites|vcs_.*)$/;
     const HEX = /^[0-9a-f]{12}$/;
+    const NAME = /^(?:sherbesa_el\/)?[A-Za-z0-9_-]+$/;   // edhe tekstet greke të shërbesave
     const OV = {}, OVH = {}, REC = {}, META = {};
     let db = null;
     const idb = () => db || (db = new Promise((res) => {
@@ -390,11 +391,11 @@
     }
     const shapeOK = (a, b) => {
       if (b == null) return true;
-      if (Array.isArray(b)) return Array.isArray(a) && (b.length < 8 || a.length >= b.length * 0.5);
+      if (Array.isArray(b)) return Array.isArray(a) && (b.length < 8 || a.length >= b.length * 0.1);
       if (typeof b !== "object") return typeof a === typeof b;
       if (!a || typeof a !== "object" || Array.isArray(a)) return false;
       const kb = Object.keys(b); if (!kb.length) return true;
-      return kb.filter((k) => k in a).length >= Math.ceil(kb.length * 0.5);
+      return kb.filter((k) => k in a).length >= Math.ceil(kb.length * 0.1);
     };
     // content-version.json (v2) ose data/versions.json (v1): e njëjta formë brenda aplikacionit; v1 nuk ndez kurrë kodin
     function norm(j) {
@@ -487,7 +488,7 @@
       let v; try { v = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(buf)); } catch (e) { return false; }
       if (v == null || typeof v !== "object" || (validate && !validate(v))) return false;
       let ref = null; try { ref = await load(name); } catch (e) { /* */ }
-      if (ref && !shapeOK(v, ref)) return false;
+      if (ref && !shapeOK(v, ref)) { miss(name, m.h); return false; }
       const prev = await prevOf(name, bh);
       if (!(await both((d, p) => { p.put(prev); d.put({ n: name, h: m.h, v, ver: ver || "", at: Date.now() }); }))) return false;
       activate(name, v, m.h, ver);
@@ -516,6 +517,23 @@
       })().catch(() => false).finally(() => datedPending.delete(name));
       datedPending.set(name, task);
       return task;
+    }
+    // tekst i shtuar pas botimit të APK-së (s'ka kopje të brendshme): merret kur kërkohet, i kontrolluar me shenjën e listës
+    async function fetchNew(name) {
+      if (!android || location.host !== "appassets.androidplatform.net" || !navigator.onLine || !NAME.test(name) || SKIP.test(name) || /^sherbesa(?:-ditore|_el\/)/.test(name)) return false;
+      await ready;
+      const base = baseUrl();
+      if (!datedRemote || datedRemote.base !== base || Date.now() - datedRemote.at > 60000) datedRemote = { base, at: Date.now(), promise: remoteM(false) };
+      const remote = await datedRemote.promise, m = remote && !remote.rollback && remote.data[name];
+      if (!m || !HEX.test(m.h || "") || +m.n > 12e6 || missed(name, m.h)) return false;
+      const r = await getJSON(`${base}/data/${name}.json?v=${encodeURIComponent(m.h)}`, 20000); if (!r) return false;
+      const buf = await r.arrayBuffer();
+      if (await sha12(buf, true) !== m.h) { miss(name, m.h); return false; }
+      const v = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(buf));
+      if (v == null || typeof v !== "object") return false;
+      await both((d) => d.put({ n: name, h: m.h, v, ver: remote.ver || "", at: Date.now() }));
+      OV[name] = v; OVH[name] = m.h; REC[name] = { h: m.h, ver: remote.ver || "" }; use(name); saveIdx();
+      return true;
     }
     // GitHub ka sërish të njëjtin tekst si APK-ja: hiqet kopja e shkarkuar (e mbajtur si «e mëparshme»)
     async function dropToApk(name, bh) {
@@ -604,6 +622,23 @@
        (otaCommit) vihet në punë me android.otaApplyNow kur APK-ja e ka; përndryshe në hapjen e radhës, si më parë. */
     let webBase = null, codeWait = "", scheduleApply = () => {};
     const WEBH = {}, WEBP = {};
+    // shenjat e teksteve që ky shfletues ka parë së fundi: në hapje, ç'ka ndryshuar që atëherë merret me adresë të re
+    // (CDN-ja e GitHub-it mund ta japë skedarin e vjetër deri 10 minuta pas publikimit)
+    const SEENK = "fs.web.h", CDN_MS = 15 * 60e3;
+    let webSeen = null;
+    const seenRead = () => { try { const j = JSON.parse(localStorage.getItem(SEENK) || "null"); return j && j.h ? j : { h: {}, t: {} }; } catch (e) { return { h: {}, t: {} }; } };
+    function seenSave(remote) {
+      const s = webSeen || (webSeen = seenRead()), now = Date.now();
+      for (const name of Object.keys(remote.data)) {
+        const h = (remote.data[name] || {}).h; if (!h || SKIP.test(name) || !NAME.test(name) || WEBP[name] || s.h[name] === h) continue;
+        if (webBase && (WEBH[name] || (webBase.data[name] || {}).h || h) !== h) continue;   // ende s'është marrë
+        if (s.h[name]) s.t[name] = now;
+        s.h[name] = h;
+      }
+      for (const k of Object.keys(s.t)) if (now - s.t[k] > CDN_MS) delete s.t[k];
+      const txt = JSON.stringify(s);
+      if (txt !== seenSave.last) { seenSave.last = txt; try { localStorage.setItem(SEENK, txt); } catch (e) { /* */ } }
+    }
     async function webGet(name, m, ref) {
       const r = await getJSON(`${baseUrl()}/data/${name}.json?v=${encodeURIComponent(m.h)}`, 40000); if (!r) return false;
       const buf = await r.arrayBuffer(); if (!buf.byteLength) return false;
@@ -621,10 +656,13 @@
       for (let i = 0; i < urls.length; i += 6) await Promise.all(urls.slice(i, i + 6).map((u) => fetch(u, { cache: "reload" }).then((r) => r.arrayBuffer()).catch(() => {})));
     }
     // faqja mund të jetë hapur nga kopja e ruajtur (pa internet, rrjet i dobët): krahasohet me faqen e tanishme, jo me listën
+    let staleOK = "";
     async function webStale(remote) {
-      if (codeWait || ISPAGES && document.visibilityState !== "visible") return;
-      const K = "fs.web.stale"; let was = ""; try { was = sessionStorage.getItem(K) || ""; } catch (e) { /* */ }
-      if (was === remote.app) return;   // një herë për version: kurrë rrotull
+      if (codeWait || staleOK === remote.app || ISPAGES && document.visibilityState !== "visible") return;
+      // çdo version provohet disa herë, gjithnjë më rrallë: kurrë rrotull, por as i harruar pas një rifreskimi që ra te kopja e vjetër
+      const K = "fs.web.stale"; let was = {}; try { was = JSON.parse(sessionStorage.getItem(K) || "{}") || {}; } catch (e) { /* */ }
+      const n = was.app === remote.app ? was.n | 0 : 0;
+      if (n > 5 || n && Date.now() - was.at < [0, 45e3, 2 * 60e3, 5 * 60e3, 10 * 60e3, 15 * 60e3][n]) return;
       const r = await getJSON(`${baseUrl()}/index.html?fs-update=${Date.now()}`, 8000); if (!r) return;
       const buf = await r.arrayBuffer();
       if (await sha12(buf, true) !== (remote.codeFiles || {})["index.html"]) return;
@@ -633,18 +671,24 @@
         const u = el.getAttribute("src") || el.getAttribute("href") || "", p = u.split("?")[0];
         if (now.has(p) && u.includes("?v=") && now.get(p) !== u) old.push(p);
       });
-      if (!old.length) return;
-      try { sessionStorage.setItem(K, remote.app); } catch (e) { return; }
+      if (!old.length) { staleOK = remote.app; return; }
+      try { sessionStorage.setItem(K, JSON.stringify({ app: remote.app, n: n + 1, at: Date.now() })); } catch (e) { return; }
       swUpdate(); await freshen(html, old);
       codeWait = "web";
     }
     async function webCheck(remote) {
-      if (!webBase) { webBase = remote; await webStale(remote).catch(() => {}); return "ok"; }   // lista me të cilën nisi kjo faqe
+      if (!webBase) {   // lista me të cilën nisi kjo faqe; tekstet e ndryshuara që nga hapja e fundit rikontrollohen
+        const s = webSeen = seenRead(), base = Object.assign({}, remote.data);
+        for (const name of Object.keys(s.h)) if (base[name]) base[name] = { h: s.t[name] && Date.now() - s.t[name] < CDN_MS ? "-" : s.h[name] };
+        webBase = Object.assign({}, remote, { data: base });
+      }
+      await webStale(remote).catch(() => {});
       let got = 0, bad = 0;
       if (!remote.rollback) for (const name of Object.keys(remote.data)) {
         const m = remote.data[name], had = (webBase.data[name] || {}).h;
-        if (SKIP.test(name) || !/^[A-Za-z0-9_-]+$/.test(name) || !m || !HEX.test(m.h || "") || !had || +m.n > 12e6) continue;
-        if ((WEBH[name] || had) === m.h) continue;
+        if (SKIP.test(name) || !NAME.test(name) || !m || !HEX.test(m.h || "") || +m.n > 12e6) continue;
+        if (!had && data[name] === null) { delete data[name]; delete loading[name]; }   // skedar i ri: kur u kërkua më parë s'ekzistonte ende
+        if ((WEBH[name] || had || m.h) === m.h) continue;
         WEBH[name] = m.h;
         if (data[name] === undefined && !OV[name]) { WEBP[name] = m; continue; }   // s'është hapur ende: merret kur kërkohet
         let ref = null; try { ref = window.FS_DATA && window.FS_DATA[name]; } catch (e) { /* */ }
@@ -654,6 +698,7 @@
           quiet(name);
         } else { bad++; delete WEBH[name]; }
       }
+      seenSave(remote);
       const cf = remote.codeFiles || {}, bf = webBase.codeFiles || {};
       const changed = Object.keys(cf).filter((p) => CODE_OK.test(p) && cf[p] !== bf[p]);
       if (changed.length && codeWait !== "web") {
@@ -690,7 +735,8 @@
         return false;
       }
       codeWait = "";
-      location.reload();
+      const q = new URLSearchParams(location.search); q.set("fsv", Date.now().toString(36));
+      location.replace(location.pathname + "?" + q + location.hash);
       return true;
     }
     // kalimi te një faqe tjetër: nëse kodi i ri pret, faqja e re hapet me të (vetëm kur faqja nis nga lart)
@@ -753,7 +799,7 @@
         else {
           for (const name of Object.keys(remote.data)) {
             const m = remote.data[name];
-            if (SKIP.test(name) || !/^[A-Za-z0-9_-]+$/.test(name) || !m || typeof m.h !== "string" || !HEX.test(m.h)) continue;
+            if (SKIP.test(name) || !NAME.test(name) || !m || typeof m.h !== "string" || !HEX.test(m.h)) continue;
             const bh = bundled && bundled.data && bundled.data[name] && bundled.data[name].h;
             const have = OVH[name] || bh;
             if (!have || have === m.h) continue;                       // pa kopje referuese ose e njëjta: s'ka çfarë të merret
@@ -783,6 +829,10 @@
       return true;
     }
     function boot() {
+      if (/[?&]fsv=/.test(location.search)) try {   // shenja e rifreskimit hiqet nga adresa
+        const q = new URLSearchParams(location.search); q.delete("fsv");
+        history.replaceState(history.state, "", location.pathname + (q.size || String(q) ? "?" + q : "") + location.hash);
+      } catch (e) { /* */ }
       // sinjali «gati»: pa të, Java kthen versionin e ri të kodit te i mëparshmi
       let told = false;
       const tellReady = async () => {
@@ -846,7 +896,7 @@
       catch (e) { return false; }
     };
     const saw = (name) => { SEEN[name] = location.hash; };
-    return { ready, use, get, saw, boot, bootstrapDated, check, pulse, navApply, applyCode, codeWaiting: () => codeWait, setSource, source: () => branch, status, pendingCode, get BASE() { return baseUrl(); } };
+    return { ready, use, get, saw, boot, fetchNew, bootstrapDated, check, pulse, navApply, applyCode, codeWaiting: () => codeWait, setSource, source: () => branch, status, pendingCode, get BASE() { return baseUrl(); } };
   })();
   window.FSOta = OTD;
   const OTA_SCROLL = "fs.ota.scroll";
@@ -978,7 +1028,12 @@
       const s = document.createElement("script");
       s.src = `data/${name}.js`;
       s.onload = () => { data[name] = admLayer(name, window.FS_DATA[name] || null); resolve(data[name]); };
-      s.onerror = () => { data[name] = null; resolve(null); };
+      s.onerror = async () => {
+        s.remove();
+        if (await OTD.fetchNew(name).catch(() => false) && window.FS_DATA[name]) { data[name] = admLayer(name, window.FS_DATA[name]); return resolve(data[name]); }
+        data[name] = null; resolve(null);
+        setTimeout(() => { if (data[name] === null) { delete data[name]; delete loading[name]; } }, 15000);   // rrjeti ra për një çast: provohet sërish
+      };
       document.head.appendChild(s);
     }));
     return loading[name];
@@ -4344,7 +4399,7 @@ function pickPhoto(it) {
           Vargjet.segs(r, w === "ungjilli").forEach((sg) => {
             const b = ReadAloud.audioId(sg.code);
             if (b) out.push({ b, code: sg.code, parts: sg.parts, label, sel: here ? `.lx-read[data-k="${k}"]` : "",
-              vsel: here ? (c, v) => `.lx-read[data-k="${k}"] .verse[data-cv="${sg.code}:${c}:${v}"]` : null });
+              vsel: here ? (c, v) => `.lx-read[data-k="${k}"] [data-cv="${sg.code}:${c}:${v}"]` : null });
           });
         });
       } else if (api && api.verses.length && !(w === "ungjilli" && decemberTypikonDay(new Date()))) {
@@ -4629,6 +4684,17 @@ function pickPhoto(it) {
   function prokLine(label, text) {
     return `<p class="prok-v"><b>${esc(label)}:</b> ${esc(text)}</p>`;
   }
+  // «Tingulli Rëndë (Psalmi 63)» → tingulli si te himnet («Ting. i Rëndë»), poshtë tij «Psalmi 63»
+  function prokTone(meta) {
+    const m = /^[.\s]*Ting(?:ulli|\.)\s*(Tërth(?:\.|or)\s*)?(?:i\s+)?(Rëndë|I{1,3}|IV)(?!\p{L})\s*(.*)$/iu.exec(String(meta || "").trim());
+    if (!m) return null;
+    const ps = m[3].replace(/^\((.*)\)$/, "$1").replace(/^[·,.\s]+/, "").trim();
+    return [/^r/i.test(m[2]) ? "Ting. i Rëndë" : `Ting. ${m[1] ? "Tërth. " : ""}${m[2].toUpperCase()}`, ps];
+  }
+  function prokMeta(meta) {
+    const t = prokTone(meta);
+    return t ? `<p class="prok-n prok-ton">${esc(t[0])}</p>${t[1] ? `<p class="prok-n prok-ps">${esc(t[1])}</p>` : ""}` : `<p class="prok-n">${esc(meta)}</p>`;
+  }
   function prokHtml(pre) {
     if (!pre || !pre.length) return "";
     let L = pre.map((x) => String(x || "").trim()).filter(Boolean), notes = [], head = "";
@@ -4641,17 +4707,32 @@ function pickPhoto(it) {
     txt = txt.replace(/\s*\bVarg(?:u)?\s*:\s*/g, "\n");
     let seg = txt.split("\n").map((x) => x.trim()).filter(Boolean);
     if (seg.length === 1) { const m = /^(.+?[.!?])\s+(\p{Lu}.*)$/u.exec(seg[0]); if (m) seg = [m[1], m[2]]; }
-    const meta = head.replace(/^Par(?:a|ë)vargu?\s*:?[\s·]*/iu, "").trim();
+    const meta = head.replace(/^Par(?:a|ë)vargu?\s*:?[\s·.]*/iu, "").trim();
     return `<div class="prokimen">${notes.map((n) => `<p class="prok-n">${esc(n)}</p>`).join("")}`
-      + (meta ? `<p class="prok-n">${esc(meta)}</p>` : "")
+      + (meta ? prokMeta(meta) : "")
       + (seg.length ? prokLine("Paravargu", seg[0]) : "")
       + seg.slice(1).map((v) => prokLine("Vargu", v)).join("") + `</div>`;
   }
+  // faqja «Paravargjet e Apostullit»: çdo tingull me paravargun dhe vargjet e veta
+  function prokGroups(v) {
+    let note = "";
+    const G = [];
+    v.forEach((l, i) => {
+      if (!i) l = l.replace(/^\((N[^)]*)\)\s*/, (_, n) => { note = n; return ""; });
+      if (/^Paravarg/i.test(l) || !G.length) G.push([l]); else G[G.length - 1].push(l);
+    });
+    return (note ? `<p class="bible-note">${esc(note)}.</p>` : "") + G.map(prokHtml).join("");
+  }
   // «Nga Letra … 4:9-16» → «Nga Letra … këndimi» dhe poshtë saj referenca e vargjeve
   function ngaHtml(ref, cls) {
-    const m = /^(Nga\s.+?)\s+(\d+\s*:\s*\d.*)$/.exec(String(ref || "").trim());
-    if (!m) return `<p class="${cls}">${esc(ref)}</p>`;
-    return `<p class="${cls} nga-ref">${esc(m[1])} këndimi<span class="nga-vv">${esc(m[2])}</span></p>`;
+    const t = String(ref || "").trim(), m = /^((?:Nga|Sipas)\s.+?)\s+(\d+\s*(?::\s*\d|-).*)$/.exec(t);
+    if (!m) return `<p class="${cls}${/^(?:Nga|Sipas)\s/.test(t) ? " nga-ref" : ""}">${esc(ref)}</p>`;
+    return `<p class="${cls} nga-ref">${esc(m[1])}${/^Nga/.test(m[1]) ? " këndimi" : ""}<span class="nga-vv">${esc(m[2])}</span></p>`;
+  }
+  // një lexim = një pasazh i vazhdueshëm, pa numra vargjesh; vargjet janë <span>, që zëri dhe prekja t'i gjejnë
+  function passageHtml(vs, code) {
+    const cv = (x) => { const b = x.code || code; return b ? `${b}:${x.c}:${x.v}` : ""; };
+    return `<p class="verse lx-one"${vs.every(cv) ? ` data-el-cv="${vs.map(cv).join(",")}"` : ""} tabindex="0" role="button">${vs.map((x) => `<span class="lx-v" data-o="${x.o}" data-cv="${x.code ? x.code + ":" : ""}${x.c}:${x.v}">${esc(x.t)}</span>`).join(" ")}</p>`;
   }
   // Kur teksti i gjetur nuk është ai i referencës së Tipikosë (ose mungon), vendoset teksti i KOASh varg pas vargu,
   // që të përputhet me zërin; kur përputhet, mbetet teksti i Ungjillorit.
@@ -4673,11 +4754,14 @@ function pickPhoto(it) {
       const div = document.createElement("div");
       div.className = "verses lx-off";
       div.lang = "sq";
-      div.innerHTML = vs.map((x, i) => `${multi && (i === 0 || vs[i - 1].code !== x.code) ? `<p class="lx-book">${esc(book(x.code))}</p>` : ""}<p class="verse" data-o="${i}" data-cv="${x.code}:${x.c}:${x.v}" data-el-cv="${x.code}:${x.c}:${x.v}" tabindex="0" role="button"><sup>${x.v}</sup>${esc(x.t)}</p>`).join("");
+      const groupsOf = [];
+      vs.forEach((x, o) => { const g = groupsOf[groupsOf.length - 1]; const y = { ...x, o }; if (g && g[0].code === x.code) g.push(y); else groupsOf.push([y]); });
+      div.innerHTML = groupsOf.map((g) => (multi ? `<p class="lx-book">${esc(book(g[0].code))}</p>` : "") + passageHtml(g)).join("");
       box.replaceWith(div);
-      $$(".verse[data-o]", div).forEach((el) => el.addEventListener("click", (e) => {
+      const firstOf = groupsOf.map((g) => g[0].o);
+      $$(".lx-one", div).forEach((el, gi) => el.addEventListener("click", (e) => {
         e.stopPropagation();
-        const x = vs[+el.dataset.o];
+        const s = e.target.closest(".lx-v"), x = vs[s ? +s.dataset.o : firstOf[gi]];
         VerseSheet.open({ kind, id: `dita:${which}:${x.code}:${x.c}:${x.v}`, text: x.t, ref: `${book(x.code)} ${x.c}:${x.v}`, link: `#/dita/${which}` }, el);
       }));
     }
@@ -4779,12 +4863,12 @@ function pickPhoto(it) {
           <p class="super ref-exact">${esc(r.ref)}</p>
           ${prokHtml(r.pre)}
           ${r.item ? `${ngaHtml(r.item.ref, "lx-src")}
-          <div class="verses" lang="sq"><div class="verse para para-all" data-k="${k}" tabindex="0" role="button">${(r.verifiedTipikon ? [r.item.v.join(" ")] : r.item.v).map((x) => `<p class="vp">${esc(x)}</p>`).join("")}</div></div>`
-          : !r.matins && k === list.findIndex((x) => !x.matins) && api && api.verses.length ? `<div class="verses" lang="sq">${api.verses.map((v, i) => `<p class="verse" data-api="${i}" data-cv="${v.c}:${v.v}" tabindex="0" role="button"><sup>${v.v}</sup>${esc(v.t)}</p>`).join("")}</div>`
+          <div class="verses" lang="sq"><div class="verse para para-all" data-k="${k}" tabindex="0" role="button"><p class="vp">${esc(r.item.v.join(" "))}</p></div></div>`
+          : !r.matins && k === list.findIndex((x) => !x.matins) && api && api.verses.length ? `<div class="verses" lang="sq">${passageHtml(api.verses.map((v, o) => ({ ...v, code: "", o })), ntCode(api.book, which !== "apostulli")).replace('class="verse ', 'data-api="1" class="verse ')}</div>`
           : `<p class="bible-note">Teksti i këtij leximi lexohet në kishë sipas referencës së mësipërme.</p>`}
         </section>`).join("")}</article>`;
-      $$(".verse", mainPane).forEach((el) => el.addEventListener("click", () => {
-        if (el.dataset.api != null) { const v = api.verses[+el.dataset.api]; return VerseSheet.open({ kind, id: `dita:${which}:${v.c}:${v.v}`, text: v.t, ref: `${api.book} ${v.c}:${v.v}`, link: `#/dita/${which}` }, el); }
+      $$(".verse", mainPane).forEach((el) => el.addEventListener("click", (e) => {
+        if (el.dataset.api != null) { const s = e.target.closest(".lx-v"), v = api.verses[s ? +s.dataset.o : 0]; return VerseSheet.open({ kind, id: `dita:${which}:${v.c}:${v.v}`, text: v.t, ref: `${api.book} ${v.c}:${v.v}`, link: `#/dita/${which}` }, el); }
         // pasazhi është një i tërë: prekja, pëlqimi dhe ndarja marrin gjithë leximin, jo një copë të tij
         const r = list[+el.dataset.k];
         VerseSheet.open({ kind, id: `tip:${which}:${dkey(new Date())}:${el.dataset.k}`, text: r.item.v.join(" "), ref: r.ref, link: `#/dita/${which}` }, el);
@@ -4806,9 +4890,9 @@ function pickPhoto(it) {
       const disp = Today.niceDisplay(rd);
       mainPane.innerHTML = `<header class="page-head"><a class="back-btn" href="#/lexo" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${esc(t.date || "")}</h2></header>
         <article class="reader"><h2 class="reading-title">${label}</h2><p class="super ref-exact">${esc(disp)}</p>
-        <div class="verses" lang="sq">${rd.verses.map((v, i) => `<p class="verse" data-i="${i}" data-cv="${v.c}:${v.v}"${ntCode(rd.book, which !== "apostulli") ? ` data-el-cv="${ntCode(rd.book, which !== "apostulli")}:${v.c}:${v.v}"` : ""} tabindex="0" role="button"><sup>${v.v}</sup>${esc(v.t)}</p>`).join("")}</div></article>`;
-      $$(".verse", mainPane).forEach((el) => el.addEventListener("click", () => {
-        const v = rd.verses[+el.dataset.i];
+        <div class="verses" lang="sq">${passageHtml(rd.verses.map((v, o) => ({ ...v, code: "", o })), ntCode(rd.book, which !== "apostulli"))}</div></article>`;
+      $$(".verse", mainPane).forEach((el) => el.addEventListener("click", (e) => {
+        const s = e.target.closest(".lx-v"), v = rd.verses[s ? +s.dataset.o : 0];
         VerseSheet.open({ kind: which === "apostulli" ? "apostulli" : "ungjilli", id: `dita:${which}:${v.c}:${v.v}`, text: v.t, ref: `${rd.book} ${v.c}:${v.v}`, link: `#/dita/${which}` }, el);
       }));
     }
@@ -16912,7 +16996,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const pts = txt.split(/\s*Varg\s*:\s*/).map((x) => x.trim()).filter(Boolean);
     if (!pts.length) return B;
     const P = pts[0], pH = `<p class="verse para prok-p">${esc(P)}</p>`;
-    const html = (tone ? `<p class="prok-n">${esc(tone.replace(/\bTërt\.(?=\s)/g, "Tërth."))}</p>` : "")
+    const html = (tone ? prokMeta(tone.replace(/\bTërt\.(?=\s)/g, "Tërth.")) : "")
       + prokLine("Paravargu", P) + pts.slice(1).map((v) => prokLine("Vargu", v) + pH).join("");
     B.splice(a, e - a, { t: "html", html });
     return B;
@@ -17268,12 +17352,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     return svcFix(doxOnce(segs.map((x) => (typeof x === "string" ? x : blocksHtml("sherbesa", x, { priest: true }))).join("")));
   }
   // vargjet në paragrafë të shkurtër (2–4 vargje, gjithmonë në fund fjalie)
-  function vsParas(vs) {
-    const out = []; let L = [], n = 0;
-    vs.forEach((v, i) => { L.push(v); n += v.t.length; if ((n > 190 && /[.!?»”"’)]\s*$/.test(v.t)) || L.length > 4 || (vs[i + 1] && vs[i + 1].code !== v.code)) { out.push(L); L = []; n = 0; } });
-    if (L.length) { if (out.length && n < 70 && out[out.length - 1][0].code === L[0].code) out[out.length - 1].push(...L); else out.push(L); }
-    return out;
-  }
+  // një pasazh për çdo libër, pa numra vargjesh
+  const vsParas = (vs) => vs.reduce((o, v) => { const L = o[o.length - 1]; if (L && L[0].code === v.code) L.push(v); else o.push([v]); return o; }, []);
   // ---------- Liturgjia e ditës: leximet + pjesët që cakton Tipikoja + teksti i plotë i Liturgjisë ----------
   async function liturgyHtml(d, TD) {
     const K = await load("kendi_lutjes"), L = (K && K.items) || [];
@@ -17301,8 +17381,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         } catch (e) { /* pa internet */ }
       }
       const own = r.item && r.item.v && r.item.v.length && (!vs || !vs.length || Vargjet.same(r.item.v.join(" "), vs));
-      const body = own ? (r.verifiedTipikon ? [r.item.v.join(" ")] : r.item.v).map((v) => `<p class="okto-p">${esc(v)}</p>`).join("")
-        : vs && vs.length ? vsParas(vs).map((L) => `<p class="okto-p"${L.every((v) => v.code) ? ` data-el-cv="${L.map((v) => `${v.code}:${v.c}:${v.v}`).join(",")}"` : ""}>${L.map((v) => `<sup>${v.v}</sup>${esc(v.t)}`).join(" ")}</p>`).join("") : "";
+      const body = own ? `<p class="okto-p">${esc(r.item.v.join(" "))}</p>`
+        : vs && vs.length ? vsParas(vs).map((L) => `<p class="okto-p"${L.every((v) => v.code) ? ` data-el-cv="${L.map((v) => `${v.code}:${v.c}:${v.v}`).join(",")}"` : ""}>${L.map((v) => esc(v.t)).join(" ")}</p>`).join("") : "";
       rCards.push([g, `<details class="okto lit-read" open><summary>${icon(ic)} ${esc(w)} ${esc(r.desc || "")} <small>${esc(r.ref)}</small></summary>
         ${prokHtml(r.pre)}${body.replace(/(<p class="okto-p"[^>]*>)/, '$1<span class="spk">' + (g ? "Dhjaku" : "Lexuesi") + ':</span> ')}</details>`]);
     }
@@ -18235,8 +18315,121 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const letter = first[1].normalize("NFD").replace(/^./u, (ch) => ch.toUpperCase()).normalize("NFC");
     return escO(text.slice(0, i)) + '<span class="sd-initial">' + escO(letter) + '</span>' + escO(text.slice(first[0].length));
   }
-  const sdElPair = (p) => p.dataset.sdGreek ? { el: p.dataset.sdGreek } : sdElGrOf.get(p) || (sdElMap && sdElWide(sdElMap[p.dataset.elK || sdElKey(sdElText(p))], sdElMap, p));
+  const sdElPair = (p) => p.dataset.sdGreek ? { el: p.dataset.sdGreek } : sdElLect(p) || sdElGrOf.get(p) || (sdElMap && sdElWide(sdElMap[p.dataset.elK || sdElKey(sdElText(p))], sdElMap, p));
   const sdElRepeat = p => /^\d+$/.test(p.dataset.sdRepeat || "") ? ` <em class="sd-note sd-repeat">(${escO(p.dataset.sdRepeat)} φορές)</em>` : "";
+  // Paravargjet e Apostullit greqisht (rreshtat e psalmeve si te Apostulli grek), titulli i leximit («Nga Letra…», «Sipas…») dhe tingulli
+  const SD_EL_PROK = [
+    [/^ti( o)? zor?t do te na ruash/, "Σύ, Κύριε, φυλάξαις ἡμᾶς καὶ διατηρήσαις ἡμᾶς."],
+    [/^shpetome o/, "Σῶσόν με, Κύριε, ὅτι ἐκλέλοιπεν ὅσιος."],
+    [/^shpirtrat e/, "Αἱ ψυχαὶ αὐτῶν ἐν ἀγαθοῖς αὐλισθήσονται."],
+    [/^tek t[iy] kam/, "Πρὸς σέ, Κύριε, κεκράξομαι, ὁ Θεός μου."],
+    [/^o zot shpeto/, "Σῶσον, Κύριε, τὸν λαόν σου καὶ εὐλόγησον τὴν κληρονομίαν σου."],
+    [/^gezohuni .*ngazellohuni/, "Εὐφράνθητε ἐπὶ Κύριον καὶ ἀγαλλιᾶσθε, δίκαιοι."],
+    [/^lum kujt/, "Μακάριοι ὧν ἀφέθησαν αἱ ἀνομίαι."],
+    [/^do ta kujtoj/, "Μνησθήσομαι τοῦ ὀνόματός σου ἐν πάσῃ γενεᾷ καὶ γενεᾷ."],
+    [/^degjo (o )?bije.*vesh/, "Ἄκουσον, θύγατερ, καὶ ἴδε, καὶ κλῖνον τὸ οὖς σου."],
+    [/^degjo (o )?bije/, "Ἄκουσον, θύγατερ, καὶ ἴδε."],
+    [/^kjo eshte dita/, "Αὕτη ἡ ἡμέρα, ἣν ἐποίησεν ὁ Κύριος· ἀγαλλιασώμεθα καὶ εὐφρανθῶμεν ἐν αὐτῇ."],
+    [/^lavderoni zotin se eshte i mire se/, "Ἐξομολογεῖσθε τῷ Κυρίῳ, ὅτι ἀγαθός, ὅτι εἰς τὸν αἰῶνα τὸ ἔλεος αὐτοῦ."],
+    [/^te drejtet do/, "Καυχήσονται ὅσιοι ἐν δόξῃ."],
+    [/^lavderimet e perendise/, "Αἱ ὑψώσεις τοῦ Θεοῦ ἐν τῷ λάρυγγι αὐτῶν."],
+    [/^kendojini zotit/, "ᾌσατε τῷ Κυρίῳ ᾆσμα καινόν."],
+    [/^(zeri i tyre|fama e tij)/, "Εἰς πᾶσαν τὴν γῆν ἐξῆλθεν ὁ φθόγγος αὐτῶν."],
+    [/^qiejt/, "Οἱ οὐρανοὶ διηγοῦνται δόξαν Θεοῦ."],
+    [/^psalini? perendise/, "Ψάλατε τῷ Θεῷ ἡμῶν, ψάλατε."],
+    [/^duart/, "Πάντα τὰ ἔθνη, κροτήσατε χεῖρας."],
+    [/^degjo zerin/, "Εἰσάκουσον, ὁ Θεός, τῆς φωνῆς μου."],
+    [/^gjithe dheu/, "Πᾶσα ἡ γῆ προσκυνησάτωσάν σοι καὶ ψαλάτωσάν σοι."],
+    [/^brohorit/, "Ἀλαλάξατε τῷ Κυρίῳ, πᾶσα ἡ γῆ."],
+    [/^i (friksh|mrekull)/, "Θαυμαστὸς ὁ Θεὸς ἐν τοῖς ἁγίοις αὐτοῦ."],
+    [/^bekoni perendine/, "Ἐν ἐκκλησίαις εὐλογεῖτε τὸν Θεόν."],
+    [/^(th\w+ urat|beni lutje)/, "Εὔξασθε καὶ ἀπόδοτε Κυρίῳ τῷ Θεῷ ἡμῶν."],
+    [/^perendia eshte i njohur.*izrael/, "Γνωστὸς ἐν τῇ Ἰουδαίᾳ ὁ Θεός, ἐν τῷ Ἰσραὴλ μέγα τὸ ὄνομα αὐτοῦ."],
+    [/^perendia eshte i njohur/, "Γνωστὸς ἐν τῇ Ἰουδαίᾳ ὁ Θεός."],
+    [/^ti je prift/, "Σὺ ἱερεὺς εἰς τὸν αἰῶνα κατὰ τὴν τάξιν Μελχισεδέκ."],
+    [/^zoti i tha zotit/, "Εἶπεν ὁ Κύριος τῷ Κυρίῳ μου· Κάθου ἐκ δεξιῶν μου."],
+    [/^(u befte|le te jete) o zot/, "Γένοιτο, Κύριε, τὸ ἔλεός σου ἐφ’ ἡμᾶς."],
+    [/^(gezohuni|ngazellohuni) \w+ zotin/, "Ἀγαλλιᾶσθε, δίκαιοι, ἐν Κυρίῳ."],
+    [/^goja ime/, "Τὸ στόμα μου λαλήσει σοφίαν."],
+    [/^degjoni keto/, "Ἀκούσατε ταῦτα, πάντα τὰ ἔθνη."],
+    [/^kujto permbledhjen/, "Μνήσθητι τῆς συναγωγῆς σου, ἧς ἐκτήσω ἀπ’ ἀρχῆς."],
+    [/^edhe perendia mbreti yne/, "Ὁ δὲ Θεὸς βασιλεὺς ἡμῶν πρὸ αἰώνων εἰργάσατο σωτηρίαν ἐν μέσῳ τῆς γῆς."],
+    [/^(fuqia ime|zoti eshte fuqia)/, "Ἰσχύς μου καὶ ὕμνησίς μου ὁ Κύριος."],
+    [/^zoti me (mundoi|denoi)/, "Παιδεύων ἐπαίδευσέ με ὁ Κύριος."],
+    [/^i bekuar eshte ai/, "Εὐλογημένος ὁ ἐρχόμενος ἐν ὀνόματι Κυρίου."],
+    [/^i madh eshte zoti/, "Μέγας ὁ Κύριος ἡμῶν, καὶ μεγάλη ἡ ἰσχὺς αὐτοῦ."],
+    [/^prej fjales/, "Τῷ λόγῳ τοῦ Κυρίου οἱ οὐρανοὶ ἐστερεώθησαν."],
+    [/^zoti eshte drita ime dhe shpetimi/, "Κύριος φωτισμός μου καὶ σωτήρ μου."],
+    [/^zoti eshte drita ime/, "Κύριος φωτισμός μου καὶ σωτήρ μου."],
+    [/^zoti eshte mbrojtes.*nga kush/, "Κύριος ὑπερασπιστὴς τῆς ζωῆς μου· ἀπὸ τίνος δειλιάσω;"],
+    [/^zoti eshte mbrojtes/, "Κύριος ὑπερασπιστὴς τῆς ζωῆς μου."],
+    [/^(shpirti im madheron|madhero zotin)/, "Μεγαλύνει ἡ ψυχή μου τὸν Κύριον, καὶ ἠγαλλίασε τὸ πνεῦμά μου ἐπὶ τῷ Θεῷ τῷ Σωτῆρί μου."],
+    [/^se hodhi syte/, "Ὅτι ἐπέβλεψεν ἐπὶ τὴν ταπείνωσιν τῆς δούλης αὐτοῦ."],
+    [/^sa (te medha|madheshtore)/, "Ὡς ἐμεγαλύνθη τὰ ἔργα σου, Κύριε· πάντα ἐν σοφίᾳ ἐποίησας."],
+    [/^beko zotin o shpirti im o zot/, "Εὐλόγει, ἡ ψυχή μου, τὸν Κύριον. Κύριε ὁ Θεός μου, ἐμεγαλύνθης σφόδρα."],
+    [/^beko zotin/, "Εὐλόγει, ἡ ψυχή μου, τὸν Κύριον."],
+    [/^ai qe b\w+ engjejt/, "Ὁ ποιῶν τοὺς ἀγγέλους αὐτοῦ πνεύματα καὶ τοὺς λειτουργοὺς αὐτοῦ πυρὸς φλόγα."],
+    [/^zoti me? ?tha mua/, "Κύριος εἶπε πρός με· Υἱός μου εἶ σύ, ἐγὼ σήμερον γεγέννηκά σε."],
+    [/^kerko (prej|nga)/, "Αἴτησαι παρ’ ἐμοῦ, καὶ δώσω σοι ἔθνη τὴν κληρονομίαν σου."],
+    [/^gjithe dashuria/, "Τοῖς ἁγίοις τοῖς ἐν τῇ γῇ αὐτοῦ ἐθαυμάστωσεν ὁ Κύριος."],
+    [/^kish(a|im) /, "Προωρώμην τὸν Κύριον ἐνώπιόν μου διὰ παντός."],
+    [/^duke duruar/, "Ὑπομένων ὑπέμεινα τὸν Κύριον."],
+    [/^te shumta jane/, "Πολλαὶ αἱ θλίψεις τῶν δικαίων."],
+    [/^ne shtepine tende/, "Τῷ οἴκῳ σου πρέπει ἁγίασμα, Κύριε, εἰς μακρότητα ἡμερῶν."],
+    [/^zoti mbreteron eshte/, "Ὁ Κύριος ἐβασίλευσεν, εὐπρέπειαν ἐνεδύσατο."],
+    [/^zoti mb\w+ le te/, "Ὁ Κύριος ἐβασίλευσεν, ὀργιζέσθωσαν λαοί."],
+    [/^i bekuar je o zot/, "Εὐλογητὸς εἶ, Κύριε, ὁ Θεὸς τῶν Πατέρων ἡμῶν."],
+    [/^se (i |je i )?drejte/, "Ὅτι δίκαιος εἶ ἐπὶ πᾶσιν, οἷς ἐποίησας ἡμῖν."],
+    [/^lartesohu/, "Ὑψώθητι ἐπὶ τοὺς οὐρανούς, ὁ Θεός."],
+    [/^zemra ime/, "Ἑτοίμη ἡ καρδία μου, ὁ Θεός."],
+    [/^zoti (ka per t i dhene|do t i jape)/, "Κύριος ἰσχὺν τῷ λαῷ αὐτοῦ δώσει."],
+    [/^(jepini|sillini) zoti.*nder/, "Ἐνέγκατε τῷ Κυρίῳ, υἱοὶ Θεοῦ, ἐνέγκατε τῷ Κυρίῳ δόξαν καὶ τιμήν."],
+    [/^jepini zotit/, "Ἐνέγκατε τῷ Κυρίῳ, υἱοὶ Θεοῦ."],
+    [/^i drejti do.*degjo/, "Εὐφρανθήσεται δίκαιος ἐν Κυρίῳ. Εἰσάκουσον, ὁ Θεός, τῆς φωνῆς μου."],
+    [/^i drejti do/, "Εὐφρανθήσεται δίκαιος ἐν Κυρίῳ."],
+    [/^lutjet e mia/, "Τὰς εὐχάς μου τῷ Κυρίῳ ἀποδώσω ἐναντίον παντὸς τοῦ λαοῦ αὐτοῦ."],
+    [/^vdekja e te drejtit/, "Τίμιος ἐναντίον Κυρίου ὁ θάνατος τοῦ ὁσίου αὐτοῦ."],
+    [/^c shpagim/, "Τί ἀνταποδώσω τῷ Κυρίῳ περὶ πάντων, ὧν ἀνταπέδωκέ μοι;"],
+    [/^lartesoni zotin/, "Ὑψοῦτε Κύριον τὸν Θεὸν ἡμῶν."]
+  ];
+  const SD_EL_LETTERS = [[/veprat/, "Πράξεων τῶν Ἀποστόλων"], [/romak/, "Ἐκ τῆς πρὸς Ῥωμαίους Ἐπιστολῆς Παύλου"], [/korint/, "Ἐκ τῆς πρὸς Κορινθίους # Ἐπιστολῆς Παύλου"],
+    [/gala[tn]/, "Ἐκ τῆς πρὸς Γαλάτας Ἐπιστολῆς Παύλου"], [/efes/, "Ἐκ τῆς πρὸς Ἐφεσίους Ἐπιστολῆς Παύλου"], [/filipian/, "Ἐκ τῆς πρὸς Φιλιππησίους Ἐπιστολῆς Παύλου"],
+    [/kolos/, "Ἐκ τῆς πρὸς Κολοσσαεῖς Ἐπιστολῆς Παύλου"], [/thesal/, "Ἐκ τῆς πρὸς Θεσσαλονικεῖς # Ἐπιστολῆς Παύλου"], [/timoth/, "Ἐκ τῆς πρὸς Τιμόθεον # Ἐπιστολῆς Παύλου"],
+    [/titi/, "Ἐκ τῆς πρὸς Τίτον Ἐπιστολῆς Παύλου"], [/filimon/, "Ἐκ τῆς πρὸς Φιλήμονα Ἐπιστολῆς Παύλου"], [/hebre/, "Ἐκ τῆς πρὸς Ἑβραίους Ἐπιστολῆς Παύλου"],
+    [/jakov/, "Ἐκ τῆς Καθολικῆς Ἐπιστολῆς Ἰακώβου"], [/petr|pjetr/, "Ἐκ τῆς Καθολικῆς # Ἐπιστολῆς Πέτρου"], [/katholike .*joan/, "Ἐκ τῆς Καθολικῆς # Ἐπιστολῆς Ἰωάννου"], [/judh/, "Ἐκ τῆς Καθολικῆς Ἐπιστολῆς Ἰούδα"],
+    [/sipas joan/, "Ἐκ τοῦ κατὰ Ἰωάννην Ἁγίου Εὐαγγελίου"], [/sipas matth/, "Ἐκ τοῦ κατὰ Ματθαῖον Ἁγίου Εὐαγγελίου"], [/sipas lluk/, "Ἐκ τοῦ κατὰ Λουκᾶν Ἁγίου Εὐαγγελίου"], [/sipas mark/, "Ἐκ τοῦ κατὰ Μᾶρκον Ἁγίου Εὐαγγελίου"]];
+  const sdElPlain = (s) => String(s).normalize("NFD").replace(/\p{M}+/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  function sdElToneGr(t) {
+    const m = prokTone(t); if (!m || m[1]) return "";
+    return sdElHeading(m[0]).replace(/[ΑΒΓΔ]΄/, (x) => x.toLowerCase());
+  }
+  function sdElPsalmGr(t) {
+    const r = String(t).replace(/Himni i Tre Djemve/i, "ᾨδὴ τῶν Τριῶν Παίδων").replace(/Oda e Perëndilindëses/i, "ᾨδὴ τῆς Θεοτόκου").replace(/Psalmi/g, "Ψαλμὸς").replace(/Dan\./, "Δαν.").replace(/Luk(?:ai|\.)?/, "Λουκ.").trim();
+    return /[A-Za-zËÇëç]/.test(r) ? "" : r;
+  }
+  function sdElLect(p) {
+    const cl = p.classList, src = () => { const o = sdElOrig.get(p); if (o == null) return p.cloneNode(true); const c = document.createElement("p"); c.innerHTML = o; return c; };
+    if (cl.contains("prok-v")) {
+      const c = src(), b = c.querySelector("b"), pv = b && /^Para/i.test(b.textContent); if (b) b.remove();
+      const t = sdElPlain(c.textContent), box = p.closest(".prokimen"), n = box && (box.querySelector(".prok-ps") || box.querySelector(".prok-n"));
+      let g = (SD_EL_PROK.find((x) => x[0].test(t)) || [])[1];
+      if (!g && /^lavderoni zotin se eshte i mire/.test(t)) g = /134|135/.test(n && !n.classList.contains("sd-el-isgr") ? n.textContent : "") || !n || /ΡΛΔ|134/.test(n.textContent) ? "Αἰνεῖτε τὸν Κύριον, ὅτι ἀγαθὸς Κύριος." : "Ἐξομολογεῖσθε τῷ Κυρίῳ, ὅτι ἀγαθός.";
+      return g ? { el: (pv ? "Προκείμενον: " : "Στίχος: ") + g, html: `<b>${pv ? "Προκείμενον" : "Στίχος"}:</b> ${escO(g)}` } : null;
+    }
+    if (cl.contains("prok-n")) {
+      const t = src().textContent.trim(), g = sdElToneGr(t) || sdElPsalmGr(t);
+      return g ? { el: g } : null;
+    }
+    if (cl.contains("nga-ref")) {
+      const c = src(), v = c.querySelector(".nga-vv"), vv = v ? v.textContent : ""; if (v) v.remove();
+      const t = sdElPlain(c.textContent), g = (SD_EL_LETTERS.find((x) => x[0].test(t)) || [])[1]; if (!g) return null;
+      const n = /\btrete/.test(t) ? "Γ΄" : /\bdyte/.test(t) ? "Β΄" : /\bpare/.test(t) ? "Α΄" : "";
+      const h = g.replace(/ ?#/, n ? " " + n : "") + " τὸ Ἀνάγνωσμα";
+      return { el: h + (vv ? " " + vv : ""), html: escO(h) + (vv ? `<span class="nga-vv">${escO(vv)}</span>` : "") };
+    }
+    if (cl.contains("ref-exact")) { const g = sdElHeading(src().textContent.trim()); return g ? { el: g } : null; }
+    return null;
+  }
   function sdElShow(p, el, anim) {
     const gr = el ? sdElPair(p) : null;
     if (el && !(gr && typeof gr.el === "string")) return;
@@ -18265,8 +18458,8 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       if (!sdElOrig.has(p)) sdElOrig.set(p, p.innerHTML);
       const orig = sdElOrig.get(p);
       const roles = sdElRoles(p);
-      // tekst i gjatë (Ungjill, Apostull, Profeci, kanon): fjali përbri fjalie (gr.r = [[greqisht, shqip], …])
-      p.innerHTML = gr.r && !roles && !p.dataset.sdRepeat ? gr.r.map(([g, s]) => `<span class="sd-el-pc sd-el-pgr" lang="el">${escO(g)}</span><span class="sd-el-pc sd-el-psq" lang="sq">${escO(s)}</span>`).join("") : `<span class="sd-el-pc sd-el-pgr" lang="el">${roles ? roles + " " : ""}${gr.html || sdElHymnText(p, gr.el)}${sdElRepeat(p)}</span><span class="sd-el-pc sd-el-psq" lang="sq">${orig}</span>`;
+      // edhe leximi i gjatë (Apostulli, Ungjilli, Profecia) është një pasazh i vetëm: greqishtja majtas, shqipja djathtas, pa copa (autori, 22.12.2026)
+      p.innerHTML = `<span class="sd-el-pc sd-el-pgr" lang="el">${roles ? roles + " " : ""}${gr.html || sdElHymnText(p, gr.el)}${sdElRepeat(p)}</span><span class="sd-el-pc sd-el-psq" lang="sq">${orig}</span>`;
       p.classList.add("sd-el-par");
     } else if (p.classList.contains("sd-el-par")) {
       if (sdElOrig.has(p)) { p.innerHTML = sdElOrig.get(p); sdElOrig.delete(p); }
@@ -18686,7 +18879,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     sheet.querySelectorAll(SD_EL_UNITS).forEach((p) => {
       if (p.closest(".sd-head, .sd-el-seg, .art-src, .svc-nt") || p.matches(".rub, .blk-rubric") || sdElHeadOrig.has(p)) { p.dataset.elK = "-"; return; }
       if (!p.dataset.elK) p.dataset.elK = sdElKey(sdElText(p));
-      const gr = p.dataset.sdGreek ? { el: p.dataset.sdGreek } : sdElCv(p) || sdElWide(map[p.dataset.elK], map, p);
+      const gr = p.dataset.sdGreek ? { el: p.dataset.sdGreek } : sdElLect(p) || sdElCv(p) || sdElWide(map[p.dataset.elK], map, p);
       if (!gr) return;
       sdElGrOf.set(p, gr);
       if (par) sdElPar(p, true);
@@ -18699,6 +18892,12 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     of: (p) => { const g = sdElPair(p); return g && typeof g.el === "string" ? g.el : ""; },
     heading: (p) => p.dataset.sdGreek || sdElHeading(p.textContent.trim()),
     refresh: () => sdElRefresh(),
+    // teksti shqip si në origjinal (pa çiftet në ekran), që PDF-ja të mos marrë dy herë të njëjtin rresht
+    plain: () => document.querySelectorAll(":is(.sd-sheet, .el-sheet)[data-el-done]").forEach((sh) => {
+      sdElTitles(sh, "0");
+      sh.querySelectorAll(".sd-el-par").forEach((p) => sdElPar(p, false));
+      sh.querySelectorAll(".sd-el-isgr").forEach((p) => sdElShow(p, false, false));
+    }),
     role: (t) => sdElRoleGr(t),
     key: (p) => sdElKey(sdElText(p)), text: (p) => sdElText(p),
   };
@@ -18765,7 +18964,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
           c.classList.toggle("who-c", sp && w === cur);
           cur = sp ? w : "";
         } else if (c.tagName === "DETAILS") { walk(c); cur = ""; }
-        else if (/^H[1-3]$/.test(c.tagName) || c.classList.contains("sd-kz-part")) { cur = ""; if (c.children.length && !/^H/.test(c.tagName)) { walk(c); cur = ""; } }
+        else if (/^H[1-3]$/.test(c.tagName) || c.tagName === "H4" && /^Trishenjti$|^Τρισάγιον$/.test(c.textContent.trim()) || c.classList.contains("sd-kz-part")) { cur = ""; if (c.children.length && !/^H/.test(c.tagName)) { walk(c); cur = ""; } }
         else if (c.tagName !== "SUMMARY" && c.children.length) walk(c);
       }
     };
@@ -19023,7 +19222,11 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     });
   }
   function datedReadingRefs(blocks) {
-    const out = blocks.slice();
+    // tingulli i paravargut dhe psalmi i tij: dy rreshta, si te himnet
+    const out = blocks.flatMap((b) => {
+      const t = b.kind === "tone" ? prokTone(b.text) : null;
+      return t && t[1] && sdElPsalmGr(t[1]) ? [{ ...b, text: t[0], el: sdElToneGr(t[0]) }, { ...b, text: t[1], el: sdElPsalmGr(t[1]) }] : [b];
+    });
     const label = /^Ungjilli(?:\s|$)/iu;
     const ref = /^(?:Mattheu|Marku|Llukai|Joani|Mt\.|Mk\.|Ll\.|Jn\.)\s*\d+[:.]\d+/u;
     for (let i = 0; i < out.length; i++) {
@@ -19514,9 +19717,9 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
         }
       }
       const role = typeof b.role === "string" && !(sionVerse(b.text) && /^Vargu$/iu.test(b.role)) ? `<strong class="sd-role">${escO(b.role)}:</strong> ` : "";
-      const refs = Array.isArray(b.refs) ? b.refs.map((ref) => ` <em class="sd-note">(${escO(ref)})</em>`).join("") : "";
+      const refs = Array.isArray(b.refs) ? b.refs.filter((r) => !(/^\s*\S+\s+her[ëe]\s*$/iu.test(r) && /her[ëe]\s*\)\.?\s*$/iu.test(b.text))).map((ref) => ` <em class="sd-note">(${escO(ref)})</em>`).join("") : "";
       const num = Number.isInteger(b.ordinal) && b.ordinal > 0 ? `<span class="sd-role">${b.ordinal}.</span> ` : "";
-      return `<p class="sd-${b.kind}${b.pr ? " pr-" + b.pr : ""}${b.gap === true ? " sd-gap" : ""}${num ? " sd-poliel" : ""}"${gr}${repeat ? ` data-sd-repeat="${repeat}"` : ""}>${num}${role}${svcRefrainLine(t)}${refs}${repeat ? ` <em class="sd-note sd-repeat">(${repeat} herë)</em>` : ""}</p>`;
+      return `<p class="sd-${b.kind}${b.kind === "tone" && /^(?:Lexim|Këndim)i? (?:prej|nga)|^(?:Heb|Gal|Rom|Efes|Kol|Tit|Vep|Mt|Mk|Ll|Llk|Jn|[12] ?(?:Kor|Tim|Thes)|Hebrenjve|Galatianëve|Mattheu|Marku|Llukai|Joani)\S*\s*\d+[:.]\d|^\d+:\d+/iu.test(b.text || "") ? " sd-lexref" : ""}${b.pr ? " pr-" + b.pr : ""}${b.gap === true ? " sd-gap" : ""}${num ? " sd-poliel" : ""}"${gr}${repeat ? ` data-sd-repeat="${repeat}"` : ""}>${num}${role}${svcRefrainLine(t)}${refs}${repeat ? ` <em class="sd-note sd-repeat">(${repeat} herë)</em>` : ""}</p>`;
     };
     const html = datedFoldHtml(matins ? datedOdeNineOrder(datedKzPlan(blocks, kz, draw)) : blocks, (b) => (b.kind === "raw" ? b.html : draw(b)), matins);
     return `<section class="sd-sheet${exact ? " sd-decorated" : ""}" aria-label="${escO(doc.titulli)}">${startMark}
@@ -19714,7 +19917,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       </section>
       <div class="seg sun-seg">${(() => { const M = ["mbr", combinedNativity ? "Mbrëmësore + Liturgji" : vD.getDay() === 0 ? "Mbrëmësorja e Madhe" : "Mbrëmësorja"], N = ["men", "Mëngjesorja"], L = hasLit && !combinedNativity ? [["lit", "Liturgjia"]] : [];
           const O = supported.includes("oret") ? [["oret", "Orët"]] : [];
-          return daily ? [N, ...L, M, ...O, ["tip", "Tipikoja"]] : [M, N, ...L, ["tip", "Tipikoja"]]; })().map(([k, l]) => `<a class="seg-a" href="${R}${iso(sun)}/${k}" aria-checked="${tab === k}">${l}</a>`).join("")}</div>
+          return daily ? [N, ...O, ...L, M, ["tip", "Tipikoja"]] : [M, N, ...L, ["tip", "Tipikoja"]]; })().map(([k, l]) => `<a class="seg-a" href="${R}${iso(sun)}/${k}" aria-checked="${tab === k}">${l}</a>`).join("")}</div>
       ${datedServiceVariants(datedSet, routeKey, tab)}
       ${daily && !datedDoc ? `<div class="sd-dlrow">${svcDlBtn("")}</div>` : ""}
       <article class="reader sun-body"><div class="verses" lang="sq">${datedDoc ? datedServiceHtml(datedDoc, tab === "men", datedKz, datedSet.items) : tab === "tip" ? body : tab === "lit" ? await liturgyHtml(sun, tipDay(sun)) : daily && tab === "mbr" ? await (async () => {
@@ -22761,9 +22964,9 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       <header class="page-head"><a class="back-btn" href="#/${key}" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${esc(sec.title)}</h2></header>
       <article class="reader"><h2 class="reading-title">${esc(it.title)}</h2>${ref ? ngaHtml(ref, "super ref-exact") : ""}
         ${prokHtml(it.pre)}
-        <div class="verses" lang="sq">${it.v.map((v, i) => it.plain
+        ${key === "apostulli" && /^Paravarg/i.test(it.ref || "") ? prokGroups(it.v) : `<div class="verses" lang="sq">${it.v.map((v, i) => it.plain
           ? `<p class="verse para" data-i="${i}" tabindex="0" role="button">${esc(v)}</p>`
-          : `<p class="verse" data-i="${i}" tabindex="0" role="button"><sup>${i + 1}</sup>${esc(v)}</p>`).join("")}</div>
+          : `<p class="verse" data-i="${i}" tabindex="0" role="button"><sup>${i + 1}</sup>${esc(v)}</p>`).join("")}</div>`}
       </article>`;
     enter(mainPane);
     if (key === "ungjilli" || key === "apostulli") svcElMount($(".reader", mainPane), "kl-" + key);
@@ -22777,8 +22980,8 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       }, el);
     }));
     if (highlight != null) {
-      const el = $(`.verse[data-i="${highlight}"]`, mainPane);
-      if (el) { el.classList.add("focus"); markExcerpt(el, excerpt); setTimeout(() => ($(".hl", el) || el).scrollIntoView({ block: "center", behavior: fromFeed ? "auto" : "smooth" }), 60); }
+      const el = $(`.verse[data-i="${highlight}"]`, mainPane) || $(`.verse[data-i="${it.v.length - 1}"]`, mainPane);
+      if (el) { el.classList.add("focus"); markExcerpt(el, excerpt); setTimeout(() => ($(".hl", el) || el).scrollIntoView({ block: it.v.length > 1 || $(".hl", el) ? "center" : "start", behavior: fromFeed ? "auto" : "smooth" }), 60); }
     } else mainPane.scrollTop = 0;
   }
 

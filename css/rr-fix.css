@@ -310,3 +310,22 @@ html:root body p.jst.jst.jst { text-wrap: wrap; }
 }
 /* Folësi që vazhdon nuk emërtohet sërish */
 html:root body p.who-c :is(strong.sd-role, .spk, .who) { display: none; }
+/* shërbesat e ditës: skedat sipas gjatësisë së emrit, që asnjë emër të mos pritet */
+html:root .sun-seg.sun-seg { display: flex !important; }
+html:root .sun-seg.sun-seg .seg-a { flex: 1 1 auto; min-width: 0; font-size: clamp(11px, 3.2vw, 17px); padding-left: 5px; padding-right: 5px; }
+
+/* Leximet (Apostulli, Ungjilli): një pasazh i vetëm; «Nga Letra e Pavlit…» në madhësinë e paravargut e të vargut (autori, 22.12.2026) */
+html:root :is(.reader, .el-sheet, .okto) .nga-ref { font-size: calc(var(--read-size) - 1px); line-height: 1.4; font-weight: 600; text-align: center !important; text-align-last: center; margin: 14px 0 16px; }
+html:root .nga-ref .nga-vv { font-size: 1em; margin-top: 4px; }
+html:root .prokimen .prok-v { font-size: calc(var(--read-size) - 1px); }
+html:root .prokimen p.prok-n, html:root .prokimen p.prok-n:first-child { font-size: calc(var(--read-size) - 3px); color: var(--ink-2); }
+html:root .sd-sheet .sd-tone.sd-lexref { font-size: 1.12em; line-height: 1.4; margin: .15em 0 .3em; }
+html:root .lx-v.ra-now { background: color-mix(in srgb, var(--gold) 22%, transparent); border-radius: 6px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+html:root .el-sheet.sd-el-paron :is(.nga-ref, .prok-n, .ref-exact).sd-el-par > .sd-el-pc { text-align: center; text-align-last: center; }
+html:root .el-sheet.sd-el-paron :is(.vp, .verse.para).sd-el-par { display: grid !important; }
+/* titulli në dy kolona: fjala e gjatë greke nuk thyhet në fund */
+@media (max-width: 480px) { html:root .sd-sheet .sd-title.sd-el-title-par, html:root .el-sheet :is(h1, h2).sd-el-title-par { font-size: clamp(15px, 4.5vw, 20px); letter-spacing: 0; column-gap: .7rem; } html:root .sd-el-title-par > * { overflow-wrap: normal; hyphens: none; } }
+/* Tingulli i paravargut dhe psalmi: në qendër, të kuq, në dy rreshta — si te himnet (autori, 22.12.2026) */
+html:root .prokimen p.prok-n:is(.prok-ton, .prok-ps), html:root p.prok-n:is(.prok-ton, .prok-ps) { text-align: center !important; text-align-last: center; color: var(--sd-red, var(--accent)); font-style: italic; font-size: calc(var(--read-size) - 1px); line-height: 1.35; margin: 0; }
+html:root .prokimen p.prok-n.prok-ps { font-size: calc(var(--read-size) - 3px); margin-bottom: 8px; }
+html:root .prokimen p.prok-n:is(.prok-ton, .prok-ps) .sd-el-pc { color: inherit !important; }

@@ -379,13 +379,13 @@
     ["Mt. 1:1-25",10,12,"k934k9"],
     ["Mk. 9:42-10:1",2,88,"18m8o3i"],
     ["Mk. 10:2-12",2,89,"s7w8mf"],
-    ["Mk. 10:11-16",2,90,"19xccbq"],
+    ["Mk. 10:11-16",2,90,"1o8pc9i"],
     ["Lk. 2:1-20",10,14,"1lqgk4c"],
     ["Mt. 2:1-12",10,19,"s4jfof"],
     ["Mt. 12:15-21",10,24,"1kdy2e9"],
-    ["Mt. 2:13-23",10,16,"46d6n9"],
+    ["Mt. 2:13-23",10,16,"1x8qkvh"],
     ["Mk. 10:46-52",2,95,"1fm6qmb"],
-    ["Mt. 2:13-23",10,16,"46d6n9"],
+    ["Mt. 2:13-23",10,16,"1x8qkvh"],
     ["Mk. 11:22-26",2,97,"zzh0ym"],
     ["Mk. 11:27-33",2,98,"azmmw2"]
   ];
@@ -403,8 +403,8 @@
     let v = it.v;
     // Fundi Mt. 1:24–25 ruhet te Mëngjesorja e Lindjes në po këtë Ungjillor.
     if (d.getDate() === 20) {
-      const end = ug?.sections?.[10]?.items?.[18]?.v?.slice(-1);
-      if (!end?.length || gospelTextKey(end) !== "1060lpa") return null;
+      const all = ug?.sections?.[10]?.items?.[18]?.v?.join(" ") || "", at = all.lastIndexOf("Edhe Josifi, si u zgjua"), end = at < 0 ? [] : [all.slice(at)];
+      if (!end.length || gospelTextKey(end) !== "1060lpa") return null;
       v = v.concat(end);
     }
     const src = {LUK:"Sipas Llukait",MRK:"Sipas Markut",MAT:"Sipas Mattheut",JHN:"Sipas Joanit"};

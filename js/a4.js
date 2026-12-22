@@ -120,6 +120,7 @@
         if (cl.contains("rub") || cl.contains("chant-tone")) { add(isTone(s) ? "tone" : g === "var" ? "rubv" : "rubric", inl(c), g); continue; }
         if (cl.contains("prok-h")) { add("prokh", inl(c), g); continue; }
         if (cl.contains("prok-p")) { add("prok", inl(c), g); continue; }
+        if (cl.contains("prok-ton") || cl.contains("prok-ps")) { add("tone", inl(c), g); continue; }
         if (cl.contains("prok-v")) { add("prokv", inl(c), g); continue; }
         if (cl.contains("thv")) { add("verse", inl(c), g); continue; }
         if (cl.contains("lit-vv")) { add("verse", inl(c).replace(/^(Varg(?:u)?(?:\s+[IVXL]+)?\s*:)/, '<b class="vlab">$1</b>'), g); continue; }
@@ -327,7 +328,10 @@ sup { font-size: .62em; }
     const M = meta(), hymns = mode === "hymns";
     // «E plotë»: me kanonin (si shërbesa e plotë); «Vetëm himnet»: ajo që është zgjedhur në ekran (Kanoni / Zbritësoret)
     const kzOn = root.querySelector(".sd-kz-part[data-kz]:not([hidden])");
-    let B = collect(root, hymns ? (kzOn ? kzOn.dataset.kz : "zb") : "kanon", par);
+    if (window.FSEl && window.FSEl.plain) window.FSEl.plain();
+    let B;
+    try { B = collect(root, hymns ? (kzOn ? kzOn.dataset.kz : "zb") : "kanon", par); }
+    finally { if (window.FSEl) window.FSEl.refresh(); }
     let title = M.svc;
     const h1 = B.findIndex((b) => b.k === "h1");
     if (h1 >= 0 && h1 < 3) { title = plain(B[h1].h); B.splice(h1, 1); }

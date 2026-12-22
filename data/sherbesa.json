@@ -18,7 +18,7 @@
       },
       {
        "t": "role",
-       "who": "Kori",
+       "who": "Psalti",
        "x": "Amin."
       },
       {
@@ -28,7 +28,17 @@
       {
        "t": "role",
        "who": "Lexuesi",
-       "x": "Ejani t’i falemi e t’i biem ndër këmbë Perëndisë, Mbretit tonë. Ejani t’i falemi e t’i biem ndër këmbë Krishtit, Perëndisë dhe Mbretit tonë. Ejani t’i falemi e t’i biem ndër këmbë vetë Krishtit, Perëndisë dhe Mbretit tonë."
+       "x": "Ejani t’i falemi e t’i biem ndër këmbë Perëndisë dhe Mbretit tonë."
+      },
+      {
+       "t": "role",
+       "who": "Lexuesi",
+       "x": "Ejani t’i falemi e t’i biem ndër këmbë Krishtit, Perëndisë dhe Mbretit tonë."
+      },
+      {
+       "t": "role",
+       "who": "Lexuesi",
+       "x": "Ejani t’i falemi e t’i biem ndër këmbë vetë Krishtit, Perëndisë dhe Mbretit tonë."
       },
       {
        "t": "h",
@@ -769,6 +779,10 @@
        "x": "Tani përlëshoje shërbëtorin tënd, o Zot, sipas fjalës sate, me paqe, se sytë e mi panë shpëtimin tënd, të cilin Ti e përgatite faqe gjithë popujve, dritë për ndriçimin e paganëve dhe për lavdi të popullit tënd Izrael."
       },
       {
+       "t": "h",
+       "x": "Trishenjti"
+      },
+      {
        "t": "role",
        "who": "Lexuesi",
        "x": "Shenjt Perëndi, Shenjt i fuqishëm, Shenjt i pavdekshëm, mëshirona. (3 herë)."
@@ -1156,7 +1170,7 @@
       },
       {
        "t": "role",
-       "who": "Kori",
+       "who": "Psalti",
        "x": "Amin."
       },
       {
@@ -1166,7 +1180,17 @@
       {
        "t": "role",
        "who": "Lexuesi",
-       "x": "Ejani t’i falemi e t’i biem ndër këmbë Perëndisë, Mbretit tonë. Ejani t’i falemi e t’i biem ndër këmbë Krishtit, Perëndisë dhe Mbretit tonë. Ejani t’i falemi e t’i biem ndër këmbë vetë Krishtit, Perëndisë dhe Mbretit tonë."
+       "x": "Ejani t’i falemi e t’i biem ndër këmbë Perëndisë dhe Mbretit tonë."
+      },
+      {
+       "t": "role",
+       "who": "Lexuesi",
+       "x": "Ejani t’i falemi e t’i biem ndër këmbë Krishtit, Perëndisë dhe Mbretit tonë."
+      },
+      {
+       "t": "role",
+       "who": "Lexuesi",
+       "x": "Ejani t’i falemi e t’i biem ndër këmbë vetë Krishtit, Perëndisë dhe Mbretit tonë."
       },
       {
        "t": "h",
@@ -2114,6 +2138,10 @@
        "x": "Tani përlëshoje shërbëtorin tënd, o Zot, sipas fjalës sate, me paqe, se sytë e mi panë shpëtimin tënd, të cilin Ti e përgatite faqe gjithë popujve, dritë për ndriçimin e paganëve dhe për lavdi të popullit tënd Izrael."
       },
       {
+       "t": "h",
+       "x": "Trishenjti"
+      },
+      {
        "t": "role",
        "who": "Lexuesi",
        "x": "Shenjt Perëndi, Shenjt i fuqishëm, Shenjt i pavdekshëm, mëshirona (3 herë)."
@@ -2365,7 +2393,7 @@
       },
       {
        "t": "role",
-       "who": "Kori",
+       "who": "Psalti",
        "x": "Amin."
       },
       {
@@ -2375,7 +2403,17 @@
       {
        "t": "role",
        "who": "Lexuesi",
-       "x": "Ejani t’i falemi e t’i biem ndër këmbë Perëndisë, Mbretit tonë. Ejani t’i falemi e t’i biem ndër këmbë Krishtit, Perëndisë dhe Mbretit tonë. Ejani t’i falemi e t’i biem ndër këmbë vetë Krishtit, Perëndisë dhe Mbretit tonë."
+       "x": "Ejani t’i falemi e t’i biem ndër këmbë Perëndisë dhe Mbretit tonë."
+      },
+      {
+       "t": "role",
+       "who": "Lexuesi",
+       "x": "Ejani t’i falemi e t’i biem ndër këmbë Krishtit, Perëndisë dhe Mbretit tonë."
+      },
+      {
+       "t": "role",
+       "who": "Lexuesi",
+       "x": "Ejani t’i falemi e t’i biem ndër këmbë vetë Krishtit, Perëndisë dhe Mbretit tonë."
       },
       {
        "t": "h",
@@ -3115,6 +3153,10 @@
        "x": "Tani përlëshoje shërbëtorin tënd, o Zot, sipas fjalës sate, me paqe, se sytë e mi panë shpëtimin tënd, të cilin Ti e përgatite faqe gjithë popujve, dritë për ndriçimin e paganëve dhe për lavdi të popullit tënd Izrael."
       },
       {
+       "t": "h",
+       "x": "Trishenjti"
+      },
+      {
        "t": "role",
        "who": "Lexuesi",
        "x": "Shenjt Perëndi, Shenjt i fuqishëm, Shenjt i pavdekshëm, mëshirona (3 herë)."
@@ -3314,7 +3356,7 @@
       },
       {
        "t": "role",
-       "who": "Kori",
+       "who": "Psalti",
        "x": "Amin."
       },
       {
@@ -3332,6 +3374,10 @@
        "t": "role",
        "who": "Lexuesi",
        "x": "Amin."
+      },
+      {
+       "t": "h",
+       "x": "Trishenjti"
       },
       {
        "t": "role",
@@ -4777,6 +4823,10 @@
        "x": "Është mirë të lavdërosh Zotin dhe t’i psalësh emrit tënd, o i Shumëlartë; përdëllimin tënd të shpallësh në mëngjes dhe të vërtetën tënde çdo natë."
       },
       {
+       "t": "h",
+       "x": "Trishenjti"
+      },
+      {
        "t": "role",
        "who": "Lexuesi",
        "x": "Shenjt Perëndi, Shenjt i fuqishëm, Shenjt i pavdekshëm, mëshirona (3 herë)."
@@ -5149,7 +5199,7 @@
       },
       {
        "t": "role",
-       "who": "Kori",
+       "who": "Psalti",
        "x": "Amin."
       },
       {
@@ -6183,7 +6233,7 @@
       },
       {
        "t": "role",
-       "who": "Kori",
+       "who": "Psalti",
        "x": "Amin."
       },
       {
@@ -7796,7 +7846,7 @@
       },
       {
        "t": "role",
-       "who": "Kori",
+       "who": "Psalti",
        "x": "Amin."
       },
       {

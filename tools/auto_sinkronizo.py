@@ -468,6 +468,8 @@ def fetch_kendi_lutjes():
     sys.path.insert(0, os.path.join(ROOT, "tools"))
     import merr_kendi_lutjes
     merr_kendi_lutjes.main()
+    import rendi_sherbesave   # «Trishenjti», Psalti te «Amin» dhe tre rreshtat «Ejani…» (autori)
+    rendi_sherbesave.main()
 
 
 def fetch_flipbooks():
@@ -673,7 +675,7 @@ def sync_live():
 
 CLOUD_TOOLS = ("auto_sinkronizo.py", "titulli_ikones.py", "merr_lajmet.py", "merr_mitropolite.py", "merr_shkollen.py", "merr_ngjallja_shkolla.py",
                "merr_ig_shkolla.py", "merr_transmetimet.py", "merr_playlistat.py", "merr_reels.py", "yt_kanali.py", "merr_kinema.py", "kinema_burimet.py", "titra_shqip.py",
-               "ortografia_orthodhokse.py", "merr_kerkim.py", "merr_liturgjike.py", "merr_kendi_lutjes.py", "merr_flipbooks.py", "merr_mujoret.py",
+               "ortografia_orthodhokse.py", "merr_kerkim.py", "merr_liturgjike.py", "merr_kendi_lutjes.py", "rendi_sherbesave.py", "bashko_leximet.py", "psalmet_sherbesave.py", "merr_flipbooks.py", "merr_mujoret.py",
                "kinema_katalogu.json", "_kinema_cache.json", "_perkthime.json", "_perkthime_titra.json")
 
 
