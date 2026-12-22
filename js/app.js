@@ -19195,11 +19195,31 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     if (!Object.hasOwn(SD_FAMA, k)) return blocks;
     const f = SD_FAMA[k];
     let inside = false;
+    // Vetëm për rendin kryepriftëror: përkujtimi i parë varet nga kryesuesi
+    // (Statuti i KOASH n. 22,25; Archieratikon 1998 §§367–379, 467–474).
+    const names = {tirane:"Joanin",korce:"Anastasin",berat:"Astin",gjiro:"Nathanailin",fier:"Nikollën",elbasan:"Andonin"};
+    const gr = f.el.split(" ")[0], joan = SD_FAMA.tirane.el.split(" ")[0], primary = k === "tirane";
     return blocks.map(b => {
       if (/^(heading|sub)$/.test(b.kind)) { inside = /^Fama$/iu.test(b.text.trim()); return b; }
-      if (!inside || !/^(Dhjaku|Priftërinjtë|Psalti|Psaltët|Kori)$/.test(b.role || "")) return b;
-      if (!/^\(aksh\),\s*kryepriftit tonë, atit dhe bariut tonë, për shumë vjet\.?$/iu.test(b.text.trim())) return b;
-      return {...b, text:f.sq, el:f.el};
+      if (inside && /^(Dhjaku|Priftërinjtë|Psalti|Psaltët|Kori)$/.test(b.role || "") &&
+          /^\(aksh\),\s*kryepriftit tonë, atit dhe bariut tonë, për shumë vjet\.?$/iu.test(b.text.trim()))
+        return {...b, text:f.sq, el:f.el};
+      const t = b.text || "";
+      if (b.role === "Kryeprifti" && /^Më parë kujto, o Zot, Kryepiskopin tonë \(aksh\),/u.test(t)) {
+        // Kryetari i Kishës nuk kujton veten. Formula e parë e kryetarit sipas §469;
+        // Diptikët e plotë mbeten sipas rendit të Kishës vendore.
+        if (primary) return {...b,text:"Më parë kujto, o Zot, çdo episkopatë orthodhoksësh, që përcakton drejt fjalën e së vërtetës sate.",el:"Ἐν πρώτοις, μνήσθητι, Κύριε, πάσης Ἐπισκοπῆς Ὀρθοδόξων τῆς ὀρθοτομούσης τὸν λόγον τῆς σῆς ἀληθείας."};
+        return {...b,text:t.replace("(aksh)","Joanin"),el:(b.el || "").replace("(τοῦ δεῖνος)",joan)};
+      }
+      if (b.role === "Priftërinjtë" && /^Më parë kujto, o Zot, Kryepriftin tonë \(aksh\),/u.test(t)) {
+        return {...b,text:t.replace("Kryepriftin tonë (aksh)",(primary?"Kryepiskopin tonë ":"Kryepriftin tonë ")+names[k]),el:(b.el||"").replace("Ἀρχιερέως",primary?"Ἀρχιεπισκόπου":"Ἀρχιερέως").replace("(τοῦ δεῖνος)",gr)};
+      }
+      // Hyrja e madhe: kryepiskopi nuk përkujton vetveten; ruhet pjesa tjetër e përkujtimit.
+      if (b.role === "Kryeprifti" && /^Kryepiskopin(?: ose episkopin)? tonë \(aksh\), dhe gjithë vëllazërinë/u.test(t)) {
+        if (primary) return {...b,text:t.replace(/^Kryepiskopin(?: ose episkopin)? tonë \(aksh\), dhe gjithë/u,"Gjithë"),el:(b.el||"").replace(/^Τοῦ Ἀρχιεπισκόπου(?: ἢ Ἐπισκόπου)? ἡμῶν \(τοῦ δεῖνος\) καὶ πάσης/u,"Πάσης")};
+        return {...b,text:t.replace(/^Kryepiskopin(?: ose episkopin)? tonë \(aksh\)/u,"Kryepiskopin tonë Joanin"),el:(b.el||"").replace(/^Τοῦ Ἀρχιεπισκόπου(?: ἢ Ἐπισκόπου)? ἡμῶν \(τοῦ δεῖνος\)/u,"Τοῦ Ἀρχιεπισκόπου ἡμῶν "+joan)};
+      }
+      return b;
     });
   }
   document.addEventListener("change", e => {
