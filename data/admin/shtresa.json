@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": "2026-12-22T17:49:02.697Z",
+  "updated": "2026-12-22T23:04:27.028Z",
   "lajme": [
     {
       "data": "2026-12-22",
@@ -2837,6 +2837,102 @@
         "dita": "2026-12-22",
         "shenjtori": "Shën Anastasia",
         "publicByAuthor": true
+      },
+      {
+        "id": "ik20261223-auth-nifoni-gracanica",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/b/b6/Sveti_Nifont.jpg",
+        "dita": "2026-12-23",
+        "shenjtori": "Shën Nifoni i Konstandianës · Afresk i Graçanicës, rreth 1320",
+        "source": "https://commons.wikimedia.org/wiki/File:Sveti_Nifont.jpg",
+        "author": "Ikonograf i panjohur · Manastiri i Graçanicës",
+        "license": "Public domain",
+        "saintId": "shenjti-nifoni-i-konstandianes-dhe-buzeqeshja-e-hyjlindeses",
+        "verified": true,
+        "ditaVjetore": "12-23"
+      },
+      {
+        "id": "ik20270101-auth-rrethprerja-menologu",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/8/8d/Menologion_of_Basil_047.jpg",
+        "dita": "2027-01-01",
+        "shenjtori": "Rrethprerja e Zotit · Menologu i Vasilit II, f. 287",
+        "source": "https://commons.wikimedia.org/wiki/File:Menologion_of_Basil_047.jpg",
+        "author": "Miniaturistët e Menologut të Vasilit II · Biblioteka Apostolike e Vatikanit, Vat. gr. 1613",
+        "license": "Public domain",
+        "saintId": "rrethprerja-e-zotit-dhe-emri-jisu",
+        "verified": true,
+        "ditaVjetore": "01-01"
+      },
+      {
+        "id": "ik20270101-auth-vasili-menologu",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Menologion_of_Basil_048.jpg",
+        "dita": "2027-01-01",
+        "shenjtori": "Shën Vasili i Madh · Menologu i Vasilit II, f. 288",
+        "source": "https://commons.wikimedia.org/wiki/File:Menologion_of_Basil_048.jpg",
+        "author": "Miniaturistët e Menologut të Vasilit II · Biblioteka Apostolike e Vatikanit, Vat. gr. 1613",
+        "license": "Public domain",
+        "saintId": "vasili-i-madh-shtylla-e-ndritur-e-kishes",
+        "verified": true,
+        "ditaVjetore": "01-01"
+      },
+      {
+        "id": "ik20270102-auth-silvestri-menologu",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/7/7d/Menologion_of_Basil_II_-_Sylvester_I.jpg",
+        "dita": "2027-01-02",
+        "shenjtori": "Shën Silvestri i Romës · Menologu i Vasilit II, f. 291",
+        "source": "https://commons.wikimedia.org/wiki/File:Menologion_of_Basil_II_-_Sylvester_I.jpg",
+        "author": "Miniaturistët e Menologut të Vasilit II · Biblioteka Apostolike e Vatikanit, Vat. gr. 1613",
+        "license": "Public domain",
+        "saintId": "shen-silvester-dhe-fitorja-e-besimit-ne-rome",
+        "verified": true,
+        "ditaVjetore": "01-02"
+      },
+      {
+        "id": "ik20270102-auth-serafimi-1904",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/2/23/02._%D0%98%D0%B7%D0%BE%D0%B1%D1%80%D0%B0%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5_%D0%A1%D0%B5%D1%80%D0%B0%D1%84%D0%B8%D0%BC%D0%B0_%D0%A1%D0%B0%D1%80%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B3%D0%BE.jpg",
+        "dita": "2027-01-02",
+        "shenjtori": "Shën Serafimi i Sarovit · Ikonë e vitit 1904",
+        "source": "https://commons.wikimedia.org/wiki/File:02._%D0%98%D0%B7%D0%BE%D0%B1%D1%80%D0%B0%D0%B6%D0%B5%D0%BD%D0%B8%D0%B5_%D0%A1%D0%B5%D1%80%D0%B0%D1%84%D0%B8%D0%BC%D0%B0_%D0%A1%D0%B0%D1%80%D0%BE%D0%B2%D1%81%D0%BA%D0%BE%D0%B3%D0%BE.jpg",
+        "author": "Ikonograf i panjohur, 1904",
+        "license": "Public domain",
+        "saintId": "asketi-i-zjarrte-i-sarovit",
+        "verified": true,
+        "ditaVjetore": "01-02"
+      },
+      {
+        "id": "ik20270102-auth-iuliania-stelletski",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/7/78/Iulianiya_Lazarevskaya.jpg",
+        "dita": "2027-01-02",
+        "shenjtori": "Shën Iuliania e Lazarevës · Ikonë e vitit 1925",
+        "source": "https://commons.wikimedia.org/wiki/File:Iulianiya_Lazarevskaya.jpg",
+        "author": "Dmitri Semionoviç Stelletski (1875–1947)",
+        "license": "Public domain",
+        "saintId": "oshenare-iuliania-e-lazareves-fisnikja-e-meshirshme-e-muromit",
+        "verified": true,
+        "ditaVjetore": "01-02"
+      },
+      {
+        "id": "ik20270103-auth-malakia-menologu",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/1/12/Menologion_of_Basil_II_-_Malachi.jpg",
+        "dita": "2027-01-03",
+        "shenjtori": "Profeti Malakia · Menologu i Vasilit II, f. 293",
+        "source": "https://commons.wikimedia.org/wiki/File:Menologion_of_Basil_II_-_Malachi.jpg",
+        "author": "Miniaturistët e Menologut të Vasilit II · Biblioteka Apostolike e Vatikanit, Vat. gr. 1613",
+        "license": "Public domain",
+        "saintId": "profeti-malakia-vula-e-profeteve",
+        "verified": true,
+        "ditaVjetore": "01-03"
+      },
+      {
+        "id": "ik20270103-auth-gordi-menologu",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/a/a1/Menologion_of_Basil_II_-_Gordius_of_Cappadocia.jpg",
+        "dita": "2027-01-03",
+        "shenjtori": "Shën Gordi i Qesarisë · Menologu i Vasilit II, f. 292",
+        "source": "https://commons.wikimedia.org/wiki/File:Menologion_of_Basil_II_-_Gordius_of_Cappadocia.jpg",
+        "author": "Miniaturistët e Menologut të Vasilit II · Biblioteka Apostolike e Vatikanit, Vat. gr. 1613",
+        "license": "Public domain",
+        "saintId": "shen-gordi-dhe-guximi-i-rrefimit",
+        "verified": true,
+        "ditaVjetore": "01-03"
       }
     ],
     "order": {
@@ -3008,7 +3104,8 @@
       "2026-12-23": [
         "ik20261223-auth-dhjete-deshmoret-menologu",
         "ik20261223-auth-naumi-ohri-xiv",
-        "ik20261223-auth-naumi-ohri-xix"
+        "ik20261223-auth-naumi-ohri-xix",
+        "ik20261223-auth-nifoni-gracanica"
       ],
       "2026-12-26": [
         "ik20261226-auth-mbledhja-hyjlindeses-jarosllavl"
@@ -3027,6 +3124,19 @@
       "2026-12-31": [
         "ik20261231-auth-melania-menologu",
         "ik20261231-auth-zotiku-menologu"
+      ],
+      "2027-01-01": [
+        "ik20270101-auth-rrethprerja-menologu",
+        "ik20270101-auth-vasili-menologu"
+      ],
+      "2027-01-02": [
+        "ik20270102-auth-silvestri-menologu",
+        "ik20270102-auth-serafimi-1904",
+        "ik20270102-auth-iuliania-stelletski"
+      ],
+      "2027-01-03": [
+        "ik20270103-auth-malakia-menologu",
+        "ik20270103-auth-gordi-menologu"
       ]
     },
     "hide": [
@@ -3112,6 +3222,31 @@
       "12-22": {
         "intro:Më 22 të këtij muaji, nderojmë kujtimin e dëshmores së madhe Anastasia Farmakolitria nga Roma në vitin 305.": "shenjtja-anastasia-cliruesja-nga-helmet-dhe-rruga-e-martirizimit",
         "h:Anastasia farmakolitria, Krisogoni dhe Zoili, martire": "shenjtja-anastasia-cliruesja-nga-helmet-dhe-rruga-e-martirizimit"
+      },
+      "12-23": {
+        "intro:Më 23 të këtij muaji, nderojmë Kujtimin e 10 dëshmorëve nga Kreta: Theodhuli, Satorini, Efpori, Gjelasi, Evnikiani, Zotiku, Ponti, Agathopi, Vasilidhi dhe Evarest në vitin 251.": "dhjete-deshmoret-e-kretes",
+        "h:10 martirët e shenjtë të Kretës": "dhjete-deshmoret-e-kretes",
+        "li:Kujtimin e atit tonë të madh Nifonit të Konstantianës afër Aleksandrisë në shekullin e 4-5-të.": "shenjti-nifoni-i-konstandianes-dhe-buzeqeshja-e-hyjlindeses",
+        "li:Kujtimin e oshënarit Naum i Ohrit, çudibërës dhe nxënës i shën Kirilit dhe Metodit, ndriçues i Bullgarisë në shekullin e 9.": "oshenar-naumi-i-ohrit-dishepulli-cudiberes-i-te-barabarteve-me-apostujt",
+        "h:Naumi i Ohrit, çudibërës dhe ndriçues i sllavëve": "oshenar-naumi-i-ohrit-dishepulli-cudiberes-i-te-barabarteve-me-apostujt"
+      },
+      "01-01": {
+        "li:Më 1 të këtij muaji, kremtojmë Rrethprerjen në mish të Zotit edhe Perëndisë dhe Shpëtimtarit tonë Jisu Krisht.": "rrethprerja-e-zotit-dhe-emri-jisu",
+        "h:Rrethprerja e Zotit tonë Jisu Krisht": "rrethprerja-e-zotit-dhe-emri-jisu",
+        "li:Gjithë sot, kujtojmë atin tonë të shenjtë Vasilin e Madh, Kryepiskopin e Qesarisë në Kapadhoki (+379).": "vasili-i-madh-shtylla-e-ndritur-e-kishes",
+        "h:Vasili i Madh": "vasili-i-madh-shtylla-e-ndritur-e-kishes"
+      },
+      "01-02": {
+        "intro:Më 2 të këtij muaji, nderojmë kujtimin e atit tonë të shenjtë Silvestri, papë i Romës (314-335).": "shen-silvester-dhe-fitorja-e-besimit-ne-rome",
+        "h:Silvestri i Romës": "shen-silvester-dhe-fitorja-e-besimit-ne-rome",
+        "li:Kujtimin e oshënarit të madh Serafimi i Sarovit në Rusi, mbaroi jetën me paqe (1759-1833).": "asketi-i-zjarrte-i-sarovit",
+        "h:Serafimi i Sarovit": "asketi-i-zjarrte-i-sarovit",
+        "li:Kujtimin e shën Juliana Lazarevskaja.": "oshenare-iuliania-e-lazareves-fisnikja-e-meshirshme-e-muromit"
+      },
+      "01-03": {
+        "intro:Më 3 të këtij muaji, nderojmë profetin e shenjtë Malakia nga fisi i Levit nga Izraeli, shekulli i 5-të para Krishtit.": "profeti-malakia-vula-e-profeteve",
+        "h:Profeti Malakia": "profeti-malakia-vula-e-profeteve",
+        "li:Kujtimin e dëshmorit Gordi nga Qesaria e Kapadhokisë, vrarë me shpatë në vitin 323.": "shen-gordi-dhe-guximi-i-rrefimit"
       }
     }
   }
