@@ -61,9 +61,11 @@
           const sm = c.querySelector(":scope > summary");
           if (cl.contains("psg")) {
             const b = sm && sm.querySelector("b");
-            add("h3", esc(b ? tx(b) : sumText(sm, "small")), "psg");
+            const grp = cl.contains("sd-prayer") ? "priv" : "psg";
+            if (par && b && window.FSEl?.heading) pe = window.FSEl.heading(b) || "";
+            add(grp === "priv" ? "rubh" : "h3", esc(b ? tx(b) : sumText(sm, "small")), grp);
             const body = c.querySelector(":scope > .psg-body") || c;
-            walk(body, "psg");
+            walk(body, grp);
             continue;
           }
           if (cl.contains("lit-ur")) {
@@ -88,6 +90,7 @@
           const hc = c.cloneNode(true);
           hc.querySelectorAll("small, svg").forEach((x) => x.remove());
           const h = inl(hc).trim();
+          if (par && window.FSEl?.heading) pe = window.FSEl.heading(c) || "";
           add(t === "H1" ? "h1" : t === "H2" ? "h2" : t === "H3" || t === "H4" ? (isTone(tx(hc)) ? "tone" : "h3") : "h4", h, g);
           continue;
         }
@@ -98,9 +101,14 @@
         const s = tx(c);
         if (!s) continue;
         if (par && window.FSEl) {
-          pe = window.FSEl.of(c) || "";
+          pe = window.FSEl.of(c) || (["sd-tone","sd-date","sd-feast"].some(k => cl.contains(k)) && window.FSEl.heading ? window.FSEl.heading(c) : "") || "";
           if (pe) pr = [...c.querySelectorAll(":scope > .sd-role, :scope > .spk, :scope > .who")].map((x) => `<b>${esc(window.FSEl.role ? window.FSEl.role(tx(x)) : tx(x))}</b>`).join(" ");
         }
+        if (cl.contains("sd-note")) { add("rubric", inl(c), g); continue; }
+        if (cl.contains("sd-tone")) { add("tone", inl(c), g); continue; }
+        const sdRole = c.querySelector(":scope > strong.sd-role");
+        if (sdRole) { add("role", inl(c), g, { who: tx(sdRole).replace(/:\s*$/, "") }); continue; }
+        if (cl.contains("sd-hymn")) { add("hymn", inl(c), g); continue; }
         if (cl.contains("okto-sub")) {
           if (isTone(s)) { const i = s.indexOf(" · "); add("tone", esc(i > 0 ? s.slice(0, i) : s), g); if (i > 0) add("pros", esc(s.slice(i + 3)), g); }
           else add("sub", esc(s), g);
