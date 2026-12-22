@@ -327,3 +327,6 @@ html:root .prokimen p.prok-n.prok-ps { font-size: calc(var(--read-size) - 3px); 
 html:root .prokimen p.prok-n:is(.prok-ton, .prok-ps) .sd-el-pc { color: inherit !important; }
 /* shkrimi pa tekst: asnjë shënim dhe asnjë vend bosh (autori, 22.12.2026) */
 html:root .ar-text:empty, html:root .ar-alb:empty { display: none; }
+
+/* Tekstet e redaktuara ruajnë pamjen e leximit edhe në modalitetin e autorit. */
+html:root body.au-editing :is(.au-ed, .au-add):not(.au-hid-ed) { outline: none; outline-offset: 0; }
