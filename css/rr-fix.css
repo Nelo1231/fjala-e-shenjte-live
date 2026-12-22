@@ -286,3 +286,13 @@ html:root .psg[open] .psg:not([open]) > summary .psg-go { font-size: 13px; } htm
 html.fx:root .pane-list:has(> .vc-lexo) .qks[data-fluid-group] { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; align-items: stretch !important; gap: 12px !important; }
 html.fx:root .pane-list:has(> .vc-lexo) .qks > .v8-unit { grid-column: auto !important; }
 html.fx:root .pane-list:has(> .vc-lexo) .qks > .v8-unit:last-child:nth-child(odd) { grid-column: 1 / -1 !important; }
+/* Shërbesa me një prift / me disa priftërinj */
+html:root:not([data-pr="n"]) body .pr-n.pr-n.pr-n.pr-n, html:root[data-pr="n"] body .pr-1.pr-1.pr-1.pr-1 { display: none !important; }
+html:root .pr-seg { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; width: min(100%, 25rem); box-sizing: border-box; margin: 1rem auto .2rem; padding: 4px; border: 1px solid rgba(236, 200, 116, .5); border-radius: 999px; background: rgba(20, 14, 12, .82); }
+html:root .pr-seg button { min-height: 46px; padding: .3em .4em; border: 0; border-radius: 999px; background: transparent; color: #f6ead0; font-family: inherit; font-size: 17px; font-weight: 600; line-height: 1.15; text-shadow: none; }
+html:root .pr-seg button[aria-pressed="true"] { background: linear-gradient(170deg, #f8dc92, #dba648); color: #2b1a08; font-weight: 700; }
+html:root .pr-seg button:focus-visible { outline: 2px solid #f8dc92; outline-offset: 2px; }
+html:root[data-theme="light"] .pr-seg { background: #fffaf0; border-color: rgba(110, 62, 20, .45); }
+html:root[data-theme="light"] .pr-seg button { color: #42230f; }
+html:root[data-theme="light"] .pr-seg button[aria-pressed="true"] { background: linear-gradient(170deg, #8f2a22, #6d1914); color: #fff6e2; }
+@media print { .pr-seg { display: none !important; } }

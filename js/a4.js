@@ -56,6 +56,7 @@
         if (t === "SVG" || t === "BUTTON" || t === "SCRIPT" || t === "STYLE" || t === "IMG" || t === "AUDIO" || t === "VIDEO") continue;
         if (cl.contains("okto-src") || cl.contains("score-btn") || cl.contains("sun-full")) continue;
         if (cl.contains("svc-nt") && !notesOn) continue;
+        if (cl.contains("pr-seg") || cl.contains(document.documentElement.dataset.pr === "n" ? "pr-1" : "pr-n")) continue;   // një prift / disa priftërinj
         if (kz && cl.contains("sd-kz-part") && c.dataset.kz !== kz) continue;
         if (t === "DETAILS") {
           const sm = c.querySelector(":scope > summary");

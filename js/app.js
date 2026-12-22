@@ -18222,7 +18222,8 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   // rolet në anën greke: rubrikat liturgjike greke (ana shqipe i mban shqip)
   const SD_EL_ROLE = { prifti: "Ὁ Ἱερεύς", dhjaku: "Ὁ Διάκονος", lexuesi: "Ὁ Ἀναγνώστης", psalti: "Ὁ Ψάλτης", "psaltët": "Οἱ Ψάλται", kori: "Ὁ Χορός", populli: "Ὁ Λαός",
     igumeni: "Ὁ Προεστώς", kryeprifti: "Ὁ Ἀρχιερεύς", peshkopi: "Ὁ Ἀρχιερεύς", vargu: "Στίχος", refreni: "Ἐφύμνιον", paravargu: "Προκείμενον", a: "Α΄", b: "Β΄" };
-  const sdElRoleGr = (t) => { const n = /^\s*vargu\s+([ivx]+)\s*:?\s*$/i.exec(t); if (n) return "Στίχος " + (SD_EL_ORDER[n[1].toLowerCase()] || n[1]) + ":"; const m = /^\s*([^\s:]+)\s*:?\s*$/.exec(t); const g = m && SD_EL_ROLE[m[1].toLowerCase()]; return g ? g + ":" : t; };
+  const SD_EL_ROLES2 = { "priftërinjtë": "Οἱ Ἱερεῖς", "psalti dhe priftërinjtë": "Ὁ Ψάλτης καὶ οἱ Ἱερεῖς", "psaltët dhe priftërinjtë": "Οἱ Ψάλται καὶ οἱ Ἱερεῖς", "paravargu (priftërinjtë)": "Προκείμενον (οἱ Ἱερεῖς)" };
+  const sdElRoleGr = (t) => { const w = SD_EL_ROLES2[String(t).replace(/[:\s]+$/, "").trim().toLowerCase()]; if (w) return w + ":"; const n = /^\s*vargu\s+([ivx]+)\s*:?\s*$/i.exec(t); if (n) return "Στίχος " + (SD_EL_ORDER[n[1].toLowerCase()] || n[1]) + ":"; const m = /^\s*([^\s:]+)\s*:?\s*$/.exec(t); const g = m && SD_EL_ROLE[m[1].toLowerCase()]; return g ? g + ":" : t; };
   function sdElRoles(p) {
     return [...p.querySelectorAll(":scope > .sd-role, :scope > .spk, :scope > .who")].map((x) => { const c = x.cloneNode(true); c.textContent = sdElRoleGr(c.textContent); c.setAttribute("lang", "el"); return c.outerHTML; }).join(" ");
   }
@@ -19095,6 +19096,88 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const s = String(t).trim(), up = s.length > 3 && s === s.toUpperCase(), n = /^(?:Lutja|Litani|Litania) e gjerë$/i.test(s) ? "Litania e gjerë" : /^(?:Lutja|Litani|Litania) e madhe$/i.test(s) ? "Paqësoret" : /^Litani(?:a)? e vogël$/i.test(s) ? "Litania e vogël" : "";
     return n ? (up ? n.toUpperCase() : n) : t;
   }
+  // Shërbesa me një prift ose me disa priftërinj (autori, 22.12.2026). Rregullat janë vetëm ato të librave të tij (Liturgjia dhe Mbrëmësorja):
+  // Hyrja e Vogël, Trishenjti, kërkimi i ndjesës, puthja e paqes; te Mbrëmësorja «O Jisu Krisht, dritë gazmore» dhe Paravargu.
+  // Të dyja trajtat janë në faqe: .pr-1 (një prift) dhe .pr-n (disa priftërinj); zgjedhja te <html data-pr>. Vendi i kryepriftit pret librin (Arkieratikoni).
+  const PR_NAMES = { 1: "Një prift", n: "Disa priftërinj" }, PR_LS = "fs-pr-form";
+  const prNow = () => { try { return localStorage.getItem(PR_LS) === "n" ? "n" : "1"; } catch (e) { return "1"; } };
+  const prSync = () => { const v = prNow(); document.documentElement.dataset.pr = v; $$(".pr-seg button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.prM === v))); };
+  const prSeg = () => `<div class="pr-seg" role="group" aria-label="Sa priftërinj meshojnë">${Object.keys(PR_NAMES).map((k) => `<button type="button" data-pr-m="${k}" aria-pressed="${k === prNow()}">${PR_NAMES[k]}</button>`).join("")}</div>`;
+  document.documentElement.dataset.pr = prNow();
+  document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest(".pr-seg [data-pr-m]"); if (!b) return; try { localStorage.setItem(PR_LS, b.dataset.prM); } catch (err) { /* */ } haptic(6); prSync(); });
+  const PR_ENTR = /^Ejani t[’']i falemi.*?Krishtit\.\s*(Shpëtona,? o i Bir.*)$/isu, PR_LIGHT = /^O Jisu Krisht, dritë/iu, PR_TRIS = /^(?:Shenjt Perëndi, Shenjt i fuqishëm|Sa u pagëzuat më Krishtin|Kryqit tënd po i falemi, o Zot)/iu;
+  const PR_ASK = /^Falmë, o vëlla dhe bashkëmeshtar, ose:$/iu, PR_ASKN = /^Falmëni, o vëllezër dhe bashkëmeshtarë/iu, PR_KISS = /^(?:Krishti midis nesh|Edhe ishte, edhe është, edhe do të jetë)/iu;
+  // shërbesat e datës: çdo bllok i prekur del në dy trajta
+  function datedPriests(blocks) {
+    const out = [], lit = blocks.some((b) => LIT_CUT_B.test(b.text || ""));
+    let light = 0;
+    blocks.forEach((b, i) => {
+      const t = String(b.text || "").trim(), two = (role) => out.push({ ...b, pr: "1" }, { ...b, pr: "n", role });
+      if (b.kind === "note" || b.kind === "raw") { out.push(b); return; }
+      const e = lit && PR_ENTR.exec(t);
+      if (e) {
+        const el = String(b.el || ""), k = el.indexOf("Σῶσον");
+        two("Priftërinjtë"); out.push({ ...b, text: e[1], el: k > 0 ? el.slice(k) : "", pr: "n", role: "Psalti" }); return;
+      }
+      if (lit && b.role === "Psalti" && PR_TRIS.test(t)) { two("Psalti dhe priftërinjtë"); return; }
+      if (lit && PR_ASK.test(t)) { out.push({ ...b, pr: "1", text: "Falmë, o vëlla dhe bashkëmeshtar.", el: b.el ? String(b.el).replace(/,\s*ἤ:?\s*$/u, ".") : b.el }); return; }
+      if (lit && PR_ASKN.test(t)) { out.push({ ...b, pr: "n" }); return; }
+      if (lit && PR_KISS.test(t) && !b.role) { out.push({ ...b, pr: "n", role: "Priftërinjtë" }); return; }
+      const prev = blocks.slice(Math.max(0, i - 3), i).filter((x) => x.kind !== "note").at(-1);
+      if (PR_LIGHT.test(t) && prev && /^Urtësi[,.]? drejt/iu.test(prev.text)) { light = 8; two("Priftërinjtë"); return; }
+      if (light && --light) {
+        if (/^(heading|sub)$/.test(b.kind) && !/^Paravargu/iu.test(t)) light = 0;
+        else if (/^(Psalti|Paravargu)$/.test(b.role || "")) { light = 0; two(b.role === "Paravargu" ? "Paravargu (priftërinjtë)" : "Priftërinjtë"); return; }
+      }
+      out.push(b);
+    });
+    return out;
+  }
+  // ditët e tjera dhe Këndi i Lutjes: rregullat gjenden te shënimet e fshehura të vetë tekstit
+  function prTidy(root) {
+    if (root.dataset.prDone) return;
+    const t = (el) => (el.textContent || "").replace(/\s+/g, " ").trim(), P = $$("p", root), say = (el) => t(el).replace(/^(?:Psaltët|Psalti|Kori|Lexuesi)\s*:?\s*/u, "");
+    const isN = (el) => el.matches(".rub, .blk-rubric");
+    const roled = (el, role, text) => {
+      const c = el.cloneNode(true), w = $(".spk, .who", c), pb = !w && $("b", c);
+      c.classList.add("pr-n"); c.classList.remove("pr-1");
+      if (text) { const keep = w ? w.outerHTML : ""; c.innerHTML = keep + (keep ? " " : "") + `<span>${esc(text)}</span>`; }
+      const w2 = $(".spk, .who", c);
+      if (w2) w2.textContent = role + (w2.classList.contains("spk") ? ":" : "");
+      else if (pb && /^Paravargu/.test(t(pb))) pb.textContent = "Paravargu (priftërinjtë):";
+      else c.insertAdjacentHTML("afterbegin", `<span class="spk">${esc(role)}:</span> `);
+      return c;
+    };
+    let hit = false;
+    const back = (i, n, ok) => { for (let k = i - 1; k >= 0 && k >= i - n; k--) if (!isN(P[k]) && ok(P[k])) return P[k]; return null; };
+    P.forEach((nt, i) => {
+      if (!isN(nt)) return;
+      const x = t(nt);
+      if (/më shumë se një prift/.test(x) && /“Ejani t[’']i falemi…” psalet prej tyre/u.test(x)) {
+        const p = back(i, 8, (q) => PR_ENTR.test(say(q))); if (!p) return;
+        const sh = PR_ENTR.exec(say(p))[1], n1 = roled(p, "Priftërinjtë"), n2 = roled(p, "Psaltët", sh);
+        p.classList.add("pr-1"); p.after(n1, n2); hit = true;
+      } else if (/^Kur meshon më shumë se një prift, “Shenjt Perëndi…” e psalin/u.test(x)) {
+        for (let k = i - 1; k >= 0 && k > i - 16; k--) {
+          if (isN(P[k])) { if (/Himnin Trishenjtor/u.test(t(P[k]))) break; continue; }
+          if ($(".spk", P[k]) && /^Psalt/u.test(t($(".spk", P[k]))) && PR_TRIS.test(say(P[k]))) { P[k].after(roled(P[k], "Psaltët dhe priftërinjtë")); P[k].classList.add("pr-1"); hit = true; }
+        }
+      } else if (/^Kur meshojnë disa priftërinj, puthin/u.test(x)) {
+        for (let k = i + 1; k < i + 4 && P[k]; k++) if (PR_KISS.test(t(P[k]))) { P[k].insertAdjacentHTML("afterbegin", '<span class="spk">Priftërinjtë:</span> '); P[k].classList.add("pr-n"); hit = true; }
+      } else if (/në Hyrje marrin? pjesë (?:më shumë se një|shumë) prift/u.test(x)) {
+        const p = back(i, 8, (q) => PR_LIGHT.test(say(q))); if (!p || p.classList.contains("pr-1")) return;
+        p.after(roled(p, "Priftërinjtë")); p.classList.add("pr-1"); hit = true;
+        for (let k = i + 1; k < i + 14 && P[k]; k++) if (P[k].matches(".prok-v") && /^Paravargu:/u.test(t(P[k]))) { P[k].after(roled(P[k], "")); P[k].classList.add("pr-1"); break; }
+      }
+    });
+    P.forEach((p) => {
+      if (PR_ASK.test(t(p))) { p.textContent = "Falmë, o vëlla dhe bashkëmeshtar."; p.dataset.sdGreek = "Συγχώρησόν μοι, ἀδελφὲ καὶ συλλειτουργέ."; p.classList.add("pr-1"); hit = true; }
+      else if (PR_ASKN.test(t(p))) { p.classList.add("pr-n"); if (!p.dataset.sdGreek) p.dataset.sdGreek = "Συγχωρήσατέ μοι, ἀδελφοὶ καὶ συλλειτουργοί."; }
+    });
+    if (!hit) return;
+    root.dataset.prDone = "1";
+    if (!$(".pr-seg", root)) { const at = $(":scope > .sd-el-seg", root) || $(":scope > .super, :scope > .reading-title, :scope > h1", root); if (at) at.insertAdjacentHTML("afterend", prSeg()); else root.insertAdjacentHTML("afterbegin", prSeg()); }
+  }
   const LIT_CUT_A = /^(?:Dhjaku:\s*)?Copëto,? o Zot,? Bukën/iu, LIT_CUT_B = /^(?:Dhjaku:\s*)?Me frikë Perëndi/iu;
   // e njëjta gjë te pamjet e tjera të Liturgjisë: pjesa del nga faqja, dhe Kungatorja merr titullin e vet
   function litClergyCut(root) {
@@ -19152,7 +19235,8 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const endMark = exact ? datedServiceArt("fund", true) : mark(" sd-end");
     const fmt = (s) => escO(s).replace(/\((dyzet|dy|tri|tre|\d+)\s*her[ëe]\s*\.?\s*\)/gi, (_, n) =>
       `<em class="sd-note">(${({dy: 2, tri: 3, tre: 3, dyzet: 40})[n.toLowerCase()] || n} herë)</em>`);
-    const blocks = datedPraiseRefs(datedDoxLayout(datedReadingRefs(datedPolieleLayout(datedServiceLayout(doc.blocks.map(datedSheepClose), matins)))));
+    let blocks = datedPraiseRefs(datedDoxLayout(datedReadingRefs(datedPolieleLayout(datedServiceLayout(doc.blocks.map(datedSheepClose), matins)))));
+    const prOn = !matins && !!items; if (prOn) blocks = datedPriests(blocks);
     const grAttr = (el) => typeof el === "string" && el.trim() ? ` data-sd-greek="${escO(el)}"` : "";
     const draw = (b) => {
       if (b.kind === "note") return "";   // asnjë shënim në Liturgji (autori, 22.12.2026): në të dhëna mbeten, sepse palosjet mbështeten te to
@@ -19171,13 +19255,13 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       const role = typeof b.role === "string" && !(sionVerse(b.text) && /^Vargu$/iu.test(b.role)) ? `<strong class="sd-role">${escO(b.role)}:</strong> ` : "";
       const refs = Array.isArray(b.refs) ? b.refs.map((ref) => ` <em class="sd-note">(${escO(ref)})</em>`).join("") : "";
       const num = Number.isInteger(b.ordinal) && b.ordinal > 0 ? `<span class="sd-role">${b.ordinal}.</span> ` : "";
-      return `<p class="sd-${b.kind}${b.gap === true ? " sd-gap" : ""}${num ? " sd-poliel" : ""}"${gr}>${num}${role}${svcRefrainLine(t)}${refs}</p>`;
+      return `<p class="sd-${b.kind}${b.pr ? " pr-" + b.pr : ""}${b.gap === true ? " sd-gap" : ""}${num ? " sd-poliel" : ""}"${gr}>${num}${role}${svcRefrainLine(t)}${refs}</p>`;
     };
     const html = datedFoldHtml(matins ? datedOdeNineOrder(datedKzPlan(blocks, kz, draw)) : blocks, (b) => (b.kind === "raw" ? b.html : draw(b)), matins);
     return `<section class="sd-sheet${exact ? " sd-decorated" : ""}" aria-label="${escO(doc.titulli)}">${startMark}
       <header class="sd-head"><h2 class="sd-title"${grAttr(doc.titulliEl)}>${escO(doc.titulli)}</h2>
       <p class="sd-date"${grAttr(doc.dataEl)}>${escO(doc.data)}</p><p class="sd-feast"${grAttr(doc.kremtjaEl)}>${escO(doc.kremtja)}</p>
-      ${svcDlBtn(pdf)}</header>
+      ${svcDlBtn(pdf)}${prOn && blocks.some((b) => b.pr) ? prSeg() : ""}</header>
       ${exact ? `<div class="sd-reading">${datedServiceArt("majtas")}${html}${datedServiceArt("djathtas")}</div>` : html}${endMark}</section>`;
   }
   // Web ruan origjinalin. Për Android 4.1.2, kopja e faqosur pa ndryshime në pamje
@@ -21627,7 +21711,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     [/^(?:Me|Në) paqe,? le t[’']i lutemi Zotit/, "Paqësoret"],
     [/^Përsëri (?:dhe|e) përsëri me paqe/, "Litania e vogël"],
     [/^Le t[’']?a plotësojmë lutjen|^Le t[’']i plotësojmë lutjen/, "Plotësoret"],
-    [/^(?:Le të themi të gjithë|Thuajmë të gjithë|Mëshirona, o Perëndi, sipas mëshirës sate të madhe)/, "Litania e gjerë"],
+    [/^(?:Le të themi,? të gjithë|Thuajmë të gjithë|Mëshirona, o Perëndi, sipas mëshirës sate të madhe)/, "Litania e gjerë"],
   ];
   const litStart = (el) => { const l = svcLine(el); if (!/^(Dhjaku|Prifti)\b/.test(l.who)) return ""; const h = LIT_START.find(([rx]) => rx.test(l.t)); return h ? h[1] : ""; };
   const LIT_RESP = /^(Mëshiro, o Zot|Ty, o Zot|Falna, o Zot|Fali, o Zot)/;
@@ -21664,7 +21748,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       wrap.innerHTML = `<summary><span class="psg-ic">${icon("book")}</span><span class="psg-t"><b>${esc(name)}</b></span><span class="psg-go">Shfaq</span></summary><div class="psg-body"></div>`;
       const body = wrap.lastElementChild;
       (hd || K[i]).before(wrap);
-      if (hd) { hd.classList.add("lit-hd"); const nm = litName(hd.textContent); if (nm !== hd.textContent) hd.textContent = nm; body.appendChild(hd); }
+      if (hd) { hd.classList.add("lit-hd"); const nm = litName(hd.textContent); if (nm !== hd.textContent) hd.textContent = nm; if (nm.trim().toLowerCase() === name.trim().toLowerCase()) hd.remove(); else body.appendChild(hd); }
       for (let j = i; j < e; j++) body.appendChild(K[j]);
       i = e - 1;
     }
@@ -21710,6 +21794,8 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       if (html !== p.innerHTML) p.innerHTML = html;
     });
     litClergyCut(root);
+    prTidy(root);
+    $$("h2, h3, h4, h5", root).forEach((h) => { if (!h.children.length) { const n = litName(h.textContent); if (n !== h.textContent) h.textContent = n; } });
     // (1) shënimet
     $$(".blk-rubric, p.rub, .svc-note", root).forEach((el) => {
       if (el.closest(".lit-var, .lit-read, .okto, .okto-st")) return;
