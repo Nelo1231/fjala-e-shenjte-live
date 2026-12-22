@@ -457,7 +457,11 @@
         if (window.Music && Music.playingNow && !Music.suspended && !(allowMusic && Music.otaSave)) return false;
         if (window.Radio && Radio.playing) return false;
         if (window.AudioDuck?.busy) return false;
-        if ([...document.querySelectorAll(".vp-sheet, .mz-player, .gzfs, .icv, .sheet:not([hidden]), dialog[open]")].some((e) => e.getClientRects().length) || mainPane.classList.contains("art-open")) return false;
+        if ([...document.querySelectorAll(".vp-sheet, .mz-player, .gzfs, .icv, .sheet:not([hidden]), dialog[open]")].some((e) => {
+          if (!e.getClientRects().length) return false;
+          const s = getComputedStyle(e);   // fletët e mbyllura që mbeten në faqe (të padukshme) nuk e pengojnë përditësimin
+          return s.visibility !== "hidden" && +s.opacity > .05;
+        }) || mainPane.classList.contains("art-open")) return false;
         if (top && (window.scrollY > 120 || listPane.scrollTop > 120 || mainPane.scrollTop > 120)) return false;
         return true;
       } catch (e) { return false; }
@@ -549,21 +553,26 @@
     }
     const b64 = (buf) => { const u = new Uint8Array(buf); let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
     const CODE_OK = /^(index\.html|sw\.js|manifest\.webmanifest|(js|css)\/[A-Za-z0-9._-]+\.(js|css)|img\/[A-Za-z0-9._-]+\.(svg|png|webp|jpg))$/;
+    // Java e shënon «të keq» një version edhe kur telefoni ishte thjesht i ngadaltë ose aplikacioni u mbyll menjëherë:
+    // i njëjti kod provohet edhe dy herë të tjera (si <versioni>-r1, -r2), me të paktën 30 min ndërmjet.
+    const codeBase = (v) => String(v || "").replace(/-r\d$/, "");
+    const codeInfo = () => { const i = JSON.parse(android.otaInfo()); i.tried = String(i.bad || "").split(",").filter(Boolean).map(codeBase); i.cur = codeBase(i.cur); i.pending = codeBase(i.pending); return i; };
     // kanali i kodit (vetëm Android, APK 4.1.2 e lart): vetëm kur content-version.json ka "code": true
     async function codeOta(remote, bundled) {
       if (!android || !android.otaPut || ISPAGES) return true;
-      let info = {}; try { info = JSON.parse(android.otaInfo()); } catch (e) { return false; }
+      let info = {}; try { info = codeInfo(); } catch (e) { return false; }
       if (!remote.code || !remote.codeFiles || typeof remote.app !== "string") {
         if (info.cur || (info.pending && info.pending !== "-")) android.otaClear();   // kanali i fikur: kodi i APK-së
         return true;
       }
       if ((remote.minApk | 0) > (info.apk | 0)) return true;                          // kodi i ri kërkon APK më të re
-      if (String(info.bad || "").includes("," + remote.app + ",")) return true;      // ky version dështoi më parë
+      const tries = info.tried.filter((v) => v === remote.app).length;
+      if (tries > 2 || (tries && Date.now() - (+META.codeTry || 0) < 30 * 60e3)) return true;   // ky version dështoi më parë
       if (!bundled || !bundled.codeFiles) return false;
       if (bundled.app === remote.app) { if (info.cur || info.pending) android.otaClear(); return true; }   // GitHub = APK: kthim te e brendshmja
       if (info.pending === remote.app || (info.cur === remote.app && !info.trial)) return true;
       const want = Object.keys(remote.codeFiles).filter((p) => CODE_OK.test(p) && bundled.codeFiles[p] !== remote.codeFiles[p]);
-      if (!want.length || want.length > 80) return true;
+      if (!want.length || want.length > 600) return true;
       const got = [];
       for (const p of want) {
         const text = !/\.(png|webp|jpg)$/.test(p);
@@ -583,7 +592,8 @@
       }
       if (!android.otaBegin()) return false;
       for (const [p, buf] of got) if (!android.otaPut(p, b64(buf))) return false;
-      if (!android.otaCommit(remote.app, JSON.stringify(got.map((x) => x[0])))) return false;
+      if (!android.otaCommit(remote.app + (tries ? "-r" + tries : ""), JSON.stringify(got.map((x) => x[0])))) return false;
+      metaSet("codeTry", Date.now());
       metaSet("codeNew", remote.app);
       return true;
     }
@@ -603,8 +613,33 @@
       OV[name] = v; OVH[name] = m.h; use(name);
       return true;
     }
+    // shtigjet js/css me versionin e tyre (?v=) në një faqe
+    const assetsOf = (html) => new Map([...String(html).matchAll(/(?:src|href)="((?:js|css)\/[A-Za-z0-9._-]+\.(?:js|css))(\?[^"]*)?"/g)].map((x) => [x[1], x[1] + (x[2] || "")]));
+    // skedarët e rinj merren nga rrjeti PARA rifreskimit, që cache-i i shfletuesit të mos kthejë të vjetrit
+    async function freshen(html, only) {
+      const urls = [...assetsOf(html)].filter(([p]) => !only || only.includes(p)).map(([, u]) => u);
+      for (let i = 0; i < urls.length; i += 6) await Promise.all(urls.slice(i, i + 6).map((u) => fetch(u, { cache: "reload" }).then((r) => r.arrayBuffer()).catch(() => {})));
+    }
+    // faqja mund të jetë hapur nga kopja e ruajtur (pa internet, rrjet i dobët): krahasohet me faqen e tanishme, jo me listën
+    async function webStale(remote) {
+      if (codeWait || ISPAGES && document.visibilityState !== "visible") return;
+      const K = "fs.web.stale"; let was = ""; try { was = sessionStorage.getItem(K) || ""; } catch (e) { /* */ }
+      if (was === remote.app) return;   // një herë për version: kurrë rrotull
+      const r = await getJSON(`${baseUrl()}/index.html?fs-update=${Date.now()}`, 8000); if (!r) return;
+      const buf = await r.arrayBuffer();
+      if (await sha12(buf, true) !== (remote.codeFiles || {})["index.html"]) return;
+      const html = new TextDecoder("utf-8").decode(buf), now = assetsOf(html), old = [];
+      document.querySelectorAll("script[src], link[rel=stylesheet][href]").forEach((el) => {
+        const u = el.getAttribute("src") || el.getAttribute("href") || "", p = u.split("?")[0];
+        if (now.has(p) && u.includes("?v=") && now.get(p) !== u) old.push(p);
+      });
+      if (!old.length) return;
+      try { sessionStorage.setItem(K, remote.app); } catch (e) { return; }
+      swUpdate(); await freshen(html, old);
+      codeWait = "web";
+    }
     async function webCheck(remote) {
-      if (!webBase) { webBase = remote; return "ok"; }   // lista me të cilën nisi kjo faqe
+      if (!webBase) { webBase = remote; await webStale(remote).catch(() => {}); return "ok"; }   // lista me të cilën nisi kjo faqe
       let got = 0, bad = 0;
       if (!remote.rollback) for (const name of Object.keys(remote.data)) {
         const m = remote.data[name], had = (webBase.data[name] || {}).h;
@@ -625,8 +660,9 @@
         if (changed.includes("sw.js")) swUpdate();
         // rifreskimi pret derisa Pages të nxjerrë bashkë listën dhe faqen e re
         const index = await getJSON(`${baseUrl()}/index.html?fs-update=${Date.now()}`, 8000);
-        if (!index || await sha12(await index.arrayBuffer(), true) !== cf["index.html"]) return "web-wait";
-        swUpdate(); codeWait = "web";
+        const ibuf = index && await index.arrayBuffer();
+        if (!ibuf || await sha12(ibuf, true) !== cf["index.html"]) return "web-wait";
+        swUpdate(); await freshen(new TextDecoder("utf-8").decode(ibuf), changed); codeWait = "web";
       }
       return bad ? "partial" : got ? "ok" : "same";
     }
@@ -645,7 +681,7 @@
       } catch (e) { /* */ }
       if (codeWait === "android") {
         try {
-          const info = JSON.parse(android.otaInfo());
+          const info = codeInfo();
           if (HEX.test(info.pending)) metaSet("seen", info.pending);   // njoftimi i vetëm del pas rifreskimit
           if (android.otaApplyNow(location.hash.replace(/^#/, ""))) { codeWait = ""; return true; }
         } catch (e) { /* */ }
@@ -748,18 +784,24 @@
     }
     function boot() {
       // sinjali «gati»: pa të, Java kthen versionin e ri të kodit te i mëparshmi
-      setTimeout(async () => {
+      let told = false;
+      const tellReady = async () => {
+        if (told) return; told = true;
         window.__fsReady = 1;
         if (android && android.otaReady) {
           try {
             android.otaReady();
             await ready;
-            const cur = JSON.parse(android.otaInfo()).cur || "", seen = META.seen || "";
+            const cur = codeInfo().cur || "", seen = META.seen || "";
             if (cur && cur !== seen) { metaSet("seen", cur); toast("Përditësimi u bë"); }
             else if (!cur && seen) metaSet("seen", "");
           } catch (e) { /* */ }
         }
-      }, 1500);
+      };
+      setTimeout(tellReady, 400);
+      // u mbyll ose u la menjëherë pas hapjes: versioni i ri punoi, nuk është dështim
+      document.addEventListener("visibilitychange", () => { if (document.hidden) tellReady(); });
+      addEventListener("pagehide", tellReady);
       // pulsi: pas hapjes, çdo ~30 s sa faqja shihet, menjëherë kur rikthehesh ose rikthehet interneti; i fshehur / pa rrjet: asgjë
       let tm = 0, hidAt = 0, applyT = 0;
       const arm = (ms) => { clearTimeout(tm); tm = setTimeout(tick, ms); };
@@ -800,7 +842,7 @@
     }
     const status = () => { let native = {}; try { if (android?.otaInfo) { const n = JSON.parse(android.otaInfo()); native = { apk: n.apk, cur: n.cur, pending: n.pending }; } } catch (_) {} return { src: branch, base: baseUrl(), ver: META.ver || "", last: META.last || null, copies: Object.keys(REC).length, pending: codeWait || (android && pendingCode() ? "android" : ""), music: !!window.Music?.playingNow, calm: calm(false, true), native }; };
     const pendingCode = () => {
-      try { const info = JSON.parse(android.otaInfo()); return HEX.test(info.pending) || info.pending === "-"; }
+      try { const info = codeInfo(); return HEX.test(info.pending) || info.pending === "-"; }
       catch (e) { return false; }
     };
     const saw = (name) => { SEEN[name] = location.hash; };

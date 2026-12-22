@@ -28,7 +28,7 @@
   <link rel="preload" as="font" type="font/woff2" crossorigin href="css/fonte/cinzel-normal-latin-e3007b.woff2">
   <link rel="stylesheet" href="css/fontet.css?v=4.1.2.0">
   <script>/* tema e zgjedhur, para vizatimit të parë (pa ndezje) */try{var t=JSON.parse(localStorage.getItem("fs.theme")||'"auto"'),r=document.documentElement;if(t==="light")r.dataset.theme="light";else if(t==="dark"||t==="blu"){r.dataset.theme="dark";if(t==="blu")r.dataset.palette="blu";}}catch(e){}</script>
-  <script>/* OTA: gabim JS para gatishmërisë → Java kthen versionin e ri te i mëparshmi (nuk bën asgjë në APK-në e rregullt) */addEventListener("error",function(e){if(window.__fsReady||!window.FSAndroid||!window.FSAndroid.otaFail)return;try{window.FSAndroid.otaFail(String(e.message||"").slice(0,160))}catch(x){}});</script>
+  <script>/* OTA: gabim JS para gatishmërisë → Java kthen versionin e ri te i mëparshmi (nuk bën asgjë në APK-në e rregullt) */addEventListener("error",function(e){if(window.__fsReady||!window.FSAndroid||!window.FSAndroid.otaFail)return;var m=String(e.message||""),f=String(e.filename||"");if(/ResizeObserver|^Script error/i.test(m)||(f&&f.indexOf(location.origin)!==0))return;try{window.FSAndroid.otaFail(String(e.message||"").slice(0,160))}catch(x){}});</script>
   <link rel="stylesheet" href="css/app.css?v=4.1.2.35">
   <link rel="stylesheet" href="css/glass.css?v=4.1.2.43">
   <link rel="stylesheet" href="css/rafinim.css?v=4.1.2.5">
@@ -50,7 +50,7 @@
   <link rel="stylesheet" href="css/harmoni.css?v=4.1.2.3">
   <link rel="stylesheet" href="css/web.css?v=4.1.2.3">
   <link rel="stylesheet" href="css/rrjedha.css?v=4.1.2.12">
-  <link rel="stylesheet" href="css/rr-fix.css?v=4.1.2.5">
+  <link rel="stylesheet" href="css/rr-fix.css?v=4.1.2.6">
   <script>/* Fluid: çelësi dhe atmosfera e fundit e ruajtur, para vizatimit të parë (pa blic të bardhë) */try{var R=document.documentElement,g=function(k,d){var v=localStorage.getItem("fs.fx."+k);return v==null?d:JSON.parse(v)};["fluid","reduce","quality","auto"].forEach(function(k){localStorage.removeItem("fs.fx."+k)});{if(!/[?&]safe=1/.test(location.search))R.classList.add("fx");var a=g("amb",null),dk=R.dataset.theme==="dark"||(!R.dataset.theme&&matchMedia("(prefers-color-scheme: dark)").matches);if(a&&a.f&&!!a.d===dk)R.style.setProperty("--fx-boot","radial-gradient(70% 50% at 85% 5%,"+a.f[0]+",transparent 70%),radial-gradient(60% 50% at 10% 45%,"+a.f[1]+",transparent 70%),radial-gradient(70% 50% at 70% 95%,"+a.f[2]+",transparent 70%),linear-gradient("+a.t+","+a.b+")")}}catch(e){}</script>
   <style>html.fx,html.fx #fxBoot .fx-boot-veil{background:var(--fx-boot,radial-gradient(70% 50% at 85% 5%,#f8d3c1,transparent 70%),radial-gradient(60% 50% at 10% 45%,#ece4f8,transparent 70%),linear-gradient(#fffdf8,#fff9f5))}@media (prefers-color-scheme:dark){html.fx:not([data-theme=light]),html.fx:not([data-theme=light]) #fxBoot .fx-boot-veil{background:var(--fx-boot,radial-gradient(70% 50% at 85% 5%,#4a2216,transparent 70%),radial-gradient(60% 50% at 10% 45%,#251a3c,transparent 70%),linear-gradient(#120c0b,#1a100e))}}html.fx[data-theme=dark],html.fx[data-theme=dark] #fxBoot .fx-boot-veil{background:var(--fx-boot,radial-gradient(70% 50% at 85% 5%,#4a2216,transparent 70%),radial-gradient(60% 50% at 10% 45%,#251a3c,transparent 70%),linear-gradient(#120c0b,#1a100e))}#fxBoot svg{animation:fxBreath 2.4s ease-in-out infinite}@keyframes fxBreath{50%{transform:translate(-50%,-50%) scale(1.05)}}@media (prefers-reduced-motion:reduce){#fxBoot svg{animation:none}}</style>
 </head>
@@ -225,6 +225,9 @@
 
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <defs>
+      <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+      <symbol id="i-bookmark-fill" viewBox="0 0 24 24"><path d="M6.5 3.5h11v17l-5.5-4-5.5 4z" fill="currentColor" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+      <symbol id="i-type" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19 8.5 5h1L15 19M5 14.5h8"/><path d="M15.5 12.5c.6-1.1 1.6-1.6 2.8-1.6 1.7 0 2.7 1 2.7 2.7V19M21 15.6c-.8-.3-1.6-.4-2.4-.4-1.8 0-3 .8-3 2.1 0 1.1.9 1.9 2.2 1.9 1.4 0 2.5-.8 3.2-2"/></g></symbol>
       <symbol id="i-cross" viewBox="-14 -14 348 448"> <defs> <mask id="kxo" maskUnits="userSpaceOnUse" x="-60" y="-60" width="440" height="540"> <g fill="#fff" stroke="#fff" stroke-width="22" stroke-linejoin="round"> <rect x="138" y="40" width="44" height="340"/> <rect x="40" y="118" width="240" height="44"/> <circle cx="160" cy="38" r="30"/><circle cx="131" cy="66" r="24"/><circle cx="189" cy="66" r="24"/> <circle cx="160" cy="382" r="30"/><circle cx="131" cy="354" r="24"/><circle cx="189" cy="354" r="24"/> <circle cx="32" cy="140" r="30"/><circle cx="60" cy="111" r="24"/><circle cx="60" cy="169" r="24"/> <circle cx="288" cy="140" r="30"/><circle cx="260" cy="111" r="24"/><circle cx="260" cy="169" r="24"/> </g> <g fill="#000"> <rect x="138" y="40" width="44" height="340"/> <rect x="40" y="118" width="240" height="44"/> <circle cx="160" cy="38" r="30"/><circle cx="131" cy="66" r="24"/><circle cx="189" cy="66" r="24"/> <circle cx="160" cy="382" r="30"/><circle cx="131" cy="354" r="24"/><circle cx="189" cy="354" r="24"/> <circle cx="32" cy="140" r="30"/><circle cx="60" cy="111" r="24"/><circle cx="60" cy="169" r="24"/> <circle cx="288" cy="140" r="30"/><circle cx="260" cy="111" r="24"/><circle cx="260" cy="169" r="24"/> </g> </mask> <mask id="kxi" maskUnits="userSpaceOnUse" x="-60" y="-60" width="440" height="540"> <g fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"> <rect x="154" y="74" width="12" height="304"/> <rect x="140" y="100" width="40" height="11"/> <rect x="100" y="134" width="120" height="12"/> <rect x="134" y="300" width="52" height="11" transform="rotate(35 160 305.5)"/> </g> <g fill="#000"> <rect x="154" y="74" width="12" height="304"/> <rect x="140" y="100" width="40" height="11"/> <rect x="100" y="134" width="120" height="12"/> <rect x="134" y="300" width="52" height="11" transform="rotate(35 160 305.5)"/> </g> </mask> </defs> <rect x="-60" y="-60" width="440" height="540" fill="currentColor" mask="url(#kxo)"/> <rect x="-60" y="-60" width="440" height="540" fill="currentColor" mask="url(#kxi)"/> <g fill="currentColor"> <text x="64" y="152" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="31" text-anchor="middle">IC</text> <text x="256" y="152" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="31" text-anchor="middle">XC</text> </g> </symbol>
       <symbol id="i-bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0"/></symbol>
       <symbol id="i-compass" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" stroke-linejoin="round"/></g></symbol>
@@ -285,7 +288,7 @@
 
   <script defer src="js/cross.js?v=4.1.2.0"></script>
   <script defer src="js/share.js?v=4.1.2.0"></script>
-  <script defer src="js/music.js?v=4.1.2.10"></script>
+  <script defer src="js/music.js?v=4.1.2.11"></script>
   <script defer src="js/radio.js?v=4.1.2.0"></script>
   <script defer src="js/lexime.js?v=4.1.2.1"></script>
   <script defer src="js/fluid.js?v=4.1.2.5"></script>
@@ -305,9 +308,9 @@
   <script defer src="js/coins.js?v=4.1.2.0"></script>
   <script defer src="js/argetim.js?v=4.1.2.1"></script>
   <script defer src="js/qiri.js?v=4.1.2.0"></script>
-  <script defer src="js/vecori.js?v=4.1.2.1"></script>
+  <script defer src="js/vecori.js?v=4.1.2.2"></script>
   <style>.kr-seg button.kr-has-radio-new{position:relative}.kr-seg button.kr-has-radio-new::after{content:"";position:absolute;inset-block-start:5px;inset-inline-end:5px;width:6px;height:6px;border-radius:50%;background:#ff4d5b;pointer-events:none}</style>
-  <script defer src="js/app.js?v=4.1.2.86"></script>
+  <script defer src="js/app.js?v=4.1.2.87"></script>
 </body>
 </html>
 

@@ -126,3 +126,26 @@ html .pat-parallel .pat-par p { font-size: calc(var(--read-size, 19px) * .84); l
 .pat-toc2 .pat-ts > button { padding-block: 9px; padding-left: 26px; }
 .pat-toc2 .pat-ts em { width: 28px; height: 28px; font-size: 12px; background: none; }
 html .reader.pat-parallel .pat-par p::first-letter, html .pat-reader.pat-parallel .pat-body .pat-par p.para::first-letter { float: none !important; font: inherit !important; color: inherit !important; margin: 0 !important; padding: 0 !important; text-shadow: none !important; }
+
+/* ===== Shërbesat: ndërruesi Shqip · Ελληνικά · Paralel, i madh dhe i qartë ===== */
+html:root .sd-sheet .sd-el-seg { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; width: min(100%, 25rem); margin: 1rem auto .2rem; padding: 4px; border: 1px solid rgba(236, 200, 116, .5); border-radius: 999px; overflow: visible; background: rgba(20, 14, 12, .82); }
+html:root .sd-sheet .sd-el-seg button { justify-content: center; min-height: 46px; padding: .3em .4em; border: 0; border-radius: 999px; background: transparent; color: #f6ead0; font-size: 17px; font-weight: 600; line-height: 1.15; text-shadow: none; }
+html:root .sd-sheet .sd-el-seg button:hover { background: rgba(255, 255, 255, .1); }
+html:root .sd-sheet .sd-el-seg button[aria-pressed="true"] { background: linear-gradient(170deg, #f8dc92, #dba648); color: #2b1a08; font-weight: 700; }
+html:root .sd-sheet .sd-el-seg button:focus-visible { outline: 2px solid #f8dc92; outline-offset: 2px; }
+html:root[data-theme="light"] .sd-sheet .sd-el-seg { background: #fffaf0; border-color: rgba(110, 62, 20, .45); }
+html:root[data-theme="light"] .sd-sheet .sd-el-seg button { color: #42230f; }
+html:root[data-theme="light"] .sd-sheet .sd-el-seg button:hover { background: rgba(110, 62, 20, .1); }
+html:root[data-theme="light"] .sd-sheet .sd-el-seg button[aria-pressed="true"] { background: linear-gradient(170deg, #8f2a22, #6d1914); color: #fff6e2; }
+
+/* ===== Paralel: dy gjuhët dallohen me ngjyrë dhe lexohen lehtë ===== */
+html:root .sd-sheet.sd-el-paron p.sd-el-par { font-size: 1.02em; line-height: 1.5; column-gap: 1.25rem; margin-block: 0 .9em; }
+html:root .sd-sheet .sd-el-pc[lang="el"], html:root .sd-sheet p.sd-el-isgr { color: #f3d99b; }
+html:root .sd-sheet .sd-el-pc[lang="sq"] { color: #fffaf0; }
+html:root[data-theme="light"] .sd-sheet .sd-el-pc[lang="el"], html:root[data-theme="light"] .sd-sheet p.sd-el-isgr { color: #6b3a12; }
+html:root[data-theme="light"] .sd-sheet .sd-el-pc[lang="sq"] { color: #1f140c; }
+html:root .sd-sheet.sd-el-paron p.sd-el-par::after, html:root .sd-sheet .sd-el-title-par::after { background: color-mix(in srgb, currentColor 34%, transparent); }
+@media (max-width: 420px) { html:root .sd-sheet.sd-el-paron p.sd-el-par { font-size: 1em; line-height: 1.46; column-gap: 1rem; } }
+@media print { html:root .sd-sheet .sd-el-pc[lang], html:root .sd-sheet p.sd-el-isgr { color: #1f140c !important; } }
+/* në kolona të ngushta rreshtimi i dyanshëm lë vrima: teksti rreshtohet majtas */
+html:root .sd-sheet.sd-el-paron p.sd-el-par > .sd-el-pc { text-align: start; text-align-last: auto; text-indent: 0; }

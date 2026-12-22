@@ -212,7 +212,8 @@
   function otaSave() {
     try {
       let time = Number(otaRestore?.time) || 0;
-      if (playing && (!ready || !state.video?.id)) return false;
+      // «luan» por YouTube s'ka nisur ende (pa internet, pa lejen e zërit): s'ka ç'të ndërpritet, ruhet vetëm dëshira
+      if (playing && ready && !state.video?.id) return false;
       if (ready && state.video) { try { time = Number(player.getCurrentTime()) || 0; } catch (_) { if (playing) return false; } }
       localStorage.setItem(OTA_MUSIC, JSON.stringify({ at: Date.now(), mode: state.mode, video: state.video, queue, time: Math.max(0, time), wanted: wantPlay && !userPaused }));
       return true;
