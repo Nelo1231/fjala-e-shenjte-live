@@ -61,8 +61,6 @@
 .arg-sx { margin: 0; font-size: 12.5px; color: var(--ink-2); }
 .cn-sh { width: 26px; height: 26px; flex: none; }
 
-.arg-sh-card { width: 100%; text-align: left; }
-.arg-sh-card .arg-q { margin: 0; box-shadow: none; background: none; padding: 4px 0; }
 .cn-card .btn.arg-b, .arg-sheet .btn { width: 100%; justify-content: center; text-decoration: none; }
 
 /* medaljet */

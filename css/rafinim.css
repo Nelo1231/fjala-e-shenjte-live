@@ -26,8 +26,6 @@ body { font-kerning: normal; font-variant-ligatures: common-ligatures; }
 /* ---------- 4. Banerat e Lexo ---------- */
 /* Ikona e ditës: tufa e ikonave nuk prek më titullin */
 .ib-stack { margin-inline-end: 10px; }
-/* Kalendari / Gazetat: titulli hyn i plotë edhe në telefonat e ngushtë */
-.pb { gap: 10px; }
 /* «E re» si vulë mbi gazetë, jo mbi titull */
 
 /* ---------- 5. Kompozimi: pllaka e fundit tek zë gjithë rreshtin ---------- */
@@ -107,15 +105,6 @@ body { font-kerning: normal; font-variant-ligatures: common-ligatures; }
 .fb-vol-link { text-decoration: none; color: inherit; }
 
 /* ---------- 16. «Veprat e Etërve»: çdo Atë me kartën e vet; mësimet me numrin romak ---------- */
-.vp-auth { margin: 6px 0 22px; }
-.vp-h { display: flex; align-items: center; gap: 12px; margin: 14px 2px 10px; padding: 12px 14px; border-radius: 16px;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 14%, transparent), transparent 80%);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--gold) 38%, transparent); }
-.vp-h > i { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; font-style: normal; font-size: 18px;
-  color: #f6e2a8; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 80%, #fff), color-mix(in srgb, var(--accent) 70%, #000)); box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 55%, transparent); }
-.vp-h span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.vp-h b { font: 700 16px/1.25 var(--font-cap); letter-spacing: .04em; color: var(--ink); }
-.vp-h small { font: 500 12px/1.2 var(--font-ui); letter-spacing: .03em; color: var(--ink-2); }
 .kl-i.vp-n > em { flex: none; min-width: 38px; text-align: center; font: 700 12.5px/1 var(--font-cap); font-style: normal; letter-spacing: .06em; color: var(--accent);
   padding: 6px 4px; border-radius: 9px; background: color-mix(in srgb, var(--gold) 14%, transparent); }
 
@@ -388,9 +377,9 @@ img { object-position: 50% 0% !important; }
 /* ---------- Karta «Sot në Kishë» në telefon: rreshta të barabartë, simetrikë ---------- */
 @media (max-width: 560px) {
   .today-card .py-go { gap: 10px; }
-  .today-card .py-go .py-mini { width: 92px; flex: none; }
+  .today-card .py-go .py-mini { flex: none; }
   .today-card .py-gt { min-width: 0; }
-  .today-card .py-gt b { font-size: clamp(13px, 4.1vw, 16px) !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: .02em; }
+  .today-card .py-gt b { font-size: clamp(13px, 4.1vw, 16px) !important; white-space: nowrap; text-overflow: ellipsis; }
   .today-card .py-gt small { font-size: 11.5px; }
 }
 @media (max-width: 560px) {
@@ -505,9 +494,6 @@ a, button, [role="button"], [role="radio"], [role="tab"], summary, label, .tile,
 .qk small { font-size: 11.5px; line-height: 1.3; color: rgba(247, 236, 214, .72); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .qk.feast .dm { border-color: #f1cc72; box-shadow: 0 0 0 4px rgba(241, 204, 114, .14), 0 0 16px rgba(241, 204, 114, .35); }
 
-/* Biblioteka e Nolit: teksti i shtypur dhe skanimi origjinal brenda të njëjtit libër */
-.noli-sh { margin: 12px 4px 6px; font: 500 11.5px/1 var(--font-cap); letter-spacing: .12em; text-transform: uppercase; color: var(--accent, #7a2430); opacity: .85; }
-.noli-sh:first-of-type { margin-top: 8px; }
 
 /* Dyert dhe hyrjet e shpejta marrin ngjyrën e temës së zgjedhur (pa temë: bordoja origjinale) */
 :root[data-palette] { --pm1: color-mix(in srgb, var(--sig) 56%, #12060a); --pm2: color-mix(in srgb, var(--sig) 26%, #0b0507); --pm3: color-mix(in srgb, var(--sig) 12%, #050304); }

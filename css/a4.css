@@ -8,7 +8,6 @@
 .a4-card .a4-go.busy { opacity: .6; pointer-events: none; }
 .a4-card .a4-msg { margin: 0; text-align: center; font-size: 14px; opacity: .85; }
 .a4-card .a4-x { justify-content: center; }
-.page-head .a4-btn svg { width: 22px; height: 22px; }
 .a4-card .a4-lang { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid currentColor; border-radius: 12px; overflow: hidden; opacity: .95; }
 .a4-card .a4-lang button { padding: 9px 6px; border: 0; border-inline-start: 1px solid currentColor; background: transparent; color: inherit; font: inherit; font-size: 15px; cursor: pointer; transition: none; }
 .a4-card .a4-lang button:first-child { border-inline-start: 0; }

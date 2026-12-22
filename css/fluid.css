@@ -30,17 +30,17 @@ html.fx .app { position: relative; z-index: 1; background: transparent !importan
 html.fx .pane, html.fx .pane-list, html.fx .pane-main { background: transparent !important; }
 
 /* ---------- Materiali i kartave: kontur transparent → rrjedhje me drejtim → përmbajtja ---------- */
-html.fx .door, html.fx .qk, html.fx .kn-cta { transition: --fxm var(--fx-t, .62s) var(--fx-ease), box-shadow .5s var(--fx-ease), transform .5s var(--fx-ease), opacity .3s; }
+html.fx .door, html.fx .qk { transition: --fxm var(--fx-t, .62s) var(--fx-ease), box-shadow .5s var(--fx-ease), transform .5s var(--fx-ease), opacity .3s; }
 /* materiali rrjedh brenda formës me drejtim nga origjina (maskë e butë), vetëm gjatë shfaqjes */
-html.fx .door > *, html.fx .qk > *, html.fx .kn-cta > * { transition: opacity .34s var(--fx-ease) .16s, transform .42s var(--fx-ease) .16s; }
-html.fx .card, html.fx .set-sec, html.fx .today-card, html.fx .news-card, html.fx .note-card, html.fx .list-item, html.fx .gzc, html.fx .tile, html.fx .site-link, html.fx .fast-card, html.fx .hub-card {
+html.fx .door > *, html.fx .qk > * { transition: opacity .34s var(--fx-ease) .16s, transform .42s var(--fx-ease) .16s; }
+html.fx .card, html.fx .set-sec, html.fx .today-card, html.fx .news-card, html.fx .note-card, html.fx .list-item, html.fx .tile, html.fx .site-link, html.fx .fast-card {
   transition: --fxm var(--fx-t, .62s) var(--fx-ease), opacity .4s var(--fx-ease);
 }
 /* animacionet e vjetra të hyrjes zëvendësohen nga shfaqja me drejtim */
 html.fx .pane.enter > *, html.fx .pane.enter > .doors > *, html.fx .pane.enter > .qks > * { animation: none !important; }
 
 /* tipografia: pa ndarje të gabuara, pa prerje */
-html.fx .door b, html.fx .door small, html.fx .door span, html.fx .qk b, html.fx .qk small, html.fx .qk span, html.fx .kn-cta b, html.fx .kn-cta small, html.fx .kn-cta span { hyphens: manual; -webkit-hyphens: manual; overflow-wrap: normal; word-break: normal; }
+html.fx .door b, html.fx .door small, html.fx .door span, html.fx .qk b, html.fx .qk small, html.fx .qk span { hyphens: manual; -webkit-hyphens: manual; overflow-wrap: normal; word-break: normal; }
 html.fx :is(.door) b { text-wrap: balance; }
 html.fx .door small, html.fx .qk small { text-wrap: pretty; }
 
@@ -49,7 +49,7 @@ html.fx .doors { gap: 12px; grid-auto-flow: row; align-items: stretch; }
 html.fx .door { position: relative; isolation: isolate; min-height: 0 !important; padding: 16px 16px 15px !important; text-decoration: none; }
 /* medaljoni origjinal me kornizë ari (edhe për kokën e grupit) */
 html.fx .door b { padding-top: 12px; }
-html.fx .door small { display: block !important; -webkit-line-clamp: unset !important; overflow: visible !important; }
+html.fx .door small { -webkit-line-clamp: unset !important; overflow: visible !important; }
 /* rregulli i vjetër «e fundit tek» nuk vendos më */
 
 /* dera e zgjeruar: koka + sythat; sfondi vizatohet nga lëkura (një material i vetëm, i lidhur) */
@@ -57,23 +57,22 @@ html.fx .door small { display: block !important; -webkit-line-clamp: unset !impo
 /* ---------- Rreshti «Sot» ---------- */
 html.fx .qks { gap: 12px; }
 html.fx .qk { border-radius: var(--fx-r-md) !important; min-height: 70px; }
-html.fx .qk small { -webkit-line-clamp: unset !important; display: block !important; overflow: visible !important; }
+html.fx .qk small { -webkit-line-clamp: unset !important; overflow: visible !important; }
 /* Kalendari: medaljoni i datës ulet mbi buzë dhe karta formon fole konkave rreth tij */
 
 /* ---------- Kartat me ikonë: Deep Glass me ngjyrat e ikonës (arti mbetet i paprekur) ---------- */
-html.fx .icon-banner, html.fx .today-card { border-radius: var(--fx-r-lg) !important; border: 1px solid rgba(255, 226, 205, .16) !important;
+html.fx .today-card { border-radius: var(--fx-r-lg) !important; border: 1px solid rgba(255, 226, 205, .16) !important;
   box-shadow: 0 24px 44px -26px var(--fx-shadow), inset 0 1px 0 rgba(255, 240, 225, .12) !important; }
-html.fx .icon-banner.fx-tinted, html.fx .today-card.fx-tinted {
+html.fx .today-card.fx-tinted {
   background: radial-gradient(90% 90% at 12% 8%, color-mix(in oklab, var(--cp1) 62%, transparent), transparent 70%),
               radial-gradient(70% 80% at 100% 100%, color-mix(in oklab, var(--cp2) 46%, transparent), transparent 70%),
               linear-gradient(160deg, color-mix(in oklab, var(--cpd) 82%, #2a1712), color-mix(in oklab, var(--cpd) 92%, #0c0605)) !important;
   transition: background .9s var(--fx-ease); }
 
 /* ---------- Kinema ---------- */
-html.fx .kn-cta small { white-space: normal !important; text-overflow: clip !important; overflow: visible !important; }
 
 /* ---------- Seksionet e tjera: i njëjti material (çdo faqe e trashëgon) ---------- */
-html.fx .card, html.fx .today-card, html.fx .set-sec, html.fx .note-card, html.fx .news-card, html.fx .fast-card, html.fx .list-item, html.fx .gzc, html.fx .site-link, html.fx .tile, html.fx .hub-card, html.fx .my-nd {
+html.fx .card, html.fx .today-card, html.fx .set-sec, html.fx .note-card, html.fx .news-card, html.fx .fast-card, html.fx .list-item, html.fx .site-link, html.fx .tile, html.fx .my-nd {
   border-radius: var(--fx-r-md);
 }
 
@@ -112,7 +111,7 @@ html.fx .app[data-view="feed"] .nav-btn[aria-current="page"] { color: #f1cc72 !i
 
 /* ---------- Lëvizje të reduktuara ---------- */
 @media (prefers-reduced-motion: reduce) {
-  html.fx .door, html.fx .qk, html.fx .kn-cta, html.fx .door > *, html.fx .qk > *, html.fx .kn-cta > * { transition-duration: .01s !important; transition-delay: 0s !important; }
+  html.fx .door, html.fx .qk, html.fx .door > *, html.fx .qk > * { transition-duration: .01s !important; transition-delay: 0s !important; }
 }
 
 /* =====================================================================
@@ -208,12 +207,11 @@ html.fx .v8-bud .v8-medal { flex: none; width: 42px !important; height: 42px !im
   background: radial-gradient(circle at 35% 28%, rgba(255, 232, 176, .24), rgba(0, 0, 0, .28) 75%); border: 1px solid rgba(241, 204, 114, .6);
   box-shadow: 0 0 0 4px rgba(241, 204, 114, .07), 0 0 14px rgba(241, 204, 114, .18); }
 html.fx .v8-bud .v8-medal svg { width: 21px; height: 21px; }
-html.fx .v8-unit > .v8-bud.kn-cta, html.fx .v8-unit > .v8-bud.game-cta, html.fx .v8-unit > .v8-bud.ch-n { text-align: left; gap: 0 !important; width: 100%; }
 html.fx .doors.fx-solo { margin: 10px 0; }
 /* (hequr: grupi nuk fshihet më para kompozimit — kartat marrin formën përfundimtare para vizatimit të parë, te fluid-host.js dress()) */
 /* vetëm titulli: shigjetat, miniaturat dhe shënimet e tjera hiqen; shenjat «E RE» poshtë titullit, pa mbivendosje */
 html.fx .v8-bud :is(.gzc-go, .kl-new + i, .mtf-th, .mtf-ch), html.fx .v8-bud img:not(.v8-sym img) { display: none !important; }
-html.fx .v8-bud .pb-new, html.fx .v8-bud .kl-new { position: static !important; inset: auto !important; transform: none !important; display: inline-block !important;
+html.fx .v8-bud .kl-new { position: static !important; inset: auto !important; transform: none !important; display: inline-block !important;
   margin: 7px 0 0 !important; align-self: flex-start; }
 html.fx .v8-unit > .v8-bud { width: 100%; text-align: left; }
 html.fx .v8-unit.v8-budded { filter: drop-shadow(0 9px 12px rgba(48, 12, 14, .32)); }
@@ -235,18 +233,15 @@ html.fx .doors.fx-solo > .v8-unit { grid-column: 1 / -1 !important; }
 
 /* kartat: një copë e vetme, pa vija (as buzë, as vizë drite); simboli gjithmonë në qendër të medaljonit */
 html.fx .v8-bud { border-color: transparent !important; box-shadow: none !important; outline: none; }
-html.fx .v8-bud.gzc::before, html.fx .v8-bud :is(.gzc-paper)::after { display: none !important; }
 html.fx .v8-bud .v8-sym { display: grid !important; place-items: center !important; padding: 0 !important; line-height: 0; }
 html.fx .v8-bud .v8-sym > svg, html.fx .v8-bud .v8-sym > img, html.fx .v8-bud .v8-sym > em, html.fx .v8-bud .v8-sym > span { margin: 0 !important; position: static !important; inset: auto !important; transform: none !important; grid-area: 1 / 1; }
-html.fx .v8-bud .kn-cta-ic, html.fx .v8-bud .gc-ic { width: 44px !important; height: 44px !important; margin-top: 0; }
 /* çdo kartë me ngjyrën e vet: tekst i çelur, i lexueshëm mbi çdo ton */
 html.fx .v8-bud.v8-toned { color: #f8eedc !important; }
 html.fx .v8-bud.v8-toned .v8-sym { box-shadow: 0 0 0 4px rgba(241, 204, 114, .07), 0 0 16px var(--tone-glow, rgba(241, 204, 114, .2)); }
 
 /* «Të miat»: buton i rrumbullakët në cepin lart djathtas, vetëm te Kreu; zhduket gjatë lëvizjes, kthehet kur ndalon */
 .miat-fab { position: fixed; z-index: 70; right: 12px; top: calc(env(safe-area-inset-top, 0px) + 12px); width: 46px; height: 46px; border-radius: 50%;
-  display: grid; place-items: center; color: #f1cc72; text-decoration: none;
-  background: radial-gradient(circle at 35% 28%, #6a2434, #3a1019 72%); box-shadow: 0 0 0 1.5px rgba(241, 204, 114, .7), 0 8px 22px -8px rgba(40, 8, 14, .7);
+ place-items: center; color: #f1cc72; text-decoration: none;
   transition: transform .42s cubic-bezier(.3, 1.4, .5, 1); }
 .miat-fab svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; }
 .miat-fab.on svg { fill: currentColor; }

@@ -224,7 +224,6 @@
 .lx-gc { aspect-ratio: 1; display: grid; place-items: center; border-radius: 9px; font: 600 clamp(14px, 4.8vw, 20px) var(--font-cap); color: var(--lx-ink); background: rgba(255, 255, 255, .05); transition: background .15s, transform .12s, color .2s; pointer-events: none; }
 .lx-gc.sel { background: var(--lx-gold); color: #2a1208; transform: scale(1.08); box-shadow: 0 0 14px rgba(241, 204, 114, .7); }
 .lx-gc.found { color: #1c0d12; animation: lxPop .4s var(--spring, cubic-bezier(.34, 1.56, .64, 1)); }
-.lx-gc.f0 { background: #f1cc72; } .lx-gc.f1 { background: #8fd68a; } .lx-gc.f2 { background: #8ab8f0; } .lx-gc.f3 { background: #f09a8a; } .lx-gc.f4 { background: #c9a0f0; } .lx-gc.f5 { background: #f0b86a; }
 .lx-gc.hint { animation: lxHint 1s ease-in-out 3; box-shadow: 0 0 0 2px var(--lx-gold); }
 
 /* ---------- efektet ---------- */
@@ -260,7 +259,6 @@
   .lx-mc { transition: none; }
   .lx-float { opacity: 1; }
 }
-.lx-new-tag { display: none !important; }
 /* fjalët e kërkuara: kapsula të errëta me shkronja ari, të lexueshme mbi faqen e çelët */
 html .lx-wd { color: #ffe9b0; background: linear-gradient(160deg, #4a1822, #2a0d13); border: 1px solid rgba(241, 204, 114, .55); box-shadow: 0 4px 10px -6px rgba(40, 10, 16, .6); font-weight: 600; }
 html .lx-wd.done { opacity: 1; color: #d8f5d2; background: linear-gradient(160deg, #1f5040, #0f2a22); border-color: rgba(127, 214, 122, .7); }

@@ -7,7 +7,7 @@
 
 /* ---------- të gjitha pajisjet ---------- */
 /* shtresa pas shtresës: kalimi i turbullimit sa hapja (jo 0.4 s) */
-html .ax-sheet.fm { transition: filter .2s ease, opacity .2s ease !important; will-change: auto; }
+html .ax-sheet.fm { will-change: auto; }
 
 /* ---------- html.lite: telefonat e dobët ---------- */
 /* velloja pa backdrop-filter (turbullimi i gjithë ekranit është më i shtrenjti): ngjyra e kategorisë, pak më e dendur */
@@ -21,8 +21,8 @@ html.lite .v8-unit.v8-budded { filter: none !important; }
 /* kartat jashtë ekranit të parë: qoshe organike statike në vend të formës së llogaritur */
 html.lite .fx-skin-lite:not(#x) { border-radius: 26px 19px 24px 21px / 22px 26px 19px 24px !important; }
 /* shtypja: ngjeshje e vogël pa sustë (zëvendëson shtresën e prekjes) */
-html.lite .door:active, html.lite .qk:active, html.lite .tile:active, html.lite .list-item:active, html.lite .kn-card:active, html.lite .lj-card:active, html.lite .hub-card:active, html.lite .gzc:active, html.lite .nav-btn:active, html.lite .chip:active, html.lite .btn:active { scale: .97; }
-@media (prefers-reduced-motion: reduce) { html.lite .door:active, html.lite .qk:active, html.lite .tile:active, html.lite .list-item:active, html.lite .kn-card:active, html.lite .lj-card:active, html.lite .hub-card:active, html.lite .gzc:active, html.lite .nav-btn:active, html.lite .chip:active, html.lite .btn:active { scale: none; } }
+html.lite .door:active, html.lite .qk:active, html.lite .tile:active, html.lite .list-item:active, html.lite .kn-card:active, html.lite .lj-card:active, html.lite .nav-btn:active, html.lite .chip:active, html.lite .btn:active { scale: .97; }
+@media (prefers-reduced-motion: reduce) { html.lite .door:active, html.lite .qk:active, html.lite .tile:active, html.lite .list-item:active, html.lite .kn-card:active, html.lite .lj-card:active, html.lite .nav-btn:active, html.lite .chip:active, html.lite .btn:active { scale: none; } }
 
 /* =====================================================================
    Telefonat (prekje): pa turbullim, pa përzierje, hije të vogla.
@@ -66,19 +66,17 @@ html.lite .door:active, html.lite .qk:active, html.lite .tile:active, html.lite 
   html:not(#x) .tc3 > .today-geron { box-shadow: 0 8px 14px -10px rgba(30, 8, 14, .8); }
   html:not(#x) .kn-hs { box-shadow: 0 8px 14px -12px #000a; }
   html:not(#x) .bq-map { box-shadow: 0 0 0 1px color-mix(in srgb, var(--wc) 40%, transparent) inset, 0 6px 12px rgba(40, 22, 8, .16); }
-  html:not(#x) .pt-ic { box-shadow: 0 6px 12px rgba(0, 0, 0, .25); }
-  html:not(#x) .ur-cv, html:not(#x) .pc-preview canvas { box-shadow: 0 6px 14px rgba(0, 0, 0, .35); }
+  html:not(#x) .ur-cv { box-shadow: 0 6px 14px rgba(0, 0, 0, .35); }
   html:not(#x) .gz-wrap { box-shadow: 0 6px 14px #0005; }
   html:not(#x) .td-kiot .ib-stack i:last-child { box-shadow: 0 0 0 1.5px #e8d9fe, 0 0 0 4px rgba(255, 245, 216, .16), 0 10px 14px -8px rgba(0, 0, 0, .8) !important; }
   :root[data-theme] .ftile { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 5px 0 -2px color-mix(in srgb, var(--gt) 45%, #000), 0 10px 14px -10px color-mix(in srgb, var(--gt) 70%, #000) !important; }
   .door:hover { box-shadow: inset 0 1px 0 rgba(255, 236, 200, .16), 0 0 0 1px rgba(233, 198, 124, .5), 0 8px 14px -10px rgba(48, 12, 14, .75); }
 
   /* will-change: vetëm ku ka lëvizje të vazhdueshme (segcap, reel-fill, splash, today-saints.auto mbeten) */
-  html .pane > .page-head, html .east-ring, html .cs2 .cs-swing, html .reel .reel-bg, html .hm-pin,
-  html:not(#x) .ax-sheet.fm { will-change: auto; }
+  html .pane > .page-head, html .east-ring, html .reel .reel-bg, html .hm-pin, html:not(#x) .ax-sheet.fm { will-change: auto; }
 
   /* kartat e mbyllura në vetvete: pa shtrirje vizatimi jashtë kutisë (medaljonet .v8-bud / [data-bud] përjashtohen) */
-  .card:not(.v8-bud):not([data-bud]):not(.fx-skin-card):not(:has(.v8-bud, [data-bud])), .list-item:not(.v8-bud):not([data-bud]):not(.fx-skin-card):not(:has(.v8-bud, [data-bud])), .kn-card:not(.v8-bud):not([data-bud]):not(.fx-skin-card):not(:has(.v8-bud, [data-bud])), .lj-card:not(.v8-bud):not([data-bud]):not(.fx-skin-card):not(:has(.v8-bud, [data-bud])), .hub-card:not(.v8-bud):not([data-bud]):not(.fx-skin-card):not(:has(.v8-bud, [data-bud])), .gzc:not(.v8-bud):not([data-bud]):not(.fx-skin-card):not(:has(.v8-bud, [data-bud])) {
+  .card:not(.v8-bud):not([data-bud]):not(.fx-skin-card):not(:has(.v8-bud, [data-bud])), .list-item:not(.v8-bud):not([data-bud]):not(.fx-skin-card):not(:has(.v8-bud, [data-bud])), .kn-card:not(.v8-bud):not([data-bud]):not(.fx-skin-card):not(:has(.v8-bud, [data-bud])), .lj-card:not(.v8-bud):not([data-bud]):not(.fx-skin-card):not(:has(.v8-bud, [data-bud])) {
     contain: layout paint; }
 }
 
@@ -107,6 +105,6 @@ html .ax-sheet.fm { transition: filter .16s ease, opacity .16s ease !important; 
 @media (pointer: coarse) {
   html:not(#x) .ax-veil { -webkit-backdrop-filter: none; backdrop-filter: none; background: color-mix(in oklab, var(--t0, #5a1c28) 30%, rgba(10, 12, 14, .66)); }
   html:not(#x) .ax-sheet.behind, html:not(#x) .ax-sheet.fm.behind { filter: none !important; opacity: .14; }
-  html:not(#x) .sheet, html:not(#x) .composer { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  html:not(#x) .sheet { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 }
 @media (prefers-reduced-motion: reduce) { .icv, .icv:not(.open) { transition: none !important; } .icv-card.in, .icv-card.next { animation: none !important; } }
