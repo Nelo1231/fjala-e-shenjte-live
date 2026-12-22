@@ -18,7 +18,7 @@
   const fold = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
   const txt = (el) => (el ? el.textContent.replace(/\s+/g, " ").trim() : "");
   // titulli pa shenjat e vogla brenda tij («SOT», numra, ikona)
-  const ttl = (el) => { if (!el) return ""; const c = el.cloneNode(true); c.querySelectorAll('[class*="badge"], small, sup, svg, button').forEach((x) => x.remove()); return txt(c); };
+  const ttl = (el) => { if (!el) return ""; const c = el.cloneNode(true); if (c.querySelector('[lang="sq"]')) c.querySelectorAll('[lang="el"]').forEach((x) => x.remove()); c.querySelectorAll('[class*="badge"], small, sup, svg, button').forEach((x) => x.remove()); return txt(c); };
   const norm = (h) => { h = String(h || "").replace(/^#?\/?/, "#/").split("?")[0]; return h === "#/kreu" ? "#/" : h.replace(/\/$/, "") || "#/"; };
   const get = (k, d) => H().store.get(k, d);
   const set = (k, v) => H().store.set(k, v);
@@ -286,7 +286,7 @@
     return `<section class="vc-lexo">
       ${e ? `<button type="button" class="vc-cont" data-vc-resume="0">
         <i class="vc-cont-ic">${ic("book")}</i>
-        <span class="vc-cont-b"><small>Vazhdo leximin</small><b>${E(e.t)}</b><em>${E([e.k, e.s].filter(Boolean).join(" · "))}</em>
+        <span class="vc-cont-b"><small>Vazhdo leximin</small><b>${E(String(e.t || "").replace(/^[\u0370-\u03ff\u1f00-\u1fff][\u0300-\u03ff\u1f00-\u1fff\s\d·.,]*(?=[A-ZÇË])/, ""))}</b><em>${E([e.k, e.s].filter(Boolean).join(" · "))}</em>
         <span class="vc-bar" aria-hidden="true"><i style="width:${Math.max(3, e.p || 0)}%"></i></span></span><i class="vc-chev">›</i></button>` : ""}
       <nav class="vc-quick" aria-label="Leximi im">
         <a href="#/plani">${ic("calendar")}<span>${P ? (s.end ? "Plani ✓" : `Plani ${s.cur + 1}/${P.days}`) : "Plani"}</span></a>

@@ -66,13 +66,33 @@
 
   // ---------------- gjestet (gisht, dy gishta, mi) ----------------
   function gestures(el, h) {
-    const pts = new Map(); let last = null, moved = 0, downT = 0, lastTap = 0;
+    const pts = new Map(); let last = null, moved = 0, downT = 0, lastTap = 0, two = null; const vel = [];
+    const loc = (x, y) => { const r = el.getBoundingClientRect(); return [x - r.left, y - r.top]; };
     const st = () => { const a = [...pts.values()]; if (a.length === 1) return { n: 1, x: a[0].x, y: a[0].y }; const [p, q] = a; return { n: 2, x: (p.x + q.x) / 2, y: (p.y + q.y) / 2, d: Math.hypot(p.x - q.x, p.y - q.y), ang: Math.atan2(q.y - p.y, q.x - p.x) }; };
-    el.addEventListener("pointerdown", (e) => { if (e.target.closest(".hm-pin, .hm-ui")) return; el.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button, alt: e.ctrlKey || e.shiftKey }); last = st(); moved = 0; downT = Date.now(); h.start && h.start(); });
+    el.addEventListener("pointerdown", (e) => { if (e.target.closest(".hm-pin, .hm-ui")) return; el.setPointerCapture(e.pointerId); pts.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button, alt: e.ctrlKey || e.shiftKey }); last = st(); if (pts.size === 1) { moved = 0; downT = Date.now(); } else moved += 9; two = null; vel.length = 0; h.start && h.start(); });
     el.addEventListener("pointermove", (e) => {
       if (!pts.has(e.pointerId)) return; const p = pts.get(e.pointerId); p.x = e.clientX; p.y = e.clientY;
       const s = st(); if (!last || s.n !== last.n) { last = s; return; }
       const dx = s.x - last.x, dy = s.y - last.y; moved += Math.abs(dx) + Math.abs(dy);
+      if (h.earth) {                                               // si Google Earth: toka ndjek gishtin
+        const [ax, ay] = loc(last.x, last.y), [bx, by] = loc(s.x, s.y), now = performance.now();
+        if (s.n === 1) {
+          if (p.b === 2 || p.b === 1 || p.alt) h.earth(ax, ay, ax, ay, 1, dx * 0.35, dy * 0.3);
+          else { h.earth(ax, ay, bx, by, 1, 0, 0); vel.push([now, dx, dy]); while (vel.length && now - vel[0][0] > 90) vel.shift(); }
+        } else {
+          let da = s.ang - last.ang; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI;
+          two = two || { m: "", z: 0, a: 0, y: 0, x: 0 };
+          const f = s.d / last.d;
+          if (!two.m) {                                            // dy gishta bashkë lart/poshtë = anim; ndryshe zmadhim + rrotullim
+            two.z += Math.log(f); two.a += da; two.y += dy; two.x += dx;
+            if (Math.abs(two.z) > 0.05 || Math.abs(two.a) > 0.09 || Math.abs(two.x) > 16) two.m = "move";
+            else if (Math.abs(two.y) > 14) two.m = "tilt";
+          }
+          if (two.m === "tilt") h.earth(bx, by, bx, by, 1, 0, dy * 0.32);
+          else if (two.m) h.earth(ax, ay, bx, by, f, -da * 180 / Math.PI, 0);
+        }
+        last = s; return;
+      }
       if (s.n === 1) { if (p.b === 2 || p.alt) h.rotate(dx, dy); else h.pan(dx, dy); }
       else { h.zoom(s.d / last.d, s.x, s.y); let da = s.ang - last.ang; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; h.rotate(-da * 180, dy); }
       last = s;
@@ -80,6 +100,8 @@
     const up = (e) => {
       if (!pts.has(e.pointerId)) return; pts.delete(e.pointerId); last = pts.size ? st() : null;
       if (!pts.size) {
+        const now = performance.now(), v = vel.filter((x) => now - x[0] < 90);
+        if (h.fling && moved > 12 && v.length > 1) { const t = Math.max(16, now - v[0][0]); h.fling(v.reduce((q, x) => q + x[1], 0) / t, v.reduce((q, x) => q + x[2], 0) / t); }
         h.end && h.end();
         if (moved < 8 && Date.now() - downT < 350) { const r = el.getBoundingClientRect(); if (Date.now() - lastTap < 320) { h.dbl && h.dbl(e.clientX - r.left, e.clientY - r.top); lastTap = 0; } else lastTap = Date.now(); }
       }
@@ -636,6 +658,7 @@
       C.tx = Math.max(-KMW / 2, Math.min(KMW / 2, C.tx)); C.tz = Math.max(-KMH / 2, Math.min(KMH / 2, C.tz));
       const W = cv.width, H = cv.height, r = Math.min(2, window.devicePixelRatio || 1); gl.viewport(0, 0, W, H);
       mvp = camAt(C.tx, C.tz, C.d, C.pitch, C.yaw, W, H);
+      opt.onView && opt.onView(C.yaw, C.pitch);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
       gl.useProgram(pt.p); attr(gl, pt, "g", bG, 2);
@@ -690,25 +713,54 @@
     }
     function frame() {
       if (!C.alive) return;
-      if (C.anim) { const a = C.anim, t = Math.min(1, (performance.now() - a.t0) / a.ms), e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; for (const k of ["tx", "tz", "d", "pitch"]) C[k] = a.f[k] + (a.to[k] - a.f[k]) * e; if (t >= 1) C.anim = null; C.dirty = true; }
+      if (C.anim) { const a = C.anim, t = Math.min(1, (performance.now() - a.t0) / a.ms), e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; for (const k of ["tx", "tz", "pitch", "yaw"]) if (a.to[k] != null) C[k] = a.f[k] + (a.to[k] - a.f[k]) * e; C.d = Math.exp(Math.log(a.f.d) + (Math.log(a.to.d) - Math.log(a.f.d)) * e + (a.hop || 0) * 4 * e * (1 - e)); if (a.pt) { const g = ground(a.pt[0], a.pt[1]); C.tx = a.pt[3] + a.pt[2][0] - g[0]; C.tz = a.pt[4] + a.pt[2][1] - g[1]; } if (t >= 1) C.anim = null; C.dirty = true; }
+      else if (C.fl) { const n = performance.now(), dt = Math.min(48, n - C.fl.t), cx = el.clientWidth / 2, cy = el.clientHeight * 0.55; C.fl.t = n; earth(cx, cy, cx + C.fl.vx * dt, cy + C.fl.vy * dt, 1, 0, 0); const k = Math.exp(-dt / 300); C.fl.vx *= k; C.fl.vy *= k; if (Math.hypot(C.fl.vx, C.fl.vy) < 0.02) C.fl = null; }
       if (C.dirty && C.vis !== false) { C.dirty = false; draw(); DET.t = performance.now(); }
       else if (K.stale && C.vis !== false) C.dirty = true;   // u ndal: grumbujt saktë për pamjen e fundit
       else if (DET.t && performance.now() - DET.t > 350) { DET.t = 0; wantDetail(); }
       requestAnimationFrame(frame);
     }
+    // pika e tokës nën gisht (në km nga qendra e pamjes): rrezja e kamerës pret rrafshin e qendrës
+    function ground(x, y) {
+      const p = C.pitch * D2R, a = C.yaw * D2R, sp = Math.sin(p), cp = Math.cos(p), sy = Math.sin(a), cy = Math.cos(a), T = Math.tan(22.5 * D2R), W = el.clientWidth || 1, H = el.clientHeight || 1;
+      const nx = (2 * x / W - 1) * T * W / H, ny = (1 - 2 * y / H) * T;
+      const dx = -cp * sy + cy * nx - sp * sy * ny, dy = -sp + cp * ny, dz = -cp * cy - sy * nx - sp * cy * ny;
+      const t = dy < -0.05 ? Math.min(3.5, sp / -dy) : 3.5;
+      return [C.d * (cp * sy + dx * t), C.d * (cp * cy + dz * t)];
+    }
+    // një lëvizje e vetme për gjithçka: pika që ishte te (ax, ay) mbetet nën gisht te (bx, by), edhe kur zmadhon a rrotullon
+    function earth(ax, ay, bx, by, f, dyaw, dpitch) {
+      const a = ground(ax, ay);
+      C.d = Math.max(0.9, Math.min(700, C.d / f)); C.yaw -= dyaw; C.pitch = Math.max(18, Math.min(89, C.pitch + dpitch));
+      const b = ground(bx, by); C.tx += a[0] - b[0]; C.tz += a[1] - b[1]; C.dirty = true;
+    }
+    const zoomAt = (x, y, f, ms) => {                               // zmadhim i butë te pika
+      const s = { d: C.d, yaw: C.yaw, tx: C.tx, tz: C.tz }, a = ground(x, y), d = Math.max(0.9, Math.min(700, C.d / f));
+      C.d = d; const b = ground(x, y); C.d = s.d;
+      C.anim = { t0: performance.now(), ms: ms || 420, f: { ...C }, to: { tx: s.tx + a[0] - b[0], tz: s.tz + a[1] - b[1], d, pitch: C.pitch }, pt: [x, y, a, s.tx, s.tz] };
+    };
     gestures(el, {
-      start() { C.anim = null; },
-      pan(dx, dy) { const k = C.d / el.clientHeight * 1.1, y = C.yaw * D2R; C.tx -= (dx * Math.cos(y) + dy * Math.sin(y) / Math.max(0.35, Math.sin(C.pitch * D2R))) * k; C.tz -= (-dx * Math.sin(y) + dy * Math.cos(y) / Math.max(0.35, Math.sin(C.pitch * D2R))) * k; C.dirty = true; },
-      rotate(dx, dy) { C.yaw -= dx * 0.35; C.pitch += dy * 0.3; C.dirty = true; },
-      zoom(f) { C.d /= f; C.dirty = true; },
-      dbl() { C.anim = { t0: performance.now(), ms: 500, f: { ...C }, to: { tx: C.tx, tz: C.tz, d: C.d * 0.45, pitch: C.pitch } }; },
+      start() { C.anim = null; C.fl = null; },
+      earth,
+      fling(vx, vy) { if (Math.hypot(vx, vy) > 0.12) { C.fl = { vx, vy, t: performance.now() }; } },
+      zoom(f, x, y) { C.anim = null; C.fl = null; earth(x, y, x, y, f, 0, 0); },
+      dbl(x, y) { zoomAt(x, y, 2.4); },
     });
     requestAnimationFrame(frame);
     new IntersectionObserver((es) => { C.vis = es[es.length - 1].isIntersecting; if (C.vis) C.dirty = true; }).observe(el);
     const api = {
-      flyTo(lat, lon, d) { const [u, v] = uv(lat, lon); C.anim = { t0: performance.now(), ms: 1200, f: { ...C }, to: { tx: (u - 0.5) * KMW, tz: (v - 0.5) * KMH, d: d ?? 38, pitch: d != null && d < 6 ? 42 : 38 } }; },
+      // fluturim me hark: ngrihet sa duhet për të parë rrugën, pastaj ulet te vendi
+      flyTo(lat, lon, d) {
+        const [u, v] = uv(lat, lon), tx = (u - 0.5) * KMW, tz = (v - 0.5) * KMH, to = d ?? 38, way = Math.hypot(tx - C.tx, tz - C.tz);
+        const hop = Math.max(0, Math.log(Math.max(1, way * 0.9)) - (Math.log(C.d) + Math.log(to)) / 2) * 0.8;
+        C.fl = null; C.anim = { t0: performance.now(), ms: Math.min(2600, 900 + way * 6 + hop * 350 + Math.abs(Math.log(C.d / to)) * 120), f: { ...C }, to: { tx, tz, d: to, pitch: d != null && d < 6 ? 42 : 38 }, hop };
+      },
+      north() { C.yaw = ((C.yaw + 180) % 360 + 360) % 360 - 180; C.fl = null; C.anim = { t0: performance.now(), ms: 450, f: { ...C }, to: { tx: C.tx, tz: C.tz, d: C.d, pitch: C.pitch, yaw: 0 } }; },
+      tilt() { const flat = C.pitch < 75; C.fl = null; C.anim = { t0: performance.now(), ms: 550, f: { ...C }, to: { tx: C.tx, tz: C.tz, d: C.d, pitch: flat ? 88 : 40 } }; return flat; },
+      zoomBy(f) { zoomAt(el.clientWidth / 2, el.clientHeight / 2, f, 300); },
+      view: () => ({ tx: C.tx, tz: C.tz, d: C.d, yaw: C.yaw, pitch: C.pitch }), ground,
       find(name) { const k = towns.findIndex((t) => t[0] === name); if (k < 0) return; hi = k; api.flyTo(towns[k][1], towns[k][2], towns[k][3] <= 2 ? 60 : 28); },
-      reset() { hi = null; C.anim = { t0: performance.now(), ms: 900, f: { ...C }, to: { tx: 0, tz: 25, d: 430, pitch: 48 } }; C.yaw = 0; },
+      reset() { hi = null; C.anim = { t0: performance.now(), ms: 900, f: { ...C }, to: { tx: 0, tz: 25, d: 430, pitch: 48, yaw: 0 } }; C.fl = null; },
       towns, cathedrals, churches, parishes,
       setFilter(f) { pFilter = f; K.force = true; C.dirty = true; },
       setFocus(c) {
