@@ -4604,7 +4604,7 @@ function pickPhoto(it) {
         <a class="td-date" href="#/kalendari" aria-label="Kalendari Kishtar"><span>${W[d.getDay()]}</span><b>${d.getDate()}</b><span>${M[d.getMonth()]}</span></a>
         <p class="eyebrow td-eye">Sot në Kishë</p>
         <a class="tc-ics td-kiot" href="#/ikona" aria-label="Ikona e ditës"></a>
-        <h2 class="today-title">${esc(t.title || "")}</h2>
+        <h2 class="today-title">${esc(String(t.title || "").replace(/^Dëshmori i madh Anastasia(?=\s|[.,;:]|$)/iu, "Dëshmorja e madhe Anastasia"))}</h2>
         ${comm.length ? `<p class="today-comm">${comm.map(esc).join(" · ")}</p>` : ""}
         ${t.saints.length ? (() => { const one = (x, j, clone) => `<a class="td-saint" data-saint-id="${esc(saintId(x.link))}"${clone ? ' data-clone aria-hidden="true" tabindex="-1"' : ""} style="--i:${j}" href="${saintReadHref(x, saintLocalDay(t.date)?.key || t.key)}"><span class="td-sa-img td-sa-none">${icon("cross")}</span><span class="td-sa-n">${esc(x.title)}</span></a>`;
           // shenjtorët e ditës vijnë rrotull vetë (si më parë); prekja e ndal, pastaj vazhdon
