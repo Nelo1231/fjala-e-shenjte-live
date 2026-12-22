@@ -317,8 +317,8 @@
     } catch (e) { /* */ }
     let branch = "main";
     const isAuthor = () => { try { return !!authorOK(); } catch (e) { return false; } };
-    const baseUrl = () => devBase || (!ISPAGES && branch !== "main" && BRANCH_OK.test(branch) && isAuthor() ? RAW + branch : PAGES);
-    const ISPAGES = location.origin === "https://nelo1231.github.io";   // versioni web në GitHub Pages: shërbimi e ka rrjetin të parin
+    const baseUrl = () => devBase || (!ISPAGES && branch !== "main" && BRANCH_OK.test(branch) && isAuthor() ? RAW + branch : location.origin === "https://fjala.pages.dev" ? "https://fjala.pages.dev" : PAGES);
+    const ISPAGES = location.origin === "https://nelo1231.github.io" || location.origin === "https://fjala.pages.dev";   // versioni web në GitHub Pages: shërbimi e ka rrjetin të parin
     const SKIP = /^(versions|content-version|imazhet.*|shenjtoret_dites|vcs_.*)$/;
     const HEX = /^[0-9a-f]{12}$/;
     const OV = {}, OVH = {}, REC = {}, META = {};
@@ -824,22 +824,24 @@
         return el.value !== el.defaultValue;
       });
   }
-  async function manualContentUpdate(button, onStatus) {
+  async function manualContentUpdate(button, onStatus, redraw = false) {
     if (!button || button.disabled) return;
     button.disabled = true;
     button.setAttribute("aria-busy", "true");
     const routeAtClick = location.hash;
     toast("Po kontrolloj përditësimet…");
     try {
-      const result = await OTD.check(true);
+      // I njëjti kontroll për butonin dhe gjestin: tekste, kod, botime të autorit dhe lajmet e përbashkëta.
+      const [, result] = await Promise.all([Promise.allSettled([Promise.resolve().then(() => window.FSAdmin?.sync?.(true)), Promise.resolve().then(() => NewsLive.refreshPublic())]), OTD.check(true)]);
       onStatus?.();
       if (result === "web-ready") {
         if (document.hidden || location.hash !== routeAtClick || !button.isConnected || activeEdit()) {
-          toast("Përditësimi është gati. Ruaj ndryshimet dhe shtyp përsëri «Kontrollo tani».");
-          return;
+          toast("Përditësimi është gati. Ruaj ndryshimet dhe provo sërish.");
+          return "wait";
         }
         const playing = [...document.querySelectorAll("audio,video")].some((media) => !media.paused && !media.ended);
-        if (playing && !confirm("Rifreskimi ndërpret riprodhimin. Të vazhdohet?")) return;
+        if (playing && !confirm("Rifreskimi ndërpret riprodhimin. Të vazhdohet?")) return "wait";
+        if (window.Music?.otaSave && !Music.otaSave()) return "wait";
         try {
           const key = scrollKey();
           scrollLeave(key);
@@ -848,13 +850,15 @@
             p: Object.assign(f, { l: listPane.scrollTop, m: mainPane.scrollTop }) }));
         } catch (_) { /* aplikacioni hap të njëjtën rrugë edhe pa kujtesë të përkohshme */ }
         location.reload();   // vetëm faqja: nuk mbyllet aplikacioni dhe nuk pastrohen ruajtjet
-        return;
+        return "applying";
       }
       const status = OTD.status(), count = status.last?.got || 0;
       const note = result === "ok" && count ? `U përditësuan ${count} skedarë pa mbyllur aplikacionin.` : (OTA_MESSAGE[result] || "Kontrolli përfundoi.");
       const pending = (result === "ok" || result === "partial") && OTD.pendingCode();
-      if (pending && OTD.codeWaiting() === "android" && OTD.applyCode()) return;   // rifreskim i padukshëm, pa mbyllur aplikacionin
+      if (pending && OTD.codeWaiting() === "android" && OTD.applyCode()) return "applying";   // rifreskim i padukshëm, pa mbyllur aplikacionin
       toast(note + (pending ? (android && android.otaApplyNow ? " Kodi i ri vihet në punë në çastin e parë të qetë." : " Kodi i ri vihet në punë kur rihapet aplikacioni.") : ""));
+      if (redraw && !document.hidden && location.hash === routeAtClick && !activeEdit()) { newsDoc = null; LJ.pull = Date.now(); await route(); }
+      return result;
     } finally {
       button.disabled = false;
       button.removeAttribute("aria-busy");
@@ -3187,14 +3191,16 @@ function pickPhoto(it) {
       if (!slot.isConnected || slot.dataset.file !== file || !im.naturalWidth || !im.naturalHeight) return;
       const hero = document.createElement("div");
       hero.className = "art-hero";
-      hero.style.backgroundImage = "url(" + JSON.stringify(file) + ")";
+      hero.style.backgroundImage = "url(" + JSON.stringify(im.src) + ")";
       hero.style.setProperty("--r", (im.naturalWidth / im.naturalHeight).toFixed(3));
       hero.setAttribute("role", "img");
       hero.setAttribute("aria-label", slot.dataset.title || "Ikona e shenjtorit");
       slot.replaceChildren(hero);
       // Kreditet e licencave ruhen veçmas te Imazhet; ikona qëndron pa shënime.
     };
-    im.src = file;
+    const urls = iconCandidates(file); let at = 0;
+    im.onerror = () => { if (slot.dataset.file !== file || !slot.isConnected) return; if (++at < urls.length) im.src = urls[at]; else delete slot.dataset.file; };
+    im.src = urls[at];
   }
   function saintFallbackHtml(entry, day, id) {
     const classes = { intro: "sx-intro", li: "sx-li", end: "sx-end" };
@@ -3367,6 +3373,13 @@ function pickPhoto(it) {
         if (location.hash.replace(/^#\/?/, "") === "kisha" && churchTab === src && $("#newsList")) { $("#newsList").innerHTML = newsHtml(items); newsFold($("#newsList"), ".news-card"); }
       } catch (e) { /* pa internet ose burim jashtë funksionit */ }
     }
+    let publicPending = null;
+    function refreshPublic() {
+      if (publicPending) return publicPending;
+      if (document.hidden || navigator.onLine === false) return Promise.resolve();
+      publicPending = Promise.allSettled([pull("kisha", "news", fetchNews), pull("ngjallja", "news.ngj", fetchNgjallja)]).finally(() => { publicPending = null; });
+      return publicPending;
+    }
     async function run(resume) {
       if (busy || document.hidden || navigator.onLine === false) return;
       const now = Date.now();
@@ -3377,7 +3390,7 @@ function pickPhoto(it) {
       busy = true; last = now;
       try {
         // E njëjta listë për web dhe APK, nga i njëjti shërbim publik.
-        await Promise.allSettled([pull("kisha", "news", fetchNews), pull("ngjallja", "news.ngj", fetchNgjallja)]);
+        await refreshPublic();
         if (resume === true || tick % 2 === 0) for (const n of KR_DOCS) { if (document.hidden) break; await ljPulse(n); }
       } finally { busy = false; }
     }
@@ -3388,7 +3401,7 @@ function pickPhoto(it) {
       document.addEventListener("visibilitychange", () => { if (!document.hidden) run(true); });
       window.addEventListener("online", () => run(true));
     }
-    return { start, check: () => run(true) };
+    return { start, check: () => run(true), refreshPublic };
   })();
 
 
@@ -6719,7 +6732,20 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   // shkarkon prapë dhe shkarkimi i nisur nuk humbet. Kur app-i shkon në sfond mbeten vetëm ato që po shihen.
   const ICON_BASE = "https://nelo1231.github.io/fjala-e-shenjte-live";
   const onIconHost = () => /^(localhost|127\.0\.0\.1)$/.test(location.hostname) || location.href.startsWith(ICON_BASE);
-  const iconUrl = (f) => { f = window.FSAdmin ? FSAdmin.img(f) : f; return /^(https?|data|blob):/.test(f) ? f : onIconHost() ? f : ICON_BASE + "/" + String(f).replace(/^\/+/, ""); };
+  // Skedarët që sapo ka botuar autori ekzistojnë menjëherë në main, edhe kur Pages ende po publikohet.
+  const ICON_RAW = "https://raw.githubusercontent.com/Nelo1231/fjala-e-shenjte-live/main/";
+  function ownIconPath(f) {
+    const m = String(f || "").match(/^(?:https:\/\/nelo1231\.github\.io\/fjala-e-shenjte-live\/|https:\/\/fjala\.pages\.dev\/|https:\/\/raw\.githubusercontent\.com\/Nelo1231\/fjala-e-shenjte-live\/main\/)?((?:data\/admin\/img|img\/admin)\/[A-Za-z0-9._/-]+\.(?:jpe?g|png|webp|gif))(?:[?#].*)?$/i);
+    return m && !m[1].split("/").some(x => x === ".." || x === ".") ? m[1] : "";
+  }
+  function iconCandidates(f) {
+    const resolved = window.FSAdmin ? FSAdmin.img(f) : f;
+    if (/^(data|blob):/.test(resolved)) return [resolved];
+    const path = ownIconPath(resolved) || ownIconPath(f);
+    if (path) return [ICON_RAW + path, ICON_BASE + "/" + path, "https://fjala.pages.dev/" + path];
+    return [/^(https?|data|blob):/.test(resolved) ? resolved : onIconHost() ? resolved : ICON_BASE + "/" + String(resolved).replace(/^\/+/, "")];
+  }
+  const iconUrl = (f) => iconCandidates(f)[0];
   // përgjigjja e plotë brenda një afati (rrjeti i dobët: kërkesa e ngrirë ndërpritet dhe provohet sërish)
   async function icFetch(u, ms, kind) {
     const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms);
@@ -6782,8 +6808,25 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     if (e) { icMem.delete(file); icMem.set(file, e); return e.p; }
     e = { u: "", p: null };
     e.p = (async () => {
+      const own = !!ownIconPath(file);
+      const urls = iconCandidates(file);
+      if (own) {
+        // Asnjë 404/HTML nga një server që po publikohet nuk e heq ikonën nga radha.
+        for (const url of urls) {
+          try {
+            const b = await icFetch(url, 8000, "blob");
+            if (!/^image\//i.test(b.type) || !b.size) continue;
+            e.u = URL.createObjectURL(b); return e.u;
+          } catch (_) { if (navigator.onLine === false) break; }
+        }
+        throw new Error("Ikona po publikohet · provo përsëri");
+      }
       for (let n = 1; ; n++) {
-        try { e.u = URL.createObjectURL(await icFetch(iconUrl(file), 60000, "blob")); return e.u; } catch (x) {
+        try {
+          const b = await icFetch(urls[0], 60000, "blob");
+          if (!/^image\//i.test(b.type) || !b.size) throw new Error("Imazh i pavlefshëm");
+          e.u = URL.createObjectURL(b); return e.u;
+        } catch (x) {
           if (n >= 3 || x.st === 404 || navigator.onLine === false) throw x;
           await new Promise((r) => setTimeout(r, n * 1200));
         }
@@ -7069,6 +7112,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     return card;
   }
   async function viewIcon(sub, mmArg, yyArg) {
+    // Në hapje, lexo shtresën e re pa pritur pulsin periodik ose ndërtimin e faqes.
+    try { window.FSAdmin?.sync?.(true)?.catch?.(() => {}); } catch (_) {}
     freeIcons();
     const today = isoDay2(new Date());
     const head = (extra) => `<header class="page-head"><a class="back-btn" href="${sub === "datat" ? "#/ikona" : "#/lexo"}" aria-label="Kthehu">${icon("back")}</a><h1>${sub === "datat" ? "Të gjitha ditët" : "Ikona e ditës"}</h1>${authorOK() ? `<a class="icon-btn" href="#/autori-admin/ikonat/${today}" aria-label="Posto ikona">${icon("plus")}</a>` : ""}${window.FSCoins && !authorOK() ? FSCoins.chip() : ""}${extra || ""}</header>`;
@@ -12437,7 +12482,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     addEventListener("touchstart", (e) => {
       if (e.touches.length !== 1 || ind.classList.contains("spin")) return;
       const t = e.target;
-      if (!t.closest || t.closest("input, textarea, select, iframe, canvas, video, .sheet, .vp-sheet, .gzfs, .mzd, .ics, .icv, .no-ptr, [contenteditable]")) return;
+      if (!t.closest || t.closest("input, textarea, select, iframe, canvas, video, .sheet, .vp-sheet, .gzfs, .mzd, .icv, .no-ptr, [contenteditable]")) return;
       pane = t.closest(".pane"); if (!pane || pane.scrollTop > 2) return;
       y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; on = true;
     }, { passive: true });
@@ -12456,9 +12501,10 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       if (dy > 80) {
         ind.classList.add("spin"); ind.style.transform = "translate(-50%, 18px)"; ind.style.opacity = "1"; haptic(10);
         newsDoc = null; LJ.pull = Date.now();
-        Promise.resolve(route()).catch(() => {}).finally(() => setTimeout(reset, 450));
+        Promise.resolve(manualContentUpdate(ind, null, true)).catch(() => toast("Përditësimi nuk u krye. Provo sërish.")).finally(() => setTimeout(reset, 450));
       } else reset();
     }, { passive: true });
+    addEventListener("touchcancel", () => { if (on) reset(); }, { passive: true });
   })();
 
   // ---------- Udha për në Betlehem: Kreshma e Krishtlindjes (15 nëntor – 24 dhjetor), 40 porta me Shkrimin ----------

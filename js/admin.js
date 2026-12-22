@@ -586,6 +586,7 @@
           await ghPut(FILE, b64(JSON.stringify(o, null, 1) + "\n"), msg, sha);
           ops = ops.filter((x) => !sent.includes(x)); ls(K_OPS, ops); out = o;
           pub = o; ls(K_PUB, o); memo = null;
+          if (sent.some(x => /^ik/.test(x.o || ""))) window.dispatchEvent(new Event("fs-ikonat"));
         } catch (e) {
           if (e.message !== "conflict") throw e;
           await sleep(500 * (k + 1));
