@@ -470,6 +470,9 @@ def fetch_kendi_lutjes():
     merr_kendi_lutjes.main()
     import rendi_sherbesave   # «Trishenjti», Psalti te «Amin» dhe tre rreshtat «Ejani…» (autori)
     rendi_sherbesave.main()
+    # leximet: një pasazh i vetëm, pa numra vargjesh, me greqishten përkrah
+    import bashko_leximet
+    bashko_leximet.main()
 
 
 def fetch_flipbooks():
