@@ -329,3 +329,5 @@ html:root .el-sheet.sd-el-paron :is(.vp, .verse.para).sd-el-par { display: grid 
 html:root .prokimen p.prok-n:is(.prok-ton, .prok-ps), html:root p.prok-n:is(.prok-ton, .prok-ps) { text-align: center !important; text-align-last: center; color: var(--sd-red, var(--accent)); font-style: italic; font-size: calc(var(--read-size) - 1px); line-height: 1.35; margin: 0; }
 html:root .prokimen p.prok-n.prok-ps { font-size: calc(var(--read-size) - 3px); margin-bottom: 8px; }
 html:root .prokimen p.prok-n:is(.prok-ton, .prok-ps) .sd-el-pc { color: inherit !important; }
+/* shkrimi pa tekst: asnjë shënim dhe asnjë vend bosh (autori, 22.12.2026) */
+html:root .ar-text:empty, html:root .ar-alb:empty { display: none; }
