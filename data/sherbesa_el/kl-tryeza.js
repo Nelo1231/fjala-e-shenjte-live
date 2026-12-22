@@ -1,0 +1,1 @@
+window.FS_DATA=window.FS_DATA||{};FS_DATA["sherbesa_el/kl-tryeza"]={"me uratat e etërve tanë të shenj#mgda02":{"el":"Δὶ' εὐχῶν τῶν Ἁγίων Πατέρων ἡμῶν, Κύριε Ἰησοῦ Χριστέ, ὁ Θεὸς ἡμῶν, ἐλέησον ἡμᾶς. Ἀμήν."}};

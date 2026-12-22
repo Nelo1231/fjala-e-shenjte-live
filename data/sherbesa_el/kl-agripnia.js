@@ -1,0 +1,1 @@
+window.FS_DATA=window.FS_DATA||{};FS_DATA["sherbesa_el/kl-agripnia"]={"lutemi dhe për kryepiskopin tonë#nnurjl":{"el":"Ἔτι δεόμεθα ὑπέρ τοῦ Ἀρχιεπισκόπου ἡμῶν, καὶ πάσης τῆς ἐν Χριστῷ ἡμῶν ἀδελφότητος."}};

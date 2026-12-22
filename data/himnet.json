@@ -4522,13 +4522,6 @@
 "b": 1
 },
 {
-"id": "W2Kvx6ukkg8",
-"t": "Cea Mai Sfântă Cântare Ortodoxă de Seară – pentru Iertare și Liniște",
-"l": "ro",
-"x": 1,
-"c": "mentalitatedeabundenta"
-},
-{
 "id": "UUSKdj0bOBM",
 "t": "02. Doamne strigat-am si Stihirile (glas 1)",
 "l": "ro",
@@ -5506,14 +5499,6 @@
 "l": "el",
 "x": 1,
 "c": "ΠΟΛΙΤΙΚΟ ΨΑΛΤΙΚΟ ΑΝΑΛΟΓΙΟ Φώτιος Γιαννακάκης",
-"b": 1
-},
-{
-"id": "o0O09hWIq8s",
-"t": "​«Σήμερον της ευδοκίας Θεού...» — Το Απολυτίκιον των Εισοδίων της Θεοτόκου (21 Νοεμβρίου)",
-"l": "el",
-"x": 1,
-"c": "BloobBox",
 "b": 1
 },
 {
@@ -6847,15 +6832,6 @@
 "b": 1
 },
 {
-"id": "cGtWEKZoWqw",
-"t": "ნათლისღება – რაოდენთა ქრისტეს მიერ 🕊️ სასულიერო სიმღერა | Natlisgheba – Georgian Epiphany Song",
-"l": "ka",
-"x": 1,
-"p": "theofania",
-"c": "ქართული ჰანგები | Qartuli Hangebi",
-"b": 1
-},
-{
 "id": "B7kV2byQ9NA",
 "t": "Troparion of Pentecost (Georgian chant, \"K'urtkheul khar shen\")",
 "l": "ka",
@@ -7429,15 +7405,6 @@
 "b": 1
 },
 {
-"id": "PHfdJCnVt_g",
-"t": "Christ is Risen Georgian Melody, English Words + Holy Week 2024 in Montana",
-"l": "ka",
-"x": 1,
-"p": "javaemadhe",
-"c": "Nuilas",
-"b": 1
-},
-{
 "id": "o42E-g_zczU",
 "t": "Georgian Orthodox Paschal service (Kashweti St. George Church, Tbilisi)",
 "l": "ka",
@@ -7851,14 +7818,6 @@
 "l": "ka",
 "x": 1,
 "c": "საპატრიარქოს ტელევიზია ერთსულოვნება",
-"b": 1
-},
-{
-"id": "_YSk17bCcHo",
-"t": ",,ტრიო მელოდია”ტყვეთა განმანთავისუფლებელო. წმ. გიორგის ტროპარი. შემოქმედის სკოლა.",
-"l": "ka",
-"x": 1,
-"c": "Divna Ljubojević · Melodi",
 "b": 1
 },
 {
@@ -10056,14 +10015,6 @@
 "b": 1
 },
 {
-"id": "UT2B2axVYs0",
-"t": "Την πανεύφημον νύμφην Χριστού υμνήσωμεν | Το Απολυτίκιο της Αγίας Αικατερίνης σε Βυζαντινή Μουσική",
-"l": "athos",
-"x": 1,
-"c": "BloobBox",
-"b": 1
-},
-{
 "id": "T_O8g6nF8OE",
 "t": "Απολυτίκιο Αγιορειτών Πατέρων",
 "l": "athos",
@@ -10200,14 +10151,6 @@
 "b": 1
 },
 {
-"id": "1_dcAeNe47k",
-"t": "Through the Silence, Toward God ☦ Sacred Mount Athos Chants | Deep Orthodox Prayer",
-"l": "athos",
-"x": 1,
-"c": "ECHOES OF ATHOS",
-"b": 1
-},
-{
 "id": "aPPHc7BDq-Q",
 "t": "Mount Athos Spiritual Hymns",
 "l": "athos",
@@ -10329,14 +10272,6 @@
 "l": "ro",
 "x": 1,
 "c": "Cantor Ortodox",
-"b": 1
-},
-{
-"id": "EHc021Z22p4",
-"t": "Doamne, strigat-am catre Tine - Glasul 5",
-"l": "ro",
-"x": 1,
-"c": "Sancte Fortis",
 "b": 1
 },
 {
@@ -10886,13 +10821,6 @@
 "x": 1,
 "c": "Florian Mihai Vois",
 "b": 1
-},
-{
-"id": "5DvIL_VHWlI",
-"t": "Axion Estin | Cuvine-se cu adevărat • Cântare Ortodoxă Românească",
-"l": "ro",
-"x": 1,
-"c": "Ecouri ale Credinței"
 },
 {
 "id": "BSUAsvj-JRA",
@@ -11740,15 +11668,6 @@
 "c": "domkov91"
 },
 {
-"id": "QHtyCi0-IBE",
-"t": "The Most Powerful Greek Orthodox Christmas Hymn | CHRISTOS GENNATAI | Epic Byzantine Chant",
-"l": "en",
-"x": 1,
-"p": "krishtlindje",
-"c": "Teutonic Rituals",
-"b": 1
-},
-{
 "id": "1GbqKvD9HgQ",
 "t": "Greek Byzantine Christmas Carol",
 "l": "en",
@@ -11817,15 +11736,6 @@
 "x": 1,
 "p": "pashka",
 "c": "P4K"
-},
-{
-"id": "zk91Wk9eKaw",
-"t": "Christ Is Risen | Dark Byzantine Chant (English Version) | Balkan Chant",
-"l": "en",
-"x": 1,
-"p": "pashka",
-"c": "Balkan Chant",
-"b": 1
 },
 {
 "id": "ZkqcANORi44",
@@ -12013,27 +11923,11 @@
 "c": "Orthodox Christian Chants"
 },
 {
-"id": "WS2_dnJ8ka8",
-"t": "The Lord’s Prayer | Orthodox Byzantine Chant (Our Father)",
-"l": "en",
-"x": 1,
-"c": "Orthodox Prayer Chant",
-"b": 1
-},
-{
 "id": "26DWj0M72u0",
 "t": "orthodox byzantine chant - تراتيل بيزنطية - ربي هبني ان احبك - prayer of st john chrysostom",
 "l": "en",
 "x": 1,
 "c": "Byzantine Chants - تراتيل بيزنطية",
-"b": 1
-},
-{
-"id": "ecRn4c5KsQM",
-"t": "Ancient Byzantine Chant of Psalm 23 (English) | Liturgical Hymn – The Lord Is My Shepherd",
-"l": "en",
-"x": 1,
-"c": "BIBLEIT",
 "b": 1
 },
 {
@@ -13006,14 +12900,6 @@
 "b": 1
 },
 {
-"id": "Mrm3lu85kWE",
-"t": "Cântare ce îți atinge inima – Icoana Maicii Domnului Portărița de la Iviron (ascultă până la capăt)",
-"l": "athos",
-"x": 1,
-"c": "Iviron Monastery",
-"b": 1
-},
-{
 "id": "hE0BxKNhHbQ",
 "t": "Άγιον Όρος ~ Τη Υπερμάχω Στρατηγώ",
 "l": "athos",
@@ -13339,14 +13225,6 @@
 "b": 1
 },
 {
-"id": "x-9lPaN0EXM",
-"t": "Byzantine Echoes of Bulgaria | Orthodox Monastery Chant",
-"l": "bg",
-"x": 1,
-"c": "Megaloschemos Monastery",
-"b": 1
-},
-{
 "id": "4OejRJLowgg",
 "t": "Възкресни тропари - на 8-те гласа / М. Поптодоров",
 "l": "bg",
@@ -13484,13 +13362,6 @@
 "l": "bg",
 "x": 1,
 "c": "petrichanin"
-},
-{
-"id": "u-5leCdH-Ic",
-"t": "Исусовата молитва на арамейски, църковнославянски и български |Православно песнопение (Jesus Prayer)",
-"l": "bg",
-"x": 1,
-"c": "stangen gen"
 },
 {
 "id": "5cblr_no6oc",
@@ -13833,14 +13704,6 @@
 "b": 1
 },
 {
-"id": "MlCZNuVglWY",
-"t": "Christ the Pantocrator: Ancient Byzantine Orthodox Chant (English) - Cosmic King",
-"l": "el",
-"x": 1,
-"c": "BIBLEIT",
-"b": 1
-},
-{
 "id": "2bBTAuHqFPQ",
 "t": "Greek Orthodox Church Choir - HALLELUJAH",
 "l": "el",
@@ -14006,14 +13869,6 @@
 "l": "el",
 "x": 1,
 "c": "Dimitrios Sourlantzis",
-"b": 1
-},
-{
-"id": "Ogv74OGJF28",
-"t": "The Elder Beneath the Stars of Mount Athos — Ancient Greek Christian Prayer for Peace and Hope",
-"l": "el",
-"x": 1,
-"c": "Divine Chant Cathedral",
 "b": 1
 },
 {
@@ -14489,14 +14344,6 @@
 "b": 1
 },
 {
-"id": "v_uVkoslT0o",
-"t": "Voices of Ancient Faith — Original Greek Christian Prayer & Byzantine Chant",
-"l": "el",
-"x": 1,
-"c": "Mount Athos Prayer Voices",
-"b": 1
-},
-{
 "id": "bjtcw0DttXw",
 "t": "Μ.Σ.Θεσσαλονίκης - Σύνολα Ψαλτικός χορός και Ορχήστρα",
 "l": "el",
@@ -14809,14 +14656,6 @@
 "b": 1
 },
 {
-"id": "x9jSNq9rFdI",
-"t": "The Light of Mount Athos — Ancient Greek Christian Prayer & Byzantine Chant",
-"l": "el",
-"x": 1,
-"c": "Sacred Athonite Heritage",
-"b": 1
-},
-{
 "id": "ZXr5EJCIk_g",
 "t": "Psalm 141 – “O Lord, I have cried” | Mode I | By Ioannis the Protopsaltis | Orthodox Byzantine Chant",
 "l": "el",
@@ -14985,14 +14824,6 @@
 "b": 1
 },
 {
-"id": "-Fo6ZICrEII",
-"t": "The Holy Night of August 15 — Dormition of the Theotokos | Greek Orthodox Prayer from Mount Athos",
-"l": "el",
-"x": 1,
-"c": "The Holy Mountain Choir",
-"b": 1
-},
-{
 "id": "_T444OdjAyg",
 "t": "Βυζαντινή Μουσική Χερουβικός Ύμνος - Byzantine Music Cherubic Hymn",
 "l": "el",
@@ -15038,14 +14869,6 @@
 "l": "el",
 "x": 1,
 "c": "Tropos Byzantine Choir",
-"b": 1
-},
-{
-"id": "AYVdUfIQ1fo",
-"t": "Hagia Polis— Sacred Byzantine Hymn for the Fall of Constantinople",
-"l": "el",
-"x": 1,
-"c": "Veil of Embers",
 "b": 1
 },
 {
@@ -16134,14 +15957,6 @@
 "b": 1
 },
 {
-"id": "q7uwopr45do",
-"t": "The Ladder of Divine Ascent – Byzantine Orthodox English Chant | Monastic Cathedral Hymn",
-"l": "en",
-"x": 1,
-"c": "BIBLEIT",
-"b": 1
-},
-{
 "id": "Z1Zemj_5kJo",
 "t": "☦⛪🇬🇪😢 6 000 martyrs chrétiens orthodoxes du monastère de David Gareji Géorgie par les musulmans",
 "l": "en",
@@ -16184,14 +15999,6 @@
 "l": "en",
 "x": 1,
 "c": "Byzantine Melody",
-"b": 1
-},
-{
-"id": "ijpM9hepOWc",
-"t": "Heavenly Female Orthodox Chant - Beautiful Byzantine Hymns for Peace, Prayer & Inner Healing",
-"l": "en",
-"x": 1,
-"c": "Byzantine Sacred Sounds",
 "b": 1
 },
 {
@@ -16511,14 +16318,6 @@
 "l": "en",
 "x": 1,
 "c": "Orthodox Loner"
-},
-{
-"id": "juAcmBQzTL4",
-"t": "It Is Truly Meet (Axion Estin) – Orthodox Byzantine Chant to the Mother of God",
-"l": "en",
-"x": 1,
-"c": "Orthodox Prayer Chant",
-"b": 1
 },
 {
 "id": "qelr0t7Vfcg",
@@ -17265,14 +17064,6 @@
 "b": 1
 },
 {
-"id": "QTFDbl3ZZuU",
-"t": "უშვილოთა შემწენი ❤️☦️❤️ დაუჯდომელი საგალობელი მშობელთა ღვთისმშობლისა მართალთა იოაკომესი და ანასი 🔔",
-"l": "ka",
-"x": 1,
-"c": "მღვდელი იაკობ მესტვირიშვილი",
-"b": 1
-},
-{
 "id": "nNU_7apYpgs",
 "t": "ყოვლადწმიდა ღვთისმშობლის დაუჯდომელი საგალობელი (სადგერის წმ.გიორგის დედათა მონასტერი)",
 "l": "ka",
@@ -17326,14 +17117,6 @@
 "l": "ka",
 "x": 1,
 "c": "ქუთაისის ხარების ტაძრის მგალობლები",
-"b": 1
-},
-{
-"id": "uDzkYPQu7oM",
-"t": "🏔️ წინწყარო - დიდებული ქართული საგალობელი | Tsintskaro - Authentic Georgian Polyphonic Chant",
-"l": "ka",
-"x": 1,
-"c": "ჯიგარი ბასები",
 "b": 1
 },
 {
@@ -17433,13 +17216,6 @@
 "x": 1,
 "c": "Mimi Markovski",
 "b": 1
-},
-{
-"id": "3ujPke_E7zs",
-"t": "ГОСПОДИ, ПОМИЛУЈ НЕ | Lord Have Mercy On Us — Macedonian Orthodox Prayer Song",
-"l": "mk",
-"x": 1,
-"c": "NIK"
 },
 {
 "id": "Ef93CdoNgLE",
@@ -17701,13 +17477,6 @@
 "c": "BIBLEIT"
 },
 {
-"id": "hB3FoHpHbAU",
-"t": "Akathist to the Mother of God at the Icon of the Elder or the House Blessing for PROSPERITY, WELL...",
-"l": "ro",
-"x": 1,
-"c": "Busola Creștinului - Acatiste Ortodoxe"
-},
-{
 "id": "gozlNgF5uWA",
 "t": "Corul Byzantion - Troparul „Iată, Mirele”",
 "l": "ro",
@@ -17737,13 +17506,6 @@
 "x": 1,
 "c": "Claudiu Mocanu",
 "b": 1
-},
-{
-"id": "7YLADM8ktXc",
-"t": "Suflet obosit. Cea mai ascultată cântare ortodoxă care îți aduce pace",
-"l": "ro",
-"x": 1,
-"c": "Corul Drumul Adevărului"
 },
 {
 "id": "ya-9ecPP4Qw",
@@ -18009,14 +17771,6 @@
 "l": "ro",
 "x": 1,
 "c": "Marturie Athonita"
-},
-{
-"id": "d4CGvUxj2Vs",
-"t": "Romania - Romanian Byzantine/Orthodox Choir Hristos a înviat — Christ Is Risen",
-"l": "ro",
-"x": 1,
-"c": "Melody World Orthodox Hymns",
-"b": 1
 },
 {
 "id": "Ja-ob2IJwoc",
@@ -18430,13 +18184,6 @@
 "l": "ru",
 "x": 1,
 "c": "Adoration of the Cross"
-},
-{
-"id": "wHB5nzHHo9Y",
-"t": "Pobedna Pesma - Russian Version / Orthodox Chant",
-"l": "ru",
-"x": 1,
-"c": "Chants Beyond Time"
 },
 {
 "id": "4ReVa9b99eE",
@@ -19403,13 +19150,6 @@
 "b": 1
 },
 {
-"id": "Ml7z9TSuoBo",
-"t": "BOGORODICE DJEVO, RADUJ SE 🙏 Tradicionalna pravoslavna molitva Presvetoj Bogorodici",
-"l": "sr",
-"x": 1,
-"c": "Duhovni Spomenar"
-},
-{
 "id": "Unrjq4RHmYA",
 "t": "ВАСКРСЕЊА ДАН (Епископ Фотије -текст / Византијски хор Св. Роман Мелод - поје)",
 "l": "sr",
@@ -19522,20 +19262,6 @@
 "x": 1,
 "c": "Jelena Smajlović",
 "b": 1
-},
-{
-"id": "nu5N7t0aiNA",
-"t": "Agni Parthene Serbian | Čista Djevo | Orthodox Chant Serbian",
-"l": "sr",
-"x": 1,
-"c": "Jovana Ljiljak"
-},
-{
-"id": "-JKqufPZ_dM",
-"t": "PSALM 50 - Pokajnički psalam – Srpska pravoslavna molitva | Lyric Video",
-"l": "sr",
-"x": 1,
-"c": "Karolina Đukić"
 },
 {
 "id": "FvMPwdvqc0s",
@@ -20481,13 +20207,6 @@
 "b": 1
 },
 {
-"id": "eKC2xj-ar0M",
-"t": "Hymn of the Great Schema | Bulgarian Orthodox Monastic Chant",
-"l": "bg",
-"x": 1,
-"c": "Megaloschemos Monastery"
-},
-{
 "id": "A2nycw7Wlww",
 "t": "Св. Йоан Рилски - тропар - глас 1 / Манасий Поптодоров",
 "l": "bg",
@@ -20563,14 +20282,6 @@
 "l": "el",
 "x": 1,
 "c": "Audiții Patriarhale",
-"b": 1
-},
-{
-"id": "Jm01_8Inh4s",
-"t": "Byzantine Orthodox Chant in Ancient Greek – The Rising of the King (Anatolē tou Anaktos)",
-"l": "el",
-"x": 1,
-"c": "BIBLEIT",
 "b": 1
 },
 {
@@ -20942,14 +20653,6 @@
 "b": 1
 },
 {
-"id": "0PhEmtMyCoI",
-"t": "Nativity Kontakion (& Romanos the Melodist)",
-"l": "el",
-"x": 1,
-"c": "Romanos the Melodist Choir",
-"b": 1
-},
-{
 "id": "scpWZJ-pqDY",
 "t": "Ιεροσπουδαστές ψάλλουν το «Τη Υπερμάχω»",
 "l": "el",
@@ -21315,14 +21018,6 @@
 "l": "el",
 "x": 1,
 "c": "Φίλοι Ιεράς Μονής Αγίας Σκέπης Πάνιον Όρος Αττικής",
-"b": 1
-},
-{
-"id": "fsCR-iBJlqo",
-"t": "Φως Ιλαρόν – Phos Hilaron | Byzantine Orthodox Chant | Christos Oikonomou",
-"l": "el",
-"x": 1,
-"c": "Χρήστος Οικονόμου",
 "b": 1
 },
 {
@@ -21976,13 +21671,6 @@
 "x": 1,
 "c": "Igor Zirojevic",
 "b": 1
-},
-{
-"id": "4xEV0SVMzm8",
-"t": "Heruvimska pesma Serbian Orthodox Chant",
-"l": "sr",
-"x": 1,
-"c": "Jovana Ljiljak"
 },
 {
 "id": "uACumt4Zr0A",

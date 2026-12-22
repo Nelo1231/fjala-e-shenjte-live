@@ -99,7 +99,7 @@
         if (!s) continue;
         if (par && window.FSEl) {
           pe = window.FSEl.of(c) || "";
-          if (pe) pr = [...c.querySelectorAll(":scope > .sd-role")].map((x) => `<b>${esc(window.FSEl.role ? window.FSEl.role(tx(x)) : tx(x))}</b>`).join(" ");
+          if (pe) pr = [...c.querySelectorAll(":scope > .sd-role, :scope > .spk, :scope > .who")].map((x) => `<b>${esc(window.FSEl.role ? window.FSEl.role(tx(x)) : tx(x))}</b>`).join(" ");
         }
         if (cl.contains("okto-sub")) {
           if (isTone(s)) { const i = s.indexOf(" · "); add("tone", esc(i > 0 ? s.slice(0, i) : s), g); if (i > 0) add("pros", esc(s.slice(i + 3)), g); }
@@ -282,6 +282,8 @@ sup { font-size: .62em; }
 `;
   }
 
+  // «data» e greqishtes: dita e shërbesës, ose librat «kl-…» të faqes (Këndi i Lutjes)
+  const elIso = () => { const k = document.querySelector(".klt"), s = !document.querySelector(".sun-body .verses") && k && (k.closest("[data-el-iso]") || k.querySelector("[data-el-iso]")); return s ? s.dataset.elIso : /^#\/sherbesa-dites\/\d{4}-\d{2}-\d{2}/.test(location.hash) ? meta().iso : ""; };
   // titulli, data dhe emri i skedarit nga faqja e shërbesës
   function meta() {
     const m = /#\/sherbesa-dites\/(\d{4})-(\d{2})-(\d{2})(?:\/(\w+))?/.exec(location.hash) || [];
@@ -357,7 +359,7 @@ ${render(B, hymns, lang === "sq" ? "" : lang)}
     sheet.className = "sheet a4-sheet";
     sheet.innerHTML = `<div class="sheet-card a4-card" role="dialog" aria-modal="true" aria-labelledby="a4T">
       <h2 id="a4T">Shkarko PDF</h2>
-      ${window.FSEl && /^#\/sherbesa-dites\/\d{4}-\d{2}-\d{2}/.test(location.hash) ? `<div class="a4-lang" role="radiogroup" aria-label="Gjuha e PDF-së"><button type="button" role="radio" data-lang="sq" aria-checked="true">Shqip</button><button type="button" role="radio" data-lang="el" aria-checked="false" lang="el">Ελληνικά</button><button type="button" role="radio" data-lang="par" aria-checked="false">Paralel</button></div>` : ""}
+      ${window.FSEl && elIso() ? `<div class="a4-lang" role="radiogroup" aria-label="Gjuha e PDF-së"><button type="button" role="radio" data-lang="sq" aria-checked="true">Shqip</button><button type="button" role="radio" data-lang="el" aria-checked="false" lang="el">Ελληνικά</button><button type="button" role="radio" data-lang="par" aria-checked="false">Paralel</button></div>` : ""}
       <button class="btn primary a4-go" type="button" data-mode="full">${ic("cross")}<span>E plotë<small>A4 · me pjesët e priftit dhe dhjakut</small></span></button>
       <button class="btn a4-go" type="button" data-mode="hymns">${ic("music")}<span>Vetëm himnet<small>A4 · pa litanitë, rolet dhe rubrikat</small></span></button>
       ${pdf ? `<button class="btn a4-go a4-orig sd-pdf" type="button" data-sd-pdf="${esc(pdf)}">${ic("download")}<span>PDF-ja e shërbesës<small>faqosja origjinale e plotë</small></span></button>` : ""}
@@ -378,7 +380,7 @@ ${render(B, hymns, lang === "sq" ? "" : lang)}
       if (lang !== "sq") {
         // greqishtja ngarkohet njëherë, pastaj e njëjta rrugë
         sheet.dataset.busy = "1"; msg("Po ngarkohet greqishtja…");
-        window.FSEl.data(meta().iso).then(() => { if (!sheet) return; delete sheet.dataset.busy; msg(""); go(b, lang); }, () => { if (sheet) { delete sheet.dataset.busy; msg("Greqishtja nuk u ngarkua"); } });
+        window.FSEl.data(elIso()).then(() => { if (!sheet) return; delete sheet.dataset.busy; msg(""); go(b, lang); }, () => { if (sheet) { delete sheet.dataset.busy; msg("Greqishtja nuk u ngarkua"); } });
         return;
       }
       go(b, "sq");

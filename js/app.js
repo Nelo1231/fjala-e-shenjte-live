@@ -499,7 +499,7 @@
     let datedRemote = null;
     function bootstrapDated(name, validate) {
       if (!android || location.host !== "appassets.androidplatform.net" || !navigator.onLine ||
-          !/^(?:sherbesa-ditore(?:-\d{4}-\d{2}-\d{2})?|sherbesa_el\/(?:fixed|\d{4}-\d{2}-\d{2}))$/.test(name)) return Promise.resolve(false);
+          !/^(?:sherbesa-ditore(?:-\d{4}-\d{2}-\d{2})?|sherbesa_el\/(?:fixed|\d{4}-\d{2}-\d{2}|(?:kl|nt)-[a-z0-9-]+))$/.test(name)) return Promise.resolve(false);
       if (datedPending.has(name)) return datedPending.get(name);
       const task = (async () => {
         await ready;
@@ -511,7 +511,7 @@
         const remote = await datedRemote.promise;
         if (!remote || remote.rollback || base !== baseUrl()) return false;
         const m = remote.data[name];
-        if (!m || !HEX.test(m.h) || !Number.isSafeInteger(m.n) || m.n < 1 || m.n > 1e6 || missed(name, m.h)) return false;
+        if (!m || !HEX.test(m.h) || !Number.isSafeInteger(m.n) || m.n < 1 || m.n > (/^sherbesa_el\//.test(name) ? 3e6 : 1e6) || missed(name, m.h)) return false;
         return fetchData(name, m, remote.ver, "", validate, 8000);
       })().catch(() => false).finally(() => datedPending.delete(name));
       datedPending.set(name, task);
@@ -3143,6 +3143,7 @@ function pickPhoto(it) {
         <p class="art-src art-cite">${icon("globe")}<span>Burimi: <a href="${SITE}kendi-i-lutjes/#${x.slug}" target="_blank" rel="noopener">${esc(KOASH_CITE)} · Këndi i Lutjes</a></span></p></article>`;
     mainPane.classList.add("art-open"); enter(mainPane); setMode("read"); mainPane.scrollTop = 0;
     svcTidy($(".klt", mainPane), {});
+    svcElMount($(".klt", mainPane), "kl-" + x.slug);
     // lidhjet brenda tekstit (#psalmi-142 …) lëvizin brenda shërbesës
     $(".klt", mainPane).addEventListener("click", (e) => {
       const a = e.target.closest('a[href^="#"]'); if (!a || a.getAttribute("href").startsWith("#/")) return;
@@ -3306,7 +3307,7 @@ function pickPhoto(it) {
           <p class="art-src art-cite">${icon("globe")}<span>Burimi: <a href="${esc(a.link)}" target="_blank" rel="noopener">${esc(src === "kisha" || src === "shenjt" ? KOASH_CITE : "Ngjallja · media.ngjallja.org")}</a></span></p>
         </article>`;
       if (isSaint) hydrateSaintCover();
-      enter(mainPane); smartBody($(".art-body", mainPane)); scrJump($(".art-body", mainPane));
+      enter(mainPane); smartBody($(".art-body", mainPane)); ntGreek(id); scrJump($(".art-body", mainPane));
       $(".art-back", mainPane).addEventListener("click", () => {});
       $("#artShare").addEventListener("click", () => {
         const url = publicShareUrl(a.link || location.href), text = `${a.title}\n${url}`;
@@ -3667,13 +3668,13 @@ function pickPhoto(it) {
   (() => {
     let lastT = 0, lastEl = null;
     document.addEventListener("click", (e) => {
-      const t = e.target.closest && e.target.closest(".fast-card .fk2-ring, .sun-hero, .euc-medal");
+      const t = e.target.closest && e.target.closest(".fast-card .fk2-ring, .euc-medal");
       if (!t || e.target.closest("a, button")) { lastEl = null; return; }
       const now = Date.now();
       if (lastEl === t && now - lastT < 380) {
         lastEl = null;
         try { navigator.vibrate && navigator.vibrate(12); } catch (er) { /* */ }
-        if (t.classList.contains("sun-hero") || t.classList.contains("euc-medal")) { if (window.A4) window.A4.open(); return; }
+        if (t.classList.contains("euc-medal")) { if (window.A4) window.A4.open(); return; }
         const card = t.closest(".fast-card"), sv = card && card.querySelector(".fk3-save");
         if (sv) sv.click();   // dy prekjet e kartës e hapin dhe e mbyllin: karta mbetet si ishte
         return;
@@ -4525,7 +4526,7 @@ function pickPhoto(it) {
       const div = document.createElement("div");
       div.className = "verses lx-off";
       div.lang = "sq";
-      div.innerHTML = vs.map((x, i) => `${multi && (i === 0 || vs[i - 1].code !== x.code) ? `<p class="lx-book">${esc(book(x.code))}</p>` : ""}<p class="verse" data-o="${i}" data-cv="${x.code}:${x.c}:${x.v}" tabindex="0" role="button"><sup>${x.v}</sup>${esc(x.t)}</p>`).join("");
+      div.innerHTML = vs.map((x, i) => `${multi && (i === 0 || vs[i - 1].code !== x.code) ? `<p class="lx-book">${esc(book(x.code))}</p>` : ""}<p class="verse" data-o="${i}" data-cv="${x.code}:${x.c}:${x.v}" data-el-cv="${x.code}:${x.c}:${x.v}" tabindex="0" role="button"><sup>${x.v}</sup>${esc(x.t)}</p>`).join("");
       box.replaceWith(div);
       $$(".verse[data-o]", div).forEach((el) => el.addEventListener("click", (e) => {
         e.stopPropagation();
@@ -4599,6 +4600,8 @@ function pickPhoto(it) {
     return mg ? [mg, ...list.map((r) => Object.assign({}, r, { desc: "i Liturgjisë · " + r.desc.replace(/^i\s+/, "") }))] : list;
   }
 
+  // kodi i librit të Dhiatës së Re nga emri ose shkurtimi shqip («Mt.», «Sipas Mattheut», «Romanëve»)
+  const ntCode = (name, gospel) => { const p = name && window.Lexime ? Lexime.parseRef(`${name} 1:1`, gospel) : null; return (p && p.book) || ""; };
   async function viewDay(which) {
     if (which === "jerontikon") {
       setNav("lexo");
@@ -4642,7 +4645,9 @@ function pickPhoto(it) {
       enter(mainPane);
       setMode("read");
       mainPane.scrollTop = 0;
-      officialVerses(list, which, kind, mainPane.firstElementChild, exactGospel);
+      const rdr = $(".reader", mainPane);
+      svcElMount(rdr, "kl-" + kind);
+      officialVerses(list, which, kind, mainPane.firstElementChild, exactGospel).then(() => { if (rdr.isConnected) sdElMark(rdr); });
       return;
     }
     if (exactGospel) { mainPane.innerHTML = `<div class="empty">${icon("calendar")}<h3>Referenca e Tipikosë nuk u ngarkua</h3><a class="btn" href="#/tipikoja-ditet">Hap Tipikonë</a></div>`; setMode("read"); return; }
@@ -4654,13 +4659,14 @@ function pickPhoto(it) {
       const disp = Today.niceDisplay(rd);
       mainPane.innerHTML = `<header class="page-head"><a class="back-btn" href="#/lexo" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${esc(t.date || "")}</h2></header>
         <article class="reader"><h2 class="reading-title">${label}</h2><p class="super ref-exact">${esc(disp)}</p>
-        <div class="verses" lang="sq">${rd.verses.map((v, i) => `<p class="verse" data-i="${i}" data-cv="${v.c}:${v.v}" tabindex="0" role="button"><sup>${v.v}</sup>${esc(v.t)}</p>`).join("")}</div></article>`;
+        <div class="verses" lang="sq">${rd.verses.map((v, i) => `<p class="verse" data-i="${i}" data-cv="${v.c}:${v.v}"${ntCode(rd.book, which !== "apostulli") ? ` data-el-cv="${ntCode(rd.book, which !== "apostulli")}:${v.c}:${v.v}"` : ""} tabindex="0" role="button"><sup>${v.v}</sup>${esc(v.t)}</p>`).join("")}</div></article>`;
       $$(".verse", mainPane).forEach((el) => el.addEventListener("click", () => {
         const v = rd.verses[+el.dataset.i];
         VerseSheet.open({ kind: which === "apostulli" ? "apostulli" : "ungjilli", id: `dita:${which}:${v.c}:${v.v}`, text: v.t, ref: `${rd.book} ${v.c}:${v.v}`, link: `#/dita/${which}` }, el);
       }));
     }
     enter(mainPane);
+    svcElMount($(".reader", mainPane), which === "apostulli" ? "kl-apostulli" : "kl-ungjilli");
     setMode("read");
     mainPane.scrollTop = 0;
   }
@@ -8794,6 +8800,11 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       if (!el.isConnected) return;
       if (el.matches("h3.sm-chap")) { ch = +(el.textContent.match(/\d+/) || [1])[0]; el.id = "ch-" + ch; return; }
       const lines = el.innerHTML.split(/<br\s*\/?>/i).map((x) => x.trim()).filter(Boolean);
+      // «Hyrje» / «Fuqia e Ungjillit» para vargut të parë (Letrat): nëntitull më vete
+      const numL = (l) => /^(?:<[^>]+>)*\s*\d{1,3}\s+\S/.test(l || "");
+      if (lines.length > 1 && !numL(lines[0]) && numL(lines[1]) && lines[0].replace(/<[^>]+>/g, "").length < 120) {
+        const h4 = document.createElement("h4"); h4.className = "sm-sec"; h4.textContent = lines.shift().replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").trim(); el.before(h4);
+      }
       const num = lines.filter((l) => /^(?:<[^>]+>)*\s*\d{1,3}\s+\S/.test(l)).length;
       if (!lines.length || num < Math.max(1, lines.length * 0.6) || !/^\s*(?:<[^>]+>)*\s*\d{1,3}\s/.test(lines[0])) return;
       any = true;
@@ -13947,6 +13958,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         </nav></article>`;
     hydrateSaintCover();
     enter(mainPane);
+    svcElMount($(".sx-reader", mainPane), "kl-sinaksari-" + pad2(m));
     mainPane.scrollTop = 0;
     $$("[data-size]", mainPane).forEach((b) => b.addEventListener("click", () => {
       readSize = Math.max(15, Math.min(34, readSize + +b.dataset.size * 2));
@@ -14599,6 +14611,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       </article>`;
     $$("[data-kn]", listPane).forEach((b) => b.addEventListener("click", () => { haptic(8); navReplace(`#/kanoni/${sec.id}/${b.dataset.kn}`); }));
     enter(listPane);
+    svcElMount($(".kn-page", listPane), "kl-kanonet");
     mainPane.innerHTML = emptyMain();
     setMode("list");
   }
@@ -14622,6 +14635,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
           <footer class="knr-nav"><button class="btn" id="knrPrev" ${i === 0 ? "disabled" : ""}>${icon("back")}<span>Para</span></button>
             <button class="btn" id="knrNext" ${i === sec.items.length - 1 ? "disabled" : ""}><span>Pas</span><svg class="ic-fwd"><use href="#i-back"/></svg></button></footer>
         </div>`;
+      svcElMount($(".knr-body", el), "kl-kanonet");
       $(".knr-x", el).addEventListener("click", close);
       $("#knrPrev", el).addEventListener("click", () => go(-1));
       $("#knrNext", el).addEventListener("click", () => go(1));
@@ -15809,7 +15823,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       const list = (r[part] || []).map((i) => P[i]).filter(Boolean);
       listPane.innerHTML = head + `<article class="ru-read">${list.map((x, i) => `<section class="ru-pr" style="--i:${i}"><h3>${esc(x.t)}</h3><p>${esc(x.x)}</p></section>`).join("") || `<p class="muted">Zgjidh lutjet te “Kanuni im”.</p>`}</article>
         <div class="kt-end"><button class="btn primary" id="ruDone">${icon("check")}<span>${tlog[part] ? "U lutëm ✓" : "Mbarova ☦"}</span></button></div>`;
-      done();
+      done(); svcElMount($(".ru-read", listPane), "kl-lutjet");
       $("#ruDone").addEventListener("click", (e) => {
         const rr = ruleGet(); rr.log[today] = Object.assign({}, rr.log[today], { [part]: true });
         // log-u mbahet vetëm për 400 ditët e fundit
@@ -17041,6 +17055,13 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     segs.push(cur);
     return svcFix(doxOnce(segs.map((x) => (typeof x === "string" ? x : blocksHtml("sherbesa", x, { priest: true }))).join("")));
   }
+  // vargjet në paragrafë të shkurtër (2–4 vargje, gjithmonë në fund fjalie)
+  function vsParas(vs) {
+    const out = []; let L = [], n = 0;
+    vs.forEach((v, i) => { L.push(v); n += v.t.length; if ((n > 190 && /[.!?»”"’)]\s*$/.test(v.t)) || L.length > 4 || (vs[i + 1] && vs[i + 1].code !== v.code)) { out.push(L); L = []; n = 0; } });
+    if (L.length) { if (out.length && n < 70 && out[out.length - 1][0].code === L[0].code) out[out.length - 1].push(...L); else out.push(L); }
+    return out;
+  }
   // ---------- Liturgjia e ditës: leximet + pjesët që cakton Tipikoja + teksti i plotë i Liturgjisë ----------
   async function liturgyHtml(d, TD) {
     const K = await load("kendi_lutjes"), L = (K && K.items) || [];
@@ -17069,7 +17090,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       }
       const own = r.item && r.item.v && r.item.v.length && (!vs || !vs.length || Vargjet.same(r.item.v.join(" "), vs));
       const body = own ? (r.verifiedTipikon ? [r.item.v.join(" ")] : r.item.v).map((v) => `<p class="okto-p">${esc(v)}</p>`).join("")
-        : vs && vs.length ? `<p class="okto-p">${vs.map((v) => `<sup>${v.v}</sup>${esc(v.t)}`).join(" ")}</p>` : "";
+        : vs && vs.length ? vsParas(vs).map((L) => `<p class="okto-p"${L.every((v) => v.code) ? ` data-el-cv="${L.map((v) => `${v.code}:${v.c}:${v.v}`).join(",")}"` : ""}>${L.map((v) => `<sup>${v.v}</sup>${esc(v.t)}`).join(" ")}</p>`).join("") : "";
       rCards.push([g, `<details class="okto lit-read" open><summary>${icon(ic)} ${esc(w)} ${esc(r.desc || "")} <small>${esc(r.ref)}</small></summary>
         ${prokHtml(r.pre)}${body}</details>`]);
     }
@@ -17319,7 +17340,30 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     };
     const card = (h, body) => `<div class="lit-var">${h ? `<h4>${esc(h)}</h4>` : ""}${body}</div>`;
     const para = (t) => `<p>${esc(t)}</p>`;
-    const bl = (B0) => B0.map((b) => b.t === "h" ? `<h5>${esc(b.x)}</h5>` : b.t === "rubric" ? `<p class="rub">${esc(b.x)}</p>` : b.t === "verse" ? `<p class="lit-vv">${esc(b.x)}</p>` : para(b.x)).join("");
+    // «Vargu I: …» dhe «Refreni: …»: etiketë + tekst; refreni i shkurtuar («Me ndërmjetimet...») shkruhet i plotë nga vetë andifoni
+    const spkP = (l, t, c) => `<p${c ? ` class="${c}"` : ""}><span class="spk">${esc(l)}:</span> <span>${esc(t)}</span></p>`;
+    const refr = (B0) => {
+      const out = []; let last = "", lab = false;
+      for (const b of B0) {
+        const v = b.t === "verse" && /^(Varg(?:u)?(?:\s+[IVX]+)?)\s*:\s*(\S[\s\S]*)$/.exec(b.x), r = b.t === "rubric" && /^Refreni\s*:?\s*(.*)$/.exec(b.x);
+        if (v) { out.push({ raw: spkP(v[1], v[2], "lit-vv") }); lab = false; continue; }
+        if (r) {
+          const t = r[1].replace(/^[\s“"«]+|[\s”"».]+$/g, "");
+          if (!t) { lab = true; continue; }
+          const f = last && litN(last).startsWith(litN(t.replace(/[.…]+$/, ""))) ? last : "";
+          out.push(f ? { raw: spkP("Refreni", f, "lit-rf") } : b); lab = false; continue;
+        }
+        if (b.t === "p") {
+          const m = /^Refreni\s*:\s*(\S[\s\S]*)$/.exec(b.x), t = m ? m[1] : b.x;
+          if (lab || m) { last = t; out.push({ raw: spkP("Refreni", t, "lit-rf") }); lab = false; continue; }
+          if (!last && /^Shpëtona, o i Bir/.test(t)) { last = t; out.push({ raw: spkP("Refreni", t, "lit-rf") }); continue; }
+        }
+        out.push(b); if (b.t === "h") { last = ""; lab = false; }
+      }
+      if (lab) out.push({ t: "rubric", x: "Refreni:" });
+      return out;
+    };
+    const bl = (B0) => refr(B0).map((b) => b.raw ? b.raw : b.t === "h" ? `<h5>${esc(b.x)}</h5>` : b.t === "rubric" ? `<p class="rub">${esc(b.x)}</p>` : b.t === "verse" ? `<p class="lit-vv">${esc(b.x)}</p>` : para(b.x)).join("");
     const sun = d.getDay() === 0;
     // «Të dielë:» / «Të hënë deri të shtunë:» — mbahet vetëm teksti që i takon ditës
     const pickDay = (B0) => { let skip = null; return B0.filter((b) => {
@@ -17924,26 +17968,51 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   }
   function sdElText(p) {
     const c = p.cloneNode(true);
-    c.querySelectorAll(".sd-role").forEach((x) => x.remove());
+    c.querySelectorAll(".sd-role, .spk, .who").forEach((x) => x.remove());
+    if (p.matches(".verse, .okto-p")) c.querySelectorAll("sup").forEach((x) => x.remove());
     c.querySelectorAll("em.sd-note").forEach((x) => { if (!/^\(\d+ herë\)$/.test(x.textContent.trim())) x.remove(); });
     return c.textContent;
   }
+  // Shkrimi i Shenjtë: libri, kapitulli dhe vargu (data-el-cv="MAT:5:1", disa vargje të ndara me presje) → teksti grek i po atij vargu
+  const sdElNt = {}, sdElGrOf = new WeakMap(), SD_EL_UNITS = "p:not(.sm-verses), .vs[data-el-cv]";
+  async function sdElVerses(sheet) {
+    const codes = new Set();
+    sheet.querySelectorAll("[data-el-cv]").forEach((p) => p.dataset.elCv.split(",").forEach((k) => { const b = k.split(":")[0]; if (/^[A-Z0-9]{3}$/.test(b) && !(b in sdElNt)) codes.add(b); }));
+    await Promise.all([...codes].map(async (b) => {
+      const v = await datedServiceData("sherbesa_el/nt-" + b.toLowerCase(), (o) => !Array.isArray(o) && Object.values(o).every((r) => r && typeof r.el === "string")).catch(() => null);
+      if (v) sdElNt[b] = v;
+    }));
+  }
+  function sdElCv(p) {
+    if (!p.dataset.elCv) return null;
+    const num = !!p.querySelector("sup"), out = [];
+    for (const k of p.dataset.elCv.split(",")) {
+      const [b, c, v] = k.split(":"), g = sdElNt[b] && sdElNt[b][c + ":" + v];
+      if (!g) return null;
+      out.push([v, g.el]);
+    }
+    return { el: out.map((x) => x[1]).join(" "), html: out.map(([v, t]) => (num ? `<sup>${escO(v)}</sup>` : "") + escO(t)).join(" ") };
+  }
   async function sdElData(iso) {
     if (sdElMap && sdElIso === iso) return sdElMap;
-    const validGreek = (v) => !Array.isArray(v) && Object.values(v).every((r) => r && typeof r.el === "string");
+    const validGreek = (v) => !Array.isArray(v) && Object.values(v).every((r) => r && (typeof r.el === "string" || Array.isArray(r.r) || Array.isArray(r.j)));
     const getGreek = (key) => datedServiceData("sherbesa_el/" + key, validGreek);
-    const [fx, day] = await Promise.all([getGreek("fixed"), /^\d{4}-\d{2}-\d{2}$/.test(iso) ? getGreek(iso) : null]);
+    // iso: data e shërbesës, ose librat «kl-…» të ndarë me presje (çdo shërbesë, orë, mister, lutje)
+    const extra = String(iso).split(",").filter((k) => /^(?:\d{4}-\d{2}-\d{2}|kl-[a-z0-9-]+)$/.test(k));
+    const [fx, ...more] = await Promise.all([getGreek("fixed"), ...extra.map((k) => getGreek(k).catch(() => null))]);
     const ok = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : {};
-    const map = Object.assign({}, ok(fx), ok(day));
+    const map = Object.assign({}, ...more.filter((m, i) => /^kl-/.test(extra[i])).map(ok), ok(fx),
+      // librat e Shkrimit dhe Sinaksari: vargu i vet ka përparësi ndaj tekstit të shërbesave
+      ...more.filter((m, i) => /^kl-(?:psaltiri|ungjilli|apostulli|profecite|kanonet|sinaksari)/.test(extra[i])).map(ok), ...more.filter((m, i) => !/^kl-/.test(extra[i])).map(ok));
     if (Object.keys(map).length) { sdElMap = map; sdElIso = iso; }
     return map;
   }
   // rolet në anën greke: rubrikat liturgjike greke (ana shqipe i mban shqip)
   const SD_EL_ROLE = { prifti: "Ὁ Ἱερεύς", dhjaku: "Ὁ Διάκονος", lexuesi: "Ὁ Ἀναγνώστης", psalti: "Ὁ Ψάλτης", kori: "Ὁ Χορός", populli: "Ὁ Λαός",
-    igumeni: "Ὁ Προεστώς", kryeprifti: "Ὁ Ἀρχιερεύς", peshkopi: "Ὁ Ἀρχιερεύς", vargu: "Στίχος", paravargu: "Προκείμενον", a: "Α΄", b: "Β΄" };
-  const sdElRoleGr = (t) => { const m = /^\s*([^\s:]+)\s*:\s*$/.exec(t); const g = m && SD_EL_ROLE[m[1].toLowerCase()]; return g ? g + ":" : t; };
+    igumeni: "Ὁ Προεστώς", kryeprifti: "Ὁ Ἀρχιερεύς", peshkopi: "Ὁ Ἀρχιερεύς", vargu: "Στίχος", refreni: "Ἐφύμνιον", paravargu: "Προκείμενον", a: "Α΄", b: "Β΄" };
+  const sdElRoleGr = (t) => { const n = /^\s*vargu\s+([ivx]+)\s*:?\s*$/i.exec(t); if (n) return "Στίχος " + (SD_EL_ORDER[n[1].toLowerCase()] || n[1]) + ":"; const m = /^\s*([^\s:]+)\s*:?\s*$/.exec(t); const g = m && SD_EL_ROLE[m[1].toLowerCase()]; return g ? g + ":" : t; };
   function sdElRoles(p) {
-    return [...p.querySelectorAll(":scope > .sd-role")].map((x) => { const c = x.cloneNode(true); c.textContent = sdElRoleGr(c.textContent); c.setAttribute("lang", "el"); return c.outerHTML; }).join(" ");
+    return [...p.querySelectorAll(":scope > .sd-role, :scope > .spk, :scope > .who")].map((x) => { const c = x.cloneNode(true); c.textContent = sdElRoleGr(c.textContent); c.setAttribute("lang", "el"); return c.outerHTML; }).join(" ");
   }
   function sdElHymnText(p, text) {
     if (!p.classList.contains("sd-hymn")) return escO(text);
@@ -17954,13 +18023,13 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     return escO(text.slice(0, i)) + '<span class="sd-initial">' + escO(letter) + '</span>' + escO(text.slice(first[0].length));
   }
   function sdElShow(p, el, anim) {
-    const gr = el ? sdElMap && sdElMap[p.dataset.elK] : null;
+    const gr = el ? sdElGrOf.get(p) : null;
     if (el && !(gr && typeof gr.el === "string")) return;
     const swap = () => {
       if (el) {
         if (!sdElOrig.has(p)) sdElOrig.set(p, p.innerHTML);
         const roles = sdElRoles(p);
-        p.innerHTML = `${roles ? roles + " " : ""}<span class="sd-el-gr" lang="el">${sdElHymnText(p, gr.el)}</span>`;
+        p.innerHTML = `${roles ? roles + " " : ""}<span class="sd-el-gr" lang="el">${gr.html || sdElHymnText(p, gr.el)}</span>`;
         p.classList.add("sd-el-isgr");
       } else {
         if (sdElOrig.has(p)) { p.innerHTML = sdElOrig.get(p); sdElOrig.delete(p); }
@@ -17975,13 +18044,14 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   // paralel: një paragraf i çiftuar → dy kolona në po atë rresht (greqisht | shqip); rolet në të dyja
   function sdElPar(p, on) {
     if (on) {
-      const gr = sdElMap && sdElMap[p.dataset.elK];
+      const gr = sdElGrOf.get(p);
       if (!(gr && typeof gr.el === "string") || p.classList.contains("sd-el-par")) return;
       if (p.classList.contains("sd-el-isgr")) sdElShow(p, false, false);
       if (!sdElOrig.has(p)) sdElOrig.set(p, p.innerHTML);
       const orig = sdElOrig.get(p);
       const roles = sdElRoles(p);
-      p.innerHTML = `<span class="sd-el-pc sd-el-pgr" lang="el">${roles ? roles + " " : ""}${sdElHymnText(p, gr.el)}</span><span class="sd-el-pc sd-el-psq" lang="sq">${orig}</span>`;
+      // tekst i gjatë (Ungjill, Apostull, Profeci, kanon): fjali përbri fjalie (gr.r = [[greqisht, shqip], …])
+      p.innerHTML = gr.r && !roles ? gr.r.map(([g, s]) => `<span class="sd-el-pc sd-el-pgr" lang="el">${escO(g)}</span><span class="sd-el-pc sd-el-psq" lang="sq">${escO(s)}</span>`).join("") : `<span class="sd-el-pc sd-el-pgr" lang="el">${roles ? roles + " " : ""}${gr.html || sdElHymnText(p, gr.el)}</span><span class="sd-el-pc sd-el-psq" lang="sq">${orig}</span>`;
       p.classList.add("sd-el-par");
     } else if (p.classList.contains("sd-el-par")) {
       if (sdElOrig.has(p)) { p.innerHTML = sdElOrig.get(p); sdElOrig.delete(p); }
@@ -18218,7 +18288,90 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     "mbyllja e krishtlindjes": "Ἀπόδοσις τῶν Χριστουγέννων",
     "perleshimi i se kremtes": "Ἀπόδοσις τῆς Ἑορτῆς",
     "rrethprerja trupore e zotit jisu krisht": "Ἡ κατὰ σάρκα Περιτομὴ τοῦ Κυρίου Ἰησοῦ Χριστοῦ",
-    "shen vasili i madh": "Ὁ Ἅγιος Βασίλειος ὁ Μέγας"
+    "shen vasili i madh": "Ὁ Ἅγιος Βασίλειος ὁ Μέγας",
+    "sherbesa e mbremesores": "Ἀκολουθία τοῦ Ἑσπερινοῦ",
+    "sherbesa e mengjesores": "Ἀκολουθία τοῦ Ὄρθρου",
+    "urata e hyrjes": "Εὐχὴ τῆς Εἰσόδου",
+    "litania e gjere": "Ἐκτενὴς Δέησις",
+    "urata e uljes se kryes": "Εὐχὴ τῆς Κεφαλοκλισίας",
+    "ndenjesore": "Κάθισμα",
+    "dergimsorja": "Ἐξαποστειλάριον",
+    "lumerimet": "Μακαρισμοί",
+    "madheshtimet": "Μεγαλυνάρια",
+    "bekimtoret e ngjalljes": "Ἀναστάσιμα Εὐλογητάρια",
+    "hyrja e vogel": "Μικρὰ Εἴσοδος",
+    "aliluari": "Ἀλληλουϊάριον",
+    "urata e himnit trishenjtor": "Εὐχὴ τοῦ Τρισαγίου Ὕμνου",
+    "urata para ungjillit": "Εὐχὴ πρὸ τοῦ Εὐαγγελίου",
+    "urata e litanise se gjere": "Εὐχὴ τῆς Ἐκτενοῦς",
+    "lutja per katikumenet": "Δέησις ὑπὲρ τῶν Κατηχουμένων",
+    "urata per katikumenet": "Εὐχὴ ὑπὲρ τῶν Κατηχουμένων",
+    "lutja per besimtaret": "Δέησις ὑπὲρ τῶν Πιστῶν",
+    "urata i per besimtaret": "Εὐχὴ Πιστῶν Α΄",
+    "urata ii per besimtaret": "Εὐχὴ Πιστῶν Β΄",
+    "urata e himnit keruvik": "Εὐχὴ τοῦ Χερουβικοῦ Ὕμνου",
+    "urata e blates se hyjshme": "Εὐχὴ τῆς Προσκομιδῆς",
+    "anafora e shenjte": "Ἁγία Ἀναφορά",
+    "urata e anafores se shenjte": "Εὐχὴ τῆς Ἁγίας Ἀναφορᾶς",
+    "lutja zoterore": "Κυριακὴ Προσευχή",
+    "kungimi i besimtareve": "Μετάληψις τῶν Πιστῶν",
+    "urata e pasamvones": "Ὀπισθάμβωνος Εὐχή",
+    "falenderimi": "Εὐχαριστία",
+    "hyrja e dhuratave te cmuara": "Εἴσοδος τῶν Τιμίων Δώρων",
+    "liturgjia hyjnore e atit tone nder shenjtore, joan gojartit": "Ἡ Θεία Λειτουργία τοῦ ἐν Ἁγίοις Πατρὸς ἡμῶν Ἰωάννου τοῦ Χρυσοστόμου",
+    "liturgjia hyjnore e atit tone nder shenjtore, vasilit te madh": "Ἡ Θεία Λειτουργία τοῦ ἐν Ἁγίοις Πατρὸς ἡμῶν Βασιλείου τοῦ Μεγάλου",
+    "liturgjia hyjnore e dhuratave te parashenjteruara": "Ἡ Θεία Λειτουργία τῶν Προηγιασμένων Δώρων",
+    "pasdarka e vogel": "Μικρὸν Ἀπόδειπνον",
+    "pasdarka e madhe": "Μέγα Ἀπόδειπνον",
+    "dhoksologjia": "Δοξολογία",
+    "lutja e manasiut": "Προσευχὴ Μανασσῆ",
+    "himni akathist": "Ἀκάθιστος Ὕμνος",
+    "stanca e pare": "Στάσις Α΄",
+    "stanca e dyte": "Στάσις Β΄",
+    "stanca e trete": "Στάσις Γ΄",
+    "stanca e katert": "Στάσις Δ΄",
+    "qendrimi i pare": "Στάσις Α΄",
+    "qendrimi i dyte": "Στάσις Β΄",
+    "qendrimi i trete": "Στάσις Γ΄",
+    "kanoni i vogel lutesor drejtuar se tereshenjtes": "Μικρὸς Παρακλητικὸς Κανὼν εἰς τὴν Ὑπεραγίαν Θεοτόκον",
+    "kanoni i vogel lutesor (sherbesa e paraklisit te vogel) drejtuar se tereshenjtes": "Μικρὸς Παρακλητικὸς Κανὼν εἰς τὴν Ὑπεραγίαν Θεοτόκον",
+    "sherbesa e bekimit te vogel te ujit (ajazma e vogel)": "Ἀκολουθία τοῦ Μικροῦ Ἁγιασμοῦ",
+    "troparet": "Τροπάρια",
+    "pagezimi i shenjte": "Τὸ Ἅγιον Βάπτισμα",
+    "sherbesa e pagezimit te shenjte": "Ἀκολουθία τοῦ Ἁγίου Βαπτίσματος",
+    "aforkizmi (mohimi) i pare": "Ἀφορκισμὸς Α΄",
+    "aforkizmi (mohimi) i dyte": "Ἀφορκισμὸς Β΄",
+    "aforkizmi (mohimi) i trete": "Ἀφορκισμὸς Γ΄",
+    "fejesa dhe kurorezimi": "Ἀρραβὼν καὶ Στεφάνωμα",
+    "sherbesa e fejeses": "Ἀκολουθία τοῦ Ἀρραβῶνος",
+    "sherbesa e kurorezimit": "Ἀκολουθία τοῦ Στεφανώματος",
+    "sherbesa e vajit te bekuar (efqelia)": "Ἀκολουθία τοῦ Ἁγίου Ἐλαίου (Εὐχέλαιον)",
+    "sherbesa e varrimit": "Νεκρώσιμος Ἀκολουθία",
+    "sherbesa e pershpirtjes": "Ἀκολουθία τοῦ Τρισαγίου",
+    "rrefimi hyjnor": "Ἱερὰ Ἐξομολόγησις",
+    "sherbesa e rrefimit hyjnor": "Ἀκολουθία τῆς Ἐξομολογήσεως",
+    "pergatitja per kungim dhe falenderimi pas kungimit": "Ἀκολουθία τῆς Θείας Μεταλήψεως καὶ Εὐχαριστία",
+    "urate": "Εὐχή",
+    "urata": "Εὐχή",
+    "litania e vogel": "Μικρὰ Συναπτή",
+    "kanoni. tingulli iv": "Κανών. Ἦχος Δ΄",
+    "sherbesa e mesnates": "Ἀκολουθία τοῦ Μεσονυκτικοῦ",
+    "sherbesa e tipikave": "Ἀκολουθία τῶν Τυπικῶν",
+    "sherbesa e blates se hyjshme (proskomidhia)": "Ἀκολουθία τῆς Προσκομιδῆς",
+    "apostulli i pare": "Ἀπόστολος Α΄",
+    "ungjilli i pare": "Εὐαγγέλιον Α΄",
+    "apostulli i dyte": "Ἀπόστολος Β΄",
+    "ungjilli i dyte": "Εὐαγγέλιον Β΄",
+    "apostulli i trete": "Ἀπόστολος Γ΄",
+    "ungjilli i trete": "Εὐαγγέλιον Γ΄",
+    "apostulli i katert": "Ἀπόστολος Δ΄",
+    "ungjilli i katert": "Εὐαγγέλιον Δ΄",
+    "apostulli i peste": "Ἀπόστολος Ε΄",
+    "ungjilli i peste": "Εὐαγγέλιον Ε΄",
+    "apostulli i gjashte": "Ἀπόστολος ΣΤ΄",
+    "ungjilli i gjashte": "Εὐαγγέλιον ΣΤ΄",
+    "apostulli i shtate": "Ἀπόστολος Ζ΄",
+    "ungjilli i shtate": "Εὐαγγέλιον Ζ΄",
   };
   const SD_EL_ORDER = {i:"Α΄",ii:"Β΄",iii:"Γ΄",iv:"Δ΄",v:"Ε΄",vi:"ΣΤ΄",vii:"Ζ΄",viii:"Η΄",ix:"Θ΄",x:"Ι΄",xix:"ΙΘ΄",xx:"Κ΄",1:"Α΄",2:"Β΄",3:"Γ΄"};
   const SD_EL_HD_SELECTOR = ".sd-title, .sd-feast, .sd-section, .sd-sub, .sd-tone, .sd-fold summary .psg-t > b, .sd-kz button[data-kz-set]";
@@ -18230,8 +18383,8 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const ord = (r) => SD_EL_ORDER[r] || (/^\d+$/u.test(r) ? r : "");
     const tone = /^ting\. (?:(terth\.) )?(i|ii|iii|iv|i rende)$/u.exec(key);
     if (tone) return tone[2] === "i rende" ? "Ἦχος βαρύς" : "Ἦχος " + (tone[1] ? "πλ. " : "") + ord(tone[2]);
-    const section = /^(kenga|kathizma|ndarja|qendrimi|andifoni|kanoni|polieli|leximi|ngjallesore|ungjilli mengjesor ngjallesor) ([ivx]+|\d+)$/u.exec(key);
-    if (section && ord(section[2])) return ({kenga:"ᾨδὴ",kathizma:"Κάθισμα",ndarja:"Στάσις",qendrimi:"Στάσις",andifoni:"Ἀντίφωνον",kanoni:"Κανὼν",polieli:"Πολυέλεος",leximi:"Ἀνάγνωσμα",ngjallesore:"Ἀναστάσιμον","ungjilli mengjesor ngjallesor":"Ἑωθινὸν Εὐαγγέλιον"})[section[1]] + " " + ord(section[2]);
+    const section = /^(kenga|oda|ode|urata|kathizma|ndarja|qendrimi|andifoni|kanoni|polieli|leximi|ngjallesore|ungjilli mengjesor ngjallesor) ([ivx]+|\d+)$/u.exec(key);
+    if (section && ord(section[2])) return ({kenga:"ᾨδὴ",oda:"ᾨδὴ",ode:"ᾨδὴ",urata:"Εὐχὴ",kathizma:"Κάθισμα",ndarja:"Στάσις",qendrimi:"Στάσις",andifoni:"Ἀντίφωνον",kanoni:"Κανὼν",polieli:"Πολυέλεος",leximi:"Ἀνάγνωσμα",ngjallesore:"Ἀναστάσιμον","ungjilli mengjesor ngjallesor":"Ἑωθινὸν Εὐαγγέλιον"})[section[1]] + " " + ord(section[2]);
     const psalm = /^psalmi (\d+)$/u.exec(key);
     if (psalm) return "Ψαλμὸς " + psalm[1];
     const ref = /^(fjalet e urta|zanafilla|gjen\.|isaia|isa\.|mikea|mik\.|dan\.|num\.|var\.|baruhu|hebrenjve|heb\.|galatianeve|mattheu|sipas mattheut|llk\.|joani) (\d.*)$/u.exec(key);
@@ -18257,12 +18410,13 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const prev = sheet.closest(".sun-body")?.previousElementSibling;
     if (prev?.matches(".sd-variants")) roots.push(prev);
     for (const root of roots) {
-      const selector = root === sheet ? SD_EL_HD_SELECTOR : "a";
+      const selector = root !== sheet ? "a" : sheet.classList.contains("el-sheet") ? SD_EL_HD_SELECTOR + ", h1, h2, h3, h4, .blk-h, .psg-t > b, .okto-sub" : SD_EL_HD_SELECTOR;
       root.querySelectorAll(selector).forEach((el) => {
         let item = sdElHeadOrig.get(el);
         if (!item) {
           if (mode === "0") return;
-          const sq = el.textContent.trim(), gr = sdElHeading(sq);
+          if (el.closest("summary") && !el.matches(".psg-t > b, .sd-fold summary *")) return;
+          const sq = el.textContent.trim().replace(/\s*\*$/, ""), gr = sdElHeading(sq);
           if (!gr) return;
           item = { sq, gr, html: el.innerHTML, mode: "0" };
           sdElHeadOrig.set(el, item);
@@ -18282,26 +18436,37 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     }
   }
   function sdElRevertAll() {
-    document.querySelectorAll('.sd-sheet[data-el-done]').forEach((sh) => sdElTitles(sh, '0'));
-    document.querySelectorAll(".sd-sheet p.sd-el-isgr").forEach((p) => sdElShow(p, false, false));
-    document.querySelectorAll(".sd-sheet p.sd-el-par").forEach((p) => sdElPar(p, false));
+    document.querySelectorAll(':is(.sd-sheet, .el-sheet)[data-el-done]').forEach((sh) => sdElTitles(sh, '0'));
+    document.querySelectorAll(".sd-el-isgr").forEach((p) => sdElShow(p, false, false));
+    document.querySelectorAll(".sd-el-par").forEach((p) => sdElPar(p, false));
   }
-  function sdElRefresh() { document.querySelectorAll(".sd-sheet[data-el-done]").forEach(sdElMark); }
+  function sdElRefresh() { document.querySelectorAll(":is(.sd-sheet, .el-sheet)[data-el-done]").forEach(sdElMark); }
+  // lexime të gjata të ruajtura shkurt: r = [[greqisht, sa fjalë shqip]], j = paragrafët e bashkuar (çelës, ose numër fjalësh pa greqisht)
+  function sdElWide(gr, map, p) {
+    if (!gr || !(gr.j || (gr.r && typeof gr.r[0][1] === "number"))) return gr;
+    const rows = gr.j ? gr.j.flatMap((k) => typeof k === "number" ? [["", k]] : (map[k] && map[k].r) || []) : gr.r;
+    if (!rows.length) return null;
+    const w = sdElText(p).trim().split(/\s+/); let i = 0;
+    const r = rows.map(([g, n], x) => { const s = w.slice(i, x === rows.length - 1 ? undefined : i + n).join(" "); i += n; return [g, s]; });
+    return { el: rows.map((x) => x[0]).filter(Boolean).join(" "), r };
+  }
   async function sdElMark(sheet) {
     const mode = sdElMode(), on = mode !== "0", par = mode === "2";
     sheet.querySelectorAll(".sd-el-seg button[data-el-m]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.elM === mode)));
     sheet.classList.toggle("sd-el-on", on);
     sheet.classList.toggle("sd-el-paron", par);
     sdElTitles(sheet, mode);
-    if (!par) sheet.querySelectorAll("p.sd-el-par").forEach((p) => sdElPar(p, false));
-    if (mode !== "1") sheet.querySelectorAll("p.sd-el-isgr").forEach((p) => sdElShow(p, false, false));
+    if (!par) sheet.querySelectorAll(".sd-el-par").forEach((p) => sdElPar(p, false));
+    if (mode !== "1") sheet.querySelectorAll(".sd-el-isgr").forEach((p) => sdElShow(p, false, false));
     if (!on) return;
-    const map = await sdElData(sheet.dataset.elIso || "");
+    const [map] = await Promise.all([sdElData(sheet.dataset.elIso || ""), sdElVerses(sheet)]);
     if (sdElMode() !== mode || !sheet.isConnected) return;
-    sheet.querySelectorAll("p").forEach((p) => {
-      if (p.closest(".sd-head, .sd-el-seg") || sdElHeadOrig.has(p)) { p.dataset.elK = "-"; return; }
+    sheet.querySelectorAll(SD_EL_UNITS).forEach((p) => {
+      if (p.closest(".sd-head, .sd-el-seg, .art-src, .svc-nt") || p.matches(".rub, .blk-rubric") || sdElHeadOrig.has(p)) { p.dataset.elK = "-"; return; }
       if (!p.dataset.elK) p.dataset.elK = sdElKey(sdElText(p));
-      if (!map[p.dataset.elK]) return;
+      const gr = sdElCv(p) || sdElWide(map[p.dataset.elK], map, p);
+      if (!gr) return;
+      sdElGrOf.set(p, gr);
       if (par) sdElPar(p, true);
       else if (!p.classList.contains("sd-el-isgr")) sdElShow(p, true, false);   // «Ελληνικά»: çdo paragraf i çiftuar në greqisht
     });
@@ -18309,22 +18474,30 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   // për js/a4.js (PDF paralel): çelësi dhe greqishtja e një paragrafi të shërbesës
   window.FSEl = {
     data: (iso) => sdElData(iso || ""),
-    of: (p) => { const g = sdElMap && sdElMap[p.dataset.elK || sdElKey(sdElText(p))]; return g && typeof g.el === "string" ? g.el : ""; },
+    of: (p) => { const g = sdElGrOf.get(p) || (sdElMap && sdElWide(sdElMap[p.dataset.elK || sdElKey(sdElText(p))], sdElMap, p)); return g && typeof g.el === "string" ? g.el : ""; },
     refresh: () => sdElRefresh(),
     role: (t) => sdElRoleGr(t),
+    key: (p) => sdElKey(sdElText(p)), text: (p) => sdElText(p),
   };
-  function sdElMount(sheet) {
+  // shërbesat jashtë kalendarit (Këndi i Lutjes, Libri i Shërbesave, Liturgjia e ditës…): i njëjti ndërrues Shqip · Ελληνικά · Paralel
+  function svcElMount(root, books) {
+    if (!root || root.dataset.elDone || root.closest(".sd-sheet, .el-sheet") || root.querySelector(".sd-sheet")) return;
+    root.classList.add("el-sheet");
+    sdElMount(root, [].concat(books || []).filter(Boolean).join(","));
+  }
+  function sdElMount(sheet, books) {
     if (sheet.dataset.elDone) return;
     sheet.dataset.elDone = "1";
-    if (!document.getElementById("sd-el-css")) { const l = document.createElement("link"); l.id = "sd-el-css"; l.rel = "stylesheet"; l.href = "css/sherbesa-el.css?v=6"; document.head.appendChild(l); }
-    sheet.dataset.elIso = (/^#\/sherbesa-dites\/(\d{4}-\d{2}-\d{2})/.exec(location.hash) || [])[1] || "";
+    if (!document.getElementById("sd-el-css")) { const l = document.createElement("link"); l.id = "sd-el-css"; l.rel = "stylesheet"; l.href = "css/sherbesa-el.css?v=7"; document.head.appendChild(l); }
+    sheet.dataset.elIso = books != null ? books : (/^#\/sherbesa-dites\/(\d{4}-\d{2}-\d{2})/.exec(location.hash) || [])[1] || "";
     const b = document.createElement("div");
     b.className = "sd-el-seg"; b.setAttribute("role", "group"); b.setAttribute("aria-label", "Gjuha e shërbesës");
     b.innerHTML = '<button type="button" data-el-m="0" aria-pressed="false">Shqip</button>' +
       '<button type="button" data-el-m="1" aria-pressed="false" lang="el" title="Tekstet e çiftuara në origjinalin grek">Ελληνικά</button>' +
       '<button type="button" data-el-m="2" aria-pressed="false" title="Greqisht majtas, shqip djathtas">Paralel</button>';
     const head = sheet.querySelector(".sd-head");
-    if (head) head.appendChild(b); else sheet.prepend(b);
+    const h1 = books != null && (sheet.querySelector(":scope > .ref-exact") || sheet.querySelector(":scope > .reading-title, :scope > h1") || sheet.querySelector(":scope > .super"));
+    if (head) head.appendChild(b); else if (h1) h1.after(b); else sheet.prepend(b);
     sdElMark(sheet);
   }
   if (document.body) {
@@ -18335,7 +18508,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       requestAnimationFrame(() => {
         sdElQ = false; document.querySelectorAll(".sd-sheet:not([data-el-done])").forEach(sdElMount);
         // paragrafë të rinj (p.sh. Kanoni ⇄ Zbritësoret) marrin edhe ata greqishten
-        if (sdElOn()) document.querySelectorAll(".sd-sheet[data-el-done]").forEach((sh) => { if (sh.querySelector("p:not([data-el-k])")) sdElMark(sh); });
+        if (sdElOn()) document.querySelectorAll(":is(.sd-sheet, .el-sheet)[data-el-done]").forEach((sh) => { if (sh.querySelector("p:not([data-el-k])")) sdElMark(sh); });
       });
     }).observe(document.body, { childList: true, subtree: true });
   }
@@ -18920,6 +19093,11 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     }
     if (location.hash.startsWith("#/sherbesa-dites")) bookIn($(".sun-body", listPane));
     if (!datedDoc) svcTidy($(".sun-body .verses", listPane), { matins: tab === "men", tip: ((tipDay(sun) || {}).men) || "", saints: ((tipDay(sun) || {}).saints) || "" });
+    if (!datedDoc && tab !== "tip") {
+      const lf = $(".sun-body .lit-full", listPane);
+      if (lf) svcElMount(lf, "kl-" + ((/#([a-z-]+)"/.exec((lf.querySelector(".art-cite a") || {}).outerHTML || "") || [])[1] || "liturgjia-joan") + ",kl-lit-pjeset,kl-ungjilli,kl-apostulli");
+      else svcElMount($(".sun-body .verses", listPane), ["kl-" + (tab === "men" ? "mengjesorja" : "mbremesorja"), "kl-sherbesa"]);
+    }
     if (daily) svaMount(iso(sun), tab); else delete listPane.dataset.svaDate;
     mainPane.innerHTML = emptyMain();
     setMode("list");
@@ -20250,6 +20428,17 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   // Gazetat hapen si kioskë (faqja e re me kokat e gazetave) edhe në telefon, jo si listë shtrese; lista mbetet këtu, e papërdorur
   window.AxListsOff = { "#/gazetat": window.AxLists["#/gazetat"] }; delete window.AxLists["#/gazetat"];
   window.FSX = Object.freeze({ groups: Object.assign({}, LEXO_GROUPS, { gazetat: GZ_GROUP }), icon: (n) => icon(n) });   // vetëm lexim: shtresa fluide ndërton sythat nga grupet ekzistuese
+  // libri i hapur nga Dhiata e Re: çdo varg merr numrin e vet grek (Joani I–III janë në një faqe: kapitulli që nis sërish = letra tjetër)
+  function ntGreek(id) {
+    const b = NT_KOASH.find((x) => String(x[1]) === String(id)), root = $(".art-body", mainPane);
+    if (!b || !root) return;
+    let code = b[0], ch = 0;
+    root.querySelectorAll("h3.sm-chap, .vs").forEach((el) => {
+      if (el.matches("h3")) { const c = +(el.textContent.match(/\d+/) || [0])[0]; if (code[0] < "3" && /JN$/.test(code) && /^\d/.test(code) && c <= ch) code = (+code[0] + 1) + "JN"; ch = c; return; }
+      el.dataset.elCv = `${code}:${ch || 1}:${el.dataset.v}`;
+    });
+    if (root.querySelector("[data-el-cv]")) svcElMount(root, "");
+  }
   // Dhiata e Re sipas tekstit të KOASH (orthodoxalbania.org/category/bibla/dhiata-e-re) — hapet te lexuesi ynë
   const NT_KOASH = [["MAT", 20185, "Ungjilli sipas Mattheut"], ["MRK", 20200, "Ungjilli sipas Markut"], ["LUK", 20219, "Ungjilli sipas Llukait"], ["JHN", 20241, "Ungjilli sipas Joanit"],
     ["ACT", 20221, "Veprat e Apostujve"], ["ROM", 20257, "Romanëve"], ["1CO", 20263, "I Korinthianëve"], ["2CO", 20266, "II Korinthianëve"], ["GAL", 20271, "Galatianëve"],
@@ -20974,6 +21163,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       store.set("readSize", readSize);
       document.documentElement.style.setProperty("--read-size", readSize + "px");
     }));
+    svcElMount($(".reader", mainPane), "kl-psaltiri");
     $$(".verse", mainPane).forEach((el) => {
       const open = () => {
         const i = +el.dataset.i;
@@ -21178,9 +21368,9 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       let hd = K[i].previousElementSibling;
       while (hd && hd.classList.contains("svc-nt")) hd = hd.previousElementSibling;
       if (!(hd && /^H[2-4]$/.test(hd.tagName) && LIT_HEAD.test((hd.textContent || "").trim()))) hd = null;
-      const wrap = document.createElement("div");
-      wrap.className = "urata-wrap lit-wrap";
-      wrap.innerHTML = `<button type="button" class="urata-btn lit-btn" aria-expanded="false" data-lbl="${esc(name)}">${icon("cross")}<span>Shfaq · ${esc(name)}</span></button><div class="urata-body" hidden></div>`;
+      const wrap = document.createElement("details");
+      wrap.className = "psg sd-fold lit-wrap";
+      wrap.innerHTML = `<summary><span class="psg-ic">${icon("book")}</span><span class="psg-t"><b>${esc(name)}</b></span><span class="psg-go">Shfaq</span></summary><div class="psg-body"></div>`;
       const body = wrap.lastElementChild;
       (hd || K[i]).before(wrap);
       if (hd) { hd.classList.add("lit-hd"); body.appendChild(hd); }
@@ -21236,7 +21426,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     });
     // etiketa e burimit («Nga Mujori», «Përlëshorja · Ting. IV»…) vetëm një herë për një varg himnesh me të njëjtin burim; titujt e rinisin
     { let last = "";
-      $$(".okto-src, h2, h3, h4, h5, .okto-sub, .okto-gh, .lit-btn", root).forEach((el) => {
+      $$(".okto-src, h2, h3, h4, h5, .okto-sub, .okto-gh, .lit-wrap > summary", root).forEach((el) => {
         if (!el.classList.contains("okto-src")) { last = ""; return; }
         const t = (el.textContent || "").replace(/\s+/g, " ").trim();
         el.classList.toggle("src-dup", !!t && t === last); last = t;
@@ -21895,7 +22085,11 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
           </nav></article>`;
       enter(mainPane);
       if (key === "tipikoja") tpReveal(mainPane);
-      if (SVC_CLEAN.has(key)) svcTidy($(".verses", mainPane), {});
+      if (key === "profecite") svcElMount($(".reader", mainPane), "kl-profecite");
+      if (SVC_CLEAN.has(key)) {
+        svcTidy($(".verses", mainPane), {});
+        svcElMount($(".verses", mainPane), { sherbesa: ["kl-mbremesorja", "kl-mengjesorja", "kl-sherbesa"], pasdarka: ["kl-pasdarka-vogel", "kl-pasdarka-madhe", "kl-libri"], akathisti: ["kl-akathisti", "kl-libri"], kungimi: ["kl-kungimi", "kl-libri"] }[key]);
+      }
       $$("[data-size]", mainPane).forEach((b) => b.addEventListener("click", () => {
         readSize = Math.max(15, Math.min(34, readSize + +b.dataset.size * 2));
         store.set("readSize", readSize);
@@ -21933,6 +22127,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
           : `<p class="verse" data-i="${i}" tabindex="0" role="button"><sup>${i + 1}</sup>${esc(v)}</p>`).join("")}</div>
       </article>`;
     enter(mainPane);
+    if (key === "ungjilli" || key === "apostulli") svcElMount($(".reader", mainPane), "kl-" + key);
     $$(".verse", mainPane).forEach((el) => el.addEventListener("click", () => {
       const i = +el.dataset.i;
       VerseSheet.open({

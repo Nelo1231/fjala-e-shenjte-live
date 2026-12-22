@@ -1,0 +1,1 @@
+window.FS_DATA=window.FS_DATA||{};FS_DATA["sherbesa_el/kl-pershpirtja"]={"bashkë me shenjtorët prehe o kri#1thjkeu":{"el":"Μετὰ τῶν Ἁγίων ἀνάπαυσον, Χριστε, τὴν ψυχὴν τοῦ δούλου σου, ἔνθα οὐκ ἔστι πόνος, οὐ λύπη, οὐ στεναγμός, ἀλλὰ ζωὴ ἀτελεύτητος."}};
