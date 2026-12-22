@@ -199,7 +199,7 @@ html body .feed-wrap.kr-news:not(.kr-vids, .kr-reels) > .nfeed .nreel:not(.is-vi
   }
 }
 
-/* Ritëm i përbashkët për artikujt, pa ndryshuar rubrikat liturgjike apo Sinaksarin. */
+/* Ritëm i përbashkët për artikujt: tekst i justifikuar, tituj në qendër. */
 :is(.adm-art, .art-news, .ar-doc) {
   --news-red: #ac2030;
   --news-text: clamp(18px, var(--read-size, 19px), 24px);
@@ -224,14 +224,14 @@ html body .feed-wrap.kr-news:not(.kr-vids, .kr-reels) > .nfeed .nreel:not(.is-vi
   font-family: var(--font, Georgia, serif);
   font-size: var(--news-text);
   line-height: 1.68;
-  text-align: start;
+  text-align: justify;
   overflow-wrap: break-word;
 }
 :is(.adm-art, .art-news, .ar-doc) :is(.art-body, .ar-text) p:not(.ar-fn, .sm-verses) {
   font-size: inherit;
   line-height: inherit;
   margin-block: 0 .95em;
-  text-align: start;
+  text-align: justify;
   text-align-last: auto;
   text-indent: 0;
   hyphens: manual;
