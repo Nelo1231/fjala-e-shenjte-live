@@ -15790,7 +15790,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   const wayDay = (d = new Date()) => (d.getDay() + 6) % 7;
   const wayClean = (a) => Array.isArray(a) ? a.filter((x) => x && typeof x.id === "string" && x.id).map((x) => ({ ...x })) : [];
   function wayWeekGet() {
-    const w = store.get("wayWeek." + pid, null);
+    const saved = store.get("wayWeek." + pid, null);
+    const w = Array.isArray(saved) ? saved : saved?.groups;
     if (Array.isArray(w) && w.every(g => g && Array.isArray(g.days) && Array.isArray(g.steps))) {
       const all = w.flatMap(g => g.days);
       if (all.length === 7 && new Set(all).size === 7 && all.every(d => Number.isInteger(d) && d >= 0 && d < 7))
@@ -15801,7 +15802,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const base = Array.isArray(old) ? wayClean(old) : WAY_DEF.map(d => ({ id: d[0] }));
     return WAY_DAYS.map((_, d) => ({ days: [d], steps: wayClean(base) }));
   }
-  const wayWeekSave = (w) => store.set("wayWeek." + pid, w.slice().sort((a,b) => a.days[0]-b.days[0]));
+  const wayWeekSave = (w) => store.set("wayWeek." + pid, { v: 1, groups: w.slice().sort((a,b) => a.days[0]-b.days[0]) });
   const wayGroup = (w, d) => w.find(g => g.days.includes(d));
   const wayGet = (d = wayDay()) => wayGroup(wayWeekGet(), d).steps;
   function waySave(a, d = wayDay()) {
