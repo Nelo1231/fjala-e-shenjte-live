@@ -326,6 +326,7 @@
   document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("#musicSheet [data-lang]")) setTimeout(() => { const v = $("#pfsMusic .pfs-v"); if (v) v.textContent = musicNow(); }, 0); });
 
   function backupControls(H, box) {
+    if (window.FSLlogaria) FSLlogaria.controls(H, box);   // e njëjta gjendje në çdo telefon (kur shërbimi është ndezur)
     const last = H.store.get("author.lastBackup", 0);
     const save = document.createElement("button");
     save.type = "button";
