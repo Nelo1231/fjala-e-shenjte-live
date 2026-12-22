@@ -17894,8 +17894,8 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     if (pdf) { const host = $(".fb-host", mainPane); await vpdfInto(host, svaPdfX(it), `sva-${date}-${it.id}`, () => location.hash === here && host.isConnected); }
   }
   // Tekstet liturgjike të miratuara janë të veçanta nga pamja e përgjithshme e Tipikosë.
-  const DATED_SERVICE_TABS = new Set(["men", "mbr", "oret"]);
-  const DATED_SERVICE_KINDS = new Set(["heading", "sub", "plain", "verse", "hymn", "tone", "center"]);
+  const DATED_SERVICE_TABS = new Set(["men", "mbr", "oret", "lit"]);
+  const DATED_SERVICE_KINDS = new Set(["heading", "sub", "plain", "verse", "hymn", "tone", "center", "note"]);
   const DATED_PDF = /^pdf\/\d{4}\/sherbesat\/[A-Za-z0-9_-]+\.pdf$/;
   const DATED_DCS = /^https:\/\/digitalchantstand\.goarch\.org\/goa\/dcs\/h\/s\/\d{4}\/\d{2}\/\d{2}\/[a-z0-9-]+\/gr(?:-en)?\/index\.html$/;
   const DATED_PAT = /^https:\/\/www\.ec-patr\.net\/typikon\/TYPIKO_2\/\d{4}\/\d{4}-\d{2}-\d{2}\.htm$/;
@@ -17939,7 +17939,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     return map;
   }
   // rolet në anën greke: rubrikat liturgjike greke (ana shqipe i mban shqip)
-  const SD_EL_ROLE = { prifti: "Ὁ Ἱερεύς", dhjaku: "Ὁ Διάκονος", lexuesi: "Ὁ Ἀναγνώστης", psalti: "Ὁ Ψάλτης", kori: "Ὁ Χορός", populli: "Ὁ Λαός",
+  const SD_EL_ROLE = { prifti: "Ὁ Ἱερεύς", dhjaku: "Ὁ Διάκονος", lexuesi: "Ὁ Ἀναγνώστης", psalti: "Ὁ Ψάλτης", "psaltët": "Οἱ Ψάλται", kori: "Ὁ Χορός", populli: "Ὁ Λαός",
     igumeni: "Ὁ Προεστώς", kryeprifti: "Ὁ Ἀρχιερεύς", peshkopi: "Ὁ Ἀρχιερεύς", vargu: "Στίχος", paravargu: "Προκείμενον", a: "Α΄", b: "Β΄" };
   const sdElRoleGr = (t) => { const m = /^\s*([^\s:]+)\s*:\s*$/.exec(t); const g = m && SD_EL_ROLE[m[1].toLowerCase()]; return g ? g + ":" : t; };
   function sdElRoles(p) {
@@ -17953,8 +17953,9 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const letter = first[1].normalize("NFD").replace(/^./u, (ch) => ch.toUpperCase()).normalize("NFC");
     return escO(text.slice(0, i)) + '<span class="sd-initial">' + escO(letter) + '</span>' + escO(text.slice(first[0].length));
   }
+  const sdElPair = (p) => p.dataset.sdGreek ? { el: p.dataset.sdGreek } : sdElMap && sdElMap[p.dataset.elK || sdElKey(sdElText(p))];
   function sdElShow(p, el, anim) {
-    const gr = el ? sdElMap && sdElMap[p.dataset.elK] : null;
+    const gr = el ? sdElPair(p) : null;
     if (el && !(gr && typeof gr.el === "string")) return;
     const swap = () => {
       if (el) {
@@ -17975,7 +17976,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   // paralel: një paragraf i çiftuar → dy kolona në po atë rresht (greqisht | shqip); rolet në të dyja
   function sdElPar(p, on) {
     if (on) {
-      const gr = sdElMap && sdElMap[p.dataset.elK];
+      const gr = sdElPair(p);
       if (!(gr && typeof gr.el === "string") || p.classList.contains("sd-el-par")) return;
       if (p.classList.contains("sd-el-isgr")) sdElShow(p, false, false);
       if (!sdElOrig.has(p)) sdElOrig.set(p, p.innerHTML);
@@ -18019,6 +18020,13 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     "litani e vogel": "Μικρὰ Συναπτή",
     "litia": "Λιτή",
     "liturgjia e shen vasilit te madh": "Θεία Λειτουργία τοῦ Μεγάλου Βασιλείου",
+    "liturgjia hyjnore": "Θεία Λειτουργία",
+    "liturgjia hyjnore e shen joan gojartit": "Θεία Λειτουργία τοῦ Ἁγίου Ἰωάννου τοῦ Χρυσοστόμου",
+    "liturgjia e shen joan gojartit": "Θεία Λειτουργία τοῦ Ἁγίου Ἰωάννου τοῦ Χρυσοστόμου",
+    "oret": "Ὧραι",
+    "oret e perditshme": "Καθημεριναὶ Ὧραι",
+    "hyrja e vogel": "Μικρὰ Εἴσοδος",
+    "aliluari": "Ἀλληλούϊα",
     "lutja e gjere": "Ἐκτενὴς Δέησις",
     "lutja para kungimit": "Εὐχὴ πρὸ τῆς Θείας Μεταλήψεως",
     "lutjet per katikumenet": "Εὐχαὶ τῶν Κατηχουμένων",
@@ -18221,7 +18229,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     "shen vasili i madh": "Ὁ Ἅγιος Βασίλειος ὁ Μέγας"
   };
   const SD_EL_ORDER = {i:"Α΄",ii:"Β΄",iii:"Γ΄",iv:"Δ΄",v:"Ε΄",vi:"ΣΤ΄",vii:"Ζ΄",viii:"Η΄",ix:"Θ΄",x:"Ι΄",xix:"ΙΘ΄",xx:"Κ΄",1:"Α΄",2:"Β΄",3:"Γ΄"};
-  const SD_EL_HD_SELECTOR = ".sd-title, .sd-feast, .sd-section, .sd-sub, .sd-tone, .sd-fold summary .psg-t > b, .sd-kz button[data-kz-set]";
+  const SD_EL_HD_SELECTOR = ".sd-title, .sd-date, .sd-feast, .sd-section, .sd-sub, .sd-tone, .sd-fold summary .psg-t > b, .sd-kz button[data-kz-set]";
   const sdElHeadOrig = new WeakMap();
   function sdElHeading(text) {
     const key = String(text).normalize("NFD").replace(/\p{M}+/gu, "").toLowerCase().trim();
@@ -18262,7 +18270,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
         let item = sdElHeadOrig.get(el);
         if (!item) {
           if (mode === "0") return;
-          const sq = el.textContent.trim(), gr = sdElHeading(sq);
+          const sq = el.textContent.trim(), gr = el.dataset.sdGreek || sdElHeading(sq);
           if (!gr) return;
           item = { sq, gr, html: el.innerHTML, mode: "0" };
           sdElHeadOrig.set(el, item);
@@ -18301,7 +18309,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     sheet.querySelectorAll("p").forEach((p) => {
       if (p.closest(".sd-head, .sd-el-seg") || sdElHeadOrig.has(p)) { p.dataset.elK = "-"; return; }
       if (!p.dataset.elK) p.dataset.elK = sdElKey(sdElText(p));
-      if (!map[p.dataset.elK]) return;
+      if (!p.dataset.sdGreek && !map[p.dataset.elK]) return;
       if (par) sdElPar(p, true);
       else if (!p.classList.contains("sd-el-isgr")) sdElShow(p, true, false);   // «Ελληνικά»: çdo paragraf i çiftuar në greqisht
     });
@@ -18309,7 +18317,8 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   // për js/a4.js (PDF paralel): çelësi dhe greqishtja e një paragrafi të shërbesës
   window.FSEl = {
     data: (iso) => sdElData(iso || ""),
-    of: (p) => { const g = sdElMap && sdElMap[p.dataset.elK || sdElKey(sdElText(p))]; return g && typeof g.el === "string" ? g.el : ""; },
+    of: (p) => { const g = sdElPair(p); return g && typeof g.el === "string" ? g.el : ""; },
+    heading: (p) => p.dataset.sdGreek || sdElHeading(p.textContent.trim()),
     refresh: () => sdElRefresh(),
     role: (t) => sdElRoleGr(t),
   };
@@ -18358,13 +18367,13 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   function datedServiceIndexValid(v) {
     const rows = Object.entries(v);
     return !Array.isArray(v) && rows.length > 0 && rows.length <= 366 && rows.every(([date, tabs]) =>
-      /^\d{4}-\d{2}-\d{2}$/.test(date) && Array.isArray(tabs) && tabs.length > 0 && tabs.length <= 3 &&
+      /^\d{4}-\d{2}-\d{2}$/.test(date) && Array.isArray(tabs) && tabs.length > 0 && tabs.length <= DATED_SERVICE_TABS.size &&
       tabs.every((tab) => DATED_SERVICE_TABS.has(tab)));
   }
   async function datedService(iso, tab, supported, requested) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(iso) || !DATED_SERVICE_TABS.has(tab) || !supported.includes(tab)) return null;
     const items = await datedServiceData("sherbesa-ditore-" + iso, (v) => !Array.isArray(v) &&
-      Object.keys(v).length <= 3 && Object.entries(v).every(([k, val]) => DATED_SERVICE_TABS.has(k) && datedServiceValid(val)));
+      Object.keys(v).length <= DATED_SERVICE_TABS.size && Object.entries(v).every(([k, val]) => DATED_SERVICE_TABS.has(k) && datedServiceValid(val)));
     const main = items && items[tab];
     if (!datedServiceValid(main)) return null;
     const choice = ({
@@ -18533,6 +18542,12 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
         i = six - 1; continue;
       }
       const x = blocks[i], t = x.text;
+      if (typeof x.prayerGroup === "string" && x.prayerGroup.trim()) {
+        let end = i + 1;
+        while (end < blocks.length && blocks[end].prayerGroup === x.prayerGroup) end++;
+        out.push({ i, end, name: x.prayerGroup, nameEl: x.prayerGroupEl, keepStart: true, prayer: true });
+        i = end - 1; continue;
+      }
       if (!/^(heading|sub)$/.test(x.kind)) continue;
       if (DATED_OPTIONAL.test(t.trim())) {
         // A given alternate owns its tone/model and the following hymn, not the doxology or main hymn after it.
@@ -18574,8 +18589,8 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     for (let i = 0; i < blocks.length; i++) {
       const g = groups.get(i);
       if (!g) { html += draw(blocks[i]); continue; }
-      const summary = `<span class="psg-ic">${icon("book")}</span><span class="psg-t"><b>${escO(g.name)}</b></span><span class="psg-go">Shfaq</span>`;
-      html += `<details class="psg sd-fold${g.optional ? " sd-alternate" : ""}"><summary>${summary}</summary><div class="psg-body">${blocks.slice(i + (g.keepStart ? 0 : 1), g.end).map(draw).join("")}</div></details>`;
+      const summary = `<span class="psg-ic">${icon("book")}</span><span class="psg-t"><b${typeof g.nameEl === "string" && g.nameEl.trim() ? ` data-sd-greek="${escO(g.nameEl)}"` : ""}>${escO(g.name)}</b></span><span class="psg-go">Shfaq</span>`;
+      html += `<details class="psg sd-fold${g.optional ? " sd-alternate" : ""}${g.prayer ? " sd-prayer" : ""}"><summary>${summary}</summary><div class="psg-body">${blocks.slice(i + (g.keepStart ? 0 : 1), g.end).map(draw).join("")}</div></details>`;
       i = g.end - 1;
     }
     return html;
@@ -18696,9 +18711,11 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const fmt = (s) => escO(s).replace(/\((dyzet|dy|tri|tre|\d+)\s*her[ëe]\s*\.?\s*\)/gi, (_, n) =>
       `<em class="sd-note">(${({dy: 2, tri: 3, tre: 3, dyzet: 40})[n.toLowerCase()] || n} herë)</em>`);
     const blocks = datedPraiseRefs(datedDoxLayout(datedReadingRefs(datedPolieleLayout(datedServiceLayout(doc.blocks.map(datedSheepClose), matins)))));
+    const grAttr = (el) => typeof el === "string" && el.trim() ? ` data-sd-greek="${escO(el)}"` : "";
     const draw = (b) => {
-      if (b.kind === "heading") return `<h3 class="sd-section${b.text === "Ndenjësoret" ? " sd-seats" : ""}">${escO(b.text)}</h3>`;
-      if (b.kind === "sub") return `<h4 class="sd-sub${/^Pas stihologjisë së /u.test(b.text) ? " sd-seat" : ""}">${escO(b.text)}</h4>`;
+      const gr = grAttr(b.el);
+      if (b.kind === "heading") return `<h3 class="sd-section${b.text === "Ndenjësoret" ? " sd-seats" : ""}"${gr}>${escO(b.text)}</h3>`;
+      if (b.kind === "sub") return `<h4 class="sd-sub${/^Pas stihologjisë së /u.test(b.text) ? " sd-seat" : ""}"${gr}>${escO(b.text)}</h4>`;
       let t = fmt(b.text);
       if (b.kind === "hymn" || sionVerse(b.text) || (!b.role && (youthVerse(b.text) || /^Ejani t[’']i falemi/iu.test(b.text)))) {
         const m = /^[\s«“„'"(\[]*[A-ZÇË]/u.exec(b.text);
@@ -18711,13 +18728,13 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       const role = typeof b.role === "string" && !(sionVerse(b.text) && /^Vargu$/iu.test(b.role)) ? `<strong class="sd-role">${escO(b.role)}:</strong> ` : "";
       const refs = Array.isArray(b.refs) ? b.refs.map((ref) => ` <em class="sd-note">(${escO(ref)})</em>`).join("") : "";
       const num = Number.isInteger(b.ordinal) && b.ordinal > 0 ? `<span class="sd-role">${b.ordinal}.</span> ` : "";
-      return `<p class="sd-${b.kind}${b.gap === true ? " sd-gap" : ""}${num ? " sd-poliel" : ""}">${num}${role}${svcRefrainLine(t)}${refs}</p>`;
+      return `<p class="sd-${b.kind}${b.gap === true ? " sd-gap" : ""}${num ? " sd-poliel" : ""}"${gr}>${num}${role}${svcRefrainLine(t)}${refs}</p>`;
     };
     const html = datedFoldHtml(matins ? datedOdeNineOrder(datedKzPlan(blocks, kz, draw)) : blocks, (b) => (b.kind === "raw" ? b.html : draw(b)), matins);
     return `<section class="sd-sheet${exact ? " sd-decorated" : ""}" aria-label="${escO(doc.titulli)}">${startMark}
-      <header class="sd-head"><h2 class="sd-title">${escO(doc.titulli)}</h2>
-      <p class="sd-date">${escO(doc.data)}</p><p class="sd-feast">${escO(doc.kremtja)}</p>
-      ${svcDlBtn(pdf)}</header>
+      <header class="sd-head"><h2 class="sd-title"${grAttr(doc.titulliEl)}>${escO(doc.titulli)}</h2>
+      <p class="sd-date"${grAttr(doc.dataEl)}>${escO(doc.data)}</p><p class="sd-feast"${grAttr(doc.kremtjaEl)}>${escO(doc.kremtja)}</p>
+      ${svcDlBtn(pdf)}${doc.blocks.some(b => b.el) && doc.blocks.some(b => !b.el && (b.kind === "note" || b.kind === "hymn")) ? `<span class="sd-el-local" lang="sq">Pjesët vendore pa origjinal grek të verifikuar mbeten shqip.</span>` : ""}</header>
       ${exact ? `<div class="sd-reading">${datedServiceArt("majtas")}${html}${datedServiceArt("djathtas")}</div>` : html}${endMark}</section>`;
   }
   // Web ruan origjinalin. Për Android 4.1.2, kopja e faqosur pa ndryshime në pamje
@@ -18807,7 +18824,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   }
   function datedServiceCss() {
     if (document.getElementById("sd-css")) return;
-    const l = document.createElement("link"); l.id = "sd-css"; l.rel = "stylesheet"; l.href = "css/sherbesa-ditore.css?v=4";
+    const l = document.createElement("link"); l.id = "sd-css"; l.rel = "stylesheet"; l.href = "css/sherbesa-ditore.css?v=5";
     document.head.appendChild(l);
   }
   async function viewSunday(isoStr, tabArg, daily, variant) {
@@ -18828,6 +18845,9 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const routeKey = iso(sun);
     const datedIndex = daily ? await datedServiceData("sherbesa-ditore", datedServiceIndexValid) : null;
     const supported = datedIndex && Array.isArray(datedIndex[routeKey]) ? datedIndex[routeKey] : [];
+    // Vigilja e Krishtlindjes: rendi vendor e ka Liturgjinë e Shën Vasilit bashkë me Mbrëmësoren.
+    const combinedNativity = daily && routeKey === "2026-12-24" && supported.includes("mbr") && !supported.includes("lit");
+    if (combinedNativity && tab === "lit") { navReplace(R + routeKey + "/mbr"); return; }
     if (tab === "oret" && !supported.includes("oret")) tab = "men";
     const datedSet = daily ? await datedService(routeKey, tab, supported, variant) : null;
     const datedDoc = datedSet && datedSet.doc;
@@ -18904,7 +18924,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
         ${kd && kd.ap ? `<p class="sun-reads">Apostulli: <b>${esc(kd.ap)}</b> · Ungjilli: <b>${esc(kd.ev)}</b></p>` : ""}
         ${daily && tab === "mbr" ? `<p class="sun-eve">${icon("candle")} Psalet ${wdAcc(sun)} në mbrëmje, ${sun.getDate()} ${MUAJ_G[sun.getMonth()]} · Mbrëmësorja e datës ${vD.getDate()} ${MUAJ_G[vD.getMonth()]} (${WD_FULL[vD.getDay()]})</p>` : ""}
       </section>
-      <div class="seg sun-seg">${(() => { const M = ["mbr", vD.getDay() === 0 ? "Mbrëmësorja e Madhe" : "Mbrëmësorja"], N = ["men", "Mëngjesorja"], L = hasLit ? [["lit", "Liturgjia"]] : [];
+      <div class="seg sun-seg">${(() => { const M = ["mbr", combinedNativity ? "Mbrëmësore + Liturgji" : vD.getDay() === 0 ? "Mbrëmësorja e Madhe" : "Mbrëmësorja"], N = ["men", "Mëngjesorja"], L = hasLit && !combinedNativity ? [["lit", "Liturgjia"]] : [];
           const O = supported.includes("oret") ? [["oret", "Orët"]] : [];
           return daily ? [N, ...L, M, ...O, ["tip", "Tipikoja"]] : [M, N, ...L, ["tip", "Tipikoja"]]; })().map(([k, l]) => `<a class="seg-a" href="${R}${iso(sun)}/${k}" aria-checked="${tab === k}">${l}</a>`).join("")}</div>
       ${datedServiceVariants(datedSet, routeKey, tab)}
