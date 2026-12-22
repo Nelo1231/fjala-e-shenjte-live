@@ -4604,7 +4604,7 @@ function pickPhoto(it) {
         <a class="td-date" href="#/kalendari" aria-label="Kalendari Kishtar"><span>${W[d.getDay()]}</span><b>${d.getDate()}</b><span>${M[d.getMonth()]}</span></a>
         <p class="eyebrow td-eye">Sot në Kishë</p>
         <a class="tc-ics td-kiot" href="#/ikona" aria-label="Ikona e ditës"></a>
-        <h2 class="today-title">${esc(t.title || "")}</h2>
+        <h2 class="today-title">${esc(String(t.title || "").replace(/^Dëshmori i madh Anastasia(?=\s|[.,;:]|$)/iu, "Dëshmorja e madhe Anastasia"))}</h2>
         ${comm.length ? `<p class="today-comm">${comm.map(esc).join(" · ")}</p>` : ""}
         ${t.saints.length ? (() => { const one = (x, j, clone) => `<a class="td-saint" data-saint-id="${esc(saintId(x.link))}"${clone ? ' data-clone aria-hidden="true" tabindex="-1"' : ""} style="--i:${j}" href="${saintReadHref(x, saintLocalDay(t.date)?.key || t.key)}"><span class="td-sa-img td-sa-none">${icon("cross")}</span><span class="td-sa-n">${esc(x.title)}</span></a>`;
           // shenjtorët e ditës vijnë rrotull vetë (si më parë); prekja e ndal, pastaj vazhdon
@@ -15785,8 +15785,37 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   }
   // ---------- Rruga ime: hapat e lutjes që çdo person i zgjedh vetë (ruhen sipas profilit) ----------
   const WAY_DEF = [["m", "Mëngjesi", "#/kanuni/m", "sunrise"], ["k", "Kathizma", "#/kathizma", "book"], ["q", "Qiriri", "#/lutja", "candle"], ["e", "Mbrëmja", "#/kanuni/e", "moon"]];
-  const wayGet = () => { const a = store.get("way." + pid, null); return Array.isArray(a) ? a.filter((x) => x && x.id) : WAY_DEF.map((d) => ({ id: d[0] })); };
-  const waySave = (a) => store.set("way." + pid, a);
+  // Ora lokale e pajisjes: java fillon të hënën; e diela ka indeksin 6.
+  const WAY_DAYS = ["E hënë", "E martë", "E mërkurë", "E enjte", "E premte", "E shtunë", "E diel"];
+  const WAY_SHORT = ["Hën", "Mar", "Mër", "Enj", "Pre", "Sht", "Die"];
+  const wayDay = (d = new Date()) => (d.getDay() + 6) % 7;
+  const wayClean = (a) => Array.isArray(a) ? a.filter((x) => x && typeof x.id === "string" && x.id).map((x) => ({ ...x })) : [];
+  function wayWeekGet() {
+    const saved = store.get("wayWeek." + pid, null);
+    const w = Array.isArray(saved) ? saved : saved?.groups;
+    if (Array.isArray(w) && w.every(g => g && Array.isArray(g.days) && Array.isArray(g.steps))) {
+      const all = w.flatMap(g => g.days);
+      if (all.length === 7 && new Set(all).size === 7 && all.every(d => Number.isInteger(d) && d >= 0 && d < 7))
+        return w.map(g => ({ days: g.days.slice().sort((a,b) => a-b), steps: wayClean(g.steps) }));
+    }
+    // Migrim pa humbje: lista e mëparshme, përfshirë listën bosh, trashëgohet në secilën ditë.
+    const old = store.get("way." + pid, null);
+    const base = Array.isArray(old) ? wayClean(old) : WAY_DEF.map(d => ({ id: d[0] }));
+    return WAY_DAYS.map((_, d) => ({ days: [d], steps: wayClean(base) }));
+  }
+  const wayWeekSave = (w) => store.set("wayWeek." + pid, { v: 1, groups: w.slice().sort((a,b) => a.days[0]-b.days[0]) });
+  const wayGroup = (w, d) => w.find(g => g.days.includes(d));
+  const wayGet = (d = wayDay()) => wayGroup(wayWeekGet(), d).steps;
+  function waySave(a, d = wayDay()) {
+    const w = wayWeekGet(); wayGroup(w, d).steps = wayClean(a); wayWeekSave(w);
+  }
+  function waySetGroup(d, selected) {
+    const w = wayWeekGet(), steps = wayClean(wayGroup(w, d).steps);
+    const picked = [...new Set([d, ...selected])].filter(n => Number.isInteger(n) && n >= 0 && n < 7).sort((a,b) => a-b);
+    const rest = w.map(g => ({ days: g.days.filter(n => !picked.includes(n)), steps: wayClean(g.steps) })).filter(g => g.days.length);
+    // Vetëm ditët e zgjedhura përdorin një program të përbashkët; të tjerat ruajnë listën e tyre.
+    wayWeekSave([...rest, { days: picked, steps }]);
+  }
   const wayDoneGet = () => { const w = store.get("wayDone." + pid, {}); return w.d === isoToday() && Array.isArray(w.ids) ? w.ids : []; };
   function wayMark(id, on) {
     const ids = wayDoneGet().filter((x) => x !== id); if (on !== false) ids.push(id);
@@ -15795,27 +15824,44 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   const wayRes = (s) => { const d = WAY_DEF.find((x) => x[0] === s.id); return d ? { id: s.id, t: d[1], h: d[2], ic: d[3], def: true } : { id: s.id, t: s.t || "", h: s.h || "#/shpirti", ic: "candle", def: false }; };
   async function viewWay() {
     const D = await load("kendi_lutjes"), L = klItems(D).filter((x) => x.ok);
-    let open = false;
+    let open = false, groupOpen = false, day = wayDay();
     const draw = () => {
-      const list = wayGet(), have = new Set(list.map((s) => s.id)), dn = wayDoneGet();
+      const today = wayDay(), group = wayGroup(wayWeekGet(), day), list = group.steps;
+      const have = new Set(list.map(s => s.id)), dn = day === today ? wayDoneGet() : [];
+      const groupText = group.days.map(d => WAY_DAYS[d]).join(", ");
+      const weekPicker = `<section class="wy-week glass" aria-label="Programi javor">
+        <div class="wy-daybar" role="group" aria-label="Zgjidh ditën për ta redaktuar">${WAY_SHORT.map((t, d) => `<button type="button" class="wy-day${d === today ? " today" : ""}" data-wday="${d}" aria-label="${WAY_DAYS[d]}${d === today ? ", sot" : ""}" aria-pressed="${d === day}">${t}${d === today ? '<i aria-hidden="true"></i>' : ""}</button>`).join("")}</div>
+        <div class="wy-week-title"><div><b>${WAY_DAYS[day]}${day === today ? " · Sot" : ""}</b><small>${group.days.length === 1 ? "Program individual" : "Program i përbashkët: " + esc(groupText)}</small></div>
+          <button type="button" class="wy-groupbtn" id="wyGroup" aria-expanded="${groupOpen}">${groupOpen ? "Mbyll" : "Zgjidh ditët"}</button></div>
+        ${groupOpen ? `<fieldset class="wy-group-days"><legend>Aktivizo programin në:</legend><div class="wy-group-grid">${WAY_DAYS.map((t, d) => `<label><input type="checkbox" value="${d}" data-wchoice ${group.days.includes(d) ? "checked" : ""} ${d === day ? "disabled" : ""}><span>${t}</span></label>`).join("")}</div><p>Ditët e zgjedhura do të përdorin këtë program. Ditëve të tjera u mbetet programi i mëparshëm.</p><button type="button" class="btn primary" id="wyApply">Zbato në ditët e zgjedhura</button></fieldset>` : ""}
+      </section>`;
       const mk = (id, t, h) => `<button class="wy-add${have.has(id) ? " on" : ""}" data-a="${esc(id)}" data-t="${esc(t)}" data-h="${esc(h)}"${have.has(id) ? " disabled" : ""}><span>${esc(t)}</span><b>${have.has(id) ? "✓" : "+"}</b></button>`;
       const own = WAY_DEF.filter((d) => !have.has(d[0])).map((d) => mk(d[0], d[1], d[2])).concat([mk("x:komboskini", "Komboskini", "#/komboskini"), mk("x:psaltiri", "Psaltiri", "#/psaltiri")]);
       const groups = [["Në aplikacion", own.join("")]].concat(KL_GROUPS.map(([g, gt]) => [gt, L.filter((x) => klGroup(x) === g).map((x) => mk("kl:" + x.slug, x.t, KL_OWN_HREF[x.slug] || `#/kendi-lutjes/${x.slug}`)).join("")]).filter((g) => g[1]));
       listPane.innerHTML = `<header class="page-head"><a class="back-btn" href="#/shpirti" aria-label="Kthehu">${icon("back")}</a><h1>Rruga ime</h1></header>
-        <ul class="wy-list glass">${list.map((s, i) => { const r = wayRes(s); return `<li class="wy-r"><span class="wy-n">${esc(r.t)}</span>${r.def ? "" : `<button class="wy-b wy-ck${dn.includes(r.id) ? " on" : ""}" data-w="ck" data-i="${i}" aria-label="Shëno sot">${icon("check")}</button>`}<button class="wy-b" data-w="up" data-i="${i}" aria-label="Lart"${i ? "" : " disabled"}>↑</button><button class="wy-b" data-w="dn" data-i="${i}" aria-label="Poshtë"${i < list.length - 1 ? "" : " disabled"}>↓</button><button class="wy-b" data-w="rm" data-i="${i}" aria-label="Hiq">✕</button></li>`; }).join("") || `<li class="wy-r"><span class="wy-n muted">Asnjë hap</span></li>`}</ul>
+        ${weekPicker}
+        <ul class="wy-list glass">${list.map((s, i) => { const r = wayRes(s); return `<li class="wy-r"><span class="wy-n">${esc(r.t)}</span>${r.def || day !== today ? "" : `<button class="wy-b wy-ck${dn.includes(r.id) ? " on" : ""}" data-w="ck" data-i="${i}" aria-label="Shëno sot">${icon("check")}</button>`}<button class="wy-b" data-w="up" data-i="${i}" aria-label="Lart"${i ? "" : " disabled"}>↑</button><button class="wy-b" data-w="dn" data-i="${i}" aria-label="Poshtë"${i < list.length - 1 ? "" : " disabled"}>↓</button><button class="wy-b" data-w="rm" data-i="${i}" aria-label="Hiq">✕</button></li>`; }).join("") || `<li class="wy-r"><span class="wy-n muted">Asnjë hap</span></li>`}</ul>
         <button class="btn primary wy-open" id="wyOpen">${open ? "Mbyll" : "Shto shërbesë"}</button>
         ${open ? `<div class="wy-pick">${groups.map(([t, h]) => `<details class="wy-g" open><summary>${esc(t)}</summary>${h}</details>`).join("")}</div>` : ""}`;
+      $$("[data-wday]", listPane).forEach(b => b.addEventListener("click", () => {
+        day = +b.dataset.wday; open = false; groupOpen = false; draw(); listPane.scrollTop = 0;
+      }));
+      $("#wyGroup").addEventListener("click", () => { groupOpen = !groupOpen; draw(); });
+      $("#wyApply")?.addEventListener("click", () => {
+        const picked = $$("[data-wchoice]:checked", listPane).map(c => +c.value);
+        waySetGroup(day, picked); groupOpen = false; haptic(8); draw(); toast("Programi javor u ruajt");
+      });
       $("#wyOpen").addEventListener("click", () => { open = !open; draw(); });
       $$(".wy-add:not([disabled])", listPane).forEach((b) => b.addEventListener("click", () => {
-        const a = wayGet(), isDef = WAY_DEF.some((d) => d[0] === b.dataset.a);
-        a.push(isDef ? { id: b.dataset.a } : { id: b.dataset.a, t: b.dataset.t, h: b.dataset.h }); waySave(a); haptic(8);
+        const a = wayGet(day), isDef = WAY_DEF.some((d) => d[0] === b.dataset.a);
+        a.push(isDef ? { id: b.dataset.a } : { id: b.dataset.a, t: b.dataset.t, h: b.dataset.h }); waySave(a, day); haptic(8);
         const y = listPane.scrollTop; draw(); listPane.scrollTop = y;
       }));
       $$(".wy-b", listPane).forEach((b) => b.addEventListener("click", () => {
-        const a = wayGet(), i = +b.dataset.i, w = b.dataset.w;
+        const a = wayGet(day), i = +b.dataset.i, w = b.dataset.w;
         if (w === "ck") { const on = !wayDoneGet().includes(a[i].id); wayMark(a[i].id, on); if (on && window.FSCoins) FSCoins.wayEarn(a[i].id, "Rruga ime"); }
-        else if (w === "rm") { wayMark(a[i].id, false); a.splice(i, 1); waySave(a); }
-        else { const j = w === "up" ? i - 1 : i + 1; if (j >= 0 && j < a.length) { [a[i], a[j]] = [a[j], a[i]]; waySave(a); } }
+        else if (w === "rm") { if (group.days.includes(wayDay())) wayMark(a[i].id, false); a.splice(i, 1); waySave(a, day); }
+        else { const j = w === "up" ? i - 1 : i + 1; if (j >= 0 && j < a.length) { [a[i], a[j]] = [a[j], a[i]]; waySave(a, day); } }
         haptic(8); const y = listPane.scrollTop; draw(); listPane.scrollTop = y;
       }));
     };
@@ -16057,7 +16103,9 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   const spVerse = () => { const d = new Date(), h = d.getHours(), slot = h >= 5 && h < 12 ? 0 : h >= 12 && h < 18 ? 1 : 2;
     const doy = Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5) + (slot === 2 && h < 5 ? -1 : 0);
     return SP_VERSES[((doy * 3 + slot) * 7) % SP_VERSES.length]; };
+  let wayVisibleDate = "";
   function viewSpirit() {
+    wayVisibleDate = isoToday();
     const nf = nextFeasts()[0], nfDays = Math.ceil((nf.d - Date.now()) / 864e5);
     const kg = store.get("kungimi", []), ch = store.get("ch40", null);
     const LOCK = ["#/rrefimi", "#/shqyrtimi", "#/kungimi"];
@@ -16081,7 +16129,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const nextStep = steps.find((x) => !x[3] && (x[2] !== "Mbrëmja" || hr >= 17)) || steps.find((x) => !x[3]);
     const wayHtml = `<div class="sp-way">
         <div class="sp-ring" aria-label="${nDone} nga ${nSt}"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="22"/><circle class="on" cx="26" cy="26" r="22" stroke-dasharray="${C}" stroke-dashoffset="${nSt ? C * (1 - nDone / nSt) : C}"/></svg><b>${nDone}<small>/${nSt}</small></b></div>
-        <div class="sp-way-b"><p class="sp-way-t">Rruga ime sot<a class="sp-way-e" href="#/kanuni/rruga" aria-label="Ndrysho rrugën">${icon("pen")}</a></p>
+        <div class="sp-way-b"><p class="sp-way-t"><span>Rruga ime sot<small class="sp-way-day">${WAY_DAYS[wayDay()]}</small></span><a class="sp-way-e" href="#/kanuni/rruga" aria-label="Ndrysho rrugën">${icon("pen")}</a></p>
           <div class="sp-steps${nSt > 4 ? " many" : ""}">${steps.map(([href, ic, n, ok, wid]) => `<a class="sp-step${ok ? " ok" : ""}${nextStep && n === nextStep[2] ? " next" : ""}" href="${esc(href)}"${wid ? ` data-wid="${esc(wid)}"` : ""}><i>${icon(ok ? "check" : ic)}</i><span>${esc(n)}</span></a>`).join("") || `<a class="sp-step" href="#/kanuni/rruga"><i>${icon("pen")}</i><span>Shto hapa</span></a>`}</div></div>
       </div>`;
     listPane.innerHTML = `<div class="sp-compact">
@@ -16129,6 +16177,16 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     mainPane.innerHTML = emptyMain();
     setMode("list");
   }
+  // Kur dita ndryshon, rifresko vetëm ekranin e Shpirtit nëse është i hapur.
+  function wayNewDay() {
+    if (document.hidden || !wayVisibleDate || wayVisibleDate === isoToday()) return;
+    if (location.hash.replace(/\/$/, "") === "#/shpirti" && $(".sp-way", listPane)) {
+      const y = listPane.scrollTop; viewSpirit(); listPane.scrollTop = y;
+    }
+  }
+  setInterval(wayNewDay, 15000);
+  document.addEventListener("visibilitychange", wayNewDay);
+  window.addEventListener("focus", wayNewDay);
   // Të miat: Pëlqyerat dhe Shënimet në një skedë
   function mineSeg(active) {
     const h = $(".page-head", listPane);
