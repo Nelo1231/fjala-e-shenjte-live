@@ -15,6 +15,7 @@
 (() => {
   "use strict";
   const LIVE = "https://nelo1231.github.io/fjala-e-shenjte-live/";
+  const publicArticleUrl = (id) => "https://fjala.pages.dev/share/lajmi/" + encodeURIComponent(id);
   const REPO = "Nelo1231/fjala-e-shenjte-live", TOK = "fsa.ghtoken";
   const FILE = "data/admin/shtresa.json", IMG_DIR = "data/admin/img/", IMG_OLD = "img/admin/";
   const API = "https://api.github.com/repos/" + REPO;
@@ -397,13 +398,21 @@
   async function viewNews(id) {
     const h = H(), [lp, mp] = h.panes();
     const a = (cur().lajme || []).find((x) => x.id === id && ((!x.hid && due(x.nga)) || h.authorOK()));
-    const back = `<header class="page-head"><a class="back-btn" href="#/kreu" aria-label="Kthehu">${icon("back")}</a><h1>${esc(a ? a.titulli : "Lajmi")}</h1></header>`;
+    const back = `<header class="page-head"><a class="back-btn" href="#/kreu" aria-label="Kthehu">${icon("back")}</a><h1>${esc(a ? a.titulli : "Lajmi")}</h1>${a && !a.hid && due(a.nga) ? `<button class="icon-btn" type="button" data-adm-share aria-label="Ndaj">${icon("send")}</button>` : ""}</header>`;
     if (!a) {
       lp.innerHTML = back + `<div class="empty">${icon("news")}<h3>${navigator.onLine ? "Po vjen" : "Pa internet"}</h3><p>${navigator.onLine ? "Lajmi sapo u publikua: hapet pas rreth një minute." : "Lajmi hapet me internet herën e parë."}</p></div>`;
       if (navigator.onLine) sync(true).then(() => { if ((cur().lajme || []).some((x) => x.id === id)) h.route(); });
     } else {
       lp.innerHTML = back + artHtml(a, h.authorOK() ? `<a class="btn adm-art-ed" href="#/autori-admin/lajme/${encodeURIComponent(a.id)}">${icon("pen")}<span>Ndrysho</span></a>` : "");
       wireZoom(lp);
+      const sh = lp.querySelector("[data-adm-share]");
+      if (sh) sh.onclick = () => {
+        haptic(6);
+        const url = publicArticleUrl(a.id), text = a.titulli + "\n" + url, android = window.FSAndroid;
+        if (android && android.shareTextTo) android.shareTextTo(text, "");
+        else if (navigator.share) navigator.share({ title: a.titulli, url }).catch(() => {});
+        else navigator.clipboard?.writeText(url).then(() => toast("Lidhja u kopjua"), () => {});
+      };
     }
     h.enter(lp); mp.innerHTML = h.emptyMain(); h.setMode("list");
   }
@@ -1352,7 +1361,7 @@
   setTimeout(() => { if (ls(K_WANT) && ops.length && navigator.onLine) publish(true); }, 4000);
 
   // lajmet tona për rrjedhën e Kreut (Lajmet): vetëm ato të dukshme, me foto të gatshme
-  const feedNews = () => { try { return news().map((a) => Object.assign({}, a, { foto: a.foto ? imgUrl(a.foto) : "", url: LIVE + "#/lajmi/" + encodeURIComponent(a.id) })); } catch (e) { return []; } };
+  const feedNews = () => { try { return news().map((a) => Object.assign({}, a, { foto: a.foto ? imgUrl(a.foto) : "", url: publicArticleUrl(a.id) })); } catch (e) { return []; } };
   window.FSAdmin = Object.freeze({ apply, after, has, view, sync, publish, icons, iconOrder, saintIcon, saintIconRecord, synaxSaintId, img: imgUrl, news: feedNews,
     // kartat që autori i ka fshehur (p.sh. «#/lajmi/<id>»): Gazeta i lë jashtë njësoj
     hidden: (r) => !!((cur().karta || {})[r] || {}).hid, get pending() { return ops.length; } });

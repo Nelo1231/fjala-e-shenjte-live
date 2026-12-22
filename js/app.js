@@ -2,6 +2,32 @@
 (function () {
   "use strict";
 
+  // Lidhjet publike ndahen gjithmonë nga Cloudflare; burimet e jashtme mbeten origjinale.
+  const SHARE_ROOT = "https://fjala.pages.dev/";
+  function publicShareUrl(value) {
+    const raw = String(value || "").trim();
+    if (!raw) return SHARE_ROOT;
+    let route = raw;
+    if (!raw.startsWith("#/")) {
+      try {
+        const u = new URL(raw, SHARE_ROOT);
+        if (u.hostname === "nelo1231.github.io" && /^\/fjala-e-shenjte-live(?:\/|$)/.test(u.pathname)) {
+          route = u.pathname.replace(/^\/fjala-e-shenjte-live\/?/, "") + u.search + u.hash;
+        } else if (u.hostname === "appassets.androidplatform.net") {
+          route = u.hash || "";
+        } else if (u.protocol === "file:") {
+          route = u.hash || "";
+        } else if (u.origin === new URL(SHARE_ROOT).origin) {
+          route = u.pathname.replace(/^\//, "") + u.search + u.hash;
+        } else return u.href;
+      } catch (_) { return SHARE_ROOT; }
+    }
+    route = route.replace(/^index\.html(?=#|$)/, "");
+    const article = route.match(/^#\/lajmi\/([^/?#]+)(?:\/g)?\/?$/);
+    if (article) return SHARE_ROOT + "share/lajmi/" + article[1];
+    return new URL(route, SHARE_ROOT).href;
+  }
+  window.FSPublicShare = publicShareUrl;
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
   // Emrat sipas traditës ortodokse: Joani, Jisui, Pavli (edhe në tekstet që vijnë nga faqet e tjera)
@@ -3243,8 +3269,8 @@ function pickPhoto(it) {
       enter(mainPane); smartBody($(".art-body", mainPane)); scrJump($(".art-body", mainPane));
       $(".art-back", mainPane).addEventListener("click", () => {});
       $("#artShare").addEventListener("click", () => {
-        const text = `${a.title}\n${a.link}`;
-        if (android) android.shareTextTo(text, ""); else if (navigator.share) navigator.share({ title: a.title, url: a.link }).catch(() => {}); else navigator.clipboard.writeText(text);
+        const url = publicShareUrl(a.link || location.href), text = `${a.title}\n${url}`;
+        if (android) android.shareTextTo(text, ""); else if (navigator.share) navigator.share({ title: a.title, url }).catch(() => {}); else navigator.clipboard.writeText(text);
       });
     } catch (e) {
       if (location.hash !== articleHash) return;
@@ -9561,7 +9587,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
           return;
         }
         if (b.dataset.nr === "share") {
-          const url = x.link || (x.n && x.n.link) || location.href;
+          const url = publicShareUrl(x.link || (x.n && x.n.link) || location.href);
           const copy = () => navigator.clipboard?.writeText(url).then(() => toast("Lidhja u kopjua"), () => {});
           const txt = [x.title, x.src, url].filter(Boolean).join("\n");   // burimi / kanali vetëm te teksti që ndahet, jo mbi video
           const doShare = () => { if (android && android.shareTextTo) android.shareTextTo(txt, ""); else if (navigator.share) navigator.share({ title: x.title, text: [x.title, x.src].filter(Boolean).join("\n"), url }).catch(() => {}); else copy(); };
@@ -10904,9 +10930,9 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         const sh = e.target.closest("[data-share]");
         if (sh) {
           const n = byI.get(+sh.dataset.share); if (!n) return;
-          const text = `${n._full || n.title}\n${n.link || ""}`.trim();
+          const url = n.link ? publicShareUrl(n.link) : "", text = `${n._full || n.title}\n${url}`.trim();
           if (android && android.shareTextTo) android.shareTextTo(text, "");
-          else if (navigator.share) navigator.share(n.link ? { title: n.title, url: n.link } : { title: n.title, text }).catch(() => {});
+          else if (navigator.share) navigator.share(url ? { title: n.title, url } : { title: n.title, text }).catch(() => {});
           else if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => toast("U kopjua"), () => {});
           return;
         }
