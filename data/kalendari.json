@@ -6,7 +6,7 @@
   "2026-11": [
    {"d": 1, "lit": 1, "x": "5 LLK. (I pasuri e Llazari). Anargj. Kozma, Damian. Osh. Jakovi.", "ap": "1 Kor. 12:27-13:8", "ev": "Llk. 16:19-31", "t": "V", "um": "XI"},
    {"d": 2, "lit": 1, "x": "Dësh. Akindini, Pegasi. Andoni i Selanikut (ish i Durrësit).", "ap": "1 Thes. 1:1-5", "ev": "Llk. 11:29-33", "j": 23},
-   {"d": 3, "x": "Transf. i lips. të sh. Gjergjit. Dësh. Akepsimai; Uinefrida.", "ap": "1 Thes. 1:6-10", "ev": "Llk. 11:34-41"},
+   {"d": 3, "x": "Transf. i lips. të sh. Gjergjit. Dësh. Akepsimai. Dëshg. Uinefrida.", "ap": "1 Thes. 1:6-10", "ev": "Llk. 11:34-41"},
    {"d": 4, "k": 1, "x": "Oshm. Joaniki. Hierod. Nikandri, Ermeu. Porfir Aktori.", "ap": "1 Thes. 2:1-8", "ev": "Llk. 11:42-46"},
    {"d": 5, "x": "Ap. Hermai, Lini, Patrovi, etj. Dësh. Galaktioni e Epistima.", "ap": "1 Thes. 2:9-14", "ev": "Llk. 11:27-12:1"},
    {"d": 6, "k": 1, "x": "Omol. Pavli i Kon/pojës; Leonardi në Noblak. Osh. Llukai.", "ap": "1 Thes. 2:14-20", "ev": "Llk. 12:2-12"},
@@ -39,7 +39,7 @@
    {"d": 1, "k": 1, "f": "#", "x": "Pr. Naum. Osh. Filareti; Theokliti. Eligiusi i Nojonit.", "ap": "1 Tim. 5:11-21", "ev": "Llk. 19:45-48", "j": 27},
    {"d": 2, "k": 1, "x": "Pr. Abakum. Dëshg. Miropi; Viviana. Porfir Kafsokaliviti.", "ap": "1 Tim. 5:22-6:11", "ev": "Llk. 20:1-8"},
    {"d": 3, "k": 1, "x": "Pr. Sofonia. Dësh. Agapi, Selefki. Dësh. i ri Angjeli.", "ap": "1 Tim. 6:17-21", "ev": "Llk. 20:9-18"},
-   {"d": 4, "lit": 1, "k": 1, "f": "*", "x": "Dësh. Varvara. Osh. Joan Damaskini. Oshd. Kristodhula.", "ap": "Gal. 3:23-4:5", "ev": "Mk. 5:24-34"},
+   {"d": 4, "lit": 1, "k": 1, "f": "*", "x": "Dëshmg. Varvara. Osh. Joan Damaskini. Oshdg. Kristodhula.", "ap": "Gal. 3:23-4:5", "ev": "Mk. 5:24-34"},
    {"d": 5, "lit": 1, "k": 1, "f": "#", "x": "Sava i Shenjtëruar. Dësh. Diogjeni. Pelini nga Durrësi.", "ap": "Gal. 5:22-6:2", "ev": "Mt. 11:27-30"},
    {"d": 6, "lit": 1, "k": 1, "f": "#", "x": "10 LLK. (Gruaja e kërrusur). Nikolla i Mirës së Likisë.", "ap": "Heb. 13:17-21", "ev": "Llk. 13:10-17", "t": "II", "um": "V"},
    {"d": 7, "k": 1, "f": "#", "x": "Ambrozi i Milanos. Osh. Grigori në Athos. Dëshg. Filothea.", "ap": "2 Tim. 2:20-26", "ev": "Llk. 20:27-44", "j": 28},
@@ -50,23 +50,23 @@
    {"d": 12, "lit": 1, "k": 1, "f": "#", "x": "Spiridhoni i Trimithundës. Finiani në Irlandë.", "ap": "Efes. 5:8-19", "ev": "Jn. 10:9-16"},
    {"d": 13, "lit": 1, "k": 1, "f": "#", "x": "11 LLK. E PARAETËRVE. Dësh. Efstrati, Evgjeni, Oresti etj.", "ap": "Kol. 3:4-11", "ev": "Llk. 14:16-24, Mt. 22:14", "t": "III", "um": "VI"},
    {"d": 14, "k": 1, "f": "#", "x": "Dësh. Ariani, Apolloni, Thirsi, Lefki, Kaliniku, Ipati etj.", "ap": "Heb. 3:5-11,17-19", "ev": "Mk. 8:11-21", "j": 29},
-   {"d": 15, "lit": 1, "k": 1, "f": "#", "x": "Hierod. Elefteri i Vlorës, Anthia, e ëma. Oshd. Suzana.", "ap": "2 Tim. 1:8-18", "ev": "Mk. 2:23-3:5"},
+   {"d": 15, "lit": 1, "k": 1, "f": "#", "x": "Hierodëshmori Elefteri i Vlorës dhe dëshmorja Anthia, e ëma. Oshdg. Suzana.", "ap": "2 Tim. 1:8-18", "ev": "Mk. 2:23-3:5"},
    {"d": 16, "k": 1, "x": "Pr. Angjé. Ep. Modesti. Dësh. Marini. Mbr/sha Theofanó.", "ap": "Heb. 5:11-6:8", "ev": "Mk. 8:30-34"},
    {"d": 17, "k": 1, "f": "#", "x": "Pr. Daniel dhe 3 djemtë: Anania, Azaria e Mishaili.", "ap": "Heb. 11:33-12:2", "ev": "Mk. 9:10-15"},
    {"d": 18, "k": 1, "x": "Dësh. Sebastiani; Markelini, Zoia etj. Gratiani i Turit.", "ap": "Heb. 7:18-25", "ev": "Mk. 9:33-41"},
-   {"d": 19, "lit": 1, "k": 1, "x": "Dësh. Bonifati e Agllaia. Dësh. Ari. Grigjenti i Etiopisë.", "ap": "Gal. 3:8-12", "ev": "Mk. 13:19-29"},
+   {"d": 19, "lit": 1, "k": 1, "x": "Dësh. Bonifati. Sh. Agllaia. Dësh. Ari. Grigjenti i Etiopisë.", "ap": "Gal. 3:8-12", "ev": "Mk. 13:19-29"},
    {"d": 20, "lit": 1, "k": 1, "x": "PARA KR/LINDJES. (Gjenealogjia). Ignat Hyjmbajtësi.", "ap": "Heb. 11:9-10,32-40", "ev": "Mt. 1:1-25", "t": "IV", "um": "VII"},
    {"d": 21, "k": 1, "x": "Dëshg. Juliana e 630 dësh. me të. Dësh. Themistokliu.", "ap": "Heb. 8:7-13", "ev": "Mk. 9:42-10:1", "j": 30},
-   {"d": 22, "lit": 1, "k": 1, "x": "Dëshm. Anastasia. Dësh. Krisogoni, Theodhota; Flaviani.", "ap": "Heb. 9:8-23", "ev": "Mk. 10:2-12"},
+   {"d": 22, "lit": 1, "k": 1, "x": "Dëshmg. Anastasia. Dësh. Krisogoni. Dëshg. Theodhota. Dësh. Flaviani.", "ap": "Heb. 9:8-23", "ev": "Mk. 10:2-12"},
    {"d": 23, "lit": 1, "k": 1, "x": "Osh. Naumi në Ohër. 10 dësh. e Kretës. Dësh. Skinoni.", "ap": "Heb. 10:1-18", "ev": "Mk. 10:11-16"},
-   {"d": 24, "lit": 1, "k": 1, "x": "Vigjilja. Dësh. Evgjenia; Ahmeti. Osh. Adela, Irmini. (Orët)", "ap": "", "ev": "", "note": "Leximet: shih faqen 52 të kalendarit (Orët Mbretërore)."},
+   {"d": 24, "lit": 1, "k": 1, "x": "Vigjilja. Dëshg. Evgjenia. Dësh. Ahmeti. Oshg. Adela, Irmini. (Orët)", "ap": "", "ev": "", "note": "Leximet: shih faqen 52 të kalendarit (Orët Mbretërore)."},
    {"d": 25, "lit": 1, "free": 1, "x": "LINDJA E ZOTIT KRISHT (EMANUEL). (Hahen të gjitha)", "ap": "Gal. 4:4-7", "ev": "Mt. 2:1-12", "fe": 1},
    {"d": 26, "lit": 1, "x": "Mbledhja për Hyjlindësen Mari. Omol. Efthimi.", "ap": "1 Tim. 6:11-16", "ev": "Mt. 12:15-21"},
    {"d": 27, "lit": 1, "x": "PAS KR/LINDJES. (Josifi. Pr. David). Stefani, dësh. i parë.", "ap": "Vep. 6:8-7:5,47-60", "ev": "Mt. 2:13-23", "t": "V", "um": "VIII"},
-   {"d": 28, "x": "20.000 dësh. në Nikomedi. Dësh. Domna; Sekundi.", "ap": "Heb. 11:17-31", "ev": "Mt. 10:46-52", "j": 31},
+   {"d": 28, "x": "20 000 dësh. në Nikomedi. Dëshg. Domna. Dësh. Sekundi.", "ap": "Heb. 11:17-31", "ev": "Mt. 10:46-52", "j": 31},
    {"d": 29, "x": "14.000 foshnjat e therura nga Herodi. Osh. Alberti.", "ap": "Heb. 12:25-27,13:22-25", "ev": "Mt. 2:13-23"},
-   {"d": 30, "free": 1, "x": "Oshd. Anisia; Gedeoni. Anisi i Selanikut. (Hahen të gjitha)", "ap": "Jak. 1:1-18", "ev": "Mk. 11:22-26"},
-   {"d": 31, "x": "Mbyllja e Krishtlindjes. Osh. Melania. Zotiku i Jetimores.", "ap": "Jak. 1:19-27", "ev": "Mk. 11:27-33"}
+   {"d": 30, "free": 1, "x": "Dëshg. Anisia. Dësh. Gedeoni. Anisi i Selanikut. (Hahen të gjitha)", "ap": "Jak. 1:1-18", "ev": "Mk. 11:22-26"},
+   {"d": 31, "x": "Mbyllja e Krishtlindjes. Oshg. Melania. Zotiku i Jetimores.", "ap": "Jak. 1:19-27", "ev": "Mk. 11:27-33"}
   ]
  }
 }
