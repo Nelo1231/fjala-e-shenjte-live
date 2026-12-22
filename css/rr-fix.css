@@ -282,3 +282,7 @@ html:root body .nreel.fb.fb-wait > img.nr-ph { opacity: 1 !important; visibility
 @keyframes fbSpin { to { transform: rotate(1turn); } }
 /* palosja e mbyllur brenda një tjetre të hapur: butoni thotë «Shfaq» */
 html:root .psg[open] .psg:not([open]) > summary .psg-go { font-size: 13px; } html:root .psg[open] .psg:not([open]) > summary .psg-go::before { content: none; }
+/* Lexo: butonat e poshtëm kompaktë, dy nga dy si ata sipër */
+html.fx:root .pane-list:has(> .vc-lexo) .qks[data-fluid-group] { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; align-items: stretch !important; gap: 12px !important; }
+html.fx:root .pane-list:has(> .vc-lexo) .qks > .v8-unit { grid-column: auto !important; }
+html.fx:root .pane-list:has(> .vc-lexo) .qks > .v8-unit:last-child:nth-child(odd) { grid-column: 1 / -1 !important; }

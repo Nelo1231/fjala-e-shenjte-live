@@ -17383,7 +17383,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     if (ev) { const kp = findP(/Këndimi prej Ungjillit të shenjtë sipas/); if (kp) kp.innerHTML = kp.innerHTML.replace(/sipas\s*(…|\.\.\.)/, `sipas ${ev}.`); }
     R.querySelectorAll(".lit-off").forEach((el) => el.remove());
     let low = false, ur = null, urName = "";
-    const urLbl = (t) => t ? capFirst(t.toLowerCase()).replace(/\b(i{1,3})$/, (m) => m.toUpperCase()).replace(/^Urata (i{1,3}) /, (m, n) => `Urata ${n.toUpperCase()} `) : "Me zë të ulët";
+    const urLbl = (t) => t ? capFirst(t.toLowerCase()).replace(/\b(i{1,3})$/, (m) => m.toUpperCase()).replace(/^Urata (i{1,3}) /, (m, n) => `Urata ${n.toUpperCase()} `) : "Uratë";
     const AL = [...R.querySelectorAll("h2, p")].filter((el) => !el.closest(".lit-var, .lit-read"));
     AL.forEach((el, i) => {
       const t = txt(el);
@@ -19095,6 +19095,19 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const s = String(t).trim(), up = s.length > 3 && s === s.toUpperCase(), n = /^(?:Lutja|Litani|Litania) e gjerë$/i.test(s) ? "Litania e gjerë" : /^(?:Lutja|Litani|Litania) e madhe$/i.test(s) ? "Paqësoret" : /^Litani(?:a)? e vogël$/i.test(s) ? "Litania e vogël" : "";
     return n ? (up ? n.toUpperCase() : n) : t;
   }
+  const LIT_CUT_A = /^(?:Dhjaku:\s*)?Copëto,? o Zot,? Bukën/iu, LIT_CUT_B = /^(?:Dhjaku:\s*)?Me frikë Perëndi/iu;
+  // e njëjta gjë te pamjet e tjera të Liturgjisë: pjesa del nga faqja, dhe Kungatorja merr titullin e vet
+  function litClergyCut(root) {
+    const t = (el) => (el.textContent || "").replace(/\s+/g, " ").trim();
+    const kg = $$("p.rub, .blk-rubric", root).find((el) => /^Të dielën psalet Kungatorja/.test(t(el)));
+    if (kg) { const h = document.createElement("h5"); h.textContent = "Kungatorja"; kg.replaceWith(h); }
+    const P = $$("p, h2, h3, h4, h5, hr", root);
+    const a = P.findIndex((el) => LIT_CUT_A.test(t(el))), b = a < 0 ? -1 : P.findIndex((el, i) => i > a && LIT_CUT_B.test(t(el)));
+    if (b < 0) return;
+    const boxes = [...new Set(P.slice(a, b).map((el) => el.closest("details")).filter(Boolean))];
+    P.slice(a, b).forEach((el) => el.replaceWith());
+    boxes.forEach((d) => { if (!$("p", d)) d.replaceWith(); });
+  }
   const LIT_TONES = [["Virgjëresha sot po vjen", "Ting. III"], ["Kurorë prej mbreti", "Ting. IV"], ["Lindja jote o Krisht", "Ting. IV"]];
   const toneEl = (t) => { const m = /^Ting(?:ulli)?\.?\s*(Tërth\w*\.?\s*)?(?:i\s+)?(IV|I{1,3}|Rëndë)$/i.exec(t.trim()); if (!m) return ""; const n = { I: "α΄", II: "β΄", III: "γ΄", IV: "δ΄" }[m[2].toUpperCase()]; return n ? `Ἦχος ${m[1] ? "πλ. " : ""}${n}` : "Ἦχος βαρύς"; };
   function datedLitTones(blocks, items) {
@@ -19125,6 +19138,11 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       // thirrjet përmbyllëse të priftit s'kishin emër para tyre (e thoshte shënimi «Me zë të lartë»): e marrin, dhe litanitë mblidhen si në Mëngjesore
       const B = doc.blocks.map((b, i, A) => (b.kind === "plain" && !b.role && A[i - 1]?.kind === "note" && /^Me zë të lartë$/i.test(A[i - 1].text.trim()) && A[i + 1]?.role === "Psalti" && DATED_AMEN.test(A[i + 1].text.trim()) ? { ...b, role: "Prifti" } : b));
       const iso = /^(\d{4})-(\d\d)-(\d\d)$/.exec(doc.data || ""), dt = iso && new Date(+iso[1], iso[2] - 1, +iso[3]);
+      // kungimi i dhjakut dhe i priftit (nga «Copëto, o Zot…» deri para «Me frikë Perëndie…») s'del në Liturgji (autori, 22.12.2026); te të dhënat mbetet
+      const c1 = B.findIndex((b) => LIT_CUT_A.test(b.text)), c2 = c1 < 0 ? -1 : B.findIndex((b, i) => i > c1 && LIT_CUT_B.test(b.text));
+      if (c2 > 0) B.splice(c1, c2 - c1);
+      const kg = B.findIndex((b) => b.kind === "note" && /^Të dielën psalet Kungatorja/.test(b.text));
+      if (kg >= 0) B[kg] = { kind: "sub", text: "Kungatorja", el: "Κοινωνικόν" };
       doc = { ...doc, blocks: datedLitTones(B, items), data: dt ? `${["E diel", "E hënë", "E martë", "E mërkurë", "E enjte", "E premte", "E shtunë"][dt.getDay()]}, ${dt.getDate()} ${["janar", "shkurt", "mars", "prill", "maj", "qershor", "korrik", "gusht", "shtator", "tetor", "nëntor", "dhjetor"][dt.getMonth()]} ${dt.getFullYear()}` : doc.data };
     }
     const pdf = typeof doc.pdf === "string" && DATED_PDF.test(doc.pdf) ? doc.pdf : "";
@@ -21691,6 +21709,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       const html = svcRefrainLine(p.innerHTML);
       if (html !== p.innerHTML) p.innerHTML = html;
     });
+    litClergyCut(root);
     // (1) shënimet
     $$(".blk-rubric, p.rub, .svc-note", root).forEach((el) => {
       if (el.closest(".lit-var, .lit-read, .okto, .okto-st")) return;
