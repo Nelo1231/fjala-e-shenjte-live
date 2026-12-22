@@ -25,10 +25,17 @@
   const TONE_NAME = { 1: "Tingulli i Parë", 2: "Tingulli i Dytë", 3: "Tingulli i Tretë", 4: "Tingulli i Katërt", 5: "Tingulli Tërthor i të Parit", 6: "Tingulli Tërthor i të Dytit", 7: "Tingulli i Rëndë", 8: "Tingulli Tërthor i të Katërtit" };
   const PERIOD_NAME = { krishtlindje: "Krishtlindja", theofania: "Theofania", triodi: "Triodi", javaemadhe: "Java e Madhe", pashka: "Pesëdhjetorja · Pashka" };
 
-  const LS = "fs.music";
+  const LS = "fs.music", OTA_MUSIC = "fs.music.ota";
+  // Vetëm për një rifreskim të kontrolluar: mos e rikthe një gjendje të vjetër pas nisjes normale.
+  let otaRestore = null;
+  try { const o = JSON.parse(localStorage.getItem(OTA_MUSIC) || "null"); localStorage.removeItem(OTA_MUSIC); if (o && Date.now() - o.at >= 0 && Date.now() - o.at < 5 * 60e3) otaRestore = o; } catch (_) {}
   const saved = read();
   const state = { mode: (saved.mode === "mix" || STATIONS[saved.mode]) ? saved.mode : "mix", cur: "sq", video: null };
   let player = null, ready = false, playing = false, wantPlay = true, errors = 0, ytState = -1, userPaused = false, suspended = false;
+  if (otaRestore && otaRestore.mode === state.mode) {
+    if (otaRestore.video && /^[A-Za-z0-9_-]{11}$/.test(otaRestore.video.id)) { state.video = otaRestore.video; state.cur = STATIONS[state.video.l] ? state.video.l : state.cur; }
+    wantPlay = otaRestore.wanted !== false; userPaused = !wantPlay;
+  } else otaRestore = null;
   const listeners = [];
   const HIST = "fs.music.hist";
   const history = (() => { try { const h = JSON.parse(localStorage.getItem(HIST)); return Array.isArray(h) ? h.slice(-400) : []; } catch (e) { return []; } })();
@@ -198,6 +205,20 @@
   const bad = (() => { try { const b = JSON.parse(localStorage.getItem(BAD)); return new Set(Array.isArray(b) ? b.slice(-300) : []); } catch (e) { return new Set(); } })();
   const saveBad = () => { try { localStorage.setItem(BAD, JSON.stringify([...bad].slice(-300))); } catch (e) { /* */ } };
   let queue = null;   // { list, i, shuffle, order } — null = Mix/stacioni
+  if (otaRestore?.queue) {
+    const q = otaRestore.queue;
+    if (Array.isArray(q.list) && Array.isArray(q.order) && q.list.length === q.order.length && Number.isInteger(q.i) && q.i >= 0 && q.i < q.order.length && q.order.every(i => Number.isInteger(i) && i >= 0 && i < q.list.length) && q.list[q.order[q.i]]?.id === state.video?.id) queue = q;
+  }
+  function otaSave() {
+    try {
+      let time = Number(otaRestore?.time) || 0;
+      if (playing && (!ready || !state.video?.id)) return false;
+      if (ready && state.video) { try { time = Number(player.getCurrentTime()) || 0; } catch (_) { if (playing) return false; } }
+      localStorage.setItem(OTA_MUSIC, JSON.stringify({ at: Date.now(), mode: state.mode, video: state.video, queue, time: Math.max(0, time), wanted: wantPlay && !userPaused }));
+      return true;
+    } catch (_) { return !playing && !queue && wantPlay && !userPaused; }
+  }
+  function otaCancel() { try { localStorage.removeItem(OTA_MUSIC); } catch (_) {} }
   const qEmit = () => queueListeners.forEach((fn) => { try { fn(queueInfo()); } catch (e) { /* */ } });
   const queueListeners = [];
   function queueInfo() { return queue ? { i: queue.i, n: queue.list.length, id: queue.order[queue.i] != null ? queue.list[queue.order[queue.i]].id : null, shuffle: queue.shuffle } : null; }
@@ -223,6 +244,7 @@
   function playList(list, start, opts) {
     const L = (list || []).filter((v) => v && v.id && shqipOK(v) && !bad.has(v.id));
     if (!L.length) return;
+    otaRestore = null;
     const at = start == null ? -1 : L.indexOf((list || [])[start]);
     queue = { list: L, i: -1, shuffle: !!(opts && opts.shuffle), isolated: !!(opts && opts.isolated), order: [] };
     qOrder(queue, at < 0 ? null : at);
@@ -388,12 +410,14 @@
     if (player) return;
     await loadCatalog();
     if (player) return;
-    const first = queue?.isolated && state.video ? state.video : nextVideo();
+    const restored = otaRestore && state.video ? otaRestore : null;
+    const first = restored ? state.video : queue?.isolated && state.video ? state.video : nextVideo();
+    otaRestore = null;
     state.video = first;
     player = new YT.Player("ytPlayer", {
       width: "100%", height: "100%",
       videoId: first ? first.id : undefined,
-      playerVars: { autoplay: 1, playsinline: 1, rel: 0, controls: 0, iv_load_policy: 3, disablekb: 1 },
+      playerVars: { autoplay: wantPlay && !userPaused ? 1 : 0, start: restored ? Math.max(0, Math.floor(restored.time || 0)) : 0, playsinline: 1, rel: 0, controls: 0, iv_load_policy: 3, disablekb: 1 },
       events: {
         onReady(e) {
           ready = true; if (e && e.target && e.target.playVideo) player = e.target;   // lojtari i vërtetë vjen nga ngjarja
@@ -403,7 +427,7 @@
                 const v = nextVideo();
                 if (v) playVideo(v);
               } else player.playVideo();
-            }
+            } else if (userPaused) player.pauseVideo();
           } catch (_) { /* rikuperohet te prekja e radhës */ }
           emit();
         },
@@ -496,6 +520,7 @@
   function setMode(mode) {
     if (mode !== "mix" && !Object.prototype.hasOwnProperty.call(STATIONS, mode)) return;
     const token = ++selection;
+    otaRestore = null;
     state.mode = mode; save(); queue = null; qEmit();
     document.querySelectorAll("#musicSheet [data-lang]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.lang === mode)));
     history.length = 0;
@@ -587,7 +612,7 @@
   }
 
   window.Music = {
-    init, play, pause, toggle, next, openSheet, closeSheet, STATIONS, liturgy, TONE_NAME, PERIOD_NAME,
+    init, play, pause, toggle, next, openSheet, closeSheet, STATIONS, liturgy, TONE_NAME, PERIOD_NAME, otaSave, otaCancel,
     onChange(fn) { listeners.push(fn); },
     get justStarted() { return false; },
     suspend, resume, get suspended() { return suspended; },

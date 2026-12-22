@@ -450,12 +450,13 @@
       quietT = setTimeout(() => go(0), 400);
     }
     // çast i qetë: asnjë formular në punë, asnjë fletë/lexues/luajtës i hapur, asgjë që luan; «top» = edhe në krye të faqes
-    function calm(top) {
+    function calm(top, allowMusic = false) {
       try {
         if (document.hidden || activeEdit()) return false;
         if ([...document.querySelectorAll("audio,video")].some((m) => !m.paused && !m.ended)) return false;
-        if (window.Music && Music.playingNow && !Music.suspended) return false;
+        if (window.Music && Music.playingNow && !Music.suspended && !(allowMusic && Music.otaSave)) return false;
         if (window.Radio && Radio.playing) return false;
+        if (window.AudioDuck?.busy) return false;
         if ([...document.querySelectorAll(".vp-sheet, .mz-player, .gzfs, .icv, .sheet:not([hidden]), dialog[open]")].some((e) => e.getClientRects().length) || mainPane.classList.contains("art-open")) return false;
         if (top && (window.scrollY > 120 || listPane.scrollTop > 120 || mainPane.scrollTop > 120)) return false;
         return true;
@@ -591,7 +592,7 @@
        tekstet e ndryshuara që faqja ka në kujtesë merren menjëherë (shenja SHA-1 kontrollohet), të tjerat kur kërkohen;
        kodi i ri (index/js/css) pret një çast të qetë për një rifreskim të padukshëm. Android: kodi i përgatitur
        (otaCommit) vihet në punë me android.otaApplyNow kur APK-ja e ka; përndryshe në hapjen e radhës, si më parë. */
-    let webBase = null, codeWait = "";
+    let webBase = null, codeWait = "", scheduleApply = () => {};
     const WEBH = {}, WEBP = {};
     async function webGet(name, m, ref) {
       const r = await getJSON(`${baseUrl()}/data/${name}.json?v=${encodeURIComponent(m.h)}`, 40000); if (!r) return false;
@@ -632,7 +633,9 @@
     const swUpdate = () => { try { navigator.serviceWorker?.getRegistration().then((r) => r && r.update()).catch(() => {}); } catch (e) { /* */ } };
     // rifreskimi i padukshëm për kodin e ri: vetëm në një çast të qetë; mbahen rruga dhe vendi i leximit
     function applyCode() {
-      if (!codeWait || !calm(false)) return false;
+      if (!codeWait || !calm(false, true)) return false;
+      // Himni në sfond ruhet para rifreskimit (edhe pauza dhe lista e zgjedhur).
+      if (window.Music?.otaSave && !Music.otaSave()) return false;
       try {
         const key = scrollKey();
         scrollLeave(key);
@@ -647,6 +650,7 @@
           if (android.otaApplyNow(location.hash.replace(/^#/, ""))) { codeWait = ""; return true; }
         } catch (e) { /* */ }
         try { sessionStorage.removeItem(OTA_SCROLL); } catch (e) { /* */ }
+        try { window.Music?.otaCancel?.(); } catch (_) {}
         return false;
       }
       codeWait = "";
@@ -655,32 +659,17 @@
     }
     // kalimi te një faqe tjetër: nëse kodi i ri pret, faqja e re hapet me të (vetëm kur faqja nis nga lart)
     const navApply = () => !!codeWait && !scrollWant() && applyCode();
-    // pulsi: HEAD i vogël (Last-Modified + madhësia); lista e plotë lexohet vetëm kur ato ndryshojnë
-    let stamp = "", lastFull = 0, pulsing = null;
-    async function headStamp() {
-      const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 8000);
-      try {
-        const r = await fetch(`${baseUrl()}/content-version.json?h=${Date.now()}`, { method: "HEAD", cache: "no-store", credentials: "omit", signal: ctl.signal });
-        if (!r.ok) return null;
-        const lm = r.headers.get("last-modified") || "", ln = r.headers.get("content-length") || "";
-        return lm ? lm + "|" + ln : null;
-      } catch (e) { return null; } finally { clearTimeout(tm); }
-    }
+    // Manifesti i vogël kontrollohet direkt: HEAD-i i ngurtë i CDN-së nuk pengon më përditësimet.
+    let pulsing = null;
     function pulse() {
       return pulsing || (pulsing = (async () => {
         if (document.hidden || navigator.onLine === false) return "skip";
-        const s = await headStamp();
-        if (s && s === stamp && Date.now() - lastFull < 5 * 60e3) return "same";
-        if (!s && Date.now() - lastFull < 3 * 60e3) return "wait";   // pa shenjë HEAD: lista e plotë më së shumti çdo 3 min
-        lastFull = Date.now();
-        const r = await check(false, true);
-        if (s && (r === "ok" || r === "same")) stamp = s;              // ndryshe provohet sërish te pulsi tjetër
-        return r;
+        return await check(false, true);
       })().catch(() => "fail").finally(() => { pulsing = null; }));
     }
     const every = () => {
       const c = navigator.connection || {};
-      return c.saveData || /2g/.test(c.effectiveType || "") ? 5 * 60e3 : c.effectiveType === "3g" ? 2 * 60e3 : 60e3;
+      return c.saveData || /2g/.test(c.effectiveType || "") ? 5 * 60e3 : c.effectiveType === "3g" ? 60e3 : 30e3;
     };
     let running = null, forceQueued = null;
     function check(force, live) {
@@ -719,6 +708,10 @@
         const bundled = await bundledM();
         if (!bundled) { bundledP = null; return done("fail"); }
         datedRemote = { base: baseUrl(), at: Date.now(), promise: Promise.resolve(remote) };
+        // Kodi kontrollohet përpara teksteve të mëdha që mund të vonojnë aktivizimin.
+        const codeOK = await codeOta(remote, bundled);
+        if (android && android.otaApplyNow && pendingCode()) { codeWait = "android"; scheduleApply(); }
+        if (!force && live && codeWait === "android" && calm(false, true)) return done("code-ready", { ver: remote.ver, codeRetry: !codeOK });
         let got = 0, bad = 0;
         if (remote.rollback) got = await doRollback(remote, bundled);
         else {
@@ -736,8 +729,6 @@
           }
           if (!bad && remote.ver) metaSet("ver", remote.ver);
         }
-        const codeOK = await codeOta(remote, bundled);
-        if (android && android.otaApplyNow && pendingCode()) codeWait = "android";
         return done(bad || !codeOK ? "partial" : "ok", { ver: remote.ver, rb: remote.rollback, got, bad, codeRetry: !codeOK });
       } catch (e) { return done("fail"); }
     }
@@ -769,7 +760,7 @@
           } catch (e) { /* */ }
         }
       }, 1500);
-      // pulsi: pas hapjes, çdo ~60 s sa faqja shihet, menjëherë kur rikthehesh ose rikthehet interneti; i fshehur / pa rrjet: asgjë
+      // pulsi: pas hapjes, çdo ~30 s sa faqja shihet, menjëherë kur rikthehesh ose rikthehet interneti; i fshehur / pa rrjet: asgjë
       let tm = 0, hidAt = 0, applyT = 0;
       const arm = (ms) => { clearTimeout(tm); tm = setTimeout(tick, ms); };
       // Kodi i përgatitur s’pret më një klikim: provohet në çastin e parë të qetë.
@@ -782,6 +773,7 @@
           armApply();
         }, 3000);
       };
+      scheduleApply = armApply;
       async function tick() {
         tm = 0;
         if (document.hidden) return;                 // rinis te «visibilitychange»
@@ -795,7 +787,7 @@
         if (document.hidden) { hidAt = Date.now(); clearTimeout(tm); clearTimeout(applyT); tm = applyT = 0; return; }
         const away = hidAt ? Date.now() - hidAt : 0; hidAt = 0;
         // kodi i ri pret: kthimi në aplikacion (pas ≥2 s) është çasti i rifreskimit të padukshëm, kur lexuesi s'është në mes të faqes
-        if (codeWait && away >= 2000 && (away >= 5 * 60e3 || calm(true)) && applyCode()) return;
+        if (codeWait && away >= 2000 && (away >= 5 * 60e3 || calm(true, true)) && applyCode()) return;
         armApply();
         arm(800);
       });
@@ -806,7 +798,7 @@
       addEventListener("focus", nudge);
       addEventListener("pageshow", (e) => { if (e.persisted) nudge(); });
     }
-    const status = () => ({ src: branch, base: baseUrl(), ver: META.ver || "", last: META.last || null, copies: Object.keys(REC).length });
+    const status = () => { let native = {}; try { if (android?.otaInfo) { const n = JSON.parse(android.otaInfo()); native = { apk: n.apk, cur: n.cur, pending: n.pending }; } } catch (_) {} return { src: branch, base: baseUrl(), ver: META.ver || "", last: META.last || null, copies: Object.keys(REC).length, pending: codeWait || (android && pendingCode() ? "android" : ""), music: !!window.Music?.playingNow, calm: calm(false, true), native }; };
     const pendingCode = () => {
       try { const info = JSON.parse(android.otaInfo()); return HEX.test(info.pending) || info.pending === "-"; }
       catch (e) { return false; }
@@ -15926,7 +15918,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       if (field.value === field.defaultValue) field.value = s.src;
       field.defaultValue = s.src;
       el.textContent = [`Burimi: ${s.src}`, s.ver ? `përmbajtja ${s.ver}` : "", `${s.copies} tekste të shkarkuara`,
-        L ? `${new Date(L.at).toLocaleString("sq-AL")}: ${otaSay[L.why] || L.why}${L.got ? ` · ${L.got} të reja` : ""}${L.rb ? ` · rollback ${L.rb}` : ""}` : ""].filter(Boolean).join(" · ");
+        L ? `${new Date(L.at).toLocaleString("sq-AL")}: ${otaSay[L.why] || L.why}${L.got ? ` · ${L.got} të reja` : ""}${L.rb ? ` · rollback ${L.rb}` : ""}` : "", s.pending ? (s.calm ? "Kodi i ri gati" : "Kodi i ri pret mbylljen e lexuesit, videos apo redaktimit") : "", s.native.apk ? `APK ${s.native.apk} · Kodi ${s.native.cur || "i brendshëm"}` : ""].filter(Boolean).join(" · ");
     };
     OTD.ready.then(otaShow);
     const otaRun = () => manualContentUpdate($("#auOtaGo"), otaShow);
