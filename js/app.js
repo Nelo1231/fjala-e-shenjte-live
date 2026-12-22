@@ -2292,13 +2292,143 @@ function pickPhoto(it) {
     listPane.innerHTML = `${churchTop("hub", "")}
       <div class="doors ch-doors" data-fluid-group>
         ${dr("#/sherbesat", icon("candle"), "Shërbesat")}${dr("#/biblioteka", icon("scroll"), "Biblioteka e Kishës")}
-        ${dr("#/gazetat", icon("news"), "Gazetat")}${dr("#/kisha/r", icon("radio"), "Radio Ngjallja")}${dr("#/programi", icon("calendar"), "Programi i Kishës")}${dr("#/transmetime", icon("video"), "Shërbesat live")}${dr("#/himne-bizantine", icon("music"), "Himne bizantine")}
+        ${dr("#/gazetat", icon("news"), "Gazetat")}${dr("#/kisha/r", icon("radio"), "Radio Ngjallja")}${dr("#/programi", icon("calendar"), "Programi i Kishës")}${dr("#/transmetime", icon("video"), "Shërbesat live")}${dr("#/himne-bizantine", icon("music"), "Himne bizantine")}${dr("#/lajmet-arkiva", icon("search"), "Lajmet Arkiva")}
       </div>`;   // lajmet (të Kishës, të Radios, të botës) janë te Kreu → «Lajmet»
     enter(listPane);
     mainPane.innerHTML = emptyMain();
     setMode("list");
     listPane.onclick = (e) => { if (e.target.closest("#radioBtn")) Radio.toggle(); };
     if (!cached || Date.now() - cached.at > 30 * 60 * 1000) fetchNews().then((items) => { if (items && items.length) store.set("news", { at: Date.now(), items }); }).catch(() => {});
+  }
+  // =====================================================================
+  //  LAJMET ARKIVA · çdo lajm që ka kaluar në aplikacion, sipas burimit, vitit, muajit, ditës dhe fjalës
+  //  data/lajmet_arkiv/<viti-muaji>.json (listë e lehtë) · <viti-muaji>-t.json (tekstet, vetëm kur hapet lajmi)
+  // =====================================================================
+  const LA = { ix: null, m: {}, t: {}, f: { q: "", s: "", y: "", m: "", d: "" }, n: 0, top: 0 };
+  const LA_FB = { korce: "Mitropolia e Korçës", gjiro: "Mitropolia e Gjirokastrës", fier: "Mitropolia e Fierit", berat: "Mitropolia e Beratit", elbasan: "Mitropolia e Elbasanit", tirane: "Kryepiskopata e Tiranës", radio: "Radio Ngjallja", shkolla: "Shkolla Bizantine", fanar: "Patriarkana Ekumenike" };
+  const LA_SRC = [[/^goarch|^goa/, "Kryepiskopata e Amerikës"], [/^aus/, "Kryepiskopata e Australisë"], [/^thy/, "Kryepiskopata e Thiatirës"], [/^ant_na/, "Kryepiskopata Antiokiane · Amerikë"], [/^arch/, "Arkondët e Patriarkanës"], [/^rom|^basil/, "Patriarkana e Rumanisë"], [/^ocn/, "OCN · Amerikë"]];
+  async function laGet(name) {
+    const p = "data/lajmet_arkiv/" + name + ".json";
+    const c = await ljCached(p).catch(() => null); if (c) return c;
+    for (const u of [p, LIVE_BASE + p]) { try { const r = await fetch(u, { credentials: "omit" }); if (r.ok) return await r.json(); } catch (_) { /* burimi tjetër */ } }
+    return null;
+  }
+  const laNorm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/\p{M}+/gu, "");
+  const laSource = (n) => (/orthodoxalbania\.org/.test(n.link || "") && "KOASH") || (n.g && LA_FB[n.g]) || (LA_SRC.find(([r]) => r.test(n.src_id || "")) || [])[1] || NEWS_SRC[n.src] || n.src_name || n.src || "Të tjera";
+  // muaji i pastruar si gjithë lajmet e tjera (të fshehurat e autorit, titujt e dëmtuar)
+  function laClean(items) {
+    const seen = new Set();
+    return normNews({ items }).items.filter((n) => {
+      if (!n || !n.title || (n.lang || "sq") !== "sq" || hiddenNews(n)) return false;
+      if (!/facebook\.com|vaticannews\.va/.test(n.link) && !newsIsPublic(n)) return false;
+      const k = laNorm(n.title).replace(/[^\p{L}\p{N}]+/gu, " ").trim().slice(0, 70) + "|" + String(n.date).slice(0, 7);
+      if (seen.has(k)) return false; seen.add(k);
+      n.title = String(n.title).normalize("NFKC"); n._s = laSource(n); n._t = laNorm(n.title + " " + (n.ex || "") + " " + n._s); n._d = String(n.date).slice(0, 10);
+      return true;
+    });
+  }
+  function laMonth(m) {
+    return LA.m[m] || (LA.m[m] = laGet(m).then((d) => { if (!d) { delete LA.m[m]; return []; } return laClean(d.items || []); }));
+  }
+  async function viewNewsArchive() {
+    setNav("kisha");
+    const f = LA.f;
+    listPane.innerHTML = `<header class="page-head"><a class="back-btn" href="#/kisha" aria-label="Kthehu">${icon("back")}</a><h1>Lajmet Arkiva</h1></header>
+      <section class="la" aria-label="Arkiva e lajmeve">
+        <form class="la-q" role="search">${icon("search")}<input data-pfown="1" type="search" enterkeyhint="search" placeholder="Fjalë kyçe, vend, person…" aria-label="Kërko në arkivë" autocomplete="off" value="${esc(f.q)}"></form>
+        <div class="la-f">
+          <label class="la-w"><span>Burimi</span><select data-f="s"><option value="">Të gjitha burimet</option></select></label>
+          <label><span>Viti</span><select data-f="y"><option value="">Të gjithë</option></select></label>
+          <label><span>Muaji</span><select data-f="m"><option value="">Të gjithë</option></select></label>
+          <label><span>Data</span><input type="date" data-f="d" value="${esc(f.d)}"></label>
+        </div>
+        <p class="la-n" role="status"><span></span><button type="button" class="la-x" hidden>Pastro</button></p>
+        <div class="la-l"></div><div class="la-end" aria-hidden="true"></div>
+      </section>`;
+    enter(listPane); mainPane.innerHTML = emptyMain(); setMode("list");
+    const box = $(".la", listPane), list = $(".la-l", box), stat = $(".la-n span", box), clr = $(".la-x", box), end = $(".la-end", box);
+    const sel = (k) => box.querySelector(`[data-f="${k}"]`), live = () => box.isConnected;
+    LA.ix = LA.ix || await laGet("index");
+    if (!live()) return;
+    if (!LA.ix || !(LA.ix.months || []).length) { stat.textContent = "Arkiva nuk u ngarkua. Provo përsëri me internet."; LA.ix = null; return; }
+    const months = LA.ix.months.map((x) => x.m);
+    const opt = (v, t, on) => `<option value="${esc(v)}"${on ? " selected" : ""}>${esc(t)}</option>`;
+    const fillYears = () => { sel("y").innerHTML = opt("", "Të gjithë") + [...new Set(months.map((m) => m.slice(0, 4)))].map((y) => opt(y, y, y === f.y)).join(""); };
+    const fillMonths = () => {
+      const ms = [...new Set(months.filter((m) => !f.y || m.startsWith(f.y)).map((m) => m.slice(5)))].sort();
+      if (f.m && !ms.includes(f.m)) f.m = "";
+      sel("m").innerHTML = opt("", "Të gjithë") + ms.map((m) => opt(m, MUAJT[+m - 1].replace(/^./, (c) => c.toUpperCase()), m === f.m)).join("");
+    };
+    const srcs = new Map();
+    const fillSrc = () => { const L = [...srcs].sort((x, y) => y[1] - x[1]); if (f.s && !srcs.has(f.s)) L.unshift([f.s, 0]); sel("s").innerHTML = opt("", "Të gjitha burimet") + L.map(([s]) => opt(s, s, s === f.s)).join(""); };
+    fillYears(); fillMonths(); fillSrc();
+    const dayT = (d) => { const [y, m, x] = d.split("-").map(Number); return `${WD_FULL[new Date(y, m - 1, x, 12).getDay()]}, ${x} ${MUAJT[m - 1]} ${y}`; };
+    const hot = (t, W) => {                                         // fjala e kërkuar e theksuar, edhe pa ë/ç
+      let h = esc(t); if (!W.length) return h;
+      const chars = [...h], flat = chars.map((c) => laNorm(c) || c).join("");
+      if (flat.length !== h.length) return h;
+      const hit = W.filter((w) => w.length > 1).map((w) => flat.indexOf(w)).map((i, k) => [i, i + W[k].length]).filter((x) => x[0] >= 0).sort((a, b) => b[0] - a[0]);
+      let lim = Infinity; for (const [a, b] of hit) if (b <= lim && !/&[a-z]*$/.test(h.slice(0, a))) { h = h.slice(0, a) + "<mark>" + h.slice(a, b) + "</mark>" + h.slice(b); lim = a; }
+      return h;
+    };
+    const row = (n, W) => `<a class="la-r" href="${esc(n.link)}" data-la="${n._d.slice(0, 7)}/${esc(n.id)}"><span class="la-b"><small>${esc(n._s)}</small><b>${hot(n.title, W)}</b></span>${n.img ? `<img src="${esc(n.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer">` : ""}</a>`;
+    let run = 0, res = [], shown = 0, done = false, busy = false, queue = [], W = [], lastDay = "";
+    const paint = () => {                                           // 30 e nga 30, me titullin e ditës
+      let h = "", k = 0;
+      while (shown < res.length && k < 30) { const n = res[shown++]; k++; if (n._d !== lastDay) { h += `<h2 class="la-d">${esc(dayT(n._d))}</h2>`; lastDay = n._d; } h += row(n, W); }
+      if (h) list.insertAdjacentHTML("beforeend", h);
+    };
+    const count = () => {
+      const any = f.q || f.s || f.y || f.m || f.d; clr.hidden = !any;
+      stat.textContent = done ? (res.length ? `${res.length.toLocaleString("sq")} ${res.length === 1 ? "lajm" : "lajme"}` : "Asnjë lajm me këto kushte.") : any ? `${res.length.toLocaleString("sq")} deri tani…` : `Nga viti ${months[months.length - 1].slice(0, 4)} deri sot`;
+    };
+    async function pull(want) {                                     // muajt lexohen nga më i riu, vetëm sa duhen
+      if (busy) return; busy = true; const me = run;
+      while (queue.length && (res.length < want)) {
+        queue.slice(1, want === Infinity ? 6 : 2).forEach(laMonth);
+        const m = queue.shift(), L = await laMonth(m);
+        if (me !== run || !live()) { busy = false; return; }
+        L.forEach((n) => srcs.set(n._s, (srcs.get(n._s) || 0) + 1));
+        res.push(...L.filter((n) => (!f.s || n._s === f.s) && (!f.d || n._d === f.d) && W.every((w) => n._t.includes(w))));
+        if (shown < 30) paint(); count();
+      }
+      done = !queue.length; busy = false; count(); if (document.activeElement !== sel("s")) fillSrc();
+    }
+    const more = async () => { const me = run; if (shown >= res.length && !done) await pull(res.length + 30); if (me === run) paint(); };
+    const start = async () => {
+      run++; busy = false; res = []; shown = 0; done = false; lastDay = ""; list.innerHTML = "";
+      W = laNorm(f.q).split(/\s+/).filter(Boolean);
+      queue = months.filter((m) => f.d ? m === f.d.slice(0, 7) : (!f.y || m.startsWith(f.y)) && (!f.m || m.slice(5) === f.m));
+      count(); await pull(f.q || f.s || f.y || f.m || f.d ? Infinity : 60);
+    };
+    box.addEventListener("change", (e) => {
+      const k = e.target.dataset.f; if (!k) return;
+      f[k] = e.target.value; haptic(6);
+      if (k === "y") fillMonths();
+      if (k === "d" && f.d) { f.y = f.m = ""; fillYears(); fillMonths(); }
+      else if ((k === "y" || k === "m") && f.d) { f.d = ""; sel("d").value = ""; }
+      start();
+    });
+    let tm = 0; const inp = $(".la-q input", box);
+    inp.addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(() => { if (f.q !== inp.value.trim()) { f.q = inp.value.trim(); start(); } }, 280); });
+    $(".la-q", box).addEventListener("submit", (e) => { e.preventDefault(); inp.blur(); });
+    clr.addEventListener("click", () => { Object.keys(f).forEach((k) => { f[k] = ""; }); inp.value = ""; sel("d").value = ""; fillYears(); fillMonths(); fillSrc(); start(); });
+    list.addEventListener("error", (e) => { if (e.target.tagName === "IMG") e.target.remove(); }, true);
+    // hapja: teksti i plotë merret nga skedari i muajit, pastaj lexuesi i aplikacionit
+    list.addEventListener("click", async (e) => {
+      const c = e.target.closest("[data-la]"); if (!c) return;
+      e.preventDefault(); e.stopPropagation();
+      const [m, id] = c.dataset.la.split("/"), n = res.find((x) => x.id === id); if (!n) return;
+      c.classList.add("on");
+      const T = LA.t[m] || (LA.t[m] = laGet(m + "-t"));
+      const full = await Promise.race([T, new Promise((r) => setTimeout(r, 6000, null))]);
+      if (!full) delete LA.t[m];
+      c.classList.remove("on"); if (!live()) return;
+      Reader.add([Object.assign({}, n, (full && full[id]) || {})]);
+      openSite(n.link);
+    });
+    new IntersectionObserver((en) => { if (en.some((x) => x.isIntersecting)) more(); }, { root: null, rootMargin: "900px 0px" }).observe(end);
+    await start();
   }
   // postimet e Facebook-ut të ruajtura nga sinkronizimi (data/mitropolite.json → grupi i mitropolisë / «radio»)
   const FB_BY = {
@@ -19881,6 +20011,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
         else if (parts[1]) { navReplace("#/kisha"); return; }
         else viewChurchHub();
       }
+      else if (view === "lajmet-arkiva") await viewNewsArchive();
       else if (view === "imazhet") await viewCredits();
       else if (view === "lutja") await viewPrayer();
       else if (view === "komboskini") viewRope();

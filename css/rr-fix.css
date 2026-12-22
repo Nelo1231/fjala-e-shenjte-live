@@ -29,6 +29,18 @@ html.rr:not(#gx) .rr-isl-t, html.rr:not(#gx) .rr-isl-tab { text-shadow: 0 1px 3p
 html.rr:not(#gx) .rr-isl-tab { color: rgba(255, 246, 236, .84); }
 html.rr:not(#gx) .rr-isl-tab[aria-selected="true"] { color: #fbe3a6; }
 
+/* kamera e telefonit: radha e zezë bashkohet me Dynamic Island (iPhone) ose me kamerën (Android) */
+html.rr .rr-isl-cam { display: none; }
+html.rr .rr-isl.rr-isl-hw .rr-isl-cam { display: block; position: absolute; z-index: 0; background: #000; pointer-events: none;
+  border-radius: var(--cr, 18px) var(--cr, 18px) 0 0; }
+html.rr .rr-isl-cam::before, html.rr .rr-isl-cam::after { content: ""; position: absolute; bottom: 19.5px; height: 12px; }
+html.rr .rr-isl-cam::before { right: calc(100% - .5px); width: var(--fl, 12px); background: radial-gradient(circle at 0 0, transparent 11.5px, #000 12px); }
+html.rr .rr-isl-cam::after { left: calc(100% - .5px); width: var(--fr, 12px); background: radial-gradient(circle at 100% 0, transparent 11.5px, #000 12px); }
+html.rr.rr:not(#gx) .rr-isl.rr-isl-hw > .rr-isl-m { background: #000; -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: 0 8px 22px rgba(0, 0, 0, .34); }
+html.rr .rr-isl.rr-isl-hw { transform-origin: 50% 0; }
+/* fletët mbi ekran të plotë: masa e vërtetë e telefonit, që butonat të mos hyjnë te ora dhe bateria */
+html.rr-cam body :is(.score-viewer, .vp-sheet, .ax-sheet, .sheet, .icv, .icv-top, .ctx-close, .adm-ov-x, .gzfs, dialog, .vk-look-close) { --safe-t: var(--cam-t, env(safe-area-inset-top, 0px)); }
+
 /* «Kthehu» */
 html.rr:not(#gx) .rr-isl-bw { filter: none; }
 html.rr:not(#gx) .rr-isl-bw .rr-isl-back { background: var(--gx-tint); -webkit-backdrop-filter: var(--gx-blur); backdrop-filter: var(--gx-blur);
@@ -162,3 +174,29 @@ html:root .el-sheet.sd-el-paron .sd-el-par:is(p, .vs) { display: grid !important
 html:root .el-sheet.sd-el-paron .verse.sd-el-par, html:root .el-sheet.sd-el-paron .vp.sd-el-par { text-align: start; }
 html:root .el-sheet.sd-el-paron .sd-el-par::first-letter { font-size: inherit; float: none; color: inherit; margin: 0; padding: 0; }
 html:root .art-body h4.sm-sec { margin: 1.3em 0 .5em; font: 600 1.05em/1.35 "EB Garamond", Georgia, serif; color: var(--accent); text-align: center; text-transform: none; letter-spacing: 0; }
+
+/* Lajmet Arkiva */
+html:root .la { max-width: 760px; margin-inline: auto; }
+html:root .la-q { display: flex; align-items: center; gap: 10px; height: 50px; margin: 0 0 10px; padding: 0 16px; border-radius: 25px; background: rgba(255, 246, 228, .08); box-shadow: inset 0 0 0 1px rgba(241, 204, 114, .3); color: #f6e7c4; }
+html:root .la-q:focus-within { box-shadow: inset 0 0 0 1.5px #f1cc72; }
+html:root .la-q svg { flex: none; width: 20px; height: 20px; opacity: .85; }
+html:root .la-q input { flex: 1; min-width: 0; height: 100%; padding: 0 !important; border: 0 !important; outline: 0 !important; background: none !important; box-shadow: none !important; color: #fff8ea !important; font: 400 17px/1.2 "EB Garamond", Georgia, serif; -webkit-appearance: none; appearance: none; }
+html:root .la-q input::placeholder { color: rgba(255, 246, 228, .68); }
+html:root .la-f { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr) minmax(0, 1.3fr); gap: 8px; }
+html:root .la-f label { display: grid; gap: 3px; min-width: 0; }
+html:root .la-f .la-w { grid-column: 1 / -1; }
+html:root .la-f span { padding-inline-start: 4px; font: 500 13px/1.3 "EB Garamond", Georgia, serif; letter-spacing: .03em; color: rgba(255, 246, 228, .8); }
+html:root .la-f :is(select, input) { width: 100%; min-width: 0; height: 44px; margin: 0; padding: 0 12px; border: 0; border-radius: 14px; background: #2a1c17; color: #fff4dd; box-shadow: inset 0 0 0 1px rgba(241, 204, 114, .24); font: 500 16px/1.2 "EB Garamond", Georgia, serif; color-scheme: dark; text-overflow: ellipsis; }
+html:root .la-f :is(select, input):focus-visible { outline: 2px solid #f1cc72; outline-offset: 1px; }
+html:root .la-n { display: flex; align-items: center; justify-content: space-between; min-height: 36px; margin: 8px 4px 0; font: italic 400 15.5px/1.3 "EB Garamond", Georgia, serif; color: rgba(255, 246, 228, .84); text-indent: 0; }
+html:root .la-x { min-height: 36px; padding: 0 14px; border: 0; border-radius: 18px; background: rgba(241, 204, 114, .16); color: #fbe3a6; font: 500 15px/1 "EB Garamond", Georgia, serif; }
+html:root .la-d { margin: 18px 4px 4px; font: 500 14px/1.3 Cinzel, "EB Garamond", Georgia, serif; letter-spacing: .04em; color: #f1cc72; text-align: start; }
+html:root .la-r { display: flex; align-items: center; gap: 14px; padding: 12px 4px; border-bottom: 1px solid rgba(255, 246, 228, .12); color: #fff6e6; text-decoration: none; -webkit-tap-highlight-color: transparent; }
+html:root .la-r:is(:active, .on) { background: rgba(255, 246, 228, .07); }
+html:root .la-b { flex: 1; min-width: 0; display: grid; gap: 3px; }
+html:root .la-r small { font: 500 13.5px/1.3 "EB Garamond", Georgia, serif; color: #e9c98a; }
+html:root .la-r b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; font: 500 18px/1.3 "EB Garamond", Georgia, serif; color: inherit; }
+html:root .la-r mark { background: rgba(241, 204, 114, .34); color: inherit; border-radius: 3px; }
+html:root .la-r img { flex: none; width: 84px; height: 84px; object-fit: cover; object-position: 50% 25%; border-radius: 14px; background: rgba(255, 246, 228, .06); }
+html:root .la-end { height: 1px; }
+@media (min-width: 640px) { html:root .la-f { grid-template-columns: 2fr 1fr 1fr 1.2fr; } html:root .la-f .la-w { grid-column: auto; } }

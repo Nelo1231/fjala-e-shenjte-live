@@ -317,11 +317,64 @@
      pak si pikë (ph 420), dhe teksti i ri del kur forma ka bërë 72% të rrugës. Flluska e kthimit lind nga buza e majtë
      me qafë që hollohet e këputet. Përmbajtja nuk deformohet: vetëm kapakët lëvizin dhe mesi shtrihet. ---------- */
   const wideQ = matchMedia("(min-width: 640px), (horizontal-viewport-segments: 2), (vertical-viewport-segments: 2)");
+  /* ---------- kamera e telefonit: iPhone me Dynamic Island, iPhone me notch, Android me kamerë në mes ose në cep.
+     Ishulli del nga vetë kamera: një qafë e zezë mbështjell ishullin e telefonit dhe radha me titullin vjen fiks poshtë.
+     E gjithë faqja ndjek të njëjtën masë (--safe-t); fletët mbi ekran të plotë mbajnë masën e vërtetë (CSS). ---------- */
+  const Cam = (() => {
+    const ua = navigator.userAgent, ios = /iPhone/.test(ua), A = window.FSAndroid;
+    const alone = () => navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
+    let probe = null, droid = null, cam = null, key = "";
+    const inset = () => {
+      if (!probe) { probe = D.createElement("div"); probe.setAttribute("aria-hidden", "true"); probe.style.cssText = "position:fixed;visibility:hidden;pointer-events:none;width:0;height:0;padding-top:env(safe-area-inset-top,0px)"; (D.body || R).append(probe); }
+      return parseFloat(getComputedStyle(probe).paddingTop) || 0;
+    };
+    // {top: vija e sipërme e radhës, neck: {x, y, w, h} ose null}
+    function find() {
+      const VW = innerWidth, up = innerHeight > VW, sat = droid ? droid.sat : inset();
+      if (!up || VW >= 640) return droid && droid.sat ? { top: droid.sat + 15, neck: null } : null;   // horizontalisht / tablet: vetëm nën shiritin e gjendjes
+      if (droid) {
+        const h = droid.cut;
+        if (h && h.w < VW * .45 && Math.abs(h.x + h.w / 2 - VW / 2) < 26) {
+          const w = Math.max(44, Math.min(h.w + 14, 150)), b = Math.max(h.y + h.h + 1, sat - 4);
+          return { top: b, neck: { x: h.x + h.w / 2 - w / 2, y: Math.max(0, h.y > 3 ? h.y - 4 : b - w), w, h: 0 } };
+        }
+        return sat ? { top: sat + 3, neck: null } : null;
+      }
+      if (ios && alone()) {
+        // Dynamic Island: 126 × 37 pt, 48 pt mbi vijën e sigurt (59, 62 ose 68 sipas modelit)
+        if (sat >= 51) return { top: sat - 11, neck: { x: VW / 2 - 64, y: sat - 48, w: 128, h: 0 } };
+        if (sat >= 40) return { top: sat + 3, neck: null };
+        return null;
+      }
+      return null;
+    }
+    function read() {
+      cam = find();
+      const k = JSON.stringify(cam); if (k === key) return false;
+      key = k;
+      if (cam) R.style.setProperty("--safe-t", (Math.round((cam.top - 15) * 10) / 10) + "px"); else R.style.removeProperty("--safe-t");
+      if (droid) R.style.setProperty("--cam-t", droid.sat + "px"); else R.style.removeProperty("--cam-t");
+      R.classList.toggle("rr-cam", !!cam); R.classList.toggle("rr-neck", !!(cam && cam.neck));
+      return true;
+    }
+    // Android (APK me skaj më skaj): {sat, cut: {x, y, w, h}} në px të faqes; vjen edhe kur rrotullohet telefoni
+    const set = (o) => {
+      const n = (v) => (Number.isFinite(+v) ? Math.max(0, Math.min(4000, +v)) : 0), c = o && o.cut;
+      droid = o ? { sat: Math.min(120, n(o.sat)), cut: c && +c.w > 0 ? { x: n(c.x), y: n(c.y), w: n(c.w), h: Math.min(120, n(c.h)) } : null } : null;
+      if (read()) dispatchEvent(new Event("resize"));
+    };
+    window.FSCam = { set };
+    try { read(); } catch (e) { }
+    if (A && A.edge) { try { A.edge(true); } catch (e) { } }   // masat vijnë nga aplikacioni te FSCam.set
+    addEventListener("resize", () => { try { read(); } catch (e) { } });
+    addEventListener("orientationchange", () => setTimeout(() => { if (read()) dispatchEvent(new Event("resize")); }, 260));
+    return { neck: () => (cam && cam.neck ? { ...cam.neck, b: cam.top } : null) };
+  })();
   const Isl = (() => {
     const H = 38, GAP = 6, SLOT = 41;                     // SLOT: vendi i diskut (majtas) dhe i radios (djathtas)
     const root = D.createElement("div");
     root.className = "rr-isl";
-    root.innerHTML = '<div class="rr-isl-bw"><i class="rr-isl-neck" aria-hidden="true"></i><button class="rr-isl-back" type="button" aria-label="Kthehu" tabindex="-1" aria-hidden="true"><svg aria-hidden="true" focusable="false"><use href="#i-back"></use></svg></button></div>'
+    root.innerHTML = '<span class="rr-isl-cam" aria-hidden="true"></span><div class="rr-isl-bw"><i class="rr-isl-neck" aria-hidden="true"></i><button class="rr-isl-back" type="button" aria-label="Kthehu" tabindex="-1" aria-hidden="true"><svg aria-hidden="true" focusable="false"><use href="#i-back"></use></svg></button></div>'
       + '<i class="rr-isl-l" aria-hidden="true"></i><i class="rr-isl-m" aria-hidden="true"></i><i class="rr-isl-r" aria-hidden="true"></i>'
       + '<span class="rr-isl-t" aria-hidden="true"></span>'
       + '<div class="rr-isl-tabs" role="tablist" aria-label="Kreu"><i class="rr-isl-ind" aria-hidden="true"></i></div>'
@@ -351,7 +404,7 @@
       // vendi i butonave sipas faqosjes (pa transform): faqja që po hyn me rrëshqitje nuk e zhvendos ishullin
       if (A.length) { let x = Infinity; for (const a of A) { let l = 0; for (let e = a; e; e = e.offsetParent) l += e.offsetLeft; x = Math.min(x, l); } right = Math.min(right, x - 8); }
       else if (back) right = VW - left;
-      const lo = 2 * SLOT + 40, W = clamp(Math.ceil(measure(t)) + 2 * SLOT + 12, lo, Math.max(lo, right - left));
+      const nk = Cam.neck(), lo = Math.max(2 * SLOT + 40, nk ? nk.w + 58 : 0), W = clamp(Math.ceil(measure(t)) + 2 * SLOT + 12, lo, Math.max(lo, right - left));
       return { W, C: clamp(cx, left + W / 2, right - W / 2) };
     };
     const tabsGeom = (n) => { const VW = innerWidth; return { W: Math.min(VW - 24, 2 * SLOT + n * 80), C: VW / 2 }; };
@@ -373,9 +426,21 @@
     // forma: kapakët lëvizin, mesi shtrihet; e gjithë kapsula shtypet pak kur ndryshon gjerësia. Disku (jashtë ishullit,
     // që videoja të mos rinisë) ndjek kapakun e majtë. Gjerësia (w) dhe qendra (c) janë susta në piksel.
     const docked = () => { const d = disc(); return d && R.classList.contains("rr-isl-dock") && !d.classList.contains("big") ? d : null; };
+    // qafa e zezë nga kamera te radha; butonat e faqes mund ta shtyjnë radhën anash: pa mbështetje, qafa nuk vizatohet
+    const camEl = $(".rr-isl-cam");
+    function neckTo(l, w) {
+      const k = Cam.neck(), a = k ? k.x - l : 0, b = k ? l + w - (k.x + k.w) : 0, on = !!k && a >= 8 && b >= 8;
+      root.classList.toggle("rr-isl-hw", on);
+      if (!on) return;
+      const cs = camEl.style;
+      cs.left = r1(a) + "px"; cs.top = r1(k.y - k.b) + "px"; cs.width = r1(k.w) + "px"; cs.height = r1(k.b - k.y + 20) + "px";
+      cs.setProperty("--cr", r1(Math.min(k.w / 2, (k.b - k.y) / 2 + 1)) + "px");
+      cs.setProperty("--fl", a >= 30 ? "12px" : "0px"); cs.setProperty("--fr", b >= 30 ? "12px" : "0px");
+    }
     function place(W2, C2) {
       root.style.width = W2 + "px"; root.style.left = r1(C2 - W2 / 2) + "px"; st.w = W2; st.c = C2;
       const d = disc(); if (d) d.style.setProperty("--rr-isl-l", r1(C2 - W2 / 2) + "px");
+      neckTo(C2 - W2 / 2, W2);
       if (st.mode === "tabs") layTabs();
     }
     function morph(W2, C2, jump) {

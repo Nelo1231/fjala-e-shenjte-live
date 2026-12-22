@@ -18,6 +18,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 os.environ["FS_CLOUD"] = "1"
 
 import auto_sinkronizo as A   # noqa: E402  (ROOT i tij = rrënja e kësaj kopjeje)
+import arkiva_lajmeve         # noqa: E402
 
 A.LOG = os.path.join(os.environ.get("RUNNER_TEMP", "/tmp"), "sinkronizimi.log")   # log-u nuk ruhet në repo
 STATE = os.path.join(ROOT, "cloud", "gjendja_sinkronizimi.json")
@@ -34,7 +35,8 @@ def mitro():
 STEPS = [("Lajmet", A.fetch_news), ("Mitropolitë", mitro), ("Shkolla", A.fetch_school), ("Transmetimet", A.fetch_live), ("Video · Reels", A.fetch_videot),
          ("Kinemaja", A.fetch_kinema), ("Titrat shqip", A.fetch_titra), ("Kërkim", A.fetch_kerkim),
          ("Tekste liturgjike", A.fetch_liturgjike), ("Këndi i Lutjes", A.fetch_kendi_lutjes),
-         ("Librat e Kishës", A.fetch_flipbooks), ("Mujoret", A.fetch_mujoret), ("Kisha · të reja", A.fetch_koash_new)]
+         ("Librat e Kishës", A.fetch_flipbooks), ("Mujoret", A.fetch_mujoret), ("Kisha · të reja", A.fetch_koash_new),
+         ("Arkiva e lajmeve", arkiva_lajmeve.main)]   # e fundit: ruan përgjithmonë çdo lajm të hapave më lart
 
 
 def main():
