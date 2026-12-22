@@ -15747,10 +15747,11 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
           <h2>${esc(kat.title)}</h2><p>Psalmet ${kat.psalms[0]}–${kat.psalms[kat.psalms.length - 1]}${st.last === isoToday() ? " · sot lexove ✓" : ""}</p></div>
       </section>
       <div class="kt-dots">${K.map((k) => `<a class="kt-dot${st.done.includes(k.n) ? " on" : ""}${k.n === n ? " cur" : ""}" href="#/kathizma/${k.n}" aria-label="${esc(k.title)}">${k.n}</a>`).join("")}</div>
-      <article class="kt-read">${kat.psalms.map((pn) => { const x = byN[pn]; if (!x) return ""; return `<section class="kt-ps"><h3>Psalmi ${pn}</h3>${x.title ? `<p class="kt-sup">${esc(x.title)}</p>` : ""}${x.v.map((v, i) => `<p class="kt-v"><sup>${i + 1}</sup>${esc(v)}</p>`).join("")}</section>`; }).join("")}
+      <article class="kt-read">${kat.psalms.map((pn) => { const x = byN[pn]; if (!x) return ""; return `<section class="kt-ps"><h3>Psalmi ${pn}</h3>${x.title ? `<p class="kt-sup" data-el-k="ps:${pn}">${esc(x.title)}</p>` : ""}${x.v.map((v, i) => `<p class="kt-v"><sup>${i + 1}</sup>${esc(v)}</p>`).join("")}</section>`; }).join("")}
         <p class="kt-doxa">Lavdi Atit e Birit edhe Shpirtit të Shenjtë, tani e përherë e në jetë të jetëve. Amin.</p></article>
       <div class="kt-end"><button class="btn primary" id="ktDone">${icon("check")}<span>${st.done.includes(n) ? "E lexova përsëri" : "E lexova"}</span></button></div>`;
     enter(listPane); mainPane.innerHTML = emptyMain(); setMode("list");
+    svcElMount($(".kt-read", listPane), "kl-psaltiri");
     $("#ktDone").addEventListener("click", (e) => {
       const s2 = store.get("kath", { cur: 1, done: [], rounds: 0, last: "" });
       if (!s2.done.includes(n)) s2.done.push(n);
@@ -17974,7 +17975,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   function sdElText(p) {
     const c = p.cloneNode(true);
     c.querySelectorAll(".sd-role, .spk, .who").forEach((x) => x.remove());
-    if (p.matches(".verse, .okto-p")) c.querySelectorAll("sup").forEach((x) => x.remove());
+    if (p.matches(".verse, .kt-v, .okto-p")) c.querySelectorAll("sup").forEach((x) => x.remove());
     c.querySelectorAll("em.sd-note").forEach((x) => { if (x.classList.contains("sd-repeat") || !/^\(\d+ herë\)$/.test(x.textContent.trim())) x.remove(); });
     return c.textContent;
   }
@@ -21652,7 +21653,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       </header>
       <article class="reader">
         <h2>Psalmi ${p.n}</h2>
-        <p class="super">${esc(p.title || "")}</p>
+        <p class="super" data-el-k="ps:${p.n}">${esc(p.title || "")}</p>
         ${p.n <= 150 ? `<button type="button" class="ra-go" data-listen="psalm:${p.n}">${icon("play")}<span>Dëgjo psalmin</span></button>` : ""}
         <div class="verses" lang="sq">${p.v.map((v, i) => `${marks[i] ? `<p class="stasis">✣ ${esc(marks[i])} ✣</p>` : ""}<p class="verse${isLiked(`ps:${p.n}:${i + 1}`) ? " liked" : ""}" data-i="${i}" data-cv="${p.n}:${i + 1}" tabindex="0" role="button"><sup title="${psalmLxxNo(p.n, i + 1) == null ? "Radha në tekstin shqip" : "Vargu në Septuagintë"}">${psalmLxxNo(p.n, i + 1) ?? (i + 1)}</sup>${esc(v)}</p>`).join("")}</div>
         ${p.doxa ? `<p class="doxa">Lavdi Atit e Birit edhe Shpirtit të Shenjtë.<br>Tani e përherë e në jetë të jetëve. Amin.<br>Aliluia, aliluia, aliluia. Lavdi më ty, o Perëndi. <small>(3 herë)</small></p>` : ""}
