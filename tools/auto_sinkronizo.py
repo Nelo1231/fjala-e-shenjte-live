@@ -473,6 +473,8 @@ def fetch_kendi_lutjes():
     # leximet: një pasazh i vetëm, pa numra vargjesh, me greqishten përkrah
     import bashko_leximet
     bashko_leximet.main()
+    import greqisht_mungon   # greqishtja që gjendet në një libër tjetër të aplikacionit, me të njëjtat fjalë
+    greqisht_mungon.main()
 
 
 def fetch_flipbooks():
@@ -678,7 +680,7 @@ def sync_live():
 
 CLOUD_TOOLS = ("auto_sinkronizo.py", "titulli_ikones.py", "merr_lajmet.py", "merr_mitropolite.py", "merr_shkollen.py", "merr_ngjallja_shkolla.py",
                "merr_ig_shkolla.py", "merr_transmetimet.py", "merr_playlistat.py", "merr_reels.py", "yt_kanali.py", "merr_kinema.py", "kinema_burimet.py", "titra_shqip.py",
-               "ortografia_orthodhokse.py", "merr_kerkim.py", "merr_liturgjike.py", "merr_kendi_lutjes.py", "rendi_sherbesave.py", "bashko_leximet.py", "psalmet_sherbesave.py", "merr_flipbooks.py", "merr_mujoret.py",
+               "ortografia_orthodhokse.py", "merr_kerkim.py", "merr_liturgjike.py", "merr_kendi_lutjes.py", "rendi_sherbesave.py", "bashko_leximet.py", "greqisht_mungon.py", "psalmet_sherbesave.py", "merr_flipbooks.py", "merr_mujoret.py",
                "kinema_katalogu.json", "_kinema_cache.json", "_perkthime.json", "_perkthime_titra.json")
 
 
