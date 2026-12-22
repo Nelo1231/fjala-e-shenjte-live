@@ -19135,8 +19135,8 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   },
   "korce": {
     "label": "Korçë · Anastasi",
-    "sq": "Anastasit fort të hirëshmit dhe Perëndizgjedhurit Mitropolit të Mitropolisë fort të shenjtë të Korçës, Pogradecit, Kolonjës, Devollit dhe Voskopojës, Atit dhe Kryebariut tonë, të shumta i qofshin vjetët.",
-    "el": "Ἀναστασίου τοῦ Σεβασμιωτάτου καὶ Θεοπροβλήτου Μητροπολίτου τῆς ἁγιωτάτης Μητροπόλεως Κορυτσᾶς, Πόγραδετς, Κολόνιας, Δεβόλ καὶ Μοσχοπόλεως, ἡμῶν δὲ Πατρὸς καὶ Ποιμενάρχου, πολλὰ τὰ ἔτη."
+    "sq": "Anastasit fort të hirëshmit dhe Perëndizgjedhurit Mitropolit të Mitropolisë fort të shenjtë të Korçës, Pogradecit, Kolonjës, Devollit, Vithkuqit dhe Voskopojës, Atit dhe Kryebariut tonë, të shumta i qofshin vjetët.",
+    "el": "Ἀναστασίου τοῦ Σεβασμιωτάτου καὶ Θεοπροβλήτου Μητροπολίτου τῆς ἁγιωτάτης Μητροπόλεως Κορυτσᾶς, Πόγραδετς, Κολόνιας, Δεβόλ, Βιθκουκίου καὶ Μοσχοπόλεως, ἡμῶν δὲ Πατρὸς καὶ Ποιμενάρχου, πολλὰ τὰ ἔτη."
   },
   "berat": {
     "label": "Berat, Vlorë dhe Kaninë · Asti",
