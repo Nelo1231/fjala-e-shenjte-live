@@ -78,16 +78,36 @@
     if (document.getElementById("cn-sym")) return;
     const d = document.createElement("div");
     d.id = "cn-sym"; d.setAttribute("aria-hidden", "true"); d.style.cssText = "position:absolute;width:0;height:0;overflow:hidden";
+    // monedha bizantine (solidus): buzë me rruaza, kryqi mbi shkallë; e madhja ka dy faqe (IC XC NIKA · krismoni me Α Ω)
+    const G = 'fill="url(#cn-e)" stroke="#6b430a"', T = (x, y, s) => `<text x="${x}" y="${y}" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="700" font-size="13" ${G} stroke-width=".45">${s}</text>`;
+    const face = `<circle cx="50" cy="50" r="49" fill="url(#cn-r)"/><circle cx="50" cy="50" r="47.6" fill="none" stroke="#fff6cf" stroke-opacity=".7" stroke-width=".9"/>
+      <circle cx="50" cy="50" r="43.6" fill="url(#cn-g)" stroke="#7a4e0c" stroke-width="1"/>
+      <circle cx="50" cy="50" r="40.2" fill="none" stroke="#7a4e0c" stroke-width="3.6" stroke-linecap="round" stroke-dasharray="0 5.05" pathLength="252.5"/>
+      <circle cx="49.7" cy="49.6" r="40.2" fill="none" stroke="#ffe9a4" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="0 5.05" pathLength="252.5"/>
+      <circle cx="50" cy="50" r="36.4" fill="none" stroke="#8a5a12" stroke-opacity=".75" stroke-width=".9"/><circle cx="50" cy="50" r="35.6" fill="none" stroke="#fff3bd" stroke-opacity=".6" stroke-width=".6"/>`;
+    const gloss = `<path d="M13 45A37.6 37.6 0 0 1 58 13.4C40 18 24 28 13 45Z" fill="#fffbe2" fill-opacity=".34"/>`;
     d.innerHTML = `<svg width="0" height="0"><defs>
-      <radialGradient id="cn-g" cx=".35" cy=".28" r=".85"><stop offset="0" stop-color="#fff3bd"/><stop offset=".35" stop-color="#f3c752"/><stop offset=".75" stop-color="#c88f1f"/><stop offset="1" stop-color="#8d5c10"/></radialGradient>
-      <linearGradient id="cn-r" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset="1" stop-color="#9a6612"/></linearGradient>
-      <symbol id="cn-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="url(#cn-g)" stroke="#7d5210" stroke-width="1"/>
-        <circle cx="12" cy="12" r="8.2" fill="none" stroke="url(#cn-r)" stroke-width="1.1"/>
-        <path d="M12 6.6v10.8M8.6 10h6.8M9.6 8h4.8" stroke="#6e460c" stroke-width="1.5" stroke-linecap="round" fill="none"/>
-        <path d="M5.4 8.6A7.6 7.6 0 0 1 11 4.4" stroke="#fffbe0" stroke-opacity=".75" stroke-width="1.3" stroke-linecap="round" fill="none"/></symbol></defs></svg>`;
+      <radialGradient id="cn-g" cx=".34" cy=".26" r=".92"><stop offset="0" stop-color="#fff0b4"/><stop offset=".3" stop-color="#f4cb5a"/><stop offset=".68" stop-color="#d29a28"/><stop offset="1" stop-color="#8f5c10"/></radialGradient>
+      <linearGradient id="cn-r" x1=".1" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#fff2bd"/><stop offset=".3" stop-color="#e6b445"/><stop offset=".52" stop-color="#ffe695"/><stop offset=".74" stop-color="#a86f15"/><stop offset="1" stop-color="#6d430a"/></linearGradient>
+      <linearGradient id="cn-e" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stop-color="#fff8d6"/><stop offset=".5" stop-color="#f0c65a"/><stop offset="1" stop-color="#b57a1a"/></linearGradient>
+      <symbol id="cn-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11.4" fill="url(#cn-r)" stroke="#6b430a" stroke-width=".7"/><circle cx="12" cy="12" r="9.2" fill="url(#cn-g)" stroke="#8a5a12" stroke-width=".7"/>
+        <path d="M12 6.2v10.4M8.5 9.9h7M8.4 17h7.2" stroke="#6b430a" stroke-width="2.3" stroke-linecap="round" fill="none"/>
+        <path d="M11.8 6v10.4M8.4 9.7h6.9M8.3 16.8h7.1" stroke="#fff1b8" stroke-width="1.15" stroke-linecap="round" fill="none"/>
+        <path d="M4.6 9.4A7.9 7.9 0 0 1 10.6 4.2" stroke="#fffbe0" stroke-opacity=".85" stroke-width="1.1" stroke-linecap="round" fill="none"/></symbol>
+      <symbol id="cn-xl" viewBox="0 0 100 100">${face}
+        <path d="M47 21h6l-1.2 17.4L69 37v6.6l-17.2-1.4L53 67.6h-6l1.2-25.4L31 43.600V37l17.200 1.400Z" ${G} stroke-width="1" stroke-linejoin="round"/>
+        <path d="M41 68.200h18v3.800H41zM36.500 72h27v3.800h-27z" ${G} stroke-width=".8" stroke-linejoin="round"/>
+        ${T(37, 33, "IC")}${T(63.5, 33, "XC")}${T(35, 60, "NI")}${T(65, 60, "KA")}${gloss}</symbol>
+      <symbol id="cn-bk" viewBox="0 0 100 100">${face}
+        <path d="M33.500 34 66.500 70M66.500 34 33.500 70" stroke="#6b430a" stroke-width="6.400" stroke-linecap="round"/><path d="M33.500 34 66.500 70M66.500 34 33.500 70" stroke="url(#cn-e)" stroke-width="4.600" stroke-linecap="round"/>
+        <path d="M50 77V23.500h6.500a9.200 9.200 0 0 1 0 18.400H50" stroke="#6b430a" stroke-width="6.400" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M50 77V23.500h6.500a9.200 9.200 0 0 1 0 18.400H50" stroke="#f7d977" stroke-width="4.600" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        ${T(27, 56, "Α")}${T(73.5, 56, "Ω")}${gloss}</symbol></defs></svg>`;
     document.body.appendChild(d);
   }
-  const coin = (cls) => `<svg class="cn-c${cls ? " " + cls : ""}" aria-hidden="true" focusable="false"><use href="#cn-coin"/></svg>`;
+  const coin = (cls) => (cls === "big" || cls === "xl" ? coin3d(cls) : `<svg class="cn-c${cls ? " " + cls : ""}" aria-hidden="true" focusable="false"><use href="#cn-coin"/></svg>`);
+  // monedha e madhe në tri përmasa: dy faqe dhe trashësi; prekja e kthen
+  const coin3d = (cls) => `<span class="cn-3d ${cls}" aria-hidden="true"><span class="cn-3t"><span class="cn-3i">${[-3, -2, -1, 0, 1, 2, 3].map((z) => `<i style="--z:${z}"></i>`).join("")}<svg class="f"><use href="#cn-xl"/></svg><svg class="b"><use href="#cn-bk"/></svg></span></span></span>`;
+  document.addEventListener("click", (e) => { const c = e.target.closest && e.target.closest(".cn-3d"); if (!c) return; const t = c.firstElementChild, r = (+c.dataset.r || 0) + 180; c.dataset.r = r; t.style.transform = `rotateY(${r}deg)`; try { H.haptic(8); } catch (x) { /* */ } });
   const chip = (o) => { o = o || {}; const t = o.tag || "a"; return `<${t} class="cn-chip${o.cls ? " " + o.cls : ""}"${t === "a" ? ' href="#/arritjet"' : ""} aria-label="Arritjet e mia">${coin()}<b data-cn-bal>${balText()}</b></${t}>`; };
   const priceChip = (k) => {
     if (free()) return `<span class="cn-pr">Falas</span>`;
@@ -98,9 +118,32 @@
   const preview = (k) => (k === "ikona" ? "" : k === "mbrojtja_serise" ? `<svg class="cn-sh" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20 5.6v6c0 4.7-3.2 8.2-8 10-4.8-1.8-8-5.3-8-10v-6z" fill="#e6c25f" stroke="#7d5210" stroke-width="1.2"/><path d="M12 7v9M8.6 10.2h6.8" stroke="#6e460c" stroke-width="1.6" stroke-linecap="round"/></svg>` : `<i class="cn-cp ${k === "qiri_premium" ? "pm" : "sm"}" aria-hidden="true"><u></u></i>`);
   const invChip = (k) => `<span class="cn-inv-n" data-cn-inv="${k}">×${invText(k)}</span>`;
 
+  function count(e) {
+    const to = balText(), a = parseInt(e.textContent, 10), b = parseInt(to, 10);
+    cancelAnimationFrame(e._cn || 0);
+    if (!(a >= 0) || !(b >= 0) || a === b || reduced() || !e.getClientRects().length) { e.textContent = to; return; }
+    const t0 = performance.now(), ms = Math.min(1100, 420 + Math.abs(b - a) * 22);
+    const f = (t) => { const p = Math.min(1, Math.max(0, (t - t0) / ms)); e.textContent = String(Math.round(a + (b - a) * (1 - Math.pow(1 - p, 3)))); if (p < 1) e._cn = requestAnimationFrame(f); };
+    e._cn = requestAnimationFrame(f);
+  }
+  // monedhat fluturojnë nga njoftimi te numri i monedhave (ose shpërndahen rreth tij, kur numri s'duket)
+  function fly(from, n) {
+    if (reduced() || !from.animate) return;
+    const lite = document.documentElement.classList.contains("lite"), N = Math.min(lite ? 4 : 9, Math.max(3, n | 0)), a = from.getBoundingClientRect();
+    const chip = [...document.querySelectorAll(".cn-chip, .cn-big")].find((c) => { const r = c.getBoundingClientRect(); return r.width && r.top >= 0 && r.bottom < innerHeight; }), to = chip && chip.getBoundingClientRect();
+    const x0 = a.left + 24, y0 = a.top + a.height / 2;
+    for (let i = 0; i < N; i++) {
+      const s = document.createElement("span"); s.className = "cn-fly"; s.innerHTML = coin(); s.style.left = x0 + "px"; s.style.top = y0 + "px"; document.body.appendChild(s);
+      const sx = (Math.random() - 0.4) * 130, sy = -40 - Math.random() * 80, ex = to ? to.left + 18 - x0 : sx * 1.5, ey = to ? to.top + to.height / 2 - y0 : sy + 90, rot = 360 + Math.random() * 360;
+      const an = s.animate([{ transform: "translate(0,0) scale(.3) rotateY(0deg)", opacity: 0 }, { transform: `translate(${sx}px,${sy}px) scale(1.15) rotateY(${rot * 0.5}deg)`, opacity: 1, offset: 0.38, easing: "cubic-bezier(.5,0,.75,.4)" },
+        { transform: `translate(${ex}px,${ey}px) scale(${to ? 0.7 : 0.9}) rotateY(${rot}deg)`, opacity: to ? 1 : 0 }], { duration: 900 + i * 45, delay: 120 + i * 40, easing: "cubic-bezier(.15,.8,.35,1)", fill: "both" });
+      an.onfinish = an.oncancel = () => { s.remove(); if (to && i === N - 1) pulse(); };
+    }
+  }
+
   function sync() {
     try {
-      document.querySelectorAll("[data-cn-bal]").forEach((e) => { e.textContent = balText(); });
+      document.querySelectorAll("[data-cn-bal]").forEach(count);
       document.querySelectorAll("[data-cn-inv]").forEach((e) => { e.textContent = "×" + invText(e.dataset.cnInv); });
       dispatchEvent(new CustomEvent("fs-coins"));
     } catch (e) { /* */ }
@@ -114,6 +157,7 @@
       e.className = "cn-pop" + (long ? " long" : ""); e.setAttribute("role", "status"); e.setAttribute("lang", "sq");
       e.innerHTML = `${coin()}<span>${H.esc(text)}</span>`;
       document.body.appendChild(e);
+      const m = /\+(\d+)\s*$/.exec(text); if (m) fly(e, +m[1]);
       setTimeout(() => e.remove(), long ? 3200 : 2000);
     } catch (e) { /* */ }
   }

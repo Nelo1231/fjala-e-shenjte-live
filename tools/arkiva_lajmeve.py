@@ -5,9 +5,12 @@ data/lajmet_arkiv/index.json      {updated, months: [{m, n}]}
 data/lajmet_arkiv/2026-12.json    listë e lehtë për kërkim: titulli, përmbledhja, data, burimi, lidhja, fotoja
 data/lajmet_arkiv/2026-12-t.json  tekstet dhe fotot e plota {id: {...}} (lexohen vetëm kur hapet lajmi)
 
+data/lajmet_tani.json (+ .js)     lajmet e 72 orëve të fundit me tekst, dhe videot e fundit të mitropolive: nga këtu i merr Kreu,
+                                  që asnjë lajm i arkivës të mos mungojë atje (24 orë te Kreu, pastaj vetëm te arkiva)
+
 Asgjë nuk fshihet: lajmi që del nga data/lajme_bota.json mbetet këtu. Nis vetë te cloud/sinkronizo.py.
 """
-import datetime, glob, hashlib, json, os, re
+import datetime, glob, hashlib, json, os, re, time, urllib.parse, urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "data")
@@ -62,6 +65,80 @@ def write(path, obj):
     return True
 
 
+def moment(s):
+    """Koha e një date ISO; pa zonë = ora e Shqipërisë; vetëm data = fundi i asaj dite."""
+    s = str(s)
+    if len(s) == 10 or "T00:00:00" in s:
+        s = s[:10] + "T23:59:00"
+    d = datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
+    if d.tzinfo is None:
+        try:
+            from zoneinfo import ZoneInfo
+            d = d.replace(tzinfo=ZoneInfo("Europe/Tirane"))
+        except Exception:
+            d = d.replace(tzinfo=datetime.timezone(datetime.timedelta(hours=1)))
+    return d
+
+
+def is_video(n):
+    return bool(n.get("video")) or bool(re.search(r"facebook\.com/.*(/videos/|/reel/|/watch/?\?v=)|facebook\.com/(reel|watch)/", n.get("link", "")))
+
+
+def embeds(url):
+    """Raporti gjerësi/lartësi (p.sh. 1.778) = Facebook e lejon videon brenda aplikacionit, 0 = jo, None = s'u mor vesh (provohet herën tjetër)."""
+    req = urllib.request.Request("https://www.facebook.com/plugins/video.php?show_text=false&href=" + urllib.parse.quote(url, safe=""),
+                                 headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140 Safari/537.36", "Accept-Language": "en"})
+    try:
+        with urllib.request.urlopen(req, timeout=10) as r:
+            page = r.read().decode("utf-8", "replace")
+    except OSError:
+        return None
+    if re.search(r"hd_src|sd_src|playable_url|\.mp4", page):
+        m = re.search(r'aspect_ratio\\?"?:([\d.]+)', page)
+        return round(float(m.group(1)), 3) if m and float(m.group(1)) > 0 else 1.778
+    return 0 if "embedded" in page or "Unavailable" in page else None
+
+
+def tani(months):
+    """Lista e shkurtër për Kreun."""
+    now = datetime.datetime.now(datetime.timezone.utc)
+    since, items, videos = now - datetime.timedelta(hours=72), [], []
+    for m in sorted(months, reverse=True)[:3]:
+        light, full = months[m]
+        for k, n in light.items():
+            if n.get("lang", "sq") != "sq":
+                continue
+            row = {**n, **full.get(k, {})}
+            try:
+                fresh = max(moment(n["date"]), moment(n.get("a") or n["date"])) >= since
+            except ValueError:
+                continue
+            if fresh:
+                items.append(row)
+            if "facebook.com" in n["link"] and is_video(row):
+                videos.append({a: row[a] for a in ("id", "title", "ex", "date", "link", "img", "src", "g", "lang", "video") if row.get(a)})
+    by = lambda x: (x["date"], x["id"])
+    items.sort(key=by, reverse=True)
+    videos.sort(key=by, reverse=True)
+    path = os.path.join(DATA, "lajmet_tani.json")
+    old, t0 = read(path, {}), time.time()
+    known = {v["id"]: v["emb"] for v in old.get("videos", []) if "emb" in v and v["emb"] != 1}
+    for v in videos[:80]:
+        e = known.get(v["id"])
+        if e is None and time.time() - t0 < 60:
+            e = embeds(v["video"] if str(v.get("video", "")).startswith("http") else v["link"])
+        if e is not None:
+            v["emb"] = e
+    if old.get("items") == items and old.get("videos") == videos[:80]:
+        return 0
+    doc = {"updated": now.isoformat(timespec="seconds"), "items": items, "videos": videos[:80]}
+    write(path, doc)
+    text = json.dumps(doc, ensure_ascii=False, separators=(",", ":"))
+    with open(path[:-5] + ".js", "w", encoding="utf-8", newline="\n") as f:
+        f.write('window.FS_DATA=window.FS_DATA||{};window.FS_DATA["lajmet_tani"]=' + text + ";")
+    return len(items)
+
+
 def main(folders=()):
     os.makedirs(OUT, exist_ok=True)
     months, where = {}, {}
@@ -74,7 +151,8 @@ def main(folders=()):
         months[m] = ({n["id"]: n for n in light}, full)
         for n in light:
             where[n["id"]] = m
-    before = len(where)
+    before, old_keys = len(where), set(where)
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
     seen = set()
     for n, extra in (x for d in (DATA, *folders) for x in sources(d)):
         link, date, title = str(n.get("link") or ""), str(n.get("date") or ""), str(n.get("title") or "").strip()
@@ -91,7 +169,8 @@ def main(folders=()):
         light, full = months.setdefault(m, ({}, {}))
         row = {**n, **{a: b for a, b in extra.items() if b}}
         row["ex"] = str(n.get("ex") or n.get("summary") or n.get("text") or "")[:280]
-        light[k] = {**light.get(k, {}), "id": k, **{a: row[a] for a in LIGHT if row.get(a)}}
+        new = {} if k in old_keys or not before else {"a": now}   # a = kur e pa sinkronizimi për herë të parë
+        light[k] = {**light.get(k, {}), **new, "id": k, **{a: row[a] for a in LIGHT if row.get(a)}}
         body = {a: n[a] for a in FULL if n.get(a) and not (a == "imgs" and len(n[a]) < 2)}
         if body:
             full[k] = {**full.get(k, {}), **body}
@@ -106,6 +185,9 @@ def main(folders=()):
         write(os.path.join(OUT, "index.json"), {
             "updated": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
             "months": [{"m": m, "n": len(months[m][0])} for m in sorted(months, reverse=True)]})
+    n_tani = tani(months)
+    if n_tani:
+        print(f"Kreu: {n_tani} lajme në 72 orët e fundit")
     print(f"Arkiva e lajmeve: {len(where)} lajme, {len(months)} muaj, {len(where) - before} të reja")
 
 

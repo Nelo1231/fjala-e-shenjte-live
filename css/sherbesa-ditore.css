@@ -113,5 +113,3 @@
 
 /* Udhëzimet liturgjike dhe shënimi për rendin vendor. */
 .sd-sheet p.sd-note {text-align:center;text-indent:0;font-style:italic;color:var(--sd-red);font-size:.91em;line-height:1.45;margin:.35em 0 .5em;}
-.sd-sheet .sd-el-local {display:none;}
-.sd-sheet.sd-el-on .sd-el-local {display:block;font-size:.78em;font-style:italic;text-align:center;line-height:1.35;margin:.5em auto 0;opacity:.85;}

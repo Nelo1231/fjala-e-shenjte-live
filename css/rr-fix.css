@@ -260,14 +260,25 @@ html.rr[data-theme="light"] { --rr-flow: #39201a; }
 html.rr.rr-neck { --rr-flow: #000; }
 html.rr.rr .rr-box > i { background: var(--rr-flow); }
 
-/* Lexo · Shpirti · Kisha: të njëjtat forma, më të rregullta: pllaka të barabarta, titull i plotë, një rresht çfarë ka brenda */
+/* Lexo · Shpirti · Kisha: të njëjtat forma, më të rregullta: pllaka të barabarta, vetëm titulli */
 @media (max-width: 639px) {
   html.fx:root :is(.sp-compact .doors, .pane-list:has(> .vc-lexo) :is(.doors, .qks), .pane-list > .ch-doors)[data-fluid-group] { align-items: stretch !important; gap: 12px !important; }
   html.fx:root :is(.sp-compact .doors, .pane-list:has(> .vc-lexo) :is(.doors, .qks), .pane-list > .ch-doors) > .v8-unit { grid-column: span 4 !important; }
   html.fx:root :is(.sp-compact .doors, .pane-list:has(> .vc-lexo) :is(.doors, .qks), .pane-list > .ch-doors) > .v8-unit:last-child:nth-child(odd) { grid-column: 1 / -1 !important; }
 }
 html.fx:root :is(.sp-compact .doors, .pane-list:has(> .vc-lexo) :is(.doors, .qks), .pane-list > .ch-doors) .v8-unit > .v8-bud b { font-size: 17px !important; line-height: 1.2 !important; letter-spacing: .01em; text-wrap: balance; overflow-wrap: normal; text-shadow: 0 1px 3px rgba(0, 0, 0, .4); }
-html.fx:root :is(.sp-compact .doors, .pane-list:has(> .vc-lexo) :is(.doors, .qks), .pane-list > .ch-doors) .v8-unit > .v8-bud small { display: -webkit-box !important; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; margin: 3px 0 0; padding: 0;
-  font: 400 14.5px/1.25 "EB Garamond", Georgia, serif !important; letter-spacing: 0; text-transform: none; text-align: start; color: rgba(255, 247, 230, .92) !important; opacity: 1; text-shadow: 0 1px 2px rgba(0, 0, 0, .45); }
-html.fx:root .pane-list > .ch-doors .v8-unit > .v8-bud b { margin-bottom: 0 !important; font-size: clamp(17px, 2.05dvh, 19px) !important; }
-html.fx:root .pane-list > .ch-doors .v8-unit > .v8-bud small { margin-bottom: auto; }
+html.fx:root .pane-list > .ch-doors .v8-unit > .v8-bud b { font-size: clamp(17px, 2.05dvh, 19px) !important; }
+
+/* Kreu › Lajmet: karta në pritje të fotos */
+html body .nreel:not(.is-vid) > img.nr-ph[data-ph] { transition: opacity .28s ease; } html body .nreel:not(.is-vid):not(.ph-ok) > img.nr-ph[data-ph] { opacity: 0; }
+.nreel:not(.is-vid):not(.no-ph):not(.ph-ok)::before { content: ""; position: absolute; left: 0; right: 0; top: 20%; height: 42%; background: linear-gradient(100deg, rgba(255, 236, 200, .04) 30%, rgba(255, 236, 200, .13) 50%, rgba(255, 236, 200, .04) 70%) 200% 0 / 220% 100%; animation: nrShim 1.5s linear infinite; }
+@keyframes nrShim { to { background-position: -40% 0; } }
+@media (prefers-reduced-motion: reduce) { .nreel::before { animation: none !important; } }
+/* lojtësi i Facebook-ut: në qendër, me raportin e vet; fotoja me shenjën e pritjes derisa të jetë gati */
+html:root body .nreel.fb .nr-vid iframe { position: absolute !important; left: 50% !important; top: 50% !important; width: var(--fw) !important; height: var(--fh) !important; transform: translate(-50%, -50%) !important; background: #000; }
+html:root body .nreel.fb.fb-wait .nr-vid { opacity: 0 !important; }
+html:root body .nreel.fb.fb-wait > img.nr-ph { opacity: 1 !important; visibility: visible !important; }
+.nreel.fb-wait::after { content: ""; position: absolute; z-index: 5; left: 50%; top: 50%; width: 54px; height: 54px; margin: -27px 0 0 -27px; box-sizing: border-box; border-radius: 50%; border: 3px solid rgba(255, 244, 224, .28); border-top-color: #f1cc72; animation: fbSpin .9s linear infinite; pointer-events: none; }
+@keyframes fbSpin { to { transform: rotate(1turn); } }
+/* palosja e mbyllur brenda një tjetre të hapur: butoni thotë «Shfaq» */
+html:root .psg[open] .psg:not([open]) > summary .psg-go { font-size: 13px; } html:root .psg[open] .psg:not([open]) > summary .psg-go::before { content: none; }

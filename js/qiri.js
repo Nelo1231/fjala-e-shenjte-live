@@ -225,7 +225,7 @@
       const items = D.map((d, jx) => {
         const wv = d.w * sc, cxu = cur + wv / 2, yv = jx % 2 ? L.yf : L.yb; cur += wv + gap;
         pts.push({ x: cxu, y: yv });
-        const w = Math.max(5, Math.round(wv * u)), flameRoom = Math.min(30, 3.4 * w) + 16;
+        const w = Math.max(5, Math.round(wv * u)), flameRoom = Math.min(36, 3.6 * w) + 16;
         const h = Math.max(30, Math.min(Math.round(d.h * (0.7 + 0.3 * sc) * u), Math.floor(yv * u + head - flameRoom)));
         const lean = d.x.c.ghost ? 0 : +clamp((cxu - L.cx) / L.X * 1.5 + (d.r(7) - 0.5) * 0.6, -1.5, 1.5).toFixed(2);
         return candleEl(d.x.c, { h, w, lean, left: (cxu * u - (w + 16) / 2).toFixed(1), bottom: ((g.vh - yv) * u - 1).toFixed(1), z: jx % 2 ? 2 : 1 }, d.x.cls);
@@ -439,12 +439,13 @@
     if (S.u && Math.abs(nu - S.u) > 0.015 && !S.rebuilding) { S.rebuilding = true; try { buildStage(); } finally { S.rebuilding = false; } return; }
     S.flames.forEach((f) => {
       const p = relPos(f.body), bh = f.body.offsetHeight, ln = f.lean || 0;
-      f.cw = f.body.offsetWidth; f.x = p.x + f.cw / 2 + Math.sin(ln) * bh; f.y = p.y + bh * (1 - Math.cos(ln));
+      f.cw = f.body.offsetWidth; f.bh = bh; f.x = p.x + f.cw / 2 + Math.sin(ln) * bh; f.y = p.y + bh * (1 - Math.cos(ln));
       f.wl = clamp(f.cw * 0.5, 3, 6);             // gjatësia e fitilit
-      f.fh = clamp(f.cw * 3.4, 16, 30);           // lartësia e flakës
+      f.fh = clamp(f.cw * 3.6, 19, 36);           // lartësia e flakës
     });
     S.rest = { x: W - 14, y: 30 };   // qiri-ndezësi pushon në qoshen e sipërme djathtas, larg tavave
     if (S.taper && !S.taper.drag && !S.taper.tw) placeTaper(S.taper.home ? S.rest.x : S.taper.x, S.taper.home ? S.rest.y : S.taper.y);
+    const sv = S.tiers.querySelector(".qs-svg"); S.floorY = sv ? relPos(sv).y + sv.getBoundingClientRect().height - 4 : 0;
     if (!S.running) drawStatic();
   }
 
@@ -664,44 +665,57 @@
   }
 
   /* ---------- vizatimi ---------- */
+  // pika e flakës: bark i plotë poshtë, maja e hollë që ndjek ajrin
   function flamePath(c, x, y, w, h, lean) {
-    const tx = x + lean * h, ty = y - h, mx = x + lean * h * 0.38;
+    const tx = x + lean * h * 1.12, ty = y - h, bx = x + lean * h * 0.16, mx = x + lean * h * 0.5;
     c.beginPath();
-    c.moveTo(x, y + w * 0.34);
-    c.bezierCurveTo(x - w * 0.64, y + w * 0.3, mx - w * 0.6, y - h * 0.4, tx, ty);
-    c.bezierCurveTo(mx + w * 0.6, y - h * 0.4, x + w * 0.64, y + w * 0.3, x, y + w * 0.34);
+    c.moveTo(x, y + w * 0.3);
+    c.bezierCurveTo(x - w * 0.5, y + w * 0.3, bx - w * 0.66, y - h * 0.16, bx - w * 0.44, y - h * 0.36);
+    c.bezierCurveTo(mx - w * 0.3, y - h * 0.58, tx - w * 0.05, y - h * 0.82, tx, ty);
+    c.bezierCurveTo(tx + w * 0.05, y - h * 0.82, mx + w * 0.3, y - h * 0.58, bx + w * 0.44, y - h * 0.36);
+    c.bezierCurveTo(bx + w * 0.66, y - h * 0.16, x + w * 0.5, y + w * 0.3, x, y + w * 0.3);
   }
   function drawFlame(c, x, y, h, w, lean, I, dead, bloom) {
     c.globalCompositeOperation = "lighter";
-    // drita rreth flakës (e butë, e madhe) dhe drita mbi mjedis
+    // dy drita: kurora e ngushtë pranë flakës dhe shkëlqimi i gjerë në ajër
     const gx = x + lean * h * 0.3, gy = y - h * 0.42;
-    let r = h * (dead ? 2.3 : 3.1) * bloom;
+    let r = h * (dead ? 2.7 : 3.7) * bloom;
     let g = c.createRadialGradient(gx, gy, 0, gx, gy, r);
-    g.addColorStop(0, `rgba(255,${dead ? 160 : 180},${dead ? 92 : 96},${(dead ? 0.22 : 0.3) * I})`);
-    g.addColorStop(0.42, `rgba(255,122,42,${(dead ? 0.07 : 0.1) * I})`);
-    g.addColorStop(1, "rgba(255,100,30,0)");
+    g.addColorStop(0, `rgba(255,${dead ? 168 : 184},${dead ? 100 : 104},${(dead ? 0.24 : 0.34) * I})`);
+    g.addColorStop(0.16, `rgba(255,150,64,${(dead ? 0.13 : 0.19) * I})`);
+    g.addColorStop(0.45, `rgba(255,112,38,${(dead ? 0.045 : 0.065) * I})`);
+    g.addColorStop(1, "rgba(255,90,26,0)");
     c.fillStyle = g; c.fillRect(gx - r, gy - r, r * 2, r * 2);
-    // mbështjellja e flakës: blu në bazë, portokalli në skaje
-    flamePath(c, x, y, w, h, lean);
-    g = c.createLinearGradient(x, y + w * 0.34, x + lean * h, y - h);
-    g.addColorStop(0, `rgba(60,90,255,${0.6 * I})`);
-    g.addColorStop(0.13, `rgba(255,140,55,${0.7 * I})`);
-    g.addColorStop(0.42, `rgba(255,${dead ? 176 : 192},${dead ? 84 : 92},${0.95 * I})`);
-    g.addColorStop(0.82, `rgba(255,110,32,${0.55 * I})`);
-    g.addColorStop(1, "rgba(255,80,20,0)");
+    // mbështjellja: portokalli e tejdukshme, më e errët te maja
+    flamePath(c, x, y, w * 1.14, h * 1.04, lean);
+    g = c.createLinearGradient(x, y + w * 0.3, x + lean * h, y - h);
+    g.addColorStop(0, `rgba(48,84,220,${0.3 * I})`);
+    g.addColorStop(0.1, `rgba(200,100,60,${0.3 * I})`);
+    g.addColorStop(0.3, `rgba(255,136,40,${0.62 * I})`);
+    g.addColorStop(0.75, `rgba(255,112,28,${0.6 * I})`);
+    g.addColorStop(1, "rgba(255,84,16,0.06)");
     c.fillStyle = g; c.fill();
-    // bërthama e bardhë-verdhë
-    const cy = y - h * 0.3, cx = x + lean * h * 0.22;
-    flamePath(c, x + lean * h * 0.05, y - h * 0.08, w * 0.56, h * 0.66, lean * 0.92);
-    g = c.createRadialGradient(cx, cy, 0, cx, cy, h * 0.46);
-    g.addColorStop(0, `rgba(255,255,242,${(dead ? 0.78 : 0.96) * I})`);
-    g.addColorStop(0.6, `rgba(255,234,168,${0.66 * I})`);
-    g.addColorStop(1, "rgba(255,200,110,0)");
+    // trupi i ndritshëm i flakës
+    flamePath(c, x + lean * h * 0.04, y - h * 0.09, w * 0.8, h * 0.84, lean * 0.96);
+    g = c.createLinearGradient(x, y, x + lean * h, y - h * 0.92);
+    g.addColorStop(0, `rgba(255,150,60,${0.12 * I})`);
+    g.addColorStop(0.2, `rgba(255,206,112,${0.7 * I})`);
+    g.addColorStop(0.5, `rgba(255,${dead ? 226 : 238},${dead ? 160 : 178},${(dead ? 0.84 : 0.98) * I})`);
+    g.addColorStop(1, `rgba(255,176,64,${0.4 * I})`);
     c.fillStyle = g; c.fill();
+    // zemra e bardhë
+    flamePath(c, x + lean * h * 0.1, y - h * 0.24, w * 0.42, h * 0.46, lean * 0.92);
+    c.fillStyle = `rgba(255,255,244,${(dead ? 0.55 : 0.78) * I})`; c.fill();
     c.globalCompositeOperation = "source-over";
-    // zona e errët e avullit pranë fitilit
-    c.fillStyle = `rgba(110,50,18,${0.22 * I})`;
-    c.beginPath(); c.ellipse(x + lean * h * 0.05, y - h * 0.1, w * 0.14, h * 0.12, lean * 0.5, 0, 6.29); c.fill();
+    // zona e errët e avullit rreth fitilit
+    g = c.createRadialGradient(x, y - h * 0.08, 0, x, y - h * 0.08, Math.max(1, h * 0.17));
+    g.addColorStop(0, `rgba(96,40,14,${0.5 * I})`); g.addColorStop(1, "rgba(120,50,16,0)");
+    c.fillStyle = g; c.beginPath(); c.ellipse(x + lean * h * 0.05, y - h * 0.08, w * 0.24, h * 0.16, lean * 0.5, 0, 6.29); c.fill();
+    // kupa blu në fund
+    c.globalCompositeOperation = "lighter";
+    c.strokeStyle = `rgba(84,128,240,${0.32 * I})`; c.lineWidth = Math.max(0.8, w * 0.11); c.lineCap = "round";
+    c.beginPath(); c.arc(x, y - w * 0.12, w * 0.4, 0.5, 2.64); c.stroke();
+    c.globalCompositeOperation = "source-over";
   }
   function drawWick(c, x, y, wl, lean, k, ember, spent) {
     const tx = x + lean * wl * 0.9 + (spent ? wl * 0.35 : wl * 0.12), ty = y - wl * (spent ? 0.8 : 1);
@@ -717,21 +731,41 @@
     return { x: tx, y: ty };
   }
   function drawWax(c, f, I) {
-    // dylli i tejdukshëm ndriçohet nga brenda pranë flakës, pellgu i shkrirë shkëlqen
-    const { x, y, cw } = f;
+    // dylli i tejdukshëm: drita hyn nga maja dhe zbret brenda trupit; pellgu i shkrirë shkëlqen
+    const { x, y, cw } = f, bh = f.bh || cw * 6, dp = Math.min(bh - 2, cw * 5.2), hw = cw * 0.5;
     c.globalCompositeOperation = "lighter";
-    c.save(); c.translate(x, y + cw * 0.9); c.scale(1, 2.8);
-    let g = c.createRadialGradient(0, 0, 0, 0, 0, cw * 1.05);
-    g.addColorStop(0, `rgba(255,186,92,${0.36 * I})`); g.addColorStop(1, "rgba(255,150,60,0)");
-    c.fillStyle = g; c.beginPath(); c.arc(0, 0, cw * 1.05, 0, 6.29); c.fill(); c.restore();
+    let g;
+    if (dp > 3) {
+      c.save(); c.translate(x, y); c.rotate(f.lean || 0);
+      g = c.createLinearGradient(0, 0, 0, dp);
+      g.addColorStop(0, `rgba(255,190,104,${0.62 * I})`); g.addColorStop(0.25, `rgba(255,150,64,${0.4 * I})`); g.addColorStop(0.62, `rgba(240,104,34,${0.14 * I})`); g.addColorStop(1, "rgba(220,80,20,0)");
+      c.fillStyle = g; c.fillRect(-hw, 0, cw, dp); c.restore();
+    }
     g = c.createRadialGradient(x, y, 0, x, y + 1, cw * 0.52);
-    g.addColorStop(0, `rgba(255,246,206,${0.9 * I})`); g.addColorStop(0.6, `rgba(255,198,92,${0.6 * I})`); g.addColorStop(1, `rgba(220,140,40,${0.18 * I})`);
-    c.fillStyle = g; c.beginPath(); c.ellipse(x, y + 1, cw * 0.47, Math.max(1.4, cw * 0.15), 0, 0, 6.29); c.fill();
-    // drita që bie mbi rërë dhe mbi qirinjtë fqinjë
-    const r = 70 + cw * 5;
+    g.addColorStop(0, `rgba(255,250,220,${0.95 * I})`); g.addColorStop(0.6, `rgba(255,204,104,${0.62 * I})`); g.addColorStop(1, `rgba(226,146,46,${0.2 * I})`);
+    c.fillStyle = g; c.beginPath(); c.ellipse(x, y + 1, cw * 0.47, Math.max(1.4, cw * 0.16), 0, 0, 6.29); c.fill();
+    // drita që bie mbi qirinjtë fqinjë dhe pellgu i saj mbi rërë, te këmba e qiririt
+    let r = 70 + cw * 5;
     g = c.createRadialGradient(x, y + 22, 0, x, y + 22, r);
-    g.addColorStop(0, `rgba(255,160,64,${0.11 * I})`); g.addColorStop(1, "rgba(255,120,40,0)");
+    g.addColorStop(0, `rgba(255,160,64,${0.12 * I})`); g.addColorStop(1, "rgba(255,120,40,0)");
     c.fillStyle = g; c.fillRect(x - r, y + 22 - r, r * 2, r * 2);
+    const by = y + bh, near = clamp(1.25 - bh / 170, 0.35, 1); r = 34;
+    c.save(); c.translate(x, by); c.scale(1, 0.2);
+    g = c.createRadialGradient(0, 0, cw * 0.4, 0, 0, r); g.addColorStop(0, `rgba(255,196,108,${0.42 * near * I})`); g.addColorStop(1, "rgba(255,150,60,0)");
+    c.fillStyle = g; c.fillRect(-r, -r, r * 2, r * 2); c.restore();
+  }
+  // dyshemeja e lëmuar: çdo flakë lë një gjurmë të zbehtë drite poshtë kandilarit
+  function drawFloor(c, t) {
+    const y0 = S.floorY; if (!y0 || isLite()) return;
+    const hh = Math.min(46, S.Hh - y0); if (hh < 8) return;
+    c.globalCompositeOperation = "lighter";
+    S.flames.forEach((f) => {
+      if (f.x == null || !(f.st === "lit" || f.st === "ign" || f.st === "die") || f.k < 0.02) return;
+      const w = 9 + f.cw * 0.7 + (S.running ? fbm(t * 1.1 + f.seed) * 2 : 0), a = Math.min(1, f.k) * (f.dead ? 0.11 : 0.16);
+      c.save(); c.translate(f.x, y0 + hh * 0.42); c.scale(w / hh, 1);
+      const g = c.createRadialGradient(0, 0, 0, 0, 0, hh * 0.58); g.addColorStop(0, `rgba(255,176,84,${a})`); g.addColorStop(1, "rgba(255,130,40,0)");
+      c.fillStyle = g; c.fillRect(-hh, -hh * 0.6, hh * 2, hh * 1.2); c.restore();
+    });
   }
   function drawSmoke(c) {
     c.globalCompositeOperation = "source-over"; c.lineCap = "round"; c.lineJoin = "round";
@@ -759,6 +793,7 @@
     c.clearRect(0, 0, S.W, S.Hh);
     let sum = 0, n = 0;
     const still = !S.running;
+    drawFloor(c, t);
     S.flames.forEach((f) => {
       if (f.x == null) return;
       const lit = f.st === "lit" || f.st === "ign" || f.st === "die";
@@ -771,7 +806,7 @@
       const tip = drawWick(c, f.x, f.y, f.wl, lean * 0.6, f.k, f.st === "unlit" ? f.catchK : f.ember, f.st === "out");
       if (lit && f.k > 0.001) {
         const k = f.k, flick = 1 + (0.07 * n1 + 0.05 * n2 * (1 + gust * 2)) * amp;
-        const h = f.fh * (f.dead ? 0.86 : 1) * k * flick, w = f.fh * 0.36 * (0.55 + 0.45 * Math.min(1, k)) * (1 + 0.04 * n1 - 0.03 * n2);
+        const h = f.fh * (f.dead ? 0.86 : 1) * k * flick, w = f.fh * 0.33 * (0.55 + 0.45 * Math.min(1, k)) * (1 + 0.04 * n1 - 0.03 * n2);
         const I = clamp(Math.min(1, k * 1.4), 0, 1) * (f.dead ? 0.74 : 1) * (1 + 0.06 * n2);
         drawFlame(c, tip.x, tip.y + f.wl * 0.55, h, w, lean, I, f.dead, f.bloom || 1);
         sum += I * (f.dead ? 0.6 : 1); n++;
