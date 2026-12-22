@@ -18028,7 +18028,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const letter = first[1].normalize("NFD").replace(/^./u, (ch) => ch.toUpperCase()).normalize("NFC");
     return escO(text.slice(0, i)) + '<span class="sd-initial">' + escO(letter) + '</span>' + escO(text.slice(first[0].length));
   }
-  const sdElPair = (p) => p.dataset.sdGreek ? { el: p.dataset.sdGreek } : sdElLect(p) || sdElGrOf.get(p) || (sdElMap && sdElWide(sdElMap[p.dataset.elK || sdElKey(sdElText(p))], sdElMap, p));
+  const sdElPair = (p) => p.dataset.sdGreek ? { el: p.dataset.sdGreek } : sdElLect(p) || sdElGrOf.get(p) || (sdElMap && (sdElWide(sdElMap[p.dataset.elK || sdElKey(sdElText(p))], sdElMap, p) || sdElBare(p, sdElMap)));
   const sdElRepeat = p => /^\d+$/.test(p.dataset.sdRepeat || "") ? ` <em class="sd-note sd-repeat">(${escO(p.dataset.sdRepeat)} φορές)</em>` : "";
   // Paravargjet e Apostullit greqisht (rreshtat e psalmeve si te Apostulli grek), titulli i leximit («Nga Letra…», «Sipas…») dhe tingulli
   const SD_EL_PROK = [
@@ -18502,15 +18502,17 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     "ungjilli i shtate": "Εὐαγγέλιον Ζ΄",
   };
   const SD_EL_ORDER = {i:"Α΄",ii:"Β΄",iii:"Γ΄",iv:"Δ΄",v:"Ε΄",vi:"ΣΤ΄",vii:"Ζ΄",viii:"Η΄",ix:"Θ΄",x:"Ι΄",xix:"ΙΘ΄",xx:"Κ΄",1:"Α΄",2:"Β΄",3:"Γ΄"};
-  const SD_EL_HD_SELECTOR = ".sd-title, .sd-date, .sd-feast, .sd-section, .sd-sub, .sd-tone, .sd-fold summary .psg-t > b, .sd-kz button[data-kz-set]";
+  const SD_EL_HD_SELECTOR = ".sd-title, .sd-date, .sd-feast, .sd-section, .sd-sub, .sd-tone, summary .psg-t > b, .okto-s2, .lit-ur > summary > span, .sd-kz button[data-kz-set]";
+  const SD_EL_MONTH = { janar: "Ἰανουαρίου", shkurt: "Φεβρουαρίου", mars: "Μαρτίου", prill: "Ἀπριλίου", maj: "Μαΐου", qershor: "Ἰουνίου", korrik: "Ἰουλίου", gusht: "Αὐγούστου", shtator: "Σεπτεμβρίου", tetor: "Ὀκτωβρίου", nentor: "Νοεμβρίου", dhjetor: "Δεκεμβρίου" };
+  const SD_EL_WDAY = { "e hene": "Δευτέρα", "e marte": "Τρίτη", "e merkure": "Τετάρτη", "e enjte": "Πέμπτη", "e premte": "Παρασκευή", "e shtune": "Σάββατον", "e diel": "Κυριακή", "ne mbremje": "ἑσπέρας", "ne mengjes": "πρωΐ" };
   const sdElHeadOrig = new WeakMap();
   function sdElHeading(text) {
     const key = String(text).normalize("NFD").replace(/\p{M}+/gu, "").toLowerCase().trim();
     const named = SD_EL_HEADINGS[key];
     if (named) return named;
     const ord = (r) => SD_EL_ORDER[r] || (/^\d+$/u.test(r) ? r : "");
-    const tone = /^ting\. (?:(terth\.) )?(i|ii|iii|iv|i rende)$/u.exec(key);
-    if (tone) return tone[2] === "i rende" ? "Ἦχος βαρύς" : "Ἦχος " + (tone[1] ? "πλ. " : "") + ord(tone[2]);
+    const tone = /^ting(?:\.|ull|ulli) (?:(terth\.|terthor) )?(i|ii|iii|iv|i rende|r)[.:]?$/u.exec(key);
+    if (tone) return /r/.test(tone[2]) ? "Ἦχος βαρύς" : "Ἦχος " + (tone[1] ? "πλ. " : "") + ord(tone[2]);
     const section = /^(kenga|oda|ode|urata|kathizma|ndarja|qendrimi|andifoni|kanoni|polieli|leximi|ngjallesore|ungjilli mengjesor ngjallesor) ([ivx]+|\d+)$/u.exec(key);
     if (section && ord(section[2])) return ({kenga:"ᾨδὴ",oda:"ᾨδὴ",ode:"ᾨδὴ",urata:"Εὐχὴ",kathizma:"Κάθισμα",ndarja:"Στάσις",qendrimi:"Στάσις",andifoni:"Ἀντίφωνον",kanoni:"Κανὼν",polieli:"Πολυέλεος",leximi:"Ἀνάγνωσμα",ngjallesore:"Ἀναστάσιμον","ungjilli mengjesor ngjallesor":"Ἑωθινὸν Εὐαγγέλιον"})[section[1]] + " " + ord(section[2]);
     const psalm = /^psalmi (\d+)$/u.exec(key);
@@ -18520,8 +18522,11 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       const books = {"fjalet e urta":"Παροιμίαι",zanafilla:"Γένεσις","gjen.":"Γεν.","isa.":"Ἡσ.",isaia:"Ἡσαΐας",mikea:"Μιχαίας","mik.":"Μιχ.","dan.":"Δαν.","num.":"Ἀριθ.","var.":"Βαρ.",baruhu:"Βαρούχ",hebrenjve:"Πρὸς Ἑβραίους","heb.":"Ἑβρ.",galatianeve:"Πρὸς Γαλάτας",mattheu:"Κατὰ Ματθαῖον","sipas mattheut":"Κατὰ Ματθαῖον","llk.":"Κατὰ Λουκᾶν",joani:"Κατὰ Ἰωάννην"};
       if (books[ref[1]]) return books[ref[1]] + " " + String(text).trim().slice(String(text).trim().search(/\d/u));
     }
-    const date = /^(per )?(\d{1,2}) (dhjetor|janar)( \d{4})?$/u.exec(key);
-    if (date) return (date[1] ? "γιὰ " : "") + date[2] + (date[3] === "dhjetor" ? " Δεκεμβρίου" : " Ἰανουαρίου") + (date[4] || "");
+    const date = /^(per )?(\d{1,2}) (janar|shkurt|mars|prill|maj|qershor|korrik|gusht|shtator|tetor|nentor|dhjetor)( \d{4})?$/u.exec(key);
+    if (date) return (date[1] ? "γιὰ " : "") + date[2] + " " + SD_EL_MONTH[date[3]] + (date[4] || "");
+    if (SD_EL_WDAY[key]) return SD_EL_WDAY[key];
+    if (/^apostulli i (se |te )?\S+ .*(letrave|krishtlindjes)$/u.test(key)) return "Ὁ Ἀπόστολος τῆς ἡμέρας";
+    if (/^ungjilli i (se |te )?\S+ .*(llukait|mattheut|joanit|markut|krishtlindjes)$/u.test(key)) return "Τὸ Εὐαγγέλιον τῆς ἡμέρας";
     if (key.includes(" · ")) {
       const a = String(text).split(/\s+·\s+/u), b = a.map(sdElHeading);
       if (b.every(Boolean)) return b.join(" · ");
@@ -18538,13 +18543,13 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const prev = sheet.closest(".sun-body")?.previousElementSibling;
     if (prev?.matches(".sd-variants")) roots.push(prev);
     for (const root of roots) {
-      const selector = root !== sheet ? "a" : sheet.classList.contains("el-sheet") ? SD_EL_HD_SELECTOR + ", h1, h2, h3, h4, .blk-h, .psg-t > b, .okto-sub" : SD_EL_HD_SELECTOR;
+      const selector = root !== sheet ? "a" : sheet.classList.contains("el-sheet") ? SD_EL_HD_SELECTOR + ", h1, h2, h3, h4, h5, .blk-h, .rub, .blk-rubric, .psg-t > b, .okto-sub" : SD_EL_HD_SELECTOR;
       root.querySelectorAll(selector).forEach((el) => {
         let item = sdElHeadOrig.get(el);
         if (!item) {
           if (mode === "0") return;
-          if (el.closest("summary") && !el.matches(".psg-t > b, .sd-fold summary *")) return;
-          const sq = el.textContent.trim().replace(/\s*\*$/, ""), gr = el.dataset.sdGreek || sdElHeading(sq);
+          if (el.closest("summary") && !el.matches(".psg-t > b, .okto-s2, .lit-ur > summary > span, .sd-fold summary *")) return;
+          const sq = el.textContent.trim().replace(/\s*\*$/, ""), gr = el.dataset.sdGreek || sdElHeading(sq) || ((sdElMap || {})[sdElKey(sq)] || {}).el;   // titujt e tjerë: te fixed.json
           if (!gr) return;
           item = { sq, gr, html: el.innerHTML, mode: "0" };
           sdElHeadOrig.set(el, item);
@@ -18578,6 +18583,16 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const r = rows.map(([g, n], x) => { const s = w.slice(i, x === rows.length - 1 ? undefined : i + n).join(" "); i += n; return [g, s]; });
     return { el: rows.map((x) => x[0]).filter(Boolean).join(" "), r };
   }
+  // «(me zë të ulët) …», «… (3 herë)»: teksti gjendet edhe pa shënimin në kllapa; përsëritja shkruhet greqisht
+  const SD_EL_VOICE = { "ulët": "χαμηλοφώνως", "lartë": "ἐκφώνως" };
+  function sdElBare(p, map) {
+    const t = sdElText(p).trim(), m = /^(?:\((me zë të (ulët|lartë)|pa psalur|duke bekuar)\)\s*)?([\s\S]+?)(?:\s*\((\d+) herë\)\.?)?$/iu.exec(t);
+    if (!m || !(m[1] || m[4])) return null;
+    const g = map[sdElKey(m[3])] || (m[4] ? null : map[sdElKey(m[3] + " (3 herë)")]);
+    if (!g || typeof g.el !== "string") return null;
+    const v = m[2] && SD_EL_VOICE[m[2].toLowerCase()];
+    return { el: (v ? "(" + v + ") " : "") + g.el + (m[4] ? " (" + m[4] + ")" : "") };
+  }
   async function sdElMark(sheet) {
     const mode = sdElMode(), on = mode !== "0", par = mode === "2";
     sheet.querySelectorAll(".sd-el-seg button[data-el-m]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.elM === mode)));
@@ -18589,10 +18604,11 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     if (!on) return;
     const [map] = await Promise.all([sdElData(sheet.dataset.elIso || ""), sdElVerses(sheet)]);
     if (sdElMode() !== mode || !sheet.isConnected) return;
+    sdElTitles(sheet, mode);   // tani edhe titujt që gjenden te të dhënat
     sheet.querySelectorAll(SD_EL_UNITS).forEach((p) => {
       if (p.closest(".sd-head, .sd-el-seg, .art-src, .svc-nt") || p.matches(".rub, .blk-rubric") || sdElHeadOrig.has(p)) { p.dataset.elK = "-"; return; }
       if (!p.dataset.elK) p.dataset.elK = sdElKey(sdElText(p));
-      const gr = p.dataset.sdGreek ? { el: p.dataset.sdGreek } : sdElLect(p) || sdElCv(p) || sdElWide(map[p.dataset.elK], map, p);
+      const gr = p.dataset.sdGreek ? { el: p.dataset.sdGreek } : sdElLect(p) || sdElCv(p) || sdElWide(map[p.dataset.elK], map, p) || sdElBare(p, map);
       if (!gr) return;
       sdElGrOf.set(p, gr);
       if (par) sdElPar(p, true);
