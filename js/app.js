@@ -8602,6 +8602,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     document.body.appendChild(el);
     // burimi citohet gjithmonë: i dhënë, ose nga faqja ku ndodhet fotoja
     const citeOf = (u) => {
+      if (cite === false) return "";
       if (cite) return cite;
       let h = ""; try { h = new URL(u, location.href).hostname.replace(/^www\./, ""); } catch (_) {}
       if (!h || h === location.hostname || /github\.io$|nelo1231|fjala-e-shenjte|^(localhost|127\.0\.0\.1)$|androidplatform\.net$/i.test(h)) return "";
@@ -8656,9 +8657,10 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     if (hero && !e.defaultPrevented && Date.now() - (photoViewer.at || 0) > 400) {
       const u = getComputedStyle(hero).backgroundImage.replace(/^url\(["']?|["']?\)$/g, "");
       const doc = hero.closest("article, .pane-main") || document.body;
-      const rest = $$("img", doc).filter((x) => !x.closest(PH_SKIP) && phOk(x)).map((x) => x.currentSrc || x.src);
+      let album = []; try { album = JSON.parse(doc.querySelector("[data-adm-album]")?.dataset.admAlbum || "[]"); } catch (_) {}
+      const rest = album.length ? album : $("img", doc).filter((x) => !x.closest(PH_SKIP) && phOk(x)).map((x) => x.currentSrc || x.src);
       const t = ((doc.querySelector("h1, h2.art-title, .art-title") || {}).textContent || "").trim();
-      if (u && u !== "none") { photoViewer([...new Set([u, ...rest])], 0, t.length > 48 ? t.slice(0, 46) + "…" : t); return; }
+      if (u && u !== "none") { photoViewer([...new Set([u, ...rest])], 0, album.length ? "Albumi" : t.length > 48 ? t.slice(0, 46) + "…" : t, doc.classList.contains("adm-art") ? false : undefined); return; }
     }
     const im = e.target.closest && e.target.closest("img");
     if (!im || e.defaultPrevented || Date.now() - (photoViewer.at || 0) < 400 || im.closest(PH_SKIP) || !phOk(im)) return;
@@ -19987,7 +19989,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   // ura për Panelin e Adminit (js/admin.js): vetëm ndihmësit që i duhen, pa ndarë gjendje tjetër
   window.FSAdminHost = Object.freeze({ toast, haptic, enter, setMode, emptyMain, navReplace, load, authorOK: () => authorOK(), panes: () => [listPane, mainPane],
     route: () => route(), tapEdit: () => { auTap = true; auEditSet(true); },
-    iconUrl: (f) => iconUrl(f), dayIcons: async (day, all) => (await monthIcons(day.slice(5, 7), all)).groups[day] || [],
+    album: (list, start, label) => photoViewer(list, start, label, false), iconUrl: (f) => iconUrl(f), dayIcons: async (day, all) => (await monthIcons(day.slice(5, 7), all)).groups[day] || [],
     reset: (names) => { names.forEach((n) => { delete data[n]; delete loading[n]; }); if (names.includes("lajme_bota")) newsDoc = null; } });
   // ura për veçoritë e leximit (js/vecori.js): Plani, Vazhdo, Kërko, Shenjuesit, Pamja e leximit
   window.FSVecoriHost = Object.freeze({ store, esc, toast, haptic, enter, setMode, emptyMain, navReplace, load, setNav: (g) => setNav(g),

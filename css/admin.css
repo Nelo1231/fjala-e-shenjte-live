@@ -242,3 +242,19 @@ html body .adm-ik-one { display: grid; gap: 4px; min-width: 0; }
 html body .adm-ik-one .adm-ik-sm { width: 100%; }
 html body .adm-ik-one .adm-ik-sm img { width: 100%; aspect-ratio: 3 / 4; object-fit: contain; }
 html body .adm-ik-t { min-width: 0; max-width: 100%; box-sizing: border-box; font-size: 13px; padding: 6px 8px; }
+
+/* Album i lajmit: tri fletë fotografike të mbivendosura, pa mbingarkuar leximin. */
+.adm-album { margin: 2.2rem 0 1.5rem; }
+.adm-album-btn { width:100%; position:relative; display:flex; flex-direction:column; align-items:stretch; padding:1.2rem .85rem .85rem; min-width:0; border:1px solid rgba(185,147,88,.35); border-radius:24px; background:linear-gradient(150deg,rgba(177,123,100,.13),rgba(82,65,108,.16)); color:inherit; font:inherit; cursor:pointer; text-align:center; overflow:hidden; }
+.adm-album-visual { position:relative; display:block; height:clamp(130px,44vw,235px); margin:0 .45rem; }
+.adm-album-visual img { position:absolute; left:16%; top:7%; width:68%; height:85%; object-fit:cover; border-radius:14px; box-shadow:0 8px 24px #100a1570; border:2px solid rgba(242,232,216,.85); transform:translateX(calc((var(--n) - 1) * 15%)) rotate(calc((var(--n) - 1) * 8deg)); z-index:calc(3 - var(--n)); }
+.adm-album-visual img:first-child { transform: translateX(0) rotate(-2deg); }
+.adm-album-meta { display:flex; align-items:center; flex-direction:column; gap:.3rem; padding:.45rem 0 .15rem; }
+.adm-album-count { display:flex; align-items:center; gap:.35em; font-size:.72em; color:var(--muted,#bea883); }
+.adm-album-count svg,.adm-album-open svg { width:1em; height:1em; }
+.adm-album-title { color:var(--rubric,var(--red,#cb3e43)); font-weight:700; font-size:1.02em; }
+.adm-album-open { display:flex; align-items:center; gap:.35em; font-size:.8em; opacity:.88; }
+@media (prefers-reduced-motion: no-preference) { .adm-album-btn:active .adm-album-visual {transform:scale(.98);transition:transform .18s ease} }
+
+.adm-album-visual img:nth-child(2) {transform:translateX(-24%) rotate(-10deg)}
+.adm-album-visual img:nth-child(3) {transform:translateX(24%) rotate(10deg)}

@@ -340,12 +340,19 @@
     }).join("");
     return { html, src };
   }
+  function albumHtml(a) {
+    const photos = [...new Set([a.foto, ...(Array.isArray(a.fotot) ? a.fotot : [])].filter(Boolean).map(imgUrl))];
+    if (photos.length < 2) return photos.length && !a.foto ? `<figure class="art-fig"><img src="${esc(photos[0])}" alt="" loading="lazy" decoding="async"></figure>` : "";
+    const previews = photos.slice(1, 4);
+    if (previews.length < 3 && photos[0]) previews.push(photos[0]);
+    return `<section class="adm-album" aria-label="Albumi i fotografive"><button class="adm-album-btn" type="button" data-adm-album="${esc(JSON.stringify(photos))}" aria-label="Hap albumin, ${photos.length} fotografi"><span class="adm-album-visual" aria-hidden="true">${previews.map((u,i)=>`<img src="${esc(u)}" alt="" loading="lazy" decoding="async" style="--n:${i}">`).join("")}</span><span class="adm-album-meta"><span class="adm-album-count">${icon("image")} ${photos.length} fotografi</span><span class="adm-album-title">Albumi i fotografive</span><span class="adm-album-open">${icon("next")} Shiko të gjitha</span></span></button></section>`;
+  }
   function artHtml(a, extra) {
     const img = a.foto ? imgUrl(a.foto) : "", b = artBody(a.teksti, a.id === "red-20261215-simpoziumi-elefteri-vlore"), srcT = b.src || String(a.burimi || "").trim(), url = /^https?:\/\//i.test(a.urlBurimi || "") ? a.urlBurimi : "";
     return `<article class="article adm-art">${img ? `<div class="art-hero" style="background-image:url('${esc(img)}')"></div>` : ""}
       <p class="news-date">${esc(fmtDate(a.nga || a.data || a.at))}</p><h1 class="art-title">${esc(a.titulli || "")}</h1>
       <div class="art-body" lang="sq">${b.html}</div>
-      ${(a.fotot || []).length ? `<div class="art-gal">${a.fotot.map((f) => `<figure class="art-fig"><img src="${esc(imgUrl(f))}" alt="" loading="lazy" decoding="async"></figure>`).join("")}</div>` : ""}
+      ${albumHtml(a)}
       ${srcT ? `<p class="art-src art-cite">${icon("globe")}<span>Burimi: ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(srcT)}</a>` : esc(srcT)}</span></p>` : ""}${extra || ""}</article>`;
   }
   // dritare mbi gjithçka: mbyllet me prekje, me «×», Escape ose butonin «mbrapa» të telefonit
@@ -371,7 +378,15 @@
     L.el.addEventListener("click", () => L.close());
     return L;
   }
-  const wireZoom = (root) => root.querySelectorAll(".art-fig img").forEach((im) => { im.style.cursor = "zoom-in"; im.onclick = (e) => { e.preventDefault(); lightbox(im.src); }; });
+  const wireZoom = (root) => {
+    root.querySelectorAll(".art-fig img").forEach((im) => { im.style.cursor = "zoom-in"; im.onclick = (e) => { e.preventDefault(); lightbox(im.src); }; });
+    root.querySelectorAll("[data-adm-album]").forEach(b => { b.onclick = e => {
+      e.preventDefault(); e.stopPropagation(); haptic(8);
+      let list = []; try { list = JSON.parse(b.dataset.admAlbum); } catch (_) {}
+      if (!list.length) return;
+      if (H()?.album) H().album(list, 0, "Albumi"); else lightbox(list[0]);
+    }; });
+  };
   const pvBox = (id) => `<details class="adm-pv" open><summary>Pamja</summary><div class="adm-pv-b" id="${id}"></div></details>`;
   function itemPrev(sp, x, extraImg) {
     const img = x.img ? imgUrl(x.img) : extraImg || "", body = x.pershkrimi || x.summary || x.ex || x.text || "";
@@ -1371,7 +1386,7 @@
       const k = c.source || c.author;
       if (seen.has(k)) return; seen.add(k); out.push(c);
     };
-    (pub.lajme || []).filter(a => a && !a.hid && due(a.nga)).forEach(a => add({title:a.titulli,author:a.fotoKredi,source:safe(a.fotoBurimi),license:"",licenseUrl:safe(a.fotoLicenca)}));
+    (pub.lajme || []).filter(a => a && !a.hid && due(a.nga)).forEach(a => { add({title:a.titulli,author:a.fotoKredi,source:safe(a.fotoBurimi),license:"",licenseUrl:safe(a.fotoLicenca)}); (Array.isArray(a.fotoKredite)?a.fotoKredite:[]).forEach(c=>add({title:c.title||a.titulli,author:c.author,source:safe(c.source),license:c.license||"",licenseUrl:safe(c.licenseUrl)})); });
     (pub.ikona?.add || []).filter(a => a && due(a._nga)).forEach(a => add({title:a.shenjtori || a.title || "Ikonë",author:a.author,source:safe(a.source),license:a.license || "",licenseUrl:safe(a.licenseUrl)}));
     return out;
   }
