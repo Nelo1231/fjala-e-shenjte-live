@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T20:46:52.828Z",
+ "updated": "2026-12-22T20:47:20.616Z",
  "items": [
   {
    "id": "mxywx28as7s",
@@ -28,6 +28,16 @@
    "op": "fshi",
    "at": "2026-12-22T20:46:52.387Z",
    "s": "Sipas kalendarit të Kishës"
+  },
+  {
+   "id": "mxz6d9o0uxx",
+   "r": "lexo",
+   "k": "t:50205110",
+   "op": "tekst",
+   "at": "2026-12-22T20:47:20.112Z",
+   "s": "JO SOT",
+   "n": 0,
+   "x": "NUK LEJOHEN"
   }
  ]
 }
