@@ -12269,7 +12269,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
           <label class="ob-check"><input type="checkbox" id="setUnb"${store.get("me.unbaptized", false) ? " checked" : ""}> Nuk jam pagëzuar ende</label>
           <button class="btn primary" type="submit">${icon("check")}<span>Ruaj</span></button>
         </form>
-        <a class="set-link" href="#/emri">${icon("calendar")}<span>Njerëzit e mi dhe ditët e emrit</span><i>›</i></a></section>
+        <a class="set-link" href="#/emri">${icon("calendar")}<span>Njerëzit e mi dhe ditët e emrit</span><i>›</i></a>${sdFamaPicker("settings")}</section>
       <section class="set-sec glass"><h2 class="set-h">${icon("bell")}Njoftimet</h2>
         <a class="set-link" href="#/njoftimet">${icon("bell")}<span>Të gjitha njoftimet · zgjidh cilat do</span><i>›</i></a></section>
       <section class="set-sec glass"><h2 class="set-h">${icon("refresh")}Përditësimet</h2>
@@ -19125,6 +19125,66 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   // Shërbesa me një prift ose me disa priftërinj (autori, 22.12.2026). Rregullat janë vetëm ato të librave të tij (Liturgjia dhe Mbrëmësorja):
   // Hyrja e Vogël, Trishenjti, kërkimi i ndjesës, puthja e paqes; te Mbrëmësorja «O Jisu Krisht, dritë gazmore» dhe Paravargu.
   // Të dyja trajtat janë në faqe: .pr-1 (një prift) dhe .pr-n (disa priftërinj); zgjedhja te <html data-pr>. Vendi i kryepriftit pret librin (Arkieratikoni).
+  // Famat shqip nga Liturgjia Hyjnore vëll. I, ff.215–218 (kopja e autorit, 22.12.2026).
+  // Emrat aktualë: lista zyrtare e Sinodit të Shenjtë të KOASH. Greqishtja është përkthimi i formulës shqipe.
+  const SD_FAMA = {
+  "tirane": {
+    "label": "Tiranë, Durrës dhe gjithë Shqipëria · Joani",
+    "sq": "Joanit fort të lumturit Kryepiskop dhe fort të hirëshmit dhe Perëndizgjedhurit Mitropolit të Mitropolisë fort të shenjtë të Tiranës dhe Durrësit, të lartit dhe eksarkut të Ilirisë, detit të perëndimit dhe gjithë Shqipërisë, Atit dhe Kryebariut tonë, të shumta i qofshin vjetët.",
+    "el": "Ἰωάννου τοῦ Μακαριωτάτου Ἀρχιεπισκόπου καὶ Σεβασμιωτάτου καὶ Θεοπροβλήτου Μητροπολίτου τῆς ἁγιωτάτης Μητροπόλεως Τιράνων καὶ Δυρραχίου, Ὑπερτίμου καὶ Ἐξάρχου Ἰλλυρίας, Πόντου Δυτικοῦ καὶ πάσης Ἀλβανίας, ἡμῶν δὲ Πατρὸς καὶ Ποιμενάρχου, πολλὰ τὰ ἔτη."
+  },
+  "korce": {
+    "label": "Korçë · Anastasi",
+    "sq": "Anastasit fort të hirëshmit dhe Perëndizgjedhurit Mitropolit të Mitropolisë fort të shenjtë të Korçës, Pogradecit, Kolonjës, Devollit dhe Voskopojës, Atit dhe Kryebariut tonë, të shumta i qofshin vjetët.",
+    "el": "Ἀναστασίου τοῦ Σεβασμιωτάτου καὶ Θεοπροβλήτου Μητροπολίτου τῆς ἁγιωτάτης Μητροπόλεως Κορυτσᾶς, Πόγραδετς, Κολόνιας, Δεβόλ καὶ Μοσχοπόλεως, ἡμῶν δὲ Πατρὸς καὶ Ποιμενάρχου, πολλὰ τὰ ἔτη."
+  },
+  "berat": {
+    "label": "Berat, Vlorë dhe Kaninë · Asti",
+    "sq": "Astit fort të hirëshmit dhe Perëndizgjedhurit Mitropolit të Mitropolisë fort të shenjtë të Beratit, Vlorës dhe Kaninës, Atit dhe Kryebariut tonë, të shumta i qofshin vjetët.",
+    "el": "Ἀστίου τοῦ Σεβασμιωτάτου καὶ Θεοπροβλήτου Μητροπολίτου τῆς ἁγιωτάτης Μητροπόλεως Βερατίου, Αὐλῶνος καὶ Κανίνης, ἡμῶν δὲ Πατρὸς καὶ Ποιμενάρχου, πολλὰ τὰ ἔτη."
+  },
+  "gjiro": {
+    "label": "Gjirokastër · Nathanaili",
+    "sq": "Nathanailit fort të hirëshmit dhe Perëndizgjedhurit Mitropolit të Mitropolisë fort të shenjtë të Gjirokastrës, Atit dhe Kryebariut tonë, të shumta i qofshin vjetët.",
+    "el": "Ναθαναὴλ τοῦ Σεβασμιωτάτου καὶ Θεοπροβλήτου Μητροπολίτου τῆς ἁγιωτάτης Μητροπόλεως Ἀργυροκάστρου, ἡμῶν δὲ Πατρὸς καὶ Ποιμενάρχου, πολλὰ τὰ ἔτη."
+  },
+  "fier": {
+    "label": "Apoloni dhe Fier · Nikolla",
+    "sq": "Nikollës fort të hirëshmit dhe Perëndizgjedhurit Mitropolit të Mitropolisë fort të shenjtë të Apolonisë dhe Fierit, Atit dhe Kryebariut tonë, të shumta i qofshin vjetët.",
+    "el": "Νικολάου τοῦ Σεβασμιωτάτου καὶ Θεοπροβλήτου Μητροπολίτου τῆς ἁγιωτάτης Μητροπόλεως Ἀπολλωνίας καὶ Φίερι, ἡμῶν δὲ Πατρὸς καὶ Ποιμενάρχου, πολλὰ τὰ ἔτη."
+  },
+  "elbasan": {
+    "label": "Elbasan, Shpat dhe Librazhd · Andoni",
+    "sq": "Andonit fort të hirëshmit dhe Perëndizgjedhurit Mitropolit të Mitropolisë fort të shenjtë të Elbasanit, Shpatit dhe Librazhdit, Atit dhe Kryebariut tonë, të shumta i qofshin vjetët.",
+    "el": "Ἀντωνίου τοῦ Σεβασμιωτάτου καὶ Θεοπροβλήτου Μητροπολίτου τῆς ἁγιωτάτης Μητροπόλεως Ἐλμπασάν, Σπαθίου καὶ Λιμπράζντ, ἡμῶν δὲ Πατρὸς καὶ Ποιμενάρχου, πολλὰ τὰ ἔτη."
+  }
+};
+  const sdFamaPrefKey = () => "mitropolia." + pid;
+  const sdFamaKey = () => { const k = store.get(sdFamaPrefKey(), ""); return Object.hasOwn(SD_FAMA, k) ? k : ""; };
+  function sdFamaPicker(where) {
+    const k = sdFamaKey();
+    return `<label class="sd-fama-picker" style="display:block;margin:10px auto;max-width:100%;text-align:center">Mitropolia<select data-sd-fama="${where}" aria-label="Zgjidh mitropolinë" style="display:block;width:100%;max-width:420px;margin:6px auto;padding:10px;background:var(--glass,transparent);color:inherit;font:inherit;border:1px solid currentColor;border-radius:12px"><option value="">Zgjidh mitropolinë</option>${Object.entries(SD_FAMA).map(([id,v])=>`<option value="${id}"${id===k?" selected":""}>${escO(v.label)}</option>`).join("")}</select></label>`;
+  }
+  function sdFamaBlocks(blocks, k) {
+    if (!Object.hasOwn(SD_FAMA, k)) return blocks;
+    const f = SD_FAMA[k];
+    let inside = false;
+    return blocks.map(b => {
+      if (/^(heading|sub)$/.test(b.kind)) { inside = /^Fama$/iu.test(b.text.trim()); return b; }
+      if (!inside || !/^(Dhjaku|Priftërinjtë|Psalti|Psaltët|Kori)$/.test(b.role || "")) return b;
+      if (!/^\(aksh\),\s*kryepriftit tonë, atit dhe bariut tonë, për shumë vjet\.?$/iu.test(b.text.trim())) return b;
+      return {...b, text:f.sq, el:f.el};
+    });
+  }
+  document.addEventListener("change", e => {
+    const select = e.target.closest?.("select[data-sd-fama]");
+    if (!select) return;
+    const key = select.value;
+    if (key && !Object.hasOwn(SD_FAMA, key)) return;
+    store.set(sdFamaPrefKey(), key);
+    if (select.dataset.sdFama === "service") route();
+    else toast("✓ Mitropolia u ruajt");
+  });
   const PR_NAMES = { 1: "Një prift", n: "Disa priftërinj" }, PR_LS = "fs-pr-form";
   const SD_HIER_LS = "fs-pr-hier";
   const hierWanted = () => { try { return localStorage.getItem(SD_HIER_LS) === "1"; } catch (e) { return false; } };
@@ -19301,7 +19361,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   function datedServiceHtml(doc, matins, kz, items) {
     const hier = hierVariant(doc), activeHier = !!hier && hierWanted();
     const litDoc = !!items && doc === items.lit;
-    if (activeHier) doc = { ...doc, blocks: matins ? hier.blocks : hierVespersOpening(hier.blocks), pdf: hier.pdf || "" };
+    if (activeHier) doc = { ...doc, blocks: sdFamaBlocks(matins ? hier.blocks : hierVespersOpening(hier.blocks), sdFamaKey()), pdf: hier.pdf || "" };
     doc = { ...doc, blocks: doc.blocks.map((b) => (/^(heading|sub)$/.test(b.kind) && litName(b.text) !== b.text ? { ...b, text: litName(b.text) } : b)), _lit: litDoc };
     if (doc._lit) {
       // thirrjet përmbyllëse të priftit s'kishin emër para tyre (e thoshte shënimi «Me zë të lartë»): e marrin, dhe litanitë mblidhen si në Mëngjesore
@@ -19349,7 +19409,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     return `<section class="sd-sheet${exact ? " sd-decorated" : ""}" aria-label="${escO(doc.titulli)}">${startMark}
       <header class="sd-head"><h2 class="sd-title"${grAttr(doc.titulliEl)}>${escO(doc.titulli)}</h2>
       ${activeHier && hier.preview === true ? '<p class="sd-date">Rendi kryepriftëror · Provë</p>' : ""}<p class="sd-date"${grAttr(doc.dataEl)}>${escO(doc.data)}</p><p class="sd-feast"${grAttr(doc.kremtjaEl)}>${escO(doc.kremtja)}</p>
-      ${svcDlBtn(pdf)}${prOn && (hier || blocks.some((b) => b.pr)) ? prSeg(!!hier) : ""}</header>
+      ${svcDlBtn(pdf)}${prOn && (hier || blocks.some((b) => b.pr)) ? prSeg(!!hier) : ""}${activeHier ? sdFamaPicker("service") : ""}</header>
       ${exact ? `<div class="sd-reading">${datedServiceArt("majtas")}${html}${datedServiceArt("djathtas")}</div>` : html}${endMark}</section>`;
   }
   // Web ruan origjinalin. Për Android 4.1.2, kopja e faqosur pa ndryshime në pamje
