@@ -31,7 +31,7 @@
   try { const o = JSON.parse(localStorage.getItem(OTA_MUSIC) || "null"); localStorage.removeItem(OTA_MUSIC); if (o && Date.now() - o.at >= 0 && Date.now() - o.at < 5 * 60e3) otaRestore = o; } catch (_) {}
   const saved = read();
   const state = { mode: (saved.mode === "mix" || STATIONS[saved.mode]) ? saved.mode : "mix", cur: "sq", video: null };
-  let player = null, ready = false, playing = false, wantPlay = true, errors = 0, ytState = -1, userPaused = false, suspended = false;
+  let player = null, ready = false, playing = false, wantPlay = false, errors = 0, ytState = -1, userPaused = false, suspended = false;
   if (otaRestore && otaRestore.mode === state.mode) {
     if (otaRestore.video && /^[A-Za-z0-9_-]{11}$/.test(otaRestore.video.id)) { state.video = otaRestore.video; state.cur = STATIONS[state.video.l] ? state.video.l : state.cur; }
     wantPlay = otaRestore.wanted !== false; userPaused = !wantPlay;
@@ -397,6 +397,7 @@
   // pa internet nuk provohet fare; pas dështimit: 15 s, 30 s, 1 min … deri në 5 min. Kur kthehet rrjeti: menjëherë
   addEventListener("online", () => { loadApi.next = 0; loadApi.fails = 0; if (wantPlay && !ready) loadApi(); });
   function loadApi() {
+    if (!wantPlay || userPaused || suspended) return;   // vetëm pas një zgjedhjeje të muzikës
     if (window.YT && window.YT.Player) return create();
     if (loadApi.started || navigator.onLine === false || Date.now() < (loadApi.next || 0)) return;
     loadApi.started = true;
@@ -418,7 +419,7 @@
     player = new YT.Player("ytPlayer", {
       width: "100%", height: "100%",
       videoId: first ? first.id : undefined,
-      playerVars: { autoplay: wantPlay && !userPaused ? 1 : 0, start: restored ? Math.max(0, Math.floor(restored.time || 0)) : 0, playsinline: 1, rel: 0, controls: 0, iv_load_policy: 3, disablekb: 1 },
+      playerVars: { autoplay: wantPlay && !userPaused && !suspended ? 1 : 0, start: restored ? Math.max(0, Math.floor(restored.time || 0)) : 0, playsinline: 1, rel: 0, controls: 0, iv_load_policy: 3, disablekb: 1 },
       events: {
         onReady(e) {
           ready = true; if (e && e.target && e.target.playVideo) player = e.target;   // lojtari i vërtetë vjen nga ngjarja
@@ -428,22 +429,22 @@
                 const v = nextVideo();
                 if (v) playVideo(v);
               } else player.playVideo();
-            } else if (userPaused) player.pauseVideo();
+            } else player.pauseVideo();
           } catch (_) { /* rikuperohet te prekja e radhës */ }
           emit();
         },
         onStateChange(e) {
           ytState = e.data;
           playing = e.data === YT.PlayerState.PLAYING;
-          if (playing && (suspended || userPaused || (state.mode === "gr" && !state.video))) { try { player.pauseVideo(); } catch (x) { /* */ } playing = false; }
+          if (playing && (!wantPlay || suspended || userPaused || (state.mode === "gr" && !state.video))) { try { player.pauseVideo(); } catch (x) { /* */ } playing = false; }
           if (playing) errors = 0;
-          if (e.data === YT.PlayerState.ENDED) playVideo(nextVideo());   // pa fund, 24/7
+          if (e.data === YT.PlayerState.ENDED && wantPlay && !userPaused && !suspended) playVideo(nextVideo());   // pa fund, 24/7
           emit();
         },
         onError(e) {
           const c = e && e.data;
           if ((c === 100 || c === 101 || c === 150 || c === 2) && state.video) { bad.add(state.video.id); saveBad(); }   // pa lejë përshtatjen / hequr → anashkalohet gjithmonë
-          if (++errors < 25) setTimeout(() => playVideo(nextVideo()), 500);
+          if (++errors < 25 && wantPlay && !userPaused && !suspended) setTimeout(() => { if (wantPlay && !userPaused && !suspended) playVideo(nextVideo()); }, 500);
         },
       },
     });
@@ -475,7 +476,7 @@
   function emit(note) {
     const st = state.video?.l === "gr" ? { label: "Latinisht", name: "Këngë gregoriane" } : STATIONS[state.cur];
     const t = title();
-    const sub = note || (suspended ? "Radio Ngjallja po luan" : playing ? `${contextLabel()} · ${st.label}` : "Po ngarkohet…");
+    const sub = note || (suspended && wantPlay && !userPaused ? "Radio Ngjallja po luan" : playing ? `${contextLabel()} · ${st.label}` : wantPlay && !userPaused ? "Po ngarkohet…" : "Shtyp Luaj për të nisur");
     if (!$("musicTitle") || !$("musicPlay")) return;   // paneli i muzikës ende pa u vizatuar
     $("musicTitle").textContent = t;
     if ($("musicSub")) $("musicSub").textContent = sub;
@@ -498,7 +499,8 @@
     emit();
   }
   function resume() {
-    suspended = false; userPaused = false;
+    suspended = false;
+    if (!wantPlay || userPaused) { emit(); return; }
     if (ready) { try { player.unMute(); } catch (e) { /* */ } }
     play();
   }
@@ -563,7 +565,7 @@
     $("musicSheet").hidden = false;
     placeVideo();
     const d = $("musicDisc"); d.classList.add("big"); d.setAttribute("aria-expanded", "true");
-    loadApi(); emit();
+    emit();
   }
   function closeSheet() {
     $("musicSheet").hidden = true;
@@ -576,7 +578,11 @@
     });
     $("musicPlay").addEventListener("click", toggle);
     $("musicNext").addEventListener("click", next);
-    $("musicDisc").addEventListener("click", () => ($("musicSheet").hidden ? openSheet() : closeSheet()));
+    $("musicDisc").addEventListener("click", () => {
+      if (!$("musicSheet").hidden) { closeSheet(); return; }
+      openSheet();
+      if (!wantPlay && !state.video) play();   // prekja e parë e vetë muzikës, jo e gjithë aplikacionit
+    });
     $("musicSheet").addEventListener("click", (e) => {
       const station = e.target.closest("button[data-lang]");
       if (station) { e.stopPropagation(); setMode(station.dataset.lang); return; }
@@ -597,17 +603,8 @@
         navigator.mediaSession.setActionHandler("previoustrack", () => { if (queue) prev(); else next(); });
       } catch (e) { /* */ }
     }
-    // API e YouTube (~1 MB) nuk bllokon nisjen: ngarkohet pasi kopertina ka zbritur te Kreu dhe shfletuesi është i lirë
-    // (prekja e parë e nis vetë muzikën, edhe më herët, përmes play() → loadApi())
-    {
-      let went = false, mo = null, tm = 0;
-      const go = () => { if (went) return; went = true; if (mo) mo.disconnect(); clearTimeout(tm); (window.requestIdleCallback || ((f) => setTimeout(f, 600)))(() => loadApi(), { timeout: 2500 }); };
-      const sp = document.getElementById("splash");
-      if (!sp || !sp.isConnected || !window.MutationObserver) go();
-      else { mo = new MutationObserver(() => { if (!sp.isConnected) go(); }); mo.observe(sp.parentNode || document.body, { childList: true }); tm = setTimeout(go, 7000); }
-    }
-    const first = () => { window.removeEventListener("pointerdown", first, true); if (!userPaused && !suspended) play(); };
-    window.addEventListener("pointerdown", first, true);
+    // Në nisje të zakonshme nuk ngarkohet YouTube; ruajmë vetëm vazhdimin e kërkuar para një rifreskimi OTA.
+    if (wantPlay && !userPaused && !suspended) loadApi();
     if (location.protocol === "file:") emit("Për muzikën hape me “Nis aplikacionin.bat”");
     else emit();
   }
