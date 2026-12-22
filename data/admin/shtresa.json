@@ -4,6 +4,44 @@
   "lajme": [
     {
       "data": "2026-12-22",
+      "nga": "2026-12-22T17:39:47.980Z",
+      "hid": false,
+      "id": "red-20261222-bartholomeu-shen-dhimitri-sarmashik",
+      "event_id": "20261218-bartholomeu-shen-dhimitri-sarmashik",
+      "titulli": "Patriarku Bartholomeu në kishën e Shën Dhimitrit: kujtesa e një udhe 53-vjeçare",
+      "teksti": "Në kishën e Shën Dhimitrit në Sarmaşık të Konstandinopojës, Patriarku Ekumenik Bartholomeu mori pjesë në Liturgjinë Hyjnore më 18 dhjetor, në kujtimin e dëshmorit Shën Sevastjan. Patriarkana publikoi më 21 dhjetor kronikën e kësaj shërbese dhe fjalën e mbajtur nga Patriarku.\n\nDita kishte edhe një domethënie personale: më 18 dhjetor 1973 Bartholomeu ishte zgjedhur Mitropolit i Filadelfias. Në fjalën e tij, 53 vjet më vonë, kujtoi me mirënjohje Patriarkun Dhimitër, prej të cilit kishte marrë dorëzimin episkopal, dhe atin e tij shpirtëror, Mitropolitin Meliton të Kalqedonës.\n\nDuke iu referuar Zbulesës së Joanit (3:8), Patriarku foli për derën e hapur që Krishti vendos përpara besimtarëve. Burimin e shenjtë historik të Shën Sevastjanit pranë kishës e lidhi me besimin, si burim që nuk shteron.\n\nNë shërbesë morën pjesë edhe mësues e nxënës të gjimnazit të 12-të të Larisës. Patriarku i nxiti të rinjtë ta ruajnë besimin dhe traditën kishtare, duke i kushtuar vëmendje njëkohësisht arsimimit të tyre. Ai theksoi se të rinjtë nuk përbëjnë vetëm të ardhmen e Kishës, por edhe të tashmen e saj.\n\n*Redaksia e Fjalës së Shenjtë*",
+      "burimi": "Patriarkana Ekumenike",
+      "urlBurimi": "https://ec-patr.org/21/12/10/26/o-oikoymenikos-patriarchis-ston-i-nao-2/",
+      "urlBurimiOrigjinal": "https://ec-patr.org/21/12/10/26/o-oikoymenikos-patriarchis-ston-i-nao-2/",
+      "foto": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f8/Sarma%C5%9F%C4%B1k_Aya_Dimitri_Rum_Ortodoks_Kilisesi_01.jpg/500px-Sarma%C5%9F%C4%B1k_Aya_Dimitri_Rum_Ortodoks_Kilisesi_01.jpg",
+      "fotoKredi": "Kisha e Shën Dhimitrit në Sarmaşık (19 maj 2023). Foto: Sadrettin / Wikimedia Commons (CC BY-SA 4.0).",
+      "fotoBurimi": "https://commons.wikimedia.org/wiki/File:Sarmaşık_Aya_Dimitri_Rum_Ortodoks_Kilisesi_01.jpg",
+      "fotoLicenca": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "fotot": [
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Sarma%C5%9F%C4%B1k_Aya_Dimitri_Rum_Ortodoks_Kilisesi_03.jpg/500px-Sarma%C5%9F%C4%B1k_Aya_Dimitri_Rum_Ortodoks_Kilisesi_03.jpg",
+        "https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Sarma%C5%9F%C4%B1k_Aya_Dimitri_Rum_Ortodoks_Kilisesi_04.jpg/500px-Sarma%C5%9F%C4%B1k_Aya_Dimitri_Rum_Ortodoks_Kilisesi_04.jpg"
+      ],
+      "fotoKredite": [
+        {
+          "file": "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cb/Sarma%C5%9F%C4%B1k_Aya_Dimitri_Rum_Ortodoks_Kilisesi_03.jpg/500px-Sarma%C5%9F%C4%B1k_Aya_Dimitri_Rum_Ortodoks_Kilisesi_03.jpg",
+          "title": "Kisha e Shën Dhimitrit në Sarmaşık (19 maj 2023)",
+          "author": "Sadrettin",
+          "source": "https://commons.wikimedia.org/wiki/File:Sarmaşık_Aya_Dimitri_Rum_Ortodoks_Kilisesi_03.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+        },
+        {
+          "file": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Sarma%C5%9F%C4%B1k_Aya_Dimitri_Rum_Ortodoks_Kilisesi_04.jpg/500px-Sarma%C5%9F%C4%B1k_Aya_Dimitri_Rum_Ortodoks_Kilisesi_04.jpg",
+          "title": "Kisha e Shën Dhimitrit në Sarmaşık (19 maj 2023)",
+          "author": "Sadrettin",
+          "source": "https://commons.wikimedia.org/wiki/File:Sarmaşık_Aya_Dimitri_Rum_Ortodoks_Kilisesi_04.jpg",
+          "license": "CC BY-SA 4.0",
+          "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+        }
+      ]
+    },
+    {
+      "data": "2026-12-22",
       "nga": "2026-12-22T17:37:30.269Z",
       "hid": false,
       "id": "red-20261222-fanar-simpoziumi-kanoneve",
