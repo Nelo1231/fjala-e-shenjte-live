@@ -171,6 +171,14 @@ def unnote(t):
     return t.replace("nga Zoti?.", "nga Zoti\".")
 
 
+def undouble(t):
+    """Leximi i shtypur dy herë radhazi (Hebr. 10:32-38): kopja e dytë, kur gjendet e gjitha te e para, hiqet (autori)."""
+    for m in re.finditer(r"[.!?»\"”]\s+(?=[\"“«]?[A-ZÇË])", t):
+        a, b = t[:m.end()].rstrip(), t[m.end():]
+        if len(b) >= 200 and norm(b).rstrip(" .\"") in norm(a): return a
+    return t
+
+
 def split_glued(sections):
     """Dy lexime që skanimi i ngjiti pas leximit të mëparshëm dalin më vete, në fund të pjesës (renditja e të tjerëve nuk ndryshon)."""
     done = 0
@@ -209,6 +217,12 @@ def main(write=True):
                 if n == "ungjilli" and (si, ii) == (6, 9): new = [unnote(" ".join(new))]
                 if len(" ".join(new)) < 120: it["v"] = new; continue   # vetëm shenjë («…»), jo lexim
                 text = " ".join(new); k = key(text)
+                one = undouble(text) if (n, si, ii) == ("apostulli", 6, 20) else text
+                if one != text:
+                    e = g.get(k)
+                    if e and len(e.get("r") or []) == 1: g[key(one)] = {"r": [[e["r"][0][0], len(one.split())]]}
+                    print("dyfish", n, f"{si}.{ii}", it["ref"], len(text), "→", len(one))
+                    text, new, k = one, [one], key(one)
                 els = [el_of(g, key(v)) for v in new]
                 if (n == "ungjilli" and f"{si}.{ii}" in full) or k not in g or not el_of(g, k):
                     spec = full.get(f"{si}.{ii}") if n == "ungjilli" else (None if all(els) else AP_FIX.get(f"{si}.{ii}") or ref_spec(it["ref"]))
