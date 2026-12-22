@@ -524,39 +524,41 @@
     const CODE_OK = /^(index\.html|sw\.js|manifest\.webmanifest|(js|css)\/[A-Za-z0-9._-]+\.(js|css)|img\/[A-Za-z0-9._-]+\.(svg|png|webp|jpg))$/;
     // kanali i kodit (vetëm Android, APK 4.1.2 e lart): vetëm kur content-version.json ka "code": true
     async function codeOta(remote, bundled) {
-      if (!android || !android.otaPut || ISPAGES) return;
-      let info = {}; try { info = JSON.parse(android.otaInfo()); } catch (e) { return; }
+      if (!android || !android.otaPut || ISPAGES) return true;
+      let info = {}; try { info = JSON.parse(android.otaInfo()); } catch (e) { return false; }
       if (!remote.code || !remote.codeFiles || typeof remote.app !== "string") {
         if (info.cur || (info.pending && info.pending !== "-")) android.otaClear();   // kanali i fikur: kodi i APK-së
-        return;
+        return true;
       }
-      if ((remote.minApk | 0) > (info.apk | 0)) return;                          // kodi i ri kërkon APK më të re
-      if (String(info.bad || "").includes("," + remote.app + ",")) return;      // ky version dështoi më parë
-      if (!bundled || !bundled.codeFiles) return;
-      if (bundled.app === remote.app) { if (info.cur || info.pending) android.otaClear(); return; }   // GitHub = APK: kthim te e brendshmja
-      if (info.pending === remote.app || (info.cur === remote.app && !info.trial)) return;
+      if ((remote.minApk | 0) > (info.apk | 0)) return true;                          // kodi i ri kërkon APK më të re
+      if (String(info.bad || "").includes("," + remote.app + ",")) return true;      // ky version dështoi më parë
+      if (!bundled || !bundled.codeFiles) return false;
+      if (bundled.app === remote.app) { if (info.cur || info.pending) android.otaClear(); return true; }   // GitHub = APK: kthim te e brendshmja
+      if (info.pending === remote.app || (info.cur === remote.app && !info.trial)) return true;
       const want = Object.keys(remote.codeFiles).filter((p) => CODE_OK.test(p) && bundled.codeFiles[p] !== remote.codeFiles[p]);
-      if (!want.length || want.length > 80) return;
+      if (!want.length || want.length > 80) return true;
       const got = [];
       for (const p of want) {
         const text = !/\.(png|webp|jpg)$/.test(p);
-        const r = await getJSON(`${baseUrl()}/${p}?v=${encodeURIComponent(remote.codeFiles[p])}`, 40000); if (!r) return;
+        const r = await getJSON(`${baseUrl()}/${p}?v=${encodeURIComponent(remote.codeFiles[p])}`, 40000); if (!r) return false;
         const ct = (r.headers.get("content-type") || "").toLowerCase();
-        if (!/\.html$/.test(p) && ct.startsWith("text/html")) return;
-        const buf = await r.arrayBuffer(); if (!buf.byteLength) return;
-        const hh = await sha12(buf, text); if (!hh || hh !== remote.codeFiles[p]) return;
+        if (!/\.html$/.test(p) && ct.startsWith("text/html")) return false;
+        const buf = await r.arrayBuffer(); if (!buf.byteLength) return false;
+        const hh = await sha12(buf, text); if (!hh || hh !== remote.codeFiles[p]) return false;
         if (text) {
           const t = new TextDecoder("utf-8").decode(buf);
-          if (/\.js$/.test(p)) { try { new Function(t); } catch (e) { if (!(e instanceof EvalError)) return; } }
-          else if (/\.css$/.test(p)) { if (t.trim().length < 20 || /^\s*</.test(t)) return; }
-          else if (p === "index.html") { if (!/<\/html>\s*$/i.test(t) || !t.includes("js/app.js")) return; }
-          else if (/\.svg$/.test(p)) { if (!t.includes("<svg")) return; }
+          if (/\.js$/.test(p)) { try { new Function(t); } catch (e) { if (!(e instanceof EvalError)) return false; } }
+          else if (/\.css$/.test(p)) { if (t.trim().length < 20 || /^\s*</.test(t)) return false; }
+          else if (p === "index.html") { if (!/<\/html>\s*$/i.test(t) || !t.includes("js/app.js")) return false; }
+          else if (/\.svg$/.test(p)) { if (!t.includes("<svg")) return false; }
         }
         got.push([p, buf]);
       }
-      if (!android.otaBegin()) return;
-      for (const [p, buf] of got) if (!android.otaPut(p, b64(buf))) return;
-      if (android.otaCommit(remote.app, JSON.stringify(got.map((x) => x[0])))) metaSet("codeNew", remote.app);
+      if (!android.otaBegin()) return false;
+      for (const [p, buf] of got) if (!android.otaPut(p, b64(buf))) return false;
+      if (!android.otaCommit(remote.app, JSON.stringify(got.map((x) => x[0])))) return false;
+      metaSet("codeNew", remote.app);
+      return true;
     }
     /* ---------- Në kohë reale, pa rihapje ----------
        Versioni web (Pages / localhost): faqja e hapur mban mend listën me të cilën nisi (webBase). Kur lista ndryshon,
@@ -642,7 +644,7 @@
       return pulsing || (pulsing = (async () => {
         if (document.hidden || navigator.onLine === false) return "skip";
         const s = await headStamp();
-        if (s && s === stamp) return "same";
+        if (s && s === stamp && Date.now() - lastFull < 5 * 60e3) return "same";
         if (!s && Date.now() - lastFull < 3 * 60e3) return "wait";   // pa shenjë HEAD: lista e plotë më së shumti çdo 3 min
         lastFull = Date.now();
         const r = await check(false, true);
@@ -689,6 +691,7 @@
         const remote = await remoteM(force || live); if (!remote) return done("fail");
         metaSet("at", Date.now());
         const bundled = await bundledM();
+        if (!bundled) { bundledP = null; return done("fail"); }
         datedRemote = { base: baseUrl(), at: Date.now(), promise: Promise.resolve(remote) };
         let got = 0, bad = 0;
         if (remote.rollback) got = await doRollback(remote, bundled);
@@ -707,9 +710,9 @@
           }
           if (!bad && remote.ver) metaSet("ver", remote.ver);
         }
-        await codeOta(remote, bundled);
+        const codeOK = await codeOta(remote, bundled);
         if (android && android.otaApplyNow && pendingCode()) codeWait = "android";
-        return done(bad ? "partial" : "ok", { ver: remote.ver, rb: remote.rollback, got, bad });
+        return done(bad || !codeOK ? "partial" : "ok", { ver: remote.ver, rb: remote.rollback, got, bad, codeRetry: !codeOK });
       } catch (e) { return done("fail"); }
     }
     // Paneli i autorit: dega e GitHub-it nga merren përditësimet (vetëm për prova; «main» = e zakonshmja)
@@ -741,20 +744,33 @@
         }
       }, 1500);
       // pulsi: pas hapjes, çdo ~60 s sa faqja shihet, menjëherë kur rikthehesh ose rikthehet interneti; i fshehur / pa rrjet: asgjë
-      let tm = 0, hidAt = 0;
+      let tm = 0, hidAt = 0, applyT = 0;
       const arm = (ms) => { clearTimeout(tm); tm = setTimeout(tick, ms); };
+      // Kodi i përgatitur s’pret më një klikim: provohet në çastin e parë të qetë.
+      const armApply = () => {
+        if (applyT || document.hidden || !codeWait) return;
+        applyT = setTimeout(() => {
+          applyT = 0;
+          if (document.hidden || !codeWait) return;
+          if (!running && Date.now() - (LJ.act || 0) >= 2000 && applyCode()) return;
+          armApply();
+        }, 3000);
+      };
       async function tick() {
         tm = 0;
         if (document.hidden) return;                 // rinis te «visibilitychange»
+        try { Promise.resolve(window.FSAdmin?.sync?.()).catch(() => {}); } catch (e) { /* */ }
         await pulse();
-        arm(every());
+        armApply();
+        if (!document.hidden) arm(every());
       }
       arm(6000);
       document.addEventListener("visibilitychange", () => {
-        if (document.hidden) { hidAt = Date.now(); clearTimeout(tm); tm = 0; return; }
+        if (document.hidden) { hidAt = Date.now(); clearTimeout(tm); clearTimeout(applyT); tm = applyT = 0; return; }
         const away = hidAt ? Date.now() - hidAt : 0; hidAt = 0;
         // kodi i ri pret: kthimi në aplikacion (pas ≥2 s) është çasti i rifreskimit të padukshëm, kur lexuesi s'është në mes të faqes
         if (codeWait && away >= 2000 && (away >= 5 * 60e3 || calm(true)) && applyCode()) return;
+        armApply();
         arm(800);
       });
       addEventListener("online", () => { if (!document.hidden) arm(500); });

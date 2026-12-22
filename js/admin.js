@@ -232,7 +232,7 @@
   const apply = (name, src) => { try { return applyTo(cur(), name, src); } catch (e) { console.warn("[admin]", e); return src; } };
 
   /* ---------- Leximi i shtresës për të gjithë: pa cache kur ka rrjet; kopja e fundit për offline ---------- */
-  let syncAt = 0;
+  let syncAt = 0, syncPending = null;
   async function fetchPub() {
     const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
     try {
@@ -241,29 +241,34 @@
       return r.ok ? fix(await r.json()) : null;
     } catch (e) { return null; } finally { clearTimeout(tm); }
   }
-  async function sync(force) {
-    if (!force && Date.now() - syncAt < 120e3) return;
-    syncAt = Date.now();
-    const j = await fetchPub();
-    // GitHub Pages vonohet rreth një minutë pas publikimit: kopja më e re fiton
-    if (!j || (pub.updated && (!j.updated || j.updated < pub.updated))) return;
-    setPub(j);
+  function sync(force) {
+    if (syncPending) return syncPending;
+    if (!force && (document.hidden || navigator.onLine === false || Date.now() - syncAt < 60e3)) return Promise.resolve();
+    syncPending = (async () => {
+      const j = await fetchPub();
+      // GitHub Pages vonohet rreth një minutë pas publikimit: kopja më e re fiton.
+      if (!j || (pub.updated && (!j.updated || j.updated < pub.updated))) return;
+      syncAt = Date.now();
+      setPub(j);
+    })().finally(() => { syncPending = null; });
+    return syncPending;
   }
   function setPub(j) {
     const before = pub;
     if (JSON.stringify(j) === JSON.stringify(before)) return;
     pub = j; ls(K_PUB, j); memo = null;
     const names = Object.keys(DS).filter((n) => JSON.stringify((before.ds || {})[n] || null) !== JSON.stringify((j.ds || {})[n] || null));
-    refreshApp(names);
+    refreshApp(names, true);
+    if (JSON.stringify(before.lajme || []) !== JSON.stringify(j.lajme || [])) window.dispatchEvent(new CustomEvent("fs-live", { detail: { name: "lajme_bota" } }));
     if (JSON.stringify(before.ikona || null) !== JSON.stringify(j.ikona || null)) window.dispatchEvent(new Event("fs-ikonat"));
   }
   // pas çdo ndryshimi: të dhënat e prekura rilexohen; faqja që shihet rivizatohet vetëm po varet prej tyre
   const VIEWS = { kinema: ["kinema"], lajme_bota: ["lajme", "gazeta", "kisha"], vatikan: ["vatikani", "gazeta"], shkolla: ["shkolla", "kisha"], transmetimet: ["transmetime"], reels: [] };
-  function refreshApp(names) {
+  function refreshApp(names, preserveReader) {
     const h = H(); if (!h) return;
     try { h.reset(names || []); } catch (e) { /* */ }
     const v = location.hash.replace(/^#\/?/, "").split("/")[0];
-    if (/^autori-admin/.test(v)) return;
+    if (/^autori-admin/.test(v) || (preserveReader && v === "lajmi")) return;
     if ((names || []).some((n) => (VIEWS[n] || []).includes(v)) || v === "lajmi") h.route(); else after();
   }
 
