@@ -5690,7 +5690,7 @@ function pickPhoto(it) {
     const openedAt = location.hash;
     const b = id === "preview" ? auPreview : await auBook(id);
     if (location.hash !== openedAt) return;
-    const back = id === "preview" ? "#/autori-permbajtja" : auBack((b && b.fusha) || (meta0 && meta0.fusha));
+    const back = id === "preview" ? "#/autori-permbajtja" : (meta0 && gjOk(meta0) ? gjHome(meta0.of) : auBack((b && b.fusha) || (meta0 && meta0.fusha)) === "#/veprat" && ((meta0 && meta0.lloji) || (b && b.lloji) || "liber") === "liber" ? "#/veprat/libri/" + view : auBack((b && b.fusha) || (meta0 && meta0.fusha)));
     if (!b) {
       listPane.innerHTML = `<header class="page-head"><a class="back-btn" href="${back}" aria-label="Kthehu">${icon("back")}</a><h1>${esc((meta0 && meta0.title) || "Libri")}</h1></header>
         <div class="empty">${icon("book")}<h3>${navigator.onLine ? "Po vjen" : "Pa internet"}</h3><p>${navigator.onLine ? "Libri sapo u publikua: hapet pas rreth një minute." : "Libri hapet me internet herën e parë; pastaj lexohet edhe pa internet."}</p></div>`;
@@ -5724,7 +5724,7 @@ function pickPhoto(it) {
   // --- seksionet «Libra / Materiale / Njoftime» te faqet kryesore ---
   function auHubSection(f) {
     $$(".au-from", listPane).forEach((x) => x.remove());
-    const L = auItems().filter((a) => a.fusha === f).sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
+    const L = auItems().filter((a) => a.fusha === f && !a.of).sort((a, b) => String(b.at || "").localeCompare(String(a.at || "")));
     if (!L.length || !listPane.textContent.trim()) { if (f === "veprat") vpRefresh(); return; }
     const sec = document.createElement("section");
     sec.className = "au-from";
@@ -6015,6 +6015,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       <form class="au-card glass pga-form" id="aucF">
         <label>Ku del<select id="aucFu">${AU_FUSHA.map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join("")}</select></label>
         <label>Lloji<select id="aucLl">${AU_LLOJI.map(([k, , t1]) => `<option value="${k}">${esc(t1)}</option>`).join("")}</select></label>
+        ${gjFields}
         <label>Skedari (.docx ose .txt)<input type="file" id="aucFile" accept=".docx,.txt,.md,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain"></label>
         <details class="auc-paste"><summary>ose ngjit tekstin këtu</summary><textarea id="aucTx" rows="7" placeholder="# Kapitulli i parë&#10;Paragrafi…&#10;&#10;# Kapitulli i dytë&#10;…"></textarea></details>
         <label>Titulli<input id="aucTi" maxlength="120"></label>
@@ -6025,7 +6026,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
           <button class="btn primary" type="submit" disabled>${icon("send")}<span>Publiko</span></button></div>
       </form>
       <h2 class="hub-h">Të publikuarat</h2>
-      ${items.length ? `<ul class="rr-list auc-list">${items.map((a) => `<li class="glass"><span class="rr-dot au-dot"></span><span><b>${esc(a.title)}</b><small>${esc(auFName(a.fusha))} · ${a.n || 1} kapituj · ${esc(when(a.at))}</small></span>
+      ${items.length ? `<ul class="rr-list auc-list">${items.map((a) => `<li class="glass"><span class="rr-dot au-dot"></span><span><b>${esc(a.title)}</b><small>${esc(gjOk(a) ? GJ[a.gj] + " · përkthim" : auFName(a.fusha))} · ${a.n || 1} kapituj · ${esc(when(a.at))}</small></span>
           <a class="icon-btn small" href="#/au-${a.id}" aria-label="Shiko">${icon("book")}</a>${tok ? `<button class="icon-btn small" type="button" data-aucdel="${a.id}" aria-label="Fshi">${icon("close")}</button>` : ""}</li>`).join("")}</ul>` : `<p class="muted">Ende asnjë libër ose material.</p>`}
       <h2 class="hub-h">Redakto kudo</h2>
       <section class="au-card glass"><p>Fshih artikuj, foto e ikona, ndrysho ose shto tekste <b>në çdo faqe</b> (edhe te Shërbesat e ditës): ndize, shko te faqja dhe mbaj gishtin mbi atë që do të ndryshosh.</p>
@@ -6033,7 +6034,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       ${nd.length ? `<ul class="rr-list auc-list">${nd.map((a) => `<li class="glass"><span class="rr-dot au-dot"></span><span><b>${esc(opN[a.op] || a.op)}${a.r === "*" ? " · kudo" : ""}</b><small>${esc(a.s || "")}${a.x ? " → " + esc(shortText(a.x, 60)) : ""}</small><small>${a.r === "*" ? "" : `<a href="#/${esc(a.r)}">#/${esc(a.r)}</a> · `}${esc(when(a.at))}</small></span>
           ${tok ? `<button class="icon-btn small" type="button" data-audel="${esc(a.id)}" aria-label="Rikthe">${icon("refresh")}</button>` : ""}</li>`).join("")}</ul>` : ""}`;
     const F = $("#aucF"), st = $(".auc-stat", F), pv = $("#aucPv"), sb = $("button[type=submit]", F), ti = $("#aucTi");
-    { const want = auRoute().split("/")[1], fu = $("#aucFu"); if (want && AU_FUSHA.some((x) => x[0] === want)) fu.value = want; }   // #/autori-permbajtja/veprat → «Ku del» i zgjedhur
+    { const want = auRoute().split("/")[1], fu = $("#aucFu"); if (want && AU_FUSHA.some((x) => x[0] === want)) fu.value = want; gjFieldsWire(F, false); }   // #/autori-permbajtja/veprat → «Ku del» i zgjedhur
     const show = (doc, err) => {
       auDoc = doc || null;
       st.hidden = !doc && !err;
@@ -6062,6 +6063,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       const b = { title, fusha: $("#aucFu").value, lloji: $("#aucLl").value, sections };
       const au = $("#aucAu").value.trim(), de = $("#aucDe").value.trim();
       if (au) b.author = au; if (de) b.desc = de;
+      const gj = gjRead(F); if (gj) Object.assign(b, gj, { fusha: "veprat", lloji: "liber" });
       return b;
     };
     pv.onclick = () => { if (!auDoc) return; auPreview = book(); delete data["au-preview"]; location.hash = "#/au-preview"; };
@@ -6071,13 +6073,14 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       if (busy || !auDoc || !pgaTok()) return;
       const b = book();
       if (!b.title) { toast("Shkruaj titullin"); ti.focus(); return; }
+      if (b.gj && !b.of) { toast("Zgjidh librin të cilit i përket përkthimi"); return; }
       busy = true; sb.disabled = true; toast("Po publikoj…");
       try {
         const id = Date.now().toString(36);
         b.at = new Date().toISOString();
         await ghPut(`${AU_DIR}${id}.json`, JSON.stringify(b), `Autori: ${b.title}`, null);
         const n = b.sections.reduce((x, S) => x + S.items.length, 0);
-        const ent = Object.assign({ id, fusha: b.fusha, lloji: b.lloji, title: b.title, at: b.at, n }, b.author ? { author: b.author } : {}, b.desc ? { desc: b.desc } : {});
+        const ent = Object.assign({ id, fusha: b.fusha, lloji: b.lloji, title: b.title, at: b.at, n }, b.author ? { author: b.author } : {}, b.desc ? { desc: b.desc } : {}, b.gj ? { gj: b.gj, of: b.of } : {});
         auSetIdx(await ghJson(AU_IDX, (L) => L.filter((x) => x.id !== id).concat([ent]), `Autori: shto «${b.title}»`));
         data["au-" + id] = b; try { const t = JSON.stringify(b); if (t.length < 1.5e6) localStorage.setItem("fsa.b." + id, t); } catch (err) { /* */ }
         haptic([15, 30, 15]); toast(`U publikua ✓ · del te «${auFName(b.fusha)}» pas ~1 minute`);
@@ -13972,22 +13975,13 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   // librat e Nolit që Kisha i ka edhe të shtypur rishtas: rrinë vetëm te Biblioteka e Nolit (teksti + skanimi origjinal), jo dy herë
   const NOLI_KO = { kr1947: "Kremtorja mujore", tp1952: "Triodi, Java e Madhe dhe Pashka", lu1914: "Përkthime liturgjike të Fan S. Nolit" };
   const isNoliSec = (sc) => Object.values(NOLI_KO).includes(sc && sc.title);
-  const fbLibHtml = (S) => `<div class="fb-lib"><div data-fluid-preserve="covers" data-fluid-stack class="fb-grid fb-vols">${S.map((sc, a) => isNoliSec(sc) ? "" : `<button type="button" class="fb-vol" data-s="${a}" aria-expanded="false" style="--fb:${FB_TONE[a % FB_TONE.length]}">
-            <span class="fb-cover"><i>☦</i><b>${esc(fbVol(sc))}</b><small>${sc.items.length} libra</small></span></button>`).join("")}
+  const fbLibHtml = (S) => `<div class="fb-lib"><div data-fluid-preserve="covers" data-fluid-stack class="fb-grid fb-vols">${S.map((sc, a) => isNoliSec(sc) ? "" : `<a class="fb-vol fb-vol-link" href="#/sherbesat/libri/${a}" style="--fb:${FB_TONE[a % FB_TONE.length]}">
+            <span class="fb-cover"><i>☦</i><b>${esc(fbVol(sc))}</b><small>${sc.items.length} pjesë</small></span></a>`).join("")}
       <a class="fb-vol fb-vol-link" href="#/zbritesoret" style="--fb:${FB_TONE[S.length % FB_TONE.length]}"><span class="fb-cover"><i>☦</i><b>Zbritësoret</b><small>9 pjesë</small></span></a>
       <a class="fb-vol fb-vol-link" href="#/liturgjia" style="--fb:${FB_TONE[(S.length + 1) % FB_TONE.length]}"><span class="fb-cover"><i>☦</i><b>Liturgjia Hyjnore</b><small>8 pjesë</small></span></a></div>
     ${S.map((sc, a) => isNoliSec(sc) ? "" : `<section class="fb-sec" data-s="${a}" hidden><h2 class="hub-h">${esc(fbVol(sc))}</h2>
           <div class="fb-grid">${sc.items.map((b, k) => `<a class="fb-book" href="#/sherbesat/libri/${a}/${k}" data-q="${esc(nrm(b.t + " " + sc.title + " " + fbVol(sc)))}" style="--fb:${FB_TONE[a % FB_TONE.length]}">
             <span class="fb-cover"><i>☦</i><b>${esc(b.t)}</b></span></a>`).join("")}</div></section>`).join("")}</div>`;
-  // hap/mbyll një libër (vetëm një i hapur); pa kërkim shfaqet vetëm seksioni i librit të hapur
-  let fbOpen = -1;
-  const fbShow = (root, s, scroll) => {
-    fbOpen = s;
-    $$(".fb-vol", root).forEach((v) => v.setAttribute("aria-expanded", String(+v.dataset.s === s)));
-    $$(".fb-sec", root).forEach((x) => { x.hidden = +x.dataset.s !== s; });
-    const sec = s >= 0 && $(`.fb-sec[data-s="${s}"]`, root);
-    if (scroll && sec) sec.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
-  };
   async function viewFlipLibrary(si, ii) {
     if (si != null) { navReplace(`#/sherbesat/libri/${si}/${ii}`); return; }
     const F = await load("flipbooks");
@@ -14052,6 +14046,11 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     }
     return "";
   }
+  const NOLI_TONE = { para: "#7a1f1f", dyta: "#1f3b6b", anglisht: "#24533a", muzike: "#4a2a63" };
+  const noliSym = (b) => pcSvg(b.g === "muzike" ? "peacock" : b.g === "anglisht" ? "ship" : "chirho", "noli-ic");
+  // pjesët e të njëjtit libër që Kisha i ka të shtypura rishtas
+  const noliKoList = (fb, b) => { const si = fb && NOLI_KO[b.id] && b.id !== "lu1914" ? fb.sections.findIndex((x) => x.title === NOLI_KO[b.id]) : -1;
+    return si < 0 ? [] : fb.sections[si].items.map((x, k) => [`#/noli/ko/${si}/${k}`, x.t]); };
   async function viewNoli(bid, pi, pk) {
     const N = data.noli || await load("noli");
     const B = (N && N.books) || [];
@@ -14061,47 +14060,44 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       let fb = null; try { fb = data.flipbooks || await load("flipbooks"); } catch (e) { /* */ }
       const si = fb ? fb.sections.findIndex((s) => /Nolit/.test(s.title)) : -1;
       const nParts = B.reduce((a, b) => a + noliFiles(b).length, 0);
-      const card = (b) => { const fs = noliFiles(b);
-        return `<details class="noli-b" data-q="${esc(nrm([b.t, b.sub, b.y, ...fs.map((p) => p.t)].join(" ")))}"><summary><span class="noli-spine g-${b.g}"><b>${b.y}</b>${pcSvg(b.g === "muzike" ? "peacock" : b.g === "anglisht" ? "ship" : "chirho", "noli-ic")}</span>
-          <span class="noli-bt"><b>${esc(b.t)}</b><small>${esc(b.sub)}</small><em>${fs.length > 1 ? fs.length + " pjesë" : "Libri i plotë"}${b.lang === "en" ? " · anglisht" : b.lang === "sq-en" ? " · shqip e anglisht" : ""}</em></span></summary>
-          ${(() => { const si = fb && NOLI_KO[b.id] && b.id !== "lu1914" ? fb.sections.findIndex((x) => x.title === NOLI_KO[b.id]) : -1;
-            return si < 0 ? "" : `<p class="noli-sh">Teksti i shtypur</p><ol class="noli-parts noli-ko">${fb.sections[si].items.map((x, k) => `<li data-q="${esc(nrm(x.t))}"><a href="#/noli/ko/${si}/${k}"><i>${k + 1}</i><span>${esc(x.t)}</span></a></li>`).join("")}</ol><p class="noli-sh">Skanimi origjinal · ${b.y}</p>`; })()}
-          <ol class="noli-parts">${fs.map((p, k) => { const ko = noliKoash(fb, p.k);
-            return `<li data-q="${esc(nrm(p.t))}"><a href="${ko || `#/noli/${b.id}/${k}`}"${ko ? ' class="ko"' : ""}><i>${k + 1}</i><span>${esc(p.t)}</span>${ko ? `<small>teksti i shtypur</small>` : ""}</a></li>`; }).join("")}</ol></details>`; };
+      const card = (b) => { const fs = noliFiles(b), ko = noliKoList(fb, b);
+        return `<a class="vp-bk noli-k" href="#/noli/${b.id}" data-q="${esc(nrm([b.t, b.sub, b.y, ...fs.map((p) => p.t), ...ko.map((x) => x[1])].join(" ")))}">${bookCover(b.t, b.y, noliSym(b), NOLI_TONE[b.g] || NOLI_TONE.para)}<b>${esc(b.t)}</b><small>${fs.length > 1 ? fs.length + " pjesë" : "Libri i plotë"}${b.lang === "en" ? " · anglisht" : b.lang === "sq-en" ? " · shqip e anglisht" : ""}</small></a>`; };
       listPane.innerHTML = `<header class="page-head"><a class="back-btn" href="#/sherbesat" aria-label="Kthehu">${icon("back")}</a><h1>Biblioteka e Nolit</h1></header>
         <div class="noli-hub">
           <section class="noli-hero">${pcSvg("chirho", "noli-sym")}<p class="eyebrow">Imzot Fan S. Noli · 1882–1965</p><h2>Botimet liturgjike</h2>
             <p>${B.length} libra · ${nParts} pjesë · Boston, 1908–1959</p>
             <div class="kal-acts">${si >= 0 ? `<a class="btn" href="#/noli/ko/${si}/0">${icon("lyre")}<span>Tingujt sipas Nolit</span></a>` : ""}<a class="btn" href="#/mujoret">${icon("book")}<span>Mujoret nga Kremtorja</span></a></div></section>
           <form class="fb-find" onsubmit="return false"><input type="search" placeholder="Kërko një libër ose shërbesë…" aria-label="Kërko te librat e Nolit"></form>
-          ${((N && N.groups) || []).map((g) => { const L = B.filter((b) => b.g === g.id); return L.length ? `<section class="noli-g"><h2 class="section-title lib-h">${esc(g.t)}</h2><p class="noli-gs">${esc(g.s)}</p>${L.map(card).join("")}</section>` : ""; }).join("")}
+          ${((N && N.groups) || []).map((g) => { const L = B.filter((b) => b.g === g.id); return L.length ? `<section class="noli-g"><h2 class="section-title lib-h">${esc(g.t)}</h2><p class="noli-gs">${esc(g.s)}</p><div class="vp-shelf">${L.map(card).join("")}</div></section>` : ""; }).join("")}
           <p class="art-src art-cite">${icon("book")}<span>${esc((N && N.cite) || "")}</span></p></div>`;
       const inp = $(".fb-find input", listPane);
       inp.addEventListener("input", () => {
         const q = nrm(inp.value.trim());
-        $$(".noli-b", listPane).forEach((d) => { const hit = !q || d.dataset.q.includes(q); d.hidden = !hit; if (q && hit) d.open = true;
-          const all = !q || nrm(d.querySelector(".noli-bt b").textContent).includes(q);
-          $$(".noli-parts li", d).forEach((li) => { li.hidden = !all && !li.dataset.q.includes(q); }); });
-        $$(".noli-g", listPane).forEach((g) => { g.hidden = !$$(".noli-b", g).some((d) => !d.hidden); });
+        $$(".noli-k", listPane).forEach((d) => { d.hidden = !!q && !d.dataset.q.includes(q); });
+        $$(".noli-g", listPane).forEach((g) => { g.hidden = !$$(".noli-k", g).some((d) => !d.hidden); });
       });
       enter(listPane);
     }
     if (bid === "ko") {
       const S = ((data.flipbooks || await load("flipbooks").catch(() => null)) || { sections: [] }).sections, sec = S[+pi], it = sec && sec.items[+pk || 0];
       const here = `#/noli/ko/${pi}/${+pk || 0}`;
-      $$(".noli-parts a", listPane).forEach((a) => a.classList.toggle("on", a.getAttribute("href") === here));
-      const own = $$(".noli-b", listPane).find((x) => x.querySelector(`a[href="${here}"]`)); if (own) own.open = true;
       if (!it) { mainPane.innerHTML = emptyMain(); setMode("list"); return; }
       const bk = (N.books || []).find((b) => NOLI_KO[b.id] === sec.title);
-      mainPane.innerHTML = `<header class="page-head art-head"><a class="back-btn art-back" href="#/noli" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${esc(it.t)}<small class="noli-sub">${esc(bk ? bk.t : fbVol(sec))}</small></h2></header>
+      mainPane.innerHTML = `<header class="page-head art-head"><a class="back-btn art-back" href="#/noli${bk ? "/" + bk.id : ""}" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${esc(it.t)}<small class="noli-sub">${esc(bk ? bk.t : fbVol(sec))}</small></h2></header>
         <div class="fb-host"></div><p class="art-src art-cite">${icon("globe")}<span>Burimi: ${esc(KOASH_CITE)}</span></p>`;
       mainPane.classList.add("art-open"); enter(mainPane); setMode("read"); mainPane.scrollTop = 0;
       await openBook($(".fb-host", mainPane), it.pdf, `${pi}-${+pk || 0}`, it.t, () => location.hash.startsWith(here));
       return;
     }
-    $$(".noli-parts a", listPane).forEach((a) => a.classList.toggle("on", a.getAttribute("href") === `#/noli/${bid}/${i}`));
     if (!book || !files.length) { mainPane.innerHTML = emptyMain(); setMode("list"); return; }
-    const open = $$(".noli-b", listPane).find((x) => x.querySelector(`a[href^="#/noli/${bid}/"]`)); if (open) open.open = true;
+    if (pi == null || pi === "") {
+      let fb = null; try { fb = data.flipbooks || await load("flipbooks"); } catch (e) { /* */ }
+      const ko = noliKoList(fb, book), own = files.map((q, k) => [noliKoash(fb, q.k) || `#/noli/${bid}/${k}`, q.t, String(k + 1)]);
+      bookPage({ id: "noli-" + bid, again: () => viewNoli(bid), back: "#/noli", who: "Imzot Fan S. Noli", title: book.t, sub: `${book.sub} · ${book.y}`, face: bookSeal(noliSym(book), NOLI_TONE[book.g] || NOLI_TONE.para),
+        acts: `<a class="btn primary" href="${own[0][0]}">${icon("book")}<span>Hap si libër</span></a>`,
+        lists: files.length > 1 || ko.length ? [...(ko.length ? [["Teksti i shtypur", ko.map((x, k) => [...x, String(k + 1)])]] : []), [ko.length ? `Skanimi origjinal · ${book.y}` : "Përmbajtja", own]] : [] });
+      return;
+    }
     const p = files[i];
     if (p.k) { const ko = noliKoash(data.flipbooks, p.k); if (ko) { navReplace(ko); return; } }
     const nav = (k, lbl) => files[k] && !files[k].k ? `<a class="btn" href="#/noli/${bid}/${k}">${lbl}</a>` : "";
@@ -14109,7 +14105,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     let TX = null; try { TX = data.noli_tekst || await load("noli_tekst"); } catch (e) { /* ende pa tekste */ }
     const tx = TX && TX.parts && TX.parts[`${bid}/${i}`];
     const mode = tx && store.get("noli.mode", "tekst") === "tekst" ? "tekst" : "skan";
-    mainPane.innerHTML = `<header class="page-head art-head"><a class="back-btn art-back" href="#/noli" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${esc(files.length > 1 ? p.t : book.t)}<small class="noli-sub">${esc(book.t)} · ${book.y}</small></h2></header>
+    mainPane.innerHTML = `<header class="page-head art-head"><a class="back-btn art-back" href="#/noli/${bid}" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${esc(files.length > 1 ? p.t : book.t)}<small class="noli-sub">${esc(book.t)} · ${book.y}</small></h2></header>
       ${tx ? `<div class="seg noli-seg" role="radiogroup" aria-label="Pamja"><button type="button" role="radio" data-nm="tekst" aria-checked="${mode === "tekst"}">${icon("book")} Teksti</button><button type="button" role="radio" data-nm="skan" aria-checked="${mode === "skan"}">${icon("image")} Skanimi</button></div>
         <article class="mj-read noli-tx verses" lang="sq"${mode === "tekst" ? "" : " hidden"}>${mjBlocks(tx.b)}${tx.note ? `<p class="mj-cite">${esc(tx.note)}</p>` : ""}</article>` : ""}
       <div class="fb-host"${mode === "tekst" ? " hidden" : ""}></div>
@@ -20227,13 +20223,77 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   }
   // ---------- Veprat e Etërve: librat tanë (Shën Maksim Pohuesi…); autori shton të tjera nga paneli ----------
   // [autori, nëntitulli, [[lidhja, titulli]]] ose, për librat me mësime, [autori, nëntitulli, null, skedari] (lista vjen nga libri)
+  // ---------- Librat në disa gjuhë: autori shton librin greqisht ose anglisht (Word/tekst ose PDF) dhe e lidh me librin shqip ----------
+  // Te lista e tekstit dhe e PDF-ve: gj = "el" | "en", of = libri (au-…, dorotheu, maksim-… / maksim, noli-…, lit-…)
+  const GJ = { sq: "Shqip", el: "Ελληνικά", en: "English" };
+  const gjOk = (x) => !!x.of && (x.gj === "el" || x.gj === "en");
+  const gjTexts = (keys) => auItems().filter((a) => gjOk(a) && keys.includes(a.of));
+  const gjPdfs = (id) => vpdfItems().filter((x) => gjOk(x) && x.of === id);
+  const gjWork = (k) => String(k).split("/")[0];
+  const gjHome = (of) => (of.startsWith("noli-") ? "#/noli/" + of.slice(5) : of.startsWith("lit-") ? "#/sherbesat/libri/" + of.slice(4) : "#/veprat/libri/" + vpBookId(of));
+  const gjSeg = (langs, cur) => (langs.length < 2 ? "" : `<div class="seg gj-seg" role="radiogroup" aria-label="Gjuha">${langs.map((g) => `<button type="button" role="radio" data-gj="${g}" aria-checked="${g === cur}"${g === "par" ? ' title="Origjinali majtas, shqip djathtas"' : ""}>${g === "par" ? "Paralel" : GJ[g]}</button>`).join("")}</div>`);
+  function gjWire(root, id, again) {
+    $$(".gj-seg [data-gj]", root).forEach((x) => x.addEventListener("click", () => {
+      const g = x.dataset.gj; haptic(8);
+      store.set("vp.gj." + id, g); if (g === "el" || g === "en") store.set("vp.gj2." + id, g);
+      again();
+    }));
+  }
+  // përkthimet e një vepre për lexuesin: gjuhët që ka, ajo e zgjedhur dhe teksti i saj
+  async function gjReader(key) {
+    const L = gjTexts([key]), id = vpBookId(key);
+    if (!L.length) return null;
+    const by = {}; L.forEach((a) => { by[a.gj] = a; });
+    const have = ["el", "en"].filter((g) => by[g]), langs = ["sq", ...have, "par"];
+    let mode = store.get("vp.gj." + id, "sq"); if (!langs.includes(mode)) mode = "sq";
+    let g2 = mode === "par" ? store.get("vp.gj2." + id, have[0]) : mode; if (mode === "par" && !by[g2]) g2 = have[0];
+    let book = null;
+    if (mode !== "sq") { book = await auBook(by[g2].id); if (book) book = auPatAdapt(book); else { mode = "sq"; toast(navigator.onLine ? "Përkthimi sapo u publikua: hapet pas rreth një minute" : "Përkthimi hapet herën e parë me internet"); } }
+    return { langs, mode, gj: g2, book, id };
+  }
+  // numri i kapitullit nga titulli («3 · …», «III. …», «§ 12», «Kreu 5»); pa numër përputhet sipas radhës
+  function gjNum(t) {
+    const s = String(t || "").trim(), d = /^(?:[^\d\s]+\s+|§\s*)?(\d{1,3})\b/.exec(s); if (d) return +d[1];
+    const r = /^(?:[^\s]+\s+)?([IVXLC]+)(?:\.|\s|$)/.exec(s); if (!r) return 0;
+    const V = { I: 1, V: 5, X: 10, L: 50, C: 100 }; let n = 0;
+    [...r[1]].forEach((c, i, A) => { n += V[c] < (V[A[i + 1]] || 0) ? -V[c] : V[c]; }); return n;
+  }
+  function gjPairs(a, z) {
+    const same = a.sections.length === z.sections.length, flat = z.sections.flatMap((s) => s.items), used = new Set(); let at = 0;
+    const of = a.sections.map((s, i) => { const P = same ? z.sections[i].items : flat, base = same ? 0 : at; at += s.items.length;
+      return s.items.map((it, k) => { const n = gjNum(it.title); let m = n && P.find((x) => !used.has(x) && gjNum(x.title) === n);
+        if (!m) { const c = P[base + k]; if (c && !used.has(c) && !(n && gjNum(c.title))) m = c; }
+        if (m) used.add(m); return m || null; }); });
+    return { of, rest: flat.filter((x) => !used.has(x)) };
+  }
+  const gjBooks = async (pdf) => {
+    const N = await load("noli").catch(() => null), F = await load("flipbooks").catch(() => null), out = [];
+    if (pdf) out.push(["maksim", "Shën Maksimi · Katër vepra"]);
+    else VEPRAT[0][2].forEach(([k, t]) => out.push([k, "Shën Maksimi · " + t]));
+    out.push(["dorotheu", "Ava Dorotheu · Mësime shpirtërore"]);
+    auItems().filter((a) => a.fusha === "veprat" && (a.lloji || "liber") === "liber" && !a.of).forEach((a) => out.push(["au-" + a.id, (a.author ? a.author + " · " : "") + a.title]));
+    ((N && N.books) || []).forEach((x) => out.push(["noli-" + x.id, `Noli · ${x.t} (${x.y})`]));
+    ((F && F.sections) || []).forEach((s, k) => { if (!isNoliSec(s)) out.push(["lit-" + k, "Librat liturgjikë · " + fbVol(s)]); });
+    return out;
+  };
+  const gjFields = `<label class="gj-f"><span>Gjuha</span><select data-gjf="gj"><option value="sq">Shqip</option><option value="el">Greqisht</option><option value="en">Anglisht</option></select></label>
+          <label class="gj-f" data-gjof hidden><span>Përkthim i librit</span><select data-gjf="of"><option value="">Zgjidh librin…</option></select></label>`;
+  let gjWant = null;   // [libri, gjuha] i zgjedhur te faqja e librit («Shto greqisht»)
+  function gjFieldsWire(form, pdf) {
+    const g = $("[data-gjf=gj]", form), o = $("[data-gjf=of]", form); if (!g || !o) return;
+    const vis = () => { $("[data-gjof]", form).hidden = g.value === "sq"; };
+    g.addEventListener("change", vis);
+    gjBooks(pdf).then((L) => { o.insertAdjacentHTML("beforeend", L.map(([v, t]) => `<option value="${escO(v)}">${esc(t)}</option>`).join(""));
+      if (gjWant) { g.value = gjWant[1]; o.value = gjWant[0]; if (pdf && gjWant[0].startsWith("maksim")) o.value = "maksim"; gjWant = null; vis(); } });
+  }
+  const gjRead = (form) => { const gj = $("[data-gjf=gj]", form).value, of = $("[data-gjf=of]", form).value; return gj === "sq" ? null : { gj, of }; };
   const VEPRAT = [["Shën Maksim Pohuesi", "Katër vepra", [["maksim-mistagogjia", "Mistagogjia"], ["maksim-dashuria", "Kapituj mbi dashurinë"], ["maksim-fjala-asketike", "Fjala asketike"], ["maksim-teologjia", "Kapituj mbi teologjinë"]]],
     ["Ava Dorotheu i Gazës", "Shtatëmbëdhjetë mësime", null, "dorotheu"]];
   // librat e autorit (fusha «veprat», lloji libër) futen te grupet: sipas emrit të autorit, si Shën Maksimi (2 libra të një autori = një grup)
   let vpBase = null;
   function vpMergeRows(base) {
     const rows = base.map(([w, s, l, own]) => [w, s, l.slice(), own]), by = new Map(rows.map((r) => [nrm(r[0]), r]));
-    auItems().filter((a) => a.fusha === "veprat" && (a.lloji || "liber") === "liber" && a.title)
+    auItems().filter((a) => a.fusha === "veprat" && (a.lloji || "liber") === "liber" && a.title && !a.of)
       .sort((a, b) => String(a.at || "").localeCompare(String(b.at || "")) || a.id.localeCompare(b.id))
       .forEach((a) => {
         const who = String(a.author || a.title).trim(), k = nrm(who);
@@ -20275,7 +20335,45 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       im.src = "data:image/webp;base64," + c;
     }));
   }
-  const vpClassicHtml = (rows) => `<div class="vp-shelf">${vpBooks(rows).map((x) => `<a class="vp-bk" href="#/veprat/libri/${escO(x.id)}" data-vp-q="${escO(nrm([x.who, x.title, ...x.parts.map(([, t]) => t)].join(" ")))}">${vpCover(x)}<b>${esc(x.title)}</b><small>${esc(x.who)}</small></a>`).join("")}</div>`;
+  const VP_GROUPS = [
+    ["Etërit Apostolikë", "Shkrimet e hershme të Kishës", ["au-patristik02", "au-patristik04", "au-patristik09", "au-patristik10", "au-patristik08"]],
+    ["Etërit e Mëdhenj", "Shekulli IV", ["au-athanasi", "au-patristik03", "au-patristik06", "au-patristik01", "au-patristik07"]],
+    ["Etërit asketikë", "Lutja dhe jeta shpirtërore", ["au-patristik05", "dorotheu", "maksim"]]];
+  const vpBk = (x) => `<a class="vp-bk" href="#/veprat/libri/${escO(x.id)}" data-vp-q="${escO(nrm([x.who, x.title, ...x.parts.map(([, t]) => t)].join(" ")))}">${vpCover(x)}<b>${esc(x.title)}</b><small>${esc(x.who)}</small></a>`;
+  const vpClassicHtml = (rows) => { const all = vpBooks(rows), known = new Set(VP_GROUPS.flatMap((g) => g[2]));
+    return [...VP_GROUPS.map(([t, s, ids]) => [t, s, ids.map((id) => all.find((x) => x.id === id)).filter(Boolean)]), ["Libra të tjerë", "Të shtuar së fundi", all.filter((x) => !known.has(x.id))]]
+      .filter(([, , L]) => L.length).map(([t, s, L]) => `<section class="vp-g"><h2 class="section-title lib-h">${esc(t)}</h2><p class="vp-gs">${esc(s)}</p><div class="vp-shelf">${L.map(vpBk).join("")}</div></section>`).join(""); };
+  // faqja e librit, e njëjtë kudo (Etërit, Noli, librat liturgjikë): ikona, titulli, butonat dhe përmbajtja
+  // id = libri për gjuhët; reader = ka lexues teksti shqip (paraleli); again = rivizatimi pas ndryshimit të gjuhës
+  function bookPage({ id, reader, again, back, who, title, sub, face, acts, lists }) {
+    const here = location.hash, keys = reader ? [...new Set([id, ...(lists || []).flatMap(([, L]) => L.map(([h]) => gjWork(h.slice(2)))), ...(reader === true ? [] : [reader])])] : [id];
+    const T = gjTexts(keys), P = gjPdfs(id), have = ["el", "en"].filter((g) => [...T, ...P].some((x) => x.gj === g));
+    const langs = ["sq", ...have, ...(reader && T.length ? ["par"] : [])];
+    let cur = store.get("vp.gj." + id, "sq"); if (!langs.includes(cur)) cur = "sq";
+    if (cur !== "sq") {
+      const t = T.filter((x) => cur === "par" || x.gj === cur), pdf = P.filter((x) => x.gj === cur).pop(), first = t[0], works = new Set(t.map((x) => x.of));
+      acts = `${pdf ? `<a class="btn primary" href="#/veprat/pdf/${pdf.id}">${icon("book")}<span>Hap si libër</span></a>` : ""}
+          ${first ? `<a class="btn${pdf ? "" : " primary"}" href="#/${reader ? first.of : "au-" + first.id}">${icon("list")}<span>${cur === "par" ? "Lexo paralel" : "Lexo tekstin"}</span></a>` : ""}
+          ${pdf ? `<button class="btn vp-dl2" type="button">${icon("download")}<span>Shkarko PDF</span></button>` : ""}`;
+      lists = reader ? (lists || []).map(([h, L]) => [h, L.filter(([x]) => works.has(gjWork(x.slice(2))))]).filter(([, L]) => L.length > 1) : [];
+      if (pdf) setTimeout(() => { const d = $(".vp-dl2", mainPane); if (d) d.addEventListener("click", () => { haptic(6); vpdfSave(pdf, d); }); }, 0);
+    }
+    mainPane.innerHTML = `<header class="page-head"><a class="back-btn" href="${back}" aria-label="Kthehu">${icon("back")}</a><h2>${esc(who)}</h2></header>
+      <article class="vp-page">${face}
+        <h1>${esc(title)}</h1><p class="vp-who">${esc(sub || who)}</p>
+        ${gjSeg(langs, cur)}
+        ${acts ? `<div class="vp-acts">${acts}</div>` : ""}
+        ${authorOK() ? `<div class="gj-add"><a class="chip" href="#/autori-permbajtja/veprat" data-gjadd>${icon("plus")} Shto në greqisht ose anglisht (tekst)</a><a class="chip" href="#/veprat" data-gjadd="pdf">${icon("plus")} Shto PDF në gjuhë tjetër</a></div>` : ""}
+        ${(lists || []).map(([h, L]) => `<details class="pat-toc2 vp-toc"><summary><span>${esc(h)}</span><small>${L.length}</small></summary><nav class="kl-list" data-fluid-group>${L.map(([href, t, n]) => `<a class="kl-i${n ? " vp-n" : ""}" href="${escO(href)}">${n ? `<em>${esc(n)}</em>` : icon("book")}<span>${esc(t)}</span><i>›</i></a>`).join("")}</nav></details>`).join("")}
+      </article>`;
+    gjWire(mainPane, id, again);
+    $$("[data-gjadd]", mainPane).forEach((x) => x.addEventListener("click", () => { gjWant = [typeof reader === "string" ? reader : id, "el"]; vppOpenForm = x.dataset.gjadd === "pdf"; }));
+    enter(mainPane); setMode("read"); mainPane.scrollTop = 0; bookIn($(".vp-page", mainPane), "sheet");
+    vpdfSync().then((ch) => { if (ch && location.hash === here) again(); }).catch(() => {});
+  }
+  let vppOpenForm = false;
+  const bookSeal = (sym, tone) => `<span class="vp-cv vp-seal" style="--fb:${tone}">${sym}</span>`;
+  const bookCover = (t, small, sym, tone) => `<span class="fb-cover" style="--fb:${tone}">${sym}<b>${esc(t)}</b><small>${esc(small)}</small></span>`;
   const vpPdfItem = (x) => ({ id: x.id, title: x.title, author: x.who, file: x.pdf });
   function vpBookPage(id) {
     const x = vpBooks(vpMergeRows(vpBase)).find((q) => q.id === id);
@@ -20283,15 +20381,11 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     // «Vazhdo leximin»: pjesa ku ke mbetur, ndryshe e para
     const seen = x.parts.find(([k]) => store.get("pat.pos." + k.split("/")[0], 0) > 400), go = seen || x.parts[0];
     const href = x.id === "dorotheu" && seen ? "dorotheu" : go[0];
-    mainPane.innerHTML = `<header class="page-head"><a class="back-btn" href="#/veprat" aria-label="Kthehu">${icon("back")}</a><h2>${esc(x.who)}</h2></header>
-      <article class="vp-page">${vpFace(x)}
-        <h1>${esc(x.title)}</h1><p class="vp-who">${esc(x.who)}</p>
-        <div class="vp-acts">${x.pdf ? `<a class="btn primary" href="#/veprat/flip/${escO(x.id)}">${icon("book")}<span>Hap si libër</span></a>` : ""}
+    bookPage({ id: x.id, reader: gjWork(x.parts[0][0]), again: () => vpBookPage(id), back: "#/veprat", who: x.who, title: x.title, face: vpFace(x),
+      acts: `${x.pdf ? `<a class="btn primary" href="#/veprat/flip/${escO(x.id)}">${icon("book")}<span>Hap si libër</span></a>` : ""}
           <a class="btn${x.pdf ? "" : " primary"}" href="#/${escO(href)}">${icon("list")}<span>${seen ? "Vazhdo leximin" : "Lexo tekstin"}</span></a>
-          ${x.pdf ? `<button class="btn vp-dl" type="button">${icon("download")}<span>Shkarko PDF</span></button>` : ""}</div>
-        ${x.parts.length > 1 ? `<h2 class="section-title">Përmbajtja</h2><nav class="kl-list" data-fluid-group>${x.parts.map(([k, t, n]) => `<a class="kl-i${n ? " vp-n" : ""}" href="#/${escO(k)}">${n ? `<em>${esc(n)}</em>` : icon("book")}<span>${esc(t)}</span><i>›</i></a>`).join("")}</nav>` : ""}
-      </article>`;
-    enter(mainPane); setMode("read"); mainPane.scrollTop = 0; bookIn($(".vp-page", mainPane), "sheet");
+          ${x.pdf ? `<button class="btn vp-dl" type="button">${icon("download")}<span>Shkarko PDF</span></button>` : ""}`,
+      lists: x.parts.length > 1 ? [["Përmbajtja", x.parts.map(([k, t, n]) => ["#/" + k, t, n])]] : [] });
     const dl = $(".vp-dl", mainPane); if (dl) dl.addEventListener("click", () => { haptic(6); vpdfSave(vpPdfItem(x), dl); });
   }
   // pas sinkronizimit të listës: rindërto grupet pa e rihapur faqen
@@ -20312,6 +20406,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       row.hidden = !terms.every((word) => row.dataset.vpQ.includes(word));
       if (!row.hidden) any = true;
     });
+    $$(".vp-g", listPane).forEach((g) => { g.hidden = !$("[data-vp-q]:not([hidden])", g); });
     const imports = $(".vp-imported", listPane);
     if (imports) imports.hidden = !$("[data-vp-q]:not([hidden])", imports);
     $(".vp-no-results", listPane).hidden = !terms.length || any;
@@ -20401,10 +20496,10 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   }
   const vppItem = (x, adm) => `<div class="vpp-item" data-vp-q="${escO(nrm([x.title, x.author, x.note].join(" ")))}" data-vpp="${x.id}">
       <a class="vpp-card" href="#/veprat/pdf/${x.id}"><span class="vpp-cov"><img alt="" hidden><i>✠</i></span>
-        <span class="vpp-t"><b>${esc(x.title)}</b><small>${esc(x.author || "")}</small>${x.pages ? `<em>${x.pages} faqe</em>` : ""}</span></a>
+        <span class="vpp-t"><b>${esc(x.title)}</b><small>${esc(x.author || "")}</small>${x.pages || x.of ? `<em>${[x.of ? GJ[x.gj] || "" : "", x.pages ? x.pages + " faqe" : ""].filter(Boolean).join(" · ")}</em>` : ""}</span></a>
       ${adm ? `<div class="vpp-adm"><button type="button" class="chip" data-vpren>Riemërto</button><button type="button" class="chip" data-vpdel>Fshi</button></div>` : ""}</div>`;
   const vppHtml = () => {
-    const L = vpdfItems(), adm = authorOK();
+    const adm = authorOK(), L = vpdfItems().filter((x) => adm || !x.of);
     if (!L.length && !adm) return `<section class="vpp" hidden></section>`;
     return `<section class="vpp"><h2 class="section-title lib-h">Libra PDF</h2>
       ${L.length ? `<div class="vpp-grid">${L.map((x) => vppItem(x, adm)).join("")}</div>` : ""}
@@ -20413,6 +20508,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
           <label><span>Skedari PDF</span><input type="file" name="f" accept="application/pdf,.pdf" required></label>
           <label><span>Titulli</span><input name="t" maxlength="140" required></label>
           <label><span>Autori</span><input name="a" maxlength="80" placeholder="p.sh. Shën Maksim Pohuesi" required></label>
+          ${gjFields}
           <label><span>Shënim (sipas dëshirës)</span><input name="n" maxlength="200"></label>
           <progress max="100" value="0" hidden></progress><p class="vpp-msg" role="status"></p>
           <button class="btn primary" type="submit">${icon("plus")}<span>Ngarko</span></button>
@@ -20457,12 +20553,15 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       }
     });
     const f = $(".vpp-form", sec); if (!f) return;
+    gjFieldsWire(f, true);
+    if (vppOpenForm) { vppOpenForm = false; const d = f.closest("details"); d.open = true; setTimeout(() => d.scrollIntoView({ block: "start" }), 350); }
     f.addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = $("button[type=submit]", f), bar = $("progress", f), msg = $(".vpp-msg", f), say = (t) => { msg.textContent = t; };
       if (btn.disabled) return;
       const file = f.f.files && f.f.files[0], title = f.t.value.trim(), author = f.a.value.trim(), note = f.n.value.trim();
       if (!file || !title || !author) { say("Zgjidh PDF-në dhe shkruaj titullin e autorin."); return; }
+      const gj = gjRead(f); if (gj && !gj.of) { say("Zgjidh librin të cilit i përket përkthimi."); return; }
       if (file.size > VPDF_MAX) { say("PDF-ja është më e madhe se 45 MB. Zvogëloje dhe provo sërish."); return; }
       if (!pgaTok()) { say("Vendos së pari çelësin e publikimit (Paneli i autorit → Programi)."); return; }
       btn.disabled = true; say("Po kontrollohet PDF-ja…");
@@ -20480,6 +20579,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
         }
         const ent = { id, title: title.slice(0, 140), author: author.slice(0, 80), file: `libra/${id}.pdf`, size: file.size, at: isoToday() };
         if (note) ent.note = note.slice(0, 200);
+        if (gj) Object.assign(ent, gj);
         if (pages) ent.pages = pages;
         say("Po ruhet lista…");
         const c = await vpdfC(); if (c) await c.put(vpdfUrl(ent), new Response(blob, { headers: { "Content-Type": "application/pdf" } })).catch(() => {});
@@ -20498,7 +20598,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const x = vpdfItems().find((b) => b.id === id);
     if (!x) { mainPane.innerHTML = emptyMain(); setMode("list"); return; }
     $$(".vpp-card", listPane).forEach((a) => a.classList.toggle("on", a.getAttribute("href") === "#/veprat/pdf/" + id));
-    return renderVpdfBook(x, "#/veprat", "vp-" + x.id);
+    return renderVpdfBook(x, gjOk(x) ? gjHome(x.of) : "#/veprat", "vp-" + x.id);
   }
   async function renderVpdfBook(x, back, readingKey) {
     const here = location.hash;
@@ -20586,25 +20686,25 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
         ${fbLibHtml(S)}
         <p class="art-src art-cite">${icon("globe")}<span>Burimi: <a href="${esc((F && F.src) || SITE)}" target="_blank" rel="noopener">${esc(KOASH_CITE)} · Tekste liturgjike</a></span></p></div>`;
       const inp = $(".fb-find input", listPane);
-      $$(".fb-vol[data-s]", listPane).forEach((v) => v.addEventListener("click", () => {
-        if (inp.value) { inp.value = ""; inp.dispatchEvent(new Event("input")); }
-        const s = +v.dataset.s;
-        fbShow(listPane, fbOpen === s ? -1 : s, fbOpen !== s);
-      }));
       inp.addEventListener("input", () => {
         const q = nrm(inp.value.trim());
         $$(".fb-book", listPane).forEach((b) => { b.hidden = !!q && !b.dataset.q.includes(q); });
-        // me kërkim: të gjithë librat që kanë përputhje; pa kërkim: vetëm libri i hapur
-        if (q) $$(".fb-sec", listPane).forEach((x) => { x.hidden = !$$(".fb-book", x).some((b) => !b.hidden); });
-        else fbShow(listPane, fbOpen, false);
+        // me kërkim: pjesët që përputhen; pa kërkim: vetëm rafti
+        $$(".fb-sec", listPane).forEach((x) => { x.hidden = !q || !$$(".fb-book", x).some((b) => !b.hidden); });
+        $(".fb-vols", listPane).hidden = !!q;
         $$(".svc-hub .door", listPane).forEach((t) => { t.hidden = !!q && !nrm(t.textContent).includes(q); });
       });
-      fbShow(listPane, si != null ? +si : fbOpen, false);
       enter(listPane);
-    } else if (si != null && fbOpen !== +si && !$(".fb-find input", listPane).value) fbShow(listPane, +si, false);
+    }
     $$(".fb-book", listPane).forEach((b) => b.classList.toggle("on", !!book && b.getAttribute("href") === `#/sherbesat/libri/${si}/${ii}`));
+    if (!book && si != null && S[+si]) {
+      const sc = S[+si];
+      bookPage({ id: "lit-" + (+si), again: () => viewServicesHub(si), back: "#/sherbesat", who: "Librat liturgjikë", title: fbVol(sc), sub: `${sc.items.length} pjesë`, face: bookSeal("<i>☦</i>", FB_TONE[+si % FB_TONE.length]),
+        acts: "", lists: [["Përmbajtja", sc.items.map((x, k) => [`#/sherbesat/libri/${si}/${k}`, x.t, String(k + 1)])]] });
+      return;
+    }
     if (!book) { mainPane.innerHTML = emptyMain(); setMode("list"); return; }
-    mainPane.innerHTML = `<header class="page-head art-head"><a class="back-btn art-back" href="#/sherbesat" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${esc(book.t)}</h2></header>
+    mainPane.innerHTML = `<header class="page-head art-head"><a class="back-btn art-back" href="#/sherbesat/libri/${si}" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${esc(book.t)}</h2></header>
       <div class="fb-host"></div>
       <p class="art-src art-cite fb-links">${icon("globe")}<span>Burimi: ${esc(KOASH_CITE)}</span></p>`;
     mainPane.classList.add("art-open"); enter(mainPane); setMode("read"); mainPane.scrollTop = 0;
@@ -21362,7 +21462,14 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     }
   }
   const PAT_BOOKS = new Set(["maksim-mistagogjia", "maksim-dashuria", "maksim-fjala-asketike", "maksim-teologjia", "dorotheu"]);
-  function renderPatBook(key, book, si, ii) {
+  function renderPatBook(key, book, si, ii, tr) {
+    const sqBook = book, mode = tr ? tr.mode : "sq", par = mode === "par" ? gjPairs(book, tr.book) : null, posId = key + (mode === "sq" ? "" : ":" + mode);
+    if (tr && (mode === "el" || mode === "en")) book = tr.book;
+    // paralel: origjinali majtas, shqipja djathtas; paragrafi përballë paragrafit kur janë po aq
+    const cells = (L, Q) => `<div class="pat-par"><div lang="${tr.gj}">${L}</div><div lang="sq">${Q}</div></div>`;
+    const blk = (it, a, b) => { const S = it.blocks || []; if (!par) return blocksHtml(key, S, {});
+      const o = par.of[a][b], O = (o && o.blocks) || [];
+      return O.length === S.length ? S.map((x, n) => cells(blocksHtml(key, [O[n]], {}), blocksHtml(key, [x], {}))).join("") : cells(blocksHtml(key, O, {}), blocksHtml(key, S, {})); };
     const meta = BOOKS[key], editionPdf = patEditionPdf(key);
     const artKey = editionPdf ? (key.startsWith("maksim-") ? "maksim" : key) : "";
     const kreu = (t) => /^Kreu\s+(\d+)$/.exec(String(t || "").trim());
@@ -21373,29 +21480,32 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
         const k = kreu(it.title), id = `pat-${a}-${b}`;
         if (k) {
           // kapituj të shkurtër: numri në krah, teksti rrjedh pa prekje
-          const bl = it.blocks || [];
-          return `<section class="pat-k" id="${id}"><b class="pat-n">${k[1]}</b><div>${blocksHtml(key, bl, {})}</div></section>`;
+          return `<section class="pat-k" id="${id}"><b class="pat-n">${k[1]}</b><div>${blk(it, a, b)}</div></section>`;
         }
         const [n, t] = String(it.title).split(" · ");
         const rm = !t && /^([IVXLC]+)\.\s+(.+)$/.exec(n);
         toc.push([id, t ? `${n.replace(/^Mësimi\s+/, "")}` : rm ? rm[1] : "", t || (rm ? rm[2] : n)]);
-        return `<section class="pat-it" id="${id}"><h3 class="pat-h">${t ? `<small>${esc(n)}</small>` : ""}${esc(t || n)}</h3>${blocksHtml(key, it.blocks || [], {})}</section>`;
+        return `<section class="pat-it" id="${id}"><h3 class="pat-h">${t ? `<small>${esc(n)}</small>` : ""}${esc(t || n)}</h3>${blk(it, a, b)}</section>`;
       }).join("");
       if (many) toc.push([`pat-s${a}`, String(a + 1), sec.title, true, sec.items.length]);
       return `${many || sec.title ? `<h2 class="pat-sec" id="pat-s${a}"><span>${esc(sec.title)}</span></h2>` : ""}${its}`;
-    }).join("");
+    }).join("") + (par && par.rest.length ? par.rest.map((it) => `<section class="pat-it"><h3 class="pat-h" lang="${tr.gj}">${esc(it.title)}</h3>${cells(blocksHtml(key, it.blocks || [], {}), "")}</section>`).join("") : "");
     const tocItems = many ? toc.filter((x) => x[3]) : toc;
+    const tocLi = ([id, n, t, , cnt], cls) => `<li${cls ? ` class="${cls}"` : ""}><button data-pat="${id}"><em>${esc(n || "✠")}</em><span>${esc(t)}${cnt && cnt > 1 ? `<small>${cnt} kapituj</small>` : ""}</span><i>›</i></button></li>`;
+    const tocHtml = !many ? toc.map((x) => tocLi(x, "")).join("") : tocItems.map((x) => { const a = x[0].slice(5), sub = toc.filter((y) => !y[3] && y[0].startsWith(`pat-${a}-`) && !/^§/.test(y[2]));
+      return tocLi(x, sub.length > 1 ? "pat-tt" : "") + (sub.length > 1 ? sub.map((y, k) => tocLi([y[0], y[1] || String(k + 1), y[2]], "pat-ts")).join("") : ""); }).join("");
     mainPane.innerHTML = `
       <header class="page-head"><a class="back-btn" href="${artKey ? "#/veprat/libri/" + artKey : meta.back || "#/veprat"}" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${esc(book.author || meta.title)}</h2>
         <div class="reader-tools">
           <button class="icon-btn" data-size="-1" aria-label="Shkronja më të vogla" style="font-size:14px">A−</button>
           <button class="icon-btn" data-size="1" aria-label="Shkronja më të mëdha" style="font-size:19px">A+</button>
         </div></header>
-      <article class="reader pat-reader${editionPdf ? " pat-edition" : ""}" lang="sq">
+      <article class="reader pat-reader${editionPdf ? " pat-edition" : ""}${par ? " pat-parallel" : ""}" lang="${mode === "el" || mode === "en" ? mode : "sq"}">
         <header class="pat-top">${artKey ? `<img class="pat-art-cover" src="${escO(patIcon(artKey))}" alt="" decoding="async" onerror="this.remove()">` : ""}${book.author && book.author !== (book.title || meta.title) ? `<p class="pat-auth">${esc(book.author)}</p>` : ""}<h1>${esc(book.title || meta.title)}</h1><i class="pat-orn" aria-hidden="true">✠</i>${editionPdf ? `<p class="pat-credit">Përgatiti: Minuel Çollaku</p><button class="btn sd-pdf" type="button" data-sd-pdf="${escO(editionPdf)}">${icon("download")}<span>Shkarko PDF</span></button>` : ""}</header>
+        ${tr ? gjSeg(tr.langs, mode) : ""}
         ${editionPdf ? `<p class="vp-flip"><a class="btn" href="#/veprat/flip/${artKey}">${icon("book")}<span>Hap si libër</span></a></p>` : ""}
-        ${store.get("pat.pos." + key, 0) > 400 ? `<button class="pat-cont" type="button">${icon("book")}<span><b>Vazhdo leximin</b><small>aty ku e le</small></span><i>›</i></button>` : ""}
-        ${tocItems.length > 1 ? `<details class="pat-toc2"${store.get("pat.pos." + key, 0) > 400 ? "" : " open"}><summary><span>Përmbajtja</span><small>${tocItems.length}</small></summary><ol aria-label="Përmbajtja">${tocItems.map(([id, n, t, sec, cnt]) => `<li><button data-pat="${id}"><em>${esc(n || "✠")}</em><span>${esc(t)}${cnt && cnt > 1 ? `<small>${cnt} kapituj</small>` : ""}</span><i>›</i></button></li>`).join("")}</ol></details>` : ""}
+        ${store.get("pat.pos." + posId, 0) > 400 ? `<button class="pat-cont" type="button">${icon("book")}<span><b>Vazhdo leximin</b><small>aty ku e le</small></span><i>›</i></button>` : ""}
+        ${tocItems.length > 1 ? `<details class="pat-toc2"><summary><span>Përmbajtja</span><small>${tocItems.length}</small></summary><ol aria-label="Përmbajtja">${tocHtml}</ol></details>` : ""}
         <div class="verses pat-body">${body}</div>
         <p class="pat-end">✠</p>
       </article>
@@ -21403,7 +21513,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       ${tocItems.length > 1 ? `<button class="pat-fab" type="button" aria-label="Përmbajtja">${icon("list")}</button>` : ""}`;
     if (artKey) {
       const article = $(".pat-edition", mainPane);
-      patEditionInitials(article);
+      if (mode === "sq") patEditionInitials(article);
     }
     enter(mainPane);
     $$("[data-size]", mainPane).forEach((b) => b.addEventListener("click", () => {
@@ -21413,7 +21523,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     }));
     const go = (id, smooth) => { const el = document.getElementById(id); if (el) mainPane.scrollTo({ top: el.offsetTop - 70, behavior: smooth ? "smooth" : "auto" }); };
     $(".pat-toc2", mainPane)?.addEventListener("click", (e) => { const b = e.target.closest("[data-pat]"); if (b) { haptic(6); go(b.dataset.pat, true); } });
-    $(".pat-cont", mainPane)?.addEventListener("click", () => { haptic(6); mainPane.scrollTo({ top: store.get("pat.pos." + key, 0), behavior: "smooth" }); });
+    $(".pat-cont", mainPane)?.addEventListener("click", () => { haptic(6); mainPane.scrollTo({ top: store.get("pat.pos." + posId, 0), behavior: "smooth" }); });
     $(".pat-fab", mainPane)?.addEventListener("click", () => { const t = $(".pat-toc2", mainPane); if (t) { t.open = true; mainPane.scrollTo({ top: t.offsetTop - 70, behavior: "smooth" }); } });
     // shiriti i përparimit dhe hyrja që po lexohet, e shënuar në përmbajtje
     const prog = $(".pat-prog i", mainPane), fab = $(".pat-fab", mainPane);
@@ -21430,7 +21540,8 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     mainPane.addEventListener("scroll", onPos, { passive: true });
     setTimeout(onPos, 120);
     // vendi i leximit mbahet mend për çdo libër
-    const posKey = "pat.pos." + key;
+    if (tr) gjWire(mainPane, tr.id, async () => { const at = location.hash, t2 = await gjReader(key); if (location.hash === at) { renderPatBook(key, sqBook, null, null, t2); mainPane.scrollTop = 0; } });
+    const posKey = "pat.pos." + posId;
     if (si != null && ii != null && !isNaN(+si)) setTimeout(() => go(`pat-${+si}-${+ii}`), 60);
     else { const y = store.get(posKey, 0); mainPane.scrollTop = y || 0; }
     let pt = 0;
@@ -21464,7 +21575,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       const t = tipikonToday(book);
       if (t) { navReplace(`#/tipikoja/${t[0]}/${t[1]}`); return; }
     }
-    if (PAT_BOOKS.has(key) || (BOOKS[key] && BOOKS[key].pat)) { enter(listPane); renderPatBook(key, book, si, ii); setMode("read"); return; }
+    if (PAT_BOOKS.has(key) || (BOOKS[key] && BOOKS[key].pat)) { enter(listPane); const at = location.hash, tr = await gjReader(key); if (location.hash !== at) return; renderPatBook(key, book, si, ii, tr); setMode("read"); return; }
     if (si == null) { enter(listPane); mainPane.innerHTML = emptyMain(); setMode("list"); return; }
     renderBookItem(key, book, +si, +ii);
     const cur = $(`.list-item[href="#/${key}/${si}/${ii}"]`, listPane);

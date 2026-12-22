@@ -89,3 +89,40 @@ html .ax-sheet .ax-sh-g { gap: 11px 9px; }
 html .kl-i { font-size: 18.5px; line-height: 1.3; min-height: 58px; }
 html .kl-i svg { width: 22px; height: 22px; }
 @media (max-width: 359px) { html .ax-sheet .ax-sub { font-size: 16.5px; } }
+
+/* ---------- E njëjta formë për çdo libër: Noli, librat liturgjikë ---------- */
+html .fb-grid.fb-vols { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 22px 18px; margin: 14px 6px 26px; }
+html .fb-vols[hidden] { display: none; }
+.vp-bk .fb-cover, .fb-vols .fb-cover { width: 100%; max-width: 168px; margin-inline: auto; aspect-ratio: 9 / 13; padding: 22px 16px 18px 20px; }
+.vp-bk .fb-cover b, html .fb-vols .fb-cover b { font-size: 15.5px; line-height: 1.3; -webkit-line-clamp: 5; }
+.vp-bk .fb-cover small, html .fb-vols .fb-cover small { font: 500 13px/1.2 var(--font-ui); color: rgba(255, 244, 214, .8); text-align: center; }
+.vp-bk .fb-cover svg { width: 34px; height: 34px; margin: 0 auto; color: #e2bd62; }
+.fb-vols .fb-cover i { font-size: 26px; }
+.vp-seal { height: auto !important; width: 132px !important; aspect-ratio: 1; border-radius: 50%; display: grid !important; place-items: center; margin: 12px auto 20px !important; color: #e2bd62;
+  background: radial-gradient(circle at 35% 25%, rgba(255, 255, 255, .22), transparent 55%), var(--fb, #7a1f1f); box-shadow: inset 0 0 0 2px rgba(226, 189, 98, .7), inset 0 0 0 7px rgba(0, 0, 0, .14), 0 14px 26px -10px rgba(0, 0, 0, .55); }
+.vp-seal i { font: 400 58px/1 serif; }
+.vp-seal svg { width: 66px; height: 66px; }
+
+/* ---------- Librat në disa gjuhë ---------- */
+.gj-seg { display: flex; justify-content: center; width: fit-content; max-width: 100%; margin: 4px auto 18px; }
+.gj-seg button { min-height: 42px; padding: 0 14px; font-size: 15.5px; white-space: nowrap; }
+.gj-add { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: -8px 0 22px; }
+.vp-page .vp-toc { text-align: start; margin: 0 0 16px; }
+.vp-toc .kl-list { padding: 4px 10px 12px; }
+.gj-f[hidden] { display: none !important; }
+.pat-par { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; margin-bottom: .7em; }
+.pat-par > div { min-width: 0; }
+.pat-par > div:first-child { padding-right: 13px; border-right: 1px solid color-mix(in srgb, var(--accent) 34%, transparent); }
+html .pat-parallel .pat-par p { font-size: calc(var(--read-size, 19px) * .84); line-height: 1.5; text-align: start !important; text-indent: 0 !important; overflow-wrap: anywhere; }
+
+/* ---------- Titujt dhe nëntitujt: rafti, përmbajtja, teksti ---------- */
+.vp-g { margin: 10px 0 34px; }
+.vp-g[hidden] { display: none; }
+.vp-gs { margin: -2px 0 0; text-align: center; font: italic 500 16.5px/1.35 "EB Garamond", Georgia, serif; color: var(--ink-2); }
+.pat-toc2 > summary { font-size: 15px; }
+.pat-toc2 li button { font-size: 17px; }
+.pat-toc2 .pat-tt > button span { font: 600 16px/1.3 Cinzel, Georgia, serif; }
+.pat-toc2 .pat-tt { margin-top: 8px; }
+.pat-toc2 .pat-ts > button { padding-block: 9px; padding-left: 26px; }
+.pat-toc2 .pat-ts em { width: 28px; height: 28px; font-size: 12px; background: none; }
+html .reader.pat-parallel .pat-par p::first-letter, html .pat-reader.pat-parallel .pat-body .pat-par p.para::first-letter { float: none !important; font: inherit !important; color: inherit !important; margin: 0 !important; padding: 0 !important; text-shadow: none !important; }
