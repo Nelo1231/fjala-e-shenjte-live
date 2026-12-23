@@ -348,7 +348,7 @@
   ];
   const THEMES = { kremtimi: "tema_kremtimi", mesnate: "tema_mesnate", porfiri: "tema_porfiri" };
   const catOf = (id) => CAT.find((x) => x.id === id);
-  const inSeason = (it) => !it.season || C().free() || seasonOf[it.season]();
+  const inSeason = (it) => !it.season || C().free() || !!C().holidayFree?.() || seasonOf[it.season]();
   const themeLocked = (k) => !!THEMES[k] && !C().owned(THEMES[k]);
   function themeMark(k) {
     if (!THEMES[k]) return "";
@@ -378,7 +378,7 @@
            <button class="btn upd-later" data-a="no">Mbyll</button>`);
       S_.el.addEventListener("click", async (e) => {
         const b = e.target.closest("[data-a]"); if (!b) return;
-        if (b.dataset.a === "buy") { const ok = await C().buyOwn(id); if (ok) { try { H.haptic([15, 30, 15]); } catch (x) { /* */ } medalCheck(); applyFx(); notify(); } fin(ok); } else fin(false);
+        if (b.dataset.a === "buy") { if (!inSeason(it) || (C().free()?0:C().price(id))>p) { H.toast("Oferta mbaroi. Provo përsëri."); return fin(false); } const ok = await C().buyOwn(id,p); if (ok) { try { H.haptic([15, 30, 15]); } catch (x) { /* */ } medalCheck(); applyFx(); notify(); } fin(ok); } else fin(false);
       });
       S_.el.addEventListener("click", (e) => { if (e.target === S_.el) fin(false); });
     });
@@ -393,7 +393,8 @@
   function rowHtml(it) {
     const own = C().owned(it.id), season = inSeason(it), on = own && curSel(it);
     let act;
-    if (!own) act = season ? `<button type="button" class="btn primary arg-b" data-buy="${it.id}">${C().coin()}<span>${C().free() ? "Falas" : C().price(it.id) ? "Bli · " + C().price(it.id) : "Merre"}</span></button>` : `<button type="button" class="btn arg-b" disabled>Në sezon</button>`;
+    if (!own) act = season ? `<button type="button" class="btn primary arg-b" data-buy="${it.id}">${C().coin()}<span>${C().free() || !C().price(it.id) ? "Merre falas" : "Bli · " + C().price(it.id)}</span></button>` : `<button type="button" class="btn arg-b" disabled>Në sezon</button>`;
+    else if (it.season && !season) act = `<button type="button" class="btn arg-b" disabled>Në sezon</button>`;
     else if (it.g === "kandil") act = `<a class="btn arg-b" href="#/lutja">Te Qiriri</a>`;
     else act = `<button type="button" class="btn arg-b${on ? " on" : ""}" data-use="${it.id}" aria-pressed="${on}">${on ? "Në përdorim" : "Përdor"}</button>`;
     const sub = own ? `<span class="arg-own">E jotja</span>${it.season && !season ? ` · <small>Përdoret në sezon</small>` : ""}` : it.season && !season ? `<small>${esc(SEASON_T[it.season])}</small>` : `${C().priceChip(it.id)}`;
@@ -403,17 +404,19 @@
     const secs = []; CAT.forEach((it) => { if (!secs.includes(it.sec)) secs.push(it.sec); });
     return `<div class="arg-shop">${secs.map((sc) => `<h2 class="hub-h">${esc(sc)}</h2><ul class="arg-list glass">${CAT.filter((x) => x.sec === sc).map(rowHtml).join("")}</ul>`).join("")}</div>`;
   }
+  const shopBindings=new WeakMap();let activeQiriAbort=null;
   function shopBind(root) {
     const box = $(".arg-shop", root); if (!box) return;
-    const paint = () => { if (box.isConnected) box.outerHTML = shopHtml(); };
+    shopBindings.get(root)?.abort();const ctrl=new AbortController();shopBindings.set(root,ctrl);const busy=new Set();
+    const paint = () => { const current=$(".arg-shop",root); if(current)current.outerHTML=shopHtml(); };
     root.addEventListener("click", async (e) => {
       const b = e.target.closest(".arg-shop [data-buy], .arg-shop [data-use]"); if (!b) return;
-      if (b.dataset.buy) { const id = b.dataset.buy; if (await purchase(id)) { const it = catOf(id); if (it.g !== "kandil") await useItem(it, true); H.toast("U bë e jotja: " + it.t); } paint(); }
+      if (b.dataset.buy) { const id = b.dataset.buy;if(busy.has(id))return;busy.add(id);b.disabled=true;try { if (await purchase(id)) { const it = catOf(id); if (it.g !== "kandil") await useItem(it, true); H.toast("U bë e jotja: " + it.t); } } finally{busy.delete(id);paint();} }
       else { await useItem(catOf(b.dataset.use)); paint(); }
-    });
+    },{signal:ctrl.signal});
   }
   async function useItem(it, quiet) {
-    if (!it || !C().owned(it.id)) return;
+    if (!it || !C().owned(it.id) || !inSeason(it)) return;
     if (it.g === "tema") { H.store.set("theme", it.v); try { window.FSTheme && FSTheme(); } catch (e) { /* */ } }
     else if (it.g === "qiri" || it.g === "korniza") C().setSel(it.g, C().sel(it.g) === it.v && !quiet ? "" : it.v);
     applyFx(); H.haptic(8);
@@ -421,10 +424,10 @@
   // qiriri në faqen e qirinjve: stili aktiv (vetëm në sezon) shkruhet te qiriri premium
   const candleSkin = () => { const v = C().sel("qiri"), it = CAT.find((x) => x.g === "qiri" && x.v === v); return it && C().owned(it.id) && inSeason(it) ? v : ""; };
   function skinHtml() {
-    const own = CAT.filter((x) => x.g === "qiri" && C().owned(x.id)); if (!own.length) return "";
-    const cur = C().sel("qiri");
+    // Shfaq gjithmonë të dy stilet, edhe nëse përdoruesi ende nuk i ka blerë.
+    const styles = CAT.filter(x=>x.g==="qiri"), cur=candleSkin();
     return `<p class="qr-chips-t">Stili i qiririt premium</p><div class="arg-skins" role="group" aria-label="Stili i qiririt">
-      <button type="button" data-skin="" aria-pressed="${!cur}">Standard</button>${own.map((x) => `<button type="button" data-skin="${x.v}" aria-pressed="${cur === x.v}"${inSeason(x) ? "" : ` disabled title="${esc(SEASON_T[x.season])}"`}>${esc(x.t)}</button>`).join("")}</div>`;
+      <button type="button" data-skin="" aria-pressed="${!cur}">Standard</button>${styles.map(x=>{const own=C().owned(x.id),season=inSeason(x);return `<button type="button" data-skin="${x.v}" aria-pressed="${cur===x.v}"${season?"":' disabled'}>${preview(x)}<span>${esc(x.t)}</span><small>${!season?esc(SEASON_T[x.season]):own?"E jotja":C().priceChip(x.id)}</small></button>`;}).join("")}</div>`;
   }
   /* kandili i ikonës: digjet 7 ditë */
   const LAMP_MS = 7 * 864e5;
@@ -447,18 +450,27 @@
   }
   function mountQiri(box) {
     if (!H || !box) return;
-    const sk = $(".qr-skin", box), lp = $(".qr-lamp", box);
+    activeQiriAbort?.abort();const ctrl=new AbortController();activeQiriAbort=ctrl;
+    const sk = $(".qr-skin", box), lp = $(".qr-lamp", box);let purchasing=false;
     const paint = () => { if (sk) sk.innerHTML = skinHtml(); if (lp) lp.innerHTML = lampHtml(); };
-    paint();
-    box.addEventListener("click", (e) => {
+    paint();C().ensure().then(()=>{if(box.isConnected&&!ctrl.signal.aborted)paint();});
+    addEventListener("fs-holiday",paint,{signal:ctrl.signal});
+    box.addEventListener("click", async (e) => {
       const b = e.target.closest("[data-skin]");
-      if (b && !b.disabled) { C().setSel("qiri", b.dataset.skin); H.haptic(6); paint(); return; }
+      if (b && !b.disabled) {
+        if(purchasing)return;const v=b.dataset.skin,it=CAT.find(x=>x.g==="qiri"&&x.v===v);
+        if(it && !inSeason(it))return;
+        if(it && !C().owned(it.id)){purchasing=true;b.disabled=true;try{if(!(await purchase(it.id))){paint();return;}}finally{purchasing=false;}}
+        if(!box.isConnected)return;
+        C().setSel("qiri",v);H.haptic(6);paint();
+        box.dispatchEvent(new CustomEvent("fs-candle-skin",{detail:v}));return;
+      }
       if (e.target.closest("[data-lamp]")) {
         const s = S(); s.lamp.until = Date.now() + LAMP_MS; s.lamp.n++; save(); H.haptic([12, 30, 12]);
         banner({ cls: "mini", html: `<span class="arg-bi">${H.icon("candle")}</span><span class="arg-bt"><b>Kandili u ndez</b><small>7 ditë</small></span>`, ms: 1800 });
         paint(); medalCheck();
       }
-    });
+    },{signal:ctrl.signal});
   }
 
   /* =====================================================================

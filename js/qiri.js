@@ -205,7 +205,7 @@
     live.forEach((c) => rows[KIND(c.kind)].push({ c, cls: S.pending && S.pending.has(c.at) ? "unlit new" : "lit" }));
     out.forEach((c) => rows[KIND(c.kind)].push({ c, cls: "spent" }));
     S.ghost = !live.length && !out.length;
-    if (S.ghost) rows[KIND(H.kind())].push({ c: { ghost: true, at: now, kind: KIND(H.kind()), d: S.design }, cls: "unlit ghost" });
+    if (S.ghost) rows[KIND(H.kind())].push({ c: { ghost: true, at: now, kind: KIND(H.kind()), d: S.design, k: S.design==="p" && window.FSArg ? FSArg.candleSkin() : "" }, cls: "unlit ghost" });
     const u = uFor(S.stage.clientWidth || 340); S.u = u;
     const head = Math.ceil(100 * u + 40);
     // vendet: qendra e kandilarit, gjysma e gjerësisë së përdorshme dhe dy rreshtat (pas, para) në njësi të viewBox
@@ -291,7 +291,7 @@
 
   function dsgHTML() {
     const C = window.FSCoins, d = S.design;
-    return [["s", "Qiri i thjeshtë"], ["p", "Qiri premium"]].map(([k, t]) => `<button type="button" role="radio" data-d="${k}" aria-checked="${d === k}">${C ? C.preview(k === "s" ? "qiri_thjeshte" : "qiri_premium") : ""}<b>${t}</b>${C ? `<small>${C.priceChip(itemOf(k))}${C.invChip(itemOf(k))}</small>` : ""}</button>`).join("");
+    return [["s", "Qiri i thjeshtë"], ["p", "Qiri premium"]].map(([k, t]) => `<button type="button" role="radio" data-d="${k}" aria-checked="${d === k}">${C ? C.preview(k === "s" ? "qiri_thjeshte" : "qiri_premium") : ""}<b>${t}</b>${C ? `<small>${C.priceChip(itemOf(k))}${C.holidayFree?.()?"":C.invChip(itemOf(k))}</small>` : ""}</button>`).join("");
   }
   function syncDsg() { if (S && S.box) S.box.querySelectorAll(".qr-dsg [data-d]").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.d === S.design))); }
   function render(box, H) {
@@ -408,7 +408,7 @@
     const need = {}; l.forEach((c) => { const k = itemOf(c.d === "s" ? "s" : "p"); need[k] = (need[k] || 0) + 1; });
     if (!(await pay(need)) || S !== my) { if (S === my) renderTools(); return; }
     const all = H.store.get("candles." + S.pid, []), t = Date.now(), recs = [];
-    l.slice().sort((a, b) => a.at - b.at).forEach((c, i) => { const r = { for: c.for || "", at: t + i, kind: KIND(c.kind), d: c.d === "s" ? "s" : "p" }; if (c.why) r.why = c.why; recs.push(r); });
+    l.slice().sort((a, b) => a.at - b.at).forEach((c, i) => { const r = { for: c.for || "", at: t + i, kind: KIND(c.kind), d: c.d === "s" ? "s" : "p" }; if (c.why) r.why = c.why; if(c.k)r.k=c.k; recs.push(r); });
     recs.slice().reverse().forEach((r) => all.unshift(r));
     H.store.set("candles." + S.pid, all);
     put("candlesOut." + S.pid, []);
@@ -500,11 +500,11 @@
   }
 
   /* ---------- ndezja dhe shuarja ---------- */
-  function saveNew(names, kind, why, keep, design) {
+  function saveNew(names, kind, why, keep, design, skin) {
     const { H } = S, all = H.store.get("candles." + S.pid, []);
     const rec = { for: names, at: Date.now(), kind: KIND(kind), d: (design || S.design) === "s" ? "s" : "p" };
     if (why) rec.why = why;
-    try { if (window.FSArg) { const k = rec.d === "p" ? FSArg.candleSkin() : ""; if (k) rec.k = k; setTimeout(() => FSArg.act("qiri"), 0); } } catch (e) { /* */ }
+    try { if (window.FSArg) { const k = rec.d === "p" ? (skin===undefined?FSArg.candleSkin():skin) : ""; if (k) rec.k = k; setTimeout(() => FSArg.act("qiri"), 0); } } catch (e) { /* */ }
     all.unshift(rec);
     H.store.set("candles." + S.pid, all);
     if (!keep) {
@@ -1031,7 +1031,7 @@
     if (!(await pay({ [itemOf(d)]: 1 })) || S !== my) return;
     const r = findRec(at); if (!r) return;
     put("candlesOut." + S.pid, outAll(S.pid).filter((x) => x.at !== at));
-    const rec = saveNew(r.c.for || "", r.c.kind, r.c.why, true, d);
+    const rec = saveNew(r.c.for || "", r.c.kind, r.c.why, true, d, r.c.k || "");
     startNew(rec);
   }
   function startNew(rec) {
@@ -1064,6 +1064,8 @@
       try { S.stage.scrollIntoView({ block: "center", behavior: reduced() ? "auto" : "smooth" }); } catch (err) { /* */ }
       ((my) => pay({ [itemOf(S.design)]: 1 }).then((ok) => { if (ok && S === my) startNew(saveNew(name, mb ? "fjetur" : "gjalle", null, true)); }))(S);
     });
+    on(box,"fs-candle-skin",()=>{ if(!S || S.box!==box)return; S.design="p";H.store.set("candleDesign."+S.pid,"p");syncDsg();if(S.ghost)buildStage(); });
+    on(window,"fs-holiday",()=>{if(!S||S.box!==box)return;box.querySelectorAll(".qr-dsg [data-d]").forEach(b=>{const v=b.querySelector("small"),C=window.FSCoins;if(v&&C)v.innerHTML=C.priceChip(itemOf(b.dataset.d))+(C.holidayFree?.()?"":C.invChip(itemOf(b.dataset.d)));});if(S.ghost)buildStage();});
     box.querySelectorAll(".qr-dsg [data-d]").forEach((b) => on(b, "click", () => {
       if (S.design === b.dataset.d) return;
       S.design = b.dataset.d; H.store.set("candleDesign." + S.pid, S.design); syncDsg(); H.haptic(6);

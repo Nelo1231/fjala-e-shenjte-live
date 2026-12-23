@@ -38,6 +38,11 @@
 
   const isoDay = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   const free = () => { try { return !!(H && H.author && H.author()); } catch (e) { return false; } };
+  // Dhurata e Krishtlindjes: 25 dhjetor 2026, ora 00:00–24:00 në Shqipëri.
+  // Nuk ndryshon privilegjet e autorit, çmimet bazë, monedhat apo inventarin.
+  const CHRISTMAS_FROM = Date.parse("2026-12-25T00:00:00+01:00"), CHRISTMAS_TO = Date.parse("2026-12-26T00:00:00+01:00");
+  const holidayFree = (at = Date.now()) => at >= CHRISTMAS_FROM && at < CHRISTMAS_TO;
+  const holidayHtml = () => holidayFree() ? '<section class="cn-hero glass cn-xmas" role="status"><h2>Krishti lind, lavdërojeni!</h2><p>Drita e Lindjes së Zotit tonë Jisu Krisht ndriçoftë zemrat dhe vatrat tuaja. Sot, për 24 orë, qirinjtë, ikonat dhe gjithçka në dyqan janë falas.</p><b>Gëzuar Krishtlindjet!</b><div class="arg-hb"><a class="btn primary" href="#/lutja">Ndiz një qiri</a><a class="btn" href="#/ikona">Shkarko ikona</a></div></section>' : "";
   const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- portofoli ---------- */
@@ -65,7 +70,8 @@
   function priceInfo(k) {
     const base = CFG.prices[k] || 0, s = CFG.sale[k], d = CFG.discount;
     let eff = base;
-    if (s && live(s)) eff = Math.min(base, s.price);
+    if (holidayFree()) eff = 0;
+    else if (s && live(s)) eff = Math.min(base, s.price);
     else if (d.percent > 0 && live(d)) eff = Math.round(base * (100 - d.percent) / 100);
     return { base, eff, pct: base > 0 && eff < base ? Math.round((1 - eff / base) * 100) : 0 };
   }
@@ -263,6 +269,9 @@
         const b = e.target.closest("[data-a]"); if (!b) return;
         const a = b.dataset.a;
         if (a === "buy") {
+          if (Object.keys(map).every(k=>price(k)===0)) return fin(true);
+          const current = Object.keys(short).reduce((n,k)=>n+short[k]*price(k),0);
+          if (current!==cost) { H.toast("Çmimi ndryshoi. Provo përsëri."); return fin(false); }
           const w2 = W(); if (w2.bal < cost) return fin(false);
           w2.bal -= cost;
           Object.keys(short).forEach((k) => { w2.inv[k] = (w2.inv[k] || 0) + short[k]; });
@@ -276,6 +285,7 @@
   function give(k, n) { const w = W(); w.inv[k] = (w.inv[k] || 0) + (n | 0); save(); sync(); }
   async function buy(k, n) {
     await ensure();
+    if (!Object.hasOwn(ITEMS,k))return false;
     n = Math.max(1, Math.min(99, n | 0)); const w = W(), cost = price(k) * n;
     if (free()) return true;
     if (!price(k)) return true;
@@ -290,11 +300,12 @@
   const owned = (k) => (free() ? true : !!(H && W().own[k]));
   const owns = (k) => !!(H && W().own[k]);   // pronësia e vërtetë (autori i ka të gjitha falas, por blerja e tij shënohet njëlloj)
   const ownN = () => (H ? Object.keys(W().own).length : 0);
-  async function buyOwn(k) {
+  async function buyOwn(k, maxPrice = Infinity) {
     await ensure();
+    if (!Object.hasOwn(CFG.prices,k))return false;
     if (owns(k)) return true;
     const p = free() ? 0 : price(k), w = W();
-    if (w.bal < p) return false;
+    if (p > maxPrice || w.bal < p) return false;
     w.bal -= p; w.own[k] = Date.now();
     if (p) { w.log.unshift({ t: Date.now(), a: -p, w: LABELS.prices[k] || k }); w.log = w.log.slice(0, 30); }
     save(); sync();
@@ -302,8 +313,8 @@
   }
   const sel = (g) => (H ? W().sel[g] || "" : "");
   function setSel(g, v) { const w = W(); if (v) w.sel[g] = v; else delete w.sel[g]; save(); sync(); }
-  const has = (k) => (free() ? true : H ? (W().inv[k] || 0) > 0 : false);
-  function use(k) { if (free()) return true; const w = W(); if ((w.inv[k] || 0) < 1) return false; w.inv[k]--; save(); sync(); return true; }
+  const has = (k) => (free() || (holidayFree() && Object.hasOwn(CFG.prices,k)) ? true : H ? (W().inv[k] || 0) > 0 : false);
+  function use(k) { if (free() || (holidayFree() && Object.hasOwn(CFG.prices,k))) return true; const w = W(); if ((w.inv[k] || 0) < 1) return false; w.inv[k]--; save(); sync(); return true; }
   const grant = (n, why, agg) => credit(n, why, agg);   // shpërblim pa kufi ditor (detyra, seri, medalje); kush e thërret e njofton vetë
 
   /* ---------- faqet ---------- */
@@ -322,38 +333,39 @@
       <h2 class="hub-h">Si fitohen</h2>
       <ul class="cn-how glass">${how.map((x) => `<li><span><b>${H.esc(x[0])}</b><small>${H.esc(x[2])}</small></span><em>+${x[1]}</em></li>`).join("")}</ul>
       <h2 class="hub-h">Çmimet</h2>
-      <ul class="cn-how glass">${Object.keys(P).map((k) => `<li><span><b>${H.esc(ITEMS[k])}</b></span><em class="cn-cost">${priceChip(k)}</em></li>`).join("")}</ul>
+      <ul class="cn-how glass">${Object.keys(P).map((k) => `<li><span><b>${H.esc(LABELS.prices[k] || k)}</b></span><em class="cn-cost">${priceChip(k)}</em></li>`).join("")}</ul>
       <h2 class="hub-h">Historiku</h2>
       ${w.log.length ? `<ul class="cn-log glass">${w.log.slice().sort((a, b) => b.t - a.t).slice(0, 30).map((x) => `<li><span><b>${H.esc(x.w)}</b><small>${when(x.t)}</small></span><em class="${x.a < 0 ? "neg" : "pos"}">${x.a < 0 ? "−" : "+"}${Math.abs(x.a)}</em></li>`).join("")}</ul>` : `<p class="cn-note">Ende asgjë.</p>`}`);
   }
-  let shopFn = null;
+  let shopFn = null, shopAbort=null, shopRun=0;
   async function shop() {
-    await ensure();
-    const f = free(), qty = { qiri_thjeshte: 1, qiri_premium: 1, ikona: 1, mbrojtja_serise: 1 };
+    const run=++shopRun;await ensure();if(run!==shopRun || !/^#\/dyqani(?:$|\/)/.test(location.hash))return;
+    if(shopAbort)shopAbort.abort();shopAbort=new AbortController();const signal=shopAbort.signal, buying=new Set();
+    const f = free(), fest=holidayFree(), qty = { qiri_thjeshte: 1, qiri_premium: 1, ikona: 1, mbrojtja_serise: 1 };
     const rowsHtml = () => Object.keys(ITEMS).filter((k) => k !== "ikona").map((k) => `<li class="cn-row" data-k="${k}"><span class="cn-it${k === "ikona" || k === "mbrojtja_serise" ? "" : " cp"}">${k === "ikona" ? H.icon("download") : preview(k)}</span>
-        <span class="cn-nm"><b>${H.esc(ITEMS[k])}</b><small>${priceChip(k)} · ke ${invChip(k)}</small></span>
-        ${f ? "" : `<div class="cn-step"><button type="button" data-d="-1" aria-label="Pakëso">−</button><input inputmode="numeric" aria-label="Sasia" value="${qty[k]}"><button type="button" data-d="1" aria-label="Shto">+</button></div>
+        <span class="cn-nm"><b>${H.esc(ITEMS[k])}</b><small>${priceChip(k)}${fest?" · Pa monedha":` · ke ${invChip(k)}`}</small></span>
+        ${fest ? (k.startsWith("qiri_")?`<a class="btn primary cn-buy" href="#/lutja">Ndiz falas</a>`:`<small>Përdoret falas</small>`) : f ? "" : `<div class="cn-step"><button type="button" data-d="-1" aria-label="Pakëso">−</button><input inputmode="numeric" aria-label="Sasia" value="${qty[k]}"><button type="button" data-d="1" aria-label="Shto">+</button></div>
         <div class="cn-q">${[1, 5, 10].map((n) => `<button type="button" data-n="${n}">${n}</button>`).join("")}</div>
         <button class="btn primary cn-buy" type="button" data-buy>${coin()}<span></span></button>`}</li>`).join("");
     H.show(`<header class="page-head"><a class="back-btn" href="#/monedhat" aria-label="Kthehu">${H.icon("back")}</a><h1>Dyqani</h1>${chip({ cls: "head" })}</header>
-      <ul class="cn-shop glass">${rowsHtml()}</ul>${window.FSArg ? FSArg.shopHtml() : ""}${f ? `<p class="cn-note">Si autor, gjithçka është falas e pa kufi.</p>` : ""}`);
+      ${holidayHtml()}<ul class="cn-shop glass">${rowsHtml()}</ul>${window.FSArg ? FSArg.shopHtml() : ""}${f ? `<p class="cn-note">Si autor, gjithçka është falas e pa kufi.</p>` : ""}`);
     const root = H.pane();
-    const paint = (li) => { const k = li.dataset.k, n = qty[k]; const b = li.querySelector(".cn-buy"); if (!b) return; b.querySelector("span").textContent = price(k) ? `Bli ${n} · ${n * price(k)}` : "Falas"; b.disabled = !price(k); b.classList.toggle("short", n * price(k) > bal()); li.querySelectorAll("[data-n]").forEach((x) => x.setAttribute("aria-pressed", String(+x.dataset.n === n))); const i = li.querySelector("input"); if (i && document.activeElement !== i) i.value = n; };
+    const paint = (li) => { const k = li.dataset.k, n = qty[k]; const b = li.querySelector("button.cn-buy"); if (!b) return; b.querySelector("span").textContent = price(k) ? `Bli ${n} · ${n * price(k)}` : "Falas"; b.disabled = !price(k) || buying.has(k); b.classList.toggle("short", n * price(k) > bal()); li.querySelectorAll("[data-n]").forEach((x) => x.setAttribute("aria-pressed", String(+x.dataset.n === n))); const i = li.querySelector("input"); if (i && document.activeElement !== i) i.value = n; };
     const all = () => root.querySelectorAll(".cn-row").forEach(paint);
     all();
     root.addEventListener("click", async (e) => {
-      const li = e.target.closest(".cn-row"); if (!li) return; const k = li.dataset.k;
+      const li = e.target.closest(".cn-shop .cn-row"); if (!li || !/^#\/dyqani(?:$|\/)/.test(location.hash)) return; const k = li.dataset.k;if(!Object.hasOwn(qty,k))return;
       const d = e.target.closest("[data-d]"), q = e.target.closest("[data-n]");
       if (d) { qty[k] = Math.max(1, Math.min(99, qty[k] + +d.dataset.d)); paint(li); }
       else if (q) { qty[k] = +q.dataset.n; paint(li); }
       else if (e.target.closest("[data-buy]")) {
-        const n = qty[k];
-        if (await buy(k, n)) { try { H.haptic([15, 30, 15]); } catch (x) { /* */ } H.toast(`U bë: ${n} × ${ITEMS[k].toLowerCase()}`); }
-        else { const w = W(); await take({ [k]: (w.inv[k] || 0) + n }); }   // s'mjaftojnë: dritarja «Të duhen N monedha» me rrugët për t'i fituar
-        all();
+        if(buying.has(k))return;buying.add(k);paint(li);const n=qty[k];
+        try { if (await buy(k, n)) { try { H.haptic([15, 30, 15]); } catch (x) { /* */ } H.toast(`U bë: ${n} × ${ITEMS[k].toLowerCase()}`); }
+          else { const w = W(); await take({ [k]: (w.inv[k] || 0) + n }); } }
+        finally{buying.delete(k);all();}
       }
-    });
-    root.addEventListener("input", (e) => { const i = e.target.closest(".cn-row input"); if (!i) return; const li = i.closest(".cn-row"); qty[li.dataset.k] = Math.max(1, Math.min(99, parseInt(i.value, 10) || 1)); paint(li); });
+    },{signal});
+    root.addEventListener("input", (e) => { const i = e.target.closest(".cn-shop .cn-row input"); if (!i || !/^#\/dyqani(?:$|\/)/.test(location.hash)) return; const li = i.closest(".cn-row"); if(!Object.hasOwn(qty,li.dataset.k))return; qty[li.dataset.k] = Math.max(1, Math.min(99, parseInt(i.value, 10) || 1)); paint(li); },{signal});
     if (window.FSArg) FSArg.shopBind(root);
     if (shopFn) removeEventListener("fs-coins", shopFn);
     shopFn = all; addEventListener("fs-coins", all);
@@ -362,7 +374,7 @@
   /* ---------- leximi: kur shkon deri në fund të një faqeje të gjatë leximi ---------- */
   const READ_RX = /^(sherbesa-dites|sherbesat|kendi-lutjes|kisha-lutjet|psaltiri|kathizma|kanuni|dhiata-re|leximet|dita|kungata|mujoret|liturgjia|tipikoja-ditet|lexime)(\/|$)/;
   let arrived = Date.now(), raf = 0;
-  addEventListener("hashchange", () => { arrived = Date.now(); });
+  addEventListener("hashchange", () => { arrived = Date.now(); if(!/^#\/dyqani(?:$|\/)/.test(location.hash)){shopRun++;if(shopAbort)shopAbort.abort();if(shopFn)removeEventListener("fs-coins",shopFn);shopFn=null;} });
   function watchRead(e) {
     if (raf || !H) return;
     const t = e.target;
@@ -384,12 +396,15 @@
     mountSym();
     addEventListener("scroll", watchRead, { capture: true, passive: true });
     ensure().then(() => { try { W(); sync(); } catch (e) { /* */ } });
+    let festive=holidayFree();
+    const updateFestive=()=>{const now=holidayFree();if(now===festive)return;festive=now;sync();dispatchEvent(new CustomEvent("fs-holiday"));if(/^#\/dyqani(?:$|\/)/.test(location.hash))shop();else if(/^#\/monedhat(?:$|\/)/.test(location.hash))page();};
+    setInterval(updateFestive,15000);document.addEventListener("visibilitychange",updateFestive);
     const go = () => setTimeout(() => { try { gift(); } catch (e) { /* */ } }, 2500);
     if (document.visibilityState === "visible") go(); else document.addEventListener("visibilitychange", function f() { if (document.visibilityState === "visible") { document.removeEventListener("visibilitychange", f); go(); } });
   }
 
   window.FSCoins = {
-    init, ensure, free, bal, inv, price, take, buy, give, earn, owned, owns, ownN, buyOwn, sel, setSel, has, use, grant, pop, readEarn, wayEarn, communion, gameAnswer, gameFinish, gift, page, shop, sync,
+    init, ensure, free, holidayFree, holidayHtml, bal, inv, price, take, buy, give, earn, owned, owns, ownN, buyOwn, sel, setSel, has, use, grant, pop, readEarn, wayEarn, communion, gameAnswer, gameFinish, gift, page, shop, sync,
     chip, coin, preview, priceChip, invChip, balText, labels: LABELS, priceInfo, defaults: DEF, merge, cfg: () => CFG, ITEMS, mountSym,
   };
 })();

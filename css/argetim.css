@@ -185,3 +185,13 @@ html[data-ar-frame="bizant"] .ics-card, html[data-ar-frame="bizant"] .arg-cd-i {
   .arg-ban { transition: opacity .2s; transform: translate(-50%, 0); }
   .arg-ck svg, .arg-lamp-svg.lit .arg-flame, .arg-lamp-svg.lit .arg-glow, .arg-cele * { animation: none !important; }
 }
+
+/* Zgjedhje të dukshme edhe kur stili i festës nuk është blerë. */
+.arg-skins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.arg-skins button{min-width:0;min-height:110px;border-radius:16px;padding:10px 5px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;line-height:1.2;overflow-wrap:anywhere;text-align:center}
+.arg-skins button .arg-cp{flex:none;display:inline-block}
+.arg-skins button small{font:inherit;font-size:10px;font-weight:400;line-height:1.25}
+.arg-skins button:disabled{opacity:.65}
+@media(max-width:340px){.arg-skins{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.cn-xmas{margin:.65rem 0 1rem;padding:1.1rem;text-align:center;border:1px solid rgba(201,162,74,.5)}.cn-xmas h2{color:var(--accent);margin:0 0 .6rem;font-size:1.35rem}.cn-xmas p{line-height:1.45;margin:.3rem 0 .65rem}.cn-xmas .arg-hb{margin-top:.8rem;justify-content:center}

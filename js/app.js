@@ -7406,7 +7406,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   }
   async function ikGo(it, dayKey) {
     if (!it) return;
-    const free = authorOK();
+    if (window.FSCoins) await FSCoins.ensure();
+    const free = authorOK() || (window.FSCoins && FSCoins.price("ikona")===0);
     if (!free && window.FSCoins && !(await FSCoins.take({ ikona: 1 }))) return;
     const ok = await ikDownload(it, dayKey);
     if (!ok && !free && window.FSCoins) FSCoins.give("ikona", 1);   // s'u shkarkua: krediti kthehet
