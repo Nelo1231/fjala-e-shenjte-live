@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T18:32:04.541Z",
+ "updated": "2026-12-23T18:32:15.314Z",
  "items": [
   {
    "id": "mxywx28as7s",
@@ -455,6 +455,15 @@
    "op": "fshi",
    "at": "2026-12-23T18:32:04.041Z",
    "s": "Beko, o Kryezot, fronin lart.",
+   "n": 0
+  },
+  {
+   "id": "my0gze88cck",
+   "r": "sherbesa-dites/2026-12-24/mbr",
+   "k": "t:43e418a0",
+   "op": "fshi",
+   "at": "2026-12-23T18:32:14.792Z",
+   "s": "I bekuar është ai që vjen në emrin e Zotit.",
    "n": 0
   }
  ]
