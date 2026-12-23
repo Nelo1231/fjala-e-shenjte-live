@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T18:24:26.400Z",
+ "updated": "2026-12-23T18:27:19.087Z",
  "items": [
   {
    "id": "mxywx28as7s",
@@ -429,6 +429,14 @@
    "at": "2026-12-23T18:24:25.099Z",
    "s": "O Zot, o Zot, shtjer syrin prej qiellit, edhe shiko dhe vizito dhe rregullo këtë",
    "x": "Prej qiellit o Zot, o Zot, shtjer syrin dhe shiko, dhe vizito dhe rregullo këtë vresht, të cilin e ka mbjellë dora jote e djathtë."
+  },
+  {
+   "id": "my0gt116h0n",
+   "r": "*",
+   "k": "t:0af2aa26",
+   "op": "fshi",
+   "at": "2026-12-23T18:27:17.754Z",
+   "s": "O Zot, shpëtoji besëmirët."
   }
  ]
 }
