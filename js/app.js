@@ -5746,15 +5746,23 @@ function pickPhoto(it) {
     ["x", "Paraklisi i Madh i Hyjlindëses"], ["x", "Agripnia"], ["x", "Himni Akathist"], ["x", "Bekimi i Ujit"], ["x", "Shërbesa e Përshpirtjes"], ["x", "Tjetër"]];
   let pgA = store.get("pga.cache", null);
   async function pgaLoad(force) {
-    if (pgA && pgA._at && !force && Date.now() - pgA._at < (pgA._none ? 20 * 60e3 : 60e3)) return pgA;   // skedari që s'ekziston ende: 20 min pa pyetur
+    if (pgA && pgA._at && !force && Date.now() - pgA._at < 60e3) return pgA;
+    // Mos ruaj një 404 të përkohshëm si program bosh; dy burimet kanë të njëjtat të dhëna.
+    const urls = Array.from(new Set([PGA_FILE, LIVE_BASE + PGA_FILE].map(p => new URL(p, location.href).href)));
+    const req = async url => {
+      const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 5000);
+      try {
+        const r = await fetch(url + "?t=" + Date.now(), { cache: "no-store", signal: ctl.signal });
+        if (!r.ok) throw new Error("programi: " + r.status);
+        const j = await r.json();
+        if (!j || !Array.isArray(j.items)) throw new Error("programi: format");
+        return j;
+      } finally { clearTimeout(tm); }
+    };
     try {
-      const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
-      const r = await fetch(`${LIVE_BASE}${PGA_FILE}?t=${Date.now()}`, { cache: "no-store", signal: ctl.signal });
-      clearTimeout(tm);
-      let j = null;
-      if (r.status === 404) j = { items: [], _none: true }; else if (r.ok) j = await r.json();
-      if (j && Array.isArray(j.items)) { pgA = j; pgA._at = Date.now(); store.set("pga.cache", pgA); }
-    } catch (e) { /* pa rrjet: mbetet kopja e fundit */ }
+      const j = await Promise.any(urls.map(req));
+      if (!pgA?.updated || !j.updated || j.updated >= pgA.updated) { pgA = j; pgA._at = Date.now(); store.set("pga.cache", pgA); }
+    } catch (_) { /* pa rrjet: mbetet kopja e fundit */ }
     return pgA || { items: [] };
   }
   // hapja e faqeve nuk pret rrjetin: kopja e ruajtur menjëherë (pa kopje: më së shumti 400 ms), e reja sjell «fs-live»
@@ -6516,8 +6524,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   async function viewProgrami() {
     listPane.innerHTML = `<header class="page-head"><a class="back-btn" href="#/kisha" aria-label="Kthehu">${icon("back")}</a><h1>Programi i Kishës</h1></header><div class="pg-load"><div class="spinner"></div></div>`;
     enter(listPane); setMode("list");
-    const [L0] = await Promise.all([pgLoad().catch(() => []), load("kalendari").catch(() => null), load("tipikoja").catch(() => null), pgaQuick()]);
-    const supplied = new Set(pgaItems().filter(a => a.programOnly && a.source).map(a => lnk(a.source)));
+    const [L0] = await Promise.all([pgLoad().catch(() => []), load("kalendari").catch(() => null), load("tipikoja").catch(() => null), pgaLoad(true)]);
+    const supplied = new Set(pgaItems().filter(a => a.programOnly && a.source).flatMap(a => [a.source, ...(a.sourceAliases || [])].map(lnk)));
     const L = L0.filter(e => !supplied.has(lnk(e.n?.link))).concat(pgaEvents()).sort((a, b) => (a.t || a.d) - (b.t || b.d));
     let pgSel = 0;
     let pgM = store.get("pg.m", "");
