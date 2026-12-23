@@ -9183,10 +9183,9 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const wrap = $("#feedWrap"), tFeed = $("#feed");
     let el = null, list = [], base = [], plDoc = null, plSel = null, sub = "", shown = 0, active = -1, mode = "theniet", flt = "all", built = null, io = null, sndOk = false;
     const FLT = [["all", "Të gjitha"], ["al", "Shqipëri"], ["bota", "Bota orthodhokse"], ["video", "Video"]];
-    // PROVË: vetëm autori ose lidhja e posaçme, jo në listën publike. Hiqet duke çaktivizuar këtë flamur.
-    const TT_DEMO = true, TT_ORIGIN = "https://www.tiktok.com", TT_END = 12.2, TT_LEAD = 2;
-    const ttEnabled = () => TT_DEMO && (new URLSearchParams(location.search).get("reels-prove") === "1" || authorOK());
-    const TT_CUES = [{start:0,end:5.9,text:"Perëndia të ka falur. Përse ende ndihesh fajtor?"},{start:5.9,end:12.2,text:"Sepse të jesh i falur dhe të ndihesh i falur nuk janë e njëjta gjë."}];
+    // TikTok përdor lojtësin zyrtar; vetëm videot e kontrolluara hyjnë në listën publike.
+    const TT_ORIGIN = "https://www.tiktok.com";
+    const ttReview = () => new URLSearchParams(location.search).get("reels-prove") === "1" || authorOK();
     const ytImg = (id) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
     const keyMemo = new Map();
     const keyOf = (t) => { const s = String(t || ""); let v = keyMemo.get(s); if (v === undefined) { v = s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().slice(0, 48); if (keyMemo.size > 30000) keyMemo.clear(); keyMemo.set(s, v); } return v; };
@@ -9337,8 +9336,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       // Dy radhë të ndara, të dyja kronologjike nga publikimi më i ri.
       { const ns = out.filter((x) => !x.video), all = ns.concat(vidOrder(out.filter((x) => x.video && !isReel(x))), vidOrder(out.filter((x) => isReel(x))));
         out.length = 0; for (const x of all) out.push(x); }
-      // Prova vjen e para vetëm në Reels të autorit. Vetëm dy fjalitë e kontrolluara.
-      if (ttEnabled()) out.unshift({t:"tt",tt:"7722234640689302823",demo:true,title:"Falja dhe ndjenja e fajit · Provë",src:"Covenant · Provë",video:"tt",reel:true,short:true,link:"https://www.tiktok.com/@covenantpath/video/7722234640689302823",open(){}});
+      // Video e plotë në pamjen e kontrollit; jo në feed-in publik pa verifikim editorial.
+      if (ttReview()) out.unshift({t:"tt",tt:"7722234640689302823",title:"Falja dhe ndjenja e fajit",src:"Covenant",video:"tt",reel:true,short:true,date:"2026-12-22",link:"https://www.tiktok.com/@covenantpath/video/7722234640689302823",open(){}});
       // asnjë lajm nuk mungon: ato pa foto dalin me simbolin e Kishës
       return out.filter((x) => (x.img || x.video || pinT(x) || x.t === "adm" || x.t === "n") && !(x.yt && ytBad.has(x.yt)));   // njoftimet e autorit dalin edhe pa foto
     }
@@ -9369,7 +9368,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
           <h2 class="nr-t">${E(x.title)}</h2>
           ${ex ? `<p class="nr-ex">${E(ex)}</p>` : ""}
         </div>
-        <div class="reel-rail"${x.demo ? ' style="display:none!important"' : ""}>
+        <div class="reel-rail">
           ${x.video ? `<button class="rail-btn" data-nr="fs" aria-label="Ekran i plotë"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span>Ekran i plotë</span></button>` : ""}
           ${x.yt && !isReel(x) ? `<button class="rail-btn" data-nr="yt" aria-label="Hape në YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg><span>YouTube</span></button>` : ""}
           ${x.video && ex ? `<button class="rail-btn" data-nr="txt" aria-label="Përshkrimi"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg><span>Përshkrimi</span></button>` : ""}
@@ -9535,65 +9534,44 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     // përmasat e reel-it: videoja vendoset në raportin e vet (16:9 ose 9:16), pa shirita të zinj
     function reelBox(r) { const b = boxDims(); if (b.width && b.height) { r.style.setProperty("--rw", b.width + "px"); r.style.setProperty("--rh", b.height + "px"); } }
     addEventListener("resize", () => { dimsMemo = null; if (el) { $$(".nreel.playing", el).forEach(reelBox); resnap(); } }, { passive: true });
-    // Lojtësi i provës përdor API-në zyrtare të TikTok. Nuk shkarkohet videoja.
+    // TikTok: video origjinale e plotë, pa titra shtesë dhe pa ndërfaqe prove.
     function ttSend(fr,type,value) {
       try { fr?.contentWindow?.postMessage({type,value,"x-tiktok-player":true},TT_ORIGIN); } catch(e) {}
     }
-    function ttTime(fr) {
-      return (fr._ttAnchor || 0) + (fr._ps === 1 ? Math.min(1, Math.max(0,(performance.now()-(fr._ttAt ?? performance.now()))/1000)) : 0);
-    }
-    function ttPaint(fr) {
-      const v=fr.parentElement; if (!v || fr._ttDone) return;
-      const t=Math.max(0,Math.min(TT_END-.001,ttTime(fr)+TT_LEAD));
-      const cap=$(".tt-cap",v), cue=TT_CUES.find(c=>t>=c.start&&t<c.end);
-      if (cap) { cap.textContent=fr._ttReady ? (cue?.text || "") : "Po ngarkohet videoja…"; cap.hidden=store.get("kr.tt.cc",true)===false; }
-    }
-    function ttFinish(fr) {
-      if (fr._ttDone) { if(fr._ps===1) ttSend(fr,"pause"); return; }
-      fr._ttDone=true; fr._ps=2; fr.parentElement.classList.add("paused"); ttSend(fr,"pause");
-      const v=fr.parentElement, cap=$(".tt-cap",v), play=$(".tt-pp",v);
-      if(cap) cap.textContent="Fundi i fragmentit provë.";
-      if(play) { play.textContent="↻ Përsërite"; play.setAttribute("aria-label","Përsërite provën"); }
-      if(autoOn) autoNext();
-    }
     function ttMount(reel,x) {
       if ($(".nr-vid",reel)) return;
-      // Hapësirë e lirë anash për rrëshqitje; kontrollet dhe identiteti i TikTok mbeten të dukshme.
       const src=TT_ORIGIN+"/player/v1/"+x.tt+"?autoplay=1&controls=0&closed_caption=0&progress_bar=0&fullscreen_button=0&volume_control=0&timestamp=0&description=0&music_info=0&rel=0";
-      reel.insertAdjacentHTML("afterbegin",`<div class="nr-vid tt-demo" data-sound="1" style="background:#141719!important;overflow:hidden;pointer-events:auto"><iframe src="${src}" title="Covenant – fragment prove" allow="autoplay; encrypted-media; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="position:absolute!important;left:50%!important;top:46%!important;transform:translate(-50%,-50%)!important;width:min(84%, calc(var(--rh,100vh) * .5625 - 78px))!important;height:auto!important;max-height:70%!important;aspect-ratio:9/16!important;border:0;border-radius:12px"></iframe><div style="position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 78px);transform:translateX(-50%);z-index:6;color:#f0d79c;font:600 12px system-ui;letter-spacing:.07em;white-space:nowrap;pointer-events:none">PROVË · 12 SEKONDA</div><div class="tt-cap" style="position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 116px);transform:translateX(-50%);width:min(88%,400px);padding:9px 11px;border-radius:9px;z-index:7;background:rgba(0,0,0,.78);color:#fff;text-align:center;font:600 clamp(16px,4.3vw,22px)/1.28 system-ui;pointer-events:none;text-shadow:0 1px 2px #000">Po ngarkohet videoja…</div><div style="position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);transform:translateX(-50%);display:flex;gap:10px;z-index:8"><button type="button" class="tt-pp" data-nr="ttplay" aria-label="Luaj provën" style="border:1px solid #c4a66d99;border-radius:22px;background:#27221e;color:#f7e4ba;padding:9px 16px;white-space:nowrap;font:600 14px system-ui">▶ Luaj</button><button type="button" class="tt-cc" data-nr="ttcc" aria-label="Titrat shqip" aria-pressed="${store.get("kr.tt.cc",true)!==false}" style="border:1px solid #c4a66d99;border-radius:22px;background:#27221e;color:#f7e4ba;padding:9px 16px;font:700 14px system-ui">CC</button></div></div>`);
+      // Lëmë hapësirë anash për butonat e aplikacionit dhe për rrëshqitje;
+      // identiteti dhe kontrollet që kërkon burimi mbeten të përdorshme.
+      reel.insertAdjacentHTML("afterbegin",`<div class="nr-vid tt-reel" data-sound="1" style="background:#000!important;overflow:hidden;pointer-events:auto"><iframe src="${src}" title="${esc(x.title)}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" style="position:absolute!important;left:calc(50% - 18px)!important;top:50%!important;transform:translate(-50%,-50%)!important;width:min(calc(100% - 74px),calc(var(--rh,100vh) * .5625))!important;height:auto!important;max-height:100%!important;aspect-ratio:9/16!important;border:0"></iframe></div>`);
       reel.classList.add("playing","vert"); reelBox(reel);
-      const v=$(".nr-vid",reel), fr=$("iframe",v);
-      fr._ttAnchor=0; fr._ttAt=performance.now();
-      const tick=setInterval(()=>{
-        if(!fr.isConnected) {clearInterval(tick);return;}
-        if(document.hidden || el.hidden || app.dataset.view!=="feed" || el.children[active]!==reel) { if(fr._ps===1) {ttSend(fr,"pause");fr._ps=2;}return; }
-        if(fr._ps===1&&!fr._ttDone) ttPaint(fr);
-      },80);
-      setTimeout(()=>{if(fr.isConnected&&!fr._ttReady){const c=$(".tt-cap",v);if(c)c.textContent="Prek videon për ta nisur."; }},12000);
     }
     function ttReceive(fr,d,e) {
       if(e.origin!==TT_ORIGIN || d?.["x-tiktok-player"]!==true) return;
-      const v=fr.parentElement;
-      if (d.type==="onPlayerReady") {fr._ttReady=true;ttPaint(fr); if(!document.hidden&&!el.hidden) ttSend(fr,"play");}
+      if (d.type==="onPlayerReady") {
+        if(!document.hidden&&!el.hidden) ttSend(fr,"play");
+        else ttSend(fr,"pause");
+      }
       if (d.type==="onCurrentTime") {
-        const t=Number(d.value?.currentTime);if(!Number.isFinite(t)||t<0)return;
-        fr._ttReady=true;fr._ttAnchor=t;fr._ttAt=performance.now();
-        if(t>=TT_END) ttFinish(fr); else if(!fr._ttDone) ttPaint(fr);
+        const t=Number(d.value?.currentTime), dur=Number(d.value?.duration);
+        if(Number.isFinite(t)&&t>=0)fr._t=t;
+        if(Number.isFinite(dur)&&dur>0)fr._dur=dur;
       }
       if(d.type==="onStateChange") {
         const next=Number(d.value); if(![-1,0,1,2,3].includes(next))return;
-        fr._ttAnchor=ttTime(fr);fr._ttAt=performance.now();fr._ps=next;
-        if(fr._ttDone && next===1){ttSend(fr,"pause");return;}
-        if(next===0){ttFinish(fr);return;}
-        const p=$(".tt-pp",v);if(p&&!fr._ttDone)p.textContent=next===1?"Ⅱ Ndalo":"▶ Luaj";
-        if(next===1) {fr._ttReady=true;v.classList.remove("paused");ttPaint(fr);}
-        else if(next===2)v.classList.add("paused");
+        fr._ps=next; ppSync(fr.parentElement,next===1||next===3);
+        if(next===1 && (document.hidden||el.hidden)){ttSend(fr,"pause");return;}
+        if(next===0){if(autoOn && el.children[active+1])autoNext();else {ttSend(fr,"seekTo",0);ttSend(fr,"play");}}
       }
-      if(d.type==="onPlayerError"||d.type==="onError") {const cap=$(".tt-cap",v);if(cap)cap.textContent=d.value?.errorCode===3002?"Prek videon për ta nisur.":"TikTok nuk e luajti provën në këtë pajisje.";}
     }
+    document.addEventListener("visibilitychange",()=>{
+      if(!document.hidden||!el||active<0)return;
+      const fr=$(".tt-reel iframe",el.children[active]);
+      if(fr)ttSend(fr,"pause");
+    });
     function ytCmd(v, func, args) {
       const f = $("iframe", v);
-      if(v.classList.contains("tt-demo")) { if(func==="pauseVideo"){ttSend(f,"pause");if(f)f._ps=2;} else if(func==="playVideo"&&!f?._ttDone&&!v.classList.contains("paused"))ttSend(f,"play"); return; }
+      if(v.classList.contains("tt-reel")) { if(!f)return; const cmds={pauseVideo:"pause",playVideo:"play",seekTo:"seekTo",mute:"mute",unMute:"unMute"}; if(cmds[func])ttSend(f,cmds[func],args?.[0]); return; }
       try { f && f.contentWindow.postMessage(JSON.stringify({ event: "command", func, args: args || [] }), "*"); } catch (e) { /* */ }
     }
     // muzika e sfondit: te «Video» hesht gjithmonë (edhe gjatë rrëshqitjes); te «Lajmet» vetëm kur para syve ke një video
@@ -9665,7 +9643,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       }
       const r = el.children[active], fr = r && $(".nr-vid iframe", r); if (!fr || e.source !== fr.contentWindow) return;
       let d; try { d = typeof e.data === "string" ? JSON.parse(e.data) : e.data; } catch (x) { return; }
-      if (fr.parentElement.classList.contains("tt-demo")) { ttReceive(fr,d,e); return; }
+      if (fr.parentElement.classList.contains("tt-reel")) { ttReceive(fr,d,e); return; }
       const inf = d && d.info; if (!inf || typeof inf !== "object") return;
       if (inf.playerState != null) { fr._ps = inf.playerState; ppSync(fr.parentElement, inf.playerState === 1 || inf.playerState === 3); }
       if (inf.playerState === 1 || inf.currentTime > 0) { coverState(fr, inf.currentTime); onPlay(fr); }
@@ -9748,14 +9726,6 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         const reel = e.target.closest(".nreel"), b = e.target.closest("[data-nr]") || (reel && reel.classList.contains("is-vid") && !$(".nr-vid iframe", reel) && e.target.closest(".nr-ph") && $(".nr-play", reel)); if (!b || !reel) return;   // prekja kudo mbi foton e videos e luan
         const x = list[+reel.dataset.i]; if (!x) return;
         e.preventDefault(); haptic(6); sndOk = true;
-        if (b.dataset.nr === "ttcc" || b.dataset.nr === "ttplay") {
-          const v=$(".tt-demo",reel),fr=v&&$("iframe",v); if(!fr)return;
-          if(b.dataset.nr==="ttcc") { const on=store.get("kr.tt.cc",true)===false;store.set("kr.tt.cc",on);b.setAttribute("aria-pressed",String(on));$(".tt-cap",v).hidden=!on;return; }
-          if(fr._ttDone){fr._ttDone=false;fr._ps=2;fr._ttAnchor=0;fr._ttAt=performance.now();ttSend(fr,"seekTo",0);ttPaint(fr);v.classList.remove("paused");ttSend(fr,"play");}
-          else if(fr._ps===1){ttSend(fr,"pause");fr._ps=2;v.classList.add("paused");b.textContent="▶ Luaj";}
-          else {v.classList.remove("paused");ttSend(fr,"play");}
-          return;
-        }
         if (b.dataset.nr === "like") {
           const fbLink = x.sk ? x.sk : x.t === "fb" && x.n ? `#/postim/${x.n.g}/${encodeURIComponent(x.n.id)}` : "";
           const on = toggleLike({ id: krId(x), text: x.title, ref: x.src || "", link: fbLink || x.link || (x.n && x.n.link) || "", kind: x.video ? "video" : "lajm", img: x.yt ? `https://i.ytimg.com/vi/${x.yt}/mqdefault.jpg` : (x.img || "") });
