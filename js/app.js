@@ -5862,6 +5862,12 @@ function pickPhoto(it) {
   const AU_STATIC_KEYS = new Set(["00b10026","0203e1b0","0226ea50","023b24ca","02c2a95a","05082232","05ef2e48","05f9e315","067aa375","06a38736","07640183","076617b0","0790e3b3","088287df","089a8266","0a5e8b0e","0a72b7b4","0aa4e2c7","0c4a84e8","0cace708","0d077021","0e40f30e","0f348107","0f758a65","0fe9e071","10339670","10c23311","110fd24e","11665413","11c33621","123404cb","12bafbd8","1317d356","13a1fa06","149abdba","14e3dcbc","1504db94","1641e0a6","16c7e307","16d258e3","1713962f","179e6c96","17d84ce8","17e833fc","18f2ec87","18ffc485","19183b6d","1927fd8c","19453905","199ed59b","19cad5c3","1a46acaa","1b01fae9","1b214232","1c146350","1c2d1d45","1d0ec29d","1d1bb29d","1de32e57","1e112d06","1ea021b0","1f619a4b","1fc85e79","203d0343","2050787b","21114086","218512dc","22914189","22beea63","23b28933","242e70a7","243f1d0d","2491c232","255e457f","26108ab2","2624b47a","266bb5bb","2675d426","276da094","289471e9","29026a5f","2a3d51b6","2b007769","2b675990","2bc252f9","2c3a6dbf","2cecac9b","2cf92bcf","2d2b0b8a","2f21f30b","30d42ad1","316656ea","3201b0f4","33fc2c35","340883f3","341e2a51","345eaf21","34868343","34990bb5","34c8ef59","34cf02d4","34e6f656","3596ebe6","360c94d4","3661058a","3693451d","36ce41b1","371e5fcc","37594295","3883712a","3990f032","39a866ce","3a17aef7","3a7a129d","3a904c60","3ad1dd25","3b6e9397","3ba22e7c","3ca4e7b8","3d73d7e0","3e6979ac","3e7c9a3f","3e8d9208","3fa36411","3fc4a06e","40103e94","408fecf0","41628b42","42ccdf89","43ddf021","456acb87","463e0e79","46b83f22","46c57888","46f92964","478dbef1","4794bf36","47d18edc","480334b6","48be7800","48eaf73a","490f2864","4911597d","4914f791","492b4ee4","49366629","4a12c95d","4a6dc2ec","4a6e3419","4cc65c20","4e1d8f41","4ef7f89d","4f5de514","5047ce36","519f1283","51e01fb3","51fae760","524ab5ab","529c07fb","52e8fce6","53679101","54d8d851","54e26156","54e9b654","54f1282c","5591e935","572c0e5b","575180a1","577bf962","57ab0be6","57dee632","57f6de7f","591f3aea","593fece4","5a88239b","5c27e006","5c4268f8","5d0c4e5c","5d19506b","5d322232","5d4ad6a5","5d94494e","5de56278","5e0d0c1b","5f178668","5f2584a5","60880a0b","60a51886","60b9eac9","6105f679","610b30c2","616f4be5","61f56dbc","6203e9d2","625eed4f","62e6de4b","63234eb7","63641ea6","63806244","639f128d","63e9e4c2","645e3287","6545b4db","65c67aa8","666ab5bc","66781b6f","682a0a63","69090804","693609a9","6a299543","6a5d3567","6bc54a4c","6c220370","6c9cce8d","6d2960f2","6d7a92ef","6e07d84d","6e19b8d2","6e19ebf8","6e99b328","6ec4cd5c","6f82307f","6fe3ce3d","6feb9061","70516962","7064240e","7092b790","723cf301","7266f0f9","7335ab1a","73ab03b1","74571a2b","7577b327","768e1bfa","78b5a6a7","78bed953","798c8c06","7b18f5e5","7bed7db9","7cb931f1","7cc1bc5c","7ce0a2fc","7d57a72c","7e42bb5e","7e679544","7ecee5cf","7f1a6e1f","7f4f8cfa","7f8e1b1d","80d6c61b","81a54075","81b4b9f4","81f87310","8246bbd3","82907b22","832b8fae","83d76663","83fb44cb","84a6f378","8526e31b","859e51ab","862cb054","870a3e24","874a63d3","88f22d07","8997bf7f","89f81519","8aa69fc8","8ab2439f","8ba87428","8c923092","8cbe5c36","8d57d14e","8ed54640","8f597132","8fe23aeb","90a0b29b","90d4f4c5","90ee705e","91112a3d","9131b276","91e6ee0d","9287980f","929cd383","930bb27e","94262af9","94523f77","9504e1a6","9543ac32","96234e34","962ea81a","984ada57","9857f094","985c51fc","98d40cc3","99cdbe30","9a1719c2","9a34750e","9a5a363a","9ab6ea07","9b0b51b0","9b1a2dba","9bb85294","9c29e191","9c2c8032","9cfdf51a","9d3cd9ab","9d87e342","9d987255","9db88541","9e037cb0","9e57010d","a04ca7d3","a07c95e3","a105f517","a149315d","a14f4474","a2517aea","a264c915","a27e7e4f","a2ff011a","a3334d96","a3490671","a4d5945e","a5829c10","a593fcaf","a600a89c","a6bc2b8b","a6d902cc","a70b1675","a70ef4db","a79b5e6d","a85d8fe9","a8987d8f","a9362efa","a9d14494","aa0b998b","aa88d624","aaf1b948","ac74190f","ac8b016c","acb15c03","acf1afdd","ad34625f","adc9413e","afa43438","afefc581","b023f949","b0db09f4","b15cea46","b17796cb","b21c8ac6","b243b226","b2d09eeb","b3fe85ed","b427f0e7","b4349437","b56663d8","b5baed0e","b5d9e44f","b62a19ce","b670062d","b6f16ca7","b712fb1d","b72f62ce","b850fe7f","b88110b0","b88bca87","b990771b","ba481677","ba883c3f","bc443f48","bc7a4dd4","bc93c83a","bcb62f31","bcead48e","bd4418e9","bdc72651","bde4a864","bea5efb5","becb23bd","c00ef341","c02256fe","c02f151c","c056458b","c0c86099","c0f2cdc6","c2a2694f","c2c65587","c319b89a","c359c3b1","c3b1f1e7","c3d7572f","c3e9dabd","c3ea572a","c4484d7b","c4b08d92","c4e4ef1f","c52cf09a","c54bce4c","c5d7af95","c76974c5","c824c17c","c891b7d1","c8a1182d","c8aa15dc","c8e05a7c","c9105a9c","c9666335","c9ac8541","c9e0c3c5","c9fc0409","ca5d5d98","ca867417","cb6e1666","cc75622c","cc91cad1","cc9ff2e0","cd618d21","ce4bdf8b","ce6d9084","ceb5dbf3","cefb3b4f","cf0de438","cfa7ccf4","d1601505","d1d34f5a","d2e2dd8e","d2f52c7a","d305c5c1","d352a510","d37c34de","d3c75be1","d3de0df9","d412a245","d52d4583","d5d2f19d","d5d5a1ca","d5e8f72b","d6596e8c","d773a30d","d7a59f1b","d96ea1b8","d98388cb","db51a079","dbb9bc57","dcb1b27d","dd7ff76d","ddb9763f","ddef09ce","de12ed65","de38cf5c","de7d27a3","deea9351","df73e0f1","df878b3a","df9e3d21","e03aecc4","e079aa04","e097c15b","e0a17153","e0e43598","e209a4ce","e265e56f","e2bdffba","e2cc370c","e36dbc21","e3780ce2","e3e55174","e450ece6","e47d56c9","e4fa7841","e5146131","e580ad5d","e5c32f65","e6451c64","e743f50a","e765ea79","e899e2b2","e9073018","e954a185","e9d260c4","e9e961f9","ea1ffc02","ea83f05f","eab6ae52","eac5a9dc","eb4d1bf9","ebdd96fb","ebe67f03","ec9ef9d5","ef09af42","ef1acb27","ef3c87e0","ef79796d","f1f1f4c8","f1fda276","f24ec453","f2b33bb4","f3510117","f3c7781d","f41b9bc5","f7580ada","f7772d69","f7bae55b","f7c4e15e","f856124a","f85af556","f86eba58","f8d3533d","f9ad83bf","f9b2aaf4","fa88c576","fabdfcfa","fb72d655","fb9a2c35","fc584325","fc9db794","fd934266","ff9de58d","eeb8085e"]);
   const AU_STATIC_ALIAS = {"7ef283d3":"c056458b","5c567026":"3ba22e7c","894e541f":"984ada57","804bb902":"c02256fe","dd4941c9":"aa0b998b","0dea5c6e":"8f597132","726fe3e8":"ef3c87e0","5b28f632":"ef1acb27","a125665b":"123404cb","e3a42691":"89f81519","78973ca4":"340883f3","f0fd797b":"e4fa7841","d9b01128":"6d7a92ef","ed3a632c":"73ab03b1","1a2688a6":"243f1d0d","a7ed7c16":"7335ab1a","17e833fc":"80d6c61b","ecbe0542":"f7580ada","839de2d2":"63e9e4c2","7e679544":"5d19506b","6e07d84d":"df9e3d21","84a6f378":"862cb054","a7c253b1":"9d3cd9ab","57e78b42":"0a72b7b4","51b0cab2":"0c4a84e8","577bf962":"eeb8085e"};
   const AU_STATIC_BASE = {"Idrejti më dënon dhe më qorton nga mëshira, por vaj mëkatari mos leftë kryet tim.":"I drejti më dënon dhe më qorton nga mëshira, por vaj mëkatari mos leftë kryet tim.","Lavdëroni Zotin gjithë kombet, himnojeni atë gjithë popujt.":"Lavdëroni Zotin gjithë kombet, lavdërojeni gjithë popujt.","Se i madh është përdëllimi i tij mbi ne dhe e vërteta e Zotit mbetet përjetë.":"Se i madh është përdëllimi i Tij mbi ne dhe e vërteta e Zotit mbetet në jetë.","Më të nderuarën se Keruvimet dhe më të lavdëruarën pa krahasim se Serafimet, që pa u cenuar linde Fjalën Perëndi, me të vërtetë Hyjlindëse, ty të madhërojmë.":"Më të nderuarën se Kerubimet dhe më të lavdëruarën pa krahasim se Serafimet, që pa u cenuar linde Fjalën Perëndi, me të vërtetë Hyjlindëse, ty të madhërojmë.","Drejt! Pasi u kunguam me Misteret hyjnore, të shenjta, të kulluara, të pavdekshme, qiellore, jetëbërëse dhe të frikshme të Krishtit, siç i meriton, le ta falënderojmë Zotin.":"Drejt. Pasi u kunguam me Misteret hyjnore, të shenjta, të kulluara, të pavdekshme, qiellore, jetëbërëse dhe të frikshme të Krishtit, siç e meriton, le ta falënderojmë Zotin."};
+  // Formula e autorit nga Orët e Krishtlindjes; vetëm kjo njësi e pandryshueshme.
+  const AU_KERUB_TEXT = "Më të nderuarën se Kerubimet dhe më të lavdëruarën pa krahasim se Serafimet, që pa u cënuar linde Fjalën Perëndi, me të vërtetë Hyjlindësen, ty të madhërojmë.";
+  const AU_KERUB_RX = /Më të nderuarën se Keru[bv]imet dhe më të lavdëruarën pa krahasim se Serafim[ëe]t, që pa u c[ëe]nuar linde Fjalën Perëndi, me të vërtetë Hyjlindëse(?:n)?, ty të madhërojmë\./giu;
+  const auKerubCore = () => auNdItems().filter(a=>a.r==="*" && a.op==="tekst" && a.k==="s:c02256fe" && typeof a.x==="string" && a.x.trim()).at(-1)?.x.trim() || AU_KERUB_TEXT;
+  const auKerub = t => String(t).replace(AU_KERUB_RX, () => auKerubCore());
+  const AU_EJ_FIRST = /^Ejani,? t[’']i falemi e t[’']i biem ndër këmbë Perëndisë(?: dhe|,) Mbretit tonë\.$/iu;
   const auStaticNorm = t => String(t || "").normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
   const auStaticRoute = () => /^(?:sherbesa-dites|sherbesat|sherbesa|kendi-lutjes|kisha-lutjet|liturgjia)(?:\/|$)/.test(auRoute());
   const auStaticSig = rows => JSON.stringify((rows||[]).filter(a=>a && a.r==="*" && a.op==="tekst" && /^s:[a-f0-9]{8}$/.test(a.k||"")).map(a=>[a.k,a.x,a.at]));
@@ -5881,12 +5887,12 @@ function pickPhoto(it) {
     // Përsëritjet brenda fjalisë nuk bëhen pjesë e rregullit global.
     if (/\(\s*(?:\d+|dy|tri|tre|dyzet)\s*her[ëe]/iu.test(raw)) return null;
     const orig = auHash(auStaticNorm(raw));
-    const canonical=AU_STATIC_ALIAS[orig] || orig;
+    const canonical=raw.replace(AU_KERUB_RX,"")==="" ? "c02256fe" : AU_EJ_FIRST.test(raw) ? "63806244" : AU_STATIC_ALIAS[orig] || orig;
     if (!AU_STATIC_KEYS.has(canonical)) return null;
     const k="s:"+canonical;
     const edits = auNdItems().filter(a=>a.k===k && a.r==="*" && a.op==="tekst" && typeof a.x==="string" && a.x.trim());
     const latest=edits.at(-1);
-    const base=AU_STATIC_BASE[raw] || raw;
+    const base=canonical==="c02256fe" ? auKerubCore() : canonical==="63806244" ? "Ejani t’i falemi e t’i biem ndër këmbë Perëndisë, Mbretit tonë." : AU_STATIC_BASE[raw] || raw;
     const core=latest ? latest.x.trim() : base;
     const text = core+suffix;
     return { k, core, text, original:value, changed:text!==value, attrs:` data-au-static="${k}" data-au-static-text="${esc(core)}"` };
@@ -5909,9 +5915,12 @@ function pickPhoto(it) {
       if(shared.changed) {
         const pre=[...p.querySelectorAll(".who,.spk,.sd-role,.vlab")];
         const post=[...p.querySelectorAll(".sd-note")];
-        p.textContent=(lead?lead[0]:"")+shared.text;
-        if(pre.length)p.prepend(...pre);
-        if(post.length)p.append(...post);
+        if(!lead && p.querySelector(".sd-initial")) auServiceEdit(p,shared.text);
+        else {
+          p.textContent=(lead?lead[0]:"")+shared.text;
+          if(pre.length)p.prepend(...pre);
+          if(post.length)p.append(...post);
+        }
       }
     });
   }
@@ -6113,7 +6122,7 @@ function pickPhoto(it) {
   const auBox = (el) => !!el.querySelector("p, h1, h2, h3, h4, li, blockquote, article, figure");
   // etiketat e folësit («Prifti», «Kori», «Stihi») mbeten kur ndryshohet teksti
   const AU_LBL = ".who, .vlab";
-  const auOwnText = (el) => { if (el.dataset.auStatic) return el.dataset.auStaticText || ""; const vl = el.querySelectorAll(".vl"); let t = vl.length ? [...vl].map((v) => (v.innerText || v.textContent || "").trim()).join("\n") : el.innerText || el.textContent || ""; el.querySelectorAll(AU_LBL).forEach((l) => { const x = (l.innerText || l.textContent || "").trim(); const i = x ? t.indexOf(x) : -1; if (i >= 0) t = t.slice(0, i) + t.slice(i + x.length); }); return t.replace(/[ \t]+\n/g, "\n").trim(); };
+  const auOwnText = (el) => { if (el.dataset.auStatic) return el.dataset.auStaticText || ""; const vl = el.querySelectorAll(".vl"); let t = vl.length ? [...vl].map((v) => (v.innerText || v.textContent || "").trim()).join("\n") : el.innerText || el.textContent || ""; el.querySelectorAll(auStaticRoute() && el.matches("p") && el.closest(".sd-sheet,.el-sheet,.svc-root,.klt") ? AU_LBL + ", .sd-role, .spk" : AU_LBL).forEach((l) => { const x = (l.innerText || l.textContent || "").trim(); const i = x ? t.indexOf(x) : -1; if (i >= 0) t = t.slice(0, i) + t.slice(i + x.length); }); return t.replace(/[ \t]+\n/g, "\n").trim(); };
   const auIsPic = (el) => el.tagName === "IMG" || el.matches("[data-ic], .icv-img") || /url\(/.test(el.style.backgroundImage || "");
   // tekst «gjethe»: pa elementë të tjerë brenda përveç theksimeve
   const auLeaf = (el) => !auIsPic(el) && el.textContent.trim() && ![...el.querySelectorAll("*")].some((c) => !/^(B|I|EM|STRONG|U|SPAN|BR|SMALL|SUP|SUB|MARK)$/.test(c.tagName) || c.querySelector("img, svg"));
@@ -6132,6 +6141,22 @@ function pickPhoto(it) {
   }
   // zbatimi: mbi faqen që shihet dhe mbi çdo gjë që shtohet më pas (rrjedha e Kreut, lajmet që vijnë…)
   let auMo = null, auMoT = 0, auBusy = false;
+  // Redaktimi nuk duhet të humbasë kryeradhat, rubrikat e përsëritjeve ose ndarjet e paragrafëve.
+  function auServiceEdit(el, value) {
+    const label = [...el.querySelectorAll(":scope > .who, :scope > .vlab, :scope > .sd-role, :scope > .spk")].filter(l=>!String(value).trimStart().startsWith(l.textContent.trim()));
+    const repeat=el.querySelector(":scope > .sd-repeat");
+    const initial = el.matches(".sd-hymn") || !!el.querySelector(".sd-initial") || /^Ejani t[’']i falemi/u.test(value);
+    const format = (s, drop) => {
+      const note = x => escO(x).replace(/\((\d+)\s*her[ëe]\s*\)/giu, (_,n)=>'<em class="sd-note">('+n+' herë)</em>');
+      const m = drop && /^[\s«“„'"(\[]*[A-ZÇË]/u.exec(s);
+      if (!m) return note(s);
+      const i=m[0].length-1, n=DATED_DIGRAPHS.has(s.slice(i,i+2).toUpperCase())?2:1;
+      return note(s.slice(0,i))+'<span class="sd-initial">'+escO(s.slice(i,i+n))+'</span>'+note(s.slice(i+n));
+    };
+    el.innerHTML=String(value).split(/\n/).map((s,i)=>format(s, initial && i===0 || /^Më të nderuarën se Keru[bv]imet/u.test(s))).join("<br>");
+    if(label.length) { el.prepend(document.createTextNode(" ")); el.prepend(...label); }
+    if(repeat && !/\(\s*\d+\s*her[ëe]\s*\)/iu.test(value)) { el.append(document.createTextNode(" "),repeat); }
+  }
   function auApply() {
     if (auBusy) return;
     const route = auRoute(), R = auNdItems().filter((a) => a.r === "*" || a.r === route);
@@ -6154,12 +6179,29 @@ function pickPhoto(it) {
             if (el.tagName === "IMG") { el.removeAttribute("srcset"); el.src = u; } else el.style.backgroundImage = `url('${u}')`;
             el.classList.add("au-ed"); el.dataset.auDone = a.id;
           }
-          else if (a.op === "tekst" && el.dataset.auDone !== a.id && auLeaf(el)) { const keep = [...el.querySelectorAll(AU_LBL)]; el.dataset.auOrig = auKey(el); el.textContent = a.x; if (keep.length) el.prepend(...keep); el.classList.add("au-ed"); el.dataset.auDone = a.id; }
+          else if (a.op === "tekst" && el.dataset.auDone !== a.id && auLeaf(el)) {
+            el.dataset.auOrig = auKey(el);
+            if (auStaticRoute() && el.matches("p") && el.closest(".sd-sheet,.el-sheet,.svc-root,.klt")) {
+              const wasEl=el.classList.contains("sd-el-isgr"), wasPar=el.classList.contains("sd-el-par");
+              if(wasPar) sdElPar(el,false); if(wasEl) sdElShow(el,false,false);
+              if(!el.dataset.elK) el.dataset.elK=sdElKey(sdElText(el));
+              auServiceEdit(el,auKerub(a.x));
+              if(wasPar) sdElPar(el,true); if(wasEl) sdElShow(el,true,false);
+            } else { const keep = [...el.querySelectorAll(AU_LBL)]; el.textContent = a.x; if (keep.length) el.prepend(...keep); }
+            el.classList.add("au-ed"); el.dataset.auDone = a.id;
+          }
           else if (a.op === "shto") {
             let n = el.nextElementSibling; while (n && n.classList.contains("au-add") && n.dataset.auFor !== a.id) n = n.nextElementSibling;
             if (!n || n.dataset.auFor !== a.id) { const p = document.createElement("p"); p.className = "au-add"; p.dataset.auFor = a.id; p.textContent = a.x; let at = el; while (at.nextElementSibling && at.nextElementSibling.classList.contains("au-add")) at = at.nextElementSibling; at.after(p); }
           }
         });
+      });
+      // Edhe kur lutja fikse është pjesë e një paragrafi më të gjatë.
+      if(auStaticRoute()) document.querySelectorAll(":is(.sd-sheet,.el-sheet,.svc-root,.klt) p:not(.sd-el-par,.sd-el-isgr)").forEach(p=>{
+        if(!auLeaf(p) || p.matches(".rub,.blk-rubric,.sd-note,.svc-nt") || p.closest(".lit-read"))return;
+        const w=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);
+        const nodes=[]; let n; while((n=w.nextNode()))nodes.push(n);
+        for(const n of nodes){const t=auKerub(n.data);if(t!==n.data){if(!p.dataset.auOrig)p.dataset.auOrig=auKey(p);if(!p.dataset.elK)p.dataset.elK=sdElKey(sdElText(p));n.data=t;}}
       });
     } finally { auBusy = false; }
   }
@@ -18246,13 +18288,23 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   function sdElRoles(p) {
     return [...p.querySelectorAll(":scope > .sd-role, :scope > .spk, :scope > .who")].map((x) => { const c = x.cloneNode(true); c.textContent = sdElRoleGr(c.textContent); c.setAttribute("lang", "el"); return c.outerHTML; }).join(" ");
   }
+  function sdElRepeatText(text) {
+    return String(text).replace(/(Κύριε,?\s*ἐλέησον\.)\s*Κύριε,?\s*ἐλέησον\.\s*Κύριε,?\s*ἐλέησον\./gu, "$1 (3 φορές)")
+      .replace(/\(\s*(?:3|ἐκ\s+γ[ʹ΄′’']|γ[ʹ΄′’']|τρὶς|τρίς)\s*\)/gu,"(3 φορές)");
+  }
   function sdElHymnText(p, text) {
-    if (!p.classList.contains("sd-hymn")) return escO(text);
+    const fmt = s => escO(s).replace(/\(3 φορές\)/g,'<em class="sd-note">(3 φορές)</em>').replace(/\n/g,"<br>");
+    text = sdElRepeatText(text);
+    // Te pjesa e Orëve, ruaj katër paragrafët si në shqip.
+    if(/^Κύριε,?\s*ἐλέησον\.\s*\(3 φορές\)\s*Δόξα Πατρὶ/u.test(text) && /Τὴν τιμιωτέραν.*Ἐν ὀνόματι Κυρίου/u.test(text)) {
+      text=text.replace(/(\(3 φορές\))\s+(Δόξα Πατρὶ)/u,"$1\n\n$2").replace(/(Ἀμήν\.)\s+(Τὴν τιμιωτέραν)/u,"$1\n\n$2").replace(/(μεγαλύνομεν\.)\s+(Ἐν ὀνόματι Κυρίου)/u,"$1\n\n$2");
+    }
+    if (!p.classList.contains("sd-hymn")) return fmt(text).replace(/(^|<br><br>)(Τ)(?=ὴν τιμιωτέραν)/g,'$1<span class="sd-initial">$2</span>');
     const first = /^[^\p{L}\p{N}]*([\p{Script=Greek}]\p{M}*)/u.exec(text);
-    if (!first) return escO(text);
+    if (!first) return fmt(text);
     const i = first[0].length - first[1].length;
     const letter = first[1].normalize("NFD").replace(/^./u, (ch) => ch.toUpperCase()).normalize("NFC");
-    return escO(text.slice(0, i)) + '<span class="sd-initial">' + escO(letter) + '</span>' + escO(text.slice(first[0].length));
+    return fmt(text.slice(0, i)) + '<span class="sd-initial">' + escO(letter) + '</span>' + fmt(text.slice(first[0].length));
   }
   const sdElPair = (p) => p.dataset.sdGreek ? { el: p.dataset.sdGreek } : sdElLect(p) || sdElGrOf.get(p) || (sdElMap && (sdElWide(sdElMap[p.dataset.elK || sdElKey(sdElText(p))], sdElMap, p) || sdElBare(p, sdElMap)));
   const sdElRepeat = p => /^\d+$/.test(p.dataset.sdRepeat || "") ? ` <em class="sd-note sd-repeat">(${escO(p.dataset.sdRepeat)} φορές)</em>` : "";
@@ -18853,7 +18905,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   // për js/a4.js (PDF paralel): çelësi dhe greqishtja e një paragrafi të shërbesës
   window.FSEl = {
     data: (iso) => sdElData(iso || ""),
-    of: (p) => { const g = sdElPair(p); return g && typeof g.el === "string" ? g.el : ""; },
+    of: (p) => { const g = sdElPair(p); return g && typeof g.el === "string" ? sdElRepeatText(g.el) : ""; },
     heading: (p) => p.dataset.sdGreek || sdElHeading(p.textContent.trim()),
     refresh: () => sdElRefresh(),
     // teksti shqip si në origjinal (pa çiftet në ekran), që PDF-ja të mos marrë dy herë të njëjtin rresht
