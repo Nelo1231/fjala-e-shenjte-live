@@ -281,7 +281,12 @@
   }
 
   /* ---------- Pamja për të gjithë: lajmet tona, kartat ---------- */
-  const news = () => (pub.lajme || []).filter((a) => a && a.id && a.titulli && !a.hid && due(a.nga)).sort((a, b) => String(b.nga || b.data || b.at || "").localeCompare(String(a.nga || a.data || a.at || "")));
+  const newsBody = (a) => {
+    const norm = (v) => String(v || "").normalize("NFKC").replace(/[\s*#_]+/g, " ").trim().toLowerCase();
+    const body = norm(a?.teksti), title = norm(a?.titulli);
+    return !!body && body !== title && !/^(?:redaksia e fjalës së shenjtë|burimi\s*:.*)$/.test(body);
+  };
+  const news = () => (pub.lajme || []).filter((a) => a && a.id && a.titulli && newsBody(a) && !a.hid && due(a.nga)).sort((a, b) => String(b.nga || b.data || b.at || "").localeCompare(String(a.nga || a.data || a.at || "")));
   function newsCard(a) {
     const img = a.foto ? imgUrl(a.foto) : "";
     return `<a class="adm-nc" href="#/lajmi/${encodeURIComponent(a.id)}">${img ? `<span class="adm-nc-ph"><img src="${esc(img)}" alt="" loading="lazy" decoding="async"></span>` : ""}
@@ -340,11 +345,24 @@
     }).join("");
     return { html, src };
   }
+  function newsPhotoKey(u) {
+    if (!u) return "";
+    try {
+      const p = new URL(u, location.href), host = p.hostname.toLowerCase().replace(/^www\./,"");
+      let path = decodeURIComponent(p.pathname);
+      // Wikimedia: origjinali dhe të gjitha miniaturat kanë të njëjtin skedar.
+      if (host === "upload.wikimedia.org" && path.includes("/thumb/")) path = path.replace("/thumb/","/").replace(/\/[^/]+$/,"");
+      path = path.replace(/-(?:\d+x\d+|scaled)(?=\.\w+$)/i,"").replace(/\/image_\d+x\d*_/, "/image_");
+      if (host === "fjala.pages.dev" || host === "nelo1231.github.io") return "app:" + path.replace(/^\/fjala-e-shenjte-live(?=\/)/,"");
+      return host + path;
+    } catch (_) { return String(u).split(/[?#]/)[0]; }
+  }
   function albumHtml(a) {
-    const photos = [...new Set([a.foto, ...(Array.isArray(a.fotot) ? a.fotot : [])].filter(Boolean).map(imgUrl))];
-    if (photos.length < 2) return photos.length && !a.foto ? `<figure class="art-fig"><img src="${esc(photos[0])}" alt="" loading="lazy" decoding="async"></figure>` : "";
-    const previews = photos.slice(1, 4);
-    if (previews.length < 3 && photos[0]) previews.push(photos[0]);
+    // Kopertina shfaqet vetëm sipër; albumi përmban vetëm fotografitë e tjera.
+    const seen = new Set(a.foto ? [newsPhotoKey(a.foto)] : []);
+    const photos = (Array.isArray(a.fotot) ? a.fotot : []).filter(u => { const k = newsPhotoKey(u); if (!k || seen.has(k)) return false; seen.add(k); return true; }).map(imgUrl);
+    if (!photos.length) return "";
+    const previews = photos.slice(0, 3);
     return `<section class="adm-album" aria-label="Albumi i fotografive"><button class="adm-album-btn" type="button" data-adm-album="${esc(JSON.stringify(photos))}" aria-label="Hap albumin, ${photos.length} fotografi"><span class="adm-album-visual" aria-hidden="true">${previews.map((u,i)=>`<img src="${esc(u)}" alt="" loading="lazy" decoding="async" style="--n:${i}">`).join("")}</span><span class="adm-album-meta"><span class="adm-album-count">${icon("image")} ${photos.length} fotografi</span><span class="adm-album-title">Albumi i fotografive</span><span class="adm-album-open">${icon("next")} Shiko të gjitha</span></span></button></section>`;
   }
   function artHtml(a, extra) {
@@ -410,7 +428,7 @@
 
   async function viewNews(id) {
     const h = H(), [lp, mp] = h.panes();
-    const published = (pub.lajme || []).find(x => x.id === id && !x.hid && due(x.nga));
+    const published = (pub.lajme || []).find(x => x.id === id && newsBody(x) && !x.hid && due(x.nga));
     const a = published || (h.authorOK() ? (cur().lajme || []).find(x => x.id === id) : null);
     const back = `<header class="page-head"><a class="back-btn" href="#/kreu" aria-label="Kthehu">${icon("back")}</a><h1>${esc(a ? a.titulli : "Lajmi")}</h1>${published ? `<button class="icon-btn" type="button" data-adm-share aria-label="Ndaj">${icon("send")}</button>` : ""}</header>`;
     if (!a) {
@@ -800,6 +818,9 @@
     f.addEventListener("submit", (e) => {
       e.preventDefault(); read();
       if (!a.titulli) { toast("Shkruaj titullin"); return; }
+      if (now() && !newsBody(a)) { toast("Shkruaj tekstin e lajmit para botimit"); return; }
+      const seenPhotos = new Set(a.foto ? [newsPhotoKey(a.foto)] : []);
+      a.fotot = a.fotot.filter(u => { const k = newsPhotoKey(u); if (!k || seenPhotos.has(k)) return false; seenPhotos.add(k); return true; });
       const gone = [a0.foto, ...(a0.fotot || [])].filter((u) => u && u !== a.foto && !a.fotot.includes(u));
       const op = { o: "lajm", v: { id: a.id, titulli: a.titulli, data: a.data, teksti: a.teksti, foto: a.foto || "", fotot: a.fotot, nga: a.nga || "", pin: a.pin || "", hid: !!a.hid }, s: (isNew ? "Lajm i ri: " : "Lajm: ") + short(a.titulli, 50) + (due(a.nga) ? "" : " · del më " + fmtWhen(a.nga)) };
       if (gone.length) dropImgs(gone);
