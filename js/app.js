@@ -5870,7 +5870,7 @@ function pickPhoto(it) {
   const AU_EJ_FIRST = /^Ejani,? t[’']i falemi e t[’']i biem ndër këmbë Perëndisë(?: dhe|,) Mbretit tonë\.$/iu;
   const auStaticNorm = t => String(t || "").normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
   const auStaticRoute = () => /^(?:sherbesa-dites|sherbesat|sherbesa|kendi-lutjes|kisha-lutjet|liturgjia)(?:\/|$)/.test(auRoute());
-  const auStaticSig = rows => JSON.stringify((rows||[]).filter(a=>a && a.r==="*" && a.op==="tekst" && /^s:[a-f0-9]{8}$/.test(a.k||"")).map(a=>[a.k,a.x,a.at]));
+  const auStaticSig = rows => JSON.stringify((rows||[]).filter(a=>a && (a.op==="rol" || (a.r==="*" && a.op==="tekst" && /^s:[a-f0-9]{8}$/.test(a.k||"")))).map(a=>[a.r,a.k,a.n,a.x,a.at]));
   let auStaticRefreshTimer = 0;
   function auStaticQueueRefresh() {
     if (!auStaticRoute()) return;
@@ -5879,7 +5879,7 @@ function pickPhoto(it) {
     auStaticRefreshTimer = setTimeout(() => { if (auRoute() === r) route_(); }, 140);
   }
   // Nxirre përsëritjen jashtë tekstit të redaktueshëm, që çdo shërbesë të ruajë numrin e vet.
-  function auStaticMeta(value, allowed = true) {
+  function auStaticMeta(value, allowed = true, forced = "") {
     if (!allowed || typeof value !== "string" || !value.trim()) return null;
     const m = /\s*\((?:\d+|dy|tri|tre|dyzet)\s*her[ëe]\s*\.?\s*\)\.?\s*$/iu.exec(value);
     const suffix = m ? value.slice(m.index) : "";
@@ -5887,8 +5887,8 @@ function pickPhoto(it) {
     // Përsëritjet brenda fjalisë nuk bëhen pjesë e rregullit global.
     if (/\(\s*(?:\d+|dy|tri|tre|dyzet)\s*her[ëe]/iu.test(raw)) return null;
     const orig = auHash(auStaticNorm(raw));
-    const canonical=raw.replace(AU_KERUB_RX,"")==="" ? "c02256fe" : AU_EJ_FIRST.test(raw) ? "63806244" : AU_STATIC_ALIAS[orig] || orig;
-    if (!AU_STATIC_KEYS.has(canonical)) return null;
+    const canonical=forced || (raw.replace(AU_KERUB_RX,"")==="" ? "c02256fe" : AU_EJ_FIRST.test(raw) ? "63806244" : AU_STATIC_ALIAS[orig] || orig);
+    if (!AU_STATIC_KEYS.has(canonical) && canonical!=="f1a0b237") return null;
     const k="s:"+canonical;
     const edits = auNdItems().filter(a=>a.k===k && a.r==="*" && a.op==="tekst" && typeof a.x==="string" && a.x.trim());
     const latest=edits.at(-1);
@@ -6126,9 +6126,41 @@ function pickPhoto(it) {
   const auIsPic = (el) => el.tagName === "IMG" || el.matches("[data-ic], .icv-img") || /url\(/.test(el.style.backgroundImage || "");
   // tekst «gjethe»: pa elementë të tjerë brenda përveç theksimeve
   const auLeaf = (el) => !auIsPic(el) && el.textContent.trim() && ![...el.querySelectorAll("*")].some((c) => !/^(B|I|EM|STRONG|U|SPAN|BR|SMALL|SUP|SUB|MARK)$/.test(c.tagName) || c.querySelector("img, svg"));
+  // The role is a separate, local author edit; never change the prayer text.
+  const AU_ROLES = ["Prifti","Dhjaku","Psalti","Lexuesi","Kryeprifti","Psaltët","Kori","Populli","Priftërinjtë","Prifti i parë","Dhjaku i parë","Dhjaku i dytë","Kryeprifti dhe priftërinjtë","Priftërinjtë dhe dhjaku","Psalti dhe priftërinjtë","Psaltët dhe priftërinjtë","Igumeni","Peshkopi"];
+  const auRoleNorm = t => String(t||"").trim().replace(/:\s*$/,"");
+  const auRoleValid = t => AU_ROLES.some(r=>r.toLowerCase()===auRoleNorm(t).toLowerCase());
+  const auRoleSource = p => {
+    const html = sdElOrig.get(p);
+    if(html==null)return p;
+    const box=document.createElement("p"); box.innerHTML=html;return box;
+  };
+  const auRoleNode = p => [...p.querySelectorAll(":scope > .who, :scope > .spk, :scope > .sd-role, :scope > .vlab, :scope > .vl > .vlab")].find(n=>auRoleValid(n.textContent));
+  const auRoleCandidate = p => !!(auStaticRoute() && p && p.matches("p") && !p.closest(".au-sheet,.au-add") && p.closest(".sd-sheet,.el-sheet,.svc-root,.klt") && auRoleNode(auRoleSource(p)));
+  function auRoleKey(p) {
+    if(p.dataset.auRoleKey)return p.dataset.auRoleKey;
+    const src=auRoleSource(p);
+    const variant=(p.closest(".sd-sheet")?.dataset.auRoleVariant || "base")+(p.matches(".pr-1")?":1":p.matches(".pr-n")?":n":"");
+    const key="rol:"+variant+":"+(p.dataset.auStatic || p.dataset.auOrig || (src===p?auKey(p):"t:"+auHash(auNorm(src.textContent))));
+    p.dataset.auRoleKey=key;return key;
+  }
+  const auRoleRows=()=>$$("p").filter(auRoleCandidate);
+  const auRoleNth=(p,k)=>auRoleRows().filter(e=>auRoleKey(e)===k).indexOf(p);
+  function auRoleApply(p,value) {
+    if(!auRoleValid(value))return;
+    const current=auRoleNode(auRoleSource(p));if(!current || auRoleNorm(current.textContent)===value)return;
+    const wasEl=p.classList.contains("sd-el-isgr"),wasPar=p.classList.contains("sd-el-par");
+    if(wasPar)sdElPar(p,false);if(wasEl)sdElShow(p,false,false);
+    if(!p.dataset.auOrig)p.dataset.auOrig=auKey(p);
+    if(!p.dataset.elK)p.dataset.elK=sdElKey(sdElText(p));
+    const label=auRoleNode(p);
+    if(label)label.textContent=value+(/:\s*$/.test(label.textContent)?":":"");
+    if(wasPar)sdElPar(p,true);if(wasEl)sdElShow(p,true,false);
+  }
   function auTarget(n) {
     if (!n || !n.closest || n.closest(".au-editbar, .sheet, .nav-btn, #musicDisc, .back-btn, .page-head .icon-btn, input, textarea, select")) return null;
-    const el = n.closest("p[data-au-static]") || n.closest(AU_SEL) || (n.style && /url\(/.test(n.style.backgroundImage || "") ? n : null);
+    const roleP=n.closest("p");
+    const el = (auRoleCandidate(roleP) ? roleP : null) || n.closest("p[data-au-static]") || n.closest(AU_SEL) || (n.style && /url\(/.test(n.style.backgroundImage || "") ? n : null);
     if (!el || el === document.body || !auKey(el)) return null;
     if (n.closest("button") && !auIsPic(el)) return null;   // butonat jo; fotot brenda tyre (ikonat) po
     if (auBox(el) && (el.textContent || "").length > 3000) return null;   // gjithë faqja/shërbesa: jo
@@ -6165,6 +6197,7 @@ function pickPhoto(it) {
     if (!auMo) { auMo = new MutationObserver(() => { clearTimeout(auMoT); auMoT = setTimeout(auApply, 80); }); auMo.observe(document.body, { childList: true, subtree: true }); }
     auBusy = true;
     try {
+      const roleRows=auStaticRoute() && R.some(a=>a.op==="rol") ? auRoleRows().map(p=>[p,auRoleKey(p)]) : [];
       const want = new Map(); R.forEach((a) => { if (!want.has(a.k)) want.set(a.k, []); want.get(a.k).push(a); });
       const seen = new Map();
       auAll().forEach((el) => {
@@ -6196,6 +6229,8 @@ function pickPhoto(it) {
           }
         });
       });
+      const roleSeen=new Map();
+      for(const [p,k] of roleRows) { const n=roleSeen.get(k)||0;roleSeen.set(k,n+1); const a=(want.get(k)||[]).filter(a=>a.op==="rol" && a.r===route && a.n===n).at(-1);if(a)auRoleApply(p,a.x); }
       // Edhe kur lutja fikse është pjesë e një paragrafi më të gjatë.
       if(auStaticRoute()) document.querySelectorAll(":is(.sd-sheet,.el-sheet,.svc-root,.klt) p:not(.sd-el-par,.sd-el-isgr)").forEach(p=>{
         if(!auLeaf(p) || p.matches(".rub,.blk-rubric,.sd-note,.svc-nt") || p.closest(".lit-read"))return;
@@ -6240,6 +6275,8 @@ function pickPhoto(it) {
     if ($(".au-sheet")) return;
     const k = auKey(el), outer = auOuter(el), ko = outer ? auKey(outer) : "", route = auRoute(), pic = auIsPic(el), leaf = auLeaf(el), staticKey=el.dataset.auStatic || "";
     const nE = auNth(el, k), nO = outer ? auNth(outer, ko) : -1;
+    const roleLabel=auRoleCandidate(el)?auRoleNode(auRoleSource(el)):null, roleKey=roleLabel?auRoleKey(el):"", roleN=roleLabel?auRoleNth(el,roleKey):-1;
+    const roleMine=roleLabel?auNdItems().filter(a=>a.op==="rol" && a.k===roleKey && a.r===route && a.n===roleN):[];
     const mine = auNdItems().filter((a) => (a.r === "*" || a.r === route) && ((staticKey && a.k===staticKey && a.op==="tekst") || (a.k === k && (a.n == null || a.r === "*" || a.n === nE)) || (ko && a.k === ko && (a.n == null || a.r === "*" || a.n === nO))));
     const what = pic ? "këtë foto" : auBox(el) ? "këtë artikull" : "këtë tekst";
     const lbl = pic ? (el.dataset.ic || el.dataset.auFile ? "Ikonë" : "Foto") : shortText(auNorm(auBox(el) ? el.textContent : auOwnText(el)), 90);
@@ -6250,6 +6287,8 @@ function pickPhoto(it) {
         <div class="au-acts">
           ${pic ? `<button class="btn" data-a="foto">${icon("image")}<span>Ndrysho ${el.dataset.ic || el.dataset.auFile ? "ikonën" : "foton"}</span></button>` : ""}
           ${leaf ? `<button class="btn" data-a="tekst">${icon("pen")}<span>${staticKey ? "Ndrysho tekstin fiks kudo" : "Ndrysho tekstin"}</span></button>` : ""}
+          ${roleLabel ? `<button class="btn" data-a="rol">${icon("pen")}<span>Ndrysho kush e thotë (${esc(auRoleNorm(roleLabel.textContent))})</span></button>` : ""}
+          ${roleMine.length ? `<button class="btn" data-a="riktherol">${icon("refresh")}<span>Rikthe rolin origjinal</span></button>` : ""}
           ${/^f:/.test(k) ? "" : `<button class="btn" data-a="fshi">${icon("close")}<span>Fshihe ${what} këtu</span></button>`}
           <button class="btn" data-a="fshikudo">${icon("close")}<span>Fshihe ${what} kudo</span></button>
           ${outer ? `<button class="btn" data-a="ofshi">${icon("close")}<span>Fshihe gjithë artikullin</span></button>` : ""}
@@ -6257,6 +6296,7 @@ function pickPhoto(it) {
           ${mine.length ? `<button class="btn" data-a="rikthe">${icon("refresh")}<span>Rikthe origjinalin (${mine.length})</span></button>` : ""}
         </div>
         <form class="au-txf" hidden><textarea rows="6"></textarea><button class="btn primary" type="submit">${icon("send")}<span>Ruaj dhe publiko</span></button></form>
+        ${roleLabel ? `<form class="au-rolef" hidden><label>Kush e thotë?<select aria-label="Kush e thotë?">${AU_ROLES.map(r=>`<option value="${esc(r)}"${r.toLowerCase()===auRoleNorm(roleLabel.textContent).toLowerCase()?" selected":""}>${esc(r)}</option>`).join("")}</select></label><p class="muted">Vetëm ky rresht në këtë shërbesë. Teksti mbetet i njëjtë.</p><button class="btn primary" type="submit">${icon("send")}<span>Ruaj dhe publiko</span></button></form>` : ""}
         <button class="btn upd-later" type="button">Anulo</button></div>`;
     document.body.appendChild(sh);
     requestAnimationFrame(() => sh.classList.add("open"));
@@ -6289,12 +6329,16 @@ function pickPhoto(it) {
         inp.click();
       }
       else if (act === "tekst" || act === "shto") { mode = act; f.hidden = false; $(".au-acts", sh).hidden = true; ta.value = act === "tekst" ? auOwnText(el) : ""; ta.placeholder = act === "shto" ? "Teksti që shtohet pas këtij…" : ""; setTimeout(() => ta.focus(), 50); }
+      else if (act === "rol") { $(".au-acts",sh).hidden=true; $(".au-rolef",sh).hidden=false; $("select",sh).focus(); }
+      else if (act === "riktherol") { close(); const ids=new Set(roleMine.map(a=>a.id));if(await auNdChange(L=>L.filter(a=>!ids.has(a.id)),`Redakto: rikthe rolin · ${route}`))route_(); }
       else if (act === "rikthe") {
         close();
         const ids = new Set(mine.map((a) => a.id));
         if (await auNdChange((L) => L.filter((a) => !ids.has(a.id)), `Redakto: rikthe · ${route}`)) route_();
       }
     }));
+    const rf=$(".au-rolef",sh);
+    if(rf)rf.addEventListener("submit",e=>{e.preventDefault();const x=$("select",rf).value;if(!auRoleValid(x)||roleN<0)return;const a=Object.assign(rule(k,"rol",route,x),{k:roleKey,n:roleN});pub(a,`Redakto: ndrysho rolin · ${route}`);});
     f.addEventListener("submit", (e) => {
       e.preventDefault();
       const x = ta.value.replace(/\r/g, "").replace(/[ \t]+\n/g, "\n").trim();
@@ -6354,7 +6398,7 @@ function pickPhoto(it) {
 body.au-editing{-webkit-touch-callout:none}body.au-editing #app *:not(input):not(textarea){-webkit-user-select:none;user-select:none}
 body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset:2px}body.au-editing .au-ed,body.au-editing .au-add{outline:1px dashed var(--gold,#c9a24a);outline-offset:3px}
 .au-acts{display:grid;gap:8px;margin:12px 0 4px}.au-acts .btn{justify-content:flex-start}.au-what{max-height:4.5em;overflow:hidden}
-.au-txf{display:grid;gap:10px;margin-top:10px}.au-txf textarea,.auc-paste textarea{width:100%;box-sizing:border-box;min-height:140px;padding:10px 12px;border-radius:14px;border:1px solid rgba(201,162,74,.45);background:var(--card,#fffaf0);color:var(--ink);font:16px/1.45 "EB Garamond",Georgia,serif}
+.au-rolef[hidden],.au-acts[hidden],.au-txf[hidden]{display:none!important}.au-rolef{display:grid;gap:10px;margin-top:10px}.au-rolef label{display:grid;gap:8px}.au-rolef select{width:100%;padding:12px;border-radius:12px;background:var(--card,#fffaf0);color:var(--ink);border:1px solid var(--gold,#c9a24a);font:inherit}.au-txf{display:grid;gap:10px;margin-top:10px}.au-txf textarea,.auc-paste textarea{width:100%;box-sizing:border-box;min-height:140px;padding:10px 12px;border-radius:14px;border:1px solid rgba(201,162,74,.45);background:var(--card,#fffaf0);color:var(--ink);font:16px/1.45 "EB Garamond",Georgia,serif}
 .auc-stat{margin:4px 0 0;font-size:14px}.auc-warn{color:#b9770e;font-size:13px;margin:2px 0}.auc-list li span{flex:1;min-width:0}.auc-list li small{display:block;color:var(--muted,#7a6f60)}.auc-list .icon-btn{flex:none}
 .auc-paste summary{cursor:pointer;color:var(--accent);margin:4px 0}`;
     document.head.appendChild(st);
@@ -6385,7 +6429,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     if (auRoute().split("/")[0] !== "autori-permbajtja") return;
     const items = auItems().slice().sort((a, b) => String(b.at || "").localeCompare(String(a.at || ""))), nd = auNdItems().slice().reverse();
     const when = (x) => { const d = new Date(x); return isNaN(d) ? "" : d.toLocaleDateString("sq-AL"); };
-    const opN = { fshi: "Fshehur", tekst: "Tekst i ndryshuar", shto: "Tekst i shtuar" };
+    const opN = { fshi: "Fshehur", tekst: "Tekst i ndryshuar", shto: "Tekst i shtuar", rol: "Rol i ndryshuar" };
     listPane.innerHTML = head + `
       <p class="pg-intro">Hidh një skedar <b>Word (.docx)</b> ose ngjit tekstin. Faqoset vetë: titujt bëhen kapituj, ruhen paragrafët, theksimet, citimet dhe listat. Del <b>te të gjithë</b> pas rreth një minute, pa përditësim aplikacioni.</p>
       ${tok ? "" : `<section class="au-card glass"><p>Për të publikuar duhet çelësi i publikimit (i njëjti si te Programi).</p><a class="btn primary" href="#/autori-programi">${icon("gear")}<span>Vendos çelësin</span></a></section>`}
@@ -17445,6 +17489,11 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const g0 = rd.find((x) => x[3]), ev = g0 && (/^\s*Mt/.test(g0[2].ref) ? "Mattheut" : /^\s*Mk/.test(g0[2].ref) ? "Markut" : /^\s*Ll?k/i.test(g0[2].ref) ? "Llukait" : /^\s*Jn/.test(g0[2].ref) ? "Joanit" : "");
     if (ev) { const kp = findP(/Këndimi prej Ungjillit të shenjtë sipas/); if (kp) kp.innerHTML = kp.innerHTML.replace(/sipas\s*(…|\.\.\.)/, `sipas ${ev}.`); }
     R.querySelectorAll(".lit-off").forEach((el) => el.remove());
+    const quietP=ps().filter(p=>!p.classList.contains("rub")&&!p.closest(".lit-var,.lit-read")).map(p=>{
+      const m=/^(Dhjaku|Kryeprifti|Prifti(?: i parë)?):\s*(.*)$/iu.exec(txt(p));
+      return {p,role:m?.[1]||"",text:m?.[2]||""};
+    });
+    const quietI=litQuietIndices(quietP);quietP.forEach((b,i)=>{if(quietI.has(i))b.p.remove();});
     let low = false, ur = null, urName = "";
     const urLbl = (t) => t ? capFirst(t.toLowerCase()).replace(/\b(i{1,3})$/, (m) => m.toUpperCase()).replace(/^Urata (i{1,3}) /, (m, n) => `Urata ${n.toUpperCase()} `) : "Uratë";
     const AL = [...R.querySelectorAll("h2, p")].filter((el) => !el.closest(".lit-var, .lit-read"));
@@ -18283,7 +18332,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   // rolet në anën greke: rubrikat liturgjike greke (ana shqipe i mban shqip)
   const SD_EL_ROLE = { prifti: "Ὁ Ἱερεύς", dhjaku: "Ὁ Διάκονος", lexuesi: "Ὁ Ἀναγνώστης", psalti: "Ὁ Ψάλτης", "psaltët": "Οἱ Ψάλται", kori: "Ὁ Χορός", populli: "Ὁ Λαός",
     igumeni: "Ὁ Προεστώς", kryeprifti: "Ὁ Ἀρχιερεύς", peshkopi: "Ὁ Ἀρχιερεύς", vargu: "Στίχος", refreni: "Ἐφύμνιον", paravargu: "Προκείμενον", a: "Α΄", b: "Β΄" };
-  const SD_EL_ROLES2 = { "prifti i parë": "Ὁ πρῶτος Ἱερεύς", "kryeprifti dhe priftërinjtë": "Ὁ Ἀρχιερεὺς καὶ οἱ Ἱερεῖς", "priftërinjtë dhe dhjaku": "Οἱ Ἱερεῖς καὶ ὁ Διάκονος", "priftërinjtë": "Οἱ Ἱερεῖς", "psalti dhe priftërinjtë": "Ὁ Ψάλτης καὶ οἱ Ἱερεῖς", "psaltët dhe priftërinjtë": "Οἱ Ψάλται καὶ οἱ Ἱερεῖς", "paravargu (priftërinjtë)": "Προκείμενον (οἱ Ἱερεῖς)" };
+  const SD_EL_ROLES2 = { "dhjaku i parë": "Ὁ πρῶτος Διάκονος", "dhjaku i dytë": "Ὁ δεύτερος Διάκονος", "prifti i parë": "Ὁ πρῶτος Ἱερεύς", "kryeprifti dhe priftërinjtë": "Ὁ Ἀρχιερεὺς καὶ οἱ Ἱερεῖς", "priftërinjtë dhe dhjaku": "Οἱ Ἱερεῖς καὶ ὁ Διάκονος", "priftërinjtë": "Οἱ Ἱερεῖς", "psalti dhe priftërinjtë": "Ὁ Ψάλτης καὶ οἱ Ἱερεῖς", "psaltët dhe priftërinjtë": "Οἱ Ψάλται καὶ οἱ Ἱερεῖς", "paravargu (priftërinjtë)": "Προκείμενον (οἱ Ἱερεῖς)" };
   const sdElRoleGr = (t) => { const w = SD_EL_ROLES2[String(t).replace(/[:\s]+$/, "").trim().toLowerCase()]; if (w) return w + ":"; const n = /^\s*vargu\s+([ivx]+)\s*:?\s*$/i.exec(t); if (n) return "Στίχος " + (SD_EL_ORDER[n[1].toLowerCase()] || n[1]) + ":"; const m = /^\s*([^\s:]+)\s*:?\s*$/.exec(t); const g = m && SD_EL_ROLE[m[1].toLowerCase()]; return g ? g + ":" : t; };
   function sdElRoles(p) {
     return [...p.querySelectorAll(":scope > .sd-role, :scope > .spk, :scope > .who")].map((x) => { const c = x.cloneNode(true); c.textContent = sdElRoleGr(c.textContent); c.setAttribute("lang", "el"); return c.outerHTML; }).join(" ");
@@ -19803,6 +19852,39 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     }
     return blocks.map((b,i) => roles.has(i) && (!b.role || /^(Lexuesi|Psalti|Kryeprifti)$/.test(b.role)) ? { ...b, role: "Kryeprifti" } : b);
   }
+  // Dialogët me zë të ulët mes dhjakut dhe priftit/kryepriftit.
+  // Vetëm çiftet e identifikuara në librin e shërbesave; uratat dhe thirrjet publike mbeten.
+  function litQuietPair(a,b) {
+    if(!a||!b||!/^Dhjaku(?: i (?:parë|dytë))?$/iu.test(a.role||"")||! /^(?:Prifti(?: i parë)?|Kryeprifti)$/iu.test(b.role||""))return false;
+    const clean=t=>String(t||"").trim().replace(/^\(me zë të ulët\)\s*/iu,"");
+    const x=clean(a.text),y=clean(b.text);
+    return (/^Beko, o (?:Zot|Kryezot|atë), hyrjen e shenjtë\.?$/iu.test(x)&&/^E bekuar është hyrja në Shenjtëroren tënde\b/iu.test(y)) ||
+      (/^Urdhëro, o (?:Zot|Kryezot|atë)\.?$/iu.test(x)&&/^I bekuar është ai që vjen në emrin e Zotit\.?$/iu.test(y)) ||
+      (/^Beko, o (?:Zot|Kryezot|atë), fronin lart\.?$/iu.test(x)&&/^I bekuar je mbi fronin e lavdisë së mbretërisë sate\b/iu.test(y)) ||
+      (/^Beko, o (?:Zot|Kryezot|atë), lexuesin e Ungjillit\b/iu.test(x)&&/^Perëndia, me ndërmjetimet e apostullit të shenjtë\b/iu.test(y)) ||
+      (/^Beko, o (?:Zot|Kryezot|atë), Bukën e shenjtë\.?$/iu.test(x)&&/^Këtë Bukë, vetë Trupin e çmuar\b/iu.test(y)) ||
+      (/^Beko, o (?:Zot|Kryezot|atë), Potirin e shenjtë\.?$/iu.test(x)&&/^Dhe atë që është në këtë Potir, vetë Gjakun\b/iu.test(y)) ||
+      (/^Beko, o (?:Zot|Kryezot|atë), që të dyja të shenjtat\.?$/iu.test(x)&&/^Duke i ndryshuar me anën e Shpirtit tënd të Shenjtë\b/iu.test(y));
+  }
+  function litQuietIndices(rows) {
+    const skip=new Set();
+    for(let i=0;i+1<rows.length;i++) {
+      if(!litQuietPair(rows[i],rows[i+1]))continue;
+      skip.add(i);skip.add(i+1);
+      if(rows[i+2]?.role==="Dhjaku" && /^\s*(?:\(me zë të ulët\)\s*)?Amin\.(?:\s*Amin\.)*(?:\s*U bëftë tek unë sipas fjalës sate\.)?\s*$/iu.test(rows[i+2].text||""))skip.add(i+2);
+    }
+    return skip;
+  }
+  // Trishenjti në rendin kryepriftëror: shprehja e tretë hapet ndryshe.
+  function datedVineBlocks(blocks) {
+    const matches=blocks.flatMap((b,i)=>b.role==="Kryeprifti" && /^(?:O Zot,\s*o Zot,\s*shtjer syrin(?: tënd)? prej qiellit|Prej qiellit,?\s*o Zot,\s*o Zot,\s*shtjer syrin).*këtë vresht, të cilin e ka mbjellë dora jote e djathtë\.$/iu.test(b.text||"")?[i]:[]);
+    if(matches.length!==3)return blocks;
+    return blocks.map((b,i)=>{
+      const n=matches.indexOf(i);if(n<0)return b;
+      const text=n===2?"Prej qiellit o Zot, o Zot, shtjer syrin dhe shiko, dhe vizito dhe rregullo këtë vresht, të cilin e ka mbjellë dora jote e djathtë.":"O Zot, o Zot, shtjer syrin prej qiellit, edhe shiko dhe vizito dhe rregullo këtë vresht, të cilin e ka mbjellë dora jote e djathtë.";
+      return {...b,text,vineKey:n===2?"0aa4e2c7":"f1a0b237"};
+    });
+  }
   function datedServiceHtml(doc, matins, kz, items, sundayTone) {
     const hier = hierVariant(doc), activeHier = !!hier && hierWanted();
     const litDoc = !!items && doc === items.lit;
@@ -19828,11 +19910,12 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       `<em class="sd-note">(${({dy: 2, tri: 3, tre: 3, dyzet: 40})[n.toLowerCase()] || n} herë)</em>`);
     let blocks = datedPraiseRefs(datedDoxLayout(datedReadingRefs(datedPolieleLayout(datedServiceLayout(datedReadingSpeakers(doc.blocks, matins).map(datedSheepClose), matins)))));
     if (matins) blocks = datedDoxTone(blocks, sundayTone);
-    blocks = datedCompactRepeats(blocks);
+    const quiet=litQuietIndices(blocks); blocks=blocks.filter((b,i)=>!quiet.has(i));
+    blocks = datedVineBlocks(datedCompactRepeats(blocks));
     const prOn = !!hier || (!matins && !!items); if (!matins && !!items && !activeHier) blocks = datedPriests(blocks);
     const grAttr = (el) => typeof el === "string" && el.trim() ? ` data-sd-greek="${escO(el)}"` : "";
     const draw = (b) => {
-      const shared = auStaticMeta(b.text, /^(plain|center|hymn|verse)$/.test(b.kind));
+      const shared = auStaticMeta(b.text, /^(plain|center|hymn|verse)$/.test(b.kind), b.vineKey || "");
       if (shared) b={...b,text:shared.text};
       if (b.kind === "note") return "";   // asnjë shënim në Liturgji (autori, 22.12.2026): në të dhëna mbeten, sepse palosjet mbështeten te to
       const gr = grAttr(b.el);
@@ -19854,7 +19937,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       return `<p class="sd-${b.kind}${b.kind === "tone" && /^(?:Lexim|Këndim)i? (?:prej|nga)|^(?:Heb|Gal|Rom|Efes|Kol|Tit|Vep|Mt|Mk|Ll|Llk|Jn|[12] ?(?:Kor|Tim|Thes)|Hebrenjve|Galatianëve|Mattheu|Marku|Llukai|Joani)\S*\s*\d+[:.]\d|^\d+:\d+/iu.test(b.text || "") ? " sd-lexref" : ""}${b.pr ? " pr-" + b.pr : ""}${b.gap === true ? " sd-gap" : ""}${num ? " sd-poliel" : ""}"${gr}${shared ? shared.attrs + auStaticGreekAttr(shared) : ""}${repeat ? ` data-sd-repeat="${repeat}"` : ""}>${num}${role}${svcRefrainLine(t)}${refs}${repeat ? ` <em class="sd-note sd-repeat">(${repeat} herë)</em>` : ""}</p>`;
     };
     const html = datedFoldHtml(matins ? datedOdeNineOrder(datedKzPlan(blocks, kz, draw)) : blocks, (b) => (b.kind === "raw" ? b.html : draw(b)), matins);
-    return `<section class="sd-sheet${exact ? " sd-decorated" : ""}" aria-label="${escO(doc.titulli)}">${startMark}
+    return `<section class="sd-sheet${exact ? " sd-decorated" : ""}" data-au-role-variant="${activeHier?"hier":"normal"}" aria-label="${escO(doc.titulli)}">${startMark}
       <header class="sd-head"><h2 class="sd-title"${grAttr(doc.titulliEl)}>${escO(doc.titulli)}</h2>
       ${activeHier && hier.preview === true ? '<p class="sd-date">Rendi kryepriftëror · Provë</p>' : ""}<p class="sd-date"${grAttr(doc.dataEl)}>${escO(doc.data)}</p><p class="sd-feast"${grAttr(doc.kremtjaEl)}>${escO(doc.kremtja)}</p>
       ${svcDlBtn(pdf)}${prOn && (hier || blocks.some((b) => b.pr)) ? prSeg(!!hier) : ""}${activeHier ? sdFamaPicker("service") : ""}</header>
