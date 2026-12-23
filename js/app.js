@@ -2375,6 +2375,8 @@ function pickPhoto(it) {
     const seen = new Set();
     return normNews({ items }).items.filter((n) => {
       if (!n || !n.title || (n.lang || "sq") !== "sq" || hiddenNews(n)) return false;
+      const body = String(n.text || n.sum || n.ex || "").trim();
+      if (!body || laNorm(body) === laNorm(n.title).trim()) return false;
       if (!/facebook\.com|vaticannews\.va/.test(n.link) && !newsIsPublic(n)) return false;
       // postimet e faqeve kanë shpesh të njëjtin titull (shërbesat e çdo dite, emri i mitropolisë): dallohen sipas ditës dhe faqes
       const k = laNorm(n.title).replace(/[^\p{L}\p{N}]+/gu, " ").trim().slice(0, 70) + "|" + (n.src === "fb" ? String(n.date).slice(0, 10) + (n.g || "") : String(n.date).slice(0, 7));
@@ -8942,10 +8944,16 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       el.remove(); el = null; document.documentElement.classList.remove("ar-on");
       if (!fromPop && history.state && history.state.ar) history.back();
     }
-    const photos = (n) => [n.img, ...(Array.isArray(n.imgs) ? n.imgs : [])].filter((u, k, a) => u && /^https?:/.test(u) && a.indexOf(u) === k);
+    const photos = (n) => {
+      const seen = new Set();
+      return [n.img, ...(Array.isArray(n.imgs) ? n.imgs : [])].filter(u => {
+        if (!u || !/^https?:/.test(u)) return false;
+        const k = fullImg(u).split(/[?#]/)[0]; if (seen.has(k)) return false; seen.add(k); return true;
+      });
+    };
     const textHtml = (n) => paras(noSrcLines(n._live ? n.text : n.text ? (n.ex ? n.ex + "\n\n" : "") + n.text : n.sum || n.ex)).map((x, i) => x.startsWith(FN) ? `<p class="ar-fn">${esc(x.slice(1))}</p>` : x.startsWith(HD) ? `<h3 class="ar-h">${esc(x.slice(1))}</h3>` : `<p${i === 0 ? ' class="ar-first"' : ""}>${esc(x)}</p>`).join("");
     // albumi i fotove si ikona e ditës: kuvertë kartash të mbivendosura; prekja e hap në ekran të plotë (rrëshqit për tjetrën)
-    const albumHtml = (n) => { const al = photos(n); return al.length > 1 ? `<section class="ar-album ar-deck"><h2>Albumi i fotove <small>${al.length} foto</small></h2><button class="ics ar-ics" type="button" data-ph="0" aria-label="Hap fotot">${al.slice(0, 3).map((u, k) => `<span data-artwork="sacred" class="ics-card" style="--k:${k};background-image:url('${esc(u).replace(/'/g, "%27")}')"></span>`).reverse().join("")}<em class="ics-n">${al.length}</em></button><p class="ics-hint">Prek kartën · ${al.length} foto</p></section>` : ""; };
+    const albumHtml = (n) => { const al = photos(n).slice(n.img ? 1 : 0); return al.length > 0 ? `<section class="ar-album ar-deck"><h2>Albumi i fotove <small>${al.length} foto</small></h2><button class="ics ar-ics" type="button" data-ph="${n.img ? 1 : 0}" aria-label="Hap fotot">${al.slice(0, 3).map((u, k) => `<span data-artwork="sacred" class="ics-card" style="--k:${k};background-image:url('${esc(u).replace(/'/g, "%27")}')"></span>`).reverse().join("")}<em class="ics-n">${al.length}</em></button><p class="ics-hint">Prek kartën · ${al.length} foto</p></section>` : ""; };
     // shkrimet e orthodoxalbania.org: merret i gjithë shkrimi (paragrafët si tekst, pa HTML të huaj) dhe të gjitha fotot
     async function fullText(n) {
       if (n.text && n.text.length > 600) return false;
@@ -9190,6 +9198,10 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       const tq = (t) => typeof t === "string" && (t.match(/"/g) || []).length % 2 === 0 ? t.replace(/"([^"\n]+)"/g, "“$1”") : t;
       const put = (x) => {
         if (!x.title) return;
+        // Kreu → Lajmet: vetëm tekstet e redaksisë dhe njoftimet e autorit me përmbajtje.
+        // Furnizimet e jashtme mbeten te burimet/arkiva, por jo si karta të dyfishta apo tituj bosh.
+        if (x.t === "n" || x.t === "fb") return;
+        if (x.t === "adm" && (!String(x.text || x.ex || "").trim() || String(x.text || x.ex || "").trim() === String(x.title).trim())) return;
         x.title = tq(x.title); if (x.ex) x.ex = tq(x.ex);
         if (x.t === "n" || x.t === "fb" || x.t === "adm") {
           const keys = publicNewsKeys({ ...(x.n || {}), link: x.n?.link || x.link, text: x.n?.text || x.n?.sum || x.text, date: x.date, event_id: x.n?.event_id || x.event_id });
