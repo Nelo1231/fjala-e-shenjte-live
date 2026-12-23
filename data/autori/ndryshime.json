@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T18:32:15.314Z",
+ "updated": "2026-12-23T18:32:21.343Z",
  "items": [
   {
    "id": "mxywx28as7s",
@@ -464,6 +464,15 @@
    "op": "fshi",
    "at": "2026-12-23T18:32:14.792Z",
    "s": "I bekuar është ai që vjen në emrin e Zotit.",
+   "n": 0
+  },
+  {
+   "id": "my0gziup0p5",
+   "r": "sherbesa-dites/2026-12-24/mbr",
+   "k": "t:8fed7ff0",
+   "op": "fshi",
+   "at": "2026-12-23T18:32:20.785Z",
+   "s": "Urdhëro, o Kryezot.",
    "n": 0
   }
  ]
