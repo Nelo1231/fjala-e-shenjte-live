@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T14:48:19.618Z",
+ "updated": "2026-12-23T17:39:15.312Z",
  "items": [
   {
    "id": "mxywx28as7s",
@@ -322,6 +322,16 @@
    "at": "2026-12-23T14:48:18.736Z",
    "s": "Lavdërojeni me cimbale tingëlluese, lavdërojeni me cimbale brohoritjeje. Çdo fry",
    "x": "Lavdërojeni me çimbale tingëlluese, lavdërojeni me çimbale brohoritjeje. Çdo frymë le të lavdërojë Zotin."
+  },
+  {
+   "id": "my0f382yujz",
+   "r": "kreu",
+   "k": "t:faf06812",
+   "op": "tekst",
+   "at": "2026-12-23T17:39:14.218Z",
+   "s": "Në Jerusalem, festa e ngjizjes së Shën Anës pranë pellgut të Bethesdës",
+   "n": 0,
+   "x": "Në Jerusalem, festa e ngjizjes së Shën Anës pranë pellgut të Bethsaidës"
   }
  ]
 }
