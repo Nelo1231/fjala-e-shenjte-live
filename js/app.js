@@ -19912,6 +19912,14 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     let blocks = datedPraiseRefs(datedDoxLayout(datedReadingRefs(datedPolieleLayout(datedServiceLayout(datedReadingSpeakers(doc.blocks, matins).map(datedSheepClose), matins)))));
     if (matins) blocks = datedDoxTone(blocks, sundayTone);
     const quiet=litQuietIndices(blocks); blocks=blocks.filter((b,i)=>!quiet.has(i));
+    // Rendi i miratuar nga autori (24 dhjetor): dhjaku → kryeprifti me priftërinjtë,
+    // dhjaku → psalti; jo një çift i tretë dhjak–psalt. Vetëm kjo sekuencë e plotë në çdo Liturgji.
+    const besemir=b=>/^O Zot, shpëtoji besëmirët\.?$/iu.test(String(b?.text||"").trim());
+    if(activeHier) {
+      const remove=new Set(), roles=["Dhjaku","Kryeprifti dhe priftërinjtë","Dhjaku","Psalti","Dhjaku","Psalti"];
+      for(let i=0;i<=blocks.length-6;i++)if(roles.every((role,n)=>blocks[i+n]?.role===role&&besemir(blocks[i+n]))) {remove.add(i+4);remove.add(i+5);i+=5;}
+      if(remove.size)blocks=blocks.filter((_,i)=>!remove.has(i));
+    }
     blocks = datedVineBlocks(datedCompactRepeats(blocks));
     const prOn = !!hier || (!matins && !!items); if (!matins && !!items && !activeHier) blocks = datedPriests(blocks);
     const grAttr = (el) => typeof el === "string" && el.trim() ? ` data-sd-greek="${escO(el)}"` : "";
