@@ -1,0 +1,102 @@
+{
+  "updated": "2026-12-23T06:10:48.481Z",
+  "items": [
+    {
+      "id": "mxzqhw3ikr01",
+      "d": "2026-12-24",
+      "ch": "kat",
+      "op": "shto",
+      "c": "men",
+      "t": "Mëngjesorja dhe Orët e Mëdha të Krishtlindjes",
+      "ora": "07:00",
+      "sh": "Vigjilja e Krishtlindjes",
+      "source": "https://orthodoxalbania.org/2026/2026/12/22/programi-sherbesave-krishtlindjes-tirane-2026/",
+      "programOnly": true
+    },
+    {
+      "id": "mxzqhw3ikr02",
+      "d": "2026-12-24",
+      "ch": "kat",
+      "op": "shto",
+      "c": "mbr",
+      "t": "Mbrëmësorja e Madhe me Liturgjinë Hyjnore të Shën Vasilit të Madh",
+      "sh": "Pas Orëve të Mëdha; programi fillon në 07:00.",
+      "source": "https://orthodoxalbania.org/2026/2026/12/22/programi-sherbesave-krishtlindjes-tirane-2026/",
+      "programOnly": true
+    },
+    {
+      "id": "mxzqhw3ikr03",
+      "d": "2026-12-25",
+      "ch": "kat",
+      "op": "shto",
+      "c": "men",
+      "t": "Mëngjesorja",
+      "ora": "07:00",
+      "sh": "Lindja e Krishtit",
+      "source": "https://orthodoxalbania.org/2026/2026/12/22/programi-sherbesave-krishtlindjes-tirane-2026/",
+      "programOnly": true
+    },
+    {
+      "id": "mxzqhw3ikr04",
+      "d": "2026-12-25",
+      "ch": "kat",
+      "op": "shto",
+      "c": "lit",
+      "t": "Liturgjia Hyjnore e Shën Joan Gojartit",
+      "ora": "08:00",
+      "sh": "Lindja e Krishtit",
+      "source": "https://orthodoxalbania.org/2026/2026/12/22/programi-sherbesave-krishtlindjes-tirane-2026/",
+      "programOnly": true
+    },
+    {
+      "id": "mxzqhw3ikr05",
+      "d": "2026-12-24",
+      "ch": "tj",
+      "op": "shto",
+      "c": "x",
+      "t": "Mëngjesorja, Orët e Mëdha, Mbrëmësorja e Madhe dhe Liturgjia Hyjnore e Shën Vasilit të Madh",
+      "ora": "07:00",
+      "place": "Katedralja «Ngjallja e Krishtit», Gjirokastër",
+      "sh": "Vigjilja e Krishtlindjes",
+      "source": "https://orthodoxalbania.org/2026/2026/12/22/krishtlindje-gjirokaster-24-25-dhjetor-2026/",
+      "programOnly": true
+    },
+    {
+      "id": "mxzqhw3ikr06",
+      "d": "2026-12-25",
+      "ch": "tj",
+      "op": "shto",
+      "c": "x",
+      "t": "Mëngjesorja dhe Liturgjia Hyjnore e Shën Joan Gojartit",
+      "ora": "07:30",
+      "place": "Katedralja «Ngjallja e Krishtit», Gjirokastër",
+      "sh": "Lindja e Krishtit",
+      "source": "https://orthodoxalbania.org/2026/2026/12/22/krishtlindje-gjirokaster-24-25-dhjetor-2026/",
+      "programOnly": true
+    },
+    {
+      "id": "mxzqhw3ikr07",
+      "d": "2026-12-24",
+      "ch": "tj",
+      "op": "shto",
+      "c": "x",
+      "t": "Shërbesat e Vigjiljes së Krishtlindjes",
+      "place": "Enoria e të Gjithë Shenjtorëve, Kombinat, Tiranë",
+      "sh": "Njoftimi konfirmon të gjitha shërbesat, pa përcaktuar orarin për këtë enori.",
+      "source": "https://orthodoxalbania.org/2026/2026/12/22/programi-sherbesave-krishtlindjes-tirane-2026/",
+      "programOnly": true
+    },
+    {
+      "id": "mxzqhw3ikr08",
+      "d": "2026-12-25",
+      "ch": "tj",
+      "op": "shto",
+      "c": "x",
+      "t": "Shërbesat e Krishtlindjes",
+      "place": "Enoria e të Gjithë Shenjtorëve, Kombinat, Tiranë",
+      "sh": "Njoftimi konfirmon të gjitha shërbesat, pa përcaktuar orarin për këtë enori.",
+      "source": "https://orthodoxalbania.org/2026/2026/12/22/programi-sherbesave-krishtlindjes-tirane-2026/",
+      "programOnly": true
+    }
+  ]
+}
