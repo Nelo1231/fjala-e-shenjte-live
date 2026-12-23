@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T20:49:22.825Z",
+ "updated": "2026-12-23T05:56:53.036Z",
  "items": [
   {
    "id": "mxywx28as7s",
@@ -48,6 +48,14 @@
    "s": "Dëshmorja e madhe Anastasia.",
    "n": 0,
    "x": "Dëshmore e madhe Anastasia."
+  },
+  {
+   "id": "mxzpzz9f9fh",
+   "r": "*",
+   "k": "t:bdd01920",
+   "op": "fshi",
+   "at": "2026-12-23T05:56:52.419Z",
+   "s": "Mitropolia e Gjirokastrës9 orë më parë Mitropolia e Gjirokastrës Pëlqej Ndaj"
   }
  ]
 }
