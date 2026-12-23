@@ -5790,11 +5790,11 @@ function pickPhoto(it) {
   // shërbesat e veçanta të autorit shfaqen edhe te «Ngjarjet e njoftuara»
   function pgaEvents() {
     const up = pgA && pgA.updated ? new Date(pgA.updated) : new Date();
-    return pgaItems().filter((a) => a.op !== "anulo" && (a.c === "x" || a.c === "lit" || a.ch === "tj")).map((a) => {
+    return pgaItems().filter((a) => a.op !== "anulo" && (a.programOnly || a.c === "x" || a.c === "lit" || a.ch === "tj")).map((a) => {
       const [y, m, dd] = a.d.split("-").map(Number), d = new Date(y, m - 1, dd, 12);
       const hm = /^(\d\d):(\d\d)$/.exec(a.ora || ""), t = hm ? new Date(y, m - 1, dd, +hm[1], +hm[2]) : null;
       return { adm: true, d, t, title: a.t, place: a.ch === "tj" ? (a.place || "") : PGA_CH[a.ch] + ", Tiranë", who: "", ex: a.sh || "", by: "Programi i Kishës",
-        n: { src: "autori", link: "", fb: false }, posted: isNaN(up) ? new Date() : up, key: "pga:" + a.id, g: "tirane", m: pgaM(a) };
+        n: { src: "autori", link: a.source || "", fb: false }, posted: isNaN(up) ? new Date() : up, key: "pga:" + a.id, g: "tirane", m: pgaM(a) };
     });
   }
 
@@ -6505,7 +6505,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         ${extra.map((e) => `<li class="pgr-ev"><span class="pgr-a">${icon("bell")}<span><b>${esc(e.title)}</b><small>Njoftuar${e.t ? ` · ora ${pad2(e.t.getHours())}:${pad2(e.t.getMinutes())}` : ""}</small></span></span></li>`).join("")}</ul></article>`;
     }).join("");
     return `<section class="pgr" aria-label="Shërbesat e çdo dite">
-      <h2 class="pgr-h">Shërbesat e çdo dite · Tiranë</h2>
+      <h2 class="pgr-h">Shërbesat e çdo dite</h2>
       ${authorOK() && (authorOpen || auEdit) ? `<a class="btn sm pgr-edit" href="#/autori-programi">${icon("pen")}<span>Ndrysho programin</span></a>` : ""}
       <div class="pgr-days" role="tablist">${chips}</div>
       <p class="pgr-date">${VK_WD[d.getDay()]}, ${d.getDate()} ${MUAJ[d.getMonth()]}${(() => { const ft = Fast.info(d).feast, n = typeof ft === "string" ? ft : ft && (ft.name || ft.t); return n ? ` · ${esc(n)}` : ""; })()}</p>
@@ -6517,7 +6517,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     listPane.innerHTML = `<header class="page-head"><a class="back-btn" href="#/kisha" aria-label="Kthehu">${icon("back")}</a><h1>Programi i Kishës</h1></header><div class="pg-load"><div class="spinner"></div></div>`;
     enter(listPane); setMode("list");
     const [L0] = await Promise.all([pgLoad().catch(() => []), load("kalendari").catch(() => null), load("tipikoja").catch(() => null), pgaQuick()]);
-    const L = L0.concat(pgaEvents()).sort((a, b) => (a.t || a.d) - (b.t || b.d));
+    const supplied = new Set(pgaItems().filter(a => a.programOnly && a.source).map(a => lnk(a.source)));
+    const L = L0.filter(e => !supplied.has(lnk(e.n?.link))).concat(pgaEvents()).sort((a, b) => (a.t || a.d) - (b.t || b.d));
     let pgSel = 0;
     let pgM = store.get("pg.m", "");
     const t0 = pgDay(new Date()), upAll = L.filter((e) => e.d >= t0), pastAll = L.filter((e) => e.d < t0).reverse();
@@ -9232,7 +9233,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         const idT = (id) => { const t = parseInt(String(id).slice(0, -4), 36); return Number.isFinite(t) && t > 1.6e12 && t < 4e12 ? new Date(t).toISOString() : ""; };
         const SQ_WD = ["e diel", "e hënë", "e martë", "e mërkurë", "e enjte", "e premte", "e shtunë"];
         const pgaD = await pgaQuick();
-        pgaItems().forEach((a) => {
+        pgaItems().filter(a => !a.programOnly).forEach((a) => {
           const [y, m, dd] = a.d.split("-").map(Number), dt = new Date(y, m - 1, dd, 12), off = a.op === "anulo";
           const where = a.ch === "tj" ? a.place || "" : (PGA_CH[a.ch] || "") + ", Tiranë";
           put({ t: "adm", title: (off ? "Nuk bëhet: " : "") + a.t, event_id: "pga:" + a.id, al: true, src: "Programi i Kishës", img: "", link: "",
