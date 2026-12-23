@@ -23735,6 +23735,13 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   boot(() => Music.init());
   // aplikacioni i instaluar (PWA): pas mbylljes hapet gjithmonë te Kreu, jo te faqja e fundit
   try { if (matchMedia("(display-mode: standalone)").matches && !/[?&]n=1/.test(location.search) && !sessionStorage.getItem("fs.alive") && location.hash && location.hash !== "#/") history.replaceState(null, "", location.pathname + location.search + "#/"); sessionStorage.setItem("fs.alive", "1"); } catch (e) { /* */ }
+  // Inicializo dyqanin dhe qirinjtë para hapjes së parë, përfshirë lidhjet direkte.
+  // secili modul nis veçmas: një gabim te njëri nuk ndal OTA-n (sinjali «gati») as shërbyesin
+  if (window.FSCoins) boot(() => FSCoins.init({ store, pid: () => pid, author: () => authorOK(), icon, esc, toast, haptic, load,
+    show: (h) => { listPane.innerHTML = h; enter(listPane); mainPane.innerHTML = emptyMain(); setMode("list"); }, pane: () => listPane }));
+  if (window.FSArg) boot(() => FSArg.init({ store, pid: () => pid, author: () => authorOK(), icon, esc, toast, haptic,
+    show: (h) => { listPane.innerHTML = h; enter(listPane); mainPane.innerHTML = emptyMain(); setMode("list"); }, pane: () => listPane,
+    monthIcons, hydrateIcons, pascha: (y) => Fast.pascha(y), viewIcon: (k) => iconViewer(k) }));
   // kopertina tkurret te Kreu sapo faqja e parë është gati (pa pritur kufirin e sigurisë)
   let firstRoute; try { firstRoute = route(); } catch (e) { console.warn("[nisja] route", e); }
   Promise.resolve(firstRoute).catch(() => {}).then(() => {
@@ -23794,12 +23801,6 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     if (sc) { sc.outerHTML = Streak.html(); }
     if (ms) { goldBurst(); toast("🔥 " + ms.msg); }
   }, 3300);
-  // secili modul nis veçmas: një gabim te njëri nuk ndal OTA-n (sinjali «gati») as shërbyesin
-  if (window.FSCoins) boot(() => FSCoins.init({ store, pid: () => pid, author: () => authorOK(), icon, esc, toast, haptic, load,
-    show: (h) => { listPane.innerHTML = h; enter(listPane); mainPane.innerHTML = emptyMain(); setMode("list"); }, pane: () => listPane }));
-  if (window.FSArg) boot(() => FSArg.init({ store, pid: () => pid, author: () => authorOK(), icon, esc, toast, haptic,
-    show: (h) => { listPane.innerHTML = h; enter(listPane); mainPane.innerHTML = emptyMain(); setMode("list"); }, pane: () => listPane,
-    monthIcons, hydrateIcons, pascha: (y) => Fast.pascha(y), viewIcon: (k) => iconViewer(k) }));
   boot(() => OTD.boot());
   if ("serviceWorker" in navigator && location.protocol.startsWith("http") && !android) {
     // instalimi i shërbyesit (ruajtja e ~5 MB për punë pa internet) nis pasi hapja ka mbaruar, që të mos zërë rrjetin e nisjes
