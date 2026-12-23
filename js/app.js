@@ -19145,6 +19145,63 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       row("tone", blocks[i+5].text.replace(/^Vargjet e zgjedhura/iu,"Përzgjedhje")),
       selected, blocks.slice(end));
   }
+  // Dhoksologjia e madhe: të dielën tingulli javor; ditët e tjera tingulli i Tani-t, ose i Lavdisë.
+  const DOX_TONES = ["", "Ting. I", "Ting. II", "Ting. III", "Ting. IV", "Ting. Tërth. I", "Ting. Tërth. II", "Ting. i Rëndë", "Ting. Tërth. IV"];
+  function doxToneLabel(text) {
+    const r = /\bTing(?:ulli|ull)?\.?\s+(?:(?:i\s+)?(VIII|VII|VI|V|[1-8]))(?![\p{L}\d])/iu.exec(String(text || ""));
+    if (r) return DOX_TONES[({V:5,VI:6,VII:7,VIII:8})[r[1].toUpperCase()] || +r[1]] || "";
+    return toneLbl(text);
+  }
+  function doxPraiseTone(blocks) {
+    let group = "", lavdi = "", tani = "";
+    for (const b of blocks) {
+      if (b.kind === "heading") { group = ""; lavdi = ""; tani = ""; continue; }
+      if (b.kind === "center") {
+        if (/^Lavdi(?: Atit|\s*[.…]|$)/iu.test(b.text)) { group = /\bTani e përherë/iu.test(b.text) ? "tani" : "lavdi"; lavdi = ""; tani = ""; }
+        else if (/^Tani(?: e përherë|\s*[.…]|$)/iu.test(b.text)) { group = "tani"; tani = ""; }
+      }
+      if (b.kind !== "tone" || !group) continue;
+      const label = doxToneLabel(b.text);
+      if (label) { if (group === "tani") tani = label; else lavdi = label; }
+    }
+    return tani || lavdi;
+  }
+  function datedDoxTone(blocks, sundayTone) {
+    const i = blocks.findIndex((b) => b.kind === "heading" && /^Dh?oksologjia e madhe$/iu.test(b.text));
+    if (i < 0) return blocks;
+    const label = DOX_TONES[sundayTone] || doxPraiseTone(blocks.slice(0,i));
+    if (!label) return blocks;
+    const row = { kind: "tone", text: label, el: sdElHeading(label) };
+    const own = blocks[i+1]?.kind === "tone" && doxToneLabel(blocks[i+1].text);
+    if (own === label) return blocks;
+    return [...blocks.slice(0,i+1), row, ...blocks.slice(i+1+(own ? 1 : 0))];
+  }
+  function fallbackDoxTone(root, sundayTone, tip) {
+    if (!root) return;
+    const h = [...root.querySelectorAll("h2,h3,h4,h5")].find(e => /^Dh?oksologjia e madhe$/iu.test(e.textContent.trim()));
+    if (!h) return;
+    const before = [];
+    for (let e = h.previousElementSibling; e; e = e.previousElementSibling) {
+      const t = e.textContent.trim();
+      if (/^H[2-5]$/.test(e.tagName) && !doxToneLabel(t)) break;
+      if (/^(?:Lavdi(?: Atit|\s*[.…]|$)|Tani(?: e përherë|\s*[.…]|$))/iu.test(t)) before.unshift({kind:"center",text:t});
+      else {
+        const src = e.querySelector(".okto-src, .okto-sub, .chant-tone, summary small");
+        const label = doxToneLabel(src?.textContent || (e.matches(".okto-sub,.okto-src,.svc-tone,.blk-rubric,.chant-tone") ? t : ""));
+        if (label && !e.classList.contains("svc-nt")) before.unshift({kind:"tone",text:label});
+      }
+    }
+    const g = tipGT(tipSeg(tip || "", /LAVDËRIMET/, /DHOKSOLOGJI/));
+    const label = DOX_TONES[sundayTone] || doxPraiseTone(before) || (g && (doxToneLabel(g.tani) || doxToneLabel(g.lavdi)));
+    if (!label) return;
+    const next = h.nextElementSibling;
+    if (next && next.matches(".svc-tone,.okto-sub,.blk-rubric,.chant-tone") && doxToneLabel(next.textContent)) {
+      if (doxToneLabel(next.textContent) === label) return;
+      next.remove();
+    }
+    const el = document.createElement("h3"); el.className="blk-h svc-tone"; el.textContent=label;
+    h.after(el);
+  }
   function datedDoxLayout(blocks) {
     let active = false;
     return blocks.flatMap((b) => {
@@ -19693,7 +19750,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     }
     return blocks.map((b,i) => roles.has(i) && (!b.role || /^(Lexuesi|Psalti|Kryeprifti)$/.test(b.role)) ? { ...b, role: "Kryeprifti" } : b);
   }
-  function datedServiceHtml(doc, matins, kz, items) {
+  function datedServiceHtml(doc, matins, kz, items, sundayTone) {
     const hier = hierVariant(doc), activeHier = !!hier && hierWanted();
     const litDoc = !!items && doc === items.lit;
     if (activeHier) doc = { ...doc, blocks: sdFamaBlocks(matins ? hier.blocks : hierVespersOpening(hier.blocks), sdFamaKey()), pdf: hier.pdf || "" };
@@ -19717,6 +19774,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const fmt = (s) => escO(s).replace(/\((dyzet|dy|tri|tre|\d+)\s*her[ëe]\s*\.?\s*\)/gi, (_, n) =>
       `<em class="sd-note">(${({dy: 2, tri: 3, tre: 3, dyzet: 40})[n.toLowerCase()] || n} herë)</em>`);
     let blocks = datedPraiseRefs(datedDoxLayout(datedReadingRefs(datedPolieleLayout(datedServiceLayout(datedReadingSpeakers(doc.blocks, matins).map(datedSheepClose), matins)))));
+    if (matins) blocks = datedDoxTone(blocks, sundayTone);
     blocks = datedCompactRepeats(blocks);
     const prOn = !!hier || (!matins && !!items); if (!matins && !!items && !activeHier) blocks = datedPriests(blocks);
     const grAttr = (el) => typeof el === "string" && el.trim() ? ` data-sd-greek="${escO(el)}"` : "";
@@ -19941,7 +19999,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
           return daily ? [N, ...O, ...L, M, ["tip", "Tipikoja"]] : [M, N, ...L, ["tip", "Tipikoja"]]; })().map(([k, l]) => `<a class="seg-a" href="${R}${iso(sun)}/${k}" aria-checked="${tab === k}">${l}</a>`).join("")}</div>
       ${datedServiceVariants(datedSet, routeKey, tab)}
       ${daily && !datedDoc ? `<div class="sd-dlrow">${svcDlBtn("")}</div>` : ""}
-      <article class="reader sun-body"><div class="verses" lang="sq">${datedDoc ? datedServiceHtml(datedDoc, tab === "men", datedKz, datedSet.items) : tab === "tip" ? body : tab === "lit" ? await liturgyHtml(sun, tipDay(sun)) : daily && tab === "mbr" ? await (async () => {
+      <article class="reader sun-body"><div class="verses" lang="sq">${datedDoc ? datedServiceHtml(datedDoc, tab === "men", datedKz, datedSet.items, sun.getDay() === 0 ? tone : 0) : tab === "tip" ? body : tab === "lit" ? await liturgyHtml(sun, tipDay(sun)) : daily && tab === "mbr" ? await (async () => {
         const vkd = calDay(vD), vt = kalTone(vkd, vD), vT = okto.tones[vt - 1];
         return vD.getDay() === 0 ? composeSunday("mbr", vD, vt, vT, vkd) : composeDay("mbr", vD, vt, vT, vkd);
       })() : sun.getDay() === 0 ? await composeSunday(tab, sun, tone, T, kd) : await composeDay(tab, sun, tone, T, kd)}</div></article>`;
@@ -19952,6 +20010,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     }
     if (location.hash.startsWith("#/sherbesa-dites")) bookIn($(".sun-body", listPane));
     if (!datedDoc) svcTidy($(".sun-body .verses", listPane), { matins: tab === "men", tip: ((tipDay(sun) || {}).men) || "", saints: ((tipDay(sun) || {}).saints) || "" });
+    if (!datedDoc && tab === "men") fallbackDoxTone($(".sun-body .verses", listPane), sun.getDay() === 0 ? tone : 0, ((tipDay(sun) || {}).men) || "");
     if (!datedDoc && tab !== "tip") {
       auStaticMarkDom($(".sun-body .verses", listPane));
       const lf = $(".sun-body .lit-full", listPane);
