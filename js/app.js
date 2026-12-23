@@ -5774,7 +5774,7 @@ function pickPhoto(it) {
   const pgaItems = () => (pgA && Array.isArray(pgA.items) ? pgA.items : []).filter((a) => a && /^\d{4}-\d\d-\d\d$/.test(a.d || ""));
   const pgaFor = (ds) => pgaItems().filter((a) => a.d === ds);
   const pgaHref = (c, t, ds) => /Paraklisi i Vogël/.test(t) ? "#/kendi-lutjes/paraklisi-vogel" : c === "men" || c === "lit" || c === "mbr" ? `#/sherbesa-dites/${ds}/${c}` : "";
-  const pgaM = (a) => { if (a.ch !== "tj") return "tirane"; const p = a.place || ""; return /Gjirokastr/i.test(p) ? "gjiro" : /Korç/i.test(p) ? "korce" : /Fier|Apoloni/i.test(p) ? "fier" : /Berat|Vlor|Kanin/i.test(p) ? "berat" : /Elbasan|Shpat|Librazhd/i.test(p) ? "elbasan" : "tirane"; };
+  const pgaM = (a) => { if (a.ch !== "tj") return "tirane"; const p = a.place || ""; return /Gjirokast/i.test(p) ? "gjiro" : /Korç/i.test(p) ? "korce" : /Fier|Apoloni/i.test(p) ? "fier" : /Berat|Vlor|Kanin/i.test(p) ? "berat" : /Elbasan|Shpat|Librazhd/i.test(p) ? "elbasan" : "tirane"; };
   // ndryshimet e autorit zbatohen mbi shërbesat e rregullta të ditës
   function pgaApply(churches, ds) {
     const A = pgaFor(ds); if (!A.length) return churches;
