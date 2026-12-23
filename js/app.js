@@ -5864,7 +5864,7 @@ function pickPhoto(it) {
   const AU_STATIC_BASE = {"Idrejti më dënon dhe më qorton nga mëshira, por vaj mëkatari mos leftë kryet tim.":"I drejti më dënon dhe më qorton nga mëshira, por vaj mëkatari mos leftë kryet tim.","Lavdëroni Zotin gjithë kombet, himnojeni atë gjithë popujt.":"Lavdëroni Zotin gjithë kombet, lavdërojeni gjithë popujt.","Se i madh është përdëllimi i tij mbi ne dhe e vërteta e Zotit mbetet përjetë.":"Se i madh është përdëllimi i Tij mbi ne dhe e vërteta e Zotit mbetet në jetë.","Më të nderuarën se Keruvimet dhe më të lavdëruarën pa krahasim se Serafimet, që pa u cenuar linde Fjalën Perëndi, me të vërtetë Hyjlindëse, ty të madhërojmë.":"Më të nderuarën se Kerubimet dhe më të lavdëruarën pa krahasim se Serafimet, që pa u cenuar linde Fjalën Perëndi, me të vërtetë Hyjlindëse, ty të madhërojmë.","Drejt! Pasi u kunguam me Misteret hyjnore, të shenjta, të kulluara, të pavdekshme, qiellore, jetëbërëse dhe të frikshme të Krishtit, siç i meriton, le ta falënderojmë Zotin.":"Drejt. Pasi u kunguam me Misteret hyjnore, të shenjta, të kulluara, të pavdekshme, qiellore, jetëbërëse dhe të frikshme të Krishtit, siç e meriton, le ta falënderojmë Zotin."};
   // Formula e autorit nga Orët e Krishtlindjes; vetëm kjo njësi e pandryshueshme.
   const AU_KERUB_TEXT = "Më të nderuarën se Kerubimet dhe më të lavdëruarën pa krahasim se Serafimet, që pa u cënuar linde Fjalën Perëndi, me të vërtetë Hyjlindësen, ty të madhërojmë.";
-  const AU_KERUB_RX = /Më të nderuarën se Keru[bv]imet dhe më të lavdëruarën pa krahasim se Serafim[ëe]t, që pa u c[ëe]nuar linde Fjalën Perëndi, me të vërtetë Hyjlindëse(?:n)?, ty të madhërojmë\./giu;
+  const AU_KERUB_RX = /Më të nderuarën se Keru[bv]imet dhe më të lavdëruarën pa krahasim se Serafim[ëe]t, që pa u c[ëe]nuar linde Fjalën Perëndi, me të vërtetë,? Hyjlindëse(?:n)?, ty të madhërojmë\./giu;
   const auKerubCore = () => auNdItems().filter(a=>a.r==="*" && a.op==="tekst" && a.k==="s:c02256fe" && typeof a.x==="string" && a.x.trim()).at(-1)?.x.trim() || AU_KERUB_TEXT;
   const auKerub = t => String(t).replace(AU_KERUB_RX, () => auKerubCore());
   const AU_EJ_FIRST = /^Ejani,? t[’']i falemi e t[’']i biem ndër këmbë Perëndisë(?: dhe|,) Mbretit tonë\.$/iu;
@@ -18288,13 +18288,14 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   function sdElRoles(p) {
     return [...p.querySelectorAll(":scope > .sd-role, :scope > .spk, :scope > .who")].map((x) => { const c = x.cloneNode(true); c.textContent = sdElRoleGr(c.textContent); c.setAttribute("lang", "el"); return c.outerHTML; }).join(" ");
   }
-  function sdElRepeatText(text) {
+  function sdElRepeatText(text, sq = "") {
     return String(text).replace(/(Κύριε,?\s*ἐλέησον\.)\s*Κύριε,?\s*ἐλέησον\.\s*Κύριε,?\s*ἐλέησον\./gu, "$1 (3 φορές)")
-      .replace(/\(\s*(?:3|ἐκ\s+γ[ʹ΄′’']|γ[ʹ΄′’']|τρὶς|τρίς)\s*\)/gu,"(3 φορές)");
+      .replace(/\(\s*(?:ἐκ\s+γ[ʹ΄′’']|τρὶς|τρίς)\s*\)/gu,"(3 φορές)")
+      .replace(/\(\s*(?:3|γ[ʹ΄′’'])\s*\)/gu,m=>/\(\s*(?:3|tri|tre)\s*her[ëe]/iu.test(sq)?"(3 φορές)":m);
   }
   function sdElHymnText(p, text) {
     const fmt = s => escO(s).replace(/\(3 φορές\)/g,'<em class="sd-note">(3 φορές)</em>').replace(/\n/g,"<br>");
-    text = sdElRepeatText(text);
+    text = sdElRepeatText(text, sdElText(p));
     // Te pjesa e Orëve, ruaj katër paragrafët si në shqip.
     if(/^Κύριε,?\s*ἐλέησον\.\s*\(3 φορές\)\s*Δόξα Πατρὶ/u.test(text) && /Τὴν τιμιωτέραν.*Ἐν ὀνόματι Κυρίου/u.test(text)) {
       text=text.replace(/(\(3 φορές\))\s+(Δόξα Πατρὶ)/u,"$1\n\n$2").replace(/(Ἀμήν\.)\s+(Τὴν τιμιωτέραν)/u,"$1\n\n$2").replace(/(μεγαλύνομεν\.)\s+(Ἐν ὀνόματι Κυρίου)/u,"$1\n\n$2");
@@ -18905,7 +18906,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   // për js/a4.js (PDF paralel): çelësi dhe greqishtja e një paragrafi të shërbesës
   window.FSEl = {
     data: (iso) => sdElData(iso || ""),
-    of: (p) => { const g = sdElPair(p); return g && typeof g.el === "string" ? sdElRepeatText(g.el) : ""; },
+    of: (p) => { const g = sdElPair(p); return g && typeof g.el === "string" ? sdElRepeatText(g.el, sdElText(p)) : ""; },
     heading: (p) => p.dataset.sdGreek || sdElHeading(p.textContent.trim()),
     refresh: () => sdElRefresh(),
     // teksti shqip si në origjinal (pa çiftet në ekran), që PDF-ja të mos marrë dy herë të njëjtin rresht
