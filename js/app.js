@@ -18446,7 +18446,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   }
   function sdElHymnText(p, text) {
     const fmt = s => escO(s).replace(/\(3 φορές\)/g,'<em class="sd-note">(3 φορές)</em>').replace(/\n/g,"<br>");
-    text = sdElRepeatText(text, sdElText(p));
+    text = sdElExplicitDialogRepeat(p) ? String(text) : sdElRepeatText(text, sdElText(p));
     // Te pjesa e Orëve, ruaj katër paragrafët si në shqip.
     if(/^Κύριε,?\s*ἐλέησον\.\s*\(3 φορές\)\s*Δόξα Πατρὶ/u.test(text) && /Τὴν τιμιωτέραν.*Ἐν ὀνόματι Κυρίου/u.test(text)) {
       text=text.replace(/(\(3 φορές\))\s+(Δόξα Πατρὶ)/u,"$1\n\n$2").replace(/(Ἀμήν\.)\s+(Τὴν τιμιωτέραν)/u,"$1\n\n$2").replace(/(μεγαλύνομεν\.)\s+(Ἐν ὀνόματι Κυρίου)/u,"$1\n\n$2");
@@ -18459,7 +18459,9 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     return fmt(text.slice(0, i)) + '<span class="sd-initial">' + escO(letter) + '</span>' + fmt(text.slice(first[0].length));
   }
   const sdElPair = (p) => p.dataset.auDialogGreek!==undefined ? (p.dataset.auDialogGreek ? {el:p.dataset.auDialogGreek} : null) : p.dataset.sdGreek ? { el: p.dataset.sdGreek } : sdElLect(p) || sdElGrOf.get(p) || (sdElMap && (sdElWide(sdElMap[p.dataset.elK || sdElKey(sdElText(p))], sdElMap, p) || sdElBare(p, sdElMap)));
-  const sdElRepeat = p => /^\d+$/.test(p.dataset.sdRepeat || "") ? ` <em class="sd-note sd-repeat">(${escO(p.dataset.sdRepeat)} φορές)</em>` : "";
+  // Dialogët e autorit me tri thirrje të shkruara të plota ruhen fjalë për fjalë.
+  const sdElExplicitDialogRepeat = p => p.dataset.sdRepeat==="3" && /^\s*(?:Κύριε,?\s*ἐλέησον\.\s*){3}$/u.test(p.dataset.auDialogGreek || "");
+  const sdElRepeat = p => /^\d+$/.test(p.dataset.sdRepeat || "") && !sdElExplicitDialogRepeat(p) ? ` <em class="sd-note sd-repeat">(${escO(p.dataset.sdRepeat)} φορές)</em>` : "";
   // Paravargjet e Apostullit greqisht (rreshtat e psalmeve si te Apostulli grek), titulli i leximit («Nga Letra…», «Sipas…») dhe tingulli
   const SD_EL_PROK = [
     [/^ti( o)? zor?t do te na ruash/, "Σύ, Κύριε, φυλάξαις ἡμᾶς καὶ διατηρήσαις ἡμᾶς."],
@@ -19049,7 +19051,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       if (p.classList.contains("sd-el-isgr")) sdElShow(p, false, false);
       if (p.closest(".sd-head, .sd-el-seg, .art-src, .svc-nt") || p.matches(".rub, .blk-rubric") || sdElHeadOrig.has(p)) { p.dataset.elK = "-"; return; }
       if (!p.dataset.elK) p.dataset.elK = sdElKey(sdElText(p));
-      const gr = p.dataset.sdGreek ? { el: p.dataset.sdGreek } : sdElLect(p) || sdElCv(p) || sdElWide(map[p.dataset.elK], map, p) || sdElBare(p, map);
+      const gr = p.dataset.auDialogGreek!==undefined ? sdElPair(p) : p.dataset.sdGreek ? { el: p.dataset.sdGreek } : sdElLect(p) || sdElCv(p) || sdElWide(map[p.dataset.elK], map, p) || sdElBare(p, map);
       if (!gr) return;
       sdElGrOf.set(p, gr);
       if (par) sdElPar(p, true);
