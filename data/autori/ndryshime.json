@@ -1,596 +1,1282 @@
 {
- "updated": "2026-12-24T15:10:11.415Z",
- "items": [
-  {
-   "id": "mxywx28as7s",
-   "r": "sherbesa-dites/2026-12-22/mbr",
-   "k": "t:1d78696d",
-   "op": "tekst",
-   "at": "2026-12-22T16:22:47.434Z",
-   "s": "Nga bota u hoqe krejt pasove Krishtin me mall, u zhveshe nga trupi yt rrojte me ",
-   "n": 0,
-   "x": "Nga bota u hoqe krejt pasove Krishtin me mall, u zvordhe nga trupi yt rrojte me Shpirtin e Shenjt', Naum i lumërueshëm. Rende si Apostujt dhe lëçite Ungjillin ktheve në besën tonë Maqedonas pa numër, përpara Zotit ti ndërmjeto të na shpëtoj gjithënjë."
-  },
-  {
-   "id": "mxz6c66wlyo",
-   "r": "lexo",
-   "k": "t:cf70995a",
-   "op": "tekst",
-   "at": "2026-12-22T20:46:28.952Z",
-   "s": "Dëshmorja e madhe Anastasia",
-   "n": 0,
-   "x": "Dëshmore e madhe Anastasia"
-  },
-  {
-   "id": "mxz6co9v3ac",
-   "r": "*",
-   "k": "t:41908a68",
-   "op": "fshi",
-   "at": "2026-12-22T20:46:52.387Z",
-   "s": "Sipas kalendarit të Kishës"
-  },
-  {
-   "id": "mxz6d9o0uxx",
-   "r": "lexo",
-   "k": "t:50205110",
-   "op": "tekst",
-   "at": "2026-12-22T20:47:20.112Z",
-   "s": "JO SOT",
-   "n": 0,
-   "x": "NUK LEJOHEN"
-  },
-  {
-   "id": "mxz6fvr7skk",
-   "r": "sherbesa-dites/2026-12-22/mbr",
-   "k": "t:e2ccb95b",
-   "op": "tekst",
-   "at": "2026-12-22T20:49:22.051Z",
-   "s": "Dëshmorja e madhe Anastasia.",
-   "n": 0,
-   "x": "Dëshmore e madhe Anastasia."
-  },
-  {
-   "id": "mxzpzz9f9fh",
-   "r": "*",
-   "k": "t:bdd01920",
-   "op": "fshi",
-   "at": "2026-12-23T05:56:52.419Z",
-   "s": "Mitropolia e Gjirokastrës9 orë më parë Mitropolia e Gjirokastrës Pëlqej Ndaj"
-  },
-  {
-   "id": "mxzq0pcvu94",
-   "r": "*",
-   "k": "t:da86d727",
-   "op": "fshi",
-   "at": "2026-12-23T05:57:26.239Z",
-   "s": "Kryepiskopata e Tiranës11 orë më parë LAJM Përkujdesje atërore e Kryepiskopit Jo"
-  },
-  {
-   "id": "mxzq1am5yx4",
-   "r": "*",
-   "k": "t:3e715cc8",
-   "op": "fshi",
-   "at": "2026-12-23T05:57:53.789Z",
-   "s": "Vatican Newsdje Krishtlindja dhe historia Pëlqej Ndaj"
-  },
-  {
-   "id": "mxzq1fpplp4",
-   "r": "*",
-   "k": "t:8e614494",
-   "op": "fshi",
-   "at": "2026-12-23T05:58:00.397Z",
-   "s": "Vatican Newsdje Greccio, aty ku Shën Françesku e bëri të prekshme dashurinë e Zo"
-  },
-  {
-   "id": "mxzq1rfz5hg",
-   "r": "*",
-   "k": "t:10a468aa",
-   "op": "fshi",
-   "at": "2026-12-23T05:58:15.599Z",
-   "s": "dje Programi i shërbesave të Krishtlindjes në Tiranë, 24–25 dhjetor 2026 Ftohemi"
-  },
-  {
-   "id": "audit20261223static0",
-   "r": "*",
-   "k": "s:aa0b998b",
-   "op": "tekst",
-   "at": "2026-12-23T13:37:13.034Z",
-   "s": "Vëri rojë gojës sime, o Zot, dhe derë si gardh buzëve të mia.",
-   "x": "Vëri roje gojës sime, o Zot; dhe derë si gardh buzëve të mia."
-  },
-  {
-   "id": "audit20261223static1",
-   "r": "*",
-   "k": "s:8f597132",
-   "op": "tekst",
-   "at": "2026-12-23T13:37:13.034Z",
-   "s": "Bashkë me njerëz që bëjnë paudhësi, le të mos kem lidhje me vepra të zgjedhura p",
-   "x": "Bashkë me njerëz që bëjnë paudhësi dhe të mos kem lidhje me vepra të zgjedhura prej tyre."
-  },
-  {
-   "id": "audit20261223static2",
-   "r": "*",
-   "k": "s:ef3c87e0",
-   "op": "tekst",
-   "at": "2026-12-23T13:37:13.034Z",
-   "s": "Se te ti, o Zot, janë sytë e mi, te ti, o Zot, kam shpresuar, mos e prish shpirt",
-   "x": "Se tek Ty, o Zot, janë sytë e mi, tek Ty, o Zot, kam shpresuar, mos e prish shpirtin tim."
-  },
-  {
-   "id": "audit20261223static3",
-   "r": "*",
-   "k": "s:ef1acb27",
-   "op": "tekst",
-   "at": "2026-12-23T13:37:13.034Z",
-   "s": "Ruamë prej kurthit që më ngritën dhe prej skandaleve të atyre që bëjnë paudhësi.",
-   "x": "Ruajmë prej kurthit që më ngritën, dhe prej skandaleve të atyre që bëjnë paudhësira."
-  },
-  {
-   "id": "audit20261223static4",
-   "r": "*",
-   "k": "s:123404cb",
-   "op": "tekst",
-   "at": "2026-12-23T13:37:13.034Z",
-   "s": "Do të bien fajtorët në rrjetat e ngritura prej tyre, ndërsa mua ruamë gjersa të ",
-   "x": "Do të bien fajtorët në rrjetat e ngritura prej tyre, ndërsa mua ruajmë gjersa të kaloj."
-  },
-  {
-   "id": "audit20261223static5",
-   "r": "*",
-   "k": "s:492b4ee4",
-   "op": "tekst",
-   "at": "2026-12-23T13:37:13.034Z",
-   "s": "Do të derdh përpara tij lutjen time, përpara tij do të rrëfej hidhërimin tim.",
-   "x": "Do të derdh përpara tij lutjen time; përpara tij do të rrëfej hidhërimin tim."
-  },
-  {
-   "id": "audit20261223static6",
-   "r": "*",
-   "k": "s:723cf301",
-   "op": "tekst",
-   "at": "2026-12-23T13:37:13.034Z",
-   "s": "Në këtë rrugë që ecja, më ngritën fshehurazi kurth.",
-   "x": "Në këtë rrugë që ecja më ngritën fshehurazi kurth."
-  },
-  {
-   "id": "audit20261223static7",
-   "r": "*",
-   "k": "s:ef09af42",
-   "op": "tekst",
-   "at": "2026-12-23T13:37:13.034Z",
-   "s": "Humbi çdo strehë shpëtimi për mua, dhe s’ka kush kujdeset për shpirtin tim.",
-   "x": "Humbi çdo strehë shpëtimi për mua dhe s’ka kush kujdeset për shpirtin tim."
-  },
-  {
-   "id": "audit20261223static8",
-   "r": "*",
-   "k": "s:89f81519",
-   "op": "tekst",
-   "at": "2026-12-23T13:37:13.034Z",
-   "s": "Te ti thirra, o Zot, edhe thashë: Ti je shpresa ime, ti je përkrahja ime në dheu",
-   "x": "Te Ty thirra, o Zot, edhe thashë: Ti je shpresa ime, Ti je përkrahja ime te dheu i të gjallëve."
-  },
-  {
-   "id": "audit20261223static9",
-   "r": "*",
-   "k": "s:340883f3",
-   "op": "tekst",
-   "at": "2026-12-23T13:37:13.034Z",
-   "s": "Nxirre shpirtin tim prej burgut që të lavdërojë emrin tënd.",
-   "x": "Nxirr shpirtin tim prej burgut që të lavdërojë emrin tënd."
-  },
-  {
-   "id": "audit20261223static10",
-   "r": "*",
-   "k": "s:e4fa7841",
-   "op": "tekst",
-   "at": "2026-12-23T13:37:13.034Z",
-   "s": "Veshët e tu le të vënë re zërin e lutjes sime.",
-   "x": "Veshët e tu le t’i vënë re zërit të lutjes sime."
-  },
-  {
-   "id": "audit20261223static11",
-   "r": "*",
-   "k": "s:94523f77",
-   "op": "tekst",
-   "at": "2026-12-23T13:37:13.034Z",
-   "s": "Po të vësh re paudhësitë, o Zot, o Zot, kush ka për të mbetur? Por pranë teje ës",
-   "x": "Po të vësh re paudhësitë, o Zot, o Zot, kush ka për të mbetur, por pranë teje është ndjesa."
-  },
-  {
-   "id": "audit20261223static12",
-   "r": "*",
-   "k": "s:6d7a92ef",
-   "op": "tekst",
-   "at": "2026-12-23T13:37:13.034Z",
-   "s": "Për emrin tënd të prita, o Zot, shpirti im priti fjalën tënde. Shpirti im shpres",
-   "x": "Për emrin tënd të prita, o Zot; shpirti im priti fjalën tënde; shpirti im shpresoi më Zotin."
-  },
-  {
-   "id": "audit20261223static13",
-   "r": "*",
-   "k": "s:73ab03b1",
-   "op": "tekst",
-   "at": "2026-12-23T13:37:13.034Z",
-   "s": "Se pranë Zotit është përdëllimi dhe pranë tij shpërblim i shumtë dhe ai do ta çl",
-   "x": "Se pranë Zotit është përdëllimi dhe pranë tij shpërblimi i shumtë dhe ai do ta çlirojë Izraelin nga të gjitha paudhësitë e tij."
-  },
-  {
-   "id": "audit20261223static14",
-   "r": "*",
-   "k": "s:243f1d0d",
-   "op": "tekst",
-   "at": "2026-12-23T13:37:13.034Z",
-   "s": "Hyjlindësen dhe Mëmën e Dritës, duke e nderuar me himne, le ta madhërojmë.",
-   "x": "Hyjlindësen dhe Mëmën e Dritës duke nderuar me himne le ta madhërojmë."
-  },
-  {
-   "id": "audit20261223static15",
-   "r": "*",
-   "k": "s:7335ab1a",
-   "op": "tekst",
-   "at": "2026-12-23T13:37:13.034Z",
-   "s": "Se Ty të lavdërojnë gjithë fuqitë e qiejve dhe Ty ta drejtojnë lavdinë, Atit e B",
-   "x": "Se Ty të lavdërojnë tërë fuqitë e qiejve dhe Ty ta drejtojmë lavdinë, Atit e Birit edhe Shpirtit të Shenjtë, tani e përherë e në jetë të jetëve."
-  },
-  {
-   "id": "audit20261223static16",
-   "r": "*",
-   "k": "s:80d6c61b",
-   "op": "tekst",
-   "at": "2026-12-23T13:37:13.034Z",
-   "s": "Paqe më ty që lexon Ungjillin.",
-   "x": "Paqe më ty që këndon Ungjillin."
-  },
-  {
-   "id": "audit20261223static17",
-   "r": "*",
-   "k": "s:f7580ada",
-   "op": "tekst",
-   "at": "2026-12-23T13:37:13.034Z",
-   "s": "Shpëtoi, mëshiroi, përkrahi dhe ruaji, o Perëndi, me hirin tënd.",
-   "x": "Shpëtoji, mëshiroji, përkrahi dhe ruaji, o Perëndi, me hirin tënd."
-  },
-  {
-   "id": "audit20261223static18",
-   "r": "*",
-   "k": "s:63e9e4c2",
-   "op": "tekst",
-   "at": "2026-12-23T13:37:13.034Z",
-   "s": "Ju katikumenë, kryet tuaj uljani Zotit.",
-   "x": "Ju katikumenët, kryet tuaj uljani Zotit."
-  },
-  {
-   "id": "audit20261223static19",
-   "r": "*",
-   "k": "s:5d19506b",
-   "op": "tekst",
-   "at": "2026-12-23T13:37:13.034Z",
-   "s": "Merrni, hani, ky është Trupi im, që thyhet për juve për ndjesën e mëkateve.",
-   "x": "Merrni, hani, ky është Trupi im, që thyhet për ju, për ndjesën e mëkateve."
-  },
-  {
-   "id": "audit20261223static20",
-   "r": "*",
-   "k": "s:df9e3d21",
-   "op": "tekst",
-   "at": "2026-12-23T13:37:13.034Z",
-   "s": "Dhe ato që ka cilido ndërmend dhe të gjithë e të gjitha.",
-   "x": "Dhe ata që ka cilido ndër mend, dhe të gjithë e të gjitha."
-  },
-  {
-   "id": "audit20261223static21",
-   "r": "*",
-   "k": "s:862cb054",
-   "op": "tekst",
-   "at": "2026-12-23T13:37:13.034Z",
-   "s": "Kryet tanë le t'i a ulim Zotit.",
-   "x": "Kryet tanë le t’ia ulim Zotit."
-  },
-  {
-   "id": "audit20261223hours0",
-   "r": "*",
-   "k": "s:9d3cd9ab",
-   "op": "tekst",
-   "at": "2026-12-23T13:36:07.248Z",
-   "s": "O Perëndi, jepi gjykimin tënd mbretit edhe drejtësinë tënde birit të mbretit. Që",
-   "x": "O Perëndi, jepi gjykimin tënd mbretit edhe drejtësinë tënde birit të mbretit. Që të gjykojë popullin tënd dhe të varfrit e tu me drejtësi. Malet do t’i sjellin paqe popullit tënd dhe kodrat drejtësi. Do të gjykojë të varfrit e popullit edhe bijtë e të vobektëve do t’i shpëtojë, edhe do ta përulë shpifësin. Do të mbetet sa të jetë dielli dhe do t’i paraprijë hënës brez pas brezi. Do të zbresë si vesa mbi lesh të tjerrë, edhe porsi pikat e shiut që ujisin dheun. Në ditët e tij do të lulëzojë drejtësia edhe shumë paqe, gjersa të mos jetë më hëna. Edhe do të zotërojë nga një det në detin tjetër, dhe nga lumenjtë deri në anët e dheut. Para tij do të bien në gjunjë etiopasit, dhe armiqtë e tij do të lëpijnë dheun. Mbretërit e Tarsisit dhe të ishujve do të sjellin dhurata, mbretërit e Arabëve dhe të Savasë dhurata do të sjellin. Dhe gjithë mbretërit e dheut do t’i falen atij, gjithë kombet do t’i shërbejnë. Se e shpëtoi të varfrin prej të fuqishmit, dhe të vobektin që s’kishte kush ta ndihmonte. Do të kursejë të varfrin e të vobektin, edhe do të shpëtojë shpirtrat e nevojtarëve. Do të çlirojë shpirtrat e tyre nga fajdeja dhe padrejtësia, edhe i nderuar do të jetë emri i tij në sytë e tyre. Edhe do të rrojë, edhe do t’i jepet atij prej arit të Arabisë, edhe do të falen për të përgjithnjë, gjithë ditën do ta bekojnë. Fryti i tij është mbështetje për dheun deri në majat e maleve, ai do të përmbilartësohet mbi Libanin, dhe bijtë do të lulëzojnë në qytet si bari i dheut. Emri i tij do të jetë i bekuar në jetë, emri i tij do të mbetet përmbi diellin; edhe gjithë fiset e dheut do të bekohen në të; gjithë kombet do ta lumërojnë. Qoftë i bekuar Zoti, Perëndia i Izraelit, i vetmi që bën çudira. Edhe i bekuar qoftë emri i lavdisë së tij përjetë e në jetë të jetëve. Edhe u mbushtë tërë dheu me lavdinë e tij. U bëftë! U bëftë!"
-  },
-  {
-   "id": "audit20261223hours1",
-   "r": "*",
-   "k": "s:0a72b7b4",
-   "op": "tekst",
-   "at": "2026-12-23T13:36:07.248Z",
-   "s": "Kujto, o Zot, Davidin edhe gjithë mirësinë e tij. Si iu betua Zotit dhe Perëndis",
-   "x": "Kujto, o Zot, Davidin edhe gjithë mirësinë e tij. Si iu betua Zotit dhe Perëndisë së Jakovit: Nuk do të hyj në tendën e shtëpisë sime, as nuk do të hipi në shtratin tim. Nuk do t’u jap gjumë syve të mi, as dremitje qepallave të mia, gjersa të gjej vend për Zotin, banesë për Perëndinë e Jakovit. Ja tek dëgjuam për atë në Efratha, e gjetëm atë në fushat e pyllit. Do të hyjmë në tendat e tij, do të falemi në vendin ku ndenjën këmbët e tij. Ngrihu, o Zot, në prehjen tënde, ti dhe arka e shenjtërores sate. Priftërinjtë e tu le të vishen me drejtësi dhe oshënarët e tu le të ngazëllohen. Për hir të Davidit, shërbëtorit tënd, mos e hidh tej fytyrën e të vajosurit tënd. Zoti iu betua Davidit për të vërtetën, edhe nuk do ta prishë: Prej frytit të barkut tënd do të vë mbi fronin tënd. Në ruajtshin bijtë e tu dhiatën time edhe dëshmitë e mia që do t’u mësoj; Edhe bijtë e tyre do të rrinë në fronin tënd për gjithë jetën. Se Zoti zgjodhi Sionin, e pëlqeu ta ketë banesë të tij. Ky është prehja ime në jetë të jetës, këtu do të rri se e pëlqeva atë. Ushqimin e tij me bekime do ta bekoj, do të nginj të vobektit e tij me bukë. Edhe priftërinjtë e tij do t’i vesh me shpëtim, edhe oshënarët e tij do të ngazëllohen me ngazëllim. Atje do të bëj të lindë briri i Davidit, bëra gati kandilin për të vajosurin tim. Armiqtë e tij do t’i vesh me turp, por mbi të do të lulëzojë shenjtërimi im."
-  },
-  {
-   "id": "audit20261223hours2",
-   "r": "*",
-   "k": "s:0c4a84e8",
-   "op": "tekst",
-   "at": "2026-12-23T13:36:07.248Z",
-   "s": "O Kryezot, o Zot Jisu Krisht, Perëndia ynë, që u bëre zemërgjerë në shkeljet ton",
-   "x": "O Kryezot, o Zot Jisu Krisht, Perëndia ynë, që u bëre zemërgjerë në shkeljet tona dhe që na solle deri në orën e tanishme në të cilin i varur mbi drurit jetëbërës, i shtrove kusarit mirënjohës udhën drejt hyrjes në parajsë dhe me vdekjen, vdekjen e asgjësove; le të të vijë keq për ne, shërbëtorët e tu mëkatarë dhe të padenjë; se mëkatuam dhe bëmë paudhësi dhe nuk jemi të denjë të ngrejmë sytë tanë dhe të shikojmë në lartësinë e qiellit, se braktisëm udhën e drejtësisë sate dhe ecëm në vullnetet e zemrave tona; por i përgjërohemi mirësisë sate të paimagjinueshme: Kursena o Zot, sipas shumicës së mirësisë sate dhe shpëtona për emrin tënd të shenjtë, se u shteruan në kotësi ditët tona; nxirrna nga dora e kundërshtarit dhe falnai mëkatet dhe vrit mentalitetin tonë mishor, që duke hedhur tej njeriun e vjetër, të veshim të riun dhe të jetojmë për ty, Zotin dhe kujdestarin tonë; dhe kështu, duke shkuar pas urdhëresave të tua, të përfundojmë në prehjen e amshuar, ku është banesa e të gjithë atyre që dëfrehen; se ti je me të vërtetë ngazëllimi i vërtetë dhe hareja e atyre që të duan, o Krisht Perëndia ynë dhe të ty ta drejtojmë lavdinë bashkë me Atin tënd të pafillim dhe Shpirtin e Tërëshenjtë, të mirë dhe jetëbërës, tani e përherë e në jetë të jetëve. Amin."
-  },
-  {
-   "id": "my08zewgkpb",
-   "r": "*",
-   "k": "s:7064240e",
-   "op": "tekst",
-   "at": "2026-12-23T14:48:18.736Z",
-   "s": "Lavdërojeni me cimbale tingëlluese, lavdërojeni me cimbale brohoritjeje. Çdo fry",
-   "x": "Lavdërojeni me çimbale tingëlluese, lavdërojeni me çimbale brohoritjeje. Çdo frymë le të lavdërojë Zotin."
-  },
-  {
-   "id": "my0f382yujz",
-   "r": "kreu",
-   "k": "t:faf06812",
-   "op": "tekst",
-   "at": "2026-12-23T17:39:14.218Z",
-   "s": "Në Jerusalem, festa e ngjizjes së Shën Anës pranë pellgut të Bethesdës",
-   "n": 0,
-   "x": "Në Jerusalem, festa e ngjizjes së Shën Anës pranë pellgut të Bethsaidës"
-  },
-  {
-   "id": "my0fk0wxg2p",
-   "r": "sherbesa-dites/2026-12-24/oret",
-   "k": "t:da406640",
-   "op": "tekst",
-   "at": "2026-12-23T17:52:18.081Z",
-   "s": "Si të të quajmë, o Hirplote? Qiell? Se linde Diellin e drejtësisë. Parajsë? Se l",
-   "n": 0,
-   "x": "Si të të quajmë, o Hirplotë? Qiell? Se linde Diellin e drejtësisë. Parajsë? Se lulëzove lulen e mosprishjes. Virgjëreshë? Se mbete e paprishur. Mëmë të qashtër? Se kishe në kraharorin tënd të shenjtë bir, Perëndinë e të gjithave. Atij përgjëroju të shpëtojë shpirtrat tanë."
-  },
-  {
-   "id": "my0flx25csw",
-   "r": "sherbesa-dites/2026-12-24/oret",
-   "k": "t:018a266d",
-   "op": "tekst",
-   "at": "2026-12-23T17:53:46.397Z",
-   "s": "Mëshiro, o Zot (3 herë). Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e për",
-   "n": 0,
-   "x": "Mëshiro, o Zot (3 herë).\n\nLavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin.\n\nMë të nderuarën se Kerubimet dhe më të lavdëruarën pa krahasim se Serafimet, që pa u cënuar linde Fjalën Perëndi, me të vërtetë Hyjlindësen, ty të madhërojmë.\n\nBeko, o atë, në emrin e Zotit."
-  },
-  {
-   "id": "my0fmwa6w72",
-   "r": "sherbesa-dites/2026-12-24/oret",
-   "k": "t:039e483c",
-   "op": "tekst",
-   "at": "2026-12-23T17:54:32.046Z",
-   "s": "Galatianëve 3:23–29",
-   "n": 0,
-   "x": "3:23–29"
-  },
-  {
-   "id": "my0fo1mxew6",
-   "r": "sherbesa-dites/2026-12-24/oret",
-   "k": "t:018a266d",
-   "op": "tekst",
-   "at": "2026-12-23T17:55:25.641Z",
-   "s": "Mëshiro, o Zot (3 herë). Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e për",
-   "n": 1,
-   "x": "Mëshiro, o Zot (3 herë).\n\nLavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin.\n\nMë të nderuarën se Kerubimet dhe më të lavdëruarën pa krahasim se Serafimet, që pa u cënuar linde Fjalën Perëndi, me të vërtetë Hyjlindësen, ty të madhërojmë.\n\nBeko, o atë, në emrin e Zotit."
-  },
-  {
-   "id": "my0fp0eqylm",
-   "r": "sherbesa-dites/2026-12-24/oret",
-   "k": "t:5c060662",
-   "op": "tekst",
-   "at": "2026-12-23T17:56:10.706Z",
-   "s": "Hebrenjve 1:10–14; 2:1–3",
-   "n": 0,
-   "x": "1:10–14; 2:1–3"
-  },
-  {
-   "id": "my0fpk9budx",
-   "r": "sherbesa-dites/2026-12-24/oret",
-   "k": "t:018a266d",
-   "op": "tekst",
-   "at": "2026-12-23T17:56:36.431Z",
-   "s": "Mëshiro, o Zot (3 herë). Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e për",
-   "n": 2,
-   "x": "Mëshiro, o Zot (3 herë).\n\nLavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin.\n\nMë të nderuarën se Kerubimet dhe më të lavdëruarën pa krahasim se Serafimet, që pa u cënuar linde Fjalën Perëndi, me të vërtetë Hyjlindësen, ty të madhërojmë.\n\nBeko, o atë, në emrin e Zotit."
-  },
-  {
-   "id": "my0frksd5c9",
-   "r": "sherbesa-dites/2026-12-24/oret",
-   "k": "t:018a266d",
-   "op": "tekst",
-   "at": "2026-12-23T17:58:10.429Z",
-   "s": "Mëshiro, o Zot (3 herë). Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e për",
-   "n": 3,
-   "x": "Mëshiro, o Zot (3 herë).\n\nLavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin.\n\nMë të nderuarën se Kerubimet dhe më të lavdëruarën pa krahasim se Serafimet, që pa u cënuar linde Fjalën Perëndi, me të vërtetë Hyjlindësen, ty të madhërojmë.\n\nBeko, o atë, në emrin e Zotit."
-  },
-  {
-   "id": "my0fx1v7nv7",
-   "r": "*",
-   "k": "s:63806244",
-   "op": "tekst",
-   "at": "2026-12-23T18:02:25.843Z",
-   "s": "Ejani t’i falemi e t’i biem ndër këmbë Perëndisë dhe Mbretit tonë.",
-   "x": "Ejani t’i falemi e t’i biem ndër këmbë Perëndisë, Mbretit tonë."
-  },
-  {
-   "id": "audit20261223kerub",
-   "r": "*",
-   "k": "s:c02256fe",
-   "op": "tekst",
-   "at": "2026-12-23T18:10:32.785Z",
-   "s": "Më të nderuarën se Kerubimet dhe më të lavdëruarën pa krahasim se Serafimet, që pa u cenuar linde Fjalën Perëndi, me të vërtetë Hyjlindëse, ty të madhërojmë.",
-   "x": "Më të nderuarën se Kerubimet dhe më të lavdëruarën pa krahasim se Serafimet, që pa u cënuar linde Fjalën Perëndi, me të vërtetë Hyjlindësen, ty të madhërojmë."
-  },
-  {
-   "id": "my0gpbt7brq",
-   "r": "*",
-   "k": "s:0aa4e2c7",
-   "op": "tekst",
-   "at": "2026-12-23T18:24:25.099Z",
-   "s": "O Zot, o Zot, shtjer syrin prej qiellit, edhe shiko dhe vizito dhe rregullo këtë",
-   "x": "Prej qiellit o Zot, o Zot, shtjer syrin dhe shiko, dhe vizito dhe rregullo këtë vresht, të cilin e ka mbjellë dora jote e djathtë."
-  },
-  {
-   "id": "my0gv8k2k1h",
-   "r": "sherbesa-dites/2026-12-24/mbr",
-   "k": "t:5ac05708",
-   "op": "fshi",
-   "at": "2026-12-23T18:29:00.818Z",
-   "s": "O Zot, shpëtoji besëmirët.",
-   "n": 2
-  },
-  {
-   "id": "my0gyxqggm9",
-   "r": "sherbesa-dites/2026-12-24/mbr",
-   "k": "t:a15b8a52",
-   "op": "fshi",
-   "at": "2026-12-23T18:31:53.416Z",
-   "s": "I bekuar je mbi fronin e lavdisë së mbretërisë sate, Ti që rri mbi Keruvimet, gj",
-   "n": 0
-  },
-  {
-   "id": "my0gz5xlbm7",
-   "r": "sherbesa-dites/2026-12-24/mbr",
-   "k": "t:9782d41d",
-   "op": "fshi",
-   "at": "2026-12-23T18:32:04.041Z",
-   "s": "Beko, o Kryezot, fronin lart.",
-   "n": 0
-  },
-  {
-   "id": "my0gze88cck",
-   "r": "sherbesa-dites/2026-12-24/mbr",
-   "k": "t:43e418a0",
-   "op": "fshi",
-   "at": "2026-12-23T18:32:14.792Z",
-   "s": "I bekuar është ai që vjen në emrin e Zotit.",
-   "n": 0
-  },
-  {
-   "id": "my0gziup0p5",
-   "r": "sherbesa-dites/2026-12-24/mbr",
-   "k": "t:8fed7ff0",
-   "op": "fshi",
-   "at": "2026-12-23T18:32:20.785Z",
-   "s": "Urdhëro, o Kryezot.",
-   "n": 0
-  },
-  {
-   "id": "my0gzx26dyf",
-   "r": "sherbesa-dites/2026-12-24/mbr",
-   "k": "t:0af2aa26",
-   "op": "fshi",
-   "at": "2026-12-23T18:32:39.198Z",
-   "s": "O Zot, shpëtoji besëmirët.",
-   "n": 1
-  },
-  {
-   "id": "my1cseb0hei",
-   "r": "sherbesa-dites/2026-12-24/mbr",
-   "k": "t:d2e8cef4",
-   "op": "tekst",
-   "at": "2026-12-24T09:22:36.012Z",
-   "s": "Se na lindi një fëmijë, një djalë na u dha, mbi supet e tij qëndron sundimi. Emr",
-   "n": 0,
-   "x": "Se një djalë na lindi dhe një bir na u dha, mbi supet e tij qëndron sundimi. Emrin do ta ketë: \"Lajmëtar i vendimit të madh”, “Këshilltar i mrekullueshëm”, “Perëndi i fuqishëm”, “Sundimtar”, “Princ i paqes”, “Atë i jetës së ardhshme”. Perëndia thotë: “Do të sjell paqe mes princave, ndërsa atij do t’i dhuroj paqe dhe shëndet”. I madh do të jetë sundimi i tij e paqja nuk do të ketë fund mbi fronin e Davidit dhe mbi mbretërinë e tij. Do të zërë rrënjë e do të forcohet në të drejtë e drejtësi, që tani e deri në jetë të jetëve. E këtë ka për ta bërë zelli i Zotit të ushtrive."
-  },
-  {
-   "id": "my1ow1458ob",
-   "r": "sherbesa-dites/2026-12-24/oret",
-   "k": "t:128a1c93",
-   "op": "fshi",
-   "at": "2026-12-24T15:01:20.933Z",
-   "s": "Urtësi."
-  },
-  {
-   "id": "my1ox43s7pk",
-   "r": "sherbesa-dites/2026-12-24/oret",
-   "k": "t:8c75f176",
-   "op": "tekst",
-   "at": "2026-12-24T15:02:11.464Z",
-   "s": "Lexim prej Letrës së Pavlit drejtuar Hebrenjve.",
-   "n": 0,
-   "x": "Prej letrës së Pavlit drejtuar Hebrenjve këndimi."
-  },
-  {
-   "id": "my1oxvwipmip",
-   "r": "sherbesa-dites/2026-12-24/oret",
-   "k": "dlg:normal:t:8c75f176",
-   "n": 0,
-   "op": "shtodialog",
-   "at": "2026-12-24T15:10:10.641Z",
-   "s": "Le të vëmë re, urtësi, le të vëmë re.",
-   "x": {
-    "sq": "Le të vëmë re, urtësi, le të vëmë re.",
-    "el": "",
-    "role": "Dhjaku",
-    "repeat": 1,
-    "position": "after"
-   }
-  },
-  {
-   "id": "my1oybvnloky",
-   "r": "sherbesa-dites/2026-12-24/oret",
-   "k": "dlg:normal:t:b3f8bf90",
-   "n": 0,
-   "op": "shtodialog",
-   "at": "2026-12-24T15:03:08.195Z",
-   "s": "Urtësi.",
-   "x": {
-    "sq": "Urtësi.",
-    "el": "",
-    "role": "Dhjaku",
-    "repeat": 1,
-    "position": "after"
-   }
-  },
-  {
-   "id": "my1oyvg4vlm7",
-   "r": "sherbesa-dites/2026-12-24/oret",
-   "k": "dlg:normal:t:f23e4c4d",
-   "n": 0,
-   "op": "shtodialog",
-   "at": "2026-12-24T15:03:33.556Z",
-   "s": "Le të vëmë re.",
-   "x": {
-    "sq": "Le të vëmë re.",
-    "el": "",
-    "role": "Dhjaku",
-    "repeat": 1,
-    "position": "after"
-   }
-  },
-  {
-   "id": "my1p2dmwsfau",
-   "r": "sherbesa-dites/2026-12-24/oret",
-   "k": "dlg:normal:t:0e294c86",
-   "n": 0,
-   "op": "shtodialog",
-   "at": "2026-12-24T15:06:17.096Z",
-   "s": "Urtësi.",
-   "x": {
-    "sq": "Urtësi.",
-    "el": "",
-    "role": "Dhjaku",
-    "repeat": 1,
-    "position": "before"
-   }
-  },
-  {
-   "id": "my1p5i3y5w3j",
-   "r": "sherbesa-dites/2026-12-24/oret",
-   "k": "dlg:normal:t:f3e8687b",
-   "n": 0,
-   "op": "shtodialog",
-   "at": "2026-12-24T15:08:42.862Z",
-   "s": "Lavdi më ty o Zot, lavdi më ty.",
-   "x": {
-    "sq": "Lavdi më ty o Zot, lavdi më ty.",
-    "el": "",
-    "role": "Psalti",
-    "repeat": 1,
-    "position": "before"
-   }
-  }
- ]
+  "updated": "2026-12-24T15:12:48.440Z",
+  "items": [
+    {
+      "id": "mxywx28as7s",
+      "r": "sherbesa-dites/2026-12-22/mbr",
+      "k": "t:1d78696d",
+      "op": "tekst",
+      "at": "2026-12-22T16:22:47.434Z",
+      "s": "Nga bota u hoqe krejt pasove Krishtin me mall, u zhveshe nga trupi yt rrojte me ",
+      "n": 0,
+      "x": "Nga bota u hoqe krejt pasove Krishtin me mall, u zvordhe nga trupi yt rrojte me Shpirtin e Shenjt', Naum i lumërueshëm. Rende si Apostujt dhe lëçite Ungjillin ktheve në besën tonë Maqedonas pa numër, përpara Zotit ti ndërmjeto të na shpëtoj gjithënjë."
+    },
+    {
+      "id": "mxz6c66wlyo",
+      "r": "lexo",
+      "k": "t:cf70995a",
+      "op": "tekst",
+      "at": "2026-12-22T20:46:28.952Z",
+      "s": "Dëshmorja e madhe Anastasia",
+      "n": 0,
+      "x": "Dëshmore e madhe Anastasia"
+    },
+    {
+      "id": "mxz6co9v3ac",
+      "r": "*",
+      "k": "t:41908a68",
+      "op": "fshi",
+      "at": "2026-12-22T20:46:52.387Z",
+      "s": "Sipas kalendarit të Kishës"
+    },
+    {
+      "id": "mxz6d9o0uxx",
+      "r": "lexo",
+      "k": "t:50205110",
+      "op": "tekst",
+      "at": "2026-12-22T20:47:20.112Z",
+      "s": "JO SOT",
+      "n": 0,
+      "x": "NUK LEJOHEN"
+    },
+    {
+      "id": "mxz6fvr7skk",
+      "r": "sherbesa-dites/2026-12-22/mbr",
+      "k": "t:e2ccb95b",
+      "op": "tekst",
+      "at": "2026-12-22T20:49:22.051Z",
+      "s": "Dëshmorja e madhe Anastasia.",
+      "n": 0,
+      "x": "Dëshmore e madhe Anastasia."
+    },
+    {
+      "id": "mxzpzz9f9fh",
+      "r": "*",
+      "k": "t:bdd01920",
+      "op": "fshi",
+      "at": "2026-12-23T05:56:52.419Z",
+      "s": "Mitropolia e Gjirokastrës9 orë më parë Mitropolia e Gjirokastrës Pëlqej Ndaj"
+    },
+    {
+      "id": "mxzq0pcvu94",
+      "r": "*",
+      "k": "t:da86d727",
+      "op": "fshi",
+      "at": "2026-12-23T05:57:26.239Z",
+      "s": "Kryepiskopata e Tiranës11 orë më parë LAJM Përkujdesje atërore e Kryepiskopit Jo"
+    },
+    {
+      "id": "mxzq1am5yx4",
+      "r": "*",
+      "k": "t:3e715cc8",
+      "op": "fshi",
+      "at": "2026-12-23T05:57:53.789Z",
+      "s": "Vatican Newsdje Krishtlindja dhe historia Pëlqej Ndaj"
+    },
+    {
+      "id": "mxzq1fpplp4",
+      "r": "*",
+      "k": "t:8e614494",
+      "op": "fshi",
+      "at": "2026-12-23T05:58:00.397Z",
+      "s": "Vatican Newsdje Greccio, aty ku Shën Françesku e bëri të prekshme dashurinë e Zo"
+    },
+    {
+      "id": "mxzq1rfz5hg",
+      "r": "*",
+      "k": "t:10a468aa",
+      "op": "fshi",
+      "at": "2026-12-23T05:58:15.599Z",
+      "s": "dje Programi i shërbesave të Krishtlindjes në Tiranë, 24–25 dhjetor 2026 Ftohemi"
+    },
+    {
+      "id": "audit20261223static0",
+      "r": "*",
+      "k": "s:aa0b998b",
+      "op": "tekst",
+      "at": "2026-12-23T13:37:13.034Z",
+      "s": "Vëri rojë gojës sime, o Zot, dhe derë si gardh buzëve të mia.",
+      "x": "Vëri roje gojës sime, o Zot; dhe derë si gardh buzëve të mia."
+    },
+    {
+      "id": "audit20261223static1",
+      "r": "*",
+      "k": "s:8f597132",
+      "op": "tekst",
+      "at": "2026-12-23T13:37:13.034Z",
+      "s": "Bashkë me njerëz që bëjnë paudhësi, le të mos kem lidhje me vepra të zgjedhura p",
+      "x": "Bashkë me njerëz që bëjnë paudhësi dhe të mos kem lidhje me vepra të zgjedhura prej tyre."
+    },
+    {
+      "id": "audit20261223static2",
+      "r": "*",
+      "k": "s:ef3c87e0",
+      "op": "tekst",
+      "at": "2026-12-23T13:37:13.034Z",
+      "s": "Se te ti, o Zot, janë sytë e mi, te ti, o Zot, kam shpresuar, mos e prish shpirt",
+      "x": "Se tek Ty, o Zot, janë sytë e mi, tek Ty, o Zot, kam shpresuar, mos e prish shpirtin tim."
+    },
+    {
+      "id": "audit20261223static3",
+      "r": "*",
+      "k": "s:ef1acb27",
+      "op": "tekst",
+      "at": "2026-12-23T13:37:13.034Z",
+      "s": "Ruamë prej kurthit që më ngritën dhe prej skandaleve të atyre që bëjnë paudhësi.",
+      "x": "Ruajmë prej kurthit që më ngritën, dhe prej skandaleve të atyre që bëjnë paudhësira."
+    },
+    {
+      "id": "audit20261223static4",
+      "r": "*",
+      "k": "s:123404cb",
+      "op": "tekst",
+      "at": "2026-12-23T13:37:13.034Z",
+      "s": "Do të bien fajtorët në rrjetat e ngritura prej tyre, ndërsa mua ruamë gjersa të ",
+      "x": "Do të bien fajtorët në rrjetat e ngritura prej tyre, ndërsa mua ruajmë gjersa të kaloj."
+    },
+    {
+      "id": "audit20261223static5",
+      "r": "*",
+      "k": "s:492b4ee4",
+      "op": "tekst",
+      "at": "2026-12-23T13:37:13.034Z",
+      "s": "Do të derdh përpara tij lutjen time, përpara tij do të rrëfej hidhërimin tim.",
+      "x": "Do të derdh përpara tij lutjen time; përpara tij do të rrëfej hidhërimin tim."
+    },
+    {
+      "id": "audit20261223static6",
+      "r": "*",
+      "k": "s:723cf301",
+      "op": "tekst",
+      "at": "2026-12-23T13:37:13.034Z",
+      "s": "Në këtë rrugë që ecja, më ngritën fshehurazi kurth.",
+      "x": "Në këtë rrugë që ecja më ngritën fshehurazi kurth."
+    },
+    {
+      "id": "audit20261223static7",
+      "r": "*",
+      "k": "s:ef09af42",
+      "op": "tekst",
+      "at": "2026-12-23T13:37:13.034Z",
+      "s": "Humbi çdo strehë shpëtimi për mua, dhe s’ka kush kujdeset për shpirtin tim.",
+      "x": "Humbi çdo strehë shpëtimi për mua dhe s’ka kush kujdeset për shpirtin tim."
+    },
+    {
+      "id": "audit20261223static8",
+      "r": "*",
+      "k": "s:89f81519",
+      "op": "tekst",
+      "at": "2026-12-23T13:37:13.034Z",
+      "s": "Te ti thirra, o Zot, edhe thashë: Ti je shpresa ime, ti je përkrahja ime në dheu",
+      "x": "Te Ty thirra, o Zot, edhe thashë: Ti je shpresa ime, Ti je përkrahja ime te dheu i të gjallëve."
+    },
+    {
+      "id": "audit20261223static9",
+      "r": "*",
+      "k": "s:340883f3",
+      "op": "tekst",
+      "at": "2026-12-23T13:37:13.034Z",
+      "s": "Nxirre shpirtin tim prej burgut që të lavdërojë emrin tënd.",
+      "x": "Nxirr shpirtin tim prej burgut që të lavdërojë emrin tënd."
+    },
+    {
+      "id": "audit20261223static10",
+      "r": "*",
+      "k": "s:e4fa7841",
+      "op": "tekst",
+      "at": "2026-12-23T13:37:13.034Z",
+      "s": "Veshët e tu le të vënë re zërin e lutjes sime.",
+      "x": "Veshët e tu le t’i vënë re zërit të lutjes sime."
+    },
+    {
+      "id": "audit20261223static11",
+      "r": "*",
+      "k": "s:94523f77",
+      "op": "tekst",
+      "at": "2026-12-23T13:37:13.034Z",
+      "s": "Po të vësh re paudhësitë, o Zot, o Zot, kush ka për të mbetur? Por pranë teje ës",
+      "x": "Po të vësh re paudhësitë, o Zot, o Zot, kush ka për të mbetur, por pranë teje është ndjesa."
+    },
+    {
+      "id": "audit20261223static12",
+      "r": "*",
+      "k": "s:6d7a92ef",
+      "op": "tekst",
+      "at": "2026-12-23T13:37:13.034Z",
+      "s": "Për emrin tënd të prita, o Zot, shpirti im priti fjalën tënde. Shpirti im shpres",
+      "x": "Për emrin tënd të prita, o Zot; shpirti im priti fjalën tënde; shpirti im shpresoi më Zotin."
+    },
+    {
+      "id": "audit20261223static13",
+      "r": "*",
+      "k": "s:73ab03b1",
+      "op": "tekst",
+      "at": "2026-12-23T13:37:13.034Z",
+      "s": "Se pranë Zotit është përdëllimi dhe pranë tij shpërblim i shumtë dhe ai do ta çl",
+      "x": "Se pranë Zotit është përdëllimi dhe pranë tij shpërblimi i shumtë dhe ai do ta çlirojë Izraelin nga të gjitha paudhësitë e tij."
+    },
+    {
+      "id": "audit20261223static14",
+      "r": "*",
+      "k": "s:243f1d0d",
+      "op": "tekst",
+      "at": "2026-12-23T13:37:13.034Z",
+      "s": "Hyjlindësen dhe Mëmën e Dritës, duke e nderuar me himne, le ta madhërojmë.",
+      "x": "Hyjlindësen dhe Mëmën e Dritës duke nderuar me himne le ta madhërojmë."
+    },
+    {
+      "id": "audit20261223static15",
+      "r": "*",
+      "k": "s:7335ab1a",
+      "op": "tekst",
+      "at": "2026-12-23T13:37:13.034Z",
+      "s": "Se Ty të lavdërojnë gjithë fuqitë e qiejve dhe Ty ta drejtojnë lavdinë, Atit e B",
+      "x": "Se Ty të lavdërojnë tërë fuqitë e qiejve dhe Ty ta drejtojmë lavdinë, Atit e Birit edhe Shpirtit të Shenjtë, tani e përherë e në jetë të jetëve."
+    },
+    {
+      "id": "audit20261223static16",
+      "r": "*",
+      "k": "s:80d6c61b",
+      "op": "tekst",
+      "at": "2026-12-23T13:37:13.034Z",
+      "s": "Paqe më ty që lexon Ungjillin.",
+      "x": "Paqe më ty që këndon Ungjillin."
+    },
+    {
+      "id": "audit20261223static17",
+      "r": "*",
+      "k": "s:f7580ada",
+      "op": "tekst",
+      "at": "2026-12-23T13:37:13.034Z",
+      "s": "Shpëtoi, mëshiroi, përkrahi dhe ruaji, o Perëndi, me hirin tënd.",
+      "x": "Shpëtoji, mëshiroji, përkrahi dhe ruaji, o Perëndi, me hirin tënd."
+    },
+    {
+      "id": "audit20261223static18",
+      "r": "*",
+      "k": "s:63e9e4c2",
+      "op": "tekst",
+      "at": "2026-12-23T13:37:13.034Z",
+      "s": "Ju katikumenë, kryet tuaj uljani Zotit.",
+      "x": "Ju katikumenët, kryet tuaj uljani Zotit."
+    },
+    {
+      "id": "audit20261223static19",
+      "r": "*",
+      "k": "s:5d19506b",
+      "op": "tekst",
+      "at": "2026-12-23T13:37:13.034Z",
+      "s": "Merrni, hani, ky është Trupi im, që thyhet për juve për ndjesën e mëkateve.",
+      "x": "Merrni, hani, ky është Trupi im, që thyhet për ju, për ndjesën e mëkateve."
+    },
+    {
+      "id": "audit20261223static20",
+      "r": "*",
+      "k": "s:df9e3d21",
+      "op": "tekst",
+      "at": "2026-12-23T13:37:13.034Z",
+      "s": "Dhe ato që ka cilido ndërmend dhe të gjithë e të gjitha.",
+      "x": "Dhe ata që ka cilido ndër mend, dhe të gjithë e të gjitha."
+    },
+    {
+      "id": "audit20261223static21",
+      "r": "*",
+      "k": "s:862cb054",
+      "op": "tekst",
+      "at": "2026-12-23T13:37:13.034Z",
+      "s": "Kryet tanë le t'i a ulim Zotit.",
+      "x": "Kryet tanë le t’ia ulim Zotit."
+    },
+    {
+      "id": "audit20261223hours0",
+      "r": "*",
+      "k": "s:9d3cd9ab",
+      "op": "tekst",
+      "at": "2026-12-23T13:36:07.248Z",
+      "s": "O Perëndi, jepi gjykimin tënd mbretit edhe drejtësinë tënde birit të mbretit. Që",
+      "x": "O Perëndi, jepi gjykimin tënd mbretit edhe drejtësinë tënde birit të mbretit. Që të gjykojë popullin tënd dhe të varfrit e tu me drejtësi. Malet do t’i sjellin paqe popullit tënd dhe kodrat drejtësi. Do të gjykojë të varfrit e popullit edhe bijtë e të vobektëve do t’i shpëtojë, edhe do ta përulë shpifësin. Do të mbetet sa të jetë dielli dhe do t’i paraprijë hënës brez pas brezi. Do të zbresë si vesa mbi lesh të tjerrë, edhe porsi pikat e shiut që ujisin dheun. Në ditët e tij do të lulëzojë drejtësia edhe shumë paqe, gjersa të mos jetë më hëna. Edhe do të zotërojë nga një det në detin tjetër, dhe nga lumenjtë deri në anët e dheut. Para tij do të bien në gjunjë etiopasit, dhe armiqtë e tij do të lëpijnë dheun. Mbretërit e Tarsisit dhe të ishujve do të sjellin dhurata, mbretërit e Arabëve dhe të Savasë dhurata do të sjellin. Dhe gjithë mbretërit e dheut do t’i falen atij, gjithë kombet do t’i shërbejnë. Se e shpëtoi të varfrin prej të fuqishmit, dhe të vobektin që s’kishte kush ta ndihmonte. Do të kursejë të varfrin e të vobektin, edhe do të shpëtojë shpirtrat e nevojtarëve. Do të çlirojë shpirtrat e tyre nga fajdeja dhe padrejtësia, edhe i nderuar do të jetë emri i tij në sytë e tyre. Edhe do të rrojë, edhe do t’i jepet atij prej arit të Arabisë, edhe do të falen për të përgjithnjë, gjithë ditën do ta bekojnë. Fryti i tij është mbështetje për dheun deri në majat e maleve, ai do të përmbilartësohet mbi Libanin, dhe bijtë do të lulëzojnë në qytet si bari i dheut. Emri i tij do të jetë i bekuar në jetë, emri i tij do të mbetet përmbi diellin; edhe gjithë fiset e dheut do të bekohen në të; gjithë kombet do ta lumërojnë. Qoftë i bekuar Zoti, Perëndia i Izraelit, i vetmi që bën çudira. Edhe i bekuar qoftë emri i lavdisë së tij përjetë e në jetë të jetëve. Edhe u mbushtë tërë dheu me lavdinë e tij. U bëftë! U bëftë!"
+    },
+    {
+      "id": "audit20261223hours1",
+      "r": "*",
+      "k": "s:0a72b7b4",
+      "op": "tekst",
+      "at": "2026-12-23T13:36:07.248Z",
+      "s": "Kujto, o Zot, Davidin edhe gjithë mirësinë e tij. Si iu betua Zotit dhe Perëndis",
+      "x": "Kujto, o Zot, Davidin edhe gjithë mirësinë e tij. Si iu betua Zotit dhe Perëndisë së Jakovit: Nuk do të hyj në tendën e shtëpisë sime, as nuk do të hipi në shtratin tim. Nuk do t’u jap gjumë syve të mi, as dremitje qepallave të mia, gjersa të gjej vend për Zotin, banesë për Perëndinë e Jakovit. Ja tek dëgjuam për atë në Efratha, e gjetëm atë në fushat e pyllit. Do të hyjmë në tendat e tij, do të falemi në vendin ku ndenjën këmbët e tij. Ngrihu, o Zot, në prehjen tënde, ti dhe arka e shenjtërores sate. Priftërinjtë e tu le të vishen me drejtësi dhe oshënarët e tu le të ngazëllohen. Për hir të Davidit, shërbëtorit tënd, mos e hidh tej fytyrën e të vajosurit tënd. Zoti iu betua Davidit për të vërtetën, edhe nuk do ta prishë: Prej frytit të barkut tënd do të vë mbi fronin tënd. Në ruajtshin bijtë e tu dhiatën time edhe dëshmitë e mia që do t’u mësoj; Edhe bijtë e tyre do të rrinë në fronin tënd për gjithë jetën. Se Zoti zgjodhi Sionin, e pëlqeu ta ketë banesë të tij. Ky është prehja ime në jetë të jetës, këtu do të rri se e pëlqeva atë. Ushqimin e tij me bekime do ta bekoj, do të nginj të vobektit e tij me bukë. Edhe priftërinjtë e tij do t’i vesh me shpëtim, edhe oshënarët e tij do të ngazëllohen me ngazëllim. Atje do të bëj të lindë briri i Davidit, bëra gati kandilin për të vajosurin tim. Armiqtë e tij do t’i vesh me turp, por mbi të do të lulëzojë shenjtërimi im."
+    },
+    {
+      "id": "audit20261223hours2",
+      "r": "*",
+      "k": "s:0c4a84e8",
+      "op": "tekst",
+      "at": "2026-12-23T13:36:07.248Z",
+      "s": "O Kryezot, o Zot Jisu Krisht, Perëndia ynë, që u bëre zemërgjerë në shkeljet ton",
+      "x": "O Kryezot, o Zot Jisu Krisht, Perëndia ynë, që u bëre zemërgjerë në shkeljet tona dhe që na solle deri në orën e tanishme në të cilin i varur mbi drurit jetëbërës, i shtrove kusarit mirënjohës udhën drejt hyrjes në parajsë dhe me vdekjen, vdekjen e asgjësove; le të të vijë keq për ne, shërbëtorët e tu mëkatarë dhe të padenjë; se mëkatuam dhe bëmë paudhësi dhe nuk jemi të denjë të ngrejmë sytë tanë dhe të shikojmë në lartësinë e qiellit, se braktisëm udhën e drejtësisë sate dhe ecëm në vullnetet e zemrave tona; por i përgjërohemi mirësisë sate të paimagjinueshme: Kursena o Zot, sipas shumicës së mirësisë sate dhe shpëtona për emrin tënd të shenjtë, se u shteruan në kotësi ditët tona; nxirrna nga dora e kundërshtarit dhe falnai mëkatet dhe vrit mentalitetin tonë mishor, që duke hedhur tej njeriun e vjetër, të veshim të riun dhe të jetojmë për ty, Zotin dhe kujdestarin tonë; dhe kështu, duke shkuar pas urdhëresave të tua, të përfundojmë në prehjen e amshuar, ku është banesa e të gjithë atyre që dëfrehen; se ti je me të vërtetë ngazëllimi i vërtetë dhe hareja e atyre që të duan, o Krisht Perëndia ynë dhe të ty ta drejtojmë lavdinë bashkë me Atin tënd të pafillim dhe Shpirtin e Tërëshenjtë, të mirë dhe jetëbërës, tani e përherë e në jetë të jetëve. Amin."
+    },
+    {
+      "id": "my08zewgkpb",
+      "r": "*",
+      "k": "s:7064240e",
+      "op": "tekst",
+      "at": "2026-12-23T14:48:18.736Z",
+      "s": "Lavdërojeni me cimbale tingëlluese, lavdërojeni me cimbale brohoritjeje. Çdo fry",
+      "x": "Lavdërojeni me çimbale tingëlluese, lavdërojeni me çimbale brohoritjeje. Çdo frymë le të lavdërojë Zotin."
+    },
+    {
+      "id": "my0f382yujz",
+      "r": "kreu",
+      "k": "t:faf06812",
+      "op": "tekst",
+      "at": "2026-12-23T17:39:14.218Z",
+      "s": "Në Jerusalem, festa e ngjizjes së Shën Anës pranë pellgut të Bethesdës",
+      "n": 0,
+      "x": "Në Jerusalem, festa e ngjizjes së Shën Anës pranë pellgut të Bethsaidës"
+    },
+    {
+      "id": "my0fk0wxg2p",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "t:da406640",
+      "op": "tekst",
+      "at": "2026-12-23T17:52:18.081Z",
+      "s": "Si të të quajmë, o Hirplote? Qiell? Se linde Diellin e drejtësisë. Parajsë? Se l",
+      "n": 0,
+      "x": "Si të të quajmë, o Hirplotë? Qiell? Se linde Diellin e drejtësisë. Parajsë? Se lulëzove lulen e mosprishjes. Virgjëreshë? Se mbete e paprishur. Mëmë të qashtër? Se kishe në kraharorin tënd të shenjtë bir, Perëndinë e të gjithave. Atij përgjëroju të shpëtojë shpirtrat tanë."
+    },
+    {
+      "id": "my0flx25csw",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "t:018a266d",
+      "op": "tekst",
+      "at": "2026-12-23T17:53:46.397Z",
+      "s": "Mëshiro, o Zot (3 herë). Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e për",
+      "n": 0,
+      "x": "Mëshiro, o Zot (3 herë).\n\nLavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin.\n\nMë të nderuarën se Kerubimet dhe më të lavdëruarën pa krahasim se Serafimet, që pa u cënuar linde Fjalën Perëndi, me të vërtetë Hyjlindësen, ty të madhërojmë.\n\nBeko, o atë, në emrin e Zotit."
+    },
+    {
+      "id": "my0fmwa6w72",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "t:039e483c",
+      "op": "tekst",
+      "at": "2026-12-23T17:54:32.046Z",
+      "s": "Galatianëve 3:23–29",
+      "n": 0,
+      "x": "3:23–29"
+    },
+    {
+      "id": "my0fo1mxew6",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "t:018a266d",
+      "op": "tekst",
+      "at": "2026-12-23T17:55:25.641Z",
+      "s": "Mëshiro, o Zot (3 herë). Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e për",
+      "n": 1,
+      "x": "Mëshiro, o Zot (3 herë).\n\nLavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin.\n\nMë të nderuarën se Kerubimet dhe më të lavdëruarën pa krahasim se Serafimet, që pa u cënuar linde Fjalën Perëndi, me të vërtetë Hyjlindësen, ty të madhërojmë.\n\nBeko, o atë, në emrin e Zotit."
+    },
+    {
+      "id": "my0fp0eqylm",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "t:5c060662",
+      "op": "tekst",
+      "at": "2026-12-23T17:56:10.706Z",
+      "s": "Hebrenjve 1:10–14; 2:1–3",
+      "n": 0,
+      "x": "1:10–14; 2:1–3"
+    },
+    {
+      "id": "my0fpk9budx",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "t:018a266d",
+      "op": "tekst",
+      "at": "2026-12-23T17:56:36.431Z",
+      "s": "Mëshiro, o Zot (3 herë). Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e për",
+      "n": 2,
+      "x": "Mëshiro, o Zot (3 herë).\n\nLavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin.\n\nMë të nderuarën se Kerubimet dhe më të lavdëruarën pa krahasim se Serafimet, që pa u cënuar linde Fjalën Perëndi, me të vërtetë Hyjlindësen, ty të madhërojmë.\n\nBeko, o atë, në emrin e Zotit."
+    },
+    {
+      "id": "my0frksd5c9",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "t:018a266d",
+      "op": "tekst",
+      "at": "2026-12-23T17:58:10.429Z",
+      "s": "Mëshiro, o Zot (3 herë). Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e për",
+      "n": 3,
+      "x": "Mëshiro, o Zot (3 herë).\n\nLavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin.\n\nMë të nderuarën se Kerubimet dhe më të lavdëruarën pa krahasim se Serafimet, që pa u cënuar linde Fjalën Perëndi, me të vërtetë Hyjlindësen, ty të madhërojmë.\n\nBeko, o atë, në emrin e Zotit."
+    },
+    {
+      "id": "my0fx1v7nv7",
+      "r": "*",
+      "k": "s:63806244",
+      "op": "tekst",
+      "at": "2026-12-23T18:02:25.843Z",
+      "s": "Ejani t’i falemi e t’i biem ndër këmbë Perëndisë dhe Mbretit tonë.",
+      "x": "Ejani t’i falemi e t’i biem ndër këmbë Perëndisë, Mbretit tonë."
+    },
+    {
+      "id": "audit20261223kerub",
+      "r": "*",
+      "k": "s:c02256fe",
+      "op": "tekst",
+      "at": "2026-12-23T18:10:32.785Z",
+      "s": "Më të nderuarën se Kerubimet dhe më të lavdëruarën pa krahasim se Serafimet, që pa u cenuar linde Fjalën Perëndi, me të vërtetë Hyjlindëse, ty të madhërojmë.",
+      "x": "Më të nderuarën se Kerubimet dhe më të lavdëruarën pa krahasim se Serafimet, që pa u cënuar linde Fjalën Perëndi, me të vërtetë Hyjlindësen, ty të madhërojmë."
+    },
+    {
+      "id": "my0gpbt7brq",
+      "r": "*",
+      "k": "s:0aa4e2c7",
+      "op": "tekst",
+      "at": "2026-12-23T18:24:25.099Z",
+      "s": "O Zot, o Zot, shtjer syrin prej qiellit, edhe shiko dhe vizito dhe rregullo këtë",
+      "x": "Prej qiellit o Zot, o Zot, shtjer syrin dhe shiko, dhe vizito dhe rregullo këtë vresht, të cilin e ka mbjellë dora jote e djathtë."
+    },
+    {
+      "id": "my0gv8k2k1h",
+      "r": "sherbesa-dites/2026-12-24/mbr",
+      "k": "t:5ac05708",
+      "op": "fshi",
+      "at": "2026-12-23T18:29:00.818Z",
+      "s": "O Zot, shpëtoji besëmirët.",
+      "n": 2
+    },
+    {
+      "id": "my0gyxqggm9",
+      "r": "sherbesa-dites/2026-12-24/mbr",
+      "k": "t:a15b8a52",
+      "op": "fshi",
+      "at": "2026-12-23T18:31:53.416Z",
+      "s": "I bekuar je mbi fronin e lavdisë së mbretërisë sate, Ti që rri mbi Keruvimet, gj",
+      "n": 0
+    },
+    {
+      "id": "my0gz5xlbm7",
+      "r": "sherbesa-dites/2026-12-24/mbr",
+      "k": "t:9782d41d",
+      "op": "fshi",
+      "at": "2026-12-23T18:32:04.041Z",
+      "s": "Beko, o Kryezot, fronin lart.",
+      "n": 0
+    },
+    {
+      "id": "my0gze88cck",
+      "r": "sherbesa-dites/2026-12-24/mbr",
+      "k": "t:43e418a0",
+      "op": "fshi",
+      "at": "2026-12-23T18:32:14.792Z",
+      "s": "I bekuar është ai që vjen në emrin e Zotit.",
+      "n": 0
+    },
+    {
+      "id": "my0gziup0p5",
+      "r": "sherbesa-dites/2026-12-24/mbr",
+      "k": "t:8fed7ff0",
+      "op": "fshi",
+      "at": "2026-12-23T18:32:20.785Z",
+      "s": "Urdhëro, o Kryezot.",
+      "n": 0
+    },
+    {
+      "id": "my0gzx26dyf",
+      "r": "sherbesa-dites/2026-12-24/mbr",
+      "k": "t:0af2aa26",
+      "op": "fshi",
+      "at": "2026-12-23T18:32:39.198Z",
+      "s": "O Zot, shpëtoji besëmirët.",
+      "n": 1
+    },
+    {
+      "id": "my1cseb0hei",
+      "r": "sherbesa-dites/2026-12-24/mbr",
+      "k": "t:d2e8cef4",
+      "op": "tekst",
+      "at": "2026-12-24T09:22:36.012Z",
+      "s": "Se na lindi një fëmijë, një djalë na u dha, mbi supet e tij qëndron sundimi. Emr",
+      "n": 0,
+      "x": "Se një djalë na lindi dhe një bir na u dha, mbi supet e tij qëndron sundimi. Emrin do ta ketë: \"Lajmëtar i vendimit të madh”, “Këshilltar i mrekullueshëm”, “Perëndi i fuqishëm”, “Sundimtar”, “Princ i paqes”, “Atë i jetës së ardhshme”. Perëndia thotë: “Do të sjell paqe mes princave, ndërsa atij do t’i dhuroj paqe dhe shëndet”. I madh do të jetë sundimi i tij e paqja nuk do të ketë fund mbi fronin e Davidit dhe mbi mbretërinë e tij. Do të zërë rrënjë e do të forcohet në të drejtë e drejtësi, që tani e deri në jetë të jetëve. E këtë ka për ta bërë zelli i Zotit të ushtrive."
+    },
+    {
+      "id": "my1ow1458ob",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "t:128a1c93",
+      "op": "fshi",
+      "at": "2026-12-24T15:01:20.933Z",
+      "s": "Urtësi."
+    },
+    {
+      "id": "my1ox43s7pk",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "t:8c75f176",
+      "op": "tekst",
+      "at": "2026-12-24T15:02:11.464Z",
+      "s": "Lexim prej Letrës së Pavlit drejtuar Hebrenjve.",
+      "n": 0,
+      "x": "Prej letrës së Pavlit drejtuar Hebrenjve këndimi."
+    },
+    {
+      "id": "my1oxvwipmip",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:8c75f176",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Le të vëmë re, urtësi, le të vëmë re.",
+      "x": {
+        "sq": "Le të vëmë re, urtësi, le të vëmë re.",
+        "el": "Πρόσχωμεν. Σοφία. Πρόσχωμεν.",
+        "role": "Dhjaku",
+        "repeat": 1,
+        "position": "after"
+      }
+    },
+    {
+      "id": "my1oybvnloky",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:b3f8bf90",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Urtësi.",
+      "x": {
+        "sq": "Urtësi.",
+        "el": "Σοφία.",
+        "role": "Dhjaku",
+        "repeat": 1,
+        "position": "after"
+      }
+    },
+    {
+      "id": "my1oyvg4vlm7",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:f23e4c4d",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Le të vëmë re.",
+      "x": {
+        "sq": "Le të vëmë re.",
+        "el": "Πρόσχωμεν.",
+        "role": "Dhjaku",
+        "repeat": 1,
+        "position": "after"
+      }
+    },
+    {
+      "id": "my1p2dmwsfau",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:0e294c86",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Urtësi. Le të vëmë re.",
+      "x": {
+        "sq": "Urtësi. Le të vëmë re.",
+        "el": "Σοφία. Πρόσχωμεν.",
+        "role": "Dhjaku",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "my1p5i3y5w3j",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:f3e8687b",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Lavdi më ty o Zot, lavdi më ty.",
+      "x": {
+        "sq": "Lavdi më ty o Zot, lavdi më ty.",
+        "el": "Δόξα σοι, Κύριε, δόξα σοι.",
+        "role": "Psalti",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-5d2c020b-before-1",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:5d2c020b",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Urtësi. Le të vëmë re.",
+      "x": {
+        "sq": "Urtësi. Le të vëmë re.",
+        "el": "Σοφία. Πρόσχωμεν.",
+        "role": "Dhjaku",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-8be326bf-before-2",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:8be326bf",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Urtësi. Le të vëmë re.",
+      "x": {
+        "sq": "Urtësi. Le të vëmë re.",
+        "el": "Σοφία. Πρόσχωμεν.",
+        "role": "Dhjaku",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-5425bb73-before-3",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:5425bb73",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Urtësi. Le të vëmë re.",
+      "x": {
+        "sq": "Urtësi. Le të vëmë re.",
+        "el": "Σοφία. Πρόσχωμεν.",
+        "role": "Dhjaku",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-039e483c-before-4",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:039e483c",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Le të vëmë re. Urtësi. Le të vëmë re.",
+      "x": {
+        "sq": "Le të vëmë re. Urtësi. Le të vëmë re.",
+        "el": "Πρόσχωμεν. Σοφία. Πρόσχωμεν.",
+        "role": "Dhjaku",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-5c060662-before-5",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:5c060662",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Le të vëmë re. Urtësi. Le të vëmë re.",
+      "x": {
+        "sq": "Le të vëmë re. Urtësi. Le të vëmë re.",
+        "el": "Πρόσχωμεν. Σοφία. Πρόσχωμεν.",
+        "role": "Dhjaku",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-aba2cc0a-before-6",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:aba2cc0a",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Le të vëmë re. Urtësi. Le të vëmë re.",
+      "x": {
+        "sq": "Le të vëmë re. Urtësi. Le të vëmë re.",
+        "el": "Πρόσχωμεν. Σοφία. Πρόσχωμεν.",
+        "role": "Dhjaku",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-title-061e33c0-0",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "t:061e33c0",
+      "n": 0,
+      "op": "tekst",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Lexim prej Letrës së Pavlit drejtuar Galatianëve.",
+      "x": "Prej letrës së Pavlit drejtuar Galatianëve këndimi."
+    },
+    {
+      "id": "hrs24-title-8c75f176-1",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "t:8c75f176",
+      "n": 1,
+      "op": "tekst",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Lexim prej Letrës së Pavlit drejtuar Hebrenjve.",
+      "x": "Prej letrës së Pavlit drejtuar Hebrenjve këndimi."
+    },
+    {
+      "id": "hrs24-title-8c75f176-2",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "t:8c75f176",
+      "n": 2,
+      "op": "tekst",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Lexim prej Letrës së Pavlit drejtuar Hebrenjve.",
+      "x": "Prej letrës së Pavlit drejtuar Hebrenjve këndimi."
+    },
+    {
+      "id": "hrs24-6704ae99-before-10",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:6704ae99",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Dhe që të bëhemi të denjë për të dëgjuar Ungjillin e shenjtë, Zotit, Perëndisë t",
+      "x": {
+        "sq": "Dhe që të bëhemi të denjë për të dëgjuar Ungjillin e shenjtë, Zotit, Perëndisë tonë, le t’i lutemi.",
+        "el": "Καὶ ὑπέρ τοῦ καταξιωθῆναι ἡμᾶς τῆς ἀκροάσεως τοῦ ἁγίου Εὐαγγελίου, Κύριον τὸν Θεὸν ἡμῶν ἱκετεύσωμεν.",
+        "role": "Dhjaku",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-6704ae99-before-11",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:6704ae99",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Mëshiro, o Zot.",
+      "x": {
+        "sq": "Mëshiro, o Zot.",
+        "el": "Κύριε, ἐλέησον. Κύριε, ἐλέησον. Κύριε, ἐλέησον.",
+        "role": "Psalti",
+        "repeat": 3,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-6704ae99-before-12",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:6704ae99",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Urtësi. Drejt. Le të dëgjojmë Ungjillin e shenjtë.",
+      "x": {
+        "sq": "Urtësi. Drejt. Le të dëgjojmë Ungjillin e shenjtë.",
+        "el": "Σοφία. Ὀρθοί. Ἀκούσωμεν τοῦ ἁγίου Εὐαγγελίου.",
+        "role": "Dhjaku",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-6704ae99-before-13",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:6704ae99",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Paqe në të gjithë.",
+      "x": {
+        "sq": "Paqe në të gjithë.",
+        "el": "Εἰρήνη πᾶσι.",
+        "role": "Prifti",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-6704ae99-before-14",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:6704ae99",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Dhe në shpirtin tënd.",
+      "x": {
+        "sq": "Dhe në shpirtin tënd.",
+        "el": "Καὶ τῷ πνεύματί σου.",
+        "role": "Psalti",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-6704ae99-before-15",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:6704ae99",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Këndimi i Ungjillit të shenjtë sipas Mattheut.",
+      "x": {
+        "sq": "Këndimi i Ungjillit të shenjtë sipas Mattheut.",
+        "el": "Ἐκ τοῦ κατὰ Ματθαῖον ἁγίου Εὐαγγελίου τὸ ἀνάγνωσμα.",
+        "role": "Prifti",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-6704ae99-before-16",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:6704ae99",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Lavdi më Ty, o Zot, lavdi më Ty.",
+      "x": {
+        "sq": "Lavdi më Ty, o Zot, lavdi më Ty.",
+        "el": "Δόξα σοι, Κύριε, δόξα σοι.",
+        "role": "Psalti",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-6704ae99-before-17",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:6704ae99",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Le të vëmë re.",
+      "x": {
+        "sq": "Le të vëmë re.",
+        "el": "Πρόσχωμεν.",
+        "role": "Dhjaku",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-ba7c5e8f-before-18",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:ba7c5e8f",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Dhe që të bëhemi të denjë për të dëgjuar Ungjillin e shenjtë, Zotit, Perëndisë t",
+      "x": {
+        "sq": "Dhe që të bëhemi të denjë për të dëgjuar Ungjillin e shenjtë, Zotit, Perëndisë tonë, le t’i lutemi.",
+        "el": "Καὶ ὑπέρ τοῦ καταξιωθῆναι ἡμᾶς τῆς ἀκροάσεως τοῦ ἁγίου Εὐαγγελίου, Κύριον τὸν Θεὸν ἡμῶν ἱκετεύσωμεν.",
+        "role": "Dhjaku",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-ba7c5e8f-before-19",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:ba7c5e8f",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Mëshiro, o Zot.",
+      "x": {
+        "sq": "Mëshiro, o Zot.",
+        "el": "Κύριε, ἐλέησον. Κύριε, ἐλέησον. Κύριε, ἐλέησον.",
+        "role": "Psalti",
+        "repeat": 3,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-ba7c5e8f-before-20",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:ba7c5e8f",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Urtësi. Drejt. Le të dëgjojmë Ungjillin e shenjtë.",
+      "x": {
+        "sq": "Urtësi. Drejt. Le të dëgjojmë Ungjillin e shenjtë.",
+        "el": "Σοφία. Ὀρθοί. Ἀκούσωμεν τοῦ ἁγίου Εὐαγγελίου.",
+        "role": "Dhjaku",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-ba7c5e8f-before-21",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:ba7c5e8f",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Paqe në të gjithë.",
+      "x": {
+        "sq": "Paqe në të gjithë.",
+        "el": "Εἰρήνη πᾶσι.",
+        "role": "Prifti",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-ba7c5e8f-before-22",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:ba7c5e8f",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Dhe në shpirtin tënd.",
+      "x": {
+        "sq": "Dhe në shpirtin tënd.",
+        "el": "Καὶ τῷ πνεύματί σου.",
+        "role": "Psalti",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-ba7c5e8f-before-23",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:ba7c5e8f",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Këndimi i Ungjillit të shenjtë sipas Llukait.",
+      "x": {
+        "sq": "Këndimi i Ungjillit të shenjtë sipas Llukait.",
+        "el": "Ἐκ τοῦ κατὰ Λουκᾶν ἁγίου Εὐαγγελίου τὸ ἀνάγνωσμα.",
+        "role": "Prifti",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-ba7c5e8f-before-24",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:ba7c5e8f",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Lavdi më Ty, o Zot, lavdi më Ty.",
+      "x": {
+        "sq": "Lavdi më Ty, o Zot, lavdi më Ty.",
+        "el": "Δόξα σοι, Κύριε, δόξα σοι.",
+        "role": "Psalti",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-ba7c5e8f-before-25",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:ba7c5e8f",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Le të vëmë re.",
+      "x": {
+        "sq": "Le të vëmë re.",
+        "el": "Πρόσχωμεν.",
+        "role": "Dhjaku",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-b36219c6-before-26",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:b36219c6",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Lavdi më Ty, o Zot, lavdi më Ty.",
+      "x": {
+        "sq": "Lavdi më Ty, o Zot, lavdi më Ty.",
+        "el": "Δόξα σοι, Κύριε, δόξα σοι.",
+        "role": "Psalti",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-4a74f27a-before-27",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:4a74f27a",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Dhe që të bëhemi të denjë për të dëgjuar Ungjillin e shenjtë, Zotit, Perëndisë t",
+      "x": {
+        "sq": "Dhe që të bëhemi të denjë për të dëgjuar Ungjillin e shenjtë, Zotit, Perëndisë tonë, le t’i lutemi.",
+        "el": "Καὶ ὑπέρ τοῦ καταξιωθῆναι ἡμᾶς τῆς ἀκροάσεως τοῦ ἁγίου Εὐαγγελίου, Κύριον τὸν Θεὸν ἡμῶν ἱκετεύσωμεν.",
+        "role": "Dhjaku",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-4a74f27a-before-28",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:4a74f27a",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Mëshiro, o Zot.",
+      "x": {
+        "sq": "Mëshiro, o Zot.",
+        "el": "Κύριε, ἐλέησον. Κύριε, ἐλέησον. Κύριε, ἐλέησον.",
+        "role": "Psalti",
+        "repeat": 3,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-4a74f27a-before-29",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:4a74f27a",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Urtësi. Drejt. Le të dëgjojmë Ungjillin e shenjtë.",
+      "x": {
+        "sq": "Urtësi. Drejt. Le të dëgjojmë Ungjillin e shenjtë.",
+        "el": "Σοφία. Ὀρθοί. Ἀκούσωμεν τοῦ ἁγίου Εὐαγγελίου.",
+        "role": "Dhjaku",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-4a74f27a-before-30",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:4a74f27a",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Paqe në të gjithë.",
+      "x": {
+        "sq": "Paqe në të gjithë.",
+        "el": "Εἰρήνη πᾶσι.",
+        "role": "Prifti",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-4a74f27a-before-31",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:4a74f27a",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Dhe në shpirtin tënd.",
+      "x": {
+        "sq": "Dhe në shpirtin tënd.",
+        "el": "Καὶ τῷ πνεύματί σου.",
+        "role": "Psalti",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-4a74f27a-before-32",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:4a74f27a",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Këndimi i Ungjillit të shenjtë sipas Mattheut.",
+      "x": {
+        "sq": "Këndimi i Ungjillit të shenjtë sipas Mattheut.",
+        "el": "Ἐκ τοῦ κατὰ Ματθαῖον ἁγίου Εὐαγγελίου τὸ ἀνάγνωσμα.",
+        "role": "Prifti",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-4a74f27a-before-33",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:4a74f27a",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Lavdi më Ty, o Zot, lavdi më Ty.",
+      "x": {
+        "sq": "Lavdi më Ty, o Zot, lavdi më Ty.",
+        "el": "Δόξα σοι, Κύριε, δόξα σοι.",
+        "role": "Psalti",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-4a74f27a-before-34",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:4a74f27a",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Le të vëmë re.",
+      "x": {
+        "sq": "Le të vëmë re.",
+        "el": "Πρόσχωμεν.",
+        "role": "Dhjaku",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-29a72bc2-before-35",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:29a72bc2",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Lavdi më Ty, o Zot, lavdi më Ty.",
+      "x": {
+        "sq": "Lavdi më Ty, o Zot, lavdi më Ty.",
+        "el": "Δόξα σοι, Κύριε, δόξα σοι.",
+        "role": "Psalti",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-0882a029-before-36",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:0882a029",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Dhe që të bëhemi të denjë për të dëgjuar Ungjillin e shenjtë, Zotit, Perëndisë t",
+      "x": {
+        "sq": "Dhe që të bëhemi të denjë për të dëgjuar Ungjillin e shenjtë, Zotit, Perëndisë tonë, le t’i lutemi.",
+        "el": "Καὶ ὑπέρ τοῦ καταξιωθῆναι ἡμᾶς τῆς ἀκροάσεως τοῦ ἁγίου Εὐαγγελίου, Κύριον τὸν Θεὸν ἡμῶν ἱκετεύσωμεν.",
+        "role": "Dhjaku",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-0882a029-before-37",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:0882a029",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Mëshiro, o Zot.",
+      "x": {
+        "sq": "Mëshiro, o Zot.",
+        "el": "Κύριε, ἐλέησον. Κύριε, ἐλέησον. Κύριε, ἐλέησον.",
+        "role": "Psalti",
+        "repeat": 3,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-0882a029-before-38",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:0882a029",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Urtësi. Drejt. Le të dëgjojmë Ungjillin e shenjtë.",
+      "x": {
+        "sq": "Urtësi. Drejt. Le të dëgjojmë Ungjillin e shenjtë.",
+        "el": "Σοφία. Ὀρθοί. Ἀκούσωμεν τοῦ ἁγίου Εὐαγγελίου.",
+        "role": "Dhjaku",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-0882a029-before-39",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:0882a029",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Paqe në të gjithë.",
+      "x": {
+        "sq": "Paqe në të gjithë.",
+        "el": "Εἰρήνη πᾶσι.",
+        "role": "Prifti",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-0882a029-before-40",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:0882a029",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Dhe në shpirtin tënd.",
+      "x": {
+        "sq": "Dhe në shpirtin tënd.",
+        "el": "Καὶ τῷ πνεύματί σου.",
+        "role": "Psalti",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-0882a029-before-41",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:0882a029",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Këndimi i Ungjillit të shenjtë sipas Mattheut.",
+      "x": {
+        "sq": "Këndimi i Ungjillit të shenjtë sipas Mattheut.",
+        "el": "Ἐκ τοῦ κατὰ Ματθαῖον ἁγίου Εὐαγγελίου τὸ ἀνάγνωσμα.",
+        "role": "Prifti",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-0882a029-before-42",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:0882a029",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Lavdi më Ty, o Zot, lavdi më Ty.",
+      "x": {
+        "sq": "Lavdi më Ty, o Zot, lavdi më Ty.",
+        "el": "Δόξα σοι, Κύριε, δόξα σοι.",
+        "role": "Psalti",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-0882a029-before-43",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:0882a029",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Le të vëmë re.",
+      "x": {
+        "sq": "Le të vëmë re.",
+        "el": "Πρόσχωμεν.",
+        "role": "Dhjaku",
+        "repeat": 1,
+        "position": "before"
+      }
+    },
+    {
+      "id": "hrs24-ab983be6-before-44",
+      "r": "sherbesa-dites/2026-12-24/oret",
+      "k": "dlg:normal:t:ab983be6",
+      "n": 0,
+      "op": "shtodialog",
+      "at": "2026-12-24T15:12:48.440Z",
+      "s": "Lavdi më Ty, o Zot, lavdi më Ty.",
+      "x": {
+        "sq": "Lavdi më Ty, o Zot, lavdi më Ty.",
+        "el": "Δόξα σοι, Κύριε, δόξα σοι.",
+        "role": "Psalti",
+        "repeat": 1,
+        "position": "before"
+      }
+    }
+  ]
 }
