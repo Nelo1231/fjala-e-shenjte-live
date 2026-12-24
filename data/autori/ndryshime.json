@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T09:23:23.925Z",
+ "updated": "2026-12-24T09:23:32.353Z",
  "items": [
   {
    "id": "mxywx28as7s",
@@ -503,6 +503,14 @@
    "s": "Zoti më tha mua: Ti je biri im, unë sot të linda ty.",
    "n": 0,
    "x": "Urtësi."
+  },
+  {
+   "id": "my1ctlbpgcj",
+   "r": "sherbesa-dites/2026-12-24/oret",
+   "k": "t:128a1c93",
+   "op": "fshi",
+   "at": "2026-12-24T09:23:31.765Z",
+   "s": "Urtësi."
   }
  ]
 }
