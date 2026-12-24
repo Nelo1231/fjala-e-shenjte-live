@@ -5877,7 +5877,7 @@ function pickPhoto(it) {
   const AU_EJ_FIRST = /^Ejani,? t[’']i falemi e t[’']i biem ndër këmbë Perëndisë(?: dhe|,) Mbretit tonë\.$/iu;
   const auStaticNorm = t => String(t || "").normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
   const auStaticRoute = () => /^(?:sherbesa-dites|sherbesat|sherbesa|kendi-lutjes|kisha-lutjet|liturgjia)(?:\/|$)/.test(auRoute());
-  const auStaticSig = rows => JSON.stringify((rows||[]).filter(a=>a && (a.op==="rol" || (a.r==="*" && a.op==="tekst" && /^s:[a-f0-9]{8}$/.test(a.k||"")))).map(a=>[a.r,a.k,a.n,a.x,a.at]));
+  const auStaticSig = rows => JSON.stringify((rows||[]).filter(a=>a && (a.op==="rol" || a.op==="dialog" || a.op==="shtodialog" || (a.r==="*" && a.op==="tekst" && /^s:[a-f0-9]{8}$/.test(a.k||"")))).map(a=>[a.r,a.k,a.n,a.x,a.at]));
   let auStaticRefreshTimer = 0;
   function auStaticQueueRefresh() {
     if (!auStaticRoute()) return;
@@ -6166,8 +6166,9 @@ function pickPhoto(it) {
   }
   function auTarget(n) {
     if (!n || !n.closest || n.closest(".au-editbar, .sheet, .nav-btn, #musicDisc, .back-btn, .page-head .icon-btn, input, textarea, select")) return null;
+    const added=n.closest("p.au-dialog-add"); if(added && auStaticRoute()) return added;
     const roleP=n.closest("p");
-    const el = (auRoleCandidate(roleP) ? roleP : null) || n.closest("p[data-au-static]") || n.closest(AU_SEL) || (n.style && /url\(/.test(n.style.backgroundImage || "") ? n : null);
+    const el = (auDialogCandidate(roleP) ? roleP : null) || (auRoleCandidate(roleP) ? roleP : null) || n.closest("p[data-au-static]") || n.closest(AU_SEL) || (n.style && /url\(/.test(n.style.backgroundImage || "") ? n : null);
     if (!el || el === document.body || !auKey(el)) return null;
     if (n.closest("button") && !auIsPic(el)) return null;   // butonat jo; fotot brenda tyre (ikonat) po
     if (auBox(el) && (el.textContent || "").length > 3000) return null;   // gjithë faqja/shërbesa: jo
@@ -6195,6 +6196,93 @@ function pickPhoto(it) {
     el.innerHTML=String(value).split(/\n/).map((s,i)=>format(s, initial && i===0 || /^Më të nderuarën se Keru[bv]imet/u.test(s))).join("<br>");
     if(label.length) { el.prepend(document.createTextNode(" ")); el.prepend(...label); }
     if(repeat && !/\(\s*\d+\s*her[ëe]\s*\)/iu.test(value)) { el.append(document.createTextNode(" "),repeat); }
+  }
+  // Dialogët lokalë të shërbesës: një rresht i pavarur, pa ndryshuar formulat e përhershme globale.
+  const auDialogCandidate=p=>!!(auStaticRoute() && p && p.matches("p") && p.closest(".sd-sheet,.el-sheet,.svc-root,.klt") && !p.closest(".sheet,.au-editbar,.au-add") && !p.querySelector("img,svg,button") && auLeaf(p));
+  const auDialogRows=()=>$$("p").filter(auDialogCandidate);
+  function auDialogKey(p) {
+    if(p.dataset.auDialogKey)return p.dataset.auDialogKey;
+    const src=auRoleSource(p);
+    const variant=p.closest(".sd-sheet")?.dataset.auRoleVariant || "base";
+    const key="dlg:"+variant+":"+(p.dataset.auOrig || "t:"+auHash(auNorm(src.textContent)));
+    p.dataset.auDialogKey=key;return key;
+  }
+  const auDialogNth=(p,k)=>auDialogRows().filter(e=>auDialogKey(e)===k).indexOf(p);
+  const auDialogCount=x=>Number.isInteger(Number(x)) && Number(x)>=1 && Number(x)<=100 ? Number(x) : 1;
+  const auDialogClean=t=>String(t||"").replace(/\s*\((?:\d+|dy|tri|tre|dyzet)\s*(?:her[ëe]|φορές)\s*\.?\s*\)\.?\s*$/iu,"").trim();
+  const auDialogRead=p=>{
+    const src=auRoleSource(p), label=auRoleNode(src), n=Number(p.dataset.sdRepeat)||Number(/\((\d+)\s*her[ëe]/iu.exec(src.textContent)?.[1])||({dy:2,tri:3,tre:3,dyzet:40}[/\((dyzet|dy|tri|tre)\s*her[ëe]/iu.exec(src.textContent)?.[1]?.toLowerCase()])||1;
+    const c=src.cloneNode(true);c.querySelectorAll(".who,.vlab,.sd-role,.spk,.sd-repeat").forEach(x=>x.remove());
+    return {sq:auDialogClean(c.innerText||c.textContent),el:auDialogClean(sdElPair(p)?.el||""),role:label?auRoleNorm(label.textContent):"",repeat:auDialogCount(n)};
+  };
+  function auDialogRender(p,x,id) {
+    const signature=id+":"+JSON.stringify(x);
+    if(p.dataset.auDialogDone===signature)return;
+    const wasPar=p.classList.contains("sd-el-par"),wasEl=p.classList.contains("sd-el-isgr");
+    if(wasPar)sdElPar(p,false);if(wasEl)sdElShow(p,false,false);
+    if(!p.dataset.auOrig && !p.classList.contains("au-dialog-add"))p.dataset.auOrig=auKey(p);
+    p.querySelectorAll(":scope > .who,:scope > .sd-role,:scope > .spk,:scope > .vlab,:scope > .sd-repeat").forEach(n=>n.remove());
+    auServiceEdit(p,auDialogClean(x.sq));
+    if(auRoleValid(x.role)){const r=document.createElement("span");r.className="sd-role";r.textContent=x.role+":";p.prepend(r,document.createTextNode(" "));}
+    const count=auDialogCount(x.repeat);
+    delete p.dataset.sdRepeat;
+    if(count>1){const n=document.createElement("em");n.className="sd-note sd-repeat";n.textContent="("+count+" herë)";p.append(document.createTextNode(" "),n);p.dataset.sdRepeat=String(count);}
+    p.dataset.auDialogGreek=String(x.el||"");
+    p.dataset.auDialogDone=signature;
+    if(wasPar || sdElMode()==="2")sdElPar(p,true);else if(wasEl || sdElMode()==="1")sdElShow(p,true,false);
+  }
+  function auDialogApply(R) {
+    const rows=R.filter(a=>a.r===auRoute()&&(a.op==="dialog"||a.op==="shtodialog")&&a.x&&typeof a.x.sq==="string"&&a.x.sq.trim());
+    if(!rows.length)return;
+    const seen=new Map(), anchors=auDialogRows().map(p=>{const k=auDialogKey(p),n=seen.get(k)||0;seen.set(k,n+1);return{p,k,n};});
+    const active=new Set(rows.filter(a=>a.op==="shtodialog").map(a=>a.id));
+    $$("p.au-dialog-add").forEach(p=>{if(!active.has(p.dataset.auFor))p.remove();});
+    for(const {p,k,n} of anchors){
+      const list=rows.filter(a=>a.k===k&&a.n===n),edit=list.filter(a=>a.op==="dialog").at(-1);
+      if(edit)auDialogRender(p,edit.x,edit.id);
+      let after=p;
+      for(const a of list.filter(a=>a.op==="shtodialog")){
+        let q=$$("p.au-dialog-add").find(t=>t.dataset.auFor===a.id);
+        if(!q){q=document.createElement("p");q.className="au-add au-dialog-add";q.dataset.auFor=a.id;
+          if(a.x.position==="before")p.before(q);else after.after(q);}
+        if(a.x.position!=="before")after=q;
+        auDialogRender(q,a.x,a.id);
+      }
+    }
+  }
+  function auDialogSheet(p,mode="edit") {
+    if(!authorOK())return;
+    const old=$(".au-sheet");if(old)old.remove();
+    const isAdded=p.classList.contains("au-dialog-add"),route=auRoute(), rows=auNdItems();
+    const stored=isAdded?rows.find(a=>a.id===p.dataset.auFor&&a.r===route&&a.op==="shtodialog"):null;
+    if(isAdded&&!stored)return;
+    const k=stored?.k||auDialogKey(p),n=stored?.n??auDialogNth(p,k);
+    if(n<0)return;
+    const prior=stored||rows.filter(a=>a.r===route&&a.k===k&&a.n===n&&a.op==="dialog").at(-1);
+    const draft=mode==="edit"?(prior?.x||auDialogRead(p)):{sq:"",el:"",role:"Dhjaku",repeat:1};
+    const sh=document.createElement("div");sh.className="sheet update-sheet au-sheet";
+    sh.innerHTML=`<div class="sheet-card update-card" role="dialog" aria-modal="true"><h2>${mode==="edit"?"Redakto pjesën":mode==="before"?"Shto para kësaj pjese":"Shto pas kësaj pjese"}</h2>
+    <form class="au-dialogf"><label>Kush e thotë?<select name="role"><option value="">Pa rol</option>${AU_ROLES.map(r=>`<option value="${esc(r)}"${r===draft.role?" selected":""}>${esc(r)}</option>`).join("")}</select></label>
+    <label>Teksti shqip<textarea rows="4" name="sq" required></textarea></label><label>Teksti greqisht (nëse ka)<textarea rows="3" name="el"></textarea></label>
+    <label>Sa herë thuhet?<input name="repeat" type="number" min="1" max="100" step="1" required></label>
+    <p class="muted">Vetëm në këtë vend të kësaj shërbese. Pjesët e tjera mbeten të paprekura.</p><button class="btn primary" type="submit">Ruaj dhe publiko</button></form>
+    ${mode==="edit"?`<button type="button" class="btn" data-dialog="remove">${isAdded?"Hiqe këtë pjesë":"Fshihe këtë pjesë"}</button>${prior&&!isAdded?`<button type="button" class="btn" data-dialog="restore">Rikthe origjinalin</button>`:""}`:""}
+    <button class="btn upd-later" type="button">Anulo</button></div>`;
+    document.body.appendChild(sh);requestAnimationFrame(()=>sh.classList.add("open"));
+    const close=()=>sh.remove(),form=$(".au-dialogf",sh);form.elements.sq.value=draft.sq||"";form.elements.el.value=draft.el||"";form.elements.repeat.value=auDialogCount(draft.repeat);
+    $(".upd-later",sh).onclick=close;sh.onclick=e=>{if(e.target===sh)close();};
+    const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    const publish=async(change,msg)=>{if(await auNdChange(change,msg)){close();route_();}};
+    form.onsubmit=e=>{e.preventDefault();const sq=auDialogClean(form.elements.sq.value),el=auDialogClean(form.elements.el.value),role=form.elements.role.value,repeat=Number(form.elements.repeat.value);
+      if(!sq||!Number.isInteger(repeat)||repeat<1||repeat>100||(role&&!auRoleValid(role))){toast("Plotëso tekstin dhe numrin e përsëritjeve");return;}
+      const op=mode==="edit"?(isAdded?"shtodialog":"dialog"):"shtodialog",id=mode==="edit"&&prior?prior.id:uid();
+      const a={id,r:route,k,n,op,at:new Date().toISOString(),s:sq.slice(0,80),x:{sq:sq.slice(0,8000),el:el.slice(0,8000),role,repeat,position:mode==="edit"?prior?.x?.position||"after":mode}};
+      publish(L=>{if(op==="shtodialog"&&L.some(b=>b.id===id))return L.map(b=>b.id===id?a:b);return L.filter(b=>b.id!==id&&(op!=="dialog"||b.r!==route||b.k!==k||b.n!==n||b.op!==op)).concat(a);},`Redakto: dialog · ${route}`);
+    };
+    const del=$('[data-dialog="remove"]',sh);
+    if(del)del.onclick=()=>{if(isAdded)publish(L=>L.filter(a=>a.id!==stored.id),`Redakto: hiq dialogun · ${route}`);
+      else {const ak=auKey(p),an=auNth(p,ak);publish(L=>L.filter(a=>!(a.r===route&&a.k===ak&&a.n===an&&a.op==="fshi")).concat({id:uid(),r:route,k:ak,n:an,op:"fshi",at:new Date().toISOString(),s:auDialogRead(p).sq.slice(0,80)}),`Redakto: fshih · ${route}`);}};
+    const restore=$('[data-dialog="restore"]',sh);if(restore)restore.onclick=()=>publish(L=>L.filter(a=>a.id!==prior.id),`Redakto: rikthe dialogun · ${route}`);
   }
   function auApply() {
     if (auBusy) return;
@@ -6238,6 +6326,7 @@ function pickPhoto(it) {
       });
       const roleSeen=new Map();
       for(const [p,k] of roleRows) { const n=roleSeen.get(k)||0;roleSeen.set(k,n+1); const a=(want.get(k)||[]).filter(a=>a.op==="rol" && a.r===route && a.n===n).at(-1);if(a)auRoleApply(p,a.x); }
+      auDialogApply(R);
       // Edhe kur lutja fikse është pjesë e një paragrafi më të gjatë.
       if(auStaticRoute()) document.querySelectorAll(":is(.sd-sheet,.el-sheet,.svc-root,.klt) p:not(.sd-el-par,.sd-el-isgr)").forEach(p=>{
         if(!auLeaf(p) || p.matches(".rub,.blk-rubric,.sd-note,.svc-nt") || p.closest(".lit-read"))return;
@@ -6280,6 +6369,7 @@ function pickPhoto(it) {
   }
   function auSheet(el) {
     if ($(".au-sheet")) return;
+    if(el.classList.contains("au-dialog-add"))return auDialogSheet(el);
     const k = auKey(el), outer = auOuter(el), ko = outer ? auKey(outer) : "", route = auRoute(), pic = auIsPic(el), leaf = auLeaf(el), staticKey=el.dataset.auStatic || "";
     const nE = auNth(el, k), nO = outer ? auNth(outer, ko) : -1;
     const roleLabel=auRoleCandidate(el)?auRoleNode(auRoleSource(el)):null, roleKey=roleLabel?auRoleKey(el):"", roleN=roleLabel?auRoleNth(el,roleKey):-1;
@@ -6299,7 +6389,7 @@ function pickPhoto(it) {
           ${/^f:/.test(k) ? "" : `<button class="btn" data-a="fshi">${icon("close")}<span>Fshihe ${what} këtu</span></button>`}
           <button class="btn" data-a="fshikudo">${icon("close")}<span>Fshihe ${what} kudo</span></button>
           ${outer ? `<button class="btn" data-a="ofshi">${icon("close")}<span>Fshihe gjithë artikullin</span></button>` : ""}
-          ${pic ? "" : `<button class="btn" data-a="shto">${icon("plus")}<span>Shto tekst pas këtij</span></button>`}
+          ${auDialogCandidate(el) ? `<button class="btn" data-a="dialog">${icon("pen")}<span>Redakto dialogun · roli, teksti, përsëritjet</span></button><button class="btn" data-a="dialog-before">${icon("plus")}<span>Shto pjesë para kësaj</span></button><button class="btn" data-a="dialog-after">${icon("plus")}<span>Shto pjesë pas kësaj</span></button>` : pic ? "" : `<button class="btn" data-a="shto">${icon("plus")}<span>Shto tekst pas këtij</span></button>`}
           ${mine.length ? `<button class="btn" data-a="rikthe">${icon("refresh")}<span>Rikthe origjinalin (${mine.length})</span></button>` : ""}
         </div>
         <form class="au-txf" hidden><textarea rows="6"></textarea><button class="btn primary" type="submit">${icon("send")}<span>Ruaj dhe publiko</span></button></form>
@@ -6316,6 +6406,7 @@ function pickPhoto(it) {
     const f = $(".au-txf", sh), ta = $("textarea", f);
     $$("[data-a]", sh).forEach((b) => (b.onclick = async () => {
       const act = b.dataset.a;
+      if (act==="dialog" || act==="dialog-before" || act==="dialog-after") return auDialogSheet(el,act==="dialog"?"edit":act.slice(7));
       if (act === "fshi") pub(rule(k, "fshi", route), `Redakto: fshih · ${route}`);
       else if (act === "fshikudo") pub(rule(k, "fshi", "*"), "Redakto: fshih kudo");
       else if (act === "ofshi") pub(rule(ko, "fshi", route), `Redakto: fshih artikullin · ${route}`);
@@ -6396,7 +6487,7 @@ function pickPhoto(it) {
 .au-by{margin:-4px 16px 10px;color:var(--muted,#7a6f60);font-size:14px}
 .verses .au-c{text-align:center}.verses .au-r{text-align:right}.verses .au-li{padding-left:1.3em;text-indent:-1em}.verses .au-li::before{content:"•";display:inline-block;width:1em;text-indent:0;color:var(--accent)}
 .au-q{margin:12px 0;padding:4px 0 4px 16px;border-left:3px solid var(--gold,#c9a24a)}.au-q p{font-style:italic}
-.au-ed,.au-add{white-space:pre-line}.au-add{margin:.6em 0}
+.au-ed,.au-add{white-space:pre-line}.au-add{margin:.6em 0}.au-dialogf{display:grid;gap:12px}.au-dialogf label{display:grid;gap:5px}.au-dialogf input,.au-dialogf select,.au-dialogf textarea{width:100%;box-sizing:border-box;padding:10px;border:1px solid var(--muted);border-radius:10px;background:var(--surface,transparent);color:inherit;font:inherit}.au-dialogf textarea{resize:vertical}
 .au-editbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:9990;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);padding:7px 7px 7px 14px;border-radius:999px;background:rgba(22,20,28,.88);color:#fff;font:500 13px/1.3 system-ui,sans-serif;box-shadow:0 8px 28px rgba(0,0,0,.32);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .au-editbar small{font-size:inherit;opacity:.85}@media (max-width:560px){.au-editbar small{display:none}}
 .au-editbar button{flex:none;border:0;border-radius:999px;padding:7px 14px;background:#f3e3b5;color:#1d1608;font:600 13px system-ui,sans-serif}
@@ -18364,7 +18455,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const letter = first[1].normalize("NFD").replace(/^./u, (ch) => ch.toUpperCase()).normalize("NFC");
     return fmt(text.slice(0, i)) + '<span class="sd-initial">' + escO(letter) + '</span>' + fmt(text.slice(first[0].length));
   }
-  const sdElPair = (p) => p.dataset.sdGreek ? { el: p.dataset.sdGreek } : sdElLect(p) || sdElGrOf.get(p) || (sdElMap && (sdElWide(sdElMap[p.dataset.elK || sdElKey(sdElText(p))], sdElMap, p) || sdElBare(p, sdElMap)));
+  const sdElPair = (p) => p.dataset.auDialogGreek!==undefined ? (p.dataset.auDialogGreek ? {el:p.dataset.auDialogGreek} : null) : p.dataset.sdGreek ? { el: p.dataset.sdGreek } : sdElLect(p) || sdElGrOf.get(p) || (sdElMap && (sdElWide(sdElMap[p.dataset.elK || sdElKey(sdElText(p))], sdElMap, p) || sdElBare(p, sdElMap)));
   const sdElRepeat = p => /^\d+$/.test(p.dataset.sdRepeat || "") ? ` <em class="sd-note sd-repeat">(${escO(p.dataset.sdRepeat)} φορές)</em>` : "";
   // Paravargjet e Apostullit greqisht (rreshtat e psalmeve si te Apostulli grek), titulli i leximit («Nga Letra…», «Sipas…») dhe tingulli
   const SD_EL_PROK = [
