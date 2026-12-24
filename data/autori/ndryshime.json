@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T23:49:22.456Z",
+ "updated": "2026-12-24T23:50:43.632Z",
  "items": [
   {
    "id": "mxywx28as7s",
@@ -1443,6 +1443,22 @@
    "s": "Virgjëresha lindi sot, të përmbiqenëshmen Fjalë, edhe dheu i blaton, të paafruar",
    "n": 0,
    "x": "Virgjëresha lindi sot, të përmbiqenëshmen Fjalë, edhe dheu i blaton, të paafruarit shpellën. Engjëjt bashkë me barinjtë po lavdërojnë. Magët, pra, bashkë me yllin po udhëtojnë. Se për ne ka lindur Krishti, si djalë foshnjë i parajetshmi Zot."
+  },
+  {
+   "id": "my27ssswmmpl",
+   "r": "sherbesa-dites/2026-12-25/men",
+   "k": "dlg:hier:t:2bb9b5ca",
+   "n": 0,
+   "op": "shtodialog",
+   "at": "2026-12-24T23:50:42.896Z",
+   "s": "Hyjlindësen dhe mëmën e Dritës me himne le ta madhërojmë.",
+   "x": {
+    "sq": "Hyjlindësen dhe mëmën e Dritës me himne le ta madhërojmë.",
+    "el": "",
+    "role": "Dhjaku",
+    "repeat": 1,
+    "position": "after"
+   }
   }
  ]
 }
