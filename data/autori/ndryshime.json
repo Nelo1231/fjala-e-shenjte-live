@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T15:03:34.119Z",
+ "updated": "2026-12-24T15:06:18.064Z",
  "items": [
   {
    "id": "mxywx28as7s",
@@ -558,6 +558,22 @@
     "role": "Dhjaku",
     "repeat": 1,
     "position": "after"
+   }
+  },
+  {
+   "id": "my1p2dmwsfau",
+   "r": "sherbesa-dites/2026-12-24/oret",
+   "k": "dlg:normal:t:0e294c86",
+   "n": 0,
+   "op": "shtodialog",
+   "at": "2026-12-24T15:06:17.096Z",
+   "s": "Urtësi.",
+   "x": {
+    "sq": "Urtësi.",
+    "el": "",
+    "role": "Dhjaku",
+    "repeat": 1,
+    "position": "before"
    }
   }
  ]
