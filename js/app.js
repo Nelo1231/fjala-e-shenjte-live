@@ -18743,6 +18743,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     "rendi vendor": "Τοπικὴ Τάξις",
     "rendi i zgjeruar · variant opsional": "Ἐκτενὴς Τάξις · Προαιρετική",
     "mbremesore me liti · variant opsional": "Ἑσπερινὸς μετὰ Λιτῆς · Προαιρετικός",
+    "me liti dhe bekimin e pese bukeve": "Μετὰ Λιτῆς καὶ Ἀρτοκλασίας",
     "3 lexime · rendi vendor": "3 ἀναγνώσματα · Τοπικὴ Τάξις",
     "8 lexime · variant opsional": "8 ἀναγνώσματα · Προαιρετικά",
     "akrostiku (perkthim)": "Ἀκροστιχίς (μετάφρασις)",
@@ -19245,10 +19246,19 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       Object.keys(v).length <= DATED_SERVICE_TABS.size && Object.entries(v).every(([k, val]) => DATED_SERVICE_TABS.has(k) && datedServiceValid(val)));
     const main = items && items[tab];
     if (!datedServiceValid(main)) return null;
-    const choice = ({
+    // Autori: Litia dhe Bekimi i Pesë Bukëve duhet të jenë opsionalë.
+    // Butoni lind vetëm nga një variant i plotë, i verifikuar në të dhënat e
+    // asaj mbrëmjeje; nuk hamendësohen ditët nga emri i të kremtes.
+    const lity = tab === "mbr" && Object.entries(main.alternates || {}).find(([slug, doc]) => {
+      if (!/^[a-z0-9-]{1,60}$/.test(slug) || !datedServiceValid(doc)) return false;
+      const heads = doc.blocks.filter(b => b.kind === "heading" || b.kind === "sub").map(b => b.text.trim());
+      const a = heads.findIndex(x => /^Litia$/iu.test(x));
+      const z = heads.findIndex(x => /^Bekimi i pesë bukëve$/iu.test(x));
+      return a >= 0 && z > a;
+    });
+    const choice = lity ? [lity[0], "Rendi vendor", "Me Liti dhe Bekimin e Pesë Bukëve"] : ({
       "2026-12-24/mbr": ["8-lexime", "3 lexime · rendi vendor", "8 lexime · variant opsional"],
       "2026-12-25/men": ["rendi-i-zgjeruar", "Rendi vendor", "Rendi i zgjeruar · variant opsional"],
-      "2026-12-31/mbr": ["rendi-i-zgjeruar", "Rendi vendor", "Mbrëmësore me Liti · variant opsional"],
     })[iso + "/" + tab];
     const candidate = choice && main.alternates && main.alternates[choice[0]];
     const alt = datedServiceValid(candidate) ? choice : null;
