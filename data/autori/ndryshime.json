@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T15:08:43.715Z",
+ "updated": "2026-12-24T15:10:11.415Z",
  "items": [
   {
    "id": "mxywx28as7s",
@@ -518,10 +518,10 @@
    "k": "dlg:normal:t:8c75f176",
    "n": 0,
    "op": "shtodialog",
-   "at": "2026-12-24T15:02:47.490Z",
-   "s": "Urtësi, le të vëmë re.",
+   "at": "2026-12-24T15:10:10.641Z",
+   "s": "Le të vëmë re, urtësi, le të vëmë re.",
    "x": {
-    "sq": "Urtësi, le të vëmë re.",
+    "sq": "Le të vëmë re, urtësi, le të vëmë re.",
     "el": "",
     "role": "Dhjaku",
     "repeat": 1,
