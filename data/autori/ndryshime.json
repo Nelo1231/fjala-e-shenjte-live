@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T15:01:21.857Z",
+ "updated": "2026-12-24T15:02:12.139Z",
  "items": [
   {
    "id": "mxywx28as7s",
@@ -511,6 +511,16 @@
    "op": "fshi",
    "at": "2026-12-24T15:01:20.933Z",
    "s": "Urtësi."
+  },
+  {
+   "id": "my1ox43s7pk",
+   "r": "sherbesa-dites/2026-12-24/oret",
+   "k": "t:8c75f176",
+   "op": "tekst",
+   "at": "2026-12-24T15:02:11.464Z",
+   "s": "Lexim prej Letrës së Pavlit drejtuar Hebrenjve.",
+   "n": 0,
+   "x": "Prej letrës së Pavlit drejtuar Hebrenjve këndimi."
   }
  ]
 }
