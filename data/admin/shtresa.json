@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-24T12:37:28.091Z",
+ "updated": "2026-12-24T13:46:01.479Z",
  "lajme": [
   {
    "id": "red-20261224-patriarku-imbros-kolendrat",
@@ -3793,6 +3793,13 @@
     "dita": "2026-12-24",
     "shenjtori": ".",
     "publicByAuthor": true
+   },
+   {
+    "id": "ikmy1m72dl3yxe",
+    "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/my1m72d8kdl9.jpg",
+    "dita": "2026-12-24",
+    "shenjtori": "Shën Ahmeti",
+    "publicByAuthor": true
    }
   ],
   "order": {
@@ -3939,6 +3946,7 @@
    ],
    "2026-12-24": [
     "ik20261224-auth-prag-betlehem",
+    "ikmy1m72dl3yxe",
     "ikmy1fkn0rtqr7",
     "ikmy1fkn3bv07x",
     "ikmy1fkn60urdu",
