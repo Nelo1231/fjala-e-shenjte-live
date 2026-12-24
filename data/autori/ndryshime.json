@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T15:03:08.774Z",
+ "updated": "2026-12-24T15:03:34.119Z",
  "items": [
   {
    "id": "mxywx28as7s",
@@ -538,6 +538,22 @@
    "s": "Urtësi.",
    "x": {
     "sq": "Urtësi.",
+    "el": "",
+    "role": "Dhjaku",
+    "repeat": 1,
+    "position": "after"
+   }
+  },
+  {
+   "id": "my1oyvg4vlm7",
+   "r": "sherbesa-dites/2026-12-24/oret",
+   "k": "dlg:normal:t:f23e4c4d",
+   "n": 0,
+   "op": "shtodialog",
+   "at": "2026-12-24T15:03:33.556Z",
+   "s": "Le të vëmë re.",
+   "x": {
+    "sq": "Le të vëmë re.",
     "el": "",
     "role": "Dhjaku",
     "repeat": 1,
