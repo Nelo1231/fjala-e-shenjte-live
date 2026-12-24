@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-24T23:04:48.513Z",
+ "updated": "2026-12-24T23:46:00.643Z",
  "lajme": [
   {
    "data": "2026-12-24",
@@ -3942,6 +3942,41 @@
     "saintId": "mitropoliti-qe-qendroi-perballe-te-tmerrshmit",
     "verified": true,
     "ditaVjetore": "01-09"
+   },
+   {
+    "id": "ikmy27mfn1gh8g",
+    "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/my27mfmt9roc.jpg",
+    "dita": "2026-12-25",
+    "shenjtori": "Lindja e  Krishtit",
+    "publicByAuthor": true
+   },
+   {
+    "id": "ikmy27mfwxnpw1",
+    "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/my27mfwp6zo5.jpg",
+    "dita": "2026-12-25",
+    "shenjtori": "Lindja e  Krishtit",
+    "publicByAuthor": true
+   },
+   {
+    "id": "ikmy27mg0dxfin",
+    "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/my27mg08uvg4.jpg",
+    "dita": "2026-12-25",
+    "shenjtori": "Lindja e  Krishtit",
+    "publicByAuthor": true
+   },
+   {
+    "id": "ikmy27mg2aozw6",
+    "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/my27mg25kss2.jpg",
+    "dita": "2026-12-25",
+    "shenjtori": "Lindja e  Krishtit",
+    "publicByAuthor": true
+   },
+   {
+    "id": "ikmy27mgoy1hax",
+    "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/my27mgosg5he.jpg",
+    "dita": "2026-12-25",
+    "shenjtori": "Lindja e  Krishtit",
+    "publicByAuthor": true
    }
   ],
   "order": {
@@ -4098,6 +4133,11 @@
     "ik20261224-auth-e0ac1a67c"
    ],
    "2026-12-25": [
+    "ikmy27mfn1gh8g",
+    "ikmy27mfwxnpw1",
+    "ikmy27mg0dxfin",
+    "ikmy27mg2aozw6",
+    "ikmy27mgoy1hax",
     "ik20261225-auth-b29d4b9ee",
     "ik20261225-auth-0a7630f80"
    ],
