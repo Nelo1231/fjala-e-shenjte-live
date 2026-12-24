@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T16:06:21.414Z",
+ "updated": "2026-12-24T16:06:51.993Z",
  "items": [
   {
    "id": "mxywx28as7s",
@@ -518,10 +518,10 @@
    "k": "dlg:normal:t:8c75f176",
    "n": 0,
    "op": "shtodialog",
-   "at": "2026-12-24T15:12:48.440Z",
-   "s": "Le të vëmë re, urtësi, le të vëmë re.",
+   "at": "2026-12-24T16:06:51.544Z",
+   "s": "Le të vëmë re. Urtësi. Le të vëmë re.",
    "x": {
-    "sq": "Le të vëmë re, urtësi, le të vëmë re.",
+    "sq": "Le të vëmë re. Urtësi. Le të vëmë re.",
     "el": "Πρόσχωμεν. Σοφία. Πρόσχωμεν.",
     "role": "Dhjaku",
     "repeat": 1,
