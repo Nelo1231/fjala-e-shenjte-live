@@ -6204,7 +6204,10 @@ function pickPhoto(it) {
     if(p.dataset.auDialogKey)return p.dataset.auDialogKey;
     const src=auRoleSource(p);
     const variant=p.closest(".sd-sheet")?.dataset.auRoleVariant || "base";
-    const key="dlg:"+variant+":"+(p.dataset.auOrig || "t:"+auHash(auNorm(src.textContent)));
+    // Titujt dygjuhësh ruajnë të njëjtin identitet si në shqip: mos përdor tekstin e dy kolonave.
+    const originalTitle=sdElHeadOrig.get(p)?.sq;
+    const titleSq=p.querySelector(':scope > [lang="sq"]');
+    const key="dlg:"+variant+":"+(p.dataset.auOrig || titleSq?.dataset.auOrig || "t:"+auHash(auNorm(originalTitle ?? src.textContent)));
     p.dataset.auDialogKey=key;return key;
   }
   const auDialogNth=(p,k)=>auDialogRows().filter(e=>auDialogKey(e)===k).indexOf(p);
