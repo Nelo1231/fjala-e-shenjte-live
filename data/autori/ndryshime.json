@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T15:06:18.064Z",
+ "updated": "2026-12-24T15:08:43.715Z",
  "items": [
   {
    "id": "mxywx28as7s",
@@ -572,6 +572,22 @@
     "sq": "Urtësi.",
     "el": "",
     "role": "Dhjaku",
+    "repeat": 1,
+    "position": "before"
+   }
+  },
+  {
+   "id": "my1p5i3y5w3j",
+   "r": "sherbesa-dites/2026-12-24/oret",
+   "k": "dlg:normal:t:f3e8687b",
+   "n": 0,
+   "op": "shtodialog",
+   "at": "2026-12-24T15:08:42.862Z",
+   "s": "Lavdi më ty o Zot, lavdi më ty.",
+   "x": {
+    "sq": "Lavdi më ty o Zot, lavdi më ty.",
+    "el": "",
+    "role": "Psalti",
     "repeat": 1,
     "position": "before"
    }
