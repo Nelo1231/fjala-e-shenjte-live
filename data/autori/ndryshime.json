@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24T16:04:40.336Z",
+ "updated": "2026-12-24T16:05:46.860Z",
  "items": [
   {
    "id": "mxywx28as7s",
@@ -1383,6 +1383,16 @@
    "s": "Dëshmore Ev-gjenia. Dëshmor i ri Ahmeti. Shën Adela, Irmini.",
    "n": 0,
    "x": "Dëshmore Evgjenia. Dëshmor i ri Ahmeti. Shën Adela, Irmini."
+  },
+  {
+   "id": "my1r6vd6don",
+   "r": "sherbesa-dites/2026-12-24/oret",
+   "k": "t:d2a81eab",
+   "op": "tekst",
+   "at": "2026-12-24T16:05:45.930Z",
+   "s": "Ungjilli sipas Mattheut",
+   "n": 0,
+   "x": "Ungjilli"
   }
  ]
 }
