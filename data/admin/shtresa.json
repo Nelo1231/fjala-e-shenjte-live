@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-24T17:40:05.973Z",
+ "updated": "2026-12-24T23:04:48.513Z",
  "lajme": [
   {
    "data": "2026-12-24",
@@ -3894,6 +3894,54 @@
     "dita": "2026-12-24",
     "shenjtori": "Shën Ahmeti",
     "publicByAuthor": true
+   },
+   {
+    "id": "ik20270107-auth-joan-pararendesi",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/6/65/John_the_Baptist_Icon_Sinai_14th_century.jpg",
+    "dita": "2027-01-07",
+    "shenjtori": "Joan Pararendësi · Manastiri i Shën Ekaterinës, Sinai, fundi i shek. XIV",
+    "source": "https://commons.wikimedia.org/wiki/File:John_the_Baptist_Icon_Sinai_14th_century.jpg",
+    "author": "Autor i panjohur · Manastiri i Shën Ekaterinës, Sinai",
+    "license": "Public domain",
+    "saintId": "sinaksi-i-pararendesit-te-nderuar-dhe-dora-e-djathte-qe-pagezoi-krishtin",
+    "verified": true,
+    "ditaVjetore": "01-07"
+   },
+   {
+    "id": "ik20270108-auth-domnika",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Domnica_of_Constantinople_%28Menologion_of_Basil_II%29.jpg",
+    "dita": "2027-01-08",
+    "shenjtori": "Oshënarja Domnika · Menologu i Vasilit II",
+    "source": "https://commons.wikimedia.org/wiki/File:Domnica_of_Constantinople_(Menologion_of_Basil_II).jpg",
+    "author": "Miniaturistët e Menologut të Vasilit II · Biblioteka Apostolike e Vatikanit, Vat. gr. 1613",
+    "license": "Public domain",
+    "saintId": "oshenarja-dhomnikia-dhe-kushtimi-i-saj-krishtit",
+    "verified": true,
+    "ditaVjetore": "01-08"
+   },
+   {
+    "id": "ik20270108-auth-abo-tiflis",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/9/9c/Sabinin._Abo_of_Tiflis.jpg",
+    "dita": "2027-01-08",
+    "shenjtori": "Dëshmori Abo i Tiflisit · ikonë e botuar më 1882",
+    "source": "https://commons.wikimedia.org/wiki/File:Sabinin._Abo_of_Tiflis.jpg",
+    "author": "Mikhail Sabinin · საქართველოს სამოთხე, Shën Petërburg, 1882",
+    "license": "Public domain",
+    "saintId": "parfumieri-arab-qe-u-be-deshmor-ne-tiflis",
+    "verified": true,
+    "ditaVjetore": "01-08"
+   },
+   {
+    "id": "ik20270109-auth-filipi-moskes",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Simon_Ushakov._Metropolitan_Philipp_%281653%29.jpg",
+    "dita": "2027-01-09",
+    "shenjtori": "Shën Filipi, Mitropolit i Moskës · ikonë e vitit 1653",
+    "source": "https://commons.wikimedia.org/wiki/File:Simon_Ushakov._Metropolitan_Philipp_(1653).jpg",
+    "author": "Simon Ushakov (1626–1686)",
+    "license": "Public domain",
+    "saintId": "mitropoliti-qe-qendroi-perballe-te-tmerrshmit",
+    "verified": true,
+    "ditaVjetore": "01-09"
    }
   ],
   "order": {
@@ -4120,6 +4168,16 @@
    ],
    "2027-01-06": [
     "ik20270106-auth-theofania"
+   ],
+   "2027-01-07": [
+    "ik20270107-auth-joan-pararendesi"
+   ],
+   "2027-01-08": [
+    "ik20270108-auth-domnika",
+    "ik20270108-auth-abo-tiflis"
+   ],
+   "2027-01-09": [
+    "ik20270109-auth-filipi-moskes"
    ]
   },
   "hide": [
@@ -4247,6 +4305,19 @@
     "intro:Më 6 të këtij muaji, nderojmë Theofaninë e Shenjtë, Pagëzimin e Shpëtimtarit tonë Jisu Krisht. E Atij qoftë lavdia dhe fuqia në jetë të jetëve. Amin.": "pagezimi-i-zotit-dhe-shfaqja-e-trinise-se-shenjte",
     "h:Theofania e shenjtë": "pagezimi-i-zotit-dhe-shfaqja-e-trinise-se-shenjte",
     "h:Theofania": "pagezimi-i-zotit-dhe-shfaqja-e-trinise-se-shenjte"
+   },
+   "01-07": {
+    "intro:Më 7 të këtij muaji, nderojmë Mbledhjen e të lavdëruarit Profet, Pararendësit dhe Pagëzorit Joan. Po në të njëjtën ditë kujtohet edhe kthimi i dorës së tij në qytetin e Konstandinopojë në vitin 957.": "sinaksi-i-pararendesit-te-nderuar-dhe-dora-e-djathte-qe-pagezoi-krishtin",
+    "h:Joan Pararendësi": "sinaksi-i-pararendesit-te-nderuar-dhe-dora-e-djathte-qe-pagezoi-krishtin"
+   },
+   "01-08": {
+    "intro:Më 8 të këtij muaji, nderojmë kujtimin e oshënares, nënës sonë Domnika, e cila jetoi në Kalqedoninë e Afrikës dhe fjeti në Konstandinopojë në shekullin e 5-të.": "oshenarja-dhomnikia-dhe-kushtimi-i-saj-krishtit",
+    "li:Kujtimin e dëshmorit Abo nga Tiflis i Gjeorgjisë, i cili ishte më përpara mysliman nga Bagdati i Mesopotamisë, besoi tek Krisht dhe u martirizua në Iviri në vitin 790.": "parfumieri-arab-qe-u-be-deshmor-ne-tiflis",
+    "h:Abo në Gjeorgji, martir": "parfumieri-arab-qe-u-be-deshmor-ne-tiflis"
+   },
+   "01-09": {
+    "li:Kujtimin e hieromartirit të shenjtë Filip, mitropolit i Moskës (1566-1568).": "mitropoliti-qe-qendroi-perballe-te-tmerrshmit",
+    "h:Filipi, mitropolit i Moskës": "mitropoliti-qe-qendroi-perballe-te-tmerrshmit"
    }
   }
  }
