@@ -482,7 +482,7 @@
     }
     async function fetchData(name, m, ver, bh, validate, timeout = 40000) {
       const r = await getJSON(`${baseUrl()}/data/${name}.json?v=${encodeURIComponent(m.h)}`, timeout); if (!r) return false;
-      const buf = await r.arrayBuffer(); if (!buf.byteLength || (validate && buf.byteLength > 1e6)) return false;
+      const buf = await r.arrayBuffer(); if (!buf.byteLength || (validate && buf.byteLength > (/^sherbesa_el\//.test(name) ? 3e6 : 1e6))) return false;
       const hh = await sha12(buf, true); if (!hh) return false;
       if (hh !== m.h) { miss(name, m.h); return false; }      // CDN e vjetër / skedar i prishur a i përgjysmuar: rishihet pas 10 min
       let v; try { v = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(buf)); } catch (e) { return false; }
@@ -504,16 +504,22 @@
       if (datedPending.has(name)) return datedPending.get(name);
       const task = (async () => {
         await ready;
-        if (await load(name)) return true; // respekton çdo kopje vendore ose të autorit që është tashmë në punë
+        const local = await load(name);
+        const greek = /^sherbesa_el\//.test(name);
+        if (local && !greek) return true; // shërbesat e datës ruajnë kopjen e autorit
         const base = baseUrl();
         if (!datedRemote || datedRemote.base !== base || Date.now() - datedRemote.at > 60000) {
           datedRemote = { base, at: Date.now(), promise: remoteM(false) };
         }
         const remote = await datedRemote.promise;
-        if (!remote || remote.rollback || base !== baseUrl()) return false;
+        if (!remote || remote.rollback || base !== baseUrl()) return !!local;
         const m = remote.data[name];
-        if (!m || !HEX.test(m.h) || !Number.isSafeInteger(m.n) || m.n < 1 || m.n > (/^sherbesa_el\//.test(name) ? 3e6 : 1e6) || missed(name, m.h)) return false;
-        return fetchData(name, m, remote.ver, "", validate, 8000);
+        const bundled = await bundledM();
+        const bh = bundled?.data?.[name]?.h || "";
+        if (!m || !HEX.test(m.h) || !Number.isSafeInteger(m.n) || m.n < 1 || m.n > (greek ? 3e6 : 1e6) || missed(name, m.h)) return !!local;
+        if (local && (OVH[name] || bh) === m.h) return true;
+        // Ruaj kopjen e fundit në rast se interneti ndërpritet.
+        return await fetchData(name, m, remote.ver, bh, validate, 8000) || !!local;
       })().catch(() => false).finally(() => datedPending.delete(name));
       datedPending.set(name, task);
       return task;
@@ -805,6 +811,7 @@
             if (!have || have === m.h) continue;                       // pa kopje referuese ose e njëjta: s'ka çfarë të merret
             if (OVH[name] && bh === m.h) { if (await dropToApk(name, bh)) got++; continue; }
             if (+m.n > 12e6) continue;
+            if (datedPending.has(name)) { await datedPending.get(name); if (OVH[name] === m.h) { got++; continue; } }
             if (missed(name, m.h)) { bad++; continue; }                // u provua së fundi dhe s'u përputh: pa shkarkim
             let ok = false; try { ok = await fetchData(name, m, remote.ver, bh); } catch (e) { /* kopja e fundit mbetet */ }
             if (ok) got++; else bad++;
@@ -18317,7 +18324,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     return { el: out.map((x) => x[1]).join(" "), html: out.map(([v, t]) => (num ? `<sup>${escO(v)}</sup>` : "") + escO(t)).join(" ") };
   }
   async function sdElData(iso) {
-    if (sdElMap && sdElIso === iso) return sdElMap;
+    // Mos mbaj fjalorin e mëparshëm pas përditësimeve OTA për të njëjtën datë.
     const validGreek = (v) => !Array.isArray(v) && Object.values(v).every((r) => r && (typeof r.el === "string" || Array.isArray(r.r) || Array.isArray(r.j)));
     const getGreek = (key) => datedServiceData("sherbesa_el/" + key, validGreek);
     // iso: data e shërbesës, ose librat «kl-…» të ndarë me presje (çdo shërbesë, orë, mister, lutje)
@@ -18944,6 +18951,8 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     if (sdElMode() !== mode || !sheet.isConnected) return;
     sdElTitles(sheet, mode);   // tani edhe titujt që gjenden te të dhënat
     sheet.querySelectorAll(SD_EL_UNITS).forEach((p) => {
+      if (p.classList.contains("sd-el-par")) sdElPar(p, false);
+      if (p.classList.contains("sd-el-isgr")) sdElShow(p, false, false);
       if (p.closest(".sd-head, .sd-el-seg, .art-src, .svc-nt") || p.matches(".rub, .blk-rubric") || sdElHeadOrig.has(p)) { p.dataset.elK = "-"; return; }
       if (!p.dataset.elK) p.dataset.elK = sdElKey(sdElText(p));
       const gr = p.dataset.sdGreek ? { el: p.dataset.sdGreek } : sdElLect(p) || sdElCv(p) || sdElWide(map[p.dataset.elK], map, p) || sdElBare(p, map);
@@ -19124,8 +19133,9 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   addEventListener("afterprint", () => sdElRefresh());
   async function datedServiceData(name, validate) {
     const bundled = await load(name);
-    if (bundled) return bundled;
-    return await OTD.bootstrapDated(name, validate) ? load(name) : null;
+    // Edhe kur APK-ja ka një fjalor grek, mund të jetë kopje e vjetër.
+    if (bundled && !/^sherbesa_el\//.test(name)) return bundled;
+    return await OTD.bootstrapDated(name, validate) ? load(name) : bundled;
   }
   function datedServiceIndexValid(v) {
     const rows = Object.entries(v);
