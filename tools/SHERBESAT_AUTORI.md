@@ -159,3 +159,11 @@ Edhe agjenti mund të vendosë imazhe: ngarko skedarin te `sherbesat/<data>/` (s
 Pas rreth një minute (GitHub Pages) shërbesat i shohin të gjithë.
 Autori mund t'i shtojë, ndryshojë ose fshijë edhe nga aplikacioni («Shto shërbesë» te faqja e ditës);
 aplikacioni shkruan po këta skedarë, në po këtë format.
+
+## Litia dhe Bekimi i Pesë Bukëve (variant opsional)
+
+Kur burimet liturgjike e parashikojnë Litinë dhe Bekimin e Pesë Bukëve, ruaj rendin normal të Mbrëmësores të paprekur dhe përgatit një variant të plotë opsional në `data/sherbesa-ditore-<data>.json` dhe pasqyrën `.js`. Vendos variantin te `mbr.alternates` (p.sh. çelësi `me-liti` ose `rendi-i-zgjeruar`). Ai duhet të ketë të dhënat e plota të shërbesës (`titulli`, `data`, `kremtja`, `blocks`) dhe brenda `blocks` titujt e saktë `Litia` dhe `Bekimi i pesë bukëve` në rendin e tyre, me `kind: "heading"`. Nga kjo tërësi aplikacioni shfaq automatikisht butonin «Me Liti dhe Bekimin e Pesë Bukëve» dhe lejon kthimin te «Rendi vendor»; nuk ka nevojë të shtohet datë në kod.
+
+- Verifiko për çdo ditë Tipikonë/Mujoret dhe variantin përkatës grek; mos e shto variantin në ditët e papërshtatshme ose në shërbesat e bashkuara me Liturgjinë pa burim për këtë rend.
+- Ruaj të gjitha himnet e ditës, litanitë, uratat e plota, kush i thotë (prift, dhjak, psalt, kryeprift), udhëzimet e temjanisjes e të bekimit, dhe përsëritjet; çiftëzo tekstet greqisht sipas burimit dhe mos përziej variantin vendor më të gjatë me variantin enorial grek. Përkthimet vendore në greqisht nuk duhen deklaruar si origjinal.
+- Referencë e verifikuar e zbatimit: Mbrëmësorja e 31 dhjetorit 2026 për 1 janar 2027 (variant opsional, një prift dhe kryeprift). Para publikimit, krahaso rendin për datën e re, jo mekanikisht duke kopjuar himnet e 31 dhjetorit.
