@@ -9451,12 +9451,40 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       const t = Date.parse(x.date || "");
       return Number.isFinite(t) ? t : -Infinity;
     }
+    // Mesazhet e Krishtlindjes: video origjinale nga kanalet zyrtare, vetëm 24 orë.
+    const XMAS_VIDEO_PIN_UNTIL = Date.parse("2026-12-26T00:57:40.574Z");
+    const XMAS_VIDEO_IDS = new Map([["wEMUtwe7NB8", 100], ["6IYTn21VWvc", 80]]);
+    function xmasVideoRank(x, now) {
+      if (now >= XMAS_VIDEO_PIN_UNTIL || !x.yt || x.short || x.reel) return 0;
+      const exact = XMAS_VIDEO_IDS.get(x.yt);
+      if (exact) return exact;
+      // Mesazhe të tjera nga kanalet zyrtare kur sinkronizohen; jo kolendra apo urime për veprimtari të veçanta.
+      const dt = mediaTime(x);
+      if (dt < Date.parse("2026-12-24T00:00:00+01:00") || dt >= Date.parse("2026-12-26T00:00:00+01:00")) return 0;
+      if (!/^(?:Radio Ngjallja|Kisha Orthodhokse Autoqefale e Shqipërisë|Mitropolia (?:e Shenjtë )?(?:e |ë )?(?:Korçës|Elbasanit|Beratit|Gjirokastrës|Apollonisë|Fierit|Shkodrës))(?:\s*·|$)/i.test(String(x.src || ""))) return 0;
+      const title = String(x.title || "").normalize("NFC");
+      if (!/krishtlindj/i.test(title) || !/\b(?:mesazh\w*|urim\w*)\b/i.test(title) || !/kryep(?:iskop|eshkop)|mitropolit/i.test(title) || /kolendr|fëmij|nxënës|protagonist|koncert|për prindërit/i.test(title)) return 0;
+      if (/\bjoan\w*\b/i.test(title)) return 100;
+      if (/\banastas\w*\b/i.test(title)) return 90;
+      if (/\bnikoll\w*\b/i.test(title)) return 80;
+      if (/\basti\w*\b/i.test(title)) return 70;
+      if (/\bandon\w*\b/i.test(title)) return 60;
+      if (/\bnathanail\w*\b/i.test(title)) return 50;
+      return 0;
+    }
     function vidOrder(arr, now = Date.now()) {
       const since = now - 180 * 864e5;
-      const dated = arr.map((x) => ({ x, t: mediaTime(x) }));
+      const dated = arr.map((x) => ({ x, t: mediaTime(x), pin: xmasVideoRank(x, now) }));
       const freshCount = dated.filter(({ t }) => t >= since).length;
       for (const { x, t } of dated) x.old = t < since && freshCount >= 40;
-      return dated.sort((a,b) => a.t === b.t ? 0 : a.t < b.t ? 1 : -1).map(({x}) => x);
+      // Kur dy kanale paraqesin të njëjtin hierark, përparësi ka videoja e konfirmuar e Radio Ngjalljes.
+      const leaders = new Map();
+      for (const e of dated) if (e.pin) {
+        const p = leaders.get(e.pin);
+        if (!p || (XMAS_VIDEO_IDS.has(e.x.yt) && !XMAS_VIDEO_IDS.has(p.x.yt)) || (!XMAS_VIDEO_IDS.has(p.x.yt) && e.t > p.t)) leaders.set(e.pin, e);
+      }
+      for (const e of dated) if (e.pin && leaders.get(e.pin) !== e) e.pin = 0;
+      return dated.sort((a,b) => b.pin - a.pin || (a.t === b.t ? 0 : a.t < b.t ? 1 : -1)).map(({x}) => x);
     }
     async function collect() {
       const [nowD, tv, sk, pl, rl] = await Promise.all([ taniDoc(), liveJson("transmetimet").catch(() => null), liveJson("shkolla").catch(() => null), liveJson("playlistat", false, true).catch(() => null), liveJson("reels", false, true).catch(() => null)]);
@@ -10297,6 +10325,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     for (const t of ["pointerdown", "touchstart", "wheel", "keydown", "scroll"]) addEventListener(t, () => { inAt = Date.now(); }, { passive: true, capture: true });
     const warmCalm = () => { if (built) return; if (document.hidden || Date.now() - inAt < 3000) { setTimeout(warmCalm, 2000); return; } (window.requestIdleCallback ? requestIdleCallback(warm, { timeout: 4000 }) : warm()); };
     setTimeout(warmCalm, 8000);
+    const pinRemaining = XMAS_VIDEO_PIN_UNTIL - Date.now();
+    if (pinRemaining > 0 && pinRemaining <= 864e5) setTimeout(() => { stale = true; liveTry(); }, pinRemaining + 100);
     // Rifreskim i kërkuar nga gishti në krye të rrjedhës, jo vetëm ndërrim skede.
     async function refresh() {
       stale = true;
