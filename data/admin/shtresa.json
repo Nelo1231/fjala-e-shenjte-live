@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-25T00:49:47.377Z",
+ "updated": "2026-12-25T00:50:08.638Z",
  "lajme": [
   {
    "id": "red-20261225-fjala-kur-perjetesia-hyri-ne-kohe",
@@ -4039,6 +4039,13 @@
     "dita": "2026-12-25",
     "shenjtori": "Lindja e Krishtit",
     "publicByAuthor": true
+   },
+   {
+    "id": "ikmy29x5lfhv84",
+    "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/my29x5l6rchv.jpg",
+    "dita": "2026-12-25",
+    "shenjtori": "Lindja e Krishtit",
+    "publicByAuthor": true
    }
   ],
   "order": {
@@ -4195,6 +4202,7 @@
     "ik20261224-auth-e0ac1a67c"
    ],
    "2026-12-25": [
+    "ikmy29x5lfhv84",
     "ikmy27mfn1gh8g",
     "ikmy28fc302ixq",
     "ikmy28c8cxvvlm",
