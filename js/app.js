@@ -20087,14 +20087,24 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     return (/^Beko, o (?:Zot|Kryezot|atë), hyrjen e shenjtë\.?$/iu.test(x)&&/^E bekuar është hyrja në Shenjtëroren tënde\b/iu.test(y)) ||
       (/^Urdhëro, o (?:Zot|Kryezot|atë)\.?$/iu.test(x)&&/^I bekuar është ai që vjen në emrin e Zotit\.?$/iu.test(y)) ||
       (/^Beko, o (?:Zot|Kryezot|atë), fronin lart\.?$/iu.test(x)&&/^I bekuar je mbi fronin e lavdisë së mbretërisë sate\b/iu.test(y)) ||
-      (/^Beko, o (?:Zot|Kryezot|atë), lexuesin e Ungjillit\b/iu.test(x)&&/^Perëndia, me ndërmjetimet e apostullit të shenjtë\b/iu.test(y)) ||
-      (/^Beko, o (?:Zot|Kryezot|atë), Bukën e shenjtë\.?$/iu.test(x)&&/^Këtë Bukë, vetë Trupin e çmuar\b/iu.test(y)) ||
-      (/^Beko, o (?:Zot|Kryezot|atë), Potirin e shenjtë\.?$/iu.test(x)&&/^Dhe atë që është në këtë Potir, vetë Gjakun\b/iu.test(y)) ||
-      (/^Beko, o (?:Zot|Kryezot|atë), që të dyja të shenjtat\.?$/iu.test(x)&&/^Duke i ndryshuar me anën e Shpirtit tënd të Shenjtë\b/iu.test(y));
+      (/^Beko, o (?:Zot|Kryezot|atë), lexuesin e Ungjillit\b/iu.test(x)&&/^Perëndia, me ndërmjetimet e apostullit të shenjtë\b/iu.test(y));
+  }
+  // Në Epiklezë hiqen vetëm kërkesat private të dhjakut; mbeten fjalët e shenjtërimit dhe Amin-et.
+  // Formatet e datuara kanë rubrika mes tyre, Këndi i Lutjes i ka pa rubrikat në këtë listë.
+  function litConsecrationPrompt(a,b) {
+    if(!a||!b||!/^Dhjaku(?: i (?:parë|dytë))?$/iu.test(a.role||"")||! /^(?:Prifti(?: i parë)?|Kryeprifti)$/iu.test(b.role||""))return false;
+    const clean=t=>String(t||"").trim().replace(/^\(me zë të ulët\)\s*/iu,"");
+    const x=clean(a.text),y=clean(b.text);
+    return (/^Beko, o (?:Zot|Kryezot|atë), Bukën e shenjtë\.?$/iu.test(x)&&/^(?:Dhe bëje këtë Bukë, Trup të çmuar|Këtë Bukë, vetë Trupin e çmuar)\b/iu.test(y)) ||
+      (/^Beko, o (?:Zot|Kryezot|atë), Potirin e shenjtë\.?$/iu.test(x)&&/^Dhe atë që është në këtë Potir, (?:bëje Gjak të çmuar|vetë Gjakun e çmuar)\b/iu.test(y)) ||
+      (/^Beko, o (?:Zot|Kryezot|atë), që të dyja të shenjtat\.?$/iu.test(x)&&/^Duke i ndryshuar me anën e Shpirtit tënd të Shenjtë(?=[.!?\s]|$)/iu.test(y));
   }
   function litQuietIndices(rows) {
     const skip=new Set();
     for(let i=0;i+1<rows.length;i++) {
+      let j=i+1;
+      while(rows[j]?.kind==="note")j++;
+      if(litConsecrationPrompt(rows[i],rows[j])) {skip.add(i);continue;}
       if(!litQuietPair(rows[i],rows[i+1]))continue;
       skip.add(i);skip.add(i+1);
       if(rows[i+2]?.role==="Dhjaku" && /^\s*(?:\(me zë të ulët\)\s*)?Amin\.(?:\s*Amin\.)*(?:\s*U bëftë tek unë sipas fjalës sate\.)?\s*$/iu.test(rows[i+2].text||""))skip.add(i+2);
