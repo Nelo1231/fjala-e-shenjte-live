@@ -311,7 +311,7 @@
   // **trash** dhe *pjerrët*, pasi teksti të jetë ikur
   const inl = (t) => esc(t).replace(/\*\*([^*\n]+?)\*\*/g, "<strong>$1</strong>").replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, "$1<em>$2</em>");
   // si te smartBody i app.js: paragrafi i parë i gjatë = hyrja (sm-lead me shkronjë të madhe), rresht i shkurtër pa pikë = nëntitull (sm-h), citat (sm-q)
-  function artBody(text, chantLayout) {
+  function artBody(text, chantLayout, highlightQuestions = false) {
     const ps = String(text || "").replace(/\r/g, "").split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
     let src = "";
     if (ps.length) {
@@ -319,7 +319,14 @@
       if (/^Burimi\s*:/i.test(last)) { src = last.replace(/^Burimi\s*:\s*/i, "").trim(); L.pop(); const rest = L.join("\n").trim(); if (rest) ps[ps.length - 1] = rest; else ps.pop(); }
     }
     let lead = false;
-    const br = (x) => inl(x).replace(/\n/g, "<br>");
+    const br = (x) => {
+      if (!highlightQuestions) return inl(x).replace(/\n/g, "<br>");
+      // Vetëm fjalitë pyetëse, jo i gjithë paragrafi: teksti burimor mbetet i paprekur.
+      return String(x).split(/(?<=[.!?…])(?=\s|$)/u).map((part) => {
+        const q = /^(\s*)([\s\S]*?\?)(\s*)$/.exec(part);
+        return q && q[2] ? inl(q[1]) + '<span class="adm-question">' + inl(q[2]) + '</span>' + inl(q[3]) : inl(part);
+      }).join("").replace(/\n/g, "<br>");
+    };
     let inHymn = false;
     const html = ps.map((p, i) => {
       if (chantLayout) {
@@ -366,7 +373,7 @@
     return `<section class="adm-album" aria-label="Albumi i fotografive"><button class="adm-album-btn" type="button" data-adm-album="${esc(JSON.stringify(photos))}" aria-label="Hap albumin, ${photos.length} fotografi"><span class="adm-album-visual" aria-hidden="true">${previews.map((u,i)=>`<img src="${esc(u)}" alt="" loading="lazy" decoding="async" style="--n:${i}">`).join("")}</span><span class="adm-album-meta"><span class="adm-album-count">${icon("image")} ${photos.length} fotografi</span><span class="adm-album-title">Albumi i fotografive</span><span class="adm-album-open">${icon("next")} Shiko të gjitha</span></span></button></section>`;
   }
   function artHtml(a, extra) {
-    const img = a.foto ? imgUrl(a.foto) : "", b = artBody(a.teksti, a.id === "red-20261215-simpoziumi-elefteri-vlore"), srcT = b.src || String(a.burimi || "").trim(), url = /^https?:\/\//i.test(a.urlBurimi || "") ? a.urlBurimi : "";
+    const img = a.foto ? imgUrl(a.foto) : "", b = artBody(a.teksti, a.id === "red-20261215-simpoziumi-elefteri-vlore", a.id === "red-20261225-fjala-kur-perjetesia-hyri-ne-kohe"), srcT = b.src || String(a.burimi || "").trim(), url = /^https?:\/\//i.test(a.urlBurimi || "") ? a.urlBurimi : "";
     return `<article class="article adm-art">${img ? `<div class="art-hero" style="background-image:url('${esc(img)}')"></div>` : ""}
       <p class="news-date">${esc(fmtDate(a.nga || a.data || a.at))}</p><h1 class="art-title">${esc(a.titulli || "")}</h1>
       <div class="art-body" lang="sq">${b.html}</div>

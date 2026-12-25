@@ -249,3 +249,6 @@ html body .adm-ik-t { min-width: 0; max-width: 100%; box-sizing: border-box; fon
 
 .adm-album-visual img:nth-child(2) {transform:translateX(-24%) rotate(-10deg)}
 .adm-album-visual img:nth-child(3) {transform:translateX(24%) rotate(10deg)}
+
+/* Pyetjet e reflektimit të autorit; rubrika përshtatet me temën e leximit. */
+.adm-art .art-body .adm-question { color: var(--rubric, #a3352b) !important; font-weight: 600; }
