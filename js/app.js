@@ -9823,7 +9823,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         }
         const wrap=document.createElement("div");wrap.className="nr-vid direct-reel started";
         wrap.style.cssText="background:#000;pointer-events:auto;overflow:hidden";
-        wrap.innerHTML='<video controls playsinline preload="none" style="position:absolute;left:0;top:0;width:calc(100% - 56px);height:100%;object-fit:contain;background:#000"></video><span role="status" style="position:absolute;left:12px;right:64px;top:10%;text-align:center;color:white;pointer-events:none"></span>';
+        wrap.innerHTML='<video controls playsinline preload="none" style="position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center center;background:#000"></video><span role="status" style="position:absolute;left:12px;right:64px;top:10%;text-align:center;color:white;pointer-events:none"></span>';
         const v=wrap.querySelector("video"),st=wrap.querySelector("span");
         v.poster=x.img||"";v.muted=!audible;reel.prepend(wrap);reel.classList.add("playing","vert");
         v.addEventListener("ended",()=>{if(autoOn)autoNext();});
