@@ -18108,7 +18108,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   const saintHead = (x) => fullForms(sunTitle(x).replace(/[.;]\s*$/, "").trim());
   // ---------- Shërbesat e ditës nga autori: PDF / Word / tekst për një datë (depoja live: data/sherbesat_autori/ + sherbesat/<data>/) ----------
   // Shërbesat e autorit me tekst dalin vetëm me butonin «Hap tekstin».
-  // Formati: tools/SHERBESAT_AUTORI.md. Pasi hapet një herë, dita (JSON-i) dhe PDF-ja ruhen në telefon (Cache API) për pa internet.
+  // Formati: tools/SHERBESAT_AUTORI.md. Pasi hapet një herë, dita (JSON-i) ruhet në telefon (Cache API) për pa internet.
   const SVA_DIR = "data/sherbesat_autori/", SVA_IDX = SVA_DIR + "index.json";
   // llojet, me radhën liturgjike; shërbesat e bashkuara (Mbrëmësorja me Liturgjinë…) janë NJË shërbesë, një buton
   const SVA_T = { oret: "Orët", "oret-mbreterore": "Orët Mbretërore", mengjesorja: "Mëngjesorja", liturgjia: "Liturgjia Hyjnore", parashenjteruara: "Liturgjia e Dhuratave të Parashenjtëruara",
@@ -18289,14 +18289,15 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     if (!T.length && !adm) return "";
     const b = (it) => `<a class="sva-b" href="#/sherbesa-autori/${date}/${it.id}/tekst">${icon("scroll")}<span><b>Hap tekstin</b><small>${esc([svaMeta(it), it.title].join(" · "))}</small></span></a>`;
     const ed = adm ? `<details class="sva-adm"><summary>${icon("plus")}<span>Shto shërbesë</span></summary>
-        ${L.length ? `<ul class="sva-ls">${L.map((it) => `<li data-sva-id="${it.id}"><span>${esc(svaMeta(it))} · ${esc(it.title)}</span><button type="button" class="chip" data-sva-ed>Ndrysho</button><button type="button" class="chip" data-sva-del>Fshi</button></li>`).join("")}</ul>` : ""}
+        ${L.length ? `<ul class="sva-ls">${L.map((it) => `<li data-sva-id="${it.id}"><span>${esc(svaMeta(it))} · ${esc(it.title)}${svaHasText(it) ? "" : " · Pa tekst për lexim (nuk shfaqet)"}</span><button type="button" class="chip" data-sva-ed>Ndrysho</button><button type="button" class="chip" data-sva-del>Fshi</button></li>`).join("")}</ul>` : ""}
         <form class="vpp-form sva-form" autocomplete="off">
           <label><span>Lloji</span><select name="k">${Object.entries(SVA_T).flatMap(([k, v]) => k === "liturgjia" ? [[k, v], ...Object.entries(SVA_RITE).map(([r, l]) => [k + ":" + r, l])] : [[k, v]]).map(([k, v]) => `<option value="${k}">${v}</option>`).join("")}</select></label>
           <label><span>Titulli</span><input name="t" maxlength="160" required></label>
           <label><span>Ora (sipas dëshirës)</span><input name="o" type="time"></label>
           <label><span>Shënim (sipas dëshirës)</span><input name="n" maxlength="200"></label>
-          <label><span>Skedari: PDF ose Word (.docx)</span><input type="file" name="f" accept="application/pdf,.pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>
-          <label><span>Teksti për lexim (nga Word-i, ose i shkruar)</span><textarea name="x" rows="6"></textarea></label>
+          <label><span>Skedari opsional: Word (.docx) ose PDF origjinal për ruajtje</span><input type="file" name="f" accept="application/pdf,.pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>
+          <label><span>Teksti për lexim (i detyrueshëm; nga Word-i ose i shkruar)</span><textarea name="x" rows="6"></textarea></label>
+          <p>Publiku lexon vetëm tekstin. PDF-ja nuk shfaqet dhe nuk ofrohet për shkarkim këtu.</p>
           <div class="sva-thumbs" hidden></div>
           <div class="sva-prev reader sun-body" hidden><div class="verses" lang="sq"></div></div>
           <progress max="100" value="0" hidden></progress><p class="vpp-msg" role="status"></p>
@@ -18356,8 +18357,8 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
           say([big ? `Imazhet janë gjithsej ${kb(imgsTotal())}, më shumë se ${kb(SVA_IMG_MAX)}: zvogëloji në Word para publikimit.` : "Kontrollo tekstin më poshtë para se ta publikosh.",
             n && !big ? `${n} imazhe do të ngarkohen bashkë me tekstin.` : "", ...(Array.isArray(r.warnings) ? r.warnings.map(String) : [])].filter(Boolean).join(" · "));
         }
-        catch (e) { say("Word-i nuk u lexua. Ruaje si .docx ose ngarko PDF."); }
-      } else say("");
+        catch (e) { say("Word-i nuk u lexua. Ruaje si .docx të lexueshëm ose vendos tekstin me dorë."); }
+      } else say("PDF-ja mund të ruhet si origjinal, por për të publikuar plotëso tekstin më poshtë.");
     });
     row.addEventListener("click", async (e) => {
       const li = e.target.closest("[data-sva-id]"); if (!li) return;
@@ -18388,7 +18389,9 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       if (file && file.size > VPDF_MAX) { say("Skedari është më i madh se 45 MB."); return; }
       if (file && !isPdf && !docx) { say("Word-i nuk u lexua ende."); return; }
       if (imgsTotal() > SVA_IMG_MAX) { say(`Imazhet janë gjithsej ${kb(imgsTotal())}, më shumë se ${kb(SVA_IMG_MAX)}. Zvogëloji në Word.`); return; }
-      if (!isPdf && !text && !docxHtml && !(old && old.pdf)) { say("Zgjidh një PDF ose Word, ose shkruaj tekstin."); return; }
+      const htmlText = docxHtml ? svaPlain(docxHtml).trim() : "";
+      if (!text && !htmlText) { say("Për publikim duhet teksti i shërbesës. Ngarko Word (.docx) të lexueshëm ose shkruaj tekstin. Vetëm PDF-ja nuk publikohet."); f.x.focus(); return; }
+      if (docxHtml && !htmlText) { docxHtml = ""; docxParts = []; imgsClear(); }
       if (!pgaTok()) { say("Vendos së pari çelësin e publikimit (Paneli i autorit → Programi)."); return; }
       btn.disabled = true;
       try {
