@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-25T00:05:53.020Z",
+ "updated": "2026-12-25T00:08:17.956Z",
  "lajme": [
   {
    "data": "2026-12-24",
@@ -3984,6 +3984,13 @@
     "dita": "2026-12-25",
     "shenjtori": "Lindja e Krishtit",
     "publicByAuthor": true
+   },
+   {
+    "id": "ikmy28fc302ixq",
+    "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/my28fc2qwkfe.jpg",
+    "dita": "2026-12-25",
+    "shenjtori": "Lindja e Krishtit",
+    "publicByAuthor": true
    }
   ],
   "order": {
@@ -4140,8 +4147,9 @@
     "ik20261224-auth-e0ac1a67c"
    ],
    "2026-12-25": [
-    "ikmy28c8cxvvlm",
+    "ikmy28fc302ixq",
     "ikmy27mfn1gh8g",
+    "ikmy28c8cxvvlm",
     "ikmy27mfwxnpw1",
     "ikmy27mg0dxfin",
     "ikmy27mg2aozw6",
