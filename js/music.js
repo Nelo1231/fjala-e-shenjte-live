@@ -25,6 +25,12 @@
   const TONE_NAME = { 1: "Tingulli i Parë", 2: "Tingulli i Dytë", 3: "Tingulli i Tretë", 4: "Tingulli i Katërt", 5: "Tingulli Tërthor i të Parit", 6: "Tingulli Tërthor i të Dytit", 7: "Tingulli i Rëndë", 8: "Tingulli Tërthor i të Katërtit" };
   const PERIOD_NAME = { krishtlindje: "Krishtlindja", theofania: "Theofania", triodi: "Triodi", javaemadhe: "Java e Madhe", pashka: "Pesëdhjetorja · Pashka" };
 
+  // Christmas Day 2026, 00:00–24:00 Europe/Tirane. Existing catalogue metadata only.
+  const XMAS_FROM = Date.UTC(2026, 11, 24, 23), XMAS_UNTIL = Date.UTC(2026, 11, 25, 23);
+  const XMAS_IDS = new Set(["vKb3zf181cY","WnCXJgzOM6s","UzS_kVNWLeM","WWUwQKUKtso","DyuG7s84QDE","eTfbnNUZE48","vfjA8z-PboQ","JUy5mpRSUDM","Z1LLXmI8Juo","MqGlMSAtVPs","vrZLgRPi4Zs","P08B8IjcCJA","iJafAaM-vAU","ki5NKRcAHqM","ZUNs4CgKiTw","tK3Yt5muBm8","r5kUVX3XSB8","1Pe4RGdsPHs","YkkrK1G6myA","UzMK8JAutnw","Vlt6zPryLhY","iNmoal1lZLY","deFv0dO7tuA","4eVeI4Tx62M","yBYFoaS127g","08mkvS0LB7Y","zty7RV8Cv70","mpRqvRiJMzI","O5hQSfNCV6U","74AIwtPnL5k","AulFpgRwKPE","Pyh9ShHIfaI","Y1_CGJ7d9hc","7sdjWCf-uzI","wHE9KeMsckA","FFQTaKgCups","AjVlK1qs5ug","IX122iwRzRM","nfWn5lY4GKg","HiIqnkjmO98","Sg8zRm623FE","0GP1zD8HjMY","FccGM57_tfE","gnEqoMYjXSo","x3HMHyistHM","GYmhsKUGWGI","78Daq6EWIYU","m3bEcEnp5j0","jy6xNSNFaxU","WVyqnM0DViE","-rvoO3AfNg8","Ikz3YudCjB0","Dd52IwJlPVo","3N_uLuqGAFc","B1mfPlnPqfs","R3nIPAw8mLY","q5gz0wtiYEM","Oqi5zcb_jWQ","7BGFnV1vueY","zO56g2AQEhU","KQN6JC8pPrg","I3jETkY_w68","Erv_Ejp9dek","3DQ1bZvK3u8","lvlygZsnQ0M","mmUYd_GpsA0","goqBLQDi5tQ","dbze0w9irjc","kKw1wRyVKY8","TFpEEhVJh7g","WvTaQrNqKq4","ZLa9oGxcxWk","ReBRyFCTVJ0","iMMy10wR5tk","iSdt6uprwTg","YB7cOt9X5Ac","B1nn9nscUro","99ZL8fOJaR4","mpiZNGq-ycw","Qpfa-7qiqSg","lky5ZjDF98k","yiWmR_VBFwM","3GyRu9es5Ts","m0L2C6x5j2Q","cJGrAG-jgjU","wD-IKu3B0xk","aD30jkmLevk","XNUocXPaKrA","H7dE5UJqMTE","Xmep6lS21HM","2blHGmGEXaE","Xlf2zS1HNCI","WzQwLyavXZQ","ruMpPoP769A","gKH3IIGCk_8","NF8bThgiACo","hc7w1rJgoCk","GuA6PJBJHWw","LKwcs_rS61o","c6AC_fMWlcQ","g9lVP_1gnKE","hI0ZNx1eQsE","ByXfJldNaA4","GIR5SAFQj-o","praI3628LG8","yBIX-k73c98","VPJFC7rDueM","-1G28o32Wn0","MU3rAos9OPY","6RwII1sAO54","6AvCJFeCYzo","YJm1U4wyhNM","LgiwuVRHfTo","OiM3Tl3LDqs","3kfXGGnsVYU","gcAPwPVdX0s","he-mwKIE8oA","P9-E2w9elyU","dWxnO37tAlM","32Ne3gempCk","BrBjxVddt2k","tvzKywjJF_Y","Uez-JIB4Xdo","jti5JmPPdok","VvccUbtZfWg","DZmBy-1jlgk","ThtTyoyz8fo","5shi2NJuuDg","oqPIf7uKK5M","2ZRsxHQ5SjY","N4-uHzzNlC4","6DuBTo9n2jM","3zyLlH4RZc8","18zzZPO1FrA","_4eHqh5_ciw","5do9x4HuQRU","8nmCHRq2I9g","z_K3tc5nSCY","o1eSoKn2Tho","l_JNz4ic584","aTQCtVPYrm8","52G9ZSMRkXk","-Fdyd59bdYk","UPw9cF4IG7Q","DaYxINcVerY","q4TaNSH9mx4","jqPMByYQ_wM","hjL3eUvEris","dNfbifY7cQs","93T8lZWnE_4","_T7fQyQ-Dck","YHC5RAT317o","cXUB8BTXdUY","Dx2hV7FyXm8","PCLfbzpZy1k","rc8XpMNWjCQ","BCqnV7DpAH0","hgDfXLyPcWc","KwV3zvbgXSU","g_VwfKKHCZk","F5orFpix-SI","VUVGGWnthoQ","3kqHTcc0lQk","gsr4uant4BE","O2UHtARxGBI","in4qfoGcleE","uAOs2VoganI","vDrNtPws7oQ","wSyC33rj0Xo","eVhuJTzwd0w","0s9m5oMnZms","eSipEiA2SPw","KREmSW-_Xqs","fJN34VM5mQM","INZCGIzaczg","xlv7FYFwv6c","zkFe-WQ3sVY","dGn6F0xiIxQ","MvjiVam2HO4","SGSHpWLGwdg","BF2T11bb-V4","ps1y-fqyo74","xVa5PMkDUZ4","pE2hOPyfP4M","fygbfk8sjTA","tjGvyuYzZeE","13bxOCM1oCY","PthYtgU4fQA","yz136W5INt4","TpE7al9VdEU","Hahjc24jdaQ","x23KJSFVsFQ","0zkgLW6jg3E","5TL4mp9gicA","UOWL8ZmtHF8","0aJe2tIS9vA","Kle4q5mWlUE","MnxPyDgMncA","itoyHNbHSPE","fMfSM6Q0cwk","oizN0IR60Uo","rsPjHzbA9r4","52lEethhS-0","8F4tnHy_s0Q","6VJcKKx7o9Y","_ReTPxGdMTI","aKO4pDDyYCA","kJnElyILn1U","KTPF3YCl5YI","Pe8cQEN88Fk","1fCm6ljlFRc","HAlv3DsWSz4","q1t_be0sWfQ","AxITVsb13wU","JdGNtQ4SCQ4","dU7PmcUPdRk","4X4WRw3sW-c","0HI5IYHk8_o","86nnOZJ7EM4","xW2zwv6BNS0","MOqbciffpYI","FeAIoYMgipw","rIX2CJgpxPk","cl-jdB_1uoQ","ASpva3d1VEw","KIV_tELs8uc","mn9sbcJoJAk","x0zWMNPMmfM","p1aHSBEOTy0","eaX1PXQp-aI","Apf0lGHSqFw"]);
+  const christmasOnly = (now = Date.now()) => now >= XMAS_FROM && now < XMAS_UNTIL;
+  const festiveAllowed = (v) => !!v && XMAS_IDS.has(v.id);
+  const allowedToday = (v) => !christmasOnly() || festiveAllowed(v);
   const LS = "fs.music", OTA_MUSIC = "fs.music.ota";
   // Vetëm për një rifreskim të kontrolluar: mos e rikthe një gjendje të vjetër pas nisjes normale.
   let otaRestore = null;
@@ -33,7 +39,7 @@
   const state = { mode: (saved.mode === "mix" || STATIONS[saved.mode]) ? saved.mode : "mix", cur: "sq", video: null };
   let player = null, ready = false, playing = false, wantPlay = false, errors = 0, ytState = -1, userPaused = false, suspended = false;
   if (otaRestore && otaRestore.mode === state.mode) {
-    if (otaRestore.video && /^[A-Za-z0-9_-]{11}$/.test(otaRestore.video.id)) { state.video = otaRestore.video; state.cur = STATIONS[state.video.l] ? state.video.l : state.cur; }
+    if (otaRestore.video && allowedToday(otaRestore.video) && /^[A-Za-z0-9_-]{11}$/.test(otaRestore.video.id)) { state.video = otaRestore.video; state.cur = STATIONS[state.video.l] ? state.video.l : state.cur; }
     wantPlay = otaRestore.wanted !== false; userPaused = !wantPlay;
   } else otaRestore = null;
   const listeners = [];
@@ -139,7 +145,7 @@
   }
 
   function loadCatalog() {
-    if (catalog) return Promise.resolve(catalog);
+    if (catalog) return Promise.resolve(christmasOnly() ? catalog.filter(festiveAllowed) : catalog);
     if (catalogLoad) return catalogLoad;
     window.FS_DATA ||= {};
     const bundled = () => window.FS_DATA.himnet;
@@ -157,7 +163,7 @@
       const mine = ((a && a.videos) || []).filter((v) => v && /^[\w-]{11}$/.test(v.id || "") && v.t && STATIONS[v.l] && shqipOK(v));
       const off = new Set(((a && a.hiq) || []).concat(mine.map((v) => v.id)));
       catalog = enrich(mine.concat(((h || bundled())?.videos || []).concat(katMusic(k), gr).filter((v) => !off.has(v.id))));
-      return catalog;
+      return christmasOnly() ? catalog.filter(festiveAllowed) : catalog;
     }).finally(() => { catalogLoad = null; });
     return catalogLoad;
   }
@@ -238,12 +244,12 @@
         queue.i = 0; return null;
       }
       const v = queue.list[queue.order[queue.i]];
-      if (!bad.has(v.id)) { state.cur = STATIONS[v.l] ? v.l : state.cur; return v; }
+      if (allowedToday(v) && !bad.has(v.id)) { state.cur = STATIONS[v.l] ? v.l : state.cur; return v; }
     }
     queue = null; qEmit(); return null;
   }
   function playList(list, start, opts) {
-    const L = (list || []).filter((v) => v && v.id && shqipOK(v) && !bad.has(v.id));
+    const L = (list || []).filter((v) => v && v.id && allowedToday(v) && shqipOK(v) && !bad.has(v.id));
     if (!L.length) return;
     otaRestore = null;
     const at = start == null ? -1 : L.indexOf((list || [])[start]);
@@ -266,7 +272,7 @@
     if (!queue) return;
     userPaused = false; wantPlay = true;
     let t = 0; try { t = ready ? player.getCurrentTime() : 0; } catch (e) { /* */ }
-    if (t > 5 && state.video) { try { player.seekTo(0, true); } catch (e) { /* */ } return; }
+    if (t > 5 && state.video && allowedToday(state.video)) { try { player.seekTo(0, true); } catch (e) { /* */ } return; }
     const v = qStep(-1);
     if (v) { playVideo(v); qEmit(); }
   }
@@ -363,6 +369,24 @@
       if (q) { qEmit(); return q; }
       if (isolated) { wantPlay = false; userPaused = true; if (ready) { try { player.pauseVideo(); } catch (_) { /* */ } } return null; }
     }
+    if (christmasOnly()) {
+      const all = (catalog || []).filter(v => festiveAllowed(v) && !bad.has(v.id) && (state.mode === "mix" || v.l === state.mode));
+      if (!all.length) return null;
+      const hs = new Set(history);
+      let pool = all.filter(v => !hs.has(v.id));
+      // Repeat seasonal tracks rather than fall back to an unrelated hymn.
+      if (!pool.length) {
+        const reset = new Set(all.map(v => v.id));
+        for (let i = history.length - 1; i >= 0; i--) if (reset.has(history[i])) history.splice(i, 1);
+        pool = all;
+      }
+      const lang = pickLang(), preferred = pool.filter(v => v.l === lang);
+      if (preferred.length) pool = preferred;
+      const v = pool[rand(pool.length)];
+      history.push(v.id); while (history.length > Math.max(40, XMAS_IDS.size)) history.shift();
+      saveHist(); state.cur = STATIONS[v.l] ? v.l : state.cur;
+      return v;
+    }
     for (let k = 0; k < 4; k++) {
       const lang = pickLang();
       const pool = candidates(lang);
@@ -386,7 +410,13 @@
   }
 
   function playVideo(v) {
-    if (!v || !ready) return;
+    if (!ready) return;
+    if (christmasOnly() && !festiveAllowed(v)) {
+      state.video = null; playing = false;
+      try { player.pauseVideo(); } catch (_) {}
+      emit("Nuk ka himn të Krishtlindjes në këtë listë."); return;
+    }
+    if (!v) return;
     state.video = v;
     try { player.loadVideoById(v.id); } catch (e) { /* */ }
     if (suspended || userPaused) setTimeout(() => { try { player.pauseVideo(); } catch (e) { /* */ } }, 300);
@@ -412,10 +442,11 @@
     if (player) return;
     await loadCatalog();
     if (player) return;
-    const restored = otaRestore && state.video ? otaRestore : null;
-    const first = restored ? state.video : queue?.isolated && state.video ? state.video : nextVideo();
+    const restored = otaRestore && state.video && allowedToday(state.video) ? otaRestore : null;
+    const first = restored ? state.video : queue?.isolated && state.video && allowedToday(state.video) ? state.video : nextVideo();
     otaRestore = null;
     state.video = first;
+    if (christmasOnly() && !first) { emit("Nuk ka himn të Krishtlindjes në këtë listë."); return; }
     player = new YT.Player("ytPlayer", {
       width: "100%", height: "100%",
       videoId: first ? first.id : undefined,
@@ -425,7 +456,7 @@
           ready = true; if (e && e.target && e.target.playVideo) player = e.target;   // lojtari i vërtetë vjen nga ngjarja
           try {
             if (wantPlay && !suspended && !userPaused) {
-              if (state.mode === "gr" && state.video?.l !== "gr") {
+              if (!allowedToday(state.video) || (state.mode === "gr" && state.video?.l !== "gr")) {
                 const v = nextVideo();
                 if (v) playVideo(v);
               } else player.playVideo();
@@ -453,6 +484,7 @@
   // Roja: nëse muzika ndalet vetë (rrjet, sistemi), e rinis — por jo kur luan radioja.
   setInterval(() => {
     if (!wantPlay || userPaused || suspended || (state.mode === "gr" && !state.video && ready)) return;
+    if (christmasOnly() && !festiveAllowed(state.video) && ready) { playVideo(nextVideo()); return; }
     if (!ready) { loadApi(); return; }
     const S = window.YT && YT.PlayerState;
     if (S && ytState !== S.PLAYING && ytState !== S.BUFFERING) {
@@ -466,6 +498,7 @@
   }
 
   function contextLabel() {
+    if (christmasOnly()) return "Krishtlindja · Vetëm himne të festës";
     if (state.video?.l === "gr") return "Këngë gregoriane";
     if (state.mode === "gr" && !state.video) return STATIONS.gr.name;
     const L = liturgy();
@@ -511,7 +544,8 @@
     wantPlay = true; userPaused = false;
     if (!ready) { loadApi(); emit(); return; }
     try { player.unMute(); } catch (e) { /* */ }
-    if (ytState === -1 || ytState === 5 || !state.video) playVideo(state.video || nextVideo());
+    if (christmasOnly() && !festiveAllowed(state.video)) playVideo(nextVideo());
+    else if (ytState === -1 || ytState === 5 || !state.video) playVideo(state.video || nextVideo());
     else { try { player.playVideo(); } catch (_) { playVideo(state.video || nextVideo()); } }
   }
   function pause() { userPaused = true; if (ready) player.pauseVideo(); emit(); }
