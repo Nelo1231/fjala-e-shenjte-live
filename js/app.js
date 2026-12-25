@@ -18107,7 +18107,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   // emri i plotë i shenjtorit të parë të ditës, me shkurtimet të shkruara plotësisht
   const saintHead = (x) => fullForms(sunTitle(x).replace(/[.;]\s*$/, "").trim());
   // ---------- Shërbesat e ditës nga autori: PDF / Word / tekst për një datë (depoja live: data/sherbesat_autori/ + sherbesat/<data>/) ----------
-  // Faqja e Shërbesave hapet si gjithmonë; shërbesat e autorit dalin vetëm si butona të vegjël («Hap PDF» / «Hap tekstin»).
+  // Shërbesat e autorit me tekst dalin vetëm me butonin «Hap tekstin».
   // Formati: tools/SHERBESAT_AUTORI.md. Pasi hapet një herë, dita (JSON-i) dhe PDF-ja ruhen në telefon (Cache API) për pa internet.
   const SVA_DIR = "data/sherbesat_autori/", SVA_IDX = SVA_DIR + "index.json";
   // llojet, me radhën liturgjike; shërbesat e bashkuara (Mbrëmësorja me Liturgjinë…) janë NJË shërbesë, një buton
@@ -18283,10 +18283,11 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const j = await ghJson(SVA_IDX, (L) => L.filter((x) => x && x.date !== date).concat(n ? [{ date, n }] : []).sort((a, b) => String(a.date).localeCompare(String(b.date))), `Shërbesat: ${date} (${n})`);
     sva = j; auLs("fsa.sva", j);
   }
+  const svaHasText = (it) => [it.text, it.html].some((x) => typeof x === "string" && x.trim());
   const svaRowHtml = (date) => {
-    const L = svaItems(date), adm = authorOK();
-    if (!L.length && !adm) return "";
-    const b = (it) => `<a class="sva-b" href="#/sherbesa-autori/${date}/${it.id}/${it.pdf ? "pdf" : "tekst"}">${icon(it.pdf ? "book" : "scroll")}<span><b>${it.pdf ? "Hap PDF" : "Hap tekstin"}</b><small>${esc([svaMeta(it), it.title].join(" · "))}</small></span></a>`;
+    const L = svaItems(date), adm = authorOK(), T = L.filter(svaHasText);
+    if (!T.length && !adm) return "";
+    const b = (it) => `<a class="sva-b" href="#/sherbesa-autori/${date}/${it.id}/tekst">${icon("scroll")}<span><b>Hap tekstin</b><small>${esc([svaMeta(it), it.title].join(" · "))}</small></span></a>`;
     const ed = adm ? `<details class="sva-adm"><summary>${icon("plus")}<span>Shto shërbesë</span></summary>
         ${L.length ? `<ul class="sva-ls">${L.map((it) => `<li data-sva-id="${it.id}"><span>${esc(svaMeta(it))} · ${esc(it.title)}</span><button type="button" class="chip" data-sva-ed>Ndrysho</button><button type="button" class="chip" data-sva-del>Fshi</button></li>`).join("")}</ul>` : ""}
         <form class="vpp-form sva-form" autocomplete="off">
@@ -18295,13 +18296,13 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
           <label><span>Ora (sipas dëshirës)</span><input name="o" type="time"></label>
           <label><span>Shënim (sipas dëshirës)</span><input name="n" maxlength="200"></label>
           <label><span>Skedari: PDF ose Word (.docx)</span><input type="file" name="f" accept="application/pdf,.pdf,.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document"></label>
-          <label><span>Teksti (nga Word-i, ose i shkruar)</span><textarea name="x" rows="6"></textarea></label>
+          <label><span>Teksti për lexim (nga Word-i, ose i shkruar)</span><textarea name="x" rows="6"></textarea></label>
           <div class="sva-thumbs" hidden></div>
           <div class="sva-prev reader sun-body" hidden><div class="verses" lang="sq"></div></div>
           <progress max="100" value="0" hidden></progress><p class="vpp-msg" role="status"></p>
           <div class="sva-fbtn"><button class="btn primary" type="submit">${icon("plus")}<span>Publiko</span></button><button class="btn" type="reset">Anulo</button></div>
         </form></details>` : "";
-    return `<div class="sva" data-sva="${date}">${L.map(b).join("")}${ed}</div>`;
+    return `<div class="sva" data-sva="${date}">${T.map(b).join("")}${ed}</div>`;
   };
   // vendoset te faqja e Shërbesave të ditës, poshtë butonave të ditës (pa prekur shërbesën e Tipikosë)
   async function svaMount(date, tab) {
@@ -18444,7 +18445,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       } catch (err) { say(err && err.message === "notpdf" ? "Skedari nuk është PDF." : err && err.message === "net" ? "Nuk u ngarkua. Kontrollo internetin." : pgaErr(err)); bar.hidden = true; btn.disabled = false; }
     });
   }
-  // leximi: «Hap PDF» → libri (flipbook) me «Shkarko» lart; «Hap tekstin» → teksti me «Shkarko PDF» lart
+  // Leximi i shërbesës së autorit: vetëm teksti.
   async function viewSva(date, id, mode) {
     if (!/^\d{4}-\d\d-\d\d$/.test(date || "")) { navReplace("#/sherbesa-dites"); return; }
     const here = location.hash;
@@ -18456,19 +18457,17 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     if (!it) { mainPane.innerHTML = `<header class="page-head art-head"><a class="back-btn art-back" href="${back}" aria-label="Kthehu">${icon("back")}</a><h2>Shërbesa</h2></header><div class="empty">${icon("book")}<h3>Nuk u gjet</h3><p>${navigator.onLine ? "Provo sërish pas pak." : "Hapet herën e parë me internet."}</p></div>`; enter(mainPane); setMode("read"); return; }
     if (it.html) await svaDx().catch(() => null);
     if (location.hash !== here) return;
-    const pdf = mode !== "tekst" && it.pdf ? true : !it.text && !it.html && !!it.pdf, R = `#/sherbesa-autori/${date}/${it.id}/`;
-    mainPane.innerHTML = `<header class="page-head art-head vpp-head"><a class="back-btn art-back" href="${back}" aria-label="Kthehu">${icon("back")}</a><h2>${esc(it.title)}<small class="noli-sub">${esc(svaMeta(it))}</small></h2>
-        <button class="btn vpp-dl" type="button">${icon("download")}<span>${pdf || it.pdf ? "Shkarko" : "Shkarko PDF"}</span></button></header>
-      ${it.pdf && (it.text || it.html) ? `<div class="seg sva-seg"><a class="seg-a" href="${R}pdf" aria-checked="${pdf}">PDF</a><a class="seg-a" href="${R}tekst" aria-checked="${!pdf}">Teksti</a></div>` : ""}
-      ${!pdf && Array.isArray(it.parts) && it.parts.length > 1 ? `<nav class="sva-parts" aria-label="Pjesët">${it.parts.filter((x) => x && x.title && /^[a-z0-9-]{1,40}$/.test(x.anchor || "")).map((x) => `<button type="button" class="chip" data-sva-go="${x.anchor}">${esc(x.title)}</button>`).join("")}</nav>` : ""}
-      ${pdf ? `<div class="fb-host"></div>` : `<article class="reader sun-body sva-read"><div class="verses${it.html && svaSan(it.html) ? " sva-html" : ""}" lang="sq">${it.html && svaSan(it.html) ? svaImgHtml(svaSan(it.html)) : svaText(it.text)}</div></article>`}
+    // Shërbesat e ditës lexohen vetëm si tekst; skedarët PDF ruhen për arkivin e autorit.
+    if (!svaHasText(it)) { navReplace(back); return; }
+    if (mode !== "tekst") { navReplace(`#/sherbesa-autori/${date}/${it.id}/tekst`); return; }
+    mainPane.innerHTML = `<header class="page-head art-head vpp-head"><a class="back-btn art-back" href="${back}" aria-label="Kthehu">${icon("back")}</a><h2>${esc(it.title)}<small class="noli-sub">${esc(svaMeta(it))}</small></h2></header>
+      ${Array.isArray(it.parts) && it.parts.length > 1 ? `<nav class="sva-parts" aria-label="Pjesët">${it.parts.filter((x) => x && x.title && /^[a-z0-9-]{1,40}$/.test(x.anchor || "")).map((x) => `<button type="button" class="chip" data-sva-go="${x.anchor}">${esc(x.title)}</button>`).join("")}</nav>` : ""}
+      <article class="reader sun-body sva-read"><div class="verses${it.html && svaSan(it.html) ? " sva-html" : ""}" lang="sq">${it.html && svaSan(it.html) ? svaImgHtml(svaSan(it.html)) : svaText(it.text)}</div></article>
       ${it.note ? `<p class="art-src art-cite">${icon("candle")}<span>${esc(it.note)}</span></p>` : ""}`;
     mainPane.classList.add("art-open"); enter(mainPane); setMode("read"); mainPane.scrollTop = 0;
-    $(".vpp-dl", mainPane).addEventListener("click", (e) => { haptic(6); if (it.pdf) vpdfSave(svaPdfX(it), e.currentTarget); else svaTextPdf(it, date); });
     svaTone($(".sva-html", mainPane)); svaImgs($(".sva-html", mainPane));
     bookIn($(".sva-read", mainPane), "book");
     $(".sva-parts", mainPane)?.addEventListener("click", (e) => { const b = e.target.closest("[data-sva-go]"), el = b && ($(".sva-read", mainPane) || mainPane).querySelector(`[id="${b.dataset.svaGo}"], [id="sva-${b.dataset.svaGo}"]`); if (el) { haptic(6); mainPane.scrollTo({ top: el.offsetTop - 70, behavior: "smooth" }); } });
-    if (pdf) { const host = $(".fb-host", mainPane); await vpdfInto(host, svaPdfX(it), `sva-${date}-${it.id}`, () => location.hash === here && host.isConnected); }
   }
   // Tekstet liturgjike të miratuara janë të veçanta nga pamja e përgjithshme e Tipikosë.
   const DATED_SERVICE_TABS = new Set(["men", "mbr", "oret", "lit"]);
@@ -20256,10 +20255,6 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       link.removeAttribute("aria-busy");
     }
   });
-  // një buton i vetëm «Shkarko PDF»: hap fletën me mënyrat (e plotë / vetëm himnet) dhe PDF-në e shërbesës (js/a4.js)
-  function svcDlBtn(pdf) {
-    return `<button class="sd-pdf sd-dl" type="button" data-a4${pdf ? ` data-pdf="${escO(pdf)}"` : ""} aria-haspopup="dialog">${icon("download")} Shkarko PDF</button>`;
-  }
   function datedServiceCss() {
     if (document.getElementById("sd-css")) return;
     const l = document.createElement("link"); l.id = "sd-css"; l.rel = "stylesheet"; l.href = "css/sherbesa-ditore.css?v=6";
