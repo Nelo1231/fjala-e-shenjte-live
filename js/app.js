@@ -20172,7 +20172,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     return `<section class="sd-sheet${exact ? " sd-decorated" : ""}" data-au-role-variant="${activeHier?"hier":"normal"}" aria-label="${escO(doc.titulli)}">${startMark}
       <header class="sd-head"><h2 class="sd-title"${grAttr(doc.titulliEl)}>${escO(doc.titulli)}</h2>
       ${activeHier && hier.preview === true ? '<p class="sd-date">Rendi kryepriftëror · Provë</p>' : ""}<p class="sd-date"${grAttr(doc.dataEl)}>${escO(doc.data)}</p><p class="sd-feast"${grAttr(doc.kremtjaEl)}>${escO(doc.kremtja)}</p>
-      ${svcDlBtn(pdf)}${prOn && (hier || blocks.some((b) => b.pr)) ? prSeg(!!hier) : ""}${activeHier ? sdFamaPicker("service") : ""}</header>
+      ${prOn && (hier || blocks.some((b) => b.pr)) ? prSeg(!!hier) : ""}${activeHier ? sdFamaPicker("service") : ""}</header>
       ${exact ? `<div class="sd-reading">${datedServiceArt("majtas")}${html}${datedServiceArt("djathtas")}</div>` : html}${endMark}</section>`;
   }
   // Web ruan origjinalin. Për Android 4.1.2, kopja e faqosur pa ndryshime në pamje
@@ -20366,7 +20366,6 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
           const O = supported.includes("oret") ? [["oret", "Orët"]] : [];
           return daily ? [N, ...O, ...L, M, ["tip", "Tipikoja"]] : [M, N, ...L, ["tip", "Tipikoja"]]; })().map(([k, l]) => `<a class="seg-a" href="${R}${iso(sun)}/${k}" aria-checked="${tab === k}">${l}</a>`).join("")}</div>
       ${datedServiceVariants(datedSet, routeKey, tab)}
-      ${daily && !datedDoc ? `<div class="sd-dlrow">${svcDlBtn("")}</div>` : ""}
       <article class="reader sun-body"><div class="verses" lang="sq">${datedDoc ? datedServiceHtml(datedDoc, tab === "men", datedKz, datedSet.items, sun.getDay() === 0 ? tone : 0) : tab === "tip" ? body : tab === "lit" ? await liturgyHtml(sun, tipDay(sun)) : daily && tab === "mbr" ? await (async () => {
         const vkd = calDay(vD), vt = kalTone(vkd, vD), vT = okto.tones[vt - 1];
         return vD.getDay() === 0 ? composeSunday("mbr", vD, vt, vT, vkd) : composeDay("mbr", vD, vt, vT, vkd);
