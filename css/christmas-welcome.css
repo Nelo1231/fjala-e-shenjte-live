@@ -1,0 +1,12 @@
+/* Urimi hyrës i përkohshëm: kopertina mbetet e plotë, pa prerje. */
+#fsChristmasWelcome{position:fixed;inset:0;margin:auto;padding:0;width:min(94vw,480px);max-width:94vw;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);border:1px solid #d9b96e;border-radius:22px;background:#211511;color:#f7e9ca;box-shadow:0 20px 75px #000b;overflow:auto;overscroll-behavior:contain;z-index:2147483646;box-sizing:border-box;color-scheme:dark}
+#fsChristmasWelcome::backdrop{background:rgba(14,7,6,.86);backdrop-filter:blur(7px)}
+#fsChristmasWelcome .fs-xmas-content{display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 12px 14px;box-sizing:border-box}
+#fsChristmasWelcome .fs-xmas-art{display:block;width:auto;max-width:100%;height:auto;max-height:58vh;max-height:58dvh;object-fit:contain;border-radius:9px;flex-shrink:0;box-shadow:0 4px 20px #0006}
+#fsChristmasWelcome .fs-xmas-message{text-align:center;color:#f7e9ca;font-family:Georgia,"Times New Roman",serif;line-height:1.32;max-width:390px}
+#fsChristmasWelcome .fs-xmas-message h2{font-size:clamp(19px,5vw,25px);font-weight:700;color:#f5d688;line-height:1.15;margin:0 0 6px}
+#fsChristmasWelcome .fs-xmas-message p{font-size:clamp(14px,3.7vw,18px);margin:0}
+#fsChristmasWelcome .fs-xmas-continue{border:1px solid #e6c782;background:linear-gradient(135deg,#e5c780,#b48436);color:#24150c;border-radius:999px;min-height:44px;padding:8px 32px;font:700 16px system-ui;cursor:pointer}
+#fsChristmasWelcome .fs-xmas-close{position:absolute;top:7px;right:7px;border:1px solid #ead4a1;background:#231911dd;color:#fff4dc;border-radius:50%;width:38px;height:38px;display:grid;place-items:center;font:26px/1 system-ui;cursor:pointer}
+#fsChristmasWelcome button:focus-visible{outline:2px solid #fff1c5;outline-offset:2px}
+@media(max-height:570px){#fsChristmasWelcome .fs-xmas-art{max-height:47vh;max-height:47dvh}#fsChristmasWelcome .fs-xmas-content{gap:7px;padding:8px}}
