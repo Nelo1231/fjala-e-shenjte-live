@@ -956,7 +956,10 @@
       const pending = (result === "ok" || result === "partial") && OTD.pendingCode();
       if (pending && OTD.codeWaiting() === "android" && OTD.applyCode()) return "applying";   // rifreskim i padukshëm, pa mbyllur aplikacionin
       toast(note + (pending ? (android && android.otaApplyNow ? " Kodi i ri vihet në punë në çastin e parë të qetë." : " Kodi i ri vihet në punë kur rihapet aplikacioni.") : ""));
-      if (redraw && !document.hidden && location.hash === routeAtClick && !activeEdit()) { newsDoc = null; LJ.pull = Date.now(); await route(); }
+      if (redraw && !document.hidden && location.hash === routeAtClick && !activeEdit()) {
+        newsDoc = null; LJ.pull = Date.now(); await route();
+        if (location.hash === routeAtClick && app.dataset.view === "feed") await KrNews.refresh();
+      }
       return result;
     } finally {
       button.disabled = false;
@@ -9437,7 +9440,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const FLT = [["all", "Të gjitha"], ["al", "Shqipëri"], ["bota", "Bota orthodhokse"], ["video", "Video"]];
     // TikTok përdor lojtësin zyrtar; vetëm videot e kontrolluara hyjnë në listën publike.
     const TT_ORIGIN = "https://www.tiktok.com";
-    const ttReview = () => new URLSearchParams(location.search).get("reels-prove") === "1" || authorOK();
+    const ttReview = () => false; // Covenant hiqet përkohësisht nga gjithë rrjedha (25.12.2026).
     const ytImg = (id) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
     const keyMemo = new Map();
     const keyOf = (t) => { const s = String(t || ""); let v = keyMemo.get(s); if (v === undefined) { v = s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().slice(0, 48); if (keyMemo.size > 30000) keyMemo.clear(); keyMemo.set(s, v); } return v; };
@@ -10294,7 +10297,19 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     for (const t of ["pointerdown", "touchstart", "wheel", "keydown", "scroll"]) addEventListener(t, () => { inAt = Date.now(); }, { passive: true, capture: true });
     const warmCalm = () => { if (built) return; if (document.hidden || Date.now() - inAt < 3000) { setTimeout(warmCalm, 2000); return; } (window.requestIdleCallback ? requestIdleCallback(warm, { timeout: 4000 }) : warm()); };
     setTimeout(warmCalm, 8000);
-    return { arrive, set, leave: () => { if (el) unmount(); AudioDuck.release("krvid"); AudioDuck.release("krnews"); immSet(false); }, get mode() { return mode; } };
+    // Rifreskim i kërkuar nga gishti në krye të rrjedhës, jo vetëm ndërrim skede.
+    async function refresh() {
+      stale = true;
+      if (mode === "theniet") return;  // Feed-i i citimeve mban vendin; lista e lajmeve freskohet në hapjen e saj.
+      const want = mode, href = location.hash;
+      await build();
+      clearTimeout(staleT);
+      await liveTake();
+      if (!stale && !document.hidden && location.hash === href && app.dataset.view === "feed" && mode === want && el && !el.hidden && el.scrollTop <= 2 && !touching) {
+        RadioKreuBadge.read(mode); tabs(); draw();
+      }
+    }
+    return { arrive, set, refresh, leave: () => { if (el) unmount(); AudioDuck.release("krvid"); AudioDuck.release("krnews"); immSet(false); }, get mode() { return mode; } };
   })();
 
   // =====================================================================
@@ -12838,16 +12853,20 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     let y0 = 0, x0 = 0, dy = 0, on = false, pane = null;
     const reset = () => { on = false; dy = 0; ind.classList.remove("ready", "spin"); ind.style.transform = ""; ind.style.opacity = ""; };
     addEventListener("touchstart", (e) => {
-      if (e.touches.length !== 1 || ind.classList.contains("spin")) return;
+      if (ind.classList.contains("spin")) return;
+      if (e.touches.length !== 1) { if (on) reset(); return; }
       const t = e.target;
-      if (!t.closest || t.closest("input, textarea, select, iframe, canvas, video, .sheet, .vp-sheet, .gzfs, .mzd, .icv, .no-ptr, [contenteditable]")) return;
-      pane = t.closest(".pane"); if (!pane || pane.scrollTop > 2) return;
+      if (!t.closest || t.closest("input, textarea, select, iframe, canvas, video, dialog, .sheet, .ax-sheet, .vp-sheet, .gzfs, .mzd, .icv, .nr-seek, .no-ptr, [contenteditable]")) return;
+      // Kreu përdor rrjedhën e vet, jo panelet e leximit. Kap vetëm rrjedhën e dukshme, në krye.
+      pane = t.closest(".pane, #feed, #nfeed"); if (!pane || pane.hidden || pane.scrollTop > 2) return;
       y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; on = true;
     }, { passive: true });
     addEventListener("touchmove", (e) => {
       if (!on) return;
-      const t = e.touches[0]; dy = t.clientY - y0;
-      if (dy < 0 || pane.scrollTop > 2 || Math.abs(t.clientX - x0) > Math.abs(dy)) { reset(); return; }
+      if (e.touches.length !== 1 || !pane || !pane.isConnected || pane.hidden) { reset(); return; }
+      const t = e.touches[0], dx = Math.abs(t.clientX - x0); dy = t.clientY - y0;
+      if (dy < -6 || pane.scrollTop > 2 || (dx > 14 && dx > Math.abs(dy) * 1.45)) { reset(); return; }
+      if (dy <= 0 || dx > dy) { dy = 0; return; }
       const d = Math.min(dy * 0.5, 70);
       ind.style.transform = `translate(-50%, ${d - 50}px) rotate(${Math.round(dy * 2.5)}deg)`;
       ind.style.opacity = String(Math.min(1, dy / 80));
