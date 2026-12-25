@@ -9473,7 +9473,9 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const XMAS_VIDEO_PIN_UNTIL = Date.parse("2026-12-26T00:57:40.574Z");
     const XMAS_VIDEO_IDS = new Map([["wEMUtwe7NB8", 100], ["6IYTn21VWvc", 80]]);
     function xmasVideoRank(x, now) {
-      if (now >= XMAS_VIDEO_PIN_UNTIL || !x.yt || x.short || x.reel) return 0;
+      if (now >= XMAS_VIDEO_PIN_UNTIL || x.short || x.reel) return 0;
+      if (x.video === "direct" && x.event_id === "20261225-korce-anastasi-mesazhi-krishtlindjes") return 90;
+      if (!x.yt) return 0;
       const exact = XMAS_VIDEO_IDS.get(x.yt);
       if (exact) return exact;
       // Mesazhe të tjera nga kanalet zyrtare kur sinkronizohen; jo kolendra apo urime për veprimtari të veçanta.
@@ -9536,9 +9538,12 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       };
       // lajmet që autori publikon nga Paneli i Adminit (js/admin.js): të parat te Lajmet e Kreut, hapen te #/lajmi/…
       try {
-        (window.FSAdmin && FSAdmin.news ? FSAdmin.news() : []).filter((a) => !(FSAdmin.hidden && FSAdmin.hidden("#/lajmi/" + a.id))).forEach((a) => put({ t: "adm", srcUrl: a.urlBurimi || "", title: a.titulli, ex: String(a.teksti || "").replace(/\s+/g, " ").trim(), img: a.foto || "",
+        (window.FSAdmin && FSAdmin.news ? FSAdmin.news() : []).filter((a) => !(FSAdmin.hidden && FSAdmin.hidden("#/lajmi/" + a.id))).forEach((a) => {
+          const parts=FSAdmin.newsVideoParts?.(a);
+          if(parts)put({t:"direct",video:"direct",direct:parts,event_id:a.event_id,title:a.titulli,img:a.foto||"",date:a.nga||a.data,link:a.url,src:a.burimi||"Fjala e Shenjtë",al:true,open:()=>{location.hash="#/lajmi/"+encodeURIComponent(a.id);}});
+          put({ t: "adm", srcUrl: a.urlBurimi || "", title: a.titulli, ex: String(a.teksti || "").replace(/\s+/g, " ").trim(), img: a.foto || "",
           date: a.nga || (a.at && String(a.at).slice(0, 10) === a.data ? a.at : a.data ? a.data + "T12:00:00" : a.at || ""), link: a.url, text: a.teksti, event_id: a.event_id, al: true, src: "Fjala e Shenjtë", pin: a.pin || "",
-          open: () => { location.hash = "#/lajmi/" + encodeURIComponent(a.id); } }));
+          open: () => { location.hash = "#/lajmi/" + encodeURIComponent(a.id); } }); });
       } catch (e) { console.warn("[admin]", e); }
       // Njoftimet e autorit dhe programi ruajnë vendin e tyre; botimet e jashtme mbeten te burimet.
       try {
@@ -9634,6 +9639,13 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         const ta = ka[1], tb = kb[1];
         return ta === tb ? 0 : ta < tb ? 1 : -1;
       });
+      // Keep a single copy of the supplied 2026 Christmas address even if a later source imports it.
+      if(out.some(x=>x.video==="direct" && x.event_id==="20261225-korce-anastasi-mesazhi-krishtlindjes")){
+        for(let i=out.length-1;i>=0;i--){
+          const x=out[i],t=String(x.title||"").normalize("NFC"),d=mediaTime(x);
+          if(x.video&&x.video!=="direct"&&d>=Date.parse("2026-12-24T00:00:00+01:00")&&d<Date.parse("2026-12-27T00:00:00+01:00")&&/krishtlindj/i.test(t)&&/mesazh|urim|predikim/i.test(t)&&(/anastas/i.test(t)||(/mitropolit/i.test(t)&&/korç/i.test(t)))&&!/kolendr|fëmij|nxënës|koncert/i.test(t))out.splice(i,1);
+        }
+      }
       // Dy radhë të ndara, të dyja kronologjike nga publikimi më i ri.
       { const ns = out.filter((x) => !x.video), all = ns.concat(vidOrder(out.filter((x) => x.video && !isReel(x))), vidOrder(out.filter((x) => isReel(x))));
         out.length = 0; for (const x of all) out.push(x); }
@@ -9800,6 +9812,24 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       const x = reel && list[+reel.dataset.i]; if (!x || !x.video) return;
       if (x.ext) { if (sound && !pre && reel._tap) { reel._tap = 0; const u = fbVid(x.n); if (android && android.openExternal) android.openExternal(u); else window.open(u, "_blank", "noopener"); } return; }   // Facebook s'e lejon brenda: fotoja, dhe prekja e hap atje
       if (x.video === "tt") { if (!pre) ttMount(reel,x); return; }
+      if (x.video === "direct") {
+        if(pre)return;
+        const v0=$(".nr-vid video",reel);
+        const audible=sound||!!android||sndOk||!!navigator.userActivation?.hasBeenActive;
+        if(v0){
+          if(audible)v0.muted=false;
+          if(v0.src&&sound)v0.play().catch(()=>{});
+          return;
+        }
+        const wrap=document.createElement("div");wrap.className="nr-vid direct-reel started";
+        wrap.style.cssText="background:#000;pointer-events:auto;overflow:hidden";
+        wrap.innerHTML='<video controls playsinline preload="none" style="position:absolute;left:0;top:0;width:calc(100% - 56px);height:100%;object-fit:contain;background:#000"></video><span role="status" style="position:absolute;left:12px;right:64px;top:10%;text-align:center;color:white;pointer-events:none"></span>';
+        const v=wrap.querySelector("video"),st=wrap.querySelector("span");
+        v.poster=x.img||"";v.muted=!audible;reel.prepend(wrap);reel.classList.add("playing","vert");
+        v.addEventListener("ended",()=>{if(autoOn)autoNext();});
+        FSAdmin.attachNewsVideo(v,x.direct,()=>!!el&&!el.hidden&&el.children[active]===reel,st).catch(()=>{if(wrap.isConnected){wrap.remove();reel.classList.remove("playing");}});
+        return;
+      }
       const isFb = x.video === "fb", far = isFb ? x.ar || (isReel(x) ? .5625 : 1.7778) : 0, fw = isFb ? Math.round(Math.min(el.clientWidth, 1280, el.clientHeight * far)) : 0;
       if (isFb) { if (!reel._tap) return; reel._tap = 0; reel.classList.add("fb", "fb-wait", far < 1 ? "vert" : "horiz"); reel.style.setProperty("--fw", fw + "px"); reel.style.setProperty("--fh", Math.round(fw / far) + "px"); }   // Facebook: fotoja derisa ta prekësh, pastaj lojtësi me përmasat e veta
       if (x.yt && ytBad.has(x.yt)) { drop(reel); return; }
@@ -9869,8 +9899,18 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       if(!document.hidden||!el||active<0)return;
       const fr=$(".tt-reel iframe",el.children[active]);
       if(fr)ttSend(fr,"pause");
+      const direct=$(".direct-reel video",el.children[active]);if(direct)direct.pause();
     });
     function ytCmd(v, func, args) {
+      const direct=$("video",v);
+      if(direct){
+        if(func==="pauseVideo")direct.pause();
+        else if(func==="playVideo"&&direct.src)direct.play().catch(()=>{});
+        else if(func==="mute")direct.muted=true;
+        else if(func==="unMute")direct.muted=false;
+        else if(func==="seekTo"&&Number.isFinite(args?.[0]))direct.currentTime=args[0];
+        return;
+      }
       const f = $("iframe", v);
       if(v.classList.contains("tt-reel")) { if(!f)return; const cmds={pauseVideo:"pause",playVideo:"play",seekTo:"seekTo",mute:"mute",unMute:"unMute"}; if(cmds[func])ttSend(f,cmds[func],args?.[0]); return; }
       try { f && f.contentWindow.postMessage(JSON.stringify({ event: "command", func, args: args || [] }), "*"); } catch (e) { /* */ }
@@ -9905,7 +9945,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       else full(reel);
     }
     // reels / shorts: video vertikale → hapet drejt në ekran të plotë portret
-    const vertNow = (x) => isReel(x) || !!x.short || (x.video === "fb" && /\/reels?\//i.test(fbVid(x.n) || "")) || /#shorts|\bshorts\b/i.test(x.title || "");
+    const vertNow = (x) => x.video === "direct" || isReel(x) || !!x.short || (x.video === "fb" && /\/reels?\//i.test(fbVid(x.n) || "")) || /#shorts|\bshorts\b/i.test(x.title || "");
     const vertical = (x) => (vertNow(x) ? Promise.resolve(true) : x.yt ? ytVertical(x.yt, x.title) : Promise.resolve(false));
     async function full(reel) {
       sndOk = true; mount(reel, true);
@@ -9930,7 +9970,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     function autoArm(i) {
       clearTimeout(autoT); if (!autoOn || !el) return;
       const r = el.children[i], x = r && list[+r.dataset.i]; if (!x) return;
-      if (x.video !== "tt" && (!x.video || !x.yt)) autoT = setTimeout(() => { if (active === i) autoNext(); }, x.video ? 90000 : 9000);
+      if (x.video !== "tt" && x.video !== "direct" && (!x.video || !x.yt)) autoT = setTimeout(() => { if (active === i) autoNext(); }, x.video ? 90000 : 9000);
     }
     addEventListener("message", (e) => {
       if (!el || active < 0) return;

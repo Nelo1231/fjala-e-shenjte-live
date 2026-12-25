@@ -383,10 +383,64 @@
     const previews = photos.slice(0, 3);
     return `<section class="adm-album" aria-label="Albumi i fotografive"><button class="adm-album-btn" type="button" data-adm-album="${esc(JSON.stringify(photos))}" aria-label="Hap albumin, ${photos.length} fotografi"><span class="adm-album-visual" aria-hidden="true">${previews.map((u,i)=>`<img src="${esc(u)}" alt="" loading="lazy" decoding="async" style="--n:${i}">`).join("")}</span><span class="adm-album-meta"><span class="adm-album-count">${icon("image")} ${photos.length} fotografi</span><span class="adm-album-title">Albumi i fotografive</span><span class="adm-album-open">${icon("next")} Shiko të gjitha</span></span></button></section>`;
   }
+  function newsVideoParts(a) {
+    const p = a && a.videoParts;
+    return Array.isArray(p) && p.length === 2 && p.every((x,i) => typeof x === "string" && /^media\/lajme\/[a-z0-9-]+\.mp4\.part[01]$/.test(x) && x.endsWith(String(i))) && p[0].slice(0,-1) === p[1].slice(0,-1) ? p : null;
+  }
+  // Original MP4, stored as two lossless byte ranges solely for the publication limit.
+  async function attachNewsVideo(video, parts, play, status) {
+    if (!video || !newsVideoParts({videoParts:parts})) throw new Error("video");
+    if (video.dataset.loading || video.src) return;
+    video.dataset.loading = "1";
+    const abort = new AbortController(); let objectUrl = "";
+    const observer = new MutationObserver(() => {
+      if (video.isConnected) return;
+      abort.abort(); if (objectUrl) URL.revokeObjectURL(objectUrl); observer.disconnect();
+    });
+    observer.observe(document.body,{childList:true,subtree:true});
+    try {
+      if (status) status.textContent = "Po ngarkohet videoja HD…";
+      const roots = ["https://fjala.pages.dev/", LIVE];
+      let buf;
+      for (const root of roots) {
+        try {
+          buf = await Promise.all(parts.map(async p => {
+            const r = await fetch(root+p,{signal:abort.signal});
+            if(!r.ok) throw new Error("video "+r.status);
+            return r.arrayBuffer();
+          })); break;
+        } catch(e) { if(abort.signal.aborted) throw e; }
+      }
+      if(!buf || !video.isConnected) throw new Error("video");
+      objectUrl=URL.createObjectURL(new Blob(buf,{type:"video/mp4"}));
+      video.src=objectUrl; video.load();
+      if(status) status.textContent="";
+      if((typeof play === "function" ? play() : play) && video.isConnected && !document.hidden) {
+        try { await video.play(); } catch (_) { /* native controls permit manual playback */ }
+      }
+    } catch(e) {
+      if(!abort.signal.aborted && status) status.textContent="Videoja nuk u ngarkua. Prek sërish për ta provuar.";
+      observer.disconnect(); if(objectUrl) URL.revokeObjectURL(objectUrl);
+      throw e;
+    } finally { delete video.dataset.loading; }
+  }
+  function newsVideoHtml(a) {
+    const parts=newsVideoParts(a); if(!parts)return "";
+    return `<section class="adm-news-video" style="margin:16px auto;max-width:620px" aria-label="Videoja e mesazhit"><button type="button" class="btn" data-adm-video="${esc(JSON.stringify(parts))}" style="width:100%"><span>▶ Shiko mesazhin e plotë në HD</span></button><video controls playsinline preload="none" hidden style="width:100%;max-height:68vh;object-fit:contain;background:#000;border-radius:12px"></video><p data-adm-video-status role="status" style="text-align:center"></p></section>`;
+  }
+  function wireNewsVideo(root) {
+    root.querySelectorAll("[data-adm-video]").forEach(b=>b.onclick=async()=>{
+      const section=b.closest(".adm-news-video"), video=section.querySelector("video"), status=section.querySelector("[data-adm-video-status]");
+      video.hidden=false; b.disabled=true;
+      try { await attachNewsVideo(video,JSON.parse(b.dataset.admVideo),true,status); b.hidden=true; }
+      catch(e){video.hidden=true;} finally{b.disabled=false;}
+    });
+  }
   function artHtml(a, extra) {
     const img = a.foto ? imgUrl(a.foto) : "", b = artBody(a.teksti, a.id === "red-20261215-simpoziumi-elefteri-vlore", a.id === "red-20261225-fjala-kur-perjetesia-hyri-ne-kohe"), srcT = b.src || String(a.burimi || "").trim(), url = /^https?:\/\//i.test(a.urlBurimi || "") ? a.urlBurimi : "";
     return `<article class="article adm-art">${img ? `<div class="art-hero" style="background-image:url('${esc(img)}')"></div>` : ""}
       <p class="news-date">${esc(fmtDate(a.nga || a.data || a.at))}</p><h1 class="art-title">${esc(a.titulli || "")}</h1>
+      ${newsVideoHtml(a)}
       <div class="art-body" lang="sq">${b.html}</div>
       ${albumHtml(a)}
       ${srcT ? `<p class="art-src art-cite">${icon("globe")}<span>Burimi: ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(srcT)}</a>` : esc(srcT)}</span></p>` : ""}${extra || ""}</article>`;
@@ -454,7 +508,7 @@
       if (navigator.onLine) sync(true).then(() => { if ((cur().lajme || []).some((x) => x.id === id)) h.route(); });
     } else {
       lp.innerHTML = back + artHtml(a, h.authorOK() ? `<a class="btn adm-art-ed" href="#/autori-admin/lajme/${encodeURIComponent(a.id)}">${icon("pen")}<span>Ndrysho</span></a>` : "");
-      wireZoom(lp);
+      wireZoom(lp); wireNewsVideo(lp);
       const sh = lp.querySelector("[data-adm-share]");
       if (sh) sh.onclick = () => {
         haptic(6);
@@ -1430,7 +1484,7 @@
     (pub.ikona?.add || []).filter(a => a && due(a._nga)).forEach(a => add({title:a.shenjtori || a.title || "Ikonë",author:a.author,source:safe(a.source),license:a.license || "",licenseUrl:safe(a.licenseUrl)}));
     return out;
   }
-  window.FSAdmin = Object.freeze({ credits, apply, after, has, view, sync, publish, icons, iconOrder, saintIcon, saintIconRecord, synaxSaintId, img: imgUrl, news: feedNews,
+  window.FSAdmin = Object.freeze({ credits, apply, after, has, view, sync, publish, icons, iconOrder, saintIcon, saintIconRecord, synaxSaintId, img: imgUrl, news: feedNews, newsVideoParts, attachNewsVideo,
     // kartat që autori i ka fshehur (p.sh. «#/lajmi/<id>»): Gazeta i lë jashtë njësoj
     hidden: (r) => !!(((String(r || "").startsWith("#/lajmi/") ? pub : cur()).karta || {})[r] || {}).hid, get pending() { return ops.length; } });
 })();
