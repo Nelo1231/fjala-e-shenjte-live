@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T17:02:14.840Z",
+ "updated": "2026-12-25T17:11:26.005Z",
  "items": [
   {
    "id": "mxywx28as7s",
@@ -523,38 +523,6 @@
    "x": {
     "sq": "Le të vëmë re. Urtësi. Le të vëmë re.",
     "el": "Πρόσχωμεν. Σοφία. Πρόσχωμεν.",
-    "role": "Dhjaku",
-    "repeat": 1,
-    "position": "after"
-   }
-  },
-  {
-   "id": "my1oybvnloky",
-   "r": "sherbesa-dites/2026-12-24/oret",
-   "k": "dlg:normal:t:b3f8bf90",
-   "n": 0,
-   "op": "shtodialog",
-   "at": "2026-12-24T15:12:48.440Z",
-   "s": "Urtësi.",
-   "x": {
-    "sq": "Urtësi.",
-    "el": "Σοφία.",
-    "role": "Dhjaku",
-    "repeat": 1,
-    "position": "after"
-   }
-  },
-  {
-   "id": "my1oyvg4vlm7",
-   "r": "sherbesa-dites/2026-12-24/oret",
-   "k": "dlg:normal:t:f23e4c4d",
-   "n": 0,
-   "op": "shtodialog",
-   "at": "2026-12-24T15:12:48.440Z",
-   "s": "Le të vëmë re.",
-   "x": {
-    "sq": "Le të vëmë re.",
-    "el": "Πρόσχωμεν.",
     "role": "Dhjaku",
     "repeat": 1,
     "position": "after"
@@ -1276,70 +1244,6 @@
     "role": "Psalti",
     "repeat": 1,
     "position": "before"
-   }
-  },
-  {
-   "id": "hrs24-prok-60233b37",
-   "r": "sherbesa-dites/2026-12-24/oret",
-   "k": "dlg:normal:t:60233b37",
-   "n": 0,
-   "op": "shtodialog",
-   "at": "2026-12-24T15:17:58.803Z",
-   "s": "Urtësi.",
-   "x": {
-    "sq": "Urtësi.",
-    "el": "Σοφία.",
-    "role": "Dhjaku",
-    "repeat": 1,
-    "position": "after"
-   }
-  },
-  {
-   "id": "hrs24-prok-ac0b2ef4",
-   "r": "sherbesa-dites/2026-12-24/oret",
-   "k": "dlg:normal:t:ac0b2ef4",
-   "n": 0,
-   "op": "shtodialog",
-   "at": "2026-12-24T15:17:58.803Z",
-   "s": "Le të vëmë re.",
-   "x": {
-    "sq": "Le të vëmë re.",
-    "el": "Πρόσχωμεν.",
-    "role": "Dhjaku",
-    "repeat": 1,
-    "position": "after"
-   }
-  },
-  {
-   "id": "hrs24-prok-ce148407",
-   "r": "sherbesa-dites/2026-12-24/oret",
-   "k": "dlg:normal:t:ce148407",
-   "n": 0,
-   "op": "shtodialog",
-   "at": "2026-12-24T15:17:58.803Z",
-   "s": "Urtësi.",
-   "x": {
-    "sq": "Urtësi.",
-    "el": "Σοφία.",
-    "role": "Dhjaku",
-    "repeat": 1,
-    "position": "after"
-   }
-  },
-  {
-   "id": "hrs24-prok-0e778a08",
-   "r": "sherbesa-dites/2026-12-24/oret",
-   "k": "dlg:normal:t:0e778a08",
-   "n": 0,
-   "op": "shtodialog",
-   "at": "2026-12-24T15:17:58.803Z",
-   "s": "Le të vëmë re.",
-   "x": {
-    "sq": "Le të vëmë re.",
-    "el": "Πρόσχωμεν.",
-    "role": "Dhjaku",
-    "repeat": 1,
-    "position": "after"
    }
   },
   {
