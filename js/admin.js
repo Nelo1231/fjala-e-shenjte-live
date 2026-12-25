@@ -10,7 +10,7 @@
    provon sërish; pa rrjet, drafti mbetet dhe dërgohet vetë kur kthehet rrjeti. Asgjë nuk humbet.
    Çelësi i GitHub-it (fsa.ghtoken) e vendos vetëm autori në telefonin e vet («Lidhja me GitHub»); kodi nuk e ruan
    askund tjetër, nuk hyn në kopjen rezervë (vetëm «fs.*») dhe nuk shkruhet kurrë në log.
-   Fotot: ngjeshen në telefon (≤1600 px, JPEG .85) dhe ngarkohen te data/admin/img/ (fotot e vjetra te img/admin/ lexohen njësoj).
+   Fotot ngarkohen te data/admin/img/; për ikonat ruhet formati origjinal kur lejon memoria, ose një kopje me rezolucion të lartë.
    ===================================================================== */
 (() => {
   "use strict";
@@ -157,7 +157,7 @@
   }
   const namesOf = (op) => (op.n ? [op.n] : op.o === "restore" ? Object.keys(DS) : /^ik/.test(op.o) ? ["ikonat"] : op.o === "dyqani" ? ["dyqani"] : []);
 
-  /* ---------- Fotot: ngjeshen në telefon (≤1600 px, JPEG .85); ruhen në telefon derisa të publikohen ---------- */
+  /* ---------- Fotot: ikonat HD; fotot e tjera ≤1600 px; draftet ruhen në telefon deri në botim ---------- */
   const imgNow = {};   // fotot e sapo ngarkuara shihen menjëherë, para se GitHub Pages t'i shpërndajë
   const ownImg = (u) => typeof u === "string" && (u.startsWith(LIVE + IMG_DIR) || u.startsWith(LIVE + IMG_OLD));
   const imgUrl = (u) => {
@@ -165,9 +165,9 @@
     const path = u.slice(LIVE.length);
     if (imgNow[path]) return imgNow[path];
     const b = ls(K_IMG + path);
-    return b ? `data:image/${/\.webp$/.test(path) ? "webp" : "jpeg"};base64,` + b : u;
+    return b ? `data:image/${/\.webp$/i.test(path) ? "webp" : /\.png$/i.test(path) ? "png" : "jpeg"};base64,` + b : u;
   };
-  async function shrink(file, max) {
+  async function shrink(file, max, hd = false) {
     const url = URL.createObjectURL(file), im = new Image(); im.src = url;
     try { await im.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
     const sc = Math.min(1, (max || 1600) / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement("canvas");
@@ -175,20 +175,31 @@
     const cx = cv.getContext("2d");
     cx.fillStyle = "#fff"; cx.fillRect(0, 0, cv.width, cv.height);   // PNG me tejdukshmëri: sfond i bardhë, jo i zi
     cx.drawImage(im, 0, 0, cv.width, cv.height);
-    let q = 0.85, blob = null;
-    do { blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", q)); q -= 0.1; } while (blob && blob.size > 700e3 && q > 0.5);
+    let q = hd ? 0.94 : 0.85, blob = null;
+    const budget = hd ? 1200e3 : 700e3;
+    do { blob = await new Promise((r) => cv.toBlob(r, "image/jpeg", q)); q -= hd ? 0.06 : 0.1; } while (blob && blob.size > budget && q > (hd ? 0.65 : 0.5));
+    if (hd && blob && blob.size > budget && max > 2200) return shrink(file, 2200, true);
     return blob;
   }
   const b64Blob = (blob) => new Promise((res, rej) => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(",")[1]); fr.onerror = rej; fr.readAsDataURL(blob); });
-  async function takePhoto(file) {
-    const blob = await shrink(file);
-    if (!blob) throw new Error("foto");
-    const path = `${IMG_DIR}${todayIso().slice(0, 7)}/${uid()}.jpg`, b = await b64Blob(blob);
-    ls(K_IMG + path, b);
-    if (!ls(K_IMG + path)) throw new Error("memoria");   // memoria e telefonit plot: fotoja s'u ruajt
-    const pend = ls("fsa.adm.imgs") || []; pend.push(path); ls("fsa.adm.imgs", pend);
-    imgNow[path] = URL.createObjectURL(blob);
-    return LIVE + path;
+  async function takePhoto(file, hd = false) {
+    const originalOk = hd && /^(image\/(?:jpeg|png|webp))$/i.test(file.type) && file.size > 0 && file.size <= 1200e3;
+    let blob = originalOk ? file : await shrink(file, hd ? 3200 : 1600, hd);
+    const save = async () => {
+      if (!blob || !blob.size) throw new Error("foto");
+      const ext = /png/i.test(blob.type) ? "png" : /webp/i.test(blob.type) ? "webp" : "jpg";
+      const path = `${IMG_DIR}${todayIso().slice(0, 7)}/${uid()}.${ext}`, b = await b64Blob(blob);
+      ls(K_IMG + path, b);
+      if (!ls(K_IMG + path)) return "";
+      const pend = ls("fsa.adm.imgs") || []; pend.push(path); ls("fsa.adm.imgs", pend);
+      if (!(ls("fsa.adm.imgs") || []).includes(path)) { ls(K_IMG + path, null); return ""; }
+      imgNow[path] = URL.createObjectURL(blob);
+      return LIVE + path;
+    };
+    let url = await save();
+    if (!url && hd) { blob = await shrink(file, 1600, false); url = await save(); if (url) toast("Memoria e draftit është e kufizuar; kjo ikonë u ruajt në 1600 px."); }
+    if (!url) throw new Error("memoria");
+    return url;
   }
   // fotot e autorit që nuk i përdor më askush: fshihen nga GitHub në publikimin e radhës
   const imgsIn = (doc) => { const s = JSON.stringify(doc || {}), out = new Set(), rx = /https:\/\/nelo1231\.github\.io\/fjala-e-shenjte-live\/((?:data\/admin\/img|img\/admin)\/[^"\\]+)/g; let m; while ((m = rx.exec(s))) out.add(m[1]); return out; };
@@ -1269,7 +1280,7 @@
           try {
             if (fs.length > 1) btn.querySelector("span").textContent = `Po ngjiten ${i + 1}/${fs.length}…`;
             const ti = own[i] || t;
-            const file = await takePhoto(f), v = { id: "ik" + uid(), file, dita: day, shenjtori: ti, publicByAuthor: true };
+            const file = await takePhoto(f, true), v = { id: "ik" + uid(), file, dita: day, shenjtori: ti, publicByAuthor: true };
             if (ng) v._nga = new Date(ng).toISOString();
             pushOp({ o: "ikShto", v, s: `Shto ikonën: ${short(ti, 40)} (${fmtDate(day)})${v._nga ? " · del më " + fmtWhen(v._nga) : ""}` });
             if (day === dita) { L.splice(n, 0, { file: imgUrl(file), adm: v.id, dita: day, shenjtori: ti }); }

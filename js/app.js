@@ -7496,11 +7496,29 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   // ---- Shkarkimi i ikonës së ditës (pa Ndaj: ikonat s'kanë kurrë buton shpërndarjeje) ----
   // Të gjithë shohin një buton shkarkimi; paguhet me një «ikonë» nga inventari (ose monedha, js/coins.js). Autori ka butonin e vet, falas.
   const ikN = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, " ").trim();
+  // Miniaturat Wikimedia përdoren në ekran për shpejtësi; në shkarkim merret skedari origjinal.
+  // Pa prerje, zmadhim apo ripërkodim: ruajmë bajtet e burimit.
+  function ikOriginalUrl(file) {
+    const m = String(file || "").match(/^https:\/\/(?:upload|thumb)\.wikimedia\.org\/wikipedia\/commons\/thumb\/([0-9a-f]\/[0-9a-f]{2}\/[^/?#]+)\/[^/?#]+(?:[?#].*)?$/i);
+    return m ? "https://upload.wikimedia.org/wikipedia/commons/" + m[1] : "";
+  }
+  async function ikDownloadBlob(file) {
+    const original = ikOriginalUrl(file);
+    if (original && navigator.onLine !== false) {
+      try {
+        const b = await icFetch(original, 60000, "blob");
+        if (/^image\/(?:jpeg|png|webp|gif|tiff|avif)$/i.test(b.type) && b.size) return b;
+      } catch (_) { /* kur origjinali nuk hapet, përdor kopjen e disponueshme */ }
+    }
+    const b = await (await fetch(await iconBlob(file))).blob();
+    if (!/^image\//i.test(b.type) || !b.size) throw new Error("Imazh i pavlefshëm");
+    return b;
+  }
   async function ikDownload(it, dayKey) {
     if (!it || !it.file) return false;
     try {
-      const b = await (await fetch(await iconBlob(it.file))).blob();   // fotoja që është tashmë në kujtesë
-      const ext = /png/.test(b.type) ? "png" : /webp/.test(b.type) ? "webp" : "jpg";
+      const b = await ikDownloadBlob(it.file);
+      const ext = /png/i.test(b.type) ? "png" : /webp/i.test(b.type) ? "webp" : /gif/i.test(b.type) ? "gif" : /tiff/i.test(b.type) ? "tiff" : /avif/i.test(b.type) ? "avif" : "jpg";
       const sl = ikN(it.shenjtori || it.title || "").replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 40);
       Share.download(b, `Ikona-${dayKey}${sl ? "-" + sl : ""}.${ext}`);
       if (window.FSArg) FSArg.icon(it.file, dayKey);
