@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T17:01:54.370Z",
+ "updated": "2026-12-25T17:02:14.840Z",
  "items": [
   {
    "id": "mxywx28as7s",
@@ -1276,22 +1276,6 @@
     "role": "Psalti",
     "repeat": 1,
     "position": "before"
-   }
-  },
-  {
-   "id": "hrs24-prok-3170d19e",
-   "r": "sherbesa-dites/2026-12-24/oret",
-   "k": "dlg:normal:t:3170d19e",
-   "n": 0,
-   "op": "shtodialog",
-   "at": "2026-12-24T15:17:58.803Z",
-   "s": "Le të vëmë re.",
-   "x": {
-    "sq": "Le të vëmë re.",
-    "el": "Πρόσχωμεν.",
-    "role": "Dhjaku",
-    "repeat": 1,
-    "position": "after"
    }
   },
   {
