@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-25T17:11:26.005Z",
+ "updated": "2026-12-26T08:32:11.792Z",
  "items": [
   {
    "id": "mxywx28as7s",
@@ -1359,6 +1359,16 @@
    "s": "Të qarët e një Foshnjeje…",
    "n": 0,
    "x": "Të qarët e një Foshnje?"
+  },
+  {
+   "id": "my45v9ktfhe",
+   "r": "sherbesa-dites/2026-12-26/lit",
+   "k": "t:7936f803",
+   "op": "tekst",
+   "at": "2026-12-26T08:32:11.069Z",
+   "s": "Urata e himnit keruvik",
+   "n": 1,
+   "x": "Urata e himnit kerubik"
   }
  ]
 }
