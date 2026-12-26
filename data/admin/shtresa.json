@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-26T17:39:03.302Z",
+ "updated": "2026-12-26T23:04:46.655Z",
  "lajme": [
   {
    "data": "2026-12-26",
@@ -5456,6 +5456,76 @@
     "dita": "2026-12-26",
     "shenjtori": "Ikja në Egjipt",
     "publicByAuthor": true
+   },
+   {
+    "id": "ik20261227-auth-kykkotissa-bizantine",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/d/d2/Icon_with_the_Virgin_Kykkotissa.jpg",
+    "dita": "2026-12-27",
+    "shenjtori": "Hyjlindësja e Mëshirshme e Kikut · tip ikonografik, Qipro, shek. XIII–XIV",
+    "source": "https://commons.wikimedia.org/wiki/File:Icon_with_the_Virgin_Kykkotissa.jpg",
+    "author": "Ikonograf i panjohur · Muzeu Bizantin i Shën Joanit, Kalopanagiotis, Qipro",
+    "license": "Public domain",
+    "saintId": "hyjlindesja-eleusa-e-kikos",
+    "verified": true
+   },
+   {
+    "id": "ik20261227-auth-davidi-kizhi",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/0/0d/David-icon.jpg",
+    "dita": "2026-12-27",
+    "shenjtori": "Mbret-profeti Davidi · ikonostas i Kizhit, shek. XVIII",
+    "source": "https://commons.wikimedia.org/wiki/File:David-icon.jpg",
+    "author": "Ikonograf rus i panjohur · çereku i parë i shek. XVIII, Kizhi",
+    "license": "Public domain",
+    "saintId": "mbret-profeti-davidi-paraardhesi-i-krishtit",
+    "verified": true
+   },
+   {
+    "id": "ik20270112-auth-tatjana-menologu",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/c/c3/Tatiana_of_Rome_%28Menologion_of_Basil_II%29.jpg",
+    "dita": "2027-01-12",
+    "shenjtori": "Dëshmorja Tatjana e Romës · Menologu i Vasilit II",
+    "source": "https://commons.wikimedia.org/wiki/File:Tatiana_of_Rome_(Menologion_of_Basil_II).jpg",
+    "author": "Miniaturistët e Menologut të Vasilit II · Biblioteka Apostolike e Vatikanit, Vat. gr. 1613",
+    "license": "Public domain",
+    "saintId": "shenjtja-tatiani-dhjakonesha-e-romes",
+    "verified": true,
+    "ditaVjetore": "01-12"
+   },
+   {
+    "id": "ik20270112-auth-mertiu-menologu",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Menologion_of_Basil_II_-_Mertius_of_Mauretania.jpg",
+    "dita": "2027-01-12",
+    "shenjtori": "Dëshmor Mertiu, ushtari · Menologu i Vasilit II",
+    "source": "https://commons.wikimedia.org/wiki/File:Menologion_of_Basil_II_-_Mertius_of_Mauretania.jpg",
+    "author": "Miniaturistët e Menologut të Vasilit II · Biblioteka Apostolike e Vatikanit, Vat. gr. 1613",
+    "license": "Public domain",
+    "saintId": "ushtari-merti-dhe-trimeria-e-tij-e-heshtur",
+    "verified": true,
+    "ditaVjetore": "01-12"
+   },
+   {
+    "id": "ik20270113-auth-ermili-stratoniku-menologu",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/4/4a/Hermylus_and_Stratonicus_at_Belgrade_%28Menologion_of_Basil_II%29.jpg",
+    "dita": "2027-01-13",
+    "shenjtori": "Dëshmorët Ermili dhe Stratoniku · Menologu i Vasilit II",
+    "source": "https://commons.wikimedia.org/wiki/File:Hermylus_and_Stratonicus_at_Belgrade_(Menologion_of_Basil_II).jpg",
+    "author": "Miniaturistët e Menologut të Vasilit II · Biblioteka Apostolike e Vatikanit, Vat. gr. 1613",
+    "license": "Public domain",
+    "saintId": "ermili-dhe-stratoniku-deshmoret-e-danubit",
+    "verified": true,
+    "ditaVjetore": "01-13"
+   },
+   {
+    "id": "ik20270113-auth-ilari-puatie",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/0/06/Hilary_of_Poitiers.png",
+    "dita": "2027-01-13",
+    "shenjtori": "Shën Ilarioni i Puaties · ikonë e vitit 2013",
+    "source": "https://commons.wikimedia.org/wiki/File:Hilary_of_Poitiers.png",
+    "author": "PravoslavnyChristianin",
+    "license": "CC0 1.0",
+    "saintId": "ilari-i-piktaveve-kundershtari-i-pagjume-i-arianizmit",
+    "verified": true,
+    "ditaVjetore": "01-13"
    }
   ],
   "order": {
@@ -5662,7 +5732,9 @@
    ],
    "2026-12-27": [
     "ik20261227-auth-stefan-menologu",
-    "ik20261227-auth-37df4937d"
+    "ik20261227-auth-37df4937d",
+    "ik20261227-auth-kykkotissa-bizantine",
+    "ik20261227-auth-davidi-kizhi"
    ],
    "2026-12-22": [
     "ikmxy26zcpymzx",
@@ -5753,6 +5825,14 @@
    "2027-01-11": [
     "ik20270111-auth-theodhosi-kinoviarku-nea-moni",
     "ik20270111-auth-mihail-klopsku"
+   ],
+   "2027-01-12": [
+    "ik20270112-auth-tatjana-menologu",
+    "ik20270112-auth-mertiu-menologu"
+   ],
+   "2027-01-13": [
+    "ik20270113-auth-ermili-stratoniku-menologu",
+    "ik20270113-auth-ilari-puatie"
    ]
   },
   "hide": [
@@ -5908,6 +5988,14 @@
     "intro:Më 11 të këtij muaji, nderojmë kujtimin e atit tonë oshënar Theodhos Qinovjarku në Palestinë (423-529).": "oshenar-theodhosi-kinoviarku",
     "h:Theodhos Qinovjarku": "oshenar-theodhosi-kinoviarku",
     "li:Kujtimin e oshënar Mikailit, i marrë më Krishtin nga Manastiri i Klopsit në Novgorod të Rusisë, fjeti në paqe në vitin 1452.": "oshenar-mihail-i-klopskut-i-marre-me-krishtin"
+   },
+   "01-12": {
+    "h:Tatjana, virgjëreshë martire": "shenjtja-tatiani-dhjakonesha-e-romes",
+    "li:Kujtimin e dëshmorit Mertiu ushtar, fjeti mes viteve 284-305.": "ushtari-merti-dhe-trimeria-e-tij-e-heshtur"
+   },
+   "01-13": {
+    "h:Shën Ermili": "ermili-dhe-stratoniku-deshmoret-e-danubit",
+    "li:Kujtimin e atit tonë Ilarioni, episkop në Puatie të Francës (350-367).": "ilari-i-piktaveve-kundershtari-i-pagjume-i-arianizmit"
    }
   }
  }
