@@ -4677,7 +4677,7 @@ function pickPhoto(it) {
   const capFirst = (x) => x.charAt(0).toUpperCase() + x.slice(1);
   /* Paravargu dhe vargu janë gjëra të ndryshme: dalin gjithmonë veç. Ku burimi s'ka «Varg:», paravargu mbaron te pika e parë. */
   function prokLine(label, text) {
-    return `<p class="prok-v"><b>${esc(label)}:</b> ${esc(text)}</p>`;
+    return `<p class="prok-v svc-vline"><b class="svc-vlabel">${esc(label)}:</b> ${esc(text)}</p>`;
   }
   // «Tingulli Rëndë (Psalmi 63)» → tingulli si te himnet («Ting. i Rëndë»), poshtë tij «Psalmi 63»
   function prokTone(meta) {
@@ -4699,14 +4699,14 @@ function pickPhoto(it) {
     const inline = /^Par(?:a|ë)vargu?\s*:\s*(\S.*)$/iu.exec(head);
     if (inline) { L.unshift(inline[1]); head = ""; }
     let txt = L.map((l, i) => (i && !/^[\p{Lu}«"'(]/u.test(l) ? " " : "\n") + l).join("");
-    txt = txt.replace(/\s*\bVarg(?:u)?\s*:\s*/g, "\n");
+    txt = txt.replace(/\s*\b(Varg(?:u|jet)?)\s*:\s*/gi, (_, label) => "\n" + label + ": ");
     let seg = txt.split("\n").map((x) => x.trim()).filter(Boolean);
     if (seg.length === 1) { const m = /^(.+?[.!?])\s+(\p{Lu}.*)$/u.exec(seg[0]); if (m) seg = [m[1], m[2]]; }
     const meta = head.replace(/^Par(?:a|ë)vargu?\s*:?[\s·.]*/iu, "").trim();
     return `<div class="prokimen">${notes.map((n) => `<p class="prok-n">${esc(n)}</p>`).join("")}`
       + (meta ? prokMeta(meta) : "")
       + (seg.length ? prokLine("Paravargu", seg[0]) : "")
-      + seg.slice(1).map((v) => prokLine("Vargu", v)).join("") + `</div>`;
+      + seg.slice(1).map((v) => { const m = /^(Varg(?:u|jet)?)\s*:\s*(\S.*)$/iu.exec(v); return m ? prokLine(m[1], m[2]) : prokLine("Vargu", v); }).join("") + `</div>`;
   }
   // faqja «Paravargjet e Apostullit»: çdo tingull me paravargun dhe vargjet e veta
   function prokGroups(v) {
@@ -17620,9 +17620,9 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       const body = own ? `<p class="okto-p">${esc(r.item.v.join(" "))}</p>`
         : vs && vs.length ? vsParas(vs).map((L) => `<p class="okto-p"${L.every((v) => v.code) ? ` data-el-cv="${L.map((v) => `${v.code}:${v.c}:${v.v}`).join(",")}"` : ""}>${L.map((v) => esc(v.t)).join(" ")}</p>`).join("") : "";
       rCards.push([g, `<details class="okto lit-read" open><summary>${icon(ic)} ${esc(w)} ${esc(r.desc || "")} <small>${esc(r.ref)}</small></summary>
-        ${prokHtml(r.pre)}${body.replace(/(<p class="okto-p"[^>]*>)/, '$1<span class="spk">' + (g ? "Dhjaku" : "Lexuesi") + ':</span> ')}</details>`]);
+        ${body.replace(/(<p class="okto-p"[^>]*>)/, '$1<span class="spk">' + (g ? "Dhjaku" : "Lexuesi") + ':</span> ')}</details>`, g ? "" : prokHtml(r.pre)]);
     }
-    if (!x) return rCards.map((c) => c[1]).join("");
+    if (!x) return rCards.map((c) => c[2] + c[1]).join("");
     const V = await litVar(d, lt, TD && TD.saints).catch(() => ({}));
     if (vesp) V.andif = V.hyr = V.perl = null;
     const T = document.createElement("template");
@@ -17641,12 +17641,44 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     cutFrom(h2(/^B\. ME MBRËMËSORE$/));
     const hA = h2(/^A\. PAS MËNGJESORES$/); if (hA) hA.remove();
     if (vesp) { const hT = h2(/^HIMNI TRISHENJTOR$/); if (hT) { for (let el = R.querySelector("h1").nextElementSibling, nx; el && el !== hT; el = nx) { nx = el.nextElementSibling; el.remove(); } } }
-    // leximet në vendin e tyre
-    rCards.forEach(([g, html]) => {
-      const an = findP(g ? /pjesën e caktuar të Ungjillit/ : /pjesën e caktuar të Apostullit/);
-      if (an) return after(an, html);
-      const hh = h2(g ? /^LITANIA E GJERË$/ : /^ALILUARI$/);
-      if (hh) hh.before(frag(html)); else R.prepend(frag(html));
+    // GOARCH: thirrja e parë e vëmendjes, paravargu/vargu, pastaj Urtësi dhe lajmërimi.
+    // Këndi i Lutjes vendas shënon paravargun para thirrjes së parë dhe vargun pas saj.
+    // Vetëm kur kemi tekstin e paravargut përdorim rendin e plotë të GOARCH në këtë pamje.
+    const aps = rCards.filter(c => !c[0]), evs = rCards.filter(c => c[0]);
+    const ap = findP(/pjesën e caktuar të Apostullit/);
+    const apPre = findP(/këndon vargun e parë \(Paravargun\) të Apostullit/);
+    const apVerse = findP(/këndon vargun e dytë \(Vargun\) të Apostullit/);
+    const attention = apPre && apPre.nextElementSibling;
+    if (aps.length && ap && apVerse && attention && /Le të vëmë re/.test(txt(attention))) {
+      let cursor = ap;
+      const calls = [attention, ...(() => {
+        const out = []; for (let el = apVerse.nextElementSibling; el && el !== ap; el = el.nextElementSibling) out.push(el); return out;
+      })()];
+      if (aps[0][2]) {
+        after(attention, aps[0][2]); off(apPre); off(apVerse);
+      }
+      after(cursor, aps[0][1]); cursor = cursor.nextElementSibling;
+      // Leximet e tjera mbeten në të njëjtën renditje, secili me paravargun e vet kur burimi e jep.
+      aps.slice(1).forEach(([,html,pre]) => {
+        const lead = calls[0].cloneNode(true); cursor.after(lead); cursor = lead;
+        if (pre) { after(cursor, pre); cursor = cursor.nextElementSibling; }
+        calls.slice(1).forEach(call => { const row = call.cloneNode(true); cursor.after(row); cursor = row; });
+        after(cursor, html); cursor = cursor.nextElementSibling;
+      });
+    } else if (aps.length) {
+      const hh = ap || h2(/^ALILUARI$/);
+      const html = aps.map(c => c[2] + c[1]).join("");
+      if (ap) after(ap, html); else if (hh) hh.before(frag(html)); else R.prepend(frag(html));
+    }
+    if (evs.length) {
+      const an = findP(/pjesën e caktuar të Ungjillit/);
+      const hh = h2(/^LITANIA E GJERË$/);
+      const html = evs.map(c => c[1]).join("");
+      if (an) after(an, html); else if (hh) hh.before(frag(html)); else R.prepend(frag(html));
+    }
+    // Aliluari ka tingullin e caktuar për leximin; nga tingulli javor nuk nxirret automatikisht.
+    ps().filter(el => el.classList.contains("rub") && /Aliluia.*në tingullin e javës/iu.test(txt(el))).forEach(el => {
+      el.textContent = txt(el).replace(/ në tingullin e javës/iu, "").replace(/pas çdo vargu të këtij tingulli/iu, "pas çdo vargu të caktuar");
     });
     // andifonet e së kremtes / të shenjtorëve
     if (V.andif) ["I", "II", "III"].forEach((n, i) => {
@@ -19428,6 +19460,10 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
         awaiting = false; inProk = true; refrain = t.replace(/\s*\(\d+ herë\)\s*$/u, ""); continue;
       }
       if (awaiting && b.kind !== "tone") awaiting = false;
+      const directVerse = /^(Varg(?:u|jet)?(?:\s+(?:\d+|i\s+(?:parë|pare|dytë|tretë|katërt|pestë)))?)\s*:\s*(\S.*)$/iu.exec(b.text);
+      if (directVerse && !b.role && /^(plain|verse|hymn)$/.test(b.kind)) {
+        out.push(withDatedProkRef({ ...b, kind:"verse", role:directVerse[1], text:directVerse[2] }, scales)); continue;
+      }
       if (inProk && b.role === "Vargu") { out.push(withDatedProkRef(b, scales)); continue; }
       if (inProk && !b.role && b.text === refrain) {
         const c = { ...b };
@@ -20175,10 +20211,11 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
           t = fmt(b.text.slice(0, at)) + `<span class="sd-initial">${escO(b.text.slice(at, at + len))}</span>` + fmt(b.text.slice(at + len));
         }
       }
-      const role = typeof b.role === "string" && !(sionVerse(b.text) && /^Vargu$/iu.test(b.role)) ? `<strong class="sd-role">${escO(b.role)}:</strong> ` : "";
+      const verseLabel = typeof b.role === "string" && /^(?:Par[aë]varg(?:u|jet)?|Varg(?:u|jet)?)(?:\s+(?:\d+|i\s+(?:parë|pare|dytë|tretë|katërt|pestë)))?$/iu.test(b.role);
+      const role = typeof b.role === "string" && !(sionVerse(b.text) && /^Vargu$/iu.test(b.role)) ? `<strong class="sd-role${verseLabel ? " svc-vlabel" : ""}">${escO(b.role)}:</strong> ` : "";
       const refs = Array.isArray(b.refs) ? b.refs.filter((r) => !(/^\s*\S+\s+her[ëe]\s*$/iu.test(r) && /her[ëe]\s*\)\.?\s*$/iu.test(b.text))).map((ref) => ` <em class="sd-note">(${escO(ref)})</em>`).join("") : "";
       const num = Number.isInteger(b.ordinal) && b.ordinal > 0 ? `<span class="sd-role">${b.ordinal}.</span> ` : "";
-      return `<p class="sd-${b.kind}${b.kind === "tone" && /^(?:Lexim|Këndim)i? (?:prej|nga)|^(?:Heb|Gal|Rom|Efes|Kol|Tit|Vep|Mt|Mk|Ll|Llk|Jn|[12] ?(?:Kor|Tim|Thes)|Hebrenjve|Galatianëve|Mattheu|Marku|Llukai|Joani)\S*\s*\d+[:.]\d|^\d+:\d+/iu.test(b.text || "") ? " sd-lexref" : ""}${b.pr ? " pr-" + b.pr : ""}${b.gap === true ? " sd-gap" : ""}${num ? " sd-poliel" : ""}"${gr}${shared ? shared.attrs + auStaticGreekAttr(shared) : ""}${repeat ? ` data-sd-repeat="${repeat}"` : ""}>${num}${role}${svcRefrainLine(t)}${refs}${repeat ? ` <em class="sd-note sd-repeat">(${repeat} herë)</em>` : ""}</p>`;
+      return `<p class="sd-${b.kind}${verseLabel && role ? " svc-vline" : ""}${b.kind === "tone" && /^(?:Lexim|Këndim)i? (?:prej|nga)|^(?:Heb|Gal|Rom|Efes|Kol|Tit|Vep|Mt|Mk|Ll|Llk|Jn|[12] ?(?:Kor|Tim|Thes)|Hebrenjve|Galatianëve|Mattheu|Marku|Llukai|Joani)\S*\s*\d+[:.]\d|^\d+:\d+/iu.test(b.text || "") ? " sd-lexref" : ""}${b.pr ? " pr-" + b.pr : ""}${b.gap === true ? " sd-gap" : ""}${num ? " sd-poliel" : ""}"${gr}${shared ? shared.attrs + auStaticGreekAttr(shared) : ""}${repeat ? ` data-sd-repeat="${repeat}"` : ""}>${num}${role}${svcRefrainLine(t)}${refs}${repeat ? ` <em class="sd-note sd-repeat">(${repeat} herë)</em>` : ""}</p>`;
     };
     const html = datedFoldHtml(matins ? datedOdeNineOrder(datedKzPlan(blocks, kz, draw)) : blocks, (b) => (b.kind === "raw" ? b.html : draw(b)), matins);
     return `<section class="sd-sheet${exact ? " sd-decorated" : ""}" data-au-role-variant="${activeHier?"hier":"normal"}" aria-label="${escO(doc.titulli)}">${startMark}
@@ -20270,7 +20307,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   });
   function datedServiceCss() {
     if (document.getElementById("sd-css")) return;
-    const l = document.createElement("link"); l.id = "sd-css"; l.rel = "stylesheet"; l.href = "css/sherbesa-ditore.css?v=6";
+    const l = document.createElement("link"); l.id = "sd-css"; l.rel = "stylesheet"; l.href = "css/sherbesa-ditore.css?v=7";
     document.head.appendChild(l);
   }
   async function viewSunday(isoStr, tabArg, daily, variant) {
@@ -20285,19 +20322,21 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const f = Fast.info(sun);
     const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     const now = new Date();
-    const R = daily ? "#/sherbesa-dites/" : "#/edjela/", step = daily ? 1 : 7, hasLit = daily && (litDay(f, it) || Fast.hasLiturgy(it));
+    const R = daily ? "#/sherbesa-dites/" : "#/edjela/", step = daily ? 1 : 7;
     let tab = tabArg || (daily ? "men" : sunTab || (now.getDay() === 6 && now.getHours() >= 12 ? "mbr" : "men"));
-    if (tab === "lit" && !hasLit) tab = "men";
     const routeKey = iso(sun);
     const datedIndex = daily ? await datedServiceData("sherbesa-ditore", datedServiceIndexValid) : null;
     const supported = datedIndex && Array.isArray(datedIndex[routeKey]) ? datedIndex[routeKey] : [];
-    // Vigilja e Krishtlindjes: rendi vendor e ka Liturgjinë e Shën Vasilit bashkë me Mbrëmësoren.
-    const combinedNativity = daily && routeKey === "2026-12-24" && supported.includes("mbr") && !supported.includes("lit");
+    // Shërbesa e datuar ka përparësi ndaj Tipikosë së vitit 2026 dhe kalendarit.
+    const combinedNativity = daily && ((routeKey === "2026-12-24" && supported.includes("mbr")) || routeKey === "2027-01-05") && !supported.includes("lit");
+    const basilPending = daily && routeKey === "2027-01-01" && !supported.includes("lit");
+    const hasLit = daily && (supported.includes("lit") || basilPending || litDay(f, it) || Fast.hasLiturgy(it));
     if (combinedNativity && tab === "lit") { navReplace(R + routeKey + "/mbr"); return; }
+    if (tab === "lit" && !hasLit) tab = "men";
     if (tab === "oret" && !supported.includes("oret")) tab = "men";
     const datedSet = daily ? await datedService(routeKey, tab, supported, variant) : null;
     const datedDoc = datedSet && datedSet.doc;
-    if (datedDoc) datedServiceCss();
+    datedServiceCss();
     // zbritësoret e periudhës për Mëngjesoren e datës (jo te rendi i zgjeruar, që ka kanonin e plotë)
     const datedKz = datedDoc && tab === "men" && !datedSet.active ? await zbForDay(sun, ((tipDay(sun) || {}).men) || "").catch(() => null) : null;
     if (!daily) sunTab = tab;
@@ -20368,13 +20407,13 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
         <h2>${esc(kd ? fullForms(sunTitle(kd.x)).replace(/(\d+) LLK\./, "E Diela e $1-të e Llukait") : f.feast || (it && (it.blocks.find((b) => b.t === "saints") || {}).x) || (daily ? capFirst(WD_FULL[sun.getDay()]) : "E Diela"))}</h2>
         <div class="sun-tone">${icon("music")} <b>${esc(TONE_FULL[tone])}</b>${kd && kd.um ? ` · Ungjilli Mëngjesor ${esc(kd.um)}` : ""}</div>
         ${kd && kd.ap ? `<p class="sun-reads">Apostulli: <b>${esc(kd.ap)}</b> · Ungjilli: <b>${esc(kd.ev)}</b></p>` : ""}
-        ${daily && tab === "mbr" ? `<p class="sun-eve">${icon("candle")} Psalet ${wdAcc(sun)} në mbrëmje, ${sun.getDate()} ${MUAJ_G[sun.getMonth()]} · Mbrëmësorja e datës ${vD.getDate()} ${MUAJ_G[vD.getMonth()]} (${WD_FULL[vD.getDay()]})</p>` : ""}
+        ${daily && tab === "mbr" && !combinedNativity ? `<p class="sun-eve">${icon("candle")} Psalet ${wdAcc(sun)} në mbrëmje, ${sun.getDate()} ${MUAJ_G[sun.getMonth()]} · Mbrëmësorja e datës ${vD.getDate()} ${MUAJ_G[vD.getMonth()]} (${WD_FULL[vD.getDay()]})</p>` : ""}
       </section>
       <div class="seg sun-seg">${(() => { const M = ["mbr", combinedNativity ? "Mbrëmësore + Liturgji" : vD.getDay() === 0 ? "Mbrëmësorja e Madhe" : "Mbrëmësorja"], N = ["men", "Mëngjesorja"], L = hasLit && !combinedNativity ? [["lit", "Liturgjia"]] : [];
           const O = supported.includes("oret") ? [["oret", "Orët"]] : [];
           return daily ? [N, ...O, ...L, M, ["tip", "Tipikoja"]] : [M, N, ...L, ["tip", "Tipikoja"]]; })().map(([k, l]) => `<a class="seg-a" href="${R}${iso(sun)}/${k}" aria-checked="${tab === k}">${l}</a>`).join("")}</div>
       ${datedServiceVariants(datedSet, routeKey, tab)}
-      <article class="reader sun-body"><div class="verses" lang="sq">${datedDoc ? datedServiceHtml(datedDoc, tab === "men", datedKz, datedSet.items, sun.getDay() === 0 ? tone : 0) : tab === "tip" ? body : tab === "lit" ? await liturgyHtml(sun, tipDay(sun)) : daily && tab === "mbr" ? await (async () => {
+      <article class="reader sun-body"><div class="verses" lang="sq">${datedDoc ? datedServiceHtml(datedDoc, tab === "men", datedKz, datedSet.items, sun.getDay() === 0 ? tone : 0) : tab === "tip" ? body : tab === "lit" ? (routeKey === "2027-01-01" ? `<div class="empty"><p>Rendi i plotë i Liturgjisë së Shën Vasilit për këtë datë po verifikohet.</p></div>` : await liturgyHtml(sun, tipDay(sun))) : combinedNativity && routeKey === "2027-01-05" && tab === "mbr" ? `<div class="empty"><p>Rendi i plotë i Mbrëmësores me Liturgjinë e Shën Vasilit po verifikohet.</p></div>` : daily && tab === "mbr" ? await (async () => {
         const vkd = calDay(vD), vt = kalTone(vkd, vD), vT = okto.tones[vt - 1];
         return vD.getDay() === 0 ? composeSunday("mbr", vD, vt, vT, vkd) : composeDay("mbr", vD, vt, vT, vkd);
       })() : sun.getDay() === 0 ? await composeSunday(tab, sun, tone, T, kd) : await composeDay(tab, sun, tone, T, kd)}</div></article>`;
@@ -22453,7 +22492,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   // Blloqet e librave të shërbesave (udhëzime, role, vargje, referenca)
   const kwHtml = (t) => esc(t).replace(/(^|[\s“"(])([A-ZËÇ][A-ZËÇ’'\-]{3,}(?:\s+[A-ZËÇ][A-ZËÇ’'\-]{1,})*)/g, '$1<b class="kw">$2</b>');
   // Vargjet: çdo “Varg:” dhe çdo varg psalmi në kryeradhë të vetën
-  const VARG_RE = /\s*(Varg(?:u)?(?:\s+i\s+(?:parë|pare|dytë|tretë|katërt|pestë))?\s*:)\s*/g;
+  const VARG_RE = /\s*((?:Par[aë]varg(?:u|jet)?|Varg(?:u|jet)?)(?:\s+i\s+(?:parë|pare|dytë|tretë|katërt|pestë))?\s*:)\s*/gi;
   function versify(text, psalm) {
     const t = String(text || "");
     if (VARG_RE.test(t)) {
@@ -22461,8 +22500,8 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       const parts = t.split(VARG_RE).filter((x) => x && x.trim());
       let out = "", lbl = "";
       parts.forEach((x) => {
-        if (/^Varg/.test(x.trim()) && /:\s*$/.test(x)) { lbl = x.trim(); return; }
-        out += `<span class="vl">${lbl ? `<b class="vlab">${esc(lbl)}</b> ` : ""}${esc(x.trim())}</span>`;
+        if (/^(?:Par[aë]varg|Varg)/iu.test(x.trim()) && /:\s*$/.test(x)) { lbl = x.trim(); return; }
+        out += `<span class="vl${lbl ? " svc-vline" : ""}">${lbl ? `<b class="vlab svc-vlabel">${esc(lbl)}</b> ` : ""}${esc(x.trim())}</span>`;
         lbl = "";
       });
       return out;
@@ -22589,6 +22628,23 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       i = e - 1;
     }
   }
+  function serviceVerseLabels(root) {
+    datedServiceCss();
+    const label = /^(?:Par[aë]varg(?:u|jet)?|Varg(?:u|jet)?)(?:\s+(?:\d+|i\s+(?:parë|pare|dytë|tretë|katërt|pestë)))?\s*:/iu;
+    $("p", root).forEach(p => {
+      const first = p.firstElementChild;
+      if (first && label.test(first.textContent.trim()) && first.textContent.trim().endsWith(":")) {
+        first.classList.add("svc-vlabel"); p.classList.add("svc-vline");
+      } else if (p.firstChild?.nodeType === 3) {
+        const m = label.exec(p.firstChild.textContent.trimStart());
+        if (!m) return;
+        const node = p.firstChild, at = node.textContent.indexOf(m[0]);
+        const tail = node.splitText(at + m[0].length);
+        const mark = document.createElement("strong"); mark.className = "svc-vlabel"; mark.textContent = m[0];
+        node.textContent = node.textContent.slice(0,at); tail.before(mark); p.classList.add("svc-vline");
+      }
+    });
+  }
   function svcTidy(root, ctx) {
     if (!root) return;
     ctx = ctx || {};
@@ -22631,6 +22687,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     });
     litClergyCut(root);
     prTidy(root);
+    serviceVerseLabels(root);
     $$("h2, h3, h4, h5", root).forEach((h) => { if (!h.children.length) { const n = litName(h.textContent); if (n !== h.textContent) h.textContent = n; } });
     // (1) shënimet
     $$(".blk-rubric, p.rub, .svc-note", root).forEach((el) => {

@@ -113,3 +113,30 @@
 
 /* Udhëzimet liturgjike dhe shënimi për rendin vendor. */
 .sd-sheet p.sd-note {text-align:center;text-indent:0;font-style:italic;color:var(--sd-red);font-size:.91em;line-height:1.45;margin:.35em 0 .5em;}
+
+/* Paravargjet/Vargjet në të njëjtën tipografi, si në Orët e Mëdha.
+   Selektorët janë të kufizuar te etiketat liturgjike, jo te vargjet biblike. */
+:is(.sd-sheet,.svc-root) :is(p.svc-vline,p.prok-v,.vl.svc-vline) {
+  color:inherit;
+  font-family:inherit;
+  font-size:1em;
+  font-style:italic;
+  font-weight:400;
+  line-height:1.55;
+  text-align:start;
+  text-indent:1em;
+  margin:.45em 0 .65em;
+}
+:is(.sd-sheet,.svc-root) .vl.svc-vline {display:block}
+:is(.sd-sheet,.svc-root) :is(.svc-vlabel,p.prok-v > b) {
+  color:var(--sd-red,light-dark(#c90000,#ff7777)) !important;
+  font-family:inherit;
+  font-size:1em;
+  font-style:italic;
+  font-weight:700;
+  letter-spacing:normal;
+  margin-right:0;
+}
+@media(max-width:420px) {
+  :is(.sd-sheet,.svc-root) :is(p.svc-vline,p.prok-v,.vl.svc-vline) {text-indent:.65em}
+}
