@@ -482,7 +482,11 @@
       },
       {
        "t": "p",
-       "x": "Ja tani bekoni Zotin, gjithë ju shërbëtorët e Zotit. Varg: Qëndroni në shtëpinë e Zotit, në oborret e shtëpisë së Perëndisë sonë. Të hënën në mbrëmje"
+       "x": "Ja tani bekoni Zotin, gjithë ju shërbëtorët e Zotit. Varg: Qëndroni në shtëpinë e Zotit, në oborret e shtëpisë së Perëndisë sonë."
+      },
+      {
+       "t": "p",
+       "x": "Të hënën në mbrëmje"
       },
       {
        "t": "h",
@@ -1718,7 +1722,11 @@
       },
       {
        "t": "p",
-       "x": "Të mërkurën në mbrëmje Ting. Tërth. I"
+       "x": "Të mërkurën në mbrëmje"
+      },
+      {
+       "t": "h",
+       "x": "Ting. Tërth. I"
       },
       {
        "t": "p",
@@ -1762,7 +1770,7 @@
       },
       {
        "t": "h",
-       "x": "Psalmi 176"
+       "x": "Psalmi 76"
       },
       {
        "t": "p",
@@ -2856,6 +2864,10 @@
        "x": "Paravargu i Madh"
       },
       {
+       "t": "h",
+       "x": "Ting. Tërth. IV"
+      },
+      {
        "t": "p",
        "x": "Të Dielën e Lidhjes së Djathit, të Dielën e II dhe të IV të Kreshmëve"
       },
@@ -2869,7 +2881,7 @@
       },
       {
        "t": "p",
-       "x": "Më dhe trashëgimi e atyre që e kanë frikë emrin tënd. Varg: Nga skajet e tokës ty të thirra, me zemër të lëshuar, më lartësove mbi shkëmb. Varg: Do të mbulohem nën mbulesën e krahëve të tu."
+       "x": "U dhe trashëgim atyre që e kanë frikë emrin tënd, o Zot. Varg: Nga skajet e tokës ty të thirra, me zemër të lëshuar, më lartësove mbi shkëmb. Varg: Do të mbulohem nën mbulesën e krahëve të tu."
       },
       {
        "t": "rubric",
@@ -6199,7 +6211,7 @@
       },
       {
        "t": "rubric",
-       "x": "Dhe psalet Hyjlindësorja e të njëjtit tingull. Pastaj psalet dhoksologjia e madhe në tingullin e lavdisë."
+       "x": "Dhe psalet Hyjlindësorja e të njëjtit tingull. Pastaj psalet dhoksologjia e madhe në tingullin e Lavdisë; kur «Tani» ka tingull tjetër, në tingullin e «Tani»."
       },
       {
        "t": "h",
@@ -7528,7 +7540,7 @@
       },
       {
        "t": "rubric",
-       "x": "Pastaj psalet dhoksologjia e madhe në tingullin e lavdisë."
+       "x": "Pastaj psalet dhoksologjia e madhe në tingullin e javës."
       },
       {
        "t": "h",
