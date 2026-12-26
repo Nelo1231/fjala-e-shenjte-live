@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26T08:32:11.792Z",
+ "updated": "2026-12-26T08:33:36.766Z",
  "items": [
   {
    "id": "mxywx28as7s",
@@ -1369,6 +1369,16 @@
    "s": "Urata e himnit keruvik",
    "n": 1,
    "x": "Urata e himnit kerubik"
+  },
+  {
+   "id": "my45x34nlfj",
+   "r": "sherbesa-dites/2026-12-26/lit",
+   "k": "t:186e3bc8",
+   "op": "tekst",
+   "at": "2026-12-26T08:33:36.023Z",
+   "s": "Mëshiro, o Zot. (3 herë) Beko, o Zot i shenjtë.",
+   "n": 0,
+   "x": "Mëshiro, o Zot."
   }
  ]
 }
