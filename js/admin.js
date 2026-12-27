@@ -1216,11 +1216,50 @@
     for (const a of aliases) if (a && Object.prototype.hasOwnProperty.call(a, key) && typeof a[key] === "string") return a[key];
     return "";
   }
+  // Vetëm galeria: mos prek skedarët, lidhjet e Sinaksarit apo ikona të datave të tjera.
+  function galleryDedup(rows, k) {
+    const registry = k.galleryDuplicates || {};
+    const groups = [...(Array.isArray(registry.manual) ? registry.manual : []), ...(Array.isArray(registry.exact) ? registry.exact : [])];
+    if (!groups.length) return rows;
+    const origins = new Map((k.add || []).map(x => [x.id, x.file]));
+    const key = (x) => String(x.dita || "") + "\u0000" + ikId(x);
+    const byKey = new Map(rows.map(x => [key(x), x]));
+    const parent = new Map(), preferred = new Map();
+    const find = (x) => {
+      if (!parent.has(x)) parent.set(x,x);
+      if (parent.get(x)!==x) parent.set(x,find(parent.get(x)));
+      return parent.get(x);
+    };
+    const join = (a,b) => { parent.set(find(b),find(a)); };
+    groups.forEach((g, gi) => {
+      if (!g || !/^20\d\d-\d\d-\d\d$/.test(g.day || "") || !Array.isArray(g.entries)) return;
+      const present = [];
+      g.entries.forEach((e, i) => {
+        if (!e || !e.id || !e.file) return;
+        const id = g.day + "\u0000" + e.id, row = byKey.get(id);
+        if (!row || (origins.get(row.adm) || row.file) !== e.file || present.includes(id)) return;
+        present.push(id);
+        if (!preferred.has(id)) preferred.set(id,gi*10000+i);
+      });
+      if (present.length > 1) present.slice(1).forEach(id => join(present[0], id));
+    });
+    const comps = new Map();
+    parent.forEach((_,id) => { const root=find(id); if(!comps.has(root)) comps.set(root,[]); comps.get(root).push(id); });
+    const remove = new Set();
+    comps.forEach(ids => {
+      const order=(k.order || {})[byKey.get(ids[0]).dita] || [];
+      const position = id => { const n=order.indexOf(ikId(byKey.get(id)));return n < 0 ? Infinity : n; };
+      ids.sort((a,b) => position(a)-position(b) || (preferred.get(a) ?? Infinity)-(preferred.get(b) ?? Infinity));
+      ids.slice(1).forEach(id => remove.add(id));
+    });
+    return rows.filter(row => !remove.has(key(row)));
+  }
   function icons(list, mm, all) {
     try {
       const k = cur().ikona || {}, hide = new Set(k.hide || []);
       const adds = (k.add || []).filter((x) => x && x.dita && (!mm || x.dita.slice(5, 7) === mm) && (all || (due(x._nga) && (verifiedSaintIcon(x) || authorDayIcon(x))))).map((x) => ({ file: imgUrl(x.file), adm: x.id, dita: x.dita, _nga: x._nga || "", shenjtori: x.shenjtori || "", title: x.shenjtori || "", source: "admin", author: x.author || "", sourcePage: x.source || "", license: x.license || "", licenseUrl: x.licenseUrl || "" }));
-      return list.concat(adds).filter((im) => all || !hide.has(ikId(im))).map((im) => (all ? Object.assign({}, im, { _hid: hide.has(ikId(im)) }) : im));
+      const visible = list.concat(adds).filter((im) => all || !hide.has(ikId(im))).map((im) => (all ? Object.assign({}, im, { _hid: hide.has(ikId(im)) }) : im));
+      return all ? visible : galleryDedup(visible, k);
     } catch (e) { console.warn("[admin]", e); return list; }
   }
   function saintIconRecord(day, id) {

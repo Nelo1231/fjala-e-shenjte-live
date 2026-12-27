@@ -12,6 +12,7 @@ on:
     paths:
       - '.github/workflows/ikonat.yml'
       - 'cloud/ikonat.py'
+      - 'cloud/ikonat_dedup.py'
   workflow_dispatch:
     inputs:
       roja:
@@ -46,11 +47,14 @@ jobs:
           FS_ROJA: ${{ github.event.inputs.roja }}
         run: python -X utf8 cloud/ikonat.py
 
+      - name: Hiq vetëm dublikimet nga galeria (jo skedarët ose Sinaksari)
+        run: python -X utf8 cloud/ikonat_dedup.py --write
+
       - name: Ruaj në GitHub
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add img/apostujt data/imazhet_*.json cloud/gjendja_ikonat.json 2>/dev/null || true
+          git add img/apostujt data/imazhet_*.json cloud/gjendja_ikonat.json data/admin/shtresa.json 2>/dev/null || true
           if git diff --cached --quiet; then echo "Asnjë ikonë e re"; exit 0; fi
           git commit -q -m "Ikonat e ditës (automatike)"
           for i in 1 2 3; do
