@@ -16738,6 +16738,138 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       "Lum të gjithë ata që e kanë frikë Zotin, ata që ecin në rrugët e tij."
     ]
   };
+  // Burim parësor për Pasvargjet: “Vargjet e pasvargjeve.pdf” (dhënë nga autori, 27.12.2026).
+  // Ruajmë tekstin tradicional greqisht, dhe numrin gramatikor të vargut të caktuar.
+  // Ky burim nuk zëvendëson Paravargjet, stihologjinë, vargjet e të kremteve ose Psaltirin.
+  const SV_PAS_CAT = {
+  "engjej": [
+    "Ti që i bën engjëjt e tu frymëra, dhe shërbyesit e tu flakë zjarri.",
+    "Beko Zotin, o shpirti im. O Zot, Perëndia im, fort u madhështove."
+  ],
+  "apostuj": [
+    "Zëri i tyre doli në të gjithë dheun dhe fjala e tyre deri në skajet e tokës.",
+    "Qiejt tregojnë lavdinë e Perëndisë dhe kupa e qiellit shpall veprën e duarve të tij."
+  ],
+  "profete": [
+    "Mos i prekni të mirosurit e mi, dhe profetëve të mi keq mos u bëni.",
+    "Ti je prift në jetë të jetëve, sipas urdhrit të Melkisedekut."
+  ],
+  "hierarke": [
+    "Goja ime do të flasë me dituri dhe mendimi i zemrës sime do të dëftejë urtësi.",
+    "Priftërinjtë e tu, o Zot, me drejtësi do të vishen dhe do të ngazëllohen oshënarët e tu."
+  ],
+  "hierodeshmore": [
+    "I drejti do të lulëzojë si palma dhe do të shtohet si cedri në Liban.",
+    "Zoti bëri mrekulli me shenjtorët e tij që janë në tokë."
+  ],
+  "deshmorMadh": [
+    "I drejti do të lulëzojë si palma dhe do të shtohet si cedri në Liban.",
+    "Ata që u mbollën në shtëpinë e Zotit, do të lulëzojnë në oborret e shtëpisë së Perëndisë sonë."
+  ],
+  "deshmore": [
+    "I mrekullueshëm është Perëndia ndër shenjtorët e tij.",
+    "Zoti bëri mrekulli me shenjtorët e tij që janë në tokë."
+  ],
+  "oshenar": [
+    "Lum ai që e ka frikë Zotin.",
+    "Vdekja e oshënarëve të tij është e nderuar përpara Zotit."
+  ],
+  "grua": [
+    "Me durim e prita Zotin dhe më vuri re.",
+    "Mbi gur vuri këmbët e mia dhe hapat e mi i drejtoi."
+  ],
+  "drejtet": [
+    "Në Zotin ngazëllohuni, o të drejtë; lavdërimi u ka hije njerëzve të drejtë.",
+    "Lum të gjithë ata që kanë frikë Zotin, që ecin në rrugët e tij."
+  ]
+};
+  const SV_PAS_MATCH = {
+  "Ti që i bën engjëjt e tu si erërat dhe shërbëtorët e tu si flakë zjarri.": [
+    "103:4",
+    "Ti që i bën engjëjt e tu frymëra, dhe shërbyesit e tu flakë zjarri."
+  ],
+  "Beko Zotin, o shpirti im. O Zot, Perëndia im, fort u madhështove.": [
+    "103:1",
+    "Beko Zotin, o shpirti im. O Zot, Perëndia im, fort u madhështove."
+  ],
+  "Mbi gjithë dheun doli zëri i tyre edhe në anët e botës të thënat e tyre.": [
+    "18:5",
+    "Zëri i tyre doli në të gjithë dheun dhe fjala e tyre deri në skajet e tokës."
+  ],
+  "Qiejt tregojnë lavdinë e Perëndisë edhe kupa e qiellit shpall punën e duarve të tij.": [
+    "18:2",
+    "Qiejt tregojnë lavdinë e Perëndisë dhe kupa e qiellit shpall veprën e duarve të tij."
+  ],
+  "Mos i prekni të vajosurit e mi edhe mos u bëni keq profetëve të mi.": [
+    "104:15",
+    "Mos i prekni të mirosurit e mi, dhe profetëve të mi keq mos u bëni."
+  ],
+  "Ti je prift në jetë të jetëve sipas rendit të Melkisedekut.": [
+    "109:4",
+    "Ti je prift në jetë të jetëve, sipas urdhrit të Melkisedekut."
+  ],
+  "Goja ime do të flasë dituri dhe mendimi i zemrës sime do të dëftejë urtësi.": [
+    "48:4",
+    "Goja ime do të flasë me dituri dhe mendimi i zemrës sime do të dëftejë urtësi."
+  ],
+  "Priftërinjtë e tu le të vishen me drejtësi dhe oshënarët e tu le të ngazëllohen.": [
+    "131:9",
+    "Priftërinjtë e tu, o Zot, me drejtësi do të vishen dhe do të ngazëllohen oshënarët e tu."
+  ],
+  "I drejti do të lulëzojë porsi palmë, do të shumohet porsi kedër në Liban.": [
+    "91:13",
+    "I drejti do të lulëzojë si palma dhe do të shtohet si cedri në Liban."
+  ],
+  "Zoti bëri mrekulli në shenjtorët që janë në tokën e tij.": [
+    "15:3",
+    "Zoti bëri mrekulli me shenjtorët e tij që janë në tokë."
+  ],
+  "Ata që janë mbjellë në shtëpi të Zotit, do të lulëzojnë në oborret e Perëndisë tonë.": [
+    "91:14",
+    "Ata që u mbollën në shtëpinë e Zotit, do të lulëzojnë në oborret e shtëpisë së Perëndisë sonë."
+  ],
+  "I mrekullueshëm është Perëndia në shenjtorët e tij.": [
+    "67:36",
+    "I mrekullueshëm është Perëndia ndër shenjtorët e tij."
+  ],
+  "Lum ai njeri që e ka frikë Zotin.": [
+    "111:1",
+    "Lum ai që e ka frikë Zotin."
+  ],
+  "E nderuar është para Zotit vdekja e oshënarëve të tij.": [
+    "115:6",
+    "Vdekja e oshënarëve të tij është e nderuar përpara Zotit."
+  ],
+  "Me durim e prita Zotin, edhe më vuri re.": [
+    "39:2",
+    "Me durim e prita Zotin dhe më vuri re."
+  ],
+  "Edhe i vuri këmbët e mia mbi gur, edhe i drejtoi hapat e mi.": [
+    "39:3",
+    "Mbi gur vuri këmbët e mia dhe hapat e mi i drejtoi."
+  ],
+  "Ngazëllohuni në Zotin, o të drejtë; të drejtëve u ka hije lavdërimi.": [
+    "32:1",
+    "Në Zotin ngazëllohuni, o të drejtë; lavdërimi u ka hije njerëzve të drejtë."
+  ],
+  "Lum të gjithë ata që e kanë frikë Zotin, ata që ecin në rrugët e tij.": [
+    "127:1",
+    "Lum të gjithë ata që kanë frikë Zotin, që ecin në rrugët e tij."
+  ]
+};
+  // PDF-ja jep gjithashtu trajtat e njëjësit; përdoren vetëm kur vargu i caktuar është në njëjës.
+  const SV_PAS_SINGULAR = {
+    apostuj: "Zëri i tij doli në të gjithë dheun dhe fjala e tij deri në skajet e tokës.",
+    deshmorMadh: "Ai që u mboll në shtëpinë e Zotit, do të lulëzojë në oborret e shtëpisë së Perëndisë sonë.",
+    oshenar: "Vdekja e oshënarit është e nderuar përpara Zotit."
+  };
+  function svPasCat(cat, clause) {
+    if (!cat) return null;
+    const [v1, v2] = SV_PAS_CAT[cat.k];
+    const singular = cat.k === "apostuj" && /\b(?:apostullit|ungjillorit)\b/i.test(String(clause || ""));
+    return {...cat, v1: singular ? SV_PAS_SINGULAR.apostuj : v1, v2};
+  }
+
   // ditë të Zotit, të Hyjlindëses dhe kujtime të tjera: nuk kanë vargjet e një shenjtori
   const SV_SKIP = /^(?:Mbyllja|Parakremtja|Para\s|Vigjilja|E Shpirtrave|E Diela|Kujtimi|Gjetja|Vendosja|Ngjizja|Nderimi|Lindja|Fjetja|Hyrja|Ungjillëzimi|Shpërfytyrimi|Metamorfoz|Lartësimi|Theofani|Pagëzimi|Rrethprerja|Paraqitja|Ipapandi|Anargjend|Mbledhja adhuruese në nderim të (?:Joan|Hyjlindëses|Kryqit))/i;
   function svCatOf(seg) {
@@ -17473,7 +17605,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       const pasCl = tipSeg(tx, /PASVARGJET/, /PËRLËSHOR/), g2 = tipGT(pasCl), pw = whoOf(pasCl.split("“")[0]);
       let pasH = pasCl ? (/ngjallësor|tingullit/i.test(pasCl.split("“")[0]) ? menH("Pasvargjet e tingullit", "", "Nga Tetëtingullshi") : menH(`Pasvargjet${pw ? " e " + pw : ""}`, "")) : menH("Pasvargjet e ditës", "", "Nga Tetëtingullshi i ditës");
       // Tipikoja jep pasvargjet e shenjtorit: i pari pa varg, pastaj vargu i parë → i dyti, vargu i dytë → i treti
-      const pas0 = pasCl.split("“")[0], SVp = pasCl && !/ngjallësor|kremtes|Triod|Pashk|Pesëdhjetor|tërmet|Ting/i.test(pas0) && /shenjt|shën\s|apostu|profet|ungjillor|përshembullta/i.test(pas0) ? svCat(TD && TD.saints, pasCl) : null;
+      const pas0 = pasCl.split("“")[0], SVp = pasCl && !/ngjallësor|kremtes|Triod|Pashk|Pesëdhjetor|tërmet|Ting/i.test(pas0) && /shenjt|shën\s|apostu|profet|ungjillor|përshembullta/i.test(pas0) ? svPasCat(svCat(TD && TD.saints, pasCl), pasCl) : null;
       if (SVp) {
         const w = pw && !/^shenjt/.test(pw) ? pw : "shenjtit", vs = (n, v) => `<p class="verse para thv"><span class="vl"><b class="vlab">Vargu i ${n}:</b> ${esc(v)}</span></p>`;
         pasH = subH(`Vargjet e pasvargjeve · ${SVp.label}`) + menH(`Pasvargu i parë i ${w}`, "") + vs("parë", SVp.v1) + menH(`Pasvargu i dytë i ${w}`, "") + vs("dytë", SVp.v2) + menH(`Pasvargu i tretë i ${w}`, "");
@@ -19629,6 +19761,24 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   // Vargjet e posaçme: Psaltiri shqip (Ps 18:5, 18:2 në numërimin me titull).
   const SD_PRAISE_FIXED = {"149:9":["Për të bërë mbi ta gjykim të shkruar; kjo është lavdia që do të kenë gjithë oshënarët e tij.","Kjo lavdi do të jetë për të gjithë oshënarët e tij.","Τοῦ ποιῆσαι ἐν αὐτοῖς κρῖμα ἔγγραπτον· δόξα αὕτη ἔσται πᾶσι τοῖς ὁσίοις αὐτοῦ.","Δόξα αὕτη ἔσται πᾶσι τοῖς ὁσίοις αὐτοῦ."],"150:1":["Lavdërojeni Perëndinë ndër shenjtorët e tij, lavdërojeni atë në vendin e shkëlqimit të fuqisë së tij.","Lavdërojeni Perëndinë në shënjtoren e tij, lavdërojeni atë në vendin e shkëlqimit të fuqisë së tij.","Αἰνεῖτε τὸν Θεὸν ἐν τοῖς ἁγίοις αὐτοῦ, αἰνεῖτε αὐτὸν ἐν στερεώματι τῆς δυνάμεως αὐτοῦ.","Αἰνεῖτε τὸν Θεὸν ἐν τοῖς ἁγίοις αὐτοῦ, αἰνεῖτε αὐτὸν ἐν στερεώματι τῆς δυνάμεως αὐτοῦ."],"150:2":["Lavdërojeni për fuqitë e tij, lavdërojeni sipas madhërisë së tij të shumtë.","Lavdërojeni për fuqitë e Tij; lavdërojeni sipas madhërisë së Tij të shumtë.","Αἰνεῖτε αὐτὸν ἐπὶ ταῖς δυναστείαις αὐτοῦ, αἰνεῖτε αὐτὸν κατὰ τὸ πλῆθος τῆς μεγαλωσύνης αὐτοῦ.","Αἰνεῖτε αὐτὸν ἐπὶ ταῖς δυναστείαις αὐτοῦ, αἰνεῖτε αὐτὸν κατὰ τὸ πλῆθος τῆς μεγαλωσύνης αὐτοῦ."],"150:3":["Lavdërojeni me zë trumbete, lavdërojeni me harpë dhe me kitarë.","Lavdërojeni me zë trumbete; lavdërojeni me harpë dhe me kitarë.","Αἰνεῖτε αὐτὸν ἐν ἤχῳ σάλπιγγος, αἰνεῖτε αὐτὸν ἐν ψαλτηρίῳ καὶ κιθάρᾳ.","Αἰνεῖτε αὐτὸν ἐν ἤχῳ σάλπιγγος, αἰνεῖτε αὐτὸν ἐν ψαλτηρίῳ καὶ κιθάρᾳ."],"150:4":["Lavdërojeni me timpan dhe valle, lavdërojeni me korda dhe instrumente.","Lavdërojeni me timpan dhe valle; lavdërojeni me kordha dhe instrumente.","Αἰνεῖτε αὐτὸν ἐν τυμπάνῳ καὶ χορῷ, αἰνεῖτε αὐτὸν ἐν χορδαῖς καὶ ὀργάνῳ.","Αἰνεῖτε αὐτὸν ἐν τυμπάνῳ καὶ χορῷ, αἰνεῖτε αὐτὸν ἐν χορδαῖς καὶ ὀργάνῳ."],"150:5–6":["Lavdërojeni me cimbale tingëlluese, lavdërojeni me cimbale brohoritjeje. Çdo frymë le të lavdërojë Zotin.","Lavdërojeni me cimbale tingëlluese, lavdërojeni me cimbale brohoritjeje. Çdo frymë le të lavdërojë Zotin.","Αἰνεῖτε αὐτὸν ἐν κυμβάλοις εὐήχοις, αἰνεῖτε αὐτὸν ἐν κυμβάλοις ἀλαλαγμοῦ. Πᾶσα πνοὴ αἰνεσάτω τὸν Κύριον.","Αἰνεῖτε αὐτὸν ἐν κυμβάλοις εὐήχοις, αἰνεῖτε αὐτὸν ἐν κυμβάλοις ἀλαλαγμοῦ. Πᾶσα πνοὴ αἰνεσάτω τὸν Κύριον."],"9:33":["Ngrehu, o Zot, Perëndia im, le të lartësohet dora jote: mos i harro të varfërit e tu gjer në fund.","Ngrehu, o Zot, Perëndia im, le të lartësohet dora jote: mos i harro të varfërit e tu gjer në fund.","Ἀνάστηθι, Κύριε ὁ Θεός μου, ὑψωθήτω ἡ χείρ σου· μὴ ἐπιλάθῃ τῶν πενήτων σου εἰς τέλος.","Ἀνάστηθι, Κύριε ὁ Θεός μου, ὑψωθήτω ἡ χείρ σου· μὴ ἐπιλάθῃ τῶν πενήτων σου εἰς τέλος."],"9:2":["Do të të lavdëroj me gjithë zemër, o Zot, do të tregoj gjithë çuditë e tua.","Do të të lavdëroj me gjithë zemër, o Zot, do të tregoj gjithë çuditë e tua.","Ἐξομολογήσομαί σοι, Κύριε, ἐν ὅλῃ καρδίᾳ μου, διηγήσομαι πάντα τὰ θαυμάσιά σου.","Ἐξομολογήσομαί σοι, Κύριε, ἐν ὅλῃ καρδίᾳ μου, διηγήσομαι πάντα τὰ θαυμάσιά σου."]};
   const SD_PRAISE_PAIRS = {"Ti që i bën engjëjt e tu si erërat dhe shërbëtorët e tu si flakë zjarri.":"Ὁ ποιῶν τοὺς ἀγγέλους αὐτοῦ πνεύματα καὶ τοὺς λειτουργοὺς αὐτοῦ πυρὸς φλόγα.","Beko Zotin, o shpirti im. O Zot, Perëndia im, fort u madhështove.":"Εὐλόγει, ἡ ψυχή μου, τὸν Κύριον. Κύριε ὁ Θεός μου, ἐμεγαλύνθης σφόδρα.","Mbi gjithë dheun doli zëri i tyre edhe në anët e botës të thënat e tyre.":"Εἰς πᾶσαν τὴν γῆν ἐξῆλθεν ὁ φθόγγος αὐτῶν καὶ εἰς τὰ πέρατα τῆς οἰκουμένης τὰ ῥήματα αὐτῶν.","Qiejt tregojnë lavdinë e Perëndisë edhe kupa e qiellit shpall punën e duarve të tij.":"Οἱ οὐρανοὶ διηγοῦνται δόξαν Θεοῦ, ποίησιν δὲ χειρῶν αὐτοῦ ἀναγγέλλει τὸ στερέωμα.","Mos i prekni të vajosurit e mi edhe mos u bëni keq profetëve të mi.":"Μὴ ἅπτεσθε τῶν χριστῶν μου καὶ ἐν τοῖς προφήταις μου μὴ πονηρεύεσθε.","Ti je prift në jetë të jetëve sipas rendit të Melkisedekut.":"Σὺ ἱερεὺς εἰς τὸν αἰῶνα κατὰ τὴν τάξιν Μελχισεδέκ.","Goja ime do të flasë dituri dhe mendimi i zemrës sime do të dëftejë urtësi.":"Τὸ στόμα μου λαλήσει σοφίαν καὶ ἡ μελέτη τῆς καρδίας μου σύνεσιν.","Priftërinjtë e tu le të vishen me drejtësi dhe oshënarët e tu le të ngazëllohen.":"Οἱ ἱερεῖς σου ἐνδύσονται δικαιοσύνην, καὶ οἱ ὅσιοί σου ἀγαλλιάσονται.","I drejti do të lulëzojë porsi palmë, do të shumohet porsi kedër në Liban.":"Δίκαιος ὡς φοῖνιξ ἀνθήσει, ὡσεὶ ἡ κέδρος ἡ ἐν τῷ Λιβάνῳ πληθυνθήσεται.","Zoti bëri mrekulli në shenjtorët që janë në tokën e tij.":"Τοῖς ἁγίοις τοῖς ἐν τῇ γῇ αὐτοῦ ἐθαυμάστωσεν ὁ Κύριος.","Ata që janë mbjellë në shtëpi të Zotit, do të lulëzojnë në oborret e Perëndisë tonë.":"Πεφυτευμένοι ἐν τῷ οἴκῳ Κυρίου, ἐν ταῖς αὐλαῖς τοῦ Θεοῦ ἡμῶν ἐξανθήσουσιν.","I mrekullueshëm është Perëndia në shenjtorët e tij.":"Θαυμαστὸς ὁ Θεὸς ἐν τοῖς ἁγίοις αὐτοῦ.","Lum ai njeri që e ka frikë Zotin.":"Μακάριος ἀνὴρ ὁ φοβούμενος τὸν Κύριον.","E nderuar është para Zotit vdekja e oshënarëve të tij.":"Τίμιος ἐναντίον Κυρίου ὁ θάνατος τῶν ὁσίων αὐτοῦ.","Me durim e prita Zotin, edhe më vuri re.":"Ὑπομένων ὑπέμεινα τὸν Κύριον, καὶ προσέσχε μοι.","Edhe i vuri këmbët e mia mbi gur, edhe i drejtoi hapat e mi.":"Καὶ ἔστησεν ἐπὶ πέτραν τοὺς πόδας μου, καὶ κατηύθυνε τὰ διαβήματά μου.","Ngazëllohuni në Zotin, o të drejtë; të drejtëve u ka hije lavdërimi.":"Ἀγαλλιᾶσθε, δίκαιοι, ἐν Κυρίῳ· τοῖς εὐθέσι πρέπει αἴνεσις.","Lum të gjithë ata që e kanë frikë Zotin, ata që ecin në rrugët e tij.":"Μακάριοι πάντες οἱ φοβούμενοι τὸν Κύριον, οἱ πορευόμενοι ἐν ταῖς ὁδοῖς αὐτοῦ.","Për të bërë mbi ta gjykim të shkruar; kjo është lavdia që do të kenë gjithë oshënarët e tij.":"Τοῦ ποιῆσαι ἐν αὐτοῖς κρῖμα ἔγγραπτον· δόξα αὕτη ἔσται πᾶσι τοῖς ὁσίοις αὐτοῦ.","Kjo lavdi do të jetë për të gjithë oshënarët e tij.":"Δόξα αὕτη ἔσται πᾶσι τοῖς ὁσίοις αὐτοῦ.","Lavdërojeni Perëndinë ndër shenjtorët e tij, lavdërojeni atë në vendin e shkëlqimit të fuqisë së tij.":"Αἰνεῖτε τὸν Θεὸν ἐν τοῖς ἁγίοις αὐτοῦ, αἰνεῖτε αὐτὸν ἐν στερεώματι τῆς δυνάμεως αὐτοῦ.","Lavdërojeni Perëndinë në shënjtoren e tij, lavdërojeni atë në vendin e shkëlqimit të fuqisë së tij.":"Αἰνεῖτε τὸν Θεὸν ἐν τοῖς ἁγίοις αὐτοῦ, αἰνεῖτε αὐτὸν ἐν στερεώματι τῆς δυνάμεως αὐτοῦ.","Lavdërojeni për fuqitë e tij, lavdërojeni sipas madhërisë së tij të shumtë.":"Αἰνεῖτε αὐτὸν ἐπὶ ταῖς δυναστείαις αὐτοῦ, αἰνεῖτε αὐτὸν κατὰ τὸ πλῆθος τῆς μεγαλωσύνης αὐτοῦ.","Lavdërojeni për fuqitë e Tij; lavdërojeni sipas madhërisë së Tij të shumtë.":"Αἰνεῖτε αὐτὸν ἐπὶ ταῖς δυναστείαις αὐτοῦ, αἰνεῖτε αὐτὸν κατὰ τὸ πλῆθος τῆς μεγαλωσύνης αὐτοῦ.","Lavdërojeni me zë trumbete, lavdërojeni me harpë dhe me kitarë.":"Αἰνεῖτε αὐτὸν ἐν ἤχῳ σάλπιγγος, αἰνεῖτε αὐτὸν ἐν ψαλτηρίῳ καὶ κιθάρᾳ.","Lavdërojeni me zë trumbete; lavdërojeni me harpë dhe me kitarë.":"Αἰνεῖτε αὐτὸν ἐν ἤχῳ σάλπιγγος, αἰνεῖτε αὐτὸν ἐν ψαλτηρίῳ καὶ κιθάρᾳ.","Lavdërojeni me timpan dhe valle, lavdërojeni me korda dhe instrumente.":"Αἰνεῖτε αὐτὸν ἐν τυμπάνῳ καὶ χορῷ, αἰνεῖτε αὐτὸν ἐν χορδαῖς καὶ ὀργάνῳ.","Lavdërojeni me timpan dhe valle; lavdërojeni me kordha dhe instrumente.":"Αἰνεῖτε αὐτὸν ἐν τυμπάνῳ καὶ χορῷ, αἰνεῖτε αὐτὸν ἐν χορδαῖς καὶ ὀργάνῳ.","Lavdërojeni me cimbale tingëlluese, lavdërojeni me cimbale brohoritjeje. Çdo frymë le të lavdërojë Zotin.":"Αἰνεῖτε αὐτὸν ἐν κυμβάλοις εὐήχοις, αἰνεῖτε αὐτὸν ἐν κυμβάλοις ἀλαλαγμοῦ. Πᾶσα πνοὴ αἰνεσάτω τὸν Κύριον.","Ngrehu, o Zot, Perëndia im, le të lartësohet dora jote: mos i harro të varfërit e tu gjer në fund.":"Ἀνάστηθι, Κύριε ὁ Θεός μου, ὑψωθήτω ἡ χείρ σου· μὴ ἐπιλάθῃ τῶν πενήτων σου εἰς τέλος.","Do të të lavdëroj me gjithë zemër, o Zot, do të tregoj gjithë çuditë e tua.":"Ἐξομολογήσομαί σοι, Κύριε, ἐν ὅλῃ καρδίᾳ μου, διηγήσομαι πάντα τὰ θαυμάσιά σου."};
+  // Aliase për paraqitjen greqisht: çelësi i mëparshëm dhe greqishtja mbeten fiks.
+  for (const [old, [, approved]] of Object.entries(SV_PAS_MATCH)) {
+    if (SD_PRAISE_PAIRS[old]) SD_PRAISE_PAIRS[approved] = SD_PRAISE_PAIRS[old];
+  }
+  SD_PRAISE_PAIRS[SV_PAS_SINGULAR.apostuj] = "Εἰς πᾶσαν τὴν γῆν ἐξῆλθεν ὁ φθόγγος αὐτοῦ καὶ εἰς τὰ πέρατα τῆς οἰκουμένης τὰ ῥήματα αὐτοῦ.";
+  function datedPasvargRefs(blocks) {
+    let pas = false;
+    return blocks.map(b => {
+      if (b.kind === "heading") pas = /^Pasvargjet(?:$|[\s·])/iu.test(b.text);
+      if (!pas || b.kind !== "verse" || !Array.isArray(b.refs) || b.refs.length !== 1) return b;
+      const match = SV_PAS_MATCH[b.text];
+      if (!match || String(b.refs[0]).replace(/^Ps\.?\s*/i,"") !== match[0]) return b;
+      // Mos shkurto vargjet më të gjata dhe mos prek vargjet me trajtë greke tjetër.
+      const originalEl = SD_PRAISE_PAIRS[b.text];
+      if (b.el && originalEl && sdElPlain(b.el) !== sdElPlain(originalEl)) return b;
+      return b.text === match[1] ? b : {...b,text:match[1]};
+    });
+  }
   function correctedPraiseBlocks(blocks) {
     const out = blocks.slice();
     const start = out.findIndex(b => b.kind === "heading" && b.text === "Lavdërimet");
@@ -20181,6 +20331,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const fmt = (s) => escO(s).replace(/\((dyzet|dy|tri|tre|\d+)\s*her[ëe]\s*\.?\s*\)/gi, (_, n) =>
       `<em class="sd-note">(${({dy: 2, tri: 3, tre: 3, dyzet: 40})[n.toLowerCase()] || n} herë)</em>`);
     let blocks = datedPraiseRefs(datedDoxLayout(datedReadingRefs(datedPolieleLayout(datedServiceLayout(datedReadingSpeakers(doc.blocks, matins).map(datedSheepClose), matins)))));
+    blocks = datedPasvargRefs(blocks);
     if (matins) blocks = datedDoxTone(blocks, sundayTone);
     const quiet=litQuietIndices(blocks); blocks=blocks.filter((b,i)=>!quiet.has(i));
     // Rendi i miratuar nga autori (24 dhjetor): dhjaku → kryeprifti me priftërinjtë,
