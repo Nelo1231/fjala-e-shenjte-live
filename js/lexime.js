@@ -420,6 +420,10 @@
   };
   function pairedPre26(ap, date, raw) {
     const dd=date.getDate(), wd=date.getDay(), spec=AP26_PRE[dd];
+    // 28–31 dhjetor 2026: përzgjedhja e GOARCH-it dhe formulimet e Apostullit/Psaltirit vendor; leximet e Tipikosë nuk ndryshohen.
+    if (dd===29 && raw==="Heb. 12:25-27, 13:22-25") return ["Paravargu Tingulli Rëndë (Psalmi 63)","I drejti do të gëzohet në Zotin dhe do të shpresojë tek ai.","Vargu: Dëgjoje, o Perëndi, zërin tim kur lutem te ti."];
+    if (dd===30 && raw==="Jak. 1:1-18") return ["Paravargu Tingulli III Oda e Perëndilindëses (Lukai 1)","Shpirti im madhëron Zotin dhe fryma ime u ngazëllua për Perëndinë shpëtimtarin tim.","Vargu: Se hodhi sytë mbi përulësinë e shërbëtores së tij. Se ja që tani e tutje gjithë brezat do të më lumërojnë."];
+    if (dd===31 && raw==="Jak. 1:19-27") return ["Paravargu Ting. Tërth. IV (Psalmi 65)","Gjithë dheu le të falet e të të psalë ty; le t’i psalin, pra, emrit tënd.","Vargu: Brohorisni për Zotin, gjithë dheu."];
     if (spec && raw===spec[0]) {
       const lines=goodPre(ap?.sections?.[spec[1]]?.items?.[spec[2]]?.pre);
       if (lines && gospelTextKey(lines)===spec[3]) {

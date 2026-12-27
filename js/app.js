@@ -4676,8 +4676,8 @@ function pickPhoto(it) {
   }
   const capFirst = (x) => x.charAt(0).toUpperCase() + x.slice(1);
   /* Paravargu dhe vargu janë gjëra të ndryshme: dalin gjithmonë veç. Ku burimi s'ka «Varg:», paravargu mbaron te pika e parë. */
-  function prokLine(label, text) {
-    return `<p class="prok-v svc-vline"><b class="svc-vlabel">${esc(label)}:</b> ${esc(text)}</p>`;
+  function prokLine(label, text, greek) {
+    return `<p class="prok-v svc-vline"${greek ? ` data-sd-greek="${esc(greek)}"` : ""}><b class="svc-vlabel">${esc(label)}:</b> ${esc(text)}</p>`;
   }
   // «Tingulli Rëndë (Psalmi 63)» → tingulli si te himnet («Ting. i Rëndë»), poshtë tij «Psalmi 63»
   function prokTone(meta) {
@@ -4690,7 +4690,7 @@ function pickPhoto(it) {
     const t = prokTone(meta);
     return t ? `<p class="prok-n prok-ton">${esc(t[0])}</p>${t[1] ? `<p class="prok-n prok-ps">${esc(t[1])}</p>` : ""}` : `<p class="prok-n">${esc(meta)}</p>`;
   }
-  function prokHtml(pre) {
+  function prokHtml(pre, greek) {
     if (!pre || !pre.length) return "";
     let L = pre.map((x) => String(x || "").trim()).filter(Boolean), notes = [], head = "";
     const h = L.findIndex((x) => /Paravargu/i.test(x));
@@ -4705,8 +4705,8 @@ function pickPhoto(it) {
     const meta = head.replace(/^Par(?:a|ë)vargu?\s*:?[\s·.]*/iu, "").trim();
     return `<div class="prokimen">${notes.map((n) => `<p class="prok-n">${esc(n)}</p>`).join("")}`
       + (meta ? prokMeta(meta) : "")
-      + (seg.length ? prokLine("Paravargu", seg[0]) : "")
-      + seg.slice(1).map((v) => { const m = /^(Varg(?:u|jet)?)\s*:\s*(\S.*)$/iu.exec(v); return m ? prokLine(m[1], m[2]) : prokLine("Vargu", v); }).join("") + `</div>`;
+      + (seg.length ? prokLine("Paravargu", seg[0], greek && greek[0]) : "")
+      + seg.slice(1).map((v, i) => { const m = /^(Varg(?:u|jet)?)\s*:\s*(\S.*)$/iu.exec(v); return m ? prokLine(m[1], m[2], greek && greek[i+1]) : prokLine("Vargu", v, greek && greek[i+1]); }).join("") + `</div>`;
   }
   // faqja «Paravargjet e Apostullit»: çdo tingull me paravargun dhe vargjet e veta
   function prokGroups(v) {
@@ -17723,7 +17723,12 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   // një pasazh për çdo libër, pa numra vargjesh
   const vsParas = (vs) => vs.reduce((o, v) => { const L = o[o.length - 1]; if (L && L[0].code === v.code) L.push(v); else o.push([v]); return o; }, []);
   // ---------- Liturgjia e ditës: leximet + pjesët që cakton Tipikoja + teksti i plotë i Liturgjisë ----------
+  // GOARCH: Aliluari dhe paravargu për 28–31 dhjetor 2026; vargjet shqip nga Psaltiri dhe Apostulli vendor.
+  const DCS_LIT_DEC26 = {"28":{"prok":["Ὁ ποιῶν τοὺς ἀγγέλους αὐτοῦ πνεύματα καὶ τοὺς λειτουργοὺς αὐτοῦ πυρὸς φλόγα.","Εὐλόγει, ἡ ψυχή μου, τὸν Κύριον. Κύριε ὁ Θεός μου, ἐμεγαλύνθης σφόδρα."],"tone":"II","gTone":"βʹ","ps":148,"sq":["Lavdërojeni Zotin prej qiejve, lavdërojeni atë në më të lartat.","Lavdërojeni atë, gjithë engjëjt e tij; lavdërojeni atë, gjithë fuqitë e tij."],"el":["Αἰνεῖτε τὸν Κύριον ἐκ τῶν οὐρανῶν· αἰνεῖτε αὐτὸν ἐν τοῖς ὑψίστοις.","Αἰνεῖτε αὐτόν, πάντες οἱ ἄγγελοι αὐτοῦ· αἰνεῖτε αὐτόν, πᾶσαι αἱ δυνάμεις αὐτοῦ."]},"29":{"prok":["Εὐφρανθήσεται δίκαιος ἐν Κυρίῳ καὶ ἐλπιεῖ ἐπ’ αὐτόν.","Εἰσάκουσον, ὁ Θεός, τῆς φωνῆς μου, ἐν τῷ δέεσθαί με πρὸς σέ."],"tone":"II","gTone":"βʹ","ps":91,"sq":["I drejti do të lulëzojë porsi palmë, do të shumohet porsi kedër në Liban.","Ata që janë mbjellë në shtëpi të Zotit, do të lulëzojnë në oborret e Perëndisë tonë."],"el":["Δίκαιος ὡς φοῖνιξ ἀνθήσει καὶ ὡσεὶ κέδρος ἡ ἐν τῷ Λιβάνῳ πληθυνθήσεται.","Πεφυτευμένοι ἐν τῷ οἴκῳ Κυρίου, ἐν ταῖς αὐλαῖς τοῦ Θεοῦ ἡμῶν ἐξανθήσουσιν."]},"30":{"prok":["Μεγαλύνει ἡ ψυχή μου τὸν Κύριον, καὶ ἠγαλλίασε τὸ πνεῦμά μου ἐπὶ τῷ Θεῷ τῷ σωτῆρί μου.","Ὅτι ἐπέβλεψεν ἐπὶ τὴν ταπείνωσιν τῆς δούλης αὐτοῦ· ἰδού γάρ, ἀπὸ τοῦ νῦν μακαριοῦσί με πᾶσαι αἱ γενεαί."],"tone":"Tërth. IV","gTone":"πλ. δʹ","ps":131,"sq":["Ngrihu, o Zot, në prehjen tënde, ti dhe arka e shenjtërores sate.","Zoti iu betua Davidit për të vërtetën, edhe nuk do ta prishë."],"el":["Ἀνάστηθι, Κύριε, εἰς τὴν ἀνάπαυσίν σου, σὺ καὶ ἡ κιβωτὸς τοῦ ἁγιάσματός σου.","Ὤμοσε Κύριος τῷ Δαυῒδ ἀλήθειαν καὶ οὐ μὴ ἀθετήσει αὐτήν."]},"31":{"prok":["Πᾶσα ἡ γῆ προσκυνησάτωσάν σοι καὶ ψαλάτωσάν σοι, ψαλάτωσαν τῷ ὀνόματί σου.","Ἀλαλάξατε τῷ Κυρίῳ πᾶσα ἡ γῆ."],"tone":"I","gTone":"αʹ","ps":88,"sq":["Qiejt do të lavdërojnë çuditë e tua, o Zot.","Perëndia është i lavdëruar në mbledhje shenjtorësh."],"el":["Ἐξομολογήσονται οἱ οὐρανοὶ τὰ θαυμάσιά σου, Κύριεν.","Ὁ Θεὸς ἐνδοξαζόμενος ἐν βουλῇ ἁγίων."]}};
+  // 28–31 dhjetor: të njëjtat Andifone të Lindjes si 27 dhjetor (GOARCH dhe tekstet tona të verifikuara).
+  const DCS_NATIVITY_ANTIPHONS = [["Parë",[{"kind":"tone","text":"Ting. II","el":"Ἦχος β΄"},{"kind":"verse","text":"Do të të lavdëroj, o Zot, me gjithë zemrën time, do t’i rrëfej gjithë çuditë e tua.","el":"Ἐξομολογήσομαί σοι, Κύριε, ἐν ὅλῃ καρδίᾳ μου, διηγήσομαι πάντα τὰ θαυμάσιά σου.","role":"Vargu"},{"kind":"hymn","text":"Me ndërmjetimet e Hyjlindëses, Shpëtimtar shpëtona.","el":"Ταῖς πρεσβείαις τῆς Θεοτόκου, Σῶτερ, σῶσον ἡμᾶς."},{"kind":"verse","text":"Në kuvendin e të drejtëve dhe në mbledhje, të mëdha janë punët e Zotit.","el":"Ἐν βουλῇ εὐθέων καὶ συναγωγῇ, μεγάλα τὰ ἔργα Κυρίου.","role":"Vargu"},{"kind":"hymn","text":"Me ndërmjetimet e Hyjlindëses, Shpëtimtar shpëtona.","el":"Ταῖς πρεσβείαις τῆς Θεοτόκου, Σῶτερ, σῶσον ἡμᾶς."},{"kind":"verse","text":"Të bëra me mjeshtëri në të gjitha vullnetet e tij.","el":"Ἐξεζητημένα εἰς πάντα τὰ θελήματα αὐτοῦ.","role":"Vargu"},{"kind":"hymn","text":"Me ndërmjetimet e Hyjlindëses, Shpëtimtar shpëtona.","el":"Ταῖς πρεσβείαις τῆς Θεοτόκου, Σῶτερ, σῶσον ἡμᾶς."},{"kind":"verse","text":"Vepra e tij është lavdërim e madhështi edhe drejtësia e tij mbetet në jetë të jetës.","el":"Ἐξομολόγησις καὶ μεγαλοπρέπεια τὸ ἔργον αὐτοῦ, καὶ ἡ δικαιοσύνη αὐτοῦ μένει εἰς τὸν αἰῶνα τοῦ αἰῶνος.","role":"Vargu"},{"kind":"hymn","text":"Me ndërmjetimet e Hyjlindëses, Shpëtimtar shpëtona.","el":"Ταῖς πρεσβείαις τῆς Θεοτόκου, Σῶτερ, σῶσον ἡμᾶς."},{"kind":"center","text":"Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin.","el":"Δόξα Πατρὶ καὶ Υἱῷ καὶ ἁγίῳ Πνεύματι. Καὶ νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων. Ἀμήν."},{"kind":"hymn","text":"Me ndërmjetimet e Hyjlindëses, Shpëtimtar shpëtona.","el":"Ταῖς πρεσβείαις τῆς Θεοτόκου, Σῶτερ, σῶσον ἡμᾶς."}]],["Dytë",[{"kind":"tone","text":"Ting. II","el":"Ἦχος β΄"},{"kind":"verse","text":"Lum ai njeri që e ka frikë Zotin dhe i dëshiron fort porositë e tij.","el":"Μακάριος ἀνὴρ ὁ φοβούμενος τὸν Κύριον, ἐν ταῖς ἐντολαῖς αὐτοῦ θελήσει σφόδρα.","role":"Vargu"},{"kind":"hymn","text":"Shpëtona, o i Bir i Perëndisë, që linde prej Virgjëreshës, ne që të psalim: Aliluia.","el":"Σῶσον ἡμᾶς Υἱὲ Θεοῦ, ὁ ἐκ Παρθένου τεχθείς, ψάλλοντάς σοι, Ἀλληλούϊα."},{"kind":"verse","text":"Fara e tij do të jetë e fortë në dhe.","el":"Δυνατὸν ἐν τῇ γῇ ἔσται τὸ σπέρμα αὐτοῦ.","role":"Vargu"},{"kind":"hymn","text":"Shpëtona, o i Bir i Perëndisë, që linde prej Virgjëreshës, ne që të psalim: Aliluia.","el":"Σῶσον ἡμᾶς Υἱὲ Θεοῦ, ὁ ἐκ Παρθένου τεχθείς, ψάλλοντάς σοι, Ἀλληλούϊα."},{"kind":"verse","text":"Lavdi e pasuri do të ketë në shtëpinë e tij edhe drejtësia e tij do të mbetet në jetë të jetës.","el":"Δόξα καὶ πλοῦτος ἐν τῷ οἴκῳ αὐτοῦ, καὶ ἡ δικαιοσύνη αὐτοῦ μένει εἰς τὸν αἰῶνα τοῦ αἰῶνος.","role":"Vargu"},{"kind":"hymn","text":"Shpëtona, o i Bir i Perëndisë, që linde prej Virgjëreshës, ne që të psalim: Aliluia.","el":"Σῶσον ἡμᾶς Υἱὲ Θεοῦ, ὁ ἐκ Παρθένου τεχθείς, ψάλλοντάς σοι, Ἀλληλούϊα."},{"kind":"verse","text":"Dërgoi dritë në errësirë për të drejtët.","el":"Ἐξανέτειλεν ἐν σκότει φῶς τοῖς εὐθέσιν.","role":"Vargu"},{"kind":"hymn","text":"Shpëtona, o i Bir i Perëndisë, që linde prej Virgjëreshës, ne që të psalim: Aliluia.","el":"Σῶσον ἡμᾶς Υἱὲ Θεοῦ, ὁ ἐκ Παρθένου τεχθείς, ψάλλοντάς σοι, Ἀλληλούϊα."},{"kind":"center","text":"Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin.","el":"Δόξα Πατρὶ καὶ Υἱῷ καὶ ἁγίῳ Πνεύματι. Καὶ νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων. Ἀμήν."},{"kind":"hymn","text":"O i vetëmlindur Bir dhe Fjalë e Perëndisë, që je i pavdekshëm, dhe denjove për shpëtimin tonë, të trupëzohesh prej Hyjlindëses së shenjtë dhe Gjithmonëvirgjërës Mari, duke u bërë njeri pa ndryshuar; që u kryqëzove, o Krisht Perëndi, dhe shkele vdekjen me vdekje, që je një prej Trinisë së Shenjtë dhe lavdërohesh bashkë me Atin dhe me Shpirtin e Shenjtë, shpëtona.","el":"Ὁ μονογενὴς Υἱὸς καὶ Λόγος τοῦ Θεοῦ, ἀθάνατος ὑπάρχων καὶ καταδεξάμενος διὰ τὴν ἡμετέραν σωτηρίαν σαρκωθῆναι ἐκ τῆς ἁγίας Θεοτόκου καὶ ἀειπαρθένου Μαρίας, ἀτρέπτως ἐνανθρωπήσας, σταυρωθείς τε, Χριστὲ ὁ Θεός, θανάτῳ θάνατον πατήσας, εἷς ὢν τῆς ἁγίας Τριάδος, συνδοξαζόμενος τῷ Πατρὶ καὶ τῷ ἁγίῳ Πνεύματι, σῶσον ἡμᾶς."}]],["Tretë",[{"kind":"tone","text":"Ting. IV","el":"Ἦχος δ΄"},{"kind":"verse","text":"I tha Zoti Zotit tim: Rri në të djathtën time, derisa t’i vë armiqtë e tu në nënkëmbëzën e këmbëve të tua.","el":"Εἶπεν ὁ Κύριος τῷ Κυρίῳ μου· Κάθου ἐκ δεξιῶν μου, ἕως ἂν θῶ τοὺς ἐχθρούς σου ὑποπόδιον τῶν ποδῶν σου.","role":"Vargu"},{"kind":"sub","text":"Përlëshorja","el":"Ἀπολυτίκιον"},{"kind":"hymn","text":"Lindja jote o Krisht Perëndia yn’, i lindi botës dritën e dijes së hyjëshme. Se ata që adhuronin çdo yll në q’ell, si sot prej yllit po mësoheshin. Që të t’adhurojn’ ty Diellin e drejtësisë dhe të të njohin si lindjen që lartazi, o Zot lavdi më ty.","el":"Ἡ Γέννησίς σου Χριστὲ ὁ Θεὸς ἡμῶν, ἀνέτειλε τῷ κόσμῳ, τὸ φῶς τὸ τῆς γνώσεως· ἐν αὐτῇ γὰρ οἱ τοῖς ἄστροις λατρεύοντες, ὑπὸ ἀστέρος ἐδιδάσκοντο, σὲ προσκυνεῖν, τὸν Ἥλιον τῆς δικαιοσύνης, καὶ σὲ γινώσκειν ἐξ ὕψους ἀνατολήν. Κύριε δόξα σοι."},{"kind":"verse","text":"Zoti do të të dërgojë shkop fuqie prej Sionit.","el":"Ῥάβδον δυνάμεως ἐξαποστελεῖ σοι Κύριος ἐκ Σιών.","role":"Vargu"},{"kind":"hymn","text":"Lindja jote o Krisht Perëndia yn’, i lindi botës dritën e dijes së hyjëshme. Se ata që adhuronin çdo yll në q’ell, si sot prej yllit po mësoheshin. Që të t’adhurojn’ ty Diellin e drejtësisë dhe të të njohin si lindjen që lartazi, o Zot lavdi më ty.","el":"Ἡ Γέννησίς σου Χριστὲ ὁ Θεὸς ἡμῶν, ἀνέτειλε τῷ κόσμῳ, τὸ φῶς τὸ τῆς γνώσεως· ἐν αὐτῇ γὰρ οἱ τοῖς ἄστροις λατρεύοντες, ὑπὸ ἀστέρος ἐδιδάσκοντο, σὲ προσκυνεῖν, τὸν Ἥλιον τῆς δικαιοσύνης, καὶ σὲ γινώσκειν ἐξ ὕψους ἀνατολήν. Κύριε δόξα σοι."},{"kind":"verse","text":"Pushteti yt do të jetë me ty në ditën e fuqisë sate, në shkëlqimin e shenjtorëve të tu.","el":"Μετὰ σοῦ ἡ ἀρχὴ ἐν ἡμέρᾳ τῆς δυνάμεώς σου, ἐν ταῖς λαμπρότησι τῶν ἁγίων σου.","role":"Vargu"},{"kind":"hymn","text":"Lindja jote o Krisht Perëndia yn’, i lindi botës dritën e dijes së hyjëshme. Se ata që adhuronin çdo yll në q’ell, si sot prej yllit po mësoheshin. Që të t’adhurojn’ ty Diellin e drejtësisë dhe të të njohin si lindjen që lartazi, o Zot lavdi më ty.","el":"Ἡ Γέννησίς σου Χριστὲ ὁ Θεὸς ἡμῶν, ἀνέτειλε τῷ κόσμῳ, τὸ φῶς τὸ τῆς γνώσεως· ἐν αὐτῇ γὰρ οἱ τοῖς ἄστροις λατρεύοντες, ὑπὸ ἀστέρος ἐδιδάσκοντο, σὲ προσκυνεῖν, τὸν Ἥλιον τῆς δικαιοσύνης, καὶ σὲ γινώσκειν ἐξ ὕψους ἀνατολήν. Κύριε δόξα σοι."}]]];
   async function liturgyHtml(d, TD) {
+    const dcsLit = d.getFullYear()===2026 && d.getMonth()===11 ? DCS_LIT_DEC26[d.getDate()] : null;
     const K = await load("kendi_lutjes"), L = (K && K.items) || [];
     const all = TD ? [TD.lit, TD.pre, TD.men, TD.mbr].join(" ") : "";
     const lt = TD ? (TD.lit || (all.includes("Në Liturgji") ? all.slice(all.indexOf("Në Liturgji")) : "")) + " " + TD.pre : "";
@@ -17752,10 +17757,19 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       const body = own ? `<p class="okto-p">${esc(r.item.v.join(" "))}</p>`
         : vs && vs.length ? vsParas(vs).map((L) => `<p class="okto-p"${L.every((v) => v.code) ? ` data-el-cv="${L.map((v) => `${v.code}:${v.c}:${v.v}`).join(",")}"` : ""}>${L.map((v) => esc(v.t)).join(" ")}</p>`).join("") : "";
       rCards.push([g, `<details class="okto lit-read" open><summary>${icon(ic)} ${esc(w)} ${esc(r.desc || "")} <small>${esc(r.ref)}</small></summary>
-        ${body.replace(/(<p class="okto-p"[^>]*>)/, '$1<span class="spk">' + (g ? "Dhjaku" : "Lexuesi") + ':</span> ')}</details>`, g ? "" : prokHtml(r.pre)]);
+        ${body.replace(/(<p class="okto-p"[^>]*>)/, '$1<span class="spk">' + (g ? "Dhjaku" : "Lexuesi") + ':</span> ')}</details>`, g ? "" : prokHtml(r.pre, dcsLit && dcsLit.prok)]);
     }
     if (!x) return rCards.map((c) => c[2] + c[1]).join("");
     const V = await litVar(d, lt, TD && TD.saints).catch(() => ({}));
+    if (dcsLit && !vesp) {
+      const para = (sq, el, c, role) => `<p class="${c}" data-sd-greek="${esc(el)}">${role ? `<span class="spk">${esc(role)}:</span> ` : ""}${esc(sq)}</p>`;
+      V.andif = DCS_NATIVITY_ANTIPHONS.map(([name, blocks]) => `<div class="lit-var"><h4>Andifoni i ${esc(name)}</h4>${blocks.map(b => b.kind==="sub" ? `<h5>${esc(b.text)}</h5>` : para(b.text,b.el,b.kind==="verse"?"lit-vv":b.kind==="tone"?"prok-ton":b.kind==="center"?"doxa":"okto-p",b.role)).join("")}</div>`);
+      const ordinary = "Ejani t’i falemi dhe t’i biem ndër këmbë Krishtit. Shpëtona, o i Bir i Perëndisë, që linde prej Virgjëreshës, ne që të psalim: Aliluia.";
+      const ordinaryEl = "Δεῦτε προσκυνήσωμεν καὶ προσπέσωμεν Χριστῷ. Σῶσον ἡμᾶς Υἱὲ Θεοῦ, ὁ ἐκ Παρθένου τεχθείς, ψάλλοντάς σοι, Ἀλληλούϊα.";
+      const feast = "Prej barkut tim të linda, para yllit të mëngjesit. Zoti u betua edhe nuk do të pendohet; ti je prift në jetë të jetëve sipas rendit të Melkisedekut. Shpëtona, o i Bir i Perëndisë, që linde prej Virgjëreshës, ne që të psalim: Aliluia.";
+      const feastEl = "Ἐκ γαστρὸς πρὸ Ἑωσφόρου ἐγέννησά σε. Ὤμοσε Κύριος καὶ οὐ μεταμεληθήσεται· σὺ ἱερεὺς εἰς τὸν αἰῶνα κατὰ τὴν τάξιν Μελχισεδέκ. Σῶσον ἡμᾶς Υἱὲ Θεοῦ, ὁ ἐκ Παρθένου τεχθείς, ψάλλοντάς σοι, Ἀλληλούϊα.";
+      V.hyr = `<div class="lit-var"><h4>Hyrtorja</h4>${para("Ting. II","Ἦχος βʹ.","prok-ton","")}${para(d.getDate()===31?feast:ordinary,d.getDate()===31?feastEl:ordinaryEl,"okto-p","Psalti")}</div>`;
+    }
     if (vesp) V.andif = V.hyr = V.perl = null;
     const T = document.createElement("template");
     T.innerHTML = eucMedal(slug) + doxHtml(x.html.replace(/\son\w+="[^"]*"/g, ""));
@@ -17812,6 +17826,21 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     ps().filter(el => el.classList.contains("rub") && /Aliluia.*në tingullin e javës/iu.test(txt(el))).forEach(el => {
       el.textContent = txt(el).replace(/ në tingullin e javës/iu, "").replace(/pas çdo vargu të këtij tingulli/iu, "pas çdo vargu të caktuar");
     });
+    if (dcsLit) {
+      const hh = h2(/^ALILUARI$/);
+      const rubric = hh && hh.nextElementSibling;
+      const first = rubric && rubric.nextElementSibling;
+      if (rubric && rubric.matches("p.rub") && /Aliluia/i.test(txt(rubric)) && first && /^Psaltët:.*Aliluia/iu.test(txt(first))) {
+        const repeat = "Aliluia. Aliluia. Aliluia.";
+        const greekRepeat = "Ἀλληλούϊα. Ἀλληλούϊα. Ἀλληλούϊα.";
+        const line = (sq, el, role) => `<p class="okto-p" data-sd-greek="${esc(el)}"><span class="spk">${esc(role)}:</span> ${esc(sq)}</p>`;
+        rubric.textContent = "Psaltët psalin Aliluia në tingullin e caktuar, para dhe pas çdo vargu.";
+        after(rubric, `<p class="prok-n prok-ton" data-sd-greek="Ἦχος ${esc(dcsLit.gTone)}.">Ting. ${esc(dcsLit.tone)}</p><p class="prok-n prok-ps" data-sd-greek="Ψαλμὸς ${dcsLit.ps}.">Psalmi ${dcsLit.ps}</p>`);
+        first.innerHTML = `<span class="spk">Psaltët:</span> ${repeat}`;
+        first.dataset.sdGreek = greekRepeat;
+        after(first, dcsLit.sq.map((sq, i) => line(sq, dcsLit.el[i], i===0?"Vargu I":"Vargu II") + line(repeat, greekRepeat, "Psaltët")).join(""));
+      }
+    }
     // andifonet e së kremtes / të shenjtorëve
     if (V.andif) ["I", "II", "III"].forEach((n, i) => {
       const hh = h2(new RegExp(`^ANDIFONI ${n}$`)); if (!hh || !V.andif[i]) return;
@@ -18707,7 +18736,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   // rolet në anën greke: rubrikat liturgjike greke (ana shqipe i mban shqip)
   const SD_EL_ROLE = { prifti: "Ὁ Ἱερεύς", dhjaku: "Ὁ Διάκονος", lexuesi: "Ὁ Ἀναγνώστης", psalti: "Ὁ Ψάλτης", "psaltët": "Οἱ Ψάλται", kori: "Ὁ Χορός", populli: "Ὁ Λαός",
     igumeni: "Ὁ Προεστώς", kryeprifti: "Ὁ Ἀρχιερεύς", peshkopi: "Ὁ Ἀρχιερεύς", vargu: "Στίχος", refreni: "Ἐφύμνιον", paravargu: "Προκείμενον", a: "Α΄", b: "Β΄" };
-  const SD_EL_ROLES2 = { "dhjaku i parë": "Ὁ πρῶτος Διάκονος", "dhjaku i dytë": "Ὁ δεύτερος Διάκονος", "prifti i parë": "Ὁ πρῶτος Ἱερεύς", "kryeprifti dhe priftërinjtë": "Ὁ Ἀρχιερεὺς καὶ οἱ Ἱερεῖς", "priftërinjtë dhe dhjaku": "Οἱ Ἱερεῖς καὶ ὁ Διάκονος", "priftërinjtë": "Οἱ Ἱερεῖς", "psalti dhe priftërinjtë": "Ὁ Ψάλτης καὶ οἱ Ἱερεῖς", "psaltët dhe priftërinjtë": "Οἱ Ψάλται καὶ οἱ Ἱερεῖς", "paravargu (priftërinjtë)": "Προκείμενον (οἱ Ἱερεῖς)" };
+  const SD_EL_ROLES2 = { "kleri dhe populli": "Ὁ Κλῆρος καὶ ὁ Λαός", "dhjaku i parë": "Ὁ πρῶτος Διάκονος", "dhjaku i dytë": "Ὁ δεύτερος Διάκονος", "prifti i parë": "Ὁ πρῶτος Ἱερεύς", "kryeprifti dhe priftërinjtë": "Ὁ Ἀρχιερεὺς καὶ οἱ Ἱερεῖς", "priftërinjtë dhe dhjaku": "Οἱ Ἱερεῖς καὶ ὁ Διάκονος", "priftërinjtë": "Οἱ Ἱερεῖς", "psalti dhe priftërinjtë": "Ὁ Ψάλτης καὶ οἱ Ἱερεῖς", "psaltët dhe priftërinjtë": "Οἱ Ψάλται καὶ οἱ Ἱερεῖς", "paravargu (priftërinjtë)": "Προκείμενον (οἱ Ἱερεῖς)" };
   const sdElRoleGr = (t) => { const w = SD_EL_ROLES2[String(t).replace(/[:\s]+$/, "").trim().toLowerCase()]; if (w) return w + ":"; const n = /^\s*vargu\s+([ivx]+)\s*:?\s*$/i.exec(t); if (n) return "Στίχος " + (SD_EL_ORDER[n[1].toLowerCase()] || n[1]) + ":"; const m = /^\s*([^\s:]+)\s*:?\s*$/.exec(t); const g = m && SD_EL_ROLE[m[1].toLowerCase()]; return g ? g + ":" : t; };
   function sdElRoles(p) {
     return [...p.querySelectorAll(":scope > .sd-role, :scope > .spk, :scope > .who")].map((x) => { const c = x.cloneNode(true); c.textContent = sdElRoleGr(c.textContent); c.setAttribute("lang", "el"); return c.outerHTML; }).join(" ");
