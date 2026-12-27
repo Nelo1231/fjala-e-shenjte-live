@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": "2026-12-27T20:14:22.782Z",
+  "updated": "2026-12-27T23:07:33.898Z",
   "lajme": [
     {
       "data": "2026-12-27",
@@ -5829,6 +5829,18 @@
         "author": "Fotografi e dorëzuar nga redaksia · autor i paidentifikuar",
         "license": "Material i dorëzuar për botim nga redaksia; licenca origjinale e pakonfirmuar",
         "verified": true
+      },
+      {
+        "id": "ik20261228-auth-simon-simonopetra-1870",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Print%2C_icon_%28BM_1912%2C1016.19%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+        "dita": "2026-12-28",
+        "shenjtori": "Oshënar Simoni Mirovliti · Ikonë e shtypur e Manastirit të Simonopetrës me Lindjen e Krishtit dhe Shën Maria Magdalenën, 1870",
+        "source": "https://commons.wikimedia.org/wiki/File:Print,_icon_(BM_1912,1016.19).jpg",
+        "author": "Autor i panjohur, litografi e vitit 1870 nga gravura e vitit 1836 · British Museum, inv. 1912,1016.19",
+        "license": "Public domain (PD-scan, Public Domain Mark 1.0)",
+        "saintId": "oshenar-simoni-mirovliti-themeluesi-i-simonopetres",
+        "verified": true,
+        "ditaVjetore": "12-28"
       }
     ],
     "order": {
@@ -6087,7 +6099,8 @@
       ],
       "2026-12-28": [
         "ik20261228-auth-nikomedia-menologu",
-        "ik20261228-auth-domna-menologu"
+        "ik20261228-auth-domna-menologu",
+        "ik20261228-auth-simon-simonopetra-1870"
       ],
       "2026-12-29": [
         "ik20261229-auth-foshnjat-menologu",
@@ -6223,7 +6236,9 @@
       },
       "12-28": {
         "intro:Më 28 të këtij muaji, nderojmë kujtimin e 20 000 dëshmorëve nga Nikomedia, të cilët mbaruan në zjarr bashkë më kryetarët e tyre me emrat: Indi, Gorgoni, Petro, Zinon, Mardoni, Dhorotheu, Theofil dhjaku, Migdoni, Gliqeri, Domna, Sekundi dhe Vavila në vitin 285-305.": "te-njezet-mije-deshmoret-e-nikomedise",
-        "li:Kujtimin e martirëve të shenjtë të Nikomedisë që mbaruan në shumë tortura: Domna dhe Theofila; Indi eunuku; Petro dhe Gorgoni; Zeni; Dhorotheu, Mardoni dhe Migdoni, oborrtarë; Gliqeri, prift; Theofili, dhjak.": "deshmore-domna-e-nikomedise"
+        "li:Kujtimin e martirëve të shenjtë të Nikomedisë që mbaruan në shumë tortura: Domna dhe Theofila; Indi eunuku; Petro dhe Gorgoni; Zeni; Dhorotheu, Mardoni dhe Migdoni, oborrtarë; Gliqeri, prift; Theofili, dhjak.": "deshmore-domna-e-nikomedise",
+        "li:Kujtimin e oshënarit Simon Mirovliti, themelues i manastirit me të njëjtin emër në Malin e Shenjtë (ose Simonopetra), ne shekullin e 14.": "oshenar-simoni-mirovliti-themeluesi-i-simonopetres",
+        "h:Simeon Mirovliti, themelues i Manastirit të SimonoPetrës në Malin e Shenjtë": "oshenar-simoni-mirovliti-themeluesi-i-simonopetres"
       },
       "12-29": {
         "intro:Më 29 të këtij muaji, nderojmë kujtimin e 14 000 foshnjave të therura nga Herodi.": "foshnjat-e-shenjta-te-betlehemit-katermbedhjete-mije-deshmore",
