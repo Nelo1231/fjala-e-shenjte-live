@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": "2026-12-28T17:32:02.468Z",
+  "updated": "2026-12-28T23:00:10.228Z",
   "lajme": [
     {
       "data": "2026-12-28",
@@ -5883,6 +5883,78 @@
         "saintId": "oshenar-simoni-mirovliti-themeluesi-i-simonopetres",
         "verified": true,
         "ditaVjetore": "12-28"
+      },
+      {
+        "id": "ik20261229-auth-marku-theofili-joani",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/c/cc/%D0%9F%D1%80%D0%B5%D0%BF%D0%BE%D0%B4%D0%BE%D0%B1%D0%BD%D1%8B%D0%B5_%D0%9C%D0%B0%D1%80%D0%BA_%D0%93%D1%80%D0%BE%D0%B1%D0%BE%D0%BA%D0%BE%D0%BF%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%2C_%D0%A4%D0%B5%D0%BE%D1%84%D0%B8%D0%BB_%D0%9F%D0%BB%D0%B0%D1%87%D0%BB%D0%B8%D0%B2%D1%8B%D0%B9_%D0%B8_%D0%B5%D0%B3%D0%BE_%D0%B1%D1%80%D0%B0%D1%82_%D0%98%D0%BE%D0%B0%D0%BD%D0%BD_%D0%91%D0%BE%D0%B3%D0%BE%D1%83%D0%B3%D0%BE%D0%B4%D0%BD%D1%8B%D0%B9.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+        "dita": "2026-12-29",
+        "shenjtori": "Oshënarët Marku Shpellari, Theofili dhe Joani · ikonë e shekullit XIX",
+        "source": "https://commons.wikimedia.org/wiki/File:%D0%9F%D1%80%D0%B5%D0%BF%D0%BE%D0%B4%D0%BE%D0%B1%D0%BD%D1%8B%D0%B5_%D0%9C%D0%B0%D1%80%D0%BA_%D0%93%D1%80%D0%BE%D0%B1%D0%BE%D0%BA%D0%BE%D0%BF%D0%B0%D1%82%D0%B5%D0%BB%D1%8C%2C_%D0%A4%D0%B5%D0%BE%D1%84%D0%B8%D0%BB_%D0%9F%D0%BB%D0%B0%D1%87%D0%BB%D0%B8%D0%B2%D1%8B%D0%B9_%D0%B8_%D0%B5%D0%B3%D0%BE_%D0%B1%D1%80%D0%B0%D1%82_%D0%98%D0%BE%D0%B0%D0%BD%D0%BD_%D0%91%D0%BE%D0%B3%D0%BE%D1%83%D0%B3%D0%BE%D0%B4%D0%BD%D1%8B%D0%B9.jpg",
+        "author": "Ikonograf i panjohur, shekulli XIX",
+        "license": "Public domain (PD-Art, Public Domain Mark 1.0)",
+        "saintId": "oshenar-marku-shpellari-dhe-oshenari-theofili-lotrrjedhesi",
+        "verified": true,
+        "ditaVjetore": "12-29"
+      },
+      {
+        "id": "ik20270114-auth-theodhuli-menologu",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/9/9f/Menologion_of_Basil_II_-_Theodulus%2C_son_of_Nilus_of_Sinai.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+        "dita": "2027-01-14",
+        "shenjtori": "Oshënar Theodhuli, biri i Shën Nil Sinaitit · Menologu i Vasilit II",
+        "source": "https://commons.wikimedia.org/wiki/File:Menologion_of_Basil_II_-_Theodulus%2C_son_of_Nilus_of_Sinai.jpg",
+        "author": "Miniaturistët bizantinë të Menologut të Vasilit II · Biblioteka Apostolike e Vatikanit, Vat. gr. 1613, f. 318",
+        "license": "Public domain (PD-Art, Public Domain Mark 1.0)",
+        "saintId": "oshenar-theodhuli-biri-i-shenjtit-nil-sinaitit",
+        "verified": true,
+        "ditaVjetore": "01-14"
+      },
+      {
+        "id": "ik20270114-auth-nina-sabinin-1882",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/0/0b/St._Nino.jpeg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+        "dita": "2027-01-14",
+        "shenjtori": "Shën Nina, ndriçuesja e Ivirisë · ikonë e vitit 1882",
+        "source": "https://commons.wikimedia.org/wiki/File:St._Nino.jpeg",
+        "author": "Mikhail Sabinin (1845–1900); botuar nga A. Natroev, Tiflis, 1900",
+        "license": "Public domain (PD-Art, Public Domain Mark 1.0)",
+        "saintId": "nina-dhe-ndricimi-i-iverise",
+        "verified": true,
+        "ditaVjetore": "01-14"
+      },
+      {
+        "id": "ik20270114-auth-nina-tsalenjikha",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/0/05/St._Nino._A_fresco_from_Tsalenjikha_Cathedral%2C_Georgia.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+        "dita": "2027-01-14",
+        "shenjtori": "Shën Nina, ndriçuesja e Ivirisë · afresku i katedrales Tsalenjikha, 1384–1396",
+        "source": "https://commons.wikimedia.org/wiki/File:St._Nino._A_fresco_from_Tsalenjikha_Cathedral%2C_Georgia.jpg",
+        "author": "Kyr Manuel Evgenikos, 1384–1396",
+        "license": "Public domain (PD-Art, Public Domain Mark 1.0)",
+        "saintId": "nina-dhe-ndricimi-i-iverise",
+        "verified": true,
+        "ditaVjetore": "01-14"
+      },
+      {
+        "id": "ik20270115-auth-pavli-thiva-menologu",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/d/d8/Menologion_of_Basil_II_-_Anthony_the_Great_at_Paul_of_Thebes%27_body.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+        "dita": "2027-01-15",
+        "shenjtori": "Oshënar Pavli i Tebës dhe Shën Andoni i Madh · Menologu i Vasilit II",
+        "source": "https://commons.wikimedia.org/wiki/File:Menologion_of_Basil_II_-_Anthony_the_Great_at_Paul_of_Thebes%27_body.jpg",
+        "author": "Miniaturistët bizantinë të Menologut të Vasilit II · Biblioteka Apostolike e Vatikanit, Vat. gr. 1613, f. 321",
+        "license": "Public domain (PD-Art, Public Domain Mark 1.0)",
+        "saintId": "pavli-i-thives-dhe-takimi-me-antonin-e-madh",
+        "verified": true,
+        "ditaVjetore": "01-15"
+      },
+      {
+        "id": "ik20270115-auth-joani-kaliviti-menologu",
+        "file": "https://upload.wikimedia.org/wikipedia/commons/a/ad/John_Calabytes_-_Menologion_of_Basileios_II.jpg?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=original",
+        "dita": "2027-01-15",
+        "shenjtori": "Oshënar Joan Kaliviti · Menologu i Vasilit II",
+        "source": "https://commons.wikimedia.org/wiki/File:John_Calabytes_-_Menologion_of_Basileios_II.jpg",
+        "author": "Miniaturistët bizantinë të Menologut të Vasilit II · Biblioteka Apostolike e Vatikanit, Vat. gr. 1613",
+        "license": "Public domain (PD-Art, Public Domain Mark 1.0)",
+        "saintId": "oshenar-joan-kalivit-i-varferi-per-hir-te-krishtit",
+        "verified": true,
+        "ditaVjetore": "01-15"
       }
     ],
     "order": {
@@ -6146,7 +6218,8 @@
       ],
       "2026-12-29": [
         "ik20261229-auth-foshnjat-menologu",
-        "ik20261229-auth-markeli-menologu"
+        "ik20261229-auth-markeli-menologu",
+        "ik20261229-auth-marku-theofili-joani"
       ],
       "2026-12-30": [
         "ik20261230-auth-anisia-menologu"
@@ -6206,6 +6279,15 @@
       "2027-01-13": [
         "ik20270113-auth-ermili-stratoniku-menologu",
         "ik20270113-auth-ilari-puatie"
+      ],
+      "2027-01-14": [
+        "ik20270114-auth-theodhuli-menologu",
+        "ik20270114-auth-nina-sabinin-1882",
+        "ik20270114-auth-nina-tsalenjikha"
+      ],
+      "2027-01-15": [
+        "ik20270115-auth-pavli-thiva-menologu",
+        "ik20270115-auth-joani-kaliviti-menologu"
       ]
     },
     "hide": [
@@ -6286,7 +6368,9 @@
       "12-29": {
         "intro:Më 29 të këtij muaji, nderojmë kujtimin e 14 000 foshnjave të therura nga Herodi.": "foshnjat-e-shenjta-te-betlehemit-katermbedhjete-mije-deshmore",
         "h:14 000 foshnjat e masakruar nga Herodi": "foshnjat-e-shenjta-te-betlehemit-katermbedhjete-mije-deshmore",
-        "li:Kujtimin e oshënarit Markeli, igumeni në Manastirin e Akimitit në Pont, në shekullin e 5-të.": "oshenar-markeli-i-pagjumi-nga-apamea"
+        "li:Kujtimin e oshënarit Markeli, igumeni në Manastirin e Akimitit në Pont, në shekullin e 5-të.": "oshenar-markeli-i-pagjumi-nga-apamea",
+        "li:Kujtimin e oshënarëve Mark, i cili nxirrte lipsanet e murgjve nga varri, i Theofilit dhe Joanit nga Lavra e Shpellave të Kievit në shekullin e 11-12.": "oshenar-marku-shpellari-dhe-oshenari-theofili-lotrrjedhesi",
+        "h:Marku, banor i shpellave": "oshenar-marku-shpellari-dhe-oshenari-theofili-lotrrjedhesi"
       },
       "12-30": {
         "intro:Më 30 të këtij muaji, nderojmë Kujtimin e dëshmores grua Anisia nga Selanikut mes viteve 285-305.": "virgjeresha-deshmore-e-shenjte-anisia-e-selanikut",
@@ -6373,6 +6457,16 @@
       "01-13": {
         "h:Shën Ermili": "ermili-dhe-stratoniku-deshmoret-e-danubit",
         "li:Kujtimin e atit tonë Ilarioni, episkop në Puatie të Francës (350-367).": "ilari-i-piktaveve-kundershtari-i-pagjume-i-arianizmit"
+      },
+      "01-14": {
+        "li:Kujtimin e oshënar Theodhulit, bir i oshënarit Nil Sinaiti, i cili fjeti në Manastirin e Sinait në shekullin e 5-të.": "oshenar-theodhuli-biri-i-shenjtit-nil-sinaitit",
+        "li:Kujtimin e shën Ninës, ndriçuesja e Ivirit.": "nina-dhe-ndricimi-i-iverise",
+        "h:Nina, ndriçuesja e Gjeorgjisë": "nina-dhe-ndricimi-i-iverise"
+      },
+      "01-15": {
+        "intro:Më 15 të këtij muaji, nderojmë kujtimin e oshënar Pavlit të Tebës së Egjiptit në vitet 234-341.": "pavli-i-thives-dhe-takimi-me-antonin-e-madh",
+        "li:Kujtimin e oshënar Joan Kalivitit, i cili fjeti në shekullin e 5-të.": "oshenar-joan-kalivit-i-varferi-per-hir-te-krishtit",
+        "h:Ati i shenjtë, Joan Kaliviti": "oshenar-joan-kalivit-i-varferi-per-hir-te-krishtit"
       }
     },
     "galleryDuplicates": {
