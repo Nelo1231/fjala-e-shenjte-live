@@ -23136,7 +23136,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     "au-patristik09": "pdf/libra/Martirizimi_i_Shen_Polikarpit.pdf",
     "au-patristik10": "pdf/libra/Letra_e_dyte_e_Klementit_Gravura_e_Kuqe.pdf",
     "au-athanasi": "pdf/libra/Misherimi_i_Fjales_Minuel_Collaku_Gravura_e_Kuqe.pdf",
-    "au-joanikronshtadit": "pdf/libra/Jeta_ime_ne_Krishtin.pdf",
+    "au-joanikronshtadit": "pdf/libra/Jeta_ime_ne_Krishtin_Gravura_e_Kuqe.pdf",
   });
   const PAT_PDF_PATHS = new Set(Object.values(PAT_EDITION_PDF));
   const patEditionPdf = (key) => Object.hasOwn(PAT_EDITION_PDF, key) ? PAT_EDITION_PDF[key] :
@@ -23201,7 +23201,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
           <button class="icon-btn" data-size="-1" aria-label="Shkronja më të vogla" style="font-size:14px">A−</button>
           <button class="icon-btn" data-size="1" aria-label="Shkronja më të mëdha" style="font-size:19px">A+</button>
         </div></header>
-      <article class="reader pat-reader${editionPdf ? " pat-edition" : ""}${par ? " pat-parallel" : ""}" lang="${mode === "el" || mode === "en" ? mode : "sq"}">
+      <article class="reader pat-reader${key === "au-joanikronshtadit" ? " pat-joan" : ""}${editionPdf ? " pat-edition" : ""}${par ? " pat-parallel" : ""}" lang="${mode === "el" || mode === "en" ? mode : "sq"}">
         <header class="pat-top">${artKey ? `<img class="pat-art-cover" src="${escO(patIcon(artKey))}" alt="" decoding="async" onerror="this.remove()">` : ""}${book.author && book.author !== (book.title || meta.title) ? `<p class="pat-auth">${esc(book.author)}</p>` : ""}<h1>${esc(book.title || meta.title)}</h1><i class="pat-orn" aria-hidden="true">✠</i>${editionPdf ? `<p class="pat-credit">Përgatiti: Minuel Çollaku</p><button class="btn sd-pdf" type="button" data-sd-pdf="${escO(editionPdf)}">${icon("download")}<span>Shkarko PDF</span></button>` : ""}</header>
         ${tr ? gjSeg(tr.langs, mode) : ""}
         ${editionPdf ? `<p class="vp-flip"><a class="btn" href="#/veprat/flip/${artKey}">${icon("book")}<span>Hap si libër</span></a></p>` : ""}
