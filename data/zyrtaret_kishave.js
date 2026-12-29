@@ -1,5 +1,5 @@
 window.CHURCH_OFFICIALS = {
-  "updated_at": "2026-12-29T06:59:07.873878+00:00",
+  "updated_at": "2026-12-29T07:29:14.180404+00:00",
   "officials": [
     {
       "id": "albania_koash",
