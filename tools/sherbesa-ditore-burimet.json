@@ -160,5 +160,27 @@
       "dcs": "https://digitalchantstand.goarch.org/goa/dcs/h/s/2026/12/31/ve2/gr-en/index.html",
       "note": "Mbrëmësore e madhe me Liti, për 1 janar 2027. Varianti i zgjeruar nuk zëvendëson rendin vendor."
     }
+  },
+  "2027-01-01": {
+    "mo": {
+      "dcs": "https://digitalchantstand.goarch.org/goa/dcs/h/s/2027/01/01/mo/gr/index.html",
+      "local": "Kremtorja e autorit, Janar; Psaltiri, Ungjilli dhe korpusi shqip i Fjala e Shenjtë",
+      "note": "Sipas GOARCH për datën, teksti origjinal greqisht. Formulimet vendore të përputhshme janë ruajtur; pjesët që mungojnë janë përkthyer nga greqishtja. Tipikoja vendore 2027 nuk është verifikuar."
+    },
+    "men": {
+      "dcs": "https://digitalchantstand.goarch.org/goa/dcs/h/s/2027/01/01/ma/gr/index.html",
+      "local": "Kremtorja e autorit, Janar; Psaltiri, Ungjilli dhe korpusi shqip i Fjala e Shenjtë",
+      "note": "Sipas GOARCH për datën, teksti origjinal greqisht. Formulimet vendore të përputhshme janë ruajtur; pjesët që mungojnë janë përkthyer nga greqishtja. Tipikoja vendore 2027 nuk është verifikuar."
+    },
+    "mbr": {
+      "dcs": "https://digitalchantstand.goarch.org/goa/dcs/h/s/2027/01/01/ve/gr/index.html",
+      "local": "Kremtorja e autorit, Janar; Psaltiri, Ungjilli dhe korpusi shqip i Fjala e Shenjtë",
+      "note": "Sipas GOARCH për datën, teksti origjinal greqisht. Formulimet vendore të përputhshme janë ruajtur; pjesët që mungojnë janë përkthyer nga greqishtja. Tipikoja vendore 2027 nuk është verifikuar."
+    },
+    "men:rendi-i-zgjeruar": {
+      "dcs": "https://digitalchantstand.goarch.org/goa/dcs/h/s/2027/01/01/ma3/gr/index.html",
+      "local": "Kremtorja e autorit, Janar; Psaltiri, Ungjilli dhe korpusi shqip i Fjala e Shenjtë",
+      "note": "Sipas GOARCH për datën, teksti origjinal greqisht. Formulimet vendore të përputhshme janë ruajtur; pjesët që mungojnë janë përkthyer nga greqishtja. Tipikoja vendore 2027 nuk është verifikuar."
+    }
   }
 }

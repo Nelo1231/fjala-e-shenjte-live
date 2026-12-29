@@ -18666,7 +18666,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     $(".sva-parts", mainPane)?.addEventListener("click", (e) => { const b = e.target.closest("[data-sva-go]"), el = b && ($(".sva-read", mainPane) || mainPane).querySelector(`[id="${b.dataset.svaGo}"], [id="sva-${b.dataset.svaGo}"]`); if (el) { haptic(6); mainPane.scrollTo({ top: el.offsetTop - 70, behavior: "smooth" }); } });
   }
   // Tekstet liturgjike të miratuara janë të veçanta nga pamja e përgjithshme e Tipikosë.
-  const DATED_SERVICE_TABS = new Set(["men", "mbr", "oret", "lit"]);
+  const DATED_SERVICE_TABS = new Set(["men", "mbr", "oret", "lit", "mo"]);
   const DATED_SERVICE_KINDS = new Set(["heading", "sub", "plain", "verse", "hymn", "tone", "center", "note"]);
   const DATED_PDF = /^pdf\/\d{4}\/sherbesat\/[A-Za-z0-9_-]+\.pdf$/;
   const DATED_DIGRAPHS = new Set(["DH", "GJ", "LL", "NJ", "RR", "SH", "TH", "XH", "ZH"]);
@@ -19561,6 +19561,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const choice = lity ? [lity[0], "Rendi vendor", "Me Liti dhe Bekimin e Pesë Bukëve"] : ({
       "2026-12-24/mbr": ["8-lexime", "3 lexime · rendi vendor", "8 lexime · variant opsional"],
       "2026-12-25/men": ["rendi-i-zgjeruar", "Rendi vendor", "Rendi i zgjeruar · variant opsional"],
+      "2027-01-01/men": ["rendi-i-zgjeruar", "Rendi normal", "Rendi i plotë"],
     })[iso + "/" + tab];
     const candidate = choice && main.alternates && main.alternates[choice[0]];
     const alt = datedServiceValid(candidate) ? choice : null;
@@ -20513,7 +20514,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const hasLit = daily && (supported.includes("lit") || basilPending || litDay(f, it) || Fast.hasLiturgy(it));
     if (combinedNativity && tab === "lit") { navReplace(R + routeKey + "/mbr"); return; }
     if (tab === "lit" && !hasLit) tab = "men";
-    if (tab === "oret" && !supported.includes("oret")) tab = "men";
+    if ((tab === "oret" || tab === "mo") && !supported.includes(tab)) tab = "men";
     const datedSet = daily ? await datedService(routeKey, tab, supported, variant) : null;
     const datedDoc = datedSet && datedSet.doc;
     datedServiceCss();
@@ -20591,7 +20592,8 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       </section>
       <div class="seg sun-seg">${(() => { const M = ["mbr", combinedNativity ? "Mbrëmësore + Liturgji" : vD.getDay() === 0 ? "Mbrëmësorja e Madhe" : "Mbrëmësorja"], N = ["men", "Mëngjesorja"], L = hasLit && !combinedNativity ? [["lit", "Liturgjia"]] : [];
           const O = supported.includes("oret") ? [["oret", "Orët"]] : [];
-          return daily ? [N, ...O, ...L, M, ["tip", "Tipikoja"]] : [M, N, ...L, ["tip", "Tipikoja"]]; })().map(([k, l]) => `<a class="seg-a" href="${R}${iso(sun)}/${k}" aria-checked="${tab === k}">${l}</a>`).join("")}</div>
+          const MO = supported.includes("mo") ? [["mo", "Mesnata"]] : [];
+          return daily ? [...MO, N, ...O, ...L, M, ["tip", "Tipikoja"]] : [M, N, ...L, ["tip", "Tipikoja"]]; })().map(([k, l]) => `<a class="seg-a" href="${R}${iso(sun)}/${k}" aria-checked="${tab === k}">${l}</a>`).join("")}</div>
       ${datedServiceVariants(datedSet, routeKey, tab)}
       <article class="reader sun-body"><div class="verses" lang="sq">${datedDoc ? datedServiceHtml(datedDoc, tab === "men", datedKz, datedSet.items, sun.getDay() === 0 ? tone : 0) : tab === "tip" ? body : tab === "lit" ? (routeKey === "2027-01-01" ? `<div class="empty"><p>Rendi i plotë i Liturgjisë së Shën Vasilit për këtë datë po verifikohet.</p></div>` : await liturgyHtml(sun, tipDay(sun))) : combinedNativity && routeKey === "2027-01-05" && tab === "mbr" ? `<div class="empty"><p>Rendi i plotë i Mbrëmësores me Liturgjinë e Shën Vasilit po verifikohet.</p></div>` : daily && tab === "mbr" ? await (async () => {
         const vkd = calDay(vD), vt = kalTone(vkd, vD), vT = okto.tones[vt - 1];
