@@ -22825,7 +22825,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   function serviceVerseLabels(root) {
     datedServiceCss();
     const label = /^(?:Par[aë]varg(?:u|jet)?|Varg(?:u|jet)?)(?:\s+(?:\d+|i\s+(?:parë|pare|dytë|tretë|katërt|pestë)))?\s*:/iu;
-    $("p", root).forEach(p => {
+    $$("p", root).forEach(p => {
       const first = p.firstElementChild;
       if (first && label.test(first.textContent.trim()) && first.textContent.trim().endsWith(":")) {
         first.classList.add("svc-vlabel"); p.classList.add("svc-vline");
