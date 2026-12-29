@@ -3334,7 +3334,8 @@ function pickPhoto(it) {
     const g = S[slug]; if (!g) return "";
     return `<div class="euc-medal" aria-hidden="true"><svg viewBox="0 0 64 64">${g}</svg></div>`;
   }
-  async function viewKendiLutjes(slug, inKisha) {
+  async function viewKendiLutjes(slug, inKisha, chapter) {
+    const yearDox = !inKisha && slug === "sherbesa-raste-ndryshme" && chapter === "h8";
     setNav(inKisha ? "kisha" : "lexo");
     const D = await load("kendi_lutjes");
     katKl(await load("kategorite").catch(() => null));
@@ -3352,13 +3353,21 @@ function pickPhoto(it) {
     if (KL_GROUPS.some((g) => g[0] === slug)) setTimeout(() => document.getElementById("kl-g-" + slug)?.scrollIntoView({ block: "start" }), 60);
     const x = L.find((i) => i.slug === slug && i.ok);
     if (!x) { setMode("list"); if (mainPane && !mainPane.textContent.trim()) mainPane.innerHTML = emptyMain(); return; }
-    mainPane.innerHTML = `<header class="page-head art-head"><a class="back-btn art-back" href="${R}" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">Këndi i Lutjes</h2></header>
+    mainPane.innerHTML = `<header class="page-head art-head"><a class="back-btn art-back" href="${yearDox ? "#/sherbesa-dites/2027-01-01/lit" : R}" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">Këndi i Lutjes</h2></header>
       <article class="article klt" lang="sq">${eucMedal(x.slug)}${x.html ? doxHtml(x.html.replace(/\son\w+="[^"]*"/g, "")) : `<h1>${esc(x.t)}</h1>${String(x.text || "").split(/\n{1,}/).filter(Boolean).map((l) => `<p>${esc(l)}</p>`).join("")}`}
         <p class="art-src art-cite">${icon("globe")}<span>Burimi: <a href="${SITE}kendi-i-lutjes/#${x.slug}" target="_blank" rel="noopener">${esc(KOASH_CITE)} · Këndi i Lutjes</a></span></p></article>`;
     mainPane.classList.add("art-open"); enter(mainPane); setMode("read"); mainPane.scrollTop = 0;
     svcTidy($(".klt", mainPane), {});
     if (/^(?:mbremesorja|mengjesorja|liturgjia-joan|liturgjia-vasili|liturgjia-parashenjteruara|oret|tipika|mesnata|pasdarka)/.test(x.slug)) auStaticMarkDom($(".klt",mainPane));
     svcElMount($(".klt", mainPane), "kl-" + x.slug);
+    if (yearDox) requestAnimationFrame(() => {
+      if (location.hash !== "#/kendi-lutjes/sherbesa-raste-ndryshme/h8") return;
+      const h = mainPane.querySelector(".klt h2#h8");
+      if (h) {
+        h.style.scrollMarginTop = ((mainPane.querySelector(".page-head")?.offsetHeight || 52) + 12) + "px";
+        h.scrollIntoView({ block: "start", behavior: "instant" });
+      }
+    });
     // lidhjet brenda tekstit (#psalmi-142 …) lëvizin brenda shërbesës
     $(".klt", mainPane).addEventListener("click", (e) => {
       const a = e.target.closest('a[href^="#"]'); if (!a || a.getAttribute("href").startsWith("#/")) return;
@@ -20340,6 +20349,9 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   function datedServiceHtml(doc, matins, kz, items, sundayTone) {
     const hier = hierVariant(doc), activeHier = !!hier && hierWanted();
     const litDoc = !!items && doc === items.lit;
+    const afterLit = litDoc && doc.data === "2027-01-01"
+      ? '<nav class="sd-variants" aria-label="Pas Liturgjisë Hyjnore"><a href="#/kendi-lutjes/sherbesa-raste-ndryshme/h8">Dhoksologjia në fillimin e Vitit të Ri</a><a href="#/sherbesat/libri/1/23" aria-label="Dhoksologjia në PDF">PDF</a></nav>'
+      : "";
     if (activeHier) doc = { ...doc, blocks: sdFamaBlocks(matins ? hier.blocks : hierVespersOpening(hier.blocks), sdFamaKey()), pdf: hier.pdf || "" };
     doc = { ...doc, blocks: doc.blocks.map((b) => (/^(heading|sub)$/.test(b.kind) && litName(b.text) !== b.text ? { ...b, text: litName(b.text) } : b)), _lit: litDoc };
     if (doc._lit) {
@@ -20403,7 +20415,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       <header class="sd-head"><h2 class="sd-title"${grAttr(doc.titulliEl)}>${escO(doc.titulli)}</h2>
       ${activeHier && hier.preview === true ? '<p class="sd-date">Rendi kryepriftëror · Provë</p>' : ""}<p class="sd-date"${grAttr(doc.dataEl)}>${escO(doc.data)}</p><p class="sd-feast"${grAttr(doc.kremtjaEl)}>${escO(doc.kremtja)}</p>
       ${prOn && (hier || blocks.some((b) => b.pr)) ? prSeg(!!hier) : ""}${activeHier ? sdFamaPicker("service") : ""}</header>
-      ${exact ? `<div class="sd-reading">${datedServiceArt("majtas")}${html}${datedServiceArt("djathtas")}</div>` : html}${endMark}</section>`;
+      ${exact ? `<div class="sd-reading">${datedServiceArt("majtas")}${html}${datedServiceArt("djathtas")}</div>` : html}${endMark}</section>${afterLit}`;
   }
   // Web ruan origjinalin. Për Android 4.1.2, kopja e faqosur pa ndryshime në pamje
   // ka kodim UTF-8 të vlefshëm, sepse ura saveDownload shkruan skedarë si UTF-8.
@@ -21357,7 +21369,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       if (view === "etrit") { viewGroupHub("etrit"); return; }
       if (view === "dhiata-re") { viewNT(); return; }
       if (view === "libraria") { await viewLibraria(); return; }
-      if (view === "kendi-lutjes") { await viewKendiLutjes(parts[1]); return; }
+      if (view === "kendi-lutjes") { await viewKendiLutjes(parts[1], false, parts.length === 3 ? parts[2] : ""); return; }
       if (view === "kisha-lutjet") { await viewKendiLutjes(parts[1], true); return; }
       if (view === "sherbesat") { await viewServicesHub(parts[1] === "libri" ? parts[2] : null, parts[1] === "libri" ? parts[3] : null); return; }
       if (view === "art") { navReplace("#/lexo"); return; }   // «Shkrimi në Art» u hoq
