@@ -19898,7 +19898,8 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       let name = t;
       if (DATED_PETITIONS.test(t)) {
         const close = blocks.findIndex((y, k) => k > i + 2 && k < end
-          && DATED_AMEN.test(y.text.trim()) && DATED_CHANT.test(y.role || "")
+          && DATED_AMEN.test(y.text.trim())
+          && (DATED_CHANT.test(y.role || "") || (y.role === "Lexuesi" && heading(blocks[k + 1] || {}) && /^Shkurtorja$/iu.test(String(blocks[k + 1].text || "").trim())))
           && DATED_CLERGY.test(blocks[k - 1].role || ""));
         if (close < 0) continue;
         end = close + 1;
@@ -20349,6 +20350,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   function datedServiceHtml(doc, matins, kz, items, sundayTone) {
     const hier = hierVariant(doc), activeHier = !!hier && hierWanted();
     const litDoc = !!items && doc === items.lit;
+    const jan1Typography = items?.lit?.data === "2027-01-01";
     const afterLit = litDoc && doc.data === "2027-01-01"
       ? '<nav class="sd-variants" aria-label="Pas Liturgjisë Hyjnore"><a href="#/kendi-lutjes/sherbesa-raste-ndryshme/h8">Dhoksologjia në fillimin e Vitit të Ri</a><a href="#/sherbesat/libri/1/23" aria-label="Dhoksologjia në PDF">PDF</a></nav>'
       : "";
@@ -20393,6 +20395,35 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       if (b.kind === "note") return "";   // asnjë shënim në Liturgji (autori, 22.12.2026): në të dhëna mbeten, sepse palosjet mbështeten te to
       const gr = grAttr(b.el);
       const repeat = Number.isInteger(b.repeat) && b.repeat > 1 ? b.repeat : 0;
+      // 1 janari: ndarje vetëm në paraqitje; të dhënat, grupimi i litanive dhe
+      // rendi i kanoneve vazhdojnë të përdorin kind/text origjinal.
+      if (jan1Typography && /^(heading|sub)$/.test(b.kind)) {
+        const joined = /^(.+?)\s+·\s+(Ting\.\s+.+)$/u.exec(b.text);
+        const label = joined ? joined[1] : b.text;
+        const inner = (matins && /^(?:Kanoni i së kremtes|Kanoni i shenjtorit|Zbritësoret|Kanoni I)$/u.test(label))
+          || /^(?:I vetëmelodishëm|I vetëmelodishmi I{1,3})$/u.test(label)
+          || (!matins && /^(?:Triodi|Diodi tjetër)$/u.test(label));
+        // Kreu mbetet h3/h4 semantikisht; vetëm madhësia merr hierarkinë e nëntitullit.
+        const tag = b.kind === "heading" ? "h3" : "h4";
+        const cls = b.kind === "heading" && !inner ? "sd-section" : "sd-sub";
+        if (joined) {
+          // Ruaj dëshminë greke: hiq vetëm Ἦχος ... nga titulli, pa ripërkthyer.
+          const pair = /(?:^|\s)(Ἦχος\s+(?:πλ\.\s*)?[\p{L}\p{M}]+[ʹ΄′]?\.?)(?=\s|$)/u.exec(b.el || "");
+          if (pair || !b.el) {
+            const headEl = pair ? (b.el.slice(0, pair.index) + b.el.slice(pair.index + pair[0].length)).replace(/\s+/gu, " ").trim() : "";
+            const toneEl = pair ? pair[1] : "";
+            const toneHtml = `<p class="sd-tone"${grAttr(toneEl)}>${escO(joined[2])}</p>`;
+            // Në Mbrëmësore është edhe një etiketë e shtypur me tre nivele.
+            const odeIrmos = /^(Kënga I)\s+·\s+(Irmosi)$/u.exec(label);
+            const irmosEl = /^(.*?)\s+(Ὁ Εἱρμ[όό]ς\.)$/u.exec(headEl);
+            if (odeIrmos && irmosEl)
+              return `<${tag} class="${cls}"${grAttr(irmosEl[1])}>${escO(odeIrmos[1])}</${tag}><h4 class="sd-sub"${grAttr(irmosEl[2])}>${escO(odeIrmos[2])}</h4>${toneHtml}`;
+            return `<${tag} class="${cls}"${grAttr(headEl)}>${escO(label)}</${tag}>${toneHtml}`;
+          }
+        } else if (inner) return `<${tag} class="${cls}"${gr}>${escO(label)}</${tag}>`;
+      }
+      // Irmosi është nëntitull edhe kur në variantin e shkurtër është ruajtur si tone.
+      if (jan1Typography && matins && b.kind === "tone" && /^Irmosi[.]?$/u.test(b.text)) return `<h4 class="sd-sub"${gr}>${escO(b.text)}</h4>`;
       if (b.kind === "heading") return `<h3 class="sd-section${b.text === "Ndenjësoret" ? " sd-seats" : ""}"${gr}>${escO(b.text)}</h3>`;
       if (b.kind === "sub") return `<h4 class="sd-sub${/^Pas stihologjisë së /u.test(b.text) ? " sd-seat" : ""}"${gr}>${escO(b.text)}</h4>`;
       let t = fmt(b.text);
