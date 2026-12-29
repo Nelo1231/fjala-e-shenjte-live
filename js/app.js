@@ -6063,13 +6063,13 @@ function pickPhoto(it) {
     return { ...b, sections: b.sections.map((s) => ({ ...s, items: s.items.map((it) => { const m = /^(\d{1,3})\.\s+(\S.*)$/.exec(String(it.title || "").trim()); return m ? { ...it, title: m[1] + " · " + m[2] } : it; }) })) };
   }
   // paragrafët e Word-it: theksimet (b/i/u), qendra/djathtas, citimet dhe listat
-  function auParaHtml(b, at) {
+  function auParaHtml(b, at, preserve = false) {
     const inner = (b.r || [[b.x, ""]]).map(([t, f]) => {
-      let h = esc(t).replace(/\n/g, "<br>");
+      let h = (preserve ? escO : esc)(t).replace(/\n/g, "<br>");
       if (/u/.test(f)) h = `<u>${h}</u>`; if (/i/.test(f)) h = `<em>${h}</em>`; if (/b/.test(f)) h = `<strong>${h}</strong>`;
       return h;
     }).join("");
-    const cls = "verse para au-p" + (b.al === "c" ? " au-c" : b.al === "r" ? " au-r" : "") + (b.li ? " au-li" : "");
+    const cls = "verse para au-p" + (b.al === "c" ? " au-c" : b.al === "r" ? " au-r" : "") + (b.li ? " au-li" : "") + (preserve ? " no-ortho" : "");
     return b.q ? `<blockquote class="au-q"><p class="${cls}" ${at}>${inner}</p></blockquote>` : `<p class="${cls}" ${at}>${inner}</p>`;
   }
   // --- seksionet «Libra / Materiale / Njoftime» te faqet kryesore ---
@@ -23008,7 +23008,19 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       .replace(/\b(D|d)hjaku ose prifti\b/g, (m, a) => (a === "D" ? "Dhjaku" : "dhjaku"))
       .replace(/\bPrelati ose Prifti\b/g, "Prifti").replace(/\bprelati ose prifti\b/g, "prifti");
     const parts = blocks.map((b, i) => {
-      if (b.t === "ap") return auParaHtml(b, `data-i="${i}" tabindex="0" role="button"`);   // tekstet e autorit, ashtu siç janë
+      if (b.t === "ap") {
+        if (key === "au-joanikronshtadit" && b.cap) {
+          let quote = false;
+          const r = String(b.x).split(/([«»])/).filter(Boolean).map((t) => {
+            if (t === "«") quote = true;
+            const part = [t, quote ? "i" : ""];
+            if (t === "»") quote = false;
+            return part;
+          });
+          return auParaHtml({ ...b, r }, `data-i="${i}" tabindex="0" role="button" data-joan-cap`, true);
+        }
+        return auParaHtml(b, `data-i="${i}" tabindex="0" role="button"`, key === "au-joanikronshtadit");
+      }   // tekstet e autorit, ashtu siç janë
       if (b.t === "rb") return `<p class="blk-rubric">${esc(b.x)}</p>`;   // rubrikë himni (Tropari, Tingulli 4…) nga Word-i
       if (b.t === "vg") return `<p class="verse blk-verse" data-i="${i}" tabindex="0" role="button">${esc(b.x)}</p>`;   // «Varg: …» nga Word-i
       if (b.pr && !priest) return "";          // vetëm kur ka prift
@@ -23124,6 +23136,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     "au-patristik09": "pdf/libra/Martirizimi_i_Shen_Polikarpit.pdf",
     "au-patristik10": "pdf/libra/Letra_e_dyte_e_Klementit_Gravura_e_Kuqe.pdf",
     "au-athanasi": "pdf/libra/Misherimi_i_Fjales_Minuel_Collaku_Gravura_e_Kuqe.pdf",
+    "au-joanikronshtadit": "pdf/libra/Jeta_ime_ne_Krishtin.pdf",
   });
   const PAT_PDF_PATHS = new Set(Object.values(PAT_EDITION_PDF));
   const patEditionPdf = (key) => Object.hasOwn(PAT_EDITION_PDF, key) ? PAT_EDITION_PDF[key] :
@@ -23133,14 +23146,16 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const significant = $$(".pat-body > h2.pat-sec", article);
     const starts = significant.length ? significant.map((h) => h.nextElementSibling).filter(Boolean) :
       $$(".pat-body > section.pat-it", article);
-    for (const start of starts) {
-      const p = $("p.para:not(.blk-rubric):not(.au-c):not(.au-r), p.au-p:not(.blk-rubric):not(.au-c):not(.au-r)", start);
-      if (!p) continue;
+    const special = $$("p[data-joan-cap]", article);
+    const paragraphs = special.length ? special : starts.map((start) =>
+      $("p.para:not(.blk-rubric):not(.au-c):not(.au-r), p.au-p:not(.blk-rubric):not(.au-c):not(.au-r)", start)).filter(Boolean);
+    for (const p of paragraphs) {
       const nodes = document.createTreeWalker(p, NodeFilter.SHOW_TEXT);
       let n, m;
       while ((n = nodes.nextNode()) && !(m = /dh|gj|ll|nj|rr|sh|th|xh|zh|[a-zëç]/iu.exec(n.nodeValue))) { /* ruaj thonjëzat hapëse */ }
       if (!m || !n) continue;
       const initial = document.createElement("span"); initial.className = "pat-initial";
+      if (special.length) initial.style.textTransform = "uppercase";
       const rg = document.createRange();
       rg.setStart(n, m.index); rg.setEnd(n, m.index + m[0].length);
       rg.surroundContents(initial);
@@ -23167,6 +23182,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
           // kapituj të shkurtër: numri në krah, teksti rrjedh pa prekje
           return `<section class="pat-k" id="${id}"><b class="pat-n">${k[1]}</b><div>${blk(it, a, b)}</div></section>`;
         }
+        if (key === "au-joanikronshtadit" && !it.title) return `<section class="pat-it" id="${id}">${blk(it, a, b)}</section>`;
         const [n, t] = String(it.title).split(" · ");
         const rm = !t && /^([IVXLC]+)\.\s+(.+)$/.exec(n);
         toc.push([id, t ? `${n.replace(/^Mësimi\s+/, "")}` : rm ? rm[1] : "", t || (rm ? rm[2] : n)]);
