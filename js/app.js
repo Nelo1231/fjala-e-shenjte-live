@@ -19701,6 +19701,23 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     }
     return tani || lavdi;
   }
+  // Vetëm çiftin e troparëve të ndërmjetimit pas përfundimit të Psalmit 50.
+  function datedPsalm50Tone(blocks) {
+    const phrase = /^Me ndërmjetimet e .+?,\s*o mëshirëplotë,\s*shuaji mëkatet e m(?:ia të shumta|i të shumtë)[.!]?$/iu;
+    const mary = /^Me ndërmjetimet e Hyjlindëses,\s*o mëshirëplotë,\s*shuaji mëkatet e m(?:ia të shumta|i të shumtë)[.!]?$/iu;
+    const endPsalm = /\bviça mbi altarin tënd(?: dhe mëshiromë, o Perëndi)?[.!]?$/iu;
+    return blocks.flatMap((b,i,A) => {
+      if (b.kind !== "center" || !/^Lavdi Atit e Birit edhe Shpirtit të Shenjtë[.!]?$/iu.test(b.text.trim()) ||
+          !phrase.test(A[i+1]?.text?.trim() || "") || A[i+2]?.kind !== "center" ||
+          !/^Tani e përherë e në jetë të jetëve\.?\s*Amin[.!]?$/iu.test(A[i+2].text.trim()) ||
+          !mary.test(A[i+3]?.text?.trim() || "")) return [b];
+      if (!endPsalm.test(A[i-1]?.text?.trim() || "")) return [b]; // përfshin edhe tingullin tashmë të shënuar
+      let h = i-1;
+      while (h >= 0 && !["heading","sub","tone"].includes(A[h].kind)) h--;
+      if (h < 0 || !/^Psalmi 50[.!]?$/iu.test(A[h].text.trim())) return [b];
+      return [{kind:"tone",text:"Ting. II",el:"Ἦχος βʹ."},b];
+    });
+  }
   function datedDoxTone(blocks, sundayTone) {
     const i = blocks.findIndex((b) => b.kind === "heading" && /^Dh?oksologjia e madhe$/iu.test(b.text));
     if (i < 0) return blocks;
@@ -19794,7 +19811,25 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       if (p < 0 || !out[p+1] || out[p+1].role) continue;
       const [r] = out.splice(i+1, 1); out.splice(p, 0, r);
     }
-    return out;
+    // Mos përsërit në fund të leximit vetëm të njëjtën referencë që u shfaq në fillim.
+    const gospelRef = text => {
+      const m = /^(mattheu?t?|mateu?t?|mt|marku?t?|mk|llukai?t?|llk|ll|joani?t?|joan|jn)\.?\s*(\d+\s*[:.]\s*\d+(?:\s*[-‐‑‒–—−]\s*\d+)?(?:\s*,\s*(?:\d+\s*[:.]\s*)?\d+(?:\s*[-‐‑‒–—−]\s*\d+)?)*)$/iu.exec(String(text||"").trim());
+      if (!m) return "";
+      const b = m[1].toLowerCase();
+      const book = /^(?:mat|mt)/.test(b) ? "mt" : /^(?:mark|mk)/.test(b) ? "mk" : /^ll/.test(b) ? "ll" : "jn";
+      return book + ":" + m[2].replace(/\s+/gu,"").replace(/[‐‑‒–—−]/gu,"-").replace(/\./gu,":");
+    };
+    return out.map((b,i,A) => {
+      if (!Array.isArray(b.refs) || !/^(plain|hymn)$/.test(b.kind) ||
+          !/^(Prifti|Dhjaku|Lexuesi)$/u.test(b.role||"") || A[i-1]?.kind !== "tone") return b;
+      const first = gospelRef(A[i-1].text);
+      if (!first) return b;
+      // Titulli i ungjillit dhe shpallja liturgjike duhet të jenë pranë pasazhit.
+      const context = A.slice(Math.max(0,i-10),i-1);
+      if (!context.some(v => /^Këndimi (?:i|prej|nga) Ungjillit\b/iu.test(v.text.trim()))) return b;
+      const refs = b.refs.filter(v => gospelRef(v) !== first);
+      return refs.length === b.refs.length ? b : {...b,refs};
+    });
   }
   // Vargjet e përhershme: Libri i Shërbesave, Mëngjesorja e të Kremteve / e së Dielës.
   // Vargjet e posaçme: Psaltiri shqip (Ps 18:5, 18:2 në numërimin me titull).
@@ -20376,7 +20411,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       `<em class="sd-note">(${({dy: 2, tri: 3, tre: 3, dyzet: 40})[n.toLowerCase()] || n} herë)</em>`);
     let blocks = datedPraiseRefs(datedDoxLayout(datedReadingRefs(datedPolieleLayout(datedServiceLayout(datedReadingSpeakers(doc.blocks, matins).map(datedSheepClose), matins)))));
     blocks = datedPasvargRefs(blocks);
-    if (matins) blocks = datedDoxTone(blocks, sundayTone);
+    if (matins) blocks = datedPsalm50Tone(datedDoxTone(blocks, sundayTone));
     const quiet=litQuietIndices(blocks); blocks=blocks.filter((b,i)=>!quiet.has(i));
     // Rendi i miratuar nga autori (24 dhjetor): dhjaku → kryeprifti me priftërinjtë,
     // dhjaku → psalti; jo një çift i tretë dhjak–psalt. Vetëm kjo sekuencë e plotë në çdo Liturgji.
@@ -20395,6 +20430,16 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       if (b.kind === "note") return "";   // asnjë shënim në Liturgji (autori, 22.12.2026): në të dhëna mbeten, sepse palosjet mbështeten te to
       const gr = grAttr(b.el);
       const repeat = Number.isInteger(b.repeat) && b.repeat > 1 ? b.repeat : 0;
+      // Etiketa e vetëmelodishmes është rubrikë me të njëjtën paraqitje si Ting.
+      if (/^(heading|sub)$/.test(b.kind)) {
+        const special = /^((?:I vetëmelodishëm|I vetëmelodishmi I{1,3}|(?:E |Të )?vetëmelodishme))(?:\s+·\s+(Ting\.\s+.+))?$/iu.exec(b.text.trim());
+        if (special) {
+          if (!special[2]) return `<p class="sd-tone"${gr}>${escO(special[1])}</p>`;
+          const pair = /(?:^|\s)(Ἦχος\s+(?:πλ\.\s*)?[\p{L}\p{M}]+[ʹ΄′]?\.?)(?=\s|$)/u.exec(b.el || "");
+          const rubEl = pair ? (b.el.slice(0,pair.index) + b.el.slice(pair.index+pair[0].length)).replace(/\s+/gu," ").trim() : (b.el || "");
+          return `<p class="sd-tone"${grAttr(rubEl)}>${escO(special[1])}</p><p class="sd-tone"${grAttr(pair ? pair[1] : "")}>${escO(special[2])}</p>`;
+        }
+      }
       // 1 janari: ndarje vetëm në paraqitje; të dhënat, grupimi i litanive dhe
       // rendi i kanoneve vazhdojnë të përdorin kind/text origjinal.
       if (jan1Typography && /^(heading|sub)$/.test(b.kind)) {
