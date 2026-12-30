@@ -465,6 +465,19 @@
     }
     // E njëjta kopje lokale si te hyrja «Ruaj / Rikthe leximin» te Profili.
     backupControls(H, sec("Të dhënat"));
+    if (window.FSStatistika) {
+      const box = sec("Privatësia");
+      const b = add(box, "button", "", row(svg("i-gear"), "Statistikat anonime", FSStatistika.enabled() ? "Aktive" : "Joaktive", chev), {type:"button","aria-pressed":String(FSStatistika.enabled())});
+      const p = document.createElement("p");
+      p.textContent = "Numërohen vetëm hapjet e seksioneve publike, pa profil, emër, tekst, cookies ose identifikues. Mund t’i çaktivizosh këtu.";
+      p.style.cssText="padding:0 16px 12px;font-size:.86em;line-height:1.4";
+      box.append(p);
+      b.addEventListener("click", () => {
+        const on = FSStatistika.setEnabled(!FSStatistika.enabled());
+        b.setAttribute("aria-pressed", String(on));
+        b.innerHTML = row(svg("i-gear"), "Statistikat anonime", on ? "Aktive" : "Joaktive", chev);
+      });
+    }
     // Autori (vetëm kur është ndezur mënyra e autorit)
     if (auTap) {
       const box = sec("Autori");

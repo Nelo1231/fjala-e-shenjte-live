@@ -10093,6 +10093,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         if (stale) { clearTimeout(staleT); staleT = setTimeout(liveTry, 2100); }
       }
       else { if (el) { el.hidden = true; unmount(); } tFeed.hidden = false; Feed.refreshActive(); hush(); }
+      if (app.dataset.view === "feed") window.FSStatistika?.enter(mode);
     }
     function arrive(want) {
       if (want) RadioKreuBadge.read(want);
@@ -21168,7 +21169,9 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     addEventListener("unhandledrejection", (e) => logErr("R: " + ((e.reason && e.reason.message) || e.reason)));
     addEventListener("error", (e) => { if (e && e.message) logErr("E: " + e.message + " " + String(e.filename || "").split("/").pop() + ":" + e.lineno); }); }
   async function route() {
-    try { secureSync(); const res = await routeRaw(); try { famBar(); } catch (e) { /* */ }
+    try { const requested = location.hash; secureSync(); const res = await routeRaw();
+      if (requested === location.hash && app.dataset.view !== "feed") window.FSStatistika?.route(requested);
+      try { famBar(); } catch (e) { /* */ }
       if (axOpenAfter && navNorm(location.hash) === axOpenAfter.par) { const ax = axOpenAfter; axOpenAfter = null; setTimeout(() => { try { if (navNorm(location.hash) === ax.par) window.AxLayers.openRoute(ax.route); } catch (e) { /* */ } }, 120); }
       else axOpenAfter = null; /* u shkua diku tjetër ndërkohë: shtresa nuk hapet me vonesë */ try { window.FX && FX.active && FX.arrive(location.hash, app.dataset.view); } catch (e) { console.warn("[fx]", e); } auAfterRoute(); try { window.FSAdmin?.after(); } catch (e) { console.warn("[admin]", e); } try { window.FSVecori?.after(); } catch (e) { console.warn("[vecori]", e); } return res; }
     catch (e) {
