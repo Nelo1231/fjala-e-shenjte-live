@@ -4605,6 +4605,13 @@ function pickPhoto(it) {
     strip.dispatchEvent(new Event("td-icons-measure"));
   }
 
+  // Hyrja kryesore te shërbesat, me të njëjtin rend të ditës si më parë.
+  function dailyServicesHtml() {
+    const d = new Date(), lit = litDay(Fast.info(d), null);
+    const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const svc = d.getHours() >= 15 ? `#/sherbesa-dites/${ds}/mbr` : `#/sherbesa-dites/${ds}/${lit && d.getHours() >= 8 ? "lit" : "men"}`;
+    return `<a class="lexo-day-service" href="${svc}"><span class="lexo-day-service-ico" aria-hidden="true">${icon("candle")}</span><b>Shërbesat e ditës</b><span class="lexo-day-service-next" aria-hidden="true">${icon("back")}</span></a>`;
+  }
   function todayCardHtml(t) {
     if (!t) { let fd = ""; try { fd = Fast.info(new Date()).feast || ""; } catch (e) { /* */ } t = { title: fd, saints: [], commemorations: [], epistle: null, gospel: null }; }
     const ep = t.epistle, d = new Date(), gs = decemberTypikonDay(d) ? decemberApiGospel(tipikonRefs(d)?.gospel?.[0], t.gospel) : t.gospel;
@@ -4616,8 +4623,7 @@ function pickPhoto(it) {
       gr || (gs && gs.verses.length) ? `<a class="td-read" href="#/dita/ungjilli"><i class="td-md">${icon("book")}</i><b>Ungjilli</b><small>${nb(gr || Today.niceDisplay(gs))}</small></a>` : "",
       `<a class="td-read" href="#/sinaksari/sot"><i class="td-md">${icon("calendar")}</i><b>Sinaksari</b><small>Shenjtorët e sotëm</small></a>`].join("");
     const comm = t.commemorations.length > 1 ? t.commemorations.slice(t.commemorations[0] === t.title ? 1 : 0) : [];
-    const lit = litDay(Fast.info(d), null), ds = (x) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
-    const svc = d.getHours() >= 15 ? `#/sherbesa-dites/${ds(d)}/mbr` : `#/sherbesa-dites/${ds(d)}/${lit && d.getHours() >= 8 ? "lit" : "men"}`;
+    const lit = litDay(Fast.info(d), null);
     const f = Fast.info(d), FC = { fish_permitted: "Lejohet peshku", oil_wine: "Lejohen vaj e verë", strict: "Kreshmë e rreptë", no_fast: "Pa kreshmë", fast_free: "Pa kreshmë", dairy_permitted: "Lejohen bulmeti dhe peshku", wine_oil: "Lejohen vaj e verë" };
     const tip = t.fasting ? (FC[t.fasting] || (/^[a-z_]+$/.test(t.fasting) ? "" : t.fasting)) : "";
     return `
@@ -4637,7 +4643,7 @@ function pickPhoto(it) {
         <nav class="td-reads" aria-label="Leximet e ditës">${reads}</nav>
       </section>
       <section class="today-card td-tile td-day">
-        <div class="td-svcs"><a class="td-svc" href="${svc}">${icon("candle")}<b>Shërbesat e ditës</b></a><a class="td-svc tpk-go" href="#/tipikoja-ditet">${icon("book")}<b>Tipikoja</b></a></div>
+        <div class="td-svcs"><a class="td-svc tpk-go" href="#/tipikoja-ditet">${icon("book")}<b>Tipikoja</b></a></div>
         ${jrBanner()}
       </section>
       <section class="today-card td-tile td-fast">${fastCardHtml(f, { liturgy: lit, date: d, tip: tip && f.level && tip === f.level.name ? "" : tip })}</section>
@@ -9463,6 +9469,21 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   // =====================================================================
   const KrNews = (() => {
     const wrap = $("#feedWrap"), tFeed = $("#feed");
+    // Një kujtesë e vetme për sesion, vetëm pasi lexuesi ka rrëshqitur te Kreu.
+    // Nuk ndalon gjestin dhe nuk thërret luajtësin apo radion.
+    let audioHintSeen = false;
+    try { audioHintSeen = sessionStorage.getItem("fs.kr.audioHint") === "1"; } catch (_) {}
+    wrap.addEventListener("scroll", (e) => {
+      if (audioHintSeen || app.dataset.view !== "feed" || !e.target.classList?.contains("feed") || e.target.scrollTop < 24) return;
+      if (document.hidden || !document.getElementById("musicDisc")) return;
+      audioHintSeen = true;
+      try { sessionStorage.setItem("fs.kr.audioHint", "1"); } catch (_) {}
+      const tip = document.createElement("div");
+      tip.className = "kr-audio-hint"; tip.setAttribute("role", "status");
+      tip.innerHTML = `<span>${icon("music")} Muzika te disku</span><i aria-hidden="true"></i><span>${icon("radio")} Radioja live te ikona</span>`;
+      wrap.append(tip);
+      setTimeout(() => { tip.classList.add("kr-hint-out"); setTimeout(() => tip.remove(), 200); }, 3600);
+    }, { capture: true, passive: true });
     let el = null, list = [], base = [], plDoc = null, plSel = null, sub = "", shown = 0, active = -1, mode = "theniet", flt = "all", built = null, io = null, sndOk = false;
     const FLT = [["all", "Të gjitha"], ["al", "Shqipëri"], ["bota", "Bota orthodhokse"], ["video", "Video"]];
     // TikTok përdor lojtësin zyrtar; vetëm videot e kontrolluara hyjnë në listën publike.
@@ -22484,6 +22505,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       <p class="greet">${esc(greeting())}</p>
       ${window.FSVecori ? FSVecori.lexoHtml() : ""}
       <div id="nameSlot">${nameDayBanner()}${myNameDayHtml()}</div>
+      ${dailyServicesHtml()}
       ${unbaptized() ? (() => { const [t, r] = INVITE[new Date().getDate() % INVITE.length]; return `<a class="bap-invite inv-card" href="#/biblioteka/pagezimi">${icon("cross")}<span><b>Krishti të fton${userName() ? ", " + esc(userName()) : ""}</b><q>${esc(t)}</q><small>${esc(r)} · Si të pagëzohem në Kishën Orthodhokse ›</small></span></a><button class="btn bap-done-btn wide" data-baptized>${icon("check")}<span>U pagëzova ☦</span></button>`; })() : ""}
       ${WebNotify.html()}
       <div id="todaySlot">${todayCardHtml(t)}</div>
