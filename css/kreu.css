@@ -175,13 +175,19 @@ html body .feed-wrap.kr-news:not(.kr-vids, .kr-reels) > .nfeed .nreel:not(.is-vi
   padding-inline: clamp(20px, 6vw, 52px);
 }
 html body .feed-wrap.kr-news:not(.kr-vids, .kr-reels) > .nfeed .nreel:not(.is-vid) .nr-t {
-  color: #ff777e;
-  font-size: clamp(25px, 7.6vw, 42px);
+  /* EB Garamond ka peshën reale 700 në fontet lokale; fildishi i ngrohtë lexohet mbi sfondin e ndryshueshëm të fotos. */
+  font-family: "EB Garamond", Georgia, serif;
+  color: #fff1db;
+  font-size: clamp(26px, 7.2vw, 42px);
   font-weight: 700;
-  line-height: 1.08;
+  line-height: 1.13;
+  letter-spacing: .005em;
+  text-shadow: 0 1px 1px rgba(28,11,10,.98), 0 2px 5px rgba(28,11,10,.92), 0 0 12px rgba(28,11,10,.84);
+  -webkit-text-stroke: .55px rgba(34,12,12,.92);
+  paint-order: stroke fill;
   text-align: center;
   text-wrap: balance;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   -webkit-line-clamp: 4;
 }
 @media (max-width: 639px) {
