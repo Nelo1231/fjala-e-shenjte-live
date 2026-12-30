@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "updated": "2026-12-30T12:29:46.568Z",
+  "updated": "2026-12-30T17:30:50.519Z",
   "lajme": [
     {
       "data": "2026-12-30",
@@ -131,11 +131,13 @@
       "id": "red-20261230-vatikan-herranz",
       "event_id": "20261229-vatikan-kardinali-herranz-vdekja",
       "titulli": "Në Vatikan, ndahet nga jeta kardinali Julián Herranz, jurist i së drejtës kanonike",
-      "teksti": "Kardinali spanjoll Julián Herranz Casado u nda nga jeta më 29 dhjetor, në moshën 96-vjeçare. Papa Leoni XIV i përcolli ngushëllime familjes së tij dhe bashkësisë së Opus Dei-t, duke vlerësuar shërbimin e gjatë të kardinalit në strukturat qendrore të Kishës Katolike.\n\nI lindur në Baena të Spanjës më 1930, Herranz u dorëzua prift në vitin 1955 dhe nisi punën në Kurinë Romake në vitin 1960. Një pjesë e rëndësishme e veprimtarisë së tij lidhej me interpretimin e Kodit të së Drejtës Kanonike. Në 1994 u emërua kryetar i Këshillit Papnor për Tekstet Legjislative, ndërsa në vitin 2003 u shpall kardinal nga Papa Joan Pavli II.\n\nSipas njoftimit të Vatikanit, mesha e përmortshme është planifikuar për më 30 dhjetor në orën 16:00, në Bazilikën e Shën Pjetrit, nën kryesimin e Papa Leonit XIV.\n\nRedaksia e Fjalës së Shenjtë",
+      "teksti": "Kardinali spanjoll Julián Herranz Casado u nda nga jeta më 29 dhjetor, në moshën 96-vjeçare. Papa Leoni XIV i përcolli ngushëllime familjes së tij dhe bashkësisë së Opus Dei-t, duke vlerësuar shërbimin e gjatë të kardinalit në strukturat qendrore të Kishës Katolike.\n\nI lindur në Baena të Spanjës më 1930, Herranz u dorëzua prift në vitin 1955 dhe nisi punën në Kurinë Romake në vitin 1960. Një pjesë e rëndësishme e veprimtarisë së tij lidhej me interpretimin e Kodit të së Drejtës Kanonike. Në 1994 u emërua kryetar i Këshillit Papnor për Tekstet Legjislative, ndërsa në vitin 2003 u shpall kardinal nga Papa Joan Pavli II.\n\nMë 30 dhjetor, Papa Leoni XIV kryesoi meshën e përmortshme në Bazilikën e Shën Pjetrit. Në homelinë e tij kujtoi shërbimin shumëvjeçar të kardinalit, përulësinë, aftësinë profesionale dhe përkushtimin e tij ndaj Kishës, duke vënë në dukje kontributin në punimet e Koncilit II të Vatikanit dhe veprimtarinë në Këshillin Papnor për Tekstet Legjislative, fillimisht si sekretar e më pas si kryetar.\n\nRedaksia e Fjalës së Shenjtë",
       "burimi": "Vatican News",
       "urlBurimi": "https://www.vaticannews.va/en/pope/news/2026-12/pope-leo-telegram-condolences-death-cardinal-herranz.html",
       "urlBurimiOrigjinal": "https://www.vaticannews.va/en/pope/news/2026-12/pope-leo-telegram-condolences-death-cardinal-herranz.html",
-      "sourceAliases": [],
+      "sourceAliases": [
+        "https://www.vaticannews.va/en/pope/news/2026-12/pope-remembers-cardinal-herranz-as-a-humble-and-faithful-servant.html"
+      ],
       "foto": "https://nelo1231.github.io/fjala-e-shenjte-live/img/lajme/red-20261230-vatikan-herranz-photo.webp",
       "fotoBurimi": "https://commons.wikimedia.org/wiki/File:Cardinals_during_15_March_2016_Consistory.png",
       "fotoKredi": "Foto arkivore (jo nga ngjarja): Konsistori i 15 marsit 2016; Herranz i nënti nga e majta · Centro Televisivo Vaticano / Wikimedia Commons · CC BY 3.0; WebP, përmasa të përshtatura pa prerje.",
