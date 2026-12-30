@@ -805,8 +805,7 @@
       return `<a class="adm-tile" href="${SEC_HREF[id] || `${ROOT}/${id}`}" style="--c:${c}"><span class="adm-sym">${icon(ic)}</span><span class="adm-tx"><b>${esc(t)}</b><small>${esc(countOf(id))}</small></span></a>`; };
     const lp = shell("Admin", "#/pelqyerat", `
       <section class="adm-hd" id="admHd"></section>
-      ${G.map(([t, L], gi) => `<h3 class="adm-h">${t}</h3><div class="adm-grid">${L.map(tile).join("")}${gi === 1 ? `<button class="adm-tile" type="button" id="admTap" style="--c:#c0873a"><span class="adm-sym">${icon("pen")}</span><span class="adm-tx"><b>Prek për ta redaktuar</b><small>Kudo në aplikacion</small></span></button>` : ""}</div>`).join("")}
-      <h3 class="adm-h">Prova private</h3><div class="adm-grid"><a class="adm-tile" href="https://studimi-i-shkrimit-preview.sacredflute64.chatgpt.site" target="_blank" rel="noopener noreferrer" style="--c:#c0873a"><span class="adm-sym">${icon("book")}</span><span class="adm-tx"><b>Studimi i Shkrimit</b><small>Pema dhe Fijet · Hyr me llogarinë tënde</small></span></a></div>`);
+      ${G.map(([t, L], gi) => `<h3 class="adm-h">${t}</h3><div class="adm-grid">${L.map(tile).join("")}${gi === 1 ? `<button class="adm-tile" type="button" id="admTap" style="--c:#c0873a"><span class="adm-sym">${icon("pen")}</span><span class="adm-tx"><b>Prek për ta redaktuar</b><small>Kudo në aplikacion</small></span></button>` : ""}</div>`).join("")}`);
     lp.querySelector("#admTap").onclick = () => { haptic(12); H().tapEdit(); location.hash = "#/"; };
     paintHead();
   }
