@@ -3554,7 +3554,7 @@ function pickPhoto(it) {
   // Pika e kuqe e përmbajtjes së re (lajmet e Kishës dhe të Radio Ngjallja, videot dhe reels e kanaleve tona):
   // te skeda përkatëse e Kreut (Lajmet / Video / Reels) dhe te butoni «Kreu» kur je në një faqe tjetër; kurrë te «Kisha».
   const RadioKreuBadge = (() => {
-    const pending = new Set(), allowed = new Set(["lajmet", "video", "reels"]);
+    const pending = new Set(), allowed = new Set(["lajmet"]);
     function paint() {
       for (const tab of document.querySelectorAll(".kr-tabs [data-kr]")) {
         const fresh = pending.has(tab.dataset.kr);
@@ -3567,32 +3567,7 @@ function pickPhoto(it) {
     }
     function mark(mode) { if (allowed.has(mode)) { pending.add(mode); paint(); } }
     function read(mode) { if (pending.delete(mode)) paint(); }
-    // videot e reja të çdo kanali tonë (reels.json: shorts/videos sipas kanalit; transmetimet dhe Kori: «videos»).
-    // Vetëm kanalet që njiheshin edhe më parë, vetëm të 3 ditëve të fundit (pa datë: 3 të parat e kanalit); jo xhinglat, jo shërbesat live.
-    function newMedia(before, after) {
-      const lists = (d) => {
-        const o = [];
-        if (!d || typeof d !== "object") return o;
-        if (Array.isArray(d.videos)) o.push(["videos|", "videos", d.videos]);
-        for (const kind of ["shorts", "videos"]) {
-          const g = d[kind];
-          if (g && typeof g === "object" && !Array.isArray(g)) for (const [ch, a] of Object.entries(g)) if (Array.isArray(a)) o.push([kind + "|" + ch, kind, a]);
-        }
-        return o;
-      };
-      const old = new Map(lists(before).map(([k, , a]) => [k, a])), lim = Date.now() - 3 * 864e5;
-      for (const [k, kind, now] of lists(after)) {
-        const was = old.get(k); if (!was) continue;
-        const known = new Set(was.map((x) => x?.id));
-        now.forEach((v, i) => {
-          if (!v?.id || !v.title || known.has(v.id) || v.svc || /^\s*(sigla|xhingl|jingle|spot)\b/i.test(v.title)) return;
-          const t = Date.parse(v.date || "");
-          if (t ? t < lim : i > 2) return;
-          mark(kind === "shorts" || (v.dur > 0 && v.dur <= 61) ? "reels" : "video");
-        });
-      }
-    }
-    return { mark, read, paint, newMedia };
+    return { mark, read, paint };
   })();
   // Rifreskim i vazhdueshëm sa aplikacioni shihet (dhe menjëherë kur rikthehesh ose kthehet interneti):
   //  · lajmet e Kishës: çdo minutë një pyetje e vogël (~300 bajt: 6 shkrimet e fundit); lista e plotë merret vetëm kur ka shkrim të ri (ose kopja > 1 orë);
@@ -4605,6 +4580,13 @@ function pickPhoto(it) {
     strip.dispatchEvent(new Event("td-icons-measure"));
   }
 
+  // Hyrja kryesore te shërbesat, me të njëjtin rend të ditës si më parë.
+  function dailyServicesHtml() {
+    const d = new Date(), lit = litDay(Fast.info(d), null);
+    const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const svc = d.getHours() >= 15 ? `#/sherbesa-dites/${ds}/mbr` : `#/sherbesa-dites/${ds}/${lit && d.getHours() >= 8 ? "lit" : "men"}`;
+    return `<a class="lexo-day-service" href="${svc}"><span class="lexo-day-service-ico" aria-hidden="true">${icon("candle")}</span><b>Shërbesat e ditës</b><span class="lexo-day-service-next" aria-hidden="true">${icon("back")}</span></a>`;
+  }
   function todayCardHtml(t) {
     if (!t) { let fd = ""; try { fd = Fast.info(new Date()).feast || ""; } catch (e) { /* */ } t = { title: fd, saints: [], commemorations: [], epistle: null, gospel: null }; }
     const ep = t.epistle, d = new Date(), gs = decemberTypikonDay(d) ? decemberApiGospel(tipikonRefs(d)?.gospel?.[0], t.gospel) : t.gospel;
@@ -4616,8 +4598,7 @@ function pickPhoto(it) {
       gr || (gs && gs.verses.length) ? `<a class="td-read" href="#/dita/ungjilli"><i class="td-md">${icon("book")}</i><b>Ungjilli</b><small>${nb(gr || Today.niceDisplay(gs))}</small></a>` : "",
       `<a class="td-read" href="#/sinaksari/sot"><i class="td-md">${icon("calendar")}</i><b>Sinaksari</b><small>Shenjtorët e sotëm</small></a>`].join("");
     const comm = t.commemorations.length > 1 ? t.commemorations.slice(t.commemorations[0] === t.title ? 1 : 0) : [];
-    const lit = litDay(Fast.info(d), null), ds = (x) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
-    const svc = d.getHours() >= 15 ? `#/sherbesa-dites/${ds(d)}/mbr` : `#/sherbesa-dites/${ds(d)}/${lit && d.getHours() >= 8 ? "lit" : "men"}`;
+    const lit = litDay(Fast.info(d), null);
     const f = Fast.info(d), FC = { fish_permitted: "Lejohet peshku", oil_wine: "Lejohen vaj e verë", strict: "Kreshmë e rreptë", no_fast: "Pa kreshmë", fast_free: "Pa kreshmë", dairy_permitted: "Lejohen bulmeti dhe peshku", wine_oil: "Lejohen vaj e verë" };
     const tip = t.fasting ? (FC[t.fasting] || (/^[a-z_]+$/.test(t.fasting) ? "" : t.fasting)) : "";
     return `
@@ -4637,7 +4618,7 @@ function pickPhoto(it) {
         <nav class="td-reads" aria-label="Leximet e ditës">${reads}</nav>
       </section>
       <section class="today-card td-tile td-day">
-        <div class="td-svcs"><a class="td-svc" href="${svc}">${icon("candle")}<b>Shërbesat e ditës</b></a><a class="td-svc tpk-go" href="#/tipikoja-ditet">${icon("book")}<b>Tipikoja</b></a></div>
+        <div class="td-svcs"><a class="td-svc tpk-go" href="#/tipikoja-ditet">${icon("book")}<b>Tipikoja</b></a></div>
         ${jrBanner()}
       </section>
       <section class="today-card td-tile td-fast">${fastCardHtml(f, { liturgy: lit, date: d, tip: tip && f.level && tip === f.level.name ? "" : tip })}</section>
@@ -8654,7 +8635,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         LJ.mem[name] = doc; LJ.len[name] = text.length;
         ljPutIdle(ljKey(name), text, Date.now());
         if (newer) {
-          if (name === "reels" || name === "transmetimet" || name === "shkolla") RadioKreuBadge.newMedia(was || data[name], doc);
+          // Burimet e medias mbeten të sinkronizuara, por nuk ndezin shenjën e Kreut.
           ljNotify(name);
         }
         return doc;
@@ -9463,65 +9444,36 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   // =====================================================================
   const KrNews = (() => {
     const wrap = $("#feedWrap"), tFeed = $("#feed");
-    let el = null, list = [], base = [], plDoc = null, plSel = null, sub = "", shown = 0, active = -1, mode = "theniet", flt = "all", built = null, io = null, sndOk = false;
-    const FLT = [["all", "Të gjitha"], ["al", "Shqipëri"], ["bota", "Bota orthodhokse"], ["video", "Video"]];
+    // Një kujtesë e vetme për sesion, vetëm pasi lexuesi ka rrëshqitur te Kreu.
+    // Nuk ndalon gjestin dhe nuk thërret luajtësin apo radion.
+    let audioHintSeen = false;
+    try { audioHintSeen = sessionStorage.getItem("fs.kr.audioHint") === "1"; } catch (_) {}
+    wrap.addEventListener("scroll", (e) => {
+      if (audioHintSeen || app.dataset.view !== "feed" || !e.target.classList?.contains("feed") || e.target.scrollTop < 24) return;
+      if (document.hidden || !document.getElementById("musicDisc")) return;
+      audioHintSeen = true;
+      try { sessionStorage.setItem("fs.kr.audioHint", "1"); } catch (_) {}
+      const tip = document.createElement("div");
+      tip.className = "kr-audio-hint"; tip.setAttribute("role", "status");
+      tip.innerHTML = `<span>${icon("music")} Muzika te disku</span><i aria-hidden="true"></i><span>${icon("radio")} Radioja live te ikona</span>`;
+      wrap.append(tip);
+      setTimeout(() => { tip.classList.add("kr-hint-out"); setTimeout(() => tip.remove(), 200); }, 3600);
+    }, { capture: true, passive: true });
+    let el = null, list = [], base = [], sub = "", shown = 0, active = -1, mode = "theniet", flt = "all", built = null, io = null, sndOk = false;
+    const FLT = [["all", "Të gjitha"], ["al", "Shqipëri"], ["bota", "Bota orthodhokse"]];
     // TikTok përdor lojtësin zyrtar; vetëm videot e kontrolluara hyjnë në listën publike.
     const TT_ORIGIN = "https://www.tiktok.com";
-    const ttReview = () => false; // Covenant hiqet përkohësisht nga gjithë rrjedha (25.12.2026).
-    const ytImg = (id) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
     const keyMemo = new Map();
     const keyOf = (t) => { const s = String(t || ""); let v = keyMemo.get(s); if (v === undefined) { v = s.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim().slice(0, 48); if (keyMemo.size > 30000) keyMemo.clear(); keyMemo.set(s, v); } return v; };
     // çelësi i qëndrueshëm i një lajmi/videoje te të pëlqyerat
     function krId(x) { return "kr:" + (x.yt ? "yt:" + x.yt : x.t === "fb" && x.n ? "fb:" + x.n.g + ":" + x.n.id : (x.link || keyOf(x.title))); }
-    // Data e publikimit ka përparësi absolute. Pa datë do të thotë arkiv, jo video e re.
-    function mediaTime(x) {
-      const t = Date.parse(x.date || "");
-      return Number.isFinite(t) ? t : -Infinity;
-    }
-    // Mesazhet e Krishtlindjes: video origjinale nga kanalet zyrtare, vetëm 24 orë.
-    const XMAS_VIDEO_PIN_UNTIL = Date.parse("2026-12-26T00:57:40.574Z");
-    const XMAS_VIDEO_IDS = new Map([["wEMUtwe7NB8", 100], ["6IYTn21VWvc", 80]]);
-    function xmasVideoRank(x, now) {
-      if (now >= XMAS_VIDEO_PIN_UNTIL || x.short || x.reel) return 0;
-      if (x.video === "direct" && x.event_id === "20261225-korce-anastasi-mesazhi-krishtlindjes") return 90;
-      if (!x.yt) return 0;
-      const exact = XMAS_VIDEO_IDS.get(x.yt);
-      if (exact) return exact;
-      // Mesazhe të tjera nga kanalet zyrtare kur sinkronizohen; jo kolendra apo urime për veprimtari të veçanta.
-      const dt = mediaTime(x);
-      if (dt < Date.parse("2026-12-24T00:00:00+01:00") || dt >= Date.parse("2026-12-26T00:00:00+01:00")) return 0;
-      if (!/^(?:Radio Ngjallja|Kisha Orthodhokse Autoqefale e Shqipërisë|Mitropolia (?:e Shenjtë )?(?:e |ë )?(?:Korçës|Elbasanit|Beratit|Gjirokastrës|Apollonisë|Fierit|Shkodrës))(?:\s*·|$)/i.test(String(x.src || ""))) return 0;
-      const title = String(x.title || "").normalize("NFC");
-      if (!/krishtlindj/i.test(title) || !/\b(?:mesazh\w*|urim\w*)\b/i.test(title) || !/kryep(?:iskop|eshkop)|mitropolit/i.test(title) || /kolendr|fëmij|nxënës|protagonist|koncert|për prindërit/i.test(title)) return 0;
-      if (/\bjoan\w*\b/i.test(title)) return 100;
-      if (/\banastas\w*\b/i.test(title)) return 90;
-      if (/\bnikoll\w*\b/i.test(title)) return 80;
-      if (/\basti\w*\b/i.test(title)) return 70;
-      if (/\bandon\w*\b/i.test(title)) return 60;
-      if (/\bnathanail\w*\b/i.test(title)) return 50;
-      return 0;
-    }
-    function vidOrder(arr, now = Date.now()) {
-      const since = now - 180 * 864e5;
-      const dated = arr.map((x) => ({ x, t: mediaTime(x), pin: xmasVideoRank(x, now) }));
-      const freshCount = dated.filter(({ t }) => t >= since).length;
-      for (const { x, t } of dated) x.old = t < since && freshCount >= 40;
-      // Kur dy kanale paraqesin të njëjtin hierark, përparësi ka videoja e konfirmuar e Radio Ngjalljes.
-      const leaders = new Map();
-      for (const e of dated) if (e.pin) {
-        const p = leaders.get(e.pin);
-        if (!p || (XMAS_VIDEO_IDS.has(e.x.yt) && !XMAS_VIDEO_IDS.has(p.x.yt)) || (!XMAS_VIDEO_IDS.has(p.x.yt) && e.t > p.t)) leaders.set(e.pin, e);
-      }
-      for (const e of dated) if (e.pin && leaders.get(e.pin) !== e) e.pin = 0;
-      return dated.sort((a,b) => b.pin - a.pin || (a.t === b.t ? 0 : a.t < b.t ? 1 : -1)).map(({x}) => x);
-    }
     async function collect() {
-      const [nowD, tv, sk, pl, rl] = await Promise.all([ taniDoc(), liveJson("transmetimet").catch(() => null), liveJson("shkolla").catch(() => null), liveJson("playlistat", false, true).catch(() => null), liveJson("reels", false, true).catch(() => null)]);
+      const nowD = await taniDoc();
       const out = [], seen = new Set(), newsSeen = new Set();
       // thonjëzat e drejta "…" të titujve → “…” (vetëm çifte të plota; teksti mbetet i njëjtë)
       const tq = (t) => typeof t === "string" && (t.match(/"/g) || []).length % 2 === 0 ? t.replace(/"([^"\n]+)"/g, "“$1”") : t;
       const put = (x) => {
-        if (!x.title) return;
+        if (!x.title || x.video) return;
         // Kreu → Lajmet: vetëm tekstet e redaksisë dhe njoftimet e autorit me përmbajtje.
         // Furnizimet e jashtme mbeten te burimet/arkiva, por jo si karta të dyfishta apo tituj bosh.
         if (x.t === "n" || x.t === "fb") return;
@@ -9536,11 +9488,6 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
           if (ph && x.srcUrl) newsSeen.add(ph);
           keys.forEach((k) => newsSeen.add(k)); out.push(x); return;
         }
-        if (x.video) {
-          const k = x.yt ? "yt:" + x.yt : x.link;
-          if (!k || seen.has(k)) return;
-          seen.add(k); out.push(x); return;
-        }
         const kt = keyOf(x.title), k = x.link || kt;
         if (seen.has(k) || seen.has(kt)) return;
         seen.add(k); seen.add(kt); out.push(x);
@@ -9548,8 +9495,6 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       // lajmet që autori publikon nga Paneli i Adminit (js/admin.js): të parat te Lajmet e Kreut, hapen te #/lajmi/…
       try {
         (window.FSAdmin && FSAdmin.news ? FSAdmin.news() : []).filter((a) => !(FSAdmin.hidden && FSAdmin.hidden("#/lajmi/" + a.id))).forEach((a) => {
-          const parts=FSAdmin.newsVideoParts?.(a);
-          if(parts)put({t:"direct",video:"direct",direct:parts,event_id:a.event_id,title:a.titulli,img:a.foto||"",date:a.nga||a.data,link:a.url,src:a.burimi||"Fjala e Shenjtë",al:true,open:()=>{location.hash="#/lajmi/"+encodeURIComponent(a.id);}});
           put({ t: "adm", srcUrl: a.urlBurimi || "", title: a.titulli, ex: String(a.teksti || "").replace(/\s+/g, " ").trim(), img: a.foto || "",
           date: a.nga || (a.at && String(a.at).slice(0, 10) === a.data ? a.at : a.data ? a.data + "T12:00:00" : a.at || ""), link: a.url, text: a.teksti, event_id: a.event_id, al: true, src: "Fjala e Shenjtë", pin: a.pin || "",
           open: () => { location.hash = "#/lajmi/" + encodeURIComponent(a.id); } }); });
@@ -9589,50 +9534,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
           const church = n._s === "KOASH", ex = noSrcLines(n.ex || "").trim();
           put({ t: "n", n, title: n.title, ex, img: n.img || "", date: n.date, seen: n.a || "", link: n.link, al: !!n.g || n.src === "fb" || /^(?:koash|mitro|ngj|ugo|shkolla)$/.test(n.grp || ""), src: church ? "Lajmet e Kishës" : n._s, lbl: church ? "" : n._s, open: () => Reader.open(n) });
         });
-        // videot dhe reels të mitropolive e të Radio Ngjallja në Facebook
-        laClean((nowD && nowD.videos) || []).forEach((n) => { const v = fbVid(n); if (v) put({ t: "fbv", n: Object.assign({}, n, { video: v }), title: n.title, ex: n.ex || "", img: n.img || "", date: n.date, link: n.link, video: "fb", ext: !(n.emb > 0), ar: n.emb > 0 ? n.emb : 0, reel: n.emb > 0 ? n.emb < 1 : /\/reels?\//i.test(v), al: true, src: n._s, open() {} }); });
       } catch (e) { console.warn("[lajmet]", e); }
-      const breathe = () => new Promise((r) => setTimeout(r, 0));
-      const ytD = new Map(), addD = (v) => { if (v && v.id && Number.isFinite(mediaTime(v)) && !ytD.has(v.id)) ytD.set(v.id, v.date); };
-      [rl && rl.shorts, rl && rl.videos].forEach((o) => Object.values((o && typeof o === "object") ? o : {}).forEach((a) => Array.isArray(a) && a.forEach(addD)));
-      ((tv && tv.videos) || []).forEach(addD); ((sk && sk.videos) || []).forEach(addD);
-      await breathe();
-      // Kreu shfaq shkrimet e redaksisë, jo kopjet e furnizimeve të jashtme.
-      {
-        // kanalet shqiptare (Kisha jonë) dalin të parat te faqet dhe zënë vend të rregullt te «Të gjitha»
-        const ALB_KEYS = new Set(["radio", "koash", "korce", "korce2", "elbasan", "muzika", "kori", "amerike", "alb_orth", "alb_caca", "alb_korce", "alb_dimroci"]);
-        // çdo kanal me çelës «alb_…» është shqiptar; «film_…» janë kanalet zyrtare të filmave të krishterë (përshkrimi = emri i kanalit)
-        const ALB = (k) => ALB_KEYS.has(k) || String(k).startsWith("alb_");
-        const tagF = (o) => { if (o && typeof o === "object") Object.entries(o).forEach(([k, a]) => { if (String(k).startsWith("film_") && Array.isArray(a)) a.forEach((v) => { if (v && typeof v === "object") v._film = k; }); }); };
-        tagF(rl && rl.shorts); tagF(rl && rl.videos);
-        [rl && rl.shorts, rl && rl.videos].forEach((o) => Object.entries((o && typeof o === "object") ? o : {}).forEach(([k, a]) => { if (ALB(k) && Array.isArray(a)) a.forEach((v) => { if (v && typeof v === "object") v._alb = 1; }); }));
-        // film_: kanali vetëm te «Ndaj» (src), jo si përshkrim (vendimi i autorit: citimi vetëm te teksti që ndahet)
-        const ytv = (v, short, al) => ({ t: "yt", title: v.title, ex: "", img: ytImg(v.id), film: !!v._film, date: Number.isFinite(mediaTime(v)) ? v.date : ytD.get(v.id) || "", alb: !!v._alb, link: "https://youtu.be/" + v.id, yt: v.id, video: "yt", al: al !== false,
-          short: short || (v.dur > 0 && v.dur <= 61), reel: !!short, src: v.ch || "YouTube", open() {} });
-        const rr = (o) => { const q = Object.values((o && typeof o === "object") ? o : {}).filter(Array.isArray), r = []; for (let i = 0, n = Math.max(0, ...q.map((a) => a.length)); i < n; i++) q.forEach((a) => a[i] && r.push(a[i])); return r; };
-        const okS = (v) => v.id && v.title && !/^\s*(sigla|xhingl|jingle|spot)\b/i.test(v.title);
-        rr(rl && rl.shorts).filter(okS).forEach((v) => put(ytv(v, true, !!v._alb)));
-        rr(rl && rl.videos).filter((v) => v.id && v.title && !ytJingle(v)).forEach((v) => put(ytv(v, false)));
-      }
-      await breathe();
-      const liveSvc = ((tv && tv.videos) || []).filter((v) => v.id && v.title && v.svc && !ytJingle(v));
-      ((tv && tv.videos) || []).filter((v) => !ytJingle(v) && !v.svc).slice(0, 600).forEach((v) => put({ t: "yt", title: v.title, ex: "", img: ytImg(v.id), date: v.date, link: "https://youtu.be/" + v.id, yt: v.id, video: "yt", al: true,
-        src: v.svc ? "Shërbesat live · Radio Ngjallja" : "Radio Ngjallja", open() {} }));
-      // videot e reja të Korit (kanali i Shkollës së Muzikës Bizantine): ato me datë janë postimet e fundit
-      ((sk && sk.videos) || []).filter((v) => v.id).slice(0, 500).forEach((v) => put({ t: "yt", title: v.title, ex: "", img: ytImg(v.id), date: v.date,
-        link: "https://youtu.be/" + v.id, yt: v.id, video: "yt", al: true, src: "Kori bizantin · Shkolla e Muzikës Bizantine", open() {} }));
-      // playlistat e Radio Ngjallja dhe të Korit (te Video): njëra pas tjetrës, që të dyja kanalet të duken që në fillim
-      plDoc = plNorm(pl);   // plNorm e pastron dokumentin në vend (pl është const)
-      if (liveSvc.length) {
-        if (!plDoc) plDoc = { channels: [] };
-        let rc = (plDoc.channels || []).find((c) => c.id === "radio");
-        if (!rc) { rc = { id: "radio", name: "Radio Ngjallja", playlists: [] }; plDoc.channels.unshift(rc); }
-        rc.playlists = (rc.playlists || []).filter((p) => p.id !== "live");
-        rc.playlists.unshift({ id: "live", title: "Live · Shërbesat", videos: liveSvc.map((v) => ({ id: v.id, title: pastTitle(v), date: v.date })), count: liveSvc.length });
-      }
-      const plQ = ((pl && pl.channels) || []).map((c) => (c.playlists || []).flatMap((p) => (p.videos || []).filter((v) => v.id && v.title).map((v) => ({ v, c, p }))));
-      for (let i = 0, n = Math.max(0, ...plQ.map((q) => q.length)); i < n; i++) plQ.forEach((q) => { const e = q[i]; if (e) put({ t: "yt", title: e.v.title, ex: "", img: ytImg(e.v.id), date: ytD.get(e.v.id) || e.v.date || "",
-        link: "https://youtu.be/" + e.v.id, yt: e.v.id, video: "yt", al: true, short: e.v.dur > 0 && e.v.dur <= 61, src: (e.c.id === "shkolla" ? "Kori bizantin" : e.c.name) + " · " + e.p.title, open() {} }); });
       // Lajmet: më të rejat të parat, sipas çastit të publikimit, pa përparësi për burimin.
       const newsTime = (x) => {
         const t = Date.parse(x.date || "");
@@ -9648,22 +9550,10 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         const ta = ka[1], tb = kb[1];
         return ta === tb ? 0 : ta < tb ? 1 : -1;
       });
-      // Keep a single copy of the supplied 2026 Christmas address even if a later source imports it.
-      if(out.some(x=>x.video==="direct" && x.event_id==="20261225-korce-anastasi-mesazhi-krishtlindjes")){
-        for(let i=out.length-1;i>=0;i--){
-          const x=out[i],t=String(x.title||"").normalize("NFC"),d=mediaTime(x);
-          if(x.video&&x.video!=="direct"&&d>=Date.parse("2026-12-24T00:00:00+01:00")&&d<Date.parse("2026-12-27T00:00:00+01:00")&&/krishtlindj/i.test(t)&&/mesazh|urim|predikim/i.test(t)&&(/anastas/i.test(t)||(/mitropolit/i.test(t)&&/korç/i.test(t)))&&!/kolendr|fëmij|nxënës|koncert/i.test(t))out.splice(i,1);
-        }
-      }
-      // Dy radhë të ndara, të dyja kronologjike nga publikimi më i ri.
-      { const ns = out.filter((x) => !x.video), all = ns.concat(vidOrder(out.filter((x) => x.video && !isReel(x))), vidOrder(out.filter((x) => isReel(x))));
-        out.length = 0; for (const x of all) out.push(x); }
-      // Video e plotë në pamjen e kontrollit; jo në feed-in publik pa verifikim editorial.
-      if (ttReview()) out.unshift({t:"tt",tt:"7722234640689302823",title:"Falja dhe ndjenja e fajit",src:"Covenant",video:"tt",reel:true,short:true,date:"2026-12-22",link:"https://www.tiktok.com/@covenantpath/video/7722234640689302823",open(){}});
       // asnjë lajm nuk mungon: ato pa foto dalin me simbolin e Kishës
-      return out.filter((x) => (x.img || x.video || pinT(x) || x.t === "adm" || x.t === "n") && !(x.yt && ytBad.has(x.yt)));   // njoftimet e autorit dalin edhe pa foto
+      return out.filter((x) => !x.video && (x.img || pinT(x) || x.t === "adm" || x.t === "n"));   // njoftimet e autorit dalin edhe pa foto
     }
-    // Lajmet: 24 orët e fundit nga çdo burim, pastaj kalojnë te Kisha › Lajmet Arkiva (autori, 22.12.2026). Video dhe Reels mbeten.
+    // Lajmet: 24 orët e fundit, pastaj kalojnë te Kisha › Lajmet Arkiva (autori, 22.12.2026).
     // Lajmi që sinkronizimi e gjeti me vonesë (deri 72 orë) i merr 24 orët nga çasti kur u gjet; data pa orë = fundi i asaj dite.
     const newsAt = (x) => { const s = String(x.date || ""), d = Date.parse(s.length === 10 || /T00:00:00/.test(s) ? s.slice(0, 10) + "T23:59:00" : s), a = Date.parse(x.seen || ""); return a > d && a - d < 72 * 36e5 ? a : d; };
     const fresh = (x) => (x.pin && Date.parse(x.pin) > Date.now()) || newsAt(x) > Date.now() - 864e5;
@@ -9671,8 +9561,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     // i njëjti kanal (UC57U8…) del me dy emra: playlistat «Kori bizantin», reels «Kori bizantin «Shën Joan Kukuzeli»»
     const PG_ALIAS = { "Kori bizantin": "Kori bizantin «Shën Joan Kukuzeli»", "KOASH": "Kisha Orthodhokse Autoqefale e Shqipërisë", "KOASh": "Kisha Orthodhokse Autoqefale e Shqipërisë" };
     const pg = (x) => { const k = String(x.src || "").split(" · ")[0].trim() || "Të tjera"; return PG_ALIAS[k] || k; };
-    const passMode = (x) => flt === "reels" ? isReel(x) : flt === "video" ? !!x.video && !isReel(x) : !x.video && fresh(x) && (flt === "all" || (flt === "al" ? x.al : !x.al));
-    const pass = (x) => plSel ? true : passMode(x) && (sub ? pg(x) === sub : !x.old);
+    const passMode = (x) => !x.video && fresh(x) && (flt === "all" || (flt === "al" ? x.al : !x.al));
+    const pass = (x) => passMode(x) && (sub ? pg(x) === sub : !x.old);
     const vidMode = () => mode === "video" || mode === "reels";
     function card(x, i) {
       const ex = x.ex && !x.ex.startsWith(String(x.title).trim().slice(0, 40)) ? shortText(x.ex, 190) : "";
@@ -9791,21 +9681,6 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       if (k + 1 < L.length) { im.dataset.k = String(k + 1); im.src = L[k + 1]; }
     }
     // lojtësi i YouTube-it «ngrohet» një herë kur hapet Kreu (skriptet në cache), që reel-i i parë të nisë menjëherë
-    let warmed = false;
-    function warmYT() {
-      if (warmed) return; warmed = true;
-      try { if (navigator.connection && navigator.connection.saveData) return; } catch (e) { /* */ }
-      const R = (window.FS_DATA || {}).reels, s = R && R.shorts, a = s && Object.values(s).find((q) => Array.isArray(q) && q.length), id = a && a[0] && a[0].id;
-      if (!id) return;
-      const f = document.createElement("iframe");
-      f.dataset.quiet = "1";
-      f.setAttribute("aria-hidden", "true"); f.tabIndex = -1; f.title = "";
-      f.style.cssText = "position:fixed;left:-9999px;top:0;width:2px;height:2px;border:0;opacity:0;pointer-events:none";
-      f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=0&mute=1&controls=0&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
-      const rm = () => f.remove();
-      f.addEventListener("load", () => setTimeout(rm, 4000)); setTimeout(rm, 20000);
-      document.body.append(f);
-    }
     function coverPick(x) { if (!x || !x.yt || coverMemo[x.yt]) return; const im = new Image(); im.decoding = "async"; im.referrerPolicy = "no-referrer"; coverLoad(im, x, 0); }
     // lojtësi që nuk flet me faqen (pa API): kopertina hiqet pas 8 s, që të mos mbulojë kurrë një video që luan
     function coverGuard(fr) { setTimeout(() => { const v = fr.parentElement; if (v && fr.isConnected && fr._ps == null) v.classList.add("started"); }, 2500); }
@@ -10137,10 +10012,10 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     }
     // «fs-live»: të dhënat e reja të burimeve të Kreut zëvendësojnë listën në heshtje vetëm kur je në krye dhe s'ke prekur gjë për 2 s;
     // përndryshe mbeten për hapjen tjetër (asnjë kërcim nën gisht)
-    const LIVE_SRC = new Set(["lajme_bota", "mitropolite", "transmetimet", "shkolla", "vatikan", "playlistat", "reels", "lajmet-kisha", "lajmet_tani"]);
+    const LIVE_SRC = new Set(["lajme_bota", "mitropolite", "vatikan", "lajmet-kisha", "lajmet_tani"]);
     let stale = false, staleT = 0;
-    async function liveTake() { stale = false; const L = await collect().catch(() => null); if (L) { base = L; if (!plSel) list = L; } else stale = true; }
-    const liveCalm = () => !!el && !el.hidden && el.isConnected && !document.hidden && app.dataset.view === "feed" && mode !== "theniet" && !plSel && !touching
+    async function liveTake() { stale = false; const L = await collect().catch(() => null); if (L) { base = list = L; } else stale = true; }
+    const liveCalm = () => !!el && !el.hidden && el.isConnected && !document.hidden && app.dataset.view === "feed" && mode !== "theniet" && !touching
       && el.scrollTop < 4 && active <= 0 && !(vidMode() && $(".nr-vid", el));
     const quiet = () => Date.now() - Math.max(LJ.act, touchAt) >= 2000;
     function liveTry() {
@@ -10149,7 +10024,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       built.then(() => {
         if (!stale) return;
         // Mos ndërprit leximin apo videon; nxirr të rejat kur përdoruesi kthehet në krye.
-        if (!liveCalm()) { if (mode !== "theniet" && !plSel && !!el && !el.hidden && app.dataset.view === "feed" && !document.hidden) staleT = setTimeout(liveTry, 4000); return; }
+        if (!liveCalm()) { if (mode !== "theniet" && !!el && !el.hidden && app.dataset.view === "feed" && !document.hidden) staleT = setTimeout(liveTry, 4000); return; }
         if (!quiet()) { staleT = setTimeout(liveTry, 2100); return; }
         stale = false;
         // të rejat dalin në krye të skedës që po shikon: pika e saj s'ka më nevojë
@@ -10160,38 +10035,28 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     function draw() {
       if (!el) return;
       unmount(); el.innerHTML = ""; shown = 0; active = -1; el.scrollTop = 0;
-      if (!list.filter(pass).length) { el.innerHTML = `<p class="nr-wait">${mode === "lajmet" ? "Në 24 orët e fundit s'ka lajme të reja." : mode === "reels" ? "S'ka reels për momentin." : "S'ka video për momentin."}</p>`; return; }
+      if (!list.filter(pass).length) { el.innerHTML = `<p class="nr-wait">Në 24 orët e fundit s'ka lajme të reja.</p>`; return; }
       more(8); setActive(0);
     }
     function tabs() {
       let t = $(".kr-tabs", wrap);
       if (!t) {
         t = document.createElement("div"); t.className = "kr-tabs";
-        t.innerHTML = `<div class="kr-seg" role="tablist" aria-label="Kreu"><button type="button" role="tab" data-kr="theniet">Thëniet</button><button type="button" role="tab" data-kr="lajmet">Lajmet</button><button type="button" role="tab" data-kr="video">Video</button><button type="button" role="tab" data-kr="reels">Reels</button><i class="kr-ind" aria-hidden="true"></i></div><div class="kr-subs" role="toolbar" aria-label="Faqet"></div>`;
+        t.innerHTML = `<div class="kr-seg" role="tablist" aria-label="Kreu"><button type="button" role="tab" data-kr="theniet">Thëniet</button><button type="button" role="tab" data-kr="lajmet">Lajmet</button><i class="kr-ind" aria-hidden="true"></i></div><div class="kr-subs" role="toolbar" aria-label="Faqet"></div>`;
         wrap.append(t);
         $(".kr-subs", t).addEventListener("scroll", () => { if (wrap.classList.contains("subs-on")) peekSubs(); }, { passive: true });   // duke i rrëshqitur anash nuk zhduken
         t.addEventListener("click", (e) => {
           const k = e.target.closest("[data-kr]"); if (k) { RadioKreuBadge.read(k.dataset.kr); haptic(8); if (k.dataset.kr === mode) { if (mode !== "theniet") { if (stale) liveTake().then(() => { tabs(); draw(); }); peekSubs(); } return; } set(k.dataset.kr).then(() => { if (mode !== "theniet") peekSubs(); }); return; }   // skeda e shtypur: dalin faqet (nënkategoritë)
           const sb = e.target.closest("[data-sub]");
-          if (sb) { haptic(6); if (sb.dataset.sub === "@pl") { plLayers(sb, chFor(sub)); return; } const v = sb.dataset.sub; if (plSel) { plSel = null; list = base; } sub = v === sub ? "" : v; tabs(); draw(); peekSubs(); return; }
+          if (sb) { haptic(6); const v = sb.dataset.sub; sub = v === sub ? "" : v; tabs(); draw(); peekSubs(); return; }
           const f = e.target.closest("[data-nf]"); if (f && f.dataset.nf !== flt) { haptic(6); flt = f.dataset.nf; $$("[data-nf]", t).forEach((b) => b.setAttribute("aria-selected", String(b.dataset.nf === flt))); draw(); }
         });
       }
       $$("[data-kr]", t).forEach((b) => b.setAttribute("aria-selected", String(b.dataset.kr === mode)));
       RadioKreuBadge.paint();
-      let pb = $(".kr-pl", t);
-      if (!pb) {
-        pb = document.createElement("button"); pb.type = "button"; pb.className = "kr-pl"; t.append(pb);
-        pb.addEventListener("click", (e) => { e.stopPropagation(); haptic(8); if (plSel) pickPl(null); else plLayers(pb); });
-      }
-      pb.hidden = !(mode === "video" && plSel);
-      pb.classList.toggle("on", !!plSel);
       subsHtml(t);
-      pb.innerHTML = plSel ? `${icon("video")}<span>${esc(plSel.p.title)}</span><i aria-hidden="true">×</i>` : `${icon("video")}<span>Playlistat</span><i aria-hidden="true">›</i>`;
-      pb.setAttribute("aria-label", plSel ? "Hiq playlistën: " + plSel.p.title : "Playlistat");
       wrap.classList.toggle("kr-news", mode !== "theniet");
-      wrap.classList.toggle("kr-vids", vidMode());
-      wrap.classList.toggle("kr-reels", mode === "reels");
+      wrap.classList.remove("kr-vids", "kr-reels", "pl-peek");
     }
     // nënkategoritë: faqet / kanalet që kanë diçka në këtë skedë (më të pasurat të parat)
     function subsHtml(t) {
@@ -10205,10 +10070,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       const names = [...cnt.keys()].sort((a, b) => (al.has(b) - al.has(a)) || cnt.get(b) - cnt.get(a) || a.localeCompare(b, "sq"));
       if (sub && !cnt.has(sub)) sub = "";
       const chip = (v, label, on) => `<button type="button" class="kr-sub" data-sub="${esc(v)}" aria-pressed="${on}">${esc(label)}</button>`;
-      box.hidden = names.length < 2 && !(mode === "video" && plDoc);
-      const plc = mode === "video" ? chFor(sub) : null;
-      box.innerHTML = chip("", "Të gjitha", !sub && !plSel)
-        + names.map((n) => chip(n, n, n === sub && !plSel) + (n === sub && plc ? `<button type="button" class="kr-sub kr-sub-pl" data-sub="@pl" aria-pressed="${!!plSel}">Playlistat ›</button>` : "")).join("");
+      box.hidden = names.length < 2;
+      box.innerHTML = chip("", "Të gjitha", !sub) + names.map((n) => chip(n, n, n === sub)).join("");
       const on = $('.kr-sub[aria-pressed="true"]', box); requestAnimationFrame(() => { if (on && on.dataset.sub) on.scrollIntoView({ inline: "center", block: "nearest" }); else box.scrollLeft = 0; });
     }
     // faqet (nënkategoritë) dalin vetëm kur shtyp skedën dhe zhduken pas 3 sekondash
@@ -10216,85 +10079,29 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       wrap.classList.add("subs-on"); clearTimeout(wrap._subT);
       wrap._subT = setTimeout(() => wrap.classList.remove("subs-on"), 3000);
     }
-    const chName = (c) => (c.id === "shkolla" ? "Kori bizantin" : c.name);
-    // kanali me playlista që i përket faqes (nënkategorisë) së zgjedhur
-    function chFor(page) {
-      if (!page || !plDoc) return null;
-      const n = (t) => String(t || "").toLowerCase();
-      return ((plDoc.channels || []).filter((c) => (c.playlists || []).length)).find((c) => { const a = n(chName(c)), b = n(page); return b === a || b.startsWith(a) || a.startsWith(b); }) || null;
-    }
-    // playlistat e Radios (mbi 100) ndahen në grupe, që të gjenden pa rrëshqitur gjatë
-    const PL_GROUPS = [
-      ["Live · Shërbesat", "radio", (t, p) => p.id === "live"],
-      ["Kryepiskopët", "church", (t) => /kryepiskop|in memoriam|me mitropolitin joan/.test(t)],
-      ["Mitropolitë", "church", (t) => /mitropoli/.test(t)],
-      ["Shenjtori i ditës", "calendar", (t) => /shenjtori i dites|saints of|shen andoni|kukuzeli/.test(t)],
-      ["Predikime", "cross", (t) => /predikim|rreze nga drita|tema shpirterore/.test(t)],
-      ["Besimi dhe katekizmi", "book", (t) => /katekizm|besimi|mesimi i krishtere|urdheresave|misteri i prifterise|te kremtet|globalizmi/.test(t)],
-      ["Shërbesat dhe festat", "candle", (t) => /sherbes|java e madhe|himnologji|krishtlindje|pashkeve|kremte/.test(t)],
-      ["Muzika bizantine", "music", (t) => /muzike bizantine|psalim|kenge|psal/.test(t)],
-      ["Kishat dhe historia", "church", (t) => /kishat|kishave|kisha e|ndertime|vjet art|kulture|persekutim|kryq dhe ngjallje|dokumentar|arkiva|katedral|konferenc|simpozium|kampet|logos/.test(t)],
-      ["Podcaste dhe emisione", "radio", (t) => /podcast|emision|intervist|speciale|kronika|pa koment|zeri i rinise|femije|poezi|bashkekohor|familja|lutja|agustini|tregime|gjurme|deshmi|arseni|sherbetore|doni njeri/.test(t)],
-      ["Të gjitha videot", "video", (t) => /^video$/.test(t)],
-    ];
-    const MUAJT_N = ["janar", "shkurt", "mars", "prill", "maj", "qershor", "korrik", "gusht", "shtator", "tetor", "nentor", "dhjetor"];
-    function plLayers(from, only) {
-      const chs = ((plDoc && plDoc.channels) || []).filter((c) => (c.playlists || []).length && (!only || c === only));
-      if (!chs.length || !window.AxLayers) return;
-      const nt = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
-      const item = (c, p) => ({ label: p.title, icon: icon(p.id === "live" ? "radio" : "video"), badge: String(p.videos.length), invoke: () => pickPl({ c, p }) });
-      const pl = (c) => {
-        const ps = c.playlists.filter((p) => (p.videos || []).length);
-        if (ps.length <= 16) return { title: chName(c), sym: icon(c.id === "shkolla" ? "music" : "radio"), items: ps.map((p) => item(c, p)) };
-        const groups = PL_GROUPS.map((g) => [g, []]), rest = [];
-        ps.forEach((p) => { const t = nt(p.title), g = groups.find(([gg]) => gg[2](t, p)); (g ? g[1] : rest).push(p); });
-        const mi = (p) => { const t = nt(p.title), k = MUAJT_N.findIndex((m) => t.endsWith(m)); return k < 0 ? 99 : k; };
-        const items = [];
-        groups.forEach(([g, arr]) => {
-          if (!arr.length) return;
-          if (g[0] === "Shenjtori i ditës") arr.sort((a, b) => mi(a) - mi(b));
-          if (arr.length === 1) { items.push(Object.assign(item(c, arr[0]), { icon: icon(g[1]) })); return; }
-          items.push({ label: g[0], icon: icon(g[1]), badge: String(arr.length), children: { title: g[0], sym: icon(g[1]), items: arr.map((p) => item(c, p)) } });
-        });
-        if (rest.length) items.push({ label: "Të tjera", icon: icon("video"), badge: String(rest.length), children: { title: "Të tjera", sym: icon("video"), items: rest.map((p) => item(c, p)) } });
-        return { title: chName(c), sym: icon(c.id === "shkolla" ? "music" : "radio"), items };
-      };
-      if (only) { AxLayers.sheet(Object.assign({}, pl(chs[0]), { title: chName(chs[0]) + " · Playlistat" }), from); return; }
-      AxLayers.sheet({ title: "Playlistat", sym: icon("video"), items: chs.map((c) => ({ label: chName(c), icon: icon(c.id === "shkolla" ? "music" : "radio"), children: pl(c) })) }, from);
-    }
-    // playlista e zgjedhur: vetëm videot e saj, me radhën e YouTube-it; «×» kthen të gjitha videot
-    function pickPl(sel) {
-      plSel = sel;
-      list = !sel ? base : sel.p.videos.filter((v) => v.id && v.title && !ytBad.has(v.id)).map((v) => ({ t: "yt", title: v.title, ex: "", img: ytImg(v.id), date: "",
-        link: "https://youtu.be/" + v.id, yt: v.id, video: "yt", al: true, short: v.dur > 0 && v.dur <= 61, src: chName(sel.c) + " · " + sel.p.title, open() {} }));
-      tabs(); draw();
-    }
     async function set(m) {
       const was = mode;
-      mode = m === "lajmet" || m === "video" || m === "reels" ? m : "theniet";
+      mode = m === "lajmet" ? "lajmet" : "theniet";
       if (mode !== was) { sub = ""; RadioKreuBadge.read(mode); }
       if (mode === "theniet") document.documentElement.classList.remove("kr-clean");
       setTimeout(hush, 0);
-      if (mode !== "video" && plSel) { plSel = null; list = base; }
       try { sessionStorage.setItem("fs.kr.mode", mode); } catch (e) {}
       tabs();
       if (mode !== "theniet") {
-        const f = mode === "video" ? "video" : mode === "reels" ? "reels" : "all", ch = f !== flt || mode !== was; flt = f;
+        const ch = flt !== "all" || mode !== was; flt = "all";
         await build(); if (ch && stale) await liveTake(); tabs(); if (ch) draw(); el.hidden = false; tFeed.hidden = true; hush();
         if (stale) { clearTimeout(staleT); staleT = setTimeout(liveTry, 2100); }
-        if (vidMode()) { wrap.classList.add("pl-peek"); clearTimeout(wrap._plT); wrap._plT = setTimeout(() => wrap.classList.remove("pl-peek"), 2500); }
       }
       else { if (el) { el.hidden = true; unmount(); } tFeed.hidden = false; Feed.refreshActive(); hush(); }
     }
     function arrive(want) {
       if (want) RadioKreuBadge.read(want);
-      setTimeout(() => idle(warmYT), 1200);
       if (!want) { try { want = sessionStorage.getItem("fs.kr.mode"); } catch (e) {} }
       return set(want || mode);
     }
-    // rrëshqitja majtas / djathtas mbi Kreu kalon te skeda tjetër: Thëniet ↔ Lajmet ↔ Video ↔ Reels
+    // rrëshqitja majtas / djathtas mbi Kreu kalon mes Thënieve dhe Lajmeve
     {
-      const ORDER = ["theniet", "lajmet", "video", "reels"];
+      const ORDER = ["theniet", "lajmet"];
       // karusel: skeda aktuale ndjek gishtin dhe fqinja (pamje paraprake e kartës së saj të parë) hyn nga ana;
       // në lëshim të dyja rrëshqasin deri në fund (240 ms, vetëm translate3d), pa kërcim e pa zbehje; nën pragun kthehen të dyja
       let sx = null, sy = 0, st = 0, drag = 0, cur = null, raf = 0, dxNow = 0, W0 = 0, ind = null, gh = null, side = 0;
@@ -10302,7 +10109,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       const feedNow = () => [...wrap.querySelectorAll(":scope > .feed")].find((f) => !f.hidden);
       const peekSrc = (m) => {
         if (m === "theniet") { const b = $(".reel.active .reel-bg", tFeed) || $(".reel .reel-bg", tFeed), u = b && /url\(["']?([^"')]+)/.exec(b.style.backgroundImage || ""); return u ? u[1] : ""; }
-        const x = (base || []).find((y) => (m === "reels" ? isReel(y) : m === "video" ? !!y.video && !isReel(y) : !y.video && !!y.img) && !y.old && !(y.yt && ytBad.has(y.yt)));
+        const x = (base || []).find((y) => (!y.video && !!y.img) && !y.old && !(y.yt && ytBad.has(y.yt)));
         return x ? String(x.img || "") : "";
       };
       const ghost = (m) => {
@@ -10373,27 +10180,13 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       wrap.addEventListener("touchend", end, { passive: true });
       wrap.addEventListener("touchcancel", (e) => { if (drag) { drag = 0; sx = null; glide(0, side * (W0 || innerWidth)); } }, { passive: true });
     }
-    // lajmet dhe videot përgatiten në heshtje pak pas nisjes, që kalimi Thëniet → Lajmet → Video të jetë i menjëhershëm
-    // ngrohja: lojtësi i YouTube-it ngarkohet një herë në sfond (pa zë, i padukshëm), që Video/Reels të nisin menjëherë
-    const ytWarm = () => {
-      if (ytWarm.done || document.hidden) return; ytWarm.done = true;
-      const v = (base || []).find((x) => x.yt); if (!v) return;
-      const f = document.createElement("iframe");
-      f.dataset.quiet = "1";
-      f.src = `https://www.youtube-nocookie.com/embed/${v.yt}?autoplay=0&mute=1&controls=0&playsinline=1&enablejsapi=1`;
-      f.setAttribute("aria-hidden", "true"); f.tabIndex = -1; f.title = "";
-      f.style.cssText = "position:fixed;left:-9999px;top:0;width:2px;height:2px;opacity:0;pointer-events:none;border:0";
-      f.onload = () => setTimeout(() => f.remove(), 4000);
-      document.body.appendChild(f); setTimeout(() => f.remove(), 20000);
-    };
-    const warm = () => { (built || build()).then(() => setTimeout(ytWarm, 1500)).catch(() => {}); };
+    // Lajmet përgatiten në heshtje, pa ngarkuar video ose lojtarë të jashtëm.
+    const warm = () => { (built || build()).catch(() => {}); };
     // pret 8 s dhe 3 s pa asnjë prekje/rrëshqitje: leximi i lajmeve (disa MB) nuk bie kurrë mbi gishtin
     let inAt = Date.now();
     for (const t of ["pointerdown", "touchstart", "wheel", "keydown", "scroll"]) addEventListener(t, () => { inAt = Date.now(); }, { passive: true, capture: true });
     const warmCalm = () => { if (built) return; if (document.hidden || Date.now() - inAt < 3000) { setTimeout(warmCalm, 2000); return; } (window.requestIdleCallback ? requestIdleCallback(warm, { timeout: 4000 }) : warm()); };
     setTimeout(warmCalm, 8000);
-    const pinRemaining = XMAS_VIDEO_PIN_UNTIL - Date.now();
-    if (pinRemaining > 0 && pinRemaining <= 864e5) setTimeout(() => { stale = true; liveTry(); }, pinRemaining + 100);
     // Rifreskim i kërkuar nga gishti në krye të rrjedhës, jo vetëm ndërrim skede.
     async function refresh() {
       stale = true;
@@ -21413,7 +21206,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
         setNav("kreu");
         if (!Feed.ready) await Feed.init();
         else { Feed.refreshLikes(); Feed.refreshActive(); }
-        await KrNews.arrive(["lajmet", "video", "reels", "theniet"].includes(parts[1]) ? parts[1] : "");
+        await KrNews.arrive(["video", "reels"].includes(parts[1]) ? "theniet" : ["lajmet", "theniet"].includes(parts[1]) ? parts[1] : "");
         return;
       }
       KrNews.leave();
@@ -22484,6 +22277,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       <p class="greet">${esc(greeting())}</p>
       ${window.FSVecori ? FSVecori.lexoHtml() : ""}
       <div id="nameSlot">${nameDayBanner()}${myNameDayHtml()}</div>
+      ${dailyServicesHtml()}
       ${unbaptized() ? (() => { const [t, r] = INVITE[new Date().getDate() % INVITE.length]; return `<a class="bap-invite inv-card" href="#/biblioteka/pagezimi">${icon("cross")}<span><b>Krishti të fton${userName() ? ", " + esc(userName()) : ""}</b><q>${esc(t)}</q><small>${esc(r)} · Si të pagëzohem në Kishën Orthodhokse ›</small></span></a><button class="btn bap-done-btn wide" data-baptized>${icon("check")}<span>U pagëzova ☦</span></button>`; })() : ""}
       ${WebNotify.html()}
       <div id="todaySlot">${todayCardHtml(t)}</div>
