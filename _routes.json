@@ -4,7 +4,8 @@
     "/share/lajmi/*",
     "/api/kisha-news/*",
     "/api/profili",
-    "/api/profili/*"
+    "/api/profili/*",
+    "/api/statistikat"
   ],
   "exclude": []
 }

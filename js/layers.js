@@ -42,6 +42,7 @@
       settled = true; end();
       const spec = Object.assign({}, sp, { tone });
       if (!me) openSheet(spec, from, false); else if (!me.dead) fill(me, spec, false, false);
+      if (!me || !me.dead) { const c = window.FSStatistika?.category(route); if (c) window.FSStatistika.enter(c); }
     }, fail);
   };
   let pending = null, want = false, backTo = null, fwdAt = 0;

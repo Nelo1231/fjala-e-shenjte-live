@@ -596,6 +596,7 @@
     for (const [k, v] of Object.entries(vals)) disc.style.setProperty("--music-" + k, v + "px");
   }
   function openSheet() {
+    if ($("musicSheet").hidden) window.FSStatistika?.panel("muzika");
     $("musicSheet").hidden = false;
     placeVideo();
     const d = $("musicDisc"); d.classList.add("big"); d.setAttribute("aria-expanded", "true");

@@ -4,14 +4,14 @@
   "use strict";
 
   const STREAM = "https://radio.ngjallja.org/radio_ngjallja";
-  let audio = null, playing = false, loading = false, retries = 0;
+  let audio = null, playing = false, loading = false, retries = 0, measured = false;
   const listeners = [];
 
   function ensure() {
     if (audio) return audio;
     audio = new Audio();
     audio.preload = "none";
-    audio.addEventListener("playing", () => { playing = true; loading = false; retries = 0; emit(); });
+    audio.addEventListener("playing", () => { playing = true; loading = false; retries = 0; if (!measured) { measured = true; window.FSStatistika?.panel("radioja"); } emit(); });
     audio.addEventListener("waiting", () => { loading = true; emit(); });
     audio.addEventListener("error", () => {
       if (!playing && !loading) return;
@@ -25,7 +25,7 @@
   function play() {
     const a = ensure();
     if (window.AudioDuck) AudioDuck.take("radio"); else if (window.Music) Music.suspend();
-    loading = true; playing = true; retries = 0;
+    loading = true; playing = true; retries = 0; measured = false;
     a.src = STREAM + "?t=" + Date.now();       // gjithmonë transmetimi i çastit
     a.play().catch(() => { loading = false; playing = false; emit(); if (window.AudioDuck) AudioDuck.release("radio"); else if (window.Music) Music.resume(); });
     if ("mediaSession" in navigator && window.MediaMetadata) {
