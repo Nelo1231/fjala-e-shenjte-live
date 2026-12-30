@@ -699,7 +699,7 @@
     const tabs = () => [...D.querySelectorAll(".nav-btn[data-go]")];
     const rootOf = (go) => (go === "kreu" ? "#/" : "#/" + go);
     const here = () => { const h = norm(location.hash || "#/"); return tabs().findIndex((b) => norm(rootOf(b.dataset.go)) === h); };
-    const krIdx = (w) => (w.classList.contains("kr-reels") ? 3 : w.classList.contains("kr-vids") ? 2 : w.classList.contains("kr-news") ? 1 : 0);
+    const krIdx = (w) => [...w.querySelectorAll(".kr-seg [role=tab]")].findIndex((b) => b.getAttribute("aria-selected") === "true");
     const SKIP = "input, textarea, select, [contenteditable], iframe, canvas, video, audio, [role=slider], .ax-sheet, .sheet, .no-swipe, .rr-isl, .nav, .disc, .kr-subs, .nr-seek, .harta, .leaflet-container";
     const covered = () => !!D.querySelector(".ax-sheet, .sheet.open, .vp-sheet.open, .gzfs, dialog[open]");
     const scrollsX = (el, stop) => {
@@ -754,7 +754,7 @@
         if (!(Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.6)) return;
         g.dir = dx < 0 ? 1 : -1;
         if (g.feed) {                                       // brenda Kreut rrëshqet furnizimi i vet, vetëm skajet janë tonat
-          const k = krIdx(g.el); if (!((g.dir < 0 && k === 0) || (g.dir > 0 && k === 3))) { g = null; return; }
+          const k = krIdx(g.el), last = g.el.querySelectorAll(".kr-seg [role=tab]").length - 1; if (!(k >= 0 && ((g.dir < 0 && k === 0) || (g.dir > 0 && k === last)))) { g = null; return; }
         }
         g.drag = true; g.j = g.i + g.dir; g.ok = g.j >= 0 && g.j < tabs().length;
         g.el.style.transformOrigin = `50% ${r1(Math.min(innerHeight, g.el.clientHeight || innerHeight) * .45)}px`;
