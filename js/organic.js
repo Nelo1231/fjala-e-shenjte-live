@@ -188,7 +188,15 @@
     const t = $("#toast"); if (!t || !FX.bud) return;
     const svg = svgEl("svg", { class: "fx-toastskin", "aria-hidden": "true", focusable: "false" });
     const path = svgEl("path", { class: "fx-toastmat" }), rim = svgEl("path", { class: "fx-rim", fill: "none" });
-    svg.append(path, rim); document.body.append(svg);
+    // Vetëm materiali i sythit: qafa dhe flluska përdorin të njëjtën shndritje.
+    const defs = svgEl("defs"), glass = svgEl("linearGradient", { id: "fx-toast-glass", x1: "0%", y1: "0%", x2: "0%", y2: "100%" });
+    glass.append(
+      svgEl("stop", { offset: "0%", class: "fx-toastglass-top", "stop-color": "#47332e", "stop-opacity": ".84" }),
+      svgEl("stop", { offset: "46%", class: "fx-toastglass-mid", "stop-color": "#2b1f1b", "stop-opacity": ".88" }),
+      svgEl("stop", { offset: "100%", class: "fx-toastglass-bottom", "stop-color": "#382923", "stop-opacity": ".85" })
+    );
+    defs.append(glass);
+    svg.append(defs, path, rim); document.body.append(svg);
     const p = new Spring(0, { k: 250, c: 30 }), st = { on: true };
     let C = null, P = null, ax = 0, active = false, speed = 0;
     // ishulli i këtij çasti, ose null kur mungon ose është zbehur
