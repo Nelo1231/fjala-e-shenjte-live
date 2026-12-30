@@ -22281,6 +22281,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       ${window.FSVecori ? FSVecori.lexoHtml() : ""}
       <div id="nameSlot">${nameDayBanner()}${myNameDayHtml()}</div>
       ${dailyServicesHtml()}
+      ${authorOK() ? `<a class="lexo-day-service" href="https://studimi-i-shkrimit-preview.sacredflute64.chatgpt.site" target="_blank" rel="noopener noreferrer"><span class="lexo-day-service-ico" aria-hidden="true">${icon("book")}</span><b>Studimi i Shkrimit<br><small>Pema dhe Fijet · Provë private</small></b><span class="lexo-day-service-next" aria-hidden="true">${icon("back")}</span></a>` : ""}
       ${unbaptized() ? (() => { const [t, r] = INVITE[new Date().getDate() % INVITE.length]; return `<a class="bap-invite inv-card" href="#/biblioteka/pagezimi">${icon("cross")}<span><b>Krishti të fton${userName() ? ", " + esc(userName()) : ""}</b><q>${esc(t)}</q><small>${esc(r)} · Si të pagëzohem në Kishën Orthodhokse ›</small></span></a><button class="btn bap-done-btn wide" data-baptized>${icon("check")}<span>U pagëzova ☦</span></button>`; })() : ""}
       ${WebNotify.html()}
       <div id="todaySlot">${todayCardHtml(t)}</div>
