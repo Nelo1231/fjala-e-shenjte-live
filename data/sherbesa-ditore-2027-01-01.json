@@ -4783,15 +4783,15 @@
       },
       {
         "kind": "plain",
-        "text": "Lavdi më Ty, o Zot, lavdi më Ty.",
-        "el": "Δόξα σοι, Κύριε, δόξα σοι.",
-        "role": "Psalti"
-      },
-      {
-        "kind": "plain",
         "text": "Le të vëmë re.",
         "el": "Πρόσχωμεν.",
         "role": "Dhjaku"
+      },
+      {
+        "kind": "plain",
+        "text": "Lavdi më Ty, o Zot, lavdi më Ty.",
+        "el": "Δόξα σοι, Κύριε, δόξα σοι.",
+        "role": "Psalti"
       },
       {
         "kind": "tone",
@@ -7643,15 +7643,15 @@
           },
           {
             "kind": "plain",
-            "text": "Lavdi më Ty, o Zot, lavdi më Ty.",
-            "el": "Δόξα σοι, Κύριε, δόξα σοι.",
-            "role": "Psalti"
-          },
-          {
-            "kind": "plain",
             "text": "Le të vëmë re.",
             "el": "Πρόσχωμεν.",
             "role": "Dhjaku"
+          },
+          {
+            "kind": "plain",
+            "text": "Lavdi më Ty, o Zot, lavdi më Ty.",
+            "el": "Δόξα σοι, Κύριε, δόξα σοι.",
+            "role": "Psalti"
           },
           {
             "kind": "tone",
