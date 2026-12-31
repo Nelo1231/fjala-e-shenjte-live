@@ -1,5 +1,5 @@
 /* Punon pa internet: ruan aplikacionin dhe tekstet në telefon. */
-const VERSION = "fs-v403-photo-credit";
+const VERSION = "fs-v404-official-news-preview";
 const SHELL = [
   "js/christmas-welcome.js", "css/christmas-welcome.css", "img/krishtlindje-urimi-2026.jpg",
   "./", "index.html", "img/kryqi.svg", "img/sherbesa-sanguin-krye.webp", "img/sherbesa-zbukurime-djathtas-0c941aea0cde.webp", "img/sherbesa-zbukurime-fund-1a16efde52d3.webp", "img/sherbesa-zbukurime-krye-61782881027a.webp", "img/sherbesa-zbukurime-majtas-7ac1712dd862.webp", "css/sherbesa-ditore.css", "img/sd-djathtas-bottom-c0dbcba32f.webp", "img/sd-djathtas-tile-65902d9c3d.webp", "img/sd-djathtas-top-7ac5cea309.webp", "img/sd-majtas-bottom-0ab1c83c83.webp", "img/sd-majtas-tile-109375e674.webp", "img/sd-majtas-top-e91c03559b.webp",  "css/app.css", "css/fontet.css", "css/glass.css", "css/rafinim.css", "css/fluid.css", "css/atlas.css", "css/kreu.css", "css/profili.css", "css/gazeta.css", "css/atlasx.css", "js/fluid.js", "js/ambient.js", "js/learn.js", "js/lojerat.js", "css/lojerat.css", "js/organic.js", "js/generator.js", "js/contours.js", "js/fluid-host.js", "js/fjala-motion.js", "js/layers.js", "js/rrjedha.js", "css/rrjedha.css", "css/rr-fix.css", "js/admin.js", "css/admin.css", "css/kopertina.css", "css/lite.css", "js/profili.js", "js/llogaria.js", "js/a4.js", "css/a4.css", "js/docx-html.js", "js/vecori.js", "css/vecori.css", "js/app.js", "js/coins.js", "css/coins.css", "js/argetim.js", "css/argetim.css", "js/qiri.js", "css/qiri.css", "css/harmoni.css", "css/web.css", "js/lexime.js", "js/word.js", "js/share.js", "js/music.js", "js/himnet-bizantine.js", "data/himnet_gregoriane.js", "css/himnet-bizantine.css",
@@ -13,7 +13,7 @@ self.addEventListener("install", (e) => {
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== "fs-live-v1" && k !== "fs-libra-v1").map((k) => caches.delete(k))))
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== "fs-live-v1" && k !== "fs-libra-v1" && k !== "fs-notify").map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -101,6 +101,33 @@ function notifyCheck() {
 }
 // mban mend çfarë është parë (jo vetëm të fundit), që një lajm/video i vjetër që rikthehet në krye të mos njoftohet sërish
 const remember = (arr, add, max) => [...new Set([...(arr || []), ...add])].slice(-max);
+// Vetëm artikujt e botuar të redaksisë, të dukshëm realisht te Kreu.
+function publicEditorialNews(layer, now=Date.now()) {
+  const norm=v=>String(v||"").normalize("NFKC").replace(/[\s*#_]+/g," ").trim().toLowerCase();
+  const dateOf=a=>a.nga||(a.at&&String(a.at).slice(0,10)===a.data?a.at:a.data?a.data+"T12:00:00":a.at||"");
+  const urlKey=(raw)=>{try{const u=new URL(raw);for(const k of [...u.searchParams.keys()])if(/^(?:utm_.*|fbclid|gclid|igshid)$/i.test(k))u.searchParams.delete(k);u.searchParams.sort();return "url:"+u.hostname.replace(/^www\./,"")+u.pathname.replace(/\/+$/,"")+u.search+(u.hash.startsWith("#/")?u.hash:"");}catch(_){return "";}};
+  const seen=new Set();
+  return (layer?.lajme||[]).filter(a=>{
+    if(!a?.id||!a.titulli||a.hid||a.draft===true||a.status==="draft"||a.state==="draft"||layer.karta?.["#/lajmi/"+a.id]?.hid)return false;
+    // Datë e ardhshme ose çast publikimi i ardhshëm: kurrë njoftim para kohe.
+    if(/^\d{4}-\d\d-\d\d$/.test(a.data||"")&&a.data>isoDay(new Date(now)))return false;
+    const scheduled=a.nga||(a.at&&(!a.data||String(a.at).slice(0,10)===a.data)?a.at:"");
+    if(scheduled&&(!Number.isFinite(Date.parse(scheduled))||Date.parse(scheduled)>now))return false;
+    const body=norm(a.teksti), title=norm(a.titulli);
+    return !!body&&body!==title&&!/^(?:redaksia e fjalës së shenjtë|burimi\s*:.*)$/.test(body);
+  }).sort((a,b)=>String(b.nga||b.data||b.at||"").localeCompare(String(a.nga||a.data||a.at||""))).filter(a=>{
+    const date=dateOf(a),d=String(date).slice(0,10),raw=String(a.teksti||"");
+    const keys=[urlKey(a.urlBurimi),urlKey(a.url),a.event_id?"event:"+a.event_id:""].filter(Boolean);
+    if(raw.length>=300&&/^\d{4}-\d\d-\d\d$/.test(d)){
+      const t=raw.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+      if(t.length>=320)keys.push("body:"+d+":"+t);
+    }
+    if(keys.some(k=>seen.has(k)))return false;
+    keys.forEach(k=>seen.add(k));
+    const t=Date.parse(String(date).length===10||/T00:00:00/.test(String(date))?String(date).slice(0,10)+"T23:59:00":date);
+    return (a.pin&&Date.parse(a.pin)>now)||(Number.isFinite(t)&&t>now-864e5);
+  });
+}
 async function notifyRun() {
   if (self.Notification && Notification.permission !== "granted") return;
   const st = await nState(), now = new Date(), day = isoDay(now);
@@ -108,16 +135,15 @@ async function notifyRun() {
   const show = (tag, title, body, route) => self.registration.showNotification(title, { body, tag, icon: "icons/icon-192.png", badge: "icons/icon-192.png", data: { route } });
   if (now.getHours() >= 20 && st.gz !== day) { st.gz = day; if (on("gazeta")) await show("gazeta", "🗞 Gazeta e ditës gati", "Fjala e Shenjtë · lajmet e sotme", "#/gazeta"); }
   if (now.getDay() === 0 && now.getHours() >= 20 && st.wk !== day) { st.wk = day; if (on("javore")) await show("javore", "⛪ Gazetat e javës dolën", "Mitropolitë, Fanari dhe Vatikani · lajmet e kësaj jave", "#/gazetat"); }
-  const news = await getJson("data/lajme_bota.json");
-  if (news) {
-    const sq = (news.items || []).filter((n) => n && n.link && (n.lang || "sq") === "sq");
-    if (st.newsSeen) {
-      const seen = new Set(st.newsSeen);
-      // vetëm lajme vërtet të reja: të papara dhe (kur kanë datë) jo më të vjetra se 2 ditë
-      const fresh = sq.filter((n) => !seen.has(n.link) && (!n.date || Date.now() - Date.parse(n.date) < 2 * 864e5 || isNaN(Date.parse(n.date))));
-      if (fresh.length && on("news")) await show("lajme", "📰 Lajm i ri", fresh[0].title + (fresh.length > 1 ? ` (+${fresh.length - 1})` : ""), "#/kreu/lajmet");
+  const layer=await getJson("data/admin/shtresa.json");
+  if(layer && Array.isArray(layer.lajme)) {
+    const editorial=publicEditorialNews(layer,now.getTime());
+    if(Array.isArray(st.editorialNewsSeen)){
+      const seen=new Set(st.editorialNewsSeen),fresh=editorial.filter(n=>!seen.has(n.id));
+      if(fresh.length&&on("news"))await show("lajme","📰 Lajm i ri",fresh[0].titulli+(fresh.length>1?` (+${fresh.length-1})`:""),"#/lajmi/"+encodeURIComponent(fresh[0].id));
     }
-    st.newsSeen = remember(st.newsSeen || (st.news ? [st.news] : []), sq.map((n) => n.link), 600);
+    // Faza e parë vetëm krijon bazën; nuk bombardon lexuesin me lajme të vjetra.
+    st.editorialNewsSeen=remember(st.editorialNewsSeen||[],editorial.map(n=>n.id),600);
   }
   // Shërbesat live: shërbesa më e re e Radio Ngjallja (kur ka nisur ose po nis)
   const lv = await getJson("data/transmetimet.json");
