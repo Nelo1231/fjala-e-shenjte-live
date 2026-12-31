@@ -9495,7 +9495,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       // lajmet që autori publikon nga Paneli i Adminit (js/admin.js): të parat te Lajmet e Kreut, hapen te #/lajmi/…
       try {
         (window.FSAdmin && FSAdmin.news ? FSAdmin.news() : []).filter((a) => !(FSAdmin.hidden && FSAdmin.hidden("#/lajmi/" + a.id))).forEach((a) => {
-          put({ t: "adm", srcUrl: a.urlBurimi || "", title: a.titulli, ex: String(a.teksti || "").replace(/\s+/g, " ").trim(), img: a.foto || "",
+          put({ t: "adm", srcUrl: a.urlBurimi || "", title: a.titulli, ex: String(a.teksti || "").replace(/\s+/g, " ").trim(), img: a.foto || "", photoCredit: FSAdmin.photoCredit?.(a) || null,
           date: a.nga || (a.at && String(a.at).slice(0, 10) === a.data ? a.at : a.data ? a.data + "T12:00:00" : a.at || ""), link: a.url, text: a.teksti, event_id: a.event_id, al: true, src: "Fjala e Shenjtë", pin: a.pin || "",
           open: () => { location.hash = "#/lajmi/" + encodeURIComponent(a.id); } }); });
       } catch (e) { console.warn("[admin]", e); }
@@ -9576,7 +9576,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         ${x.video ? `<button type="button" class="nr-play" data-nr="play" aria-label="Luaj videon">${icon("play")}</button>` : ""}
         <div class="nr-shade"></div>
         <div class="nr-body" data-nr="open">
-          <p class="nr-meta">${lbl ? `<span class="nr-src">${esc(lbl)}</span>` : ""}${x.date ? `<span>${esc(x.day && new Date(x.date).toDateString() === new Date().toDateString() ? "sot" : ago(x.date))}</span>` : ""}</p>
+          <p class="nr-meta${x.photoCredit ? " news-photo-meta" : ""}">${lbl ? `<span class="nr-src">${esc(lbl)}</span>` : ""}${x.date ? `<span>${esc(x.day && new Date(x.date).toDateString() === new Date().toDateString() ? "sot" : ago(x.date))}</span>` : ""}${x.photoCredit ? window.FSAdmin?.photoCreditButton?.(x.photoCredit, true) || "" : ""}</p>
           <h2 class="nr-t">${E(x.title)}</h2>
           ${ex ? `<p class="nr-ex">${E(ex)}</p>` : ""}
         </div>
@@ -9950,6 +9950,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         if (e.target.closest(".nreel") && wrap.classList.contains("kr-vids")) { wrap.classList.add("pl-peek"); clearTimeout(wrap._plT); wrap._plT = setTimeout(() => wrap.classList.remove("pl-peek"), 3500); }
         const reel = e.target.closest(".nreel"), b = e.target.closest("[data-nr]") || (reel && reel.classList.contains("is-vid") && !$(".nr-vid iframe", reel) && e.target.closest(".nr-ph") && $(".nr-play", reel)); if (!b || !reel) return;   // prekja kudo mbi foton e videos e luan
         const x = list[+reel.dataset.i]; if (!x) return;
+        if (b.dataset.nr === "photo-info") { e.preventDefault(); e.stopPropagation(); window.FSAdmin?.showPhotoCredit?.(x.photoCredit, b); return; }
         e.preventDefault(); haptic(6); sndOk = true;
         if (b.dataset.nr === "like") {
           const fbLink = x.sk ? x.sk : x.t === "fb" && x.n ? `#/postim/${x.n.g}/${encodeURIComponent(x.n.id)}` : "";
