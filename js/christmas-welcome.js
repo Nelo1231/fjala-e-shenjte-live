@@ -1,18 +1,21 @@
-/* Urimi i Krishtlindjes 2026 – vetëm një herë në këtë pajisje. */
+/* Urimet festive – vetëm një herë për festë në këtë pajisje. */
 (() => {
   "use strict";
-  const from = Date.parse("2026-12-25T00:00:00+01:00");
-  const until = Date.parse("2026-12-26T00:00:00+01:00");
-  const key = "fs.christmasWelcome.2026";
+  const newYear = Date.now() >= Date.parse("2027-01-01T00:00:00+01:00") && Date.now() < Date.parse("2027-01-03T00:00:00+01:00");
+  const from = Date.parse(newYear ? "2027-01-01T00:00:00+01:00" : "2026-12-25T00:00:00+01:00");
+  const until = Date.parse(newYear ? "2027-01-03T00:00:00+01:00" : "2026-12-26T00:00:00+01:00");
+  const key = newYear ? "fs.newYearWelcome.2027" : "fs.christmasWelcome.2026";
   const active = () => Date.now() >= from && Date.now() < until;
   const seen = () => { try { return localStorage.getItem(key) === "1"; } catch (_) { return false; } };
   if (!active() || seen()) return;
 
-  const art = new Image();
-  art.alt = "Kopertina e Krishtlindjes: Ja, Krishti lind, lavdërojeni!";
-  art.className = "fs-xmas-art";
-  art.decoding = "async";
-  let imageReady = false, opened = false, loaded = false, observer;
+  const art = newYear ? null : new Image();
+  if (art) {
+    art.alt = "Kopertina e Krishtlindjes: Ja, Krishti lind, lavdërojeni!";
+    art.className = "fs-xmas-art";
+    art.decoding = "async";
+  }
+  let imageReady = newYear, opened = false, loaded = false, observer;
   function tryOpen() {
     if (opened || !loaded || !imageReady || !active() || seen() || document.getElementById("splash") || document.hidden) return;
     opened = true;
@@ -25,10 +28,11 @@
     dlg.setAttribute("aria-describedby", "fsXmasMessage");
     const wrap = document.createElement("div");
     wrap.className = "fs-xmas-content";
-    wrap.appendChild(art);
+    if (art) wrap.appendChild(art);
+    else wrap.style.padding = "26px 25px 20px";
     const msg = document.createElement("div");
     msg.className = "fs-xmas-message";
-    msg.innerHTML = '<h2 id="fsXmasTitle">Ja, Krishti lind, lavdërojeni!</h2><p id="fsXmasMessage">Fjala e Shenjtë ju uron gëzuar Lindjen e Perëndisë dhe Shpëtimtarit tonë Jisu Krisht!</p>';
+    msg.innerHTML = newYear ? '<h2 id="fsXmasTitle">Gëzuar Vitin e Ri 2027!</h2><p id="fsXmasMessage">Të dashur miq, Zoti bekoftë çdo ditë të vitit tuaj të ri dhe mbushtë zemrat e shtëpitë tuaja me paqe, shëndet, dashuri e shpresë. Ju falënderojmë nga zemra që jeni pjesë e familjes sonë.<br><br>Për gëzimin e festës, për dy ditë gjithçka në dyqan është falas.<br><br><strong>Gëzuar dhe për shumë vjet!</strong><br>Me dashuri, Fjala e Shenjtë.</p>' : '<h2 id="fsXmasTitle">Ja, Krishti lind, lavdërojeni!</h2><p id="fsXmasMessage">Fjala e Shenjtë ju uron gëzuar Lindjen e Perëndisë dhe Shpëtimtarit tonë Jisu Krisht!</p>';
     const button = document.createElement("button");
     button.type = "button";
     button.className = "fs-xmas-continue";
@@ -73,9 +77,11 @@
     // Nëse imazhi nuk gjendet, mos pengo nisjen dhe mos e shëno urimin të lexuar.
     setTimeout(() => { if (!opened) { if (observer) observer.disconnect(); document.removeEventListener("visibilitychange",tryOpen); } }, 20000);
   }
-  art.onload = () => { imageReady = true; tryOpen(); };
-  art.src = "img/krishtlindje-urimi-2026.jpg";
-  if (art.complete && art.naturalWidth > 0) imageReady = true;
+  if (art) {
+    art.onload = () => { imageReady = true; tryOpen(); };
+    art.src = "img/krishtlindje-urimi-2026.jpg";
+    if (art.complete && art.naturalWidth > 0) imageReady = true;
+  }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, {once:true});
   else start();
 })();
