@@ -30,7 +30,7 @@
     wrap.appendChild(art);
     const msg = document.createElement("div");
     msg.className = "fs-xmas-message";
-    msg.innerHTML = newYear ? '<h2 id="fsXmasTitle">Gëzuar Vitin e Ri 2027!</h2><p id="fsXmasMessage">Të dashur miq, Zoti bekoftë çdo ditë të vitit tuaj të ri dhe mbushtë zemrat e shtëpitë tuaja me paqe, shëndet, dashuri e shpresë. Ju falënderojmë nga zemra që jeni pjesë e familjes sonë.<br><br>Për gëzimin e festës, për dy ditë gjithçka në dyqan është falas.<br><br><strong>Gëzuar dhe për shumë vjet!</strong><br>Me dashuri, Fjala e Shenjtë.</p>' : '<h2 id="fsXmasTitle">Ja, Krishti lind, lavdërojeni!</h2><p id="fsXmasMessage">Fjala e Shenjtë ju uron gëzuar Lindjen e Perëndisë dhe Shpëtimtarit tonë Jisu Krisht!</p>';
+    msg.innerHTML = newYear ? '<h2 id="fsXmasTitle">Gëzuar Vitin e Ri 2027!</h2><p id="fsXmasMessage">Të dashur miq, Zoti bekoftë çdo ditë të vitit tuaj të ri dhe mbushtë zemrat e shtëpitë tuaja me paqe, shëndet, dashuri e shpresë. Ju falënderojmë nga zemra që jeni pjesë e familjes sonë.<br><br><strong>Gëzuar dhe për shumë vjet!</strong><br>Me dashuri, Fjala e Shenjtë.</p>' : '<h2 id="fsXmasTitle">Ja, Krishti lind, lavdërojeni!</h2><p id="fsXmasMessage">Fjala e Shenjtë ju uron gëzuar Lindjen e Perëndisë dhe Shpëtimtarit tonë Jisu Krisht!</p>';
     const button = document.createElement("button");
     button.type = "button";
     button.className = "fs-xmas-continue";
