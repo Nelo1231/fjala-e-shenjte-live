@@ -9,12 +9,11 @@
   const seen = () => { try { return localStorage.getItem(key) === "1"; } catch (_) { return false; } };
   if (!active() || seen()) return;
 
-  const art = newYear ? null : new Image();
-  if (art) {
-    art.alt = "Kopertina e Krishtlindjes: Ja, Krishti lind, lavdërojeni!";
-    art.className = "fs-xmas-art";
-    art.decoding = "async";
-  }
+  const art = new Image();
+  art.alt = newYear ? "Gëzuar 2027! Për shumë vjet!" : "Kopertina e Krishtlindjes: Ja, Krishti lind, lavdërojeni!";
+  art.className = "fs-xmas-art";
+  art.decoding = "async";
+  if (newYear) art.style.display = "none";
   let imageReady = newYear, opened = false, loaded = false, observer;
   function tryOpen() {
     if (opened || !loaded || !imageReady || !active() || seen() || document.getElementById("splash") || document.hidden) return;
@@ -28,8 +27,7 @@
     dlg.setAttribute("aria-describedby", "fsXmasMessage");
     const wrap = document.createElement("div");
     wrap.className = "fs-xmas-content";
-    if (art) wrap.appendChild(art);
-    else wrap.style.padding = "26px 25px 20px";
+    wrap.appendChild(art);
     const msg = document.createElement("div");
     msg.className = "fs-xmas-message";
     msg.innerHTML = newYear ? '<h2 id="fsXmasTitle">Gëzuar Vitin e Ri 2027!</h2><p id="fsXmasMessage">Të dashur miq, Zoti bekoftë çdo ditë të vitit tuaj të ri dhe mbushtë zemrat e shtëpitë tuaja me paqe, shëndet, dashuri e shpresë. Ju falënderojmë nga zemra që jeni pjesë e familjes sonë.<br><br>Për gëzimin e festës, për dy ditë gjithçka në dyqan është falas.<br><br><strong>Gëzuar dhe për shumë vjet!</strong><br>Me dashuri, Fjala e Shenjtë.</p>' : '<h2 id="fsXmasTitle">Ja, Krishti lind, lavdërojeni!</h2><p id="fsXmasMessage">Fjala e Shenjtë ju uron gëzuar Lindjen e Perëndisë dhe Shpëtimtarit tonë Jisu Krisht!</p>';
@@ -77,11 +75,10 @@
     // Nëse imazhi nuk gjendet, mos pengo nisjen dhe mos e shëno urimin të lexuar.
     setTimeout(() => { if (!opened) { if (observer) observer.disconnect(); document.removeEventListener("visibilitychange",tryOpen); } }, 20000);
   }
-  if (art) {
-    art.onload = () => { imageReady = true; tryOpen(); };
-    art.src = "img/krishtlindje-urimi-2026.jpg";
-    if (art.complete && art.naturalWidth > 0) imageReady = true;
-  }
+  art.onload = () => { imageReady = true; if (newYear) art.style.removeProperty("display"); tryOpen(); };
+  art.onerror = () => { if (newYear) art.remove(); }; // urimi hapet edhe pa imazh
+  art.src = newYear ? "img/urimi-2027.webp" : "img/krishtlindje-urimi-2026.jpg";
+  if (art.complete && art.naturalWidth > 0) { imageReady = true; if (newYear) art.style.removeProperty("display"); }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, {once:true});
   else start();
 })();
