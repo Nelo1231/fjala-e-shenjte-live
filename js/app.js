@@ -9501,21 +9501,72 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   // =====================================================================
   const KrNews = (() => {
     const wrap = $("#feedWrap"), tFeed = $("#feed");
-    // Një kujtesë e vetme për sesion, vetëm pasi lexuesi ka rrëshqitur te Kreu.
-    // Nuk ndalon gjestin dhe nuk thërret luajtësin apo radion.
-    let audioHintSeen = false;
-    try { audioHintSeen = sessionStorage.getItem("fs.kr.audioHint") === "1"; } catch (_) {}
-    wrap.addEventListener("scroll", (e) => {
-      if (audioHintSeen || app.dataset.view !== "feed" || !e.target.classList?.contains("feed") || e.target.scrollTop < 24) return;
-      if (document.hidden || !document.getElementById("musicDisc")) return;
-      audioHintSeen = true;
-      try { sessionStorage.setItem("fs.kr.audioHint", "1"); } catch (_) {}
-      const tip = document.createElement("div");
-      tip.className = "kr-audio-hint"; tip.setAttribute("role", "status");
-      tip.innerHTML = `<span>${icon("music")} Muzika te disku</span><i aria-hidden="true"></i><span>${icon("radio")} Radioja live te ikona</span>`;
-      wrap.append(tip);
-      setTimeout(() => { tip.classList.add("kr-hint-out"); setTimeout(() => tip.remove(), 200); }, 3600);
-    }, { capture: true, passive: true });
+    // Kujtesë e matur vetëm gjatë rrëshqitjes: jo pas hapjes së muzikës/radios.
+    const AUDIO_HINT_KEY="fs.kr.audioOpened.v1", AUDIO_HINT_INTERVAL=35000, AUDIO_HINT_GESTURE=1800;
+    let audioOpened=false,audioTip=null,audioTipTimer=0,audioFadeTimer=0,audioLastShown=-Infinity,audioDistance=0,audioGestureAt=-Infinity,audioGestureFeed=null;
+    const audioScrollTop=new WeakMap();
+    try { audioOpened=sessionStorage.getItem(AUDIO_HINT_KEY)==="1"; } catch (_) {}
+    const audioInUse=()=>{
+      const disc=document.getElementById("musicDisc"),sheet=document.getElementById("musicSheet");
+      return !!(window.Radio?.playing||window.Music?.playingNow||window.Music?.wanted||
+        (sheet&&!sheet.hidden)||disc?.classList.contains("big")||disc?.classList.contains("spinning")||disc?.classList.contains("radio"));
+    };
+    function audioHintHide(){
+      clearTimeout(audioTipTimer);clearTimeout(audioFadeTimer);audioTipTimer=audioFadeTimer=0;
+      if(audioTip){audioTip.remove();audioTip=null;}
+    }
+    function audioHintOpened(){
+      if(!audioOpened){audioOpened=true;try{sessionStorage.setItem(AUDIO_HINT_KEY,"1");}catch(_){}}
+      audioHintHide();
+    }
+    // Kap edhe butonin e radios në ishull, edhe hapjen e diskut me tastierë.
+    document.addEventListener("click",e=>{
+      if(e.target?.closest?.("#musicDisc,.rr-isl-radio,#radioBtn,#radioPill"))audioHintOpened();
+    },true);
+    window.Music?.onChange?.(()=>{if(audioInUse())audioHintOpened();});
+    window.Radio?.onChange?.(()=>{if(audioInUse())audioHintOpened();});
+    if(audioInUse())audioHintOpened();
+    const audioHintIntent=e=>{
+      if(audioOpened||app.dataset.view!=="feed"||document.hidden||e.isTrusted===false)return;
+      const feed=e.target?.closest?.(".feed");
+      if(!feed||!wrap.contains(feed))return;
+      if(e.type==="pointerdown"&&e.target.closest?.("button,a,input,textarea,select,[contenteditable]"))return;
+      audioGestureFeed=feed;audioGestureAt=performance.now();audioScrollTop.set(feed,feed.scrollTop);
+    };
+    wrap.addEventListener("pointerdown",audioHintIntent,{capture:true,passive:true});
+    wrap.addEventListener("wheel",audioHintIntent,{capture:true,passive:true});
+    wrap.addEventListener("touchmove",e=>{
+      if(audioOpened||app.dataset.view!=="feed"||document.hidden||e.isTrusted===false)return;
+      const feed=e.target?.closest?.(".feed");
+      if(feed===audioGestureFeed)audioGestureAt=performance.now();
+    },{capture:true,passive:true});
+    function audioHintShow(now){
+      if(audioTip||wrap.querySelector(".kr-audio-hint"))return;
+      audioLastShown=now;audioDistance=0;
+      const tip=document.createElement("div");
+      tip.className="kr-audio-hint";tip.setAttribute("role","status");
+      tip.innerHTML=`<span>${icon("music")} Muzika te disku</span><i aria-hidden="true"></i><span>${icon("radio")} Radioja live te ikona</span>`;
+      audioTip=tip;wrap.append(tip);
+      audioTipTimer=setTimeout(()=>{
+        if(audioTip!==tip)return;tip.classList.add("kr-hint-out");
+        audioFadeTimer=setTimeout(()=>{if(audioTip===tip){tip.remove();audioTip=null;}},200);
+      },3600);
+    }
+    wrap.addEventListener("scroll",e=>{
+      const feed=e.target,now=performance.now();
+      if(!feed.classList?.contains("feed"))return;
+      const top=Number(feed.scrollTop)||0,prev=audioScrollTop.get(feed);audioScrollTop.set(feed,top);
+      if(audioOpened||app.dataset.view!=="feed"||document.hidden||!document.getElementById("musicDisc"))return;
+      if(audioInUse()){audioHintOpened();return;}
+      if(feed!==audioGestureFeed||now-audioGestureAt>AUDIO_HINT_GESTURE||prev==null||e.isTrusted===false)return;
+      audioDistance+=Math.abs(top-prev);
+      const first=!Number.isFinite(audioLastShown),needed=first?24:Math.max(120,Math.min(320,(feed.clientHeight||0)*.35));
+      if(top<24||audioDistance<needed||now-audioLastShown<AUDIO_HINT_INTERVAL)return;
+      audioHintShow(now);
+    },{capture:true,passive:true});
+    const audioHintLeave=()=>{audioHintHide();audioGestureFeed=null;audioGestureAt=-Infinity;audioDistance=0;};
+    addEventListener("hashchange",audioHintLeave);
+    document.addEventListener("visibilitychange",()=>{if(document.hidden)audioHintLeave();});
     let el = null, list = [], base = [], sub = "", shown = 0, active = -1, mode = "theniet", flt = "all", built = null, io = null, sndOk = false;
     const FLT = [["all", "Të gjitha"], ["al", "Shqipëri"], ["bota", "Bota orthodhokse"]];
     // TikTok përdor lojtësin zyrtar; vetëm videot e kontrolluara hyjnë në listën publike.
