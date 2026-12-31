@@ -140,3 +140,32 @@
 @media(max-width:420px) {
   :is(.sd-sheet,.svc-root) :is(p.svc-vline,p.prok-v,.vl.svc-vline) {text-indent:.65em}
 }
+
+
+/* Prova per-himn: vetëm aty ku teksti alternativ është dhënë. */
+.sd-sheet {--sd-alt-gold:#775219;--sd-alt-edge:#aa7330;--sd-alt-wash:rgba(185,135,55,.10)}
+:root[data-theme="dark"] .sd-sheet {--sd-alt-gold:#f4cf8b;--sd-alt-edge:#cd9b51;--sd-alt-wash:rgba(215,163,81,.13)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .sd-sheet{--sd-alt-gold:#f4cf8b;--sd-alt-edge:#cd9b51;--sd-alt-wash:rgba(215,163,81,.13)}}
+.sd-sheet .sd-alt-slot {display:block;position:relative;height:0;overflow:visible}
+.sd-sheet .sd-alt-btn {position:absolute;inset-inline-end:0;top:0;z-index:1;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;background:transparent;color:var(--sd-alt-gold);cursor:pointer;touch-action:manipulation;text-indent:0}
+.sd-sheet .sd-alt-btn svg {box-sizing:content-box;width:17px;height:17px;padding:4px;border:1px solid var(--sd-alt-edge);border-radius:50%;background:var(--sd-alt-wash)}
+.sd-sheet .sd-alt-btn[aria-pressed="true"] svg {color:var(--sd-red);border-color:var(--sd-red);background:var(--sd-alt-wash)}
+.sd-sheet .sd-alt-btn:focus-visible {outline:2px solid var(--sd-red);outline-offset:1px;border-radius:50%}
+.sd-sheet .sd-alt-has {box-sizing:border-box;padding-inline-end:44px;min-height:44px;touch-action:manipulation}
+.sd-sheet .sd-tone+.sd-alt-slot+.sd-alt-has {margin-top:.45em}
+.sd-sheet .sd-alt-on .sd-alt-body {color:var(--sd-alt-gold)}
+.sd-sheet .sd-alt-on .sd-alt-body .sd-initial {color:var(--sd-red)}
+.sd-sheet .sd-alt-caption {display:none;font:600 .74em/1.35 system-ui,sans-serif;color:var(--sd-red);border-inline-start:2px solid var(--sd-alt-edge);padding-inline-start:.45em;text-indent:0;margin:-.32em 0 .7em}
+.sd-sheet .sd-alt-on+.sd-alt-caption,.sd-sheet .sd-alt-caption.sd-alt-unofficial {display:block}
+.sd-sheet .sd-el-isgr+.sd-alt-caption {display:none}
+.sd-sheet.sd-el-on .sd-alt-slot,body.au-tapping .sd-sheet .sd-alt-slot {display:none}
+.sd-sheet.sd-el-on .sd-alt-has,body.au-tapping .sd-sheet .sd-alt-has {padding-inline-end:0;min-height:0;touch-action:auto}
+@media print {.sd-sheet .sd-alt-slot{display:none!important}.sd-sheet .sd-alt-has{padding-inline-end:0!important;min-height:0!important}.sd-sheet .sd-alt-caption:not(.sd-alt-unofficial){display:none!important}}
+
+/* Vargjet e Psalmit 50: ndarje vizuale pa humbur identitetin burimor. */
+.svc-root .svc-ps50-v {display:block;margin:.42em 0 .65em;text-indent:inherit;}
+.svc-root .svc-ps50-v .sd-initial {color:var(--sd-red,light-dark(#c90000,#ff7777));font-size:1.14em;font-weight:700}
+
+.svc-root p.svc-ps50-final:has(+p.svc-ps50-final),.svc-root p.svc-ps50-final+p.svc-ps50-final {display:inline;margin:0}
+.svc-root p.svc-ps50-final:has(+p.svc-ps50-final) .svc-ps50-v,.svc-root p.svc-ps50-final+p.svc-ps50-final .svc-ps50-v {display:inline;margin:0}
+.svc-root p.svc-ps50-final:has(+p.svc-ps50-final)::after{content:' '}

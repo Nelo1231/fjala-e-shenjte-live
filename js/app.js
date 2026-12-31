@@ -6178,7 +6178,7 @@ function pickPhoto(it) {
   function auServiceEdit(el, value) {
     const label = [...el.querySelectorAll(":scope > .who, :scope > .vlab, :scope > .sd-role, :scope > .spk")].filter(l=>!String(value).trimStart().startsWith(l.textContent.trim()));
     const repeat=el.querySelector(":scope > .sd-repeat");
-    const initial = el.matches(".sd-hymn") || !!el.querySelector(".sd-initial") || /^Ejani t[’']i falemi/u.test(value);
+    const initial = el.matches(".sd-hymn,.sd-opt-in-initial") || !!el.querySelector(".sd-initial") || /^Ejani t[’']i falemi/u.test(value);
     const format = (s, drop) => {
       const note = x => escO(x).replace(/\((\d+)\s*her[ëe]\s*\)/giu, (_,n)=>'<em class="sd-note">('+n+' herë)</em>');
       const m = drop && /^[\s«“„'"(\[]*[A-ZÇË]/u.exec(s);
@@ -6344,6 +6344,7 @@ function pickPhoto(it) {
   function auEditSet(on) {
     auEdit = !!on && authorOK();
     if (!auEdit) auTap = false;
+    if(auTap || !authorOK())sdAltReset();
     document.body.classList.toggle("au-editing", auEdit);
     document.body.classList.toggle("au-tapping", auTap);
     let bar = $(".au-editbar");
@@ -18474,11 +18475,104 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   const DATED_SERVICE_KINDS = new Set(["heading", "sub", "plain", "verse", "hymn", "tone", "center", "note"]);
   const DATED_PDF = /^pdf\/\d{4}\/sherbesat\/[A-Za-z0-9_-]+\.pdf$/;
   const DATED_DIGRAPHS = new Set(["DH", "GJ", "LL", "NJ", "RR", "SH", "TH", "XH", "ZH"]);
-  function datedServiceValid(doc) {
-    return !!doc && typeof doc.titulli === "string" && typeof doc.kremtja === "string" && typeof doc.data === "string" &&
-      Array.isArray(doc.blocks) && doc.blocks.length > 0 && doc.blocks.length <= 5000 &&
-      doc.blocks.every((b) => b && DATED_SERVICE_KINDS.has(b.kind) && typeof b.text === "string");
+
+  // Prova e përkthimit alternativ: per-bllok, vetëm për autorin; asnjë ndryshim i tekstit bazë.
+  const SD_ALT_DISCLAIMER = "Përkthim jo i Kishës Orthodhokse";
+  const sdAltOriginal = new WeakMap();
+  function sdAltText(b, admin) {
+    if (!admin || b?.kind !== "hymn" || typeof b.text !== "string" || typeof b.altText !== "string" || b.altText.length > 8000 || !b.altText.trim()) return "";
+    return b.altText.normalize("NFC").trim() === b.text.normalize("NFC").trim() ? "" : b.altText;
   }
+  function sdAltFormat(text) {
+    const fmt = s => escO(s).replace(/\n/g, "<br>");
+    const m = /^[\s«“„'"(\[]*[A-ZÇË]/u.exec(text);
+    if (!m) return fmt(text);
+    const i = m[0].length - 1, len = DATED_DIGRAPHS.has(text.slice(i,i+2).toUpperCase()) ? 2 : 1;
+    return fmt(text.slice(0,i)) + '<span class="sd-initial">' + escO(text.slice(i,i+len)) + '</span>' + fmt(text.slice(i+len));
+  }
+  const sdAltMarker = () => '<span class="sd-alt-slot"><button type="button" class="sd-alt-btn" aria-label="Shfaq përkthimin alternativ" title="Përkthim alternativ · dy prekje" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-3-3M19 16H5l3 3"/></svg></button></span>';
+  const sdAltCaption = (raw) => '<span class="sd-alt-caption' + (raw ? ' sd-alt-unofficial' : '') + '">' + SD_ALT_DISCLAIMER + '</span>';
+  const sdAltBtn = p => p.previousElementSibling?.matches(".sd-alt-slot") ? p.previousElementSibling.querySelector(".sd-alt-btn") : null;
+  const sdAltCan = p => !!(p && p.isConnected && p.matches(".sd-alt-has[data-sd-alt-text]") && p.closest(".sd-sheet") && authorOK() && !auTap && sdElMode() === "0" && !p.matches(".sd-el-isgr,.sd-el-par") && p.querySelector(":scope > .sd-alt-body"));
+  function sdAltSetBody(body,html) { const n=body.cloneNode(false); n.innerHTML=html; body.replaceWith(n); }
+  function sdAltRestore(p) {
+    const body = p.querySelector(":scope > .sd-alt-body"), original = sdAltOriginal.get(p);
+    if (body && original != null) sdAltSetBody(body,original);
+    sdAltOriginal.delete(p); p.classList.remove("sd-alt-on");
+    const b = sdAltBtn(p); if (b) { b.setAttribute("aria-pressed","false"); b.setAttribute("aria-label","Shfaq përkthimin alternativ"); }
+  }
+  function sdAltReset(root = document) {
+    root.querySelectorAll(".sd-alt-has.sd-alt-on").forEach(sdAltRestore);
+  }
+  function sdAltToggle(p) {
+    if (!sdAltCan(p)) return false;
+    if (sdAltOriginal.has(p)) { sdAltRestore(p); return true; }
+    const body = p.querySelector(":scope > .sd-alt-body");
+    if (!body || !p.dataset.sdAltText) return false;
+    sdAltOriginal.set(p,body.innerHTML); sdAltSetBody(body,sdAltFormat(p.dataset.sdAltText));
+    p.classList.add("sd-alt-on");
+    const b=sdAltBtn(p); if(b) { b.setAttribute("aria-pressed","true"); b.setAttribute("aria-label","Kthe tekstin e miratuar"); }
+    return true;
+  }
+  // Gjest i qëllimshëm me dy prekje; zvarritja, mbajtja, përzgjedhja ose kalimi në një himn tjetër nuk e ndezin.
+  const sdAltDistance = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
+  const sdAltTapOK = (a,b) => !!a && !!b && a.p===b.p && b.at>=a.at && b.at-a.at<=340 && sdAltDistance(a,b)<=32;
+  const sdAltShort = (a,b) => !!a && !!b && a.p===b.p && a.id===b.id && b.at>=a.at && b.at-a.at<=280 && sdAltDistance(a,b)<=10;
+  const sdAltSelected = () => { const sel=window.getSelection?.(); return !!(sel && !sel.isCollapsed && sel.toString()); };
+  function sdAltMount() {
+    let start=null,last=null, suppressMouse=0;
+    const hymn = (e) => {
+      const target=e.target;
+      if (!target?.closest || target.closest("a,button,input,textarea,select,summary,[contenteditable],.sd-role,.sd-note")) return null;
+      const p=target.closest(".sd-alt-has"); return sdAltCan(p) ? p : null;
+    };
+    const sample=(e,p)=>({p,id:e.pointerId,at:performance.now(),x:e.clientX,y:e.clientY});
+    document.addEventListener("pointerdown", e => {
+      if (!e.isPrimary || (e.pointerType!=="touch" && e.pointerType!=="pen")) { if(e.pointerType==="touch") {start=null;last=null;} return; }
+      const p=hymn(e); start=p ? sample(e,p) : null; if(!start)last=null;
+    },{passive:true});
+    document.addEventListener("pointermove", e => { if(start && start.id===e.pointerId && sdAltDistance(start,{x:e.clientX,y:e.clientY})>10) {start=null;last=null;} },{passive:true});
+    document.addEventListener("pointercancel", () => {start=null;last=null;},{passive:true});
+    document.addEventListener("pointerup", e => {
+      if(!start || start.id!==e.pointerId) return;
+      const p=hymn(e), point=sample(e,p), a=start; start=null;
+      if (!p || !sdAltShort(a,point) || sdAltSelected()) {last=null;return;}
+      if (sdAltTapOK(last,point)) {last=null;suppressMouse=performance.now()+550;sdAltToggle(p);}
+      else last=point;
+    },{passive:true});
+    // Desktop: tastiera/klikimi i shenjës punon edhe kur përzgjedhja me dy klikime ka përparësi.
+    document.addEventListener("dblclick", e => {
+      if(performance.now()<suppressMouse || sdAltSelected())return;
+      const p=hymn(e); if(p && sdAltToggle(p))e.preventDefault();
+    });
+    document.addEventListener("click", e => {
+      const b=e.target?.closest?.(".sd-alt-btn"); if(!b)return;
+      const p=b.closest(".sd-alt-slot")?.nextElementSibling; if(sdAltToggle(p)){e.preventDefault();e.stopPropagation();}
+    });
+    addEventListener("hashchange",()=>{start=null;last=null;});
+  }
+  function datedPsalm50Verses(blocks, staticMeta) {
+    const split=(s)=>{
+      if(typeof s!=="string" || !s.endsWith("."))return null;
+      const raw=s.split(". ");
+      if(raw.length!==20 || raw.some(x=>!x.trim()))return null;
+      const pieces=raw.map((x,i)=>i===19?x:x+".");
+      if(pieces.join(" ")!==s)return null;
+      return pieces;
+    };
+    return blocks.flatMap((b,i,A)=>{
+      const h=A[i-1];
+      if(!h || !["heading","sub","tone"].includes(h.kind) || !/^Psalmi 50[.!]?$/iu.test(h.text.trim()) ||
+         b.kind!=="plain" || (b.role && b.role!=="Lexuesi") || b.repeat || b.refs?.length || b.altText || b.unofficialTranslation || b.pr || b.ordinal || b.gap || staticMeta?.(b.text))return [b];
+      const sq=split(b.text),el=split(b.el);
+      if(!sq || !el || !/^Përdëllemë, o Perëndi,/u.test(sq[0]) || !/^Ἐλ[έέ]ησ[όό]ν με,/u.test(el[0]) ||
+         !sq.slice(-2).every(s=>/^Atëherë /u.test(s)) || !el.slice(-2).every(s=>/^Τ[όό]τε /u.test(s)))return [b];
+      const join=(L)=>[...L.slice(0,18),L.slice(18).join(" ")],S=join(sq),G=join(el);
+      if(S.join(" ")!==b.text || G.join(" ")!==b.el)return [b];
+      return S.map((text,n)=>({...b,text,el:G[n],role:n===0?b.role:undefined,initial:true,psalm50Verse:true}));
+    });
+  }
+
   /* ΕΛ — shqip ⇄ greqisht te shërbesat e datës: butoni lart e ndez; kur është ndezur, prekja e një himni
      të çiftuar e kthen në origjinalin grek dhe përsëri. Tekstet: data/sherbesa_el/fixed + <data> (vetëm kur ndizet). */
   const SD_EL_LS = "fs-sd-el";
@@ -18498,6 +18592,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   }
   function sdElText(p) {
     const c = p.cloneNode(true);
+    if (sdAltOriginal.has(p)) { const body=c.querySelector(":scope > .sd-alt-body"); if(body)body.innerHTML=sdAltOriginal.get(p); }
     c.querySelectorAll(".sd-role, .spk, .who").forEach((x) => x.remove());
     if (p.matches(".verse, .kt-v, .okto-p")) c.querySelectorAll("sup").forEach((x) => x.remove());
     c.querySelectorAll("em.sd-note").forEach((x) => { if (x.classList.contains("sd-repeat") || !/^\(\d+ herë\)$/.test(x.textContent.trim())) x.remove(); });
@@ -18557,7 +18652,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     if(/^Κύριε,?\s*ἐλέησον\.\s*\(3 φορές\)\s*Δόξα Πατρὶ/u.test(text) && /Τὴν τιμιωτέραν.*Ἐν ὀνόματι Κυρίου/u.test(text)) {
       text=text.replace(/(\(3 φορές\))\s+(Δόξα Πατρὶ)/u,"$1\n\n$2").replace(/(Ἀμήν\.)\s+(Τὴν τιμιωτέραν)/u,"$1\n\n$2").replace(/(μεγαλύνομεν\.)\s+(Ἐν ὀνόματι Κυρίου)/u,"$1\n\n$2");
     }
-    if (!p.classList.contains("sd-hymn")) return fmt(text).replace(/(^|<br><br>)(Τ)(?=ὴν τιμιωτέραν)/g,'$1<span class="sd-initial">$2</span>');
+    if (!p.matches(".sd-hymn,.sd-opt-in-initial")) return fmt(text).replace(/(^|<br><br>)(Τ)(?=ὴν τιμιωτέραν)/g,'$1<span class="sd-initial">$2</span>');
     const first = /^[^\p{L}\p{N}]*([\p{Script=Greek}]\p{M}*)/u.exec(text);
     if (!first) return fmt(text);
     const i = first[0].length - first[1].length;
@@ -19143,6 +19238,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   }
   async function sdElMark(sheet) {
     const mode = sdElMode(), on = mode !== "0", par = mode === "2";
+    if(on)sdAltReset(sheet);
     sheet.querySelectorAll(".sd-el-seg button[data-el-m]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.elM === mode)));
     sheet.classList.toggle("sd-el-on", on);
     sheet.classList.toggle("sd-el-paron", par);
@@ -19331,8 +19427,9 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     scan();
   }
   // PDF-ja / shtypja marrin gjithmonë tekstin shqip
-  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-a4], .sd-pdf")) sdElRevertAll(); }, true);
-  addEventListener("beforeprint", sdElRevertAll);
+  sdAltMount();
+  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("[data-a4], .sd-pdf")) {sdAltReset();sdElRevertAll();} }, true);
+  addEventListener("beforeprint", () => {sdAltReset();sdElRevertAll();});
   addEventListener("afterprint", () => sdElRefresh());
   async function datedServiceData(name, validate) {
     const bundled = await load(name);
@@ -20218,6 +20315,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     }
     blocks = datedVineBlocks(datedCompactRepeats(blocks));
     const prOn = !!hier || (!matins && !!items); if (!matins && !!items && !activeHier) blocks = datedPriests(blocks);
+    blocks = datedPsalm50Verses(blocks, text=>auStaticMeta(text,true)?.changed);
     const grAttr = (el) => typeof el === "string" && el.trim() ? ` data-sd-greek="${escO(el)}"` : "";
     const draw = (b) => {
       const shared = auStaticMeta(b.text, /^(plain|center|hymn|verse)$/.test(b.kind), b.vineKey || "");
@@ -20267,7 +20365,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       if (b.kind === "heading") return `<h3 class="sd-section${b.text === "Ndenjësoret" ? " sd-seats" : ""}"${gr}>${escO(b.text)}</h3>`;
       if (b.kind === "sub") return `<h4 class="sd-sub${/^Pas stihologjisë së /u.test(b.text) ? " sd-seat" : ""}"${gr}>${escO(b.text)}</h4>`;
       let t = fmt(b.text);
-      if (b.kind === "hymn" || sionVerse(b.text) || (!b.role && (youthVerse(b.text) || /^Ejani t[’']i falemi/iu.test(b.text)))) {
+      if (b.kind === "hymn" || b.initial === true || sionVerse(b.text) || (!b.role && (youthVerse(b.text) || /^Ejani t[’']i falemi/iu.test(b.text)))) {
         const m = /^[\s«“„'"(\[]*[A-ZÇË]/u.exec(b.text);
         if (m) {
           const at = m[0].length - 1;
@@ -20279,7 +20377,9 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       const role = typeof b.role === "string" && !(sionVerse(b.text) && /^Vargu$/iu.test(b.role)) ? `<strong class="sd-role${verseLabel ? " svc-vlabel" : ""}">${escO(b.role)}:</strong> ` : "";
       const refs = Array.isArray(b.refs) ? b.refs.filter((r) => !(/^\s*\S+\s+her[ëe]\s*$/iu.test(r) && /her[ëe]\s*\)\.?\s*$/iu.test(b.text))).map((ref) => ` <em class="sd-note">(${escO(ref)})</em>`).join("") : "";
       const num = Number.isInteger(b.ordinal) && b.ordinal > 0 ? `<span class="sd-role">${b.ordinal}.</span> ` : "";
-      return `<p class="sd-${b.kind}${verseLabel && role ? " svc-vline" : ""}${b.kind === "tone" && /^(?:Lexim|Këndim)i? (?:prej|nga)|^(?:Heb|Gal|Rom|Efes|Kol|Tit|Vep|Mt|Mk|Ll|Llk|Jn|[12] ?(?:Kor|Tim|Thes)|Hebrenjve|Galatianëve|Mattheu|Marku|Llukai|Joani)\S*\s*\d+[:.]\d|^\d+:\d+/iu.test(b.text || "") ? " sd-lexref" : ""}${b.pr ? " pr-" + b.pr : ""}${b.gap === true ? " sd-gap" : ""}${num ? " sd-poliel" : ""}"${gr}${shared ? shared.attrs + auStaticGreekAttr(shared) : ""}${repeat ? ` data-sd-repeat="${repeat}"` : ""}>${num}${role}${svcRefrainLine(t)}${refs}${repeat ? ` <em class="sd-note sd-repeat">(${repeat} herë)</em>` : ""}</p>`;
+      const alt=sdAltText(b,authorOK()), unofficial=b.kind==="hymn" && b.unofficialTranslation===true;
+      const body=alt?`<span class="sd-alt-body">${svcRefrainLine(t)}</span>`:svcRefrainLine(t);
+      return (alt?sdAltMarker():"")+`<p class="sd-${b.kind}${alt?" sd-alt-has":""}${b.initial === true?" sd-opt-in-initial":""}${verseLabel && role ? " svc-vline" : ""}${b.kind === "tone" && /^(?:Lexim|Këndim)i? (?:prej|nga)|^(?:Heb|Gal|Rom|Efes|Kol|Tit|Vep|Mt|Mk|Ll|Llk|Jn|[12] ?(?:Kor|Tim|Thes)|Hebrenjve|Galatianëve|Mattheu|Marku|Llukai|Joani)\S*\s*\d+[:.]\d|^\d+:\d+/iu.test(b.text || "") ? " sd-lexref" : ""}${b.pr ? " pr-" + b.pr : ""}${b.gap === true ? " sd-gap" : ""}${num ? " sd-poliel" : ""}"${gr}${shared ? shared.attrs + auStaticGreekAttr(shared) : ""}${repeat ? ` data-sd-repeat="${repeat}"` : ""}${alt?` data-sd-alt-text="${escO(alt)}"`:""}>${num}${role}${body}${refs}${repeat ? ` <em class="sd-note sd-repeat">(${repeat} herë)</em>` : ""}</p>`+(alt||unofficial?sdAltCaption(unofficial):"");
     };
     const html = datedFoldHtml(matins ? datedOdeNineOrder(datedKzPlan(blocks, kz, draw)) : blocks, (b) => (b.kind === "raw" ? b.html : draw(b)), matins);
     return `<section class="sd-sheet${exact ? " sd-decorated" : ""}" data-au-role-variant="${activeHier?"hier":"normal"}" aria-label="${escO(doc.titulli)}">${startMark}
@@ -20371,7 +20471,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   });
   function datedServiceCss() {
     if (document.getElementById("sd-css")) return;
-    const l = document.createElement("link"); l.id = "sd-css"; l.rel = "stylesheet"; l.href = "css/sherbesa-ditore.css?v=7";
+    const l = document.createElement("link"); l.id = "sd-css"; l.rel = "stylesheet"; l.href = "css/sherbesa-ditore.css?v=8-hymn-preview";
     document.head.appendChild(l);
   }
   async function viewSunday(isoStr, tabArg, daily, variant) {
@@ -22878,7 +22978,45 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   }
   // Shërbesat lexohen të pastra: shënimet (rubrikat) të fshehura pas butonit «Shfaq shënimet», vargjet e psalmeve një nga një
   const SVC_CLEAN = new Set(["sherbesa", "pasdarka", "akathisti", "kungimi"]);
+  // Psalmi 50: ndarje vetëm me titull dhe fillim/fund të njohur.
+  // Në librat e shërbesave mbahen paragrafët burimorë për çelësat e greqishtes dhe redaktimit.
+  function svcPsalm50Plan(blocks) {
+    const plan=new Map();
+    const start=/^(?:Përdëllyes, )?Përdëllemë, o Perëndi,/iu;
+    const end=/^Atëherë do të sjellin viç(?:a|ër) mbi altarin tënd\.$/iu;
+    for(let i=0;i<blocks.length;i++){
+      if(blocks[i]?.t!=="h" || !/^Psalmi 50[.!]?$/iu.test(String(blocks[i].x).trim()))continue;
+      const records=[]; let finished=false;
+      for(let j=i+1;j<Math.min(i+24,blocks.length);j++){
+        const b=blocks[j]; if(!["p","role","verse"].includes(b.t)||typeof b.x!=="string"||b.pr||b.np||b.score)break;
+        const q=b.x.split(/(?<=\. )(?=[A-ZËÇ])|(?<=paudhësitë e mia: )(?=Krijo zemër të pastër)/u).map((s,k,A)=>({text:s.trimEnd(),separator:s.slice(s.trimEnd().length)}));
+        if(q.map(x=>x.text+x.separator).join("")!==b.x)break;
+        records.push({j,q});
+        if(q.some(x=>end.test(x.text))){finished=true;break;}
+      }
+      const flat=records.flatMap(r=>r.q), n=flat.findIndex(x=>end.test(x.text));
+      if(!finished||!start.test(flat[0]?.text||"")||![18,19].includes(n)||!/^Atëherë do të të pëlqej/iu.test(flat[n-1]?.text||""))continue;
+      let k=0;
+      for(const r of records){
+        const parts=r.q.map(x=>({...x,idx:k++})); 
+        // Fjalitë e fundit të të njëjtit bllok janë një varg; mos bashko dy blloqe të ndryshme burimore.
+        const p=parts.findIndex(x=>x.idx===n-1);
+        if(p>=0&&parts[p+1]?.idx===n){ const x=parts[p],y=parts[p+1];parts.splice(p,2,{text:x.text+x.separator+y.text,separator:y.separator,idx:x.idx}); }
+        plan.set(r.j,{parts,last:n});
+      }
+    }
+    return plan;
+  }
+  function svcPsalm50Html(text,entry){
+    if(!entry||entry.parts.map(x=>x.text+x.separator).join("")!==text)return null;
+    return entry.parts.map(({text,separator,idx})=>{
+      const c=text.slice(0,DATED_DIGRAPHS.has(text.slice(0,2).toUpperCase())?2:1);
+      const initial=idx<entry.last&&/^[A-ZËÇ]/u.test(c);
+      return '<span class="svc-ps50-v">'+(initial?'<span class="sd-initial">'+esc(c)+'</span>'+esc(text.slice(c.length)):esc(text))+'</span>'+esc(separator);
+    }).join("");
+  }
   function blocksHtml(key, blocks, opts) {
+    const ps50 = SVC_CLEAN.has(key) ? svcPsalm50Plan(blocks) : new Map();
     let lastRef = "", inPsalm = false;
     const clean = SVC_CLEAN.has(key);
     // fjalia e shënimit e ndarë gabimisht në dy blloqe («…dhjaku temjanis Tryezën e» + «shenjtë rreth e qark…»)
@@ -22935,6 +23073,8 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
         return /^Lavdi Atit.*,\s*tani e përherë/i.test(b.x) && !/Mëshiro|Beko/.test(b.x)
           ? `<p class="verse svc-dox" ${at}>${esc(b.x.replace(/,\s*tani e përherë.*$/i, "."))}</p><p class="verse svc-dox" ${at}>${esc("Tani e përherë" + b.x.replace(/^.*?,\s*tani e përherë/i, ""))}</p>`
           : `<p class="verse svc-dox" ${at}>${esc(b.x)}</p>`;
+      const ps50Entry=ps50.get(i), ps50Text = svcPsalm50Html(b.x, ps50Entry);
+      const ps50Class=ps50Text!=null && ps50Entry.parts.length===1 && [ps50Entry.last-1,ps50Entry.last].includes(ps50Entry.parts[0].idx) && ps50Entry.parts[0].text===b.x && /^Atëherë /u.test(b.x) && !/Atëherë.*Atëherë/u.test(b.x) ? " svc-ps50-final" : "";
       switch (b.t) {
         case "chant": return `<div class="blk-chant">${b.tone ? `<p class="chant-tone">${esc(b.tone)}</p>` : ""}<p class="verse" ${at}>${esc(b.x).replace(/\*/g, '<span class="star">*</span>')}</p>${scoreBtn(b)}</div>`;
         // përlëshorja ngjallësore e tingullit është një (psalet dy herë): titulli në njëjës
@@ -22943,9 +23083,9 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
         case "fast": return `<p class="blk-fast">${esc(b.x)}</p>`;
         case "saints": return `<p class="blk-saints">${esc(b.x)}</p>`;
         case "ref": lastRef = b.x; return `<p class="blk-ref">${esc(b.x)}</p>`;
-        case "role": return `<p class="verse blk-role${b.cont ? " cont" : ""}" ${at}><span class="who">${esc(b.who || "")}</span>${versify(b.x, inPsalm)}</p>`;
-        case "verse": return `<p class="verse blk-verse" ${at}>${esc(b.x)}</p>`;
-        default: return `<p class="verse para" ${at}>${key === "tipikoja" ? kwHtml(b.x) : versify(b.x, inPsalm)}</p>${scoreBtn(b)}`;
+        case "role": return `<p class="verse blk-role${b.cont ? " cont" : ""}${ps50Class}" ${at}><span class="who">${esc(b.who || "")}</span>${ps50Text ?? versify(b.x, inPsalm)}</p>`;
+        case "verse": return `<p class="verse blk-verse${ps50Class}" ${at}>${ps50Text ?? esc(b.x)}</p>`;
+        default: return `<p class="verse para${ps50Class}" ${at}>${key === "tipikoja" ? kwHtml(b.x) : (ps50Text ?? versify(b.x, inPsalm))}</p>${scoreBtn(b)}`;
       }
     });
     // Uratat e priftit (Urata I, II…, Urata e Hyrjes): gjithmonë të fshehura, me butonin “Shfaq uratat”
