@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2026-12-31T15:31:22.860Z",
+ "updated": "2026-12-31T16:15:24.864Z",
  "lajme": [
   {
    "data": "2026-12-31",
@@ -6518,6 +6518,13 @@
     "dita": "2027-01-01",
     "shenjtori": "Shën Vasili",
     "publicByAuthor": true
+   },
+   {
+    "id": "ikmybrm5wljh6j",
+    "file": "https://nelo1231.github.io/fjala-e-shenjte-live/data/admin/img/2026-12/mybrm5vwhy8j.jpg",
+    "dita": "2026-12-31",
+    "shenjtori": "Shën Melania",
+    "publicByAuthor": true
    }
   ],
   "order": {
@@ -6788,6 +6795,7 @@
     "ik20261230-auth-anisia-menologu"
    ],
    "2026-12-31": [
+    "ikmybrm5wljh6j",
     "ik20261231-auth-melania-menologu",
     "ik20261231-auth-zotiku-menologu"
    ],
