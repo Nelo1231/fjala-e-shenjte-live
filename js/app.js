@@ -18583,10 +18583,13 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     return blocks.flatMap((b,i,A)=>{
       const h=A[i-1];
       if(!h || !["heading","sub","tone"].includes(h.kind) || !/^Psalmi 50[.!]?$/iu.test(h.text.trim()) ||
-         b.kind!=="plain" || (b.role && b.role!=="Lexuesi") || b.repeat || b.refs?.length || b.altText || b.unofficialTranslation || b.pr || b.ordinal || b.gap || staticMeta?.(b.text))return [b];
+         !["plain","hymn"].includes(b.kind) || (b.role && b.role!=="Lexuesi") || b.repeat || b.refs?.length || b.altText || b.unofficialTranslation || b.pr || b.ordinal || b.gap || staticMeta?.(b.text))return [b];
       const sq=split(b.text),el=split(b.el);
       if(!sq || !el || !/^Përdëllemë, o Perëndi,/u.test(sq[0]) || !/^Ἐλ[έέ]ησ[όό]ν με,/u.test(el[0]) ||
-         !sq.slice(-2).every(s=>/^Atëherë /u.test(s)) || !el.slice(-2).every(s=>/^Τ[όό]τε /u.test(s)))return [b];
+         !/^Atëherë do të të pëlqej(?:ë|në) therore drejtësie,/u.test(sq[18]) ||
+         !/^Atëherë do të sjellin viça mbi altarin tënd(?: dhe mëshiromë, o Perëndi)?\.$/u.test(sq[19]) ||
+         !/^Τ[όό]τε εὐδοκ[ήή]σεις /u.test(el[18]) ||
+         !/^Τ[όό]τε ἀνο[ίί]σουσιν ἐπὶ τὸ θυσιαστ[ήή]ρι[όό]ν σου μ[όό]σχους\.$/u.test(el[19]))return [b];
       const join=(L)=>[...L.slice(0,18),L.slice(18).join(" ")],S=join(sq),G=join(el);
       if(S.join(" ")!==b.text || G.join(" ")!==b.el)return [b];
       return S.map((text,n)=>({...b,text,el:G[n],role:n===0?b.role:undefined,initial:true,psalm50Verse:true}));
