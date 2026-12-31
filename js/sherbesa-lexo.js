@@ -14,7 +14,7 @@
   const SVC = new Set(["sherbesa-dites", "sherbesa", "pasdarka", "akathisti", "kungata", "kendi-lutjes", "mujoret", "liturgjia", "zbritesoret"]);
   const route = () => location.hash.replace(/\?.*$/, "").replace(/\/+$/, "");
   const isSvc = () => SVC.has((/^#\/([^/]*)/.exec(route()) || [])[1]);
-  const UI = ".sd-el-seg, .pr-seg, .nt-bar, .toc-wrap, .kl-toc, .pager, .tp-hero, .mj-jump, .art-src, button, select, svg, script, style, .psg-go, .psg-ic";
+  const UI = ".sd-el-seg, .pr-seg, .nt-bar, .toc-wrap, .kl-toc, .pager, .tp-hero, .art-src, button, select, svg, script, style, .psg-go, .psg-ic";
 
   /* ===================================================================== 1 · Roli i çdo pjese (një fjalor i vetëm për pamjen) */
   const TON = /^(?:Ting(?:\.|ulli(?:\s|$))|[ἮἯ]χος)/u;
@@ -24,14 +24,14 @@
     if (has("sd-date")) return "data";
     if (has("sd-feast")) return "kremte";
     if (has("sd-lexref", "nga-ref", "ref-exact", "prok-ps", "prok-n", "super")) return "vend";
-    if (has("sd-tone", "chant-tone", "svc-tone")) return "ting";
+    if (has("sd-tone", "chant-tone", "svc-tone", "mj-tone") || (t === "P" && el.textContent.length < 60 && ton())) return "ting";
     if (has("okto-src", "okto-miss")) return "burim";
-    if (has("sd-sub", "okto-sub", "okto-gh") || /^H[4-6]$/.test(t)) return ton() ? "ting" : "nentitull";
+    if (has("sd-sub", "okto-sub", "okto-gh", "svc-h") || /^H[4-6]$/.test(t)) return ton() ? "ting" : "nentitull";
     if (has("sd-section", "blk-h") || /^H[23]$/.test(t)) return ton() ? "ting" : "pjese";
     if (has("rub", "blk-rubric", "svc-nt")) return ton() ? "ting" : "rubrike";
-    if (has("sd-center", "okto-dox", "svc-dox")) return "qender";
+    if (has("sd-center", "okto-dox", "svc-dox", "mj-dox", "doxology")) return "qender";
     if (has("sd-hymn", "okto-p")) return "himn";
-    if (has("sd-verse", "blk-verse", "prok-v", "svc-vline")) return "varg";
+    if (has("sd-verse", "blk-verse", "prok-v", "svc-vline", "mj-stih")) return "varg";
     return "tekst";
   }
   const PARTS = "h1, h2, h3, h4, h5, h6, p, .vs, .okto-gh, .okto-src";
@@ -80,7 +80,7 @@
     [["ελεησον με"], ["επι πλειον πλυνον"], ["οτι την ανομιαν"], ["σοι μονω"], ["ιδου γαρ εν ανομιαισ"], ["ιδου γαρ αληθειαν"], ["ραντιεισ"], ["ακουτιεισ"], ["αποστρεψον"], ["καρδιαν καθαραν"],
       ["μη απορριψησ"], ["αποδοσ"], ["διδαξω"], ["ρυσαι"], ["κυριε τα χειλη"], ["οτι ει ηθελησασ"], ["θυσια τω θεω"], ["αγαθυνον"], ["τοτε ευδοκησεισ"], ["τοτε ανοισουσιν"]],
   ];
-  const LABEL = ".sd-role, .who, .spk, .vlab, .sd-note, sup, .star";
+  const LABEL = ".sd-role, .who, .spk, .vlab, .l-lab, .sd-note, sup, .star";
   const opens = (s, at, L, k) => L[k].some((o) => s.startsWith(o, at));
   const isP50 = (s) => { for (const L of P50) for (let k = 0; k < 20; k++) if (opens(s, 0, L, k)) return k + 1; return 0; };
   function verses50(box) {
@@ -137,6 +137,7 @@
 
   /* ===================================================================== 4 · Kryeradhët e kuqe (dyshkronjëshat shqip mbahen bashkë) */
   const DIG = /^(?:Dh|Gj|Ll|Nj|Rr|Sh|Th|Xh|Zh)/i, INI_MIN = 28;
+  const VLAB = /^(?:(?:Para)?varg(?:u|et)?|Στ[ίι]χ(?:ος|οι|\.)?)(?:\s+[IVXL\d]+|\s+\p{L}{1,3}[΄ʹ´']?)?(?:\s*\([^)]*\))?\s*:\s*/iu;
   function initial(box, min) {
     if (box.querySelector(".sd-initial, .ini, .dc")) return;
     const greek = box.lang === "el" || !!box.closest('[lang="el"]');
@@ -146,6 +147,14 @@
       // «Vargu:», «Prifti:» të shkruara si tekst i theksuar janë etiketa, jo fillim teksti
       const lab = n.parentElement !== box && n.parentElement.closest("b, strong, i, em");
       if (lab && box.contains(lab) && /:\s*$/.test(lab.textContent) && lab.textContent.length < 32) continue;
+      // «Vargu I:» i shkruar brenda tekstit bëhet etiketë; kryeradha i takon fjalës që psalet
+      const vl = VLAB.exec(t.slice(at));
+      if (vl) {
+        const a = at ? n.splitText(at) : n, b = a.splitText(vl[0].length), s = D.createElement("span");
+        s.className = "l-lab"; a.before(s); s.append(a);
+        if (b.nodeValue) initial(box, min);
+        return;
+      }
       const g = /^\p{Lu}\p{M}*/u.exec(t.slice(at));
       if (!g || t.slice(at).length + rest(n, box) < min) return;
       const d = !greek && DIG.exec(t.slice(at)), k = d ? 2 : g[0].length;
@@ -167,7 +176,7 @@
     if (sg && nb.previousElementSibling !== sg) sg.after(nb);
     let prev = null, pv = 0;
     for (const el of root.querySelectorAll(PARTS)) {
-      if (el.closest(".toc-wrap, .art-src, .fsl-ui, summary, .page-head") || el.classList.contains("kl-cov")) continue;
+      if (el.closest(".toc-wrap, .art-src, .fsl-ui, summary, .page-head, .tp-hero") || el.classList.contains("kl-cov")) continue;
       const l = el.dataset.l || (el.dataset.l = role(el));
       if (!INI.has(l)) { prev = null; continue; }
       if (el.closest(".art-src")) continue;

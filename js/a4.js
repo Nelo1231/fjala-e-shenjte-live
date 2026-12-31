@@ -22,7 +22,7 @@
       const t = c.tagName.toUpperCase(), cl = c.classList;
       if (t === "SVG" || t === "BUTTON" || t === "IMG" || t === "SCRIPT" || cl.contains("who") || cl.contains("spk") || (t === "STRONG" && cl.contains("sd-role")) || cl.contains("okto-src") || cl.contains("score-btn") || cl.contains("sun-full")) return;
       if (t === "BR") { out += "<br>"; return; }
-      if (cl.contains("vl")) { out += `<span class="vl">${inl(c)}</span>`; return; }
+      if (cl.contains("vl") || cl.contains("ps-v")) { out += `<span class="vl">${inl(c)}</span>`; return; }
       if (cl.contains("vlab")) { out += `<b class="vlab">${inl(c)}</b>`; return; }
       if (cl.contains("star")) { out += `<span class="st">*</span>`; return; }
       if (t === "B" || t === "STRONG") { out += `<b>${inl(c)}</b>`; return; }

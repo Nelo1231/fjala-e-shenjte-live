@@ -20547,7 +20547,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
           <p class="eyebrow">${sun.getDate()} ${MUAJ_G[sun.getMonth()]} ${sun.getFullYear()}</p>
           <a class="sun-pn" href="${R}${iso(next)}/${tab}" aria-label="${daily ? "Dita tjetër" : "E diela tjetër"}: ${next.getDate()} ${MUAJ_G[next.getMonth()]}">${next.getDate()} ${MUAJ_G[next.getMonth()].slice(0, 3)} ›</a></nav>
         <h2>${esc(kd ? fullForms(sunTitle(kd.x)).replace(/(\d+) LLK\./, "E Diela e $1-të e Llukait") : f.feast || (it && (it.blocks.find((b) => b.t === "saints") || {}).x) || (daily ? capFirst(WD_FULL[sun.getDay()]) : "E Diela"))}</h2>
-        <div class="sun-tone">${icon("music")} <b>${esc(TONE_FULL[tone])}</b>${kd && kd.um ? ` · Ungjilli Mëngjesor ${esc(kd.um)}` : ""}</div>
+        <div class="sun-tone">${icon("music")} <b>${esc(TONE_FULL[tone])}</b>${kd && kd.um ? `<br>Ungjilli Mëngjesor ${esc(kd.um)}` : ""}</div>
         ${kd && kd.ap ? `<p class="sun-reads">Apostulli: <b>${esc(kd.ap)}</b> · Ungjilli: <b>${esc(kd.ev)}</b></p>` : ""}
         ${daily && tab === "mbr" && !combinedNativity ? `<p class="sun-eve">${icon("candle")} Psalet ${wdAcc(sun)} në mbrëmje, ${sun.getDate()} ${MUAJ_G[sun.getMonth()]} · Mbrëmësorja e datës ${vD.getDate()} ${MUAJ_G[vD.getMonth()]} (${WD_FULL[vD.getDay()]})</p>` : ""}
       </section>
@@ -22728,6 +22728,17 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   // («Ditën e Krishtlindjes:», «Irmosi», «Për stiharin»…), rolet dhe tekstet. Të gjitha fshihen me CSS, jo hiqen (A4 i lexon sipas gjendjes).
   const SVC_RUB_KEEP = /^(Irmosi|Troparet|Tropar\b|Hyjlindësore|Shkurtore|Shkurtorja|Ode\s|Qëndrimi|Përlëshorja|Shkallesa|Lavdërimet|Lumërimet|Ndenjësorja|Dërgimësore|Sipas irmosit|Refren|Ditën e|Të (?:[Dd]ielën|[Hh]ënën|[Mm]artën|[Mm]ërkurën|[Ee]njten|[Pp]remten|[Ss]htunën)\b|E (?:së|Krishtlindjes|Fjetjes|Parakremtes)\b|Nëse është (?:grua|foshnjë|moshë)|Kur janë|Kur është|Po të|Në qoftë se marrin|Nga |Prej |Të Joan|Uratë e|URATË|Vargje |Ose urata|Lavdi…|Tani…|Në mbarim|Para fillimit|Në mëngjes:|\(Nga e hëna)/;
   const svcRubKeep = (t) => (t.length < 90 && /\bTing(?:ulli|ull)?\.?\s/.test(t)) || (t.length < 60 && SVC_RUB_KEEP.test(t)) || /^Për \S+(?: \S+)?(?: \([^)]*\))?:?$/.test(t);
+  // Libri i shënon si udhëzime edhe tituj odesh, emra festash dhe fjalë që psalen: këto nuk fshihen kurrë pas «Shfaq shënimet»
+  const SVC_HEAD = /^(?:ODE [IVX]+\b|E (?:së|fillimit|Lindjes|Përurimit|Lartësimit|Hyrjes|Parakremtes|Rrethprerjes|Theofanisë|Paraqitjes|Ngjitjes|Metamorfozës|Krishtlindjes|Ungjillëzimit|Fjetjes|Ngjalljes)\b.*[^.:;]$)/;
+  const SVC_SAID = /^(?:E përmbishenjtë Hyjlindëse|Psaltët: Amin|(?:Para)?varg(?:u)?(?: [IVX]+)?\s*:|Lavdi Atit e Birit|Tani e përherë e në jetë|Prej zërit të rënkimit)/i;
+  const SVC_MARK = /^(?:Irmosi$|Sipas(?: irmosit)?:|Ting\. |O tu paradhoksu|Igran dhiodhefsas|Për (?:mbimëngën|kryqin) )/;
+  function svcReal(el, t) {
+    if (t.length < 125 && SVC_HEAD.test(t)) { el.classList.remove("blk-rubric", "rub"); el.classList.add("svc-h"); }
+    else if (SVC_SAID.test(t)) { el.classList.remove("blk-rubric", "rub"); el.classList.add("verse"); }
+    else if (!SVC_MARK.test(t)) return false;
+    el.classList.remove("svc-nt");
+    return true;
+  }
   // «Ting. IV», «Ting. Tërth. I», «Ting. i Rëndë» nga çdo trajtë e emrit të tingullit
   function toneLbl(s) {
     const W = { Parë: "I", Parit: "I", Dytë: "II", Dytit: "II", Tretë: "III", Tretit: "III", Katërt: "IV", Katërtit: "IV" };
@@ -22852,9 +22863,11 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     serviceVerseLabels(root);
     $$("h2, h3, h4, h5", root).forEach((h) => { if (!h.children.length) { const n = litName(h.textContent); if (n !== h.textContent) h.textContent = n; } });
     // (1) shënimet
-    $$(".blk-rubric, p.rub, .svc-note", root).forEach((el) => {
+    if (!ctx.notes) $$(".blk-rubric, p.rub, .svc-note", root).forEach((el) => {
       if (el.closest(".lit-var, .lit-read, .okto, .okto-st")) return;
-      if (el.classList.contains("rub") && svcRubKeep((el.textContent || "").replace(/\s+/g, " ").trim())) return;
+      const t = (el.textContent || "").replace(/\s+/g, " ").trim();
+      if (el.classList.contains("rub") && svcRubKeep(t)) return;
+      if (svcReal(el, t)) return;
       el.classList.add("svc-nt");
     });
     // etiketa e burimit («Nga Mujori», «Përlëshorja · Ting. IV»…) vetëm një herë për një varg himnesh me të njëjtin burim; titujt e rinisin
@@ -23020,7 +23033,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       // «“Lavdi...” dhe “Tani...”» = mbetje e shënimit të prerë: hiqet (dhoksologjia e plotë del vetëm aty ku e vendos Tipikoja)
       if ((b.t === "p" || b.t === "role") && /^[“"«]?Lavdi(\.\.\.|…)[”"»]?,?\s*(dhe\s*)?[“"«]?Tani(\.\.\.|…)[”"»]?\.?$/.test(String(blocks[i].x || "").trim())) return "";
       if (clean && b.t === "h" && /^Kori\b/.test(b.x)) return "";
-      if (clean && (b.t === "rubric" || cutNote(b, i))) return `<p class="blk-rubric svc-nt">${esc(b.x)}</p>`;
+      if (clean && key !== "kungata" && (b.t === "rubric" || cutNote(b, i))) return `<p class="blk-rubric svc-nt">${esc(b.x)}</p>`;
       if (b.t === "p" && /^(Bekimtoret|Ndenjësoret|Përlëshoret|Hyjlindësoret|Lavdërimet|Shkallësat|Vargëzimet|Stihirat)( [A-ZËÇ][a-zëç]+)?$/.test(b.x.trim()))
         return `<h3 class="blk-h" id="b${i}">${esc(b.x.trim())}</h3>`;
       // dhoksologjia e vogël («Lavdi Atit…», «Tani e përherë…») gjithmonë në qendër
@@ -23408,27 +23421,18 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     }
     const d = mjDate(it), WD = ["E diel", "E hënë", "E martë", "E mërkurë", "E enjte", "E premte", "E shtunë"];
     const HB = mjHymns(it.b);
-    const heads = HB.map((b, i) => [b, i]).filter(([b]) => b[0] === "s" || (b[0] === "h" && /Përlëshor|Kanon|Shkurtor|Lavdërim|Thirrtor|Vargëzim/i.test(b[1])));
     const ord = items.sort((a, b) => a.m - b.m || a.d - b.d), k = ord.indexOf(it), prev = ord[k - 1], next = ord[k + 1];
-    const sz = store.get("mj.size", 0);
-    listPane.innerHTML = `<header class="page-head"><a class="back-btn" href="#/mujoret" aria-label="Kthehu">${icon("back")}</a><h1>Mujoret</h1>
-        <div class="reader-tools"><button class="icon-btn" data-mjs="-1" aria-label="Shkronja më të vogla" style="font-size:14px">A−</button><button class="icon-btn" data-mjs="1" aria-label="Shkronja më të mëdha" style="font-size:19px">A+</button></div></header>
+    listPane.innerHTML = `<header class="page-head"><a class="back-btn" href="#/mujoret" aria-label="Kthehu">${icon("back")}</a><h1>Mujoret</h1></header>
       <div class="tpk-list">
-        <article class="reader tp-reader mj-reader" style="--mjz:${sz}">
+        <article class="reader tp-reader mj-reader">
           <section class="tp-hero"><div class="tp-sheet"><span class="tp-mon">${esc(MUAJT[it.m - 1])}</span><b class="tp-day">${it.d}</b><span class="tp-wd">${WD[d.getDay()]}</span></div>
             <div class="tp-info"><h2 class="tp-feast">${esc(it.t)}</h2>${it.s ? `<p class="tp-sub">${esc(it.s)}</p>` : ""}
               <div class="tp-chips"><a class="tp-chip" href="#/tipikoja-ditet/2026-${String(it.m).padStart(2, "0")}-${String(it.d).padStart(2, "0")}">${icon("book")} Tipikoja e ditës</a></div></div></section>
-          ${heads.length ? `<nav class="mj-jump" aria-label="Pjesët e shërbesës">${heads.map(([b, i]) => `<button data-mj="${i}" class="${b[0] === "s" ? "pt" : /Përlëshor/i.test(b[1]) ? "tr" : ""}">${b[0] === "s" ? pcSvg(mjSym(b[1])) : ""}${esc(b[1])}</button>`).join("")}</nav>` : ""}
           <div class="verses mj-body" lang="sq">${mjBlocks(HB)}</div>
           <p class="art-src art-cite">${icon("book")}<span>Burimi: ${esc(it.src)}</span></p>
         </article>
         <nav class="tpk-nav">${prev ? `<a class="btn prev" href="#/mujoret/${encodeURIComponent(prev.id)}">‹ ${prev.d} ${esc(MUAJT[prev.m - 1])}</a>` : "<span></span>"}${next ? `<a class="btn next" href="#/mujoret/${encodeURIComponent(next.id)}">${next.d} ${esc(MUAJT[next.m - 1])} ›</a>` : "<span></span>"}</nav>
       </div>`;
-    const rd = $(".mj-reader", listPane);
-    $$("[data-mjs]", listPane).forEach((b) => b.addEventListener("click", () => {
-      const v = Math.max(-2, Math.min(4, store.get("mj.size", 0) + +b.dataset.mjs)); store.set("mj.size", v); rd.style.setProperty("--mjz", v);
-    }));
-    $$("[data-mj]", listPane).forEach((b) => b.addEventListener("click", () => { const h = $("#mj" + b.dataset.mj, listPane); if (h) h.scrollIntoView({ behavior: "smooth", block: "start" }); }));
     enter(listPane);
     // vazhdo aty ku e le leximin
     const key = "mj.pos." + it.id, pos = store.get(key, 0);
@@ -23531,14 +23535,14 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
               <button data-priest="0" aria-checked="${!priestMode}">${icon("book")}<span>Pa prift (lexuesi)</span></button></div>` : ""}
           <div class="verses" lang="sq">${blocksHtml(key, vb, { priest: !it.priest || priestMode, scores: book.scores })}</div>
           <nav class="pager">
-            ${ii > 0 ? `<a class="btn" href="#/${key}/${si}/${ii - 1}">${icon("back")} ${esc(sec.items[ii - 1].title.split(" · ")[0].slice(0, 18))}</a>` : "<span></span>"}
-            ${ii < sec.items.length - 1 ? `<a class="btn" href="#/${key}/${si}/${ii + 1}">${esc(sec.items[ii + 1].title.split(" · ")[0].slice(0, 18))} <svg style="transform:scaleX(-1)"><use href="#i-back"/></svg></a>` : ""}
+            ${ii > 0 ? `<a class="btn" href="#/${key}/${si}/${ii - 1}">${icon("back")} ${esc(sec.items[ii - 1].title.split(" · ")[0])}</a>` : "<span></span>"}
+            ${ii < sec.items.length - 1 ? `<a class="btn" href="#/${key}/${si}/${ii + 1}">${esc(sec.items[ii + 1].title.split(" · ")[0])} <svg style="transform:scaleX(-1)"><use href="#i-back"/></svg></a>` : ""}
           </nav></article>`;
       enter(mainPane);
       if (key === "tipikoja") tpReveal(mainPane);
       if (key === "profecite") svcElMount($(".reader", mainPane), "kl-profecite");
       if (SVC_CLEAN.has(key)) {
-        svcTidy($(".verses", mainPane), {});
+        svcTidy($(".verses", mainPane), { notes: key === "kungata" });   // lutjet e Kungatës lexohen në shtëpi: udhëzimet mbeten në vend
         svcElMount($(".verses", mainPane), { sherbesa: ["kl-mbremesorja", "kl-mengjesorja", "kl-sherbesa"], pasdarka: ["kl-pasdarka-vogel", "kl-pasdarka-madhe", "kl-libri"], akathisti: ["kl-akathisti", "kl-libri"], kungata: ["kl-kungimi", "kl-libri"] }[key]);
       }
       $$("[data-size]", mainPane).forEach((b) => b.addEventListener("click", () => {
