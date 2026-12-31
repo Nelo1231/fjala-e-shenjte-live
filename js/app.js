@@ -18639,7 +18639,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const letter = first[1].normalize("NFD").replace(/^./u, (ch) => ch.toUpperCase()).normalize("NFC");
     return fmt(text.slice(0, i)) + '<span class="sd-initial">' + escO(letter) + '</span>' + fmt(text.slice(first[0].length));
   }
-  const sdElPair = (p) => p.dataset.auDialogGreek!==undefined ? (p.dataset.auDialogGreek ? {el:p.dataset.auDialogGreek} : null) : p.dataset.sdGreek ? { el: p.dataset.sdGreek } : sdElLect(p) || sdElGrOf.get(p) || (sdElMap && (sdElWide(sdElMap[p.dataset.elK || sdElKey(sdElText(p))], sdElMap, p) || sdElBare(p, sdElMap)));
+  const sdElPair = (p) => p.dataset.auDialogGreek!==undefined ? (p.dataset.auDialogGreek ? {el:p.dataset.auDialogGreek} : null) : p.dataset.sdGreek ? { el: p.dataset.sdGreek } : sdElLect(p) || sdElGrOf.get(p) || sdEl50(p, sdElMap) || (sdElMap && (sdElWide(sdElMap[p.dataset.elK || sdElKey(sdElText(p))], sdElMap, p) || sdElBare(p, sdElMap)));
   // Dialogët e autorit me tri thirrje të shkruara të plota ruhen fjalë për fjalë.
   const sdElExplicitDialogRepeat = p => p.dataset.sdRepeat==="3" && /^\s*(?:Κύριε,?\s*ἐλέησον\.\s*){3}$/u.test(p.dataset.auDialogGreek || "");
   const sdElRepeat = p => /^\d+$/.test(p.dataset.sdRepeat || "") && !sdElExplicitDialogRepeat(p) ? ` <em class="sd-note sd-repeat">(${escO(p.dataset.sdRepeat)} φορές)</em>` : "";
@@ -19216,6 +19216,8 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const v = m[2] && SD_EL_VOICE[m[2].toLowerCase()];
     return { el: (v ? "(" + v + ") " : "") + g.el + (m[4] ? " (" + m[4] + ")" : "") };
   }
+  // Psalmi 50: vargjet «a-b» të paragrafit marrin po ato vargje nga psalmi i plotë greqisht i të dhënave (20 me 20)
+  const sdEl50 = (p, map) => (p.dataset.ps && map && window.FSLexo && FSLexo.greek50(p.dataset.ps, map)) || null;
   async function sdElMark(sheet) {
     const mode = sdElMode(), on = mode !== "0", par = mode === "2";
     sheet.querySelectorAll(".sd-el-seg button[data-el-m]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.elM === mode)));
@@ -19228,12 +19230,13 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const [map] = await Promise.all([sdElData(sheet.dataset.elIso || ""), sdElVerses(sheet)]);
     if (sdElMode() !== mode || !sheet.isConnected) return;
     sdElTitles(sheet, mode);   // tani edhe titujt që gjenden te të dhënat
+    if (window.FSLexo) FSLexo.prep(sheet);   // Psalmi 50 ndahet në vargje para se të çiftohet
     sheet.querySelectorAll(SD_EL_UNITS).forEach((p) => {
       if (p.classList.contains("sd-el-par")) sdElPar(p, false);
       if (p.classList.contains("sd-el-isgr")) sdElShow(p, false, false);
       if (p.closest(".sd-head, .sd-el-seg, .art-src, .svc-nt") || p.matches(".rub, .blk-rubric") || sdElHeadOrig.has(p)) { p.dataset.elK = "-"; return; }
       if (!p.dataset.elK) p.dataset.elK = sdElKey(sdElText(p));
-      const gr = p.dataset.auDialogGreek!==undefined ? sdElPair(p) : p.dataset.sdGreek ? { el: p.dataset.sdGreek } : sdElLect(p) || sdElCv(p) || sdElWide(map[p.dataset.elK], map, p) || sdElBare(p, map);
+      const gr = p.dataset.auDialogGreek!==undefined ? sdElPair(p) : p.dataset.sdGreek ? { el: p.dataset.sdGreek } : sdElLect(p) || sdElCv(p) || sdEl50(p, map) || sdElWide(map[p.dataset.elK], map, p) || sdElBare(p, map);
       if (!gr) return;
       sdElGrOf.set(p, gr);
       if (par) sdElPar(p, true);
@@ -23430,7 +23433,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     // vazhdo aty ku e le leximin
     const key = "mj.pos." + it.id, pos = store.get(key, 0);
     listPane.scrollTop = 0;
-    if (pos > 0.04 && pos < 0.97) requestAnimationFrame(() => { listPane.scrollTop = pos * (listPane.scrollHeight - listPane.clientHeight); });
+    if (pos > 0.04 && pos < 0.97 && !(window.FSLexo && FSLexo.back(true))) requestAnimationFrame(() => { listPane.scrollTop = pos * (listPane.scrollHeight - listPane.clientHeight); });
     let tm = 0;
     listPane.onscroll = () => { clearTimeout(tm); tm = setTimeout(() => { if (!location.hash.startsWith("#/mujoret/")) return; const h = listPane.scrollHeight - listPane.clientHeight; if (h > 0) store.set(key, +(listPane.scrollTop / h).toFixed(3)); }, 400); };
     mainPane.innerHTML = emptyMain(); setMode("list");
@@ -24150,6 +24153,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   function restoreScroll(p) {
     if (p === undefined) p = scrollWant();
     listPane.classList.remove("hdr-hide"); mainPane.classList.remove("hdr-hide");
+    if (p && window.FSLexo && FSLexo.back()) return;   // shërbesat: vendi lidhet me tekstin, jo me pikselat
     if (!p) { requestAnimationFrame(() => { listPane.scrollTop = 0; }); return; }
     // përmbajtja mund të vijë pak më vonë (të dhëna, imazhe): provohet sërish deri në 2.5 s, po përdoruesi s'ka lëvizur vetë
     const t0 = performance.now(), k = scrollKey();

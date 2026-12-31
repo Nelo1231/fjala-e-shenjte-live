@@ -112,10 +112,27 @@
       const r = D.createRange(), [n, node, o] = pts[i];
       r.setStart(node, o); r.setEnd(box, box.childNodes.length);
       if (i < pts.length - 1) r.setEndBefore(box.querySelector(`.ps-v[data-v="${pts[i + 1][0]}"]`));
-      const v = D.createElement("span"); v.className = "ps-v"; v.dataset.v = n;
+      const v = D.createElement("span"); v.className = "ps-v"; v.dataset.v = n; v.style.setProperty("--v", n);
       v.append(r.extractContents()); r.insertNode(v);
     }
     return cut.length;
+  }
+
+  // psalmi i plotë greqisht që është tashmë te të dhënat e shërbesave, i ndarë në 20 vargje; null nëse ndarja nuk vërtetohet
+  const G50 = new WeakMap();
+  function greek50(ps, map) {
+    let V = G50.get(map);
+    if (V === undefined) {
+      V = null;
+      for (const k in map) {
+        const g = map[k] && map[k].el; if (typeof g !== "string" || g.length < 1200 || g.length > 3000 || !foldStr(g.slice(0, 24)).startsWith("ελεησον με")) continue;
+        const b = D.createElement("span"); b.textContent = g;
+        if (verses50(b) === 20) { V = $$(".ps-v", b).map((v) => v.textContent.trim()); break; }
+      }
+      G50.set(map, V);
+    }
+    const [a, b] = ps.split("-").map(Number);
+    return V && a >= 1 && b <= 20 && a <= b ? { el: V.slice(a - 1, b).join(" ") } : null;
   }
 
   /* ===================================================================== 4 · Kryeradhët e kuqe (dyshkronjëshat shqip mbahen bashkë) */
@@ -145,6 +162,9 @@
   let S = null;       // gjendja e faqes: { key, pane, roots, U, T, idx, … }
   function dress(root) {
     root.classList.add("fsl");
+    // butoni i shënimeve rri pranë zgjedhjes së gjuhës, jo mbi titull
+    const nb = root.querySelector(".nt-bar"), sg = nb && root.querySelector(".sd-el-seg");
+    if (sg && nb.previousElementSibling !== sg) sg.after(nb);
     let prev = null, pv = 0;
     for (const el of root.querySelectorAll(PARTS)) {
       if (el.closest(".toc-wrap, .art-src, .fsl-ui, summary, .page-head") || el.classList.contains("kl-cov")) continue;
@@ -155,6 +175,7 @@
       for (const b of boxes(el)) {
         if (seen.get(b) === b.firstChild && b.firstChild) continue;
         n = b.textContent.length > 60 ? verses50(b) : 0;
+        if (n && b === el) { const V = b.querySelectorAll(".ps-v"); el.dataset.ps = V[0].dataset.v + "-" + V[V.length - 1].dataset.v; }
         if (n) b.querySelectorAll(".ps-v").forEach((v) => initial(v, 8));
         else initial(b, INI_MIN);
         seen.set(b, b.firstChild);
@@ -164,7 +185,7 @@
       else if (el.classList.contains("ps-par")) el.classList.remove("ps-par");
       // psalmi që burimi e ka tashmë një varg për paragraf: e njëjta pamje
       const tx = el.textContent.length < 520 ? foldStr(own(el)) : "", v = tx ? isP50(tx) : 0;
-      if (v && prev && v === pv + 1) { prev.classList.add("ps-p"); el.classList.add("ps-p"); }
+      if (v && prev && v === pv + 1) [[prev, pv], [el, v]].forEach(([x, k]) => { x.classList.add("ps-p"); if (!x.dataset.ps) x.dataset.ps = k + "-" + k; });
       prev = v ? el : null; pv = v;
     }
   }
@@ -233,6 +254,7 @@
     if (!a || !a.p.isConnected || !shown(a.p)) return false;
     const y = S.pane.getBoundingClientRect().top + line(), r = a.p.getBoundingClientRect(), d = a.gap ? r.top - y - a.gap : r.top + a.f * r.height - y;
     if (Math.abs(d) > 1) { S.by = performance.now(); S.pane.scrollTop += d; }
+    S.y = S.pane.scrollTop;
     return true;
   }
   const ro = new ResizeObserver(() => { if (S && S.moved && S.anchor && S.pane.scrollTop > 8) { toAnchor(S.anchor); } if (S) { S.T = S.T && S.T.filter((t) => t.el.isConnected); paint(); } });
@@ -240,7 +262,7 @@
   function save() {
     clearTimeout(sT);
     if (!S || !S.moved || !S.anchor) return;
-    const A = get(POS, {}), y = S.pane.scrollTop, a = S.anchor, k = a.p.isConnected || a.k ? (a.k || (a.k = uKey(a.p))) : "";
+    const A = get(POS, {}), y = S.y || 0, a = S.anchor, k = a.p.isConnected || a.k ? (a.k || (a.k = uKey(a.p))) : "";
     if (y < 200) delete A[S.key];
     else if (k) { S.mark = A[S.key] = { k, i: a.i, f: +a.f.toFixed(3), s: S.now || "", t: Date.now(), p: S.pct || 0 }; }
     const ks = Object.keys(A); if (ks.length > 60) ks.sort((x, z) => A[x].t - A[z].t).slice(0, ks.length - 60).forEach((x) => delete A[x]);
@@ -254,16 +276,27 @@
     toAnchor(S.anchor);
     return true;
   }
+  let backTo = "";
+  // «Mbrapa» te një shërbesë: a e dimë vendin e lexuar?  look: vetëm pyet, mos lëviz
+  function back(look) {
+    const k = route(), m = isSvc() && get(POS, {})[k]; if (!m) return false;
+    if (!look) { backTo = k; if (S && S.key === k) resume(m); }
+    return true;
+  }
+  function resume(m) {
+    const me = S, t0 = performance.now(), go = () => { if (S === me && !(S.touch > t0)) toMark(m); };
+    go(); requestAnimationFrame(() => requestAnimationFrame(go)); setTimeout(go, 160); setTimeout(go, 600);
+  }
   function arrive() {
-    const m = get(POS, {})[S.key], me = S;
-    if (!m || m.p > 96) return;
-    if (/\/h\d+$/.test(S.key) || S.pane.querySelector(".focus, .hl") || S.pane.scrollTop > 60) return;
+    const m = get(POS, {})[S.key], me = S, was = backTo === S.key; backTo = "";
+    if (!m || (m.p > 96 && !was)) return;
+    if (/\/h\d+$/.test(S.key) || S.pane.querySelector(".focus, .hl")) return;
     const nav = performance.getEntriesByType && performance.getEntriesByType("navigation")[0];
-    const soon = Date.now() - m.t < 3 * HOURS || (nav && nav.type === "reload" && !arrive.did);
+    const again = was || (nav && nav.type === "reload" && !arrive.did);
     arrive.did = true;
-    if (soon) {
-      const t0 = performance.now(), go = () => { if (S === me && !(S.touch > t0) && S.pane.scrollTop < 60) toMark(m); };
-      go(); requestAnimationFrame(() => requestAnimationFrame(go)); setTimeout(go, 160); setTimeout(go, 600);
+    if (again || Date.now() - m.t < 3 * HOURS) {
+      resume(m);
+      if (!again) showChip("Nga fillimi", () => { me.moved = true; me.anchor = null; me.pane.scrollTop = 0; });
     } else if (m.s && Date.now() - m.t < 30 * 24 * HOURS) showChip(`Vazhdo: ${m.s}`, () => toMark(m));
   }
 
@@ -473,8 +506,8 @@
     P.addEventListener("scroll", () => {
       if (!S || S.pane !== P || raf) return;
       raf = requestAnimationFrame(() => {
-        raf = 0; if (!S || S.pane !== P) return;
-        const y = P.scrollTop, d = y - y0; y0 = y;
+        raf = 0; if (!S || S.pane !== P || S.key !== route()) return;   // faqja po ndërrohet: vendi i saj mbetet ai i fundit
+        const y = S.y = P.scrollTop, d = y - y0; y0 = y;
         const mine = performance.now() - (S.by || -999) < 120;
         if (!mine) { if (y > 8) S.moved = true; anchorNow(); }
         // poshtë: veglat tërhiqen; lart, në krye ose në fund: kthehen
@@ -537,7 +570,7 @@
     });
     queue();
   }
-  W.FSLexo = Object.freeze({ rows: lookRows, on: () => !!S, stats, verses50, initial, fold: foldStr, open: openToc, find: openFind, mark: () => S && S.mark, save });
+  W.FSLexo = Object.freeze({ back, prep: (sh) => { if (isSvc()) dress(sh.closest(".fsl") || sh); }, greek50, rows: lookRows, on: () => !!S, stats, verses50, initial, fold: foldStr, open: openToc, find: openFind, mark: () => S && S.mark, save });
   let tries = 0;
   const boot = () => { if (H()) { try { start(); } catch (e) { console.warn("[lexo]", e); } } else if (tries++ < 400) setTimeout(boot, 25); };
   boot();

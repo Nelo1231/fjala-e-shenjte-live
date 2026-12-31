@@ -70,6 +70,7 @@ html:root .fsl.fsl.fsl [data-l="qender"] { margin: .1em auto .62em; max-width: 3
 html:root .fsl.fsl.fsl [data-l="himn"] + [data-l="varg"], html:root .fsl.fsl.fsl [data-l="qender"] + [data-l="himn"] { margin-top: .1em; }
 html:root .fsl.fsl.fsl .vl { padding-left: 0; }
 html:root .fsl.fsl.fsl p:empty { display: none; }
+html:root .fsl.fsl.fsl .resp { margin: 0; padding: 0; font: inherit; color: inherit; }
 
 /* emrat e folësve, etiketat e vargjeve, shënimet brenda rreshtit */
 html:root .fsl.fsl.fsl :is(.sd-role, .who, .spk) { display: inline; margin: 0 .16em 0 0; padding: 0; font: 600 .84em/1 var(--l-font); font-variant-caps: normal; letter-spacing: .01em; text-transform: none; color: var(--l-red); background: none; }
