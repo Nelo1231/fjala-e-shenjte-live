@@ -1,0 +1,232 @@
+/* Leximi i Shërbesave: një sistem i vetëm për të gjitha shërbesat (js/sherbesa-lexo.js shënon rolin e çdo pjese me data-l).
+   Libër liturgjik i qetë: fleta lundron mbi ekran, teksti qëndron i sheshtë. */
+
+/* ---------- 1 · Ngjyrat, shkronjat, lartësitë ---------- */
+:root {
+  --l-paper: #faf7ef; --l-ink: #29241f; --l-red: #962a2a; --l-burg: #761f24; --l-gold: #74531f; --l-soft: #62564a; --l-line: #ded3be; --l-edge1: #efe6d3; --l-edge2: #d5c7a9; --l-tint: rgba(118, 31, 36, .06); --l-hit: #f4d98c; --l-hit-ink: #29241f; --l-cur: #a5421f; --l-cur-ink: #fff9ec;
+  --l-font: "EB Garamond", Georgia, serif; --l-cap: Cinzel, "EB Garamond", Georgia, serif; --l-lh: 1.58; --l-pad: 20px;
+  /* lartësi të njëjta kudo: e1 buton mbi fletë, e2 kartelë, e3 vegla që lundron, e4 shtresë */
+  --e1: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 -1px 0 rgba(84, 48, 20, .1) inset, 0 1px 2px rgba(62, 30, 12, .16), 0 6px 14px -6px rgba(62, 30, 12, .28);
+  --e2: 0 1px 0 rgba(255, 255, 255, .34) inset, 0 2px 4px rgba(50, 22, 10, .16), 0 14px 28px -12px rgba(50, 22, 10, .42), 0 32px 48px -32px rgba(50, 22, 10, .4);
+  --e3: 0 1px 0 rgba(255, 244, 220, .34) inset, 0 0 0 1px rgba(255, 236, 200, .16) inset, 0 -8px 14px -10px rgba(0, 0, 0, .5) inset, 0 2px 3px rgba(20, 8, 4, .34), 0 14px 26px -8px rgba(20, 8, 4, .52), 0 30px 44px -26px rgba(20, 8, 4, .5);
+  --e4: 0 1px 0 rgba(255, 255, 255, .5) inset, 0 -10px 30px -8px rgba(30, 12, 6, .3), 0 -30px 80px -20px rgba(30, 12, 6, .42);
+  --l-walnut: linear-gradient(180deg, rgba(255, 246, 228, .19), rgba(255, 246, 228, .04) 46%, rgba(255, 246, 228, .09)), #32201b;
+}
+html:root[data-theme="dark"], html:root[data-vc-paper="n"][data-fsl] {
+  --l-paper: #1c1613; --l-ink: #ebe0cc; --l-red: #ec9184; --l-burg: #f0ad9c; --l-gold: #dcb978; --l-soft: #b9aa92; --l-line: #43372c; --l-edge1: #2a211b; --l-edge2: #100c0a; --l-tint: rgba(236, 145, 132, .09); --l-hit: #7a5a18; --l-hit-ink: #fff4da; --l-cur: #f1cc72; --l-cur-ink: #23150a;
+  --e1: 0 1px 0 rgba(255, 240, 214, .16) inset, 0 -1px 0 rgba(0, 0, 0, .3) inset, 0 1px 2px rgba(0, 0, 0, .4), 0 6px 14px -6px rgba(0, 0, 0, .6);
+  --e2: 0 1px 0 rgba(255, 240, 214, .18) inset, 0 2px 4px rgba(0, 0, 0, .4), 0 16px 30px -12px rgba(0, 0, 0, .7);
+}
+html:root[data-vc-paper="s"][data-fsl] {
+  --l-paper: #f3e8d0; --l-ink: #33261a; --l-red: #8c2626; --l-burg: #6c1c20; --l-gold: #664919; --l-soft: #5f4d39; --l-line: #d5c5a0; --l-edge1: #e8d9b8; --l-edge2: #c7b48b; --l-tint: rgba(108, 28, 32, .07); --l-hit: #e9c768; --l-hit-ink: #33261a; --l-cur: #8f3517; --l-cur-ink: #fff6e2;
+}
+:root[data-vc-lh="s"] { --l-lh: 1.42; } :root[data-vc-lh="w"] { --l-lh: 1.86; }
+:root[data-vc-font="s"] { --l-font: var(--font-ui, system-ui, sans-serif); }
+:root[data-fsl-m="s"] { --l-pad: 14px; } :root[data-fsl-m="w"] { --l-pad: 30px; }
+
+/* ---------- 2 · Fleta që lundron: trashësia e librit në buzë, hije e butë poshtë ---------- */
+html:root .fsl.fsl.fsl {
+  position: relative; box-sizing: border-box; width: auto; max-width: none; margin: 14px -8px 30px; padding: 26px var(--l-pad) 42px; border: 0; border-radius: 20px;
+  background: var(--l-paper); color: var(--l-ink); color-scheme: light; overflow: visible;
+  --sd-red: var(--l-red); --rubric: var(--l-red); --accent: var(--l-burg); --gold: var(--l-gold); --ink: var(--l-ink); --ink-2: var(--l-soft); --line: var(--l-line); --card: var(--l-paper); --sd-line: var(--l-line);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, .8) inset, 0 2px 0 var(--l-edge1), 0 3px 0 var(--l-edge2), 0 5px 0 var(--l-edge1), 0 6px 0 var(--l-edge2), 0 8px 0 var(--l-edge1), 0 9px 0 var(--l-edge2), 0 12px 10px -4px rgba(60, 28, 10, .26), 0 34px 46px -22px rgba(60, 28, 10, .46), 0 0 26px -8px rgba(60, 28, 10, .24);
+  font-family: var(--l-font); font-size: var(--read-size, 21px); font-weight: 430; line-height: var(--l-lh); letter-spacing: 0; hyphens: manual; overflow-wrap: break-word; text-rendering: optimizeLegibility; font-variant-ligatures: common-ligatures;
+}
+html:root[data-theme="dark"] .fsl.fsl.fsl, html:root[data-vc-paper="n"] .fsl.fsl.fsl { color-scheme: dark; font-weight: 410; box-shadow: 0 1px 0 rgba(255, 240, 214, .14) inset, 0 2px 0 var(--l-edge1), 0 3px 0 var(--l-edge2), 0 5px 0 var(--l-edge1), 0 6px 0 var(--l-edge2), 0 8px 0 var(--l-edge1), 0 9px 0 #000, 0 34px 46px -20px #000, 0 0 0 1px rgba(255, 236, 200, .07); }
+html:root[data-theme="dark"][data-vc-paper="s"] .fsl.fsl.fsl { color-scheme: light; font-weight: 430; }
+html:root[data-fsl] .sun-body { padding-inline: 0; max-width: none; }
+html:root .fsl.fsl.fsl > .verses { width: auto; max-width: none; margin: 0; padding: 0; font: inherit; line-height: inherit; }
+html:root .fsl.fsl.fsl > .pager { margin-top: 34px; }
+html:root[data-fsl] .sun-body > .verses { width: auto; max-width: none; margin-inline: 0; }
+html:root[data-fsl] :is(.toc-wrap, .kl-toc) { display: none; }
+.kl-toc { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; margin: 0 0 14px; }
+html:root .kl-cov { margin: 0 0 2px; text-align: center !important; } .kl-cov span { display: block; font: italic 500 1em/1.35 var(--l-font); color: var(--l-gold); } .kl-cov span:first-child { font: 600 1.16em/1.3 var(--l-font); color: var(--l-burg); }
+html:root .fsl .sd-reading { padding-inline: 0; }
+html:root .fsl .sd-reading > .sd-mark:is(.sd-art-majtas, .sd-art-djathtas) { display: none; }
+html:root .fsl.fsl.fsl :is(.dc, .ini) { float: none; font: inherit; }
+html:root .fsl.fsl.fsl :is(p, .vs)::first-letter { float: none !important; font: inherit !important; color: inherit !important; margin: 0 !important; padding: 0 !important; text-shadow: none !important; }
+
+/* ---------- 3 · Shkallët e tekstit: të njëjta në çdo shërbesë, ndjekin madhësinë që zgjedh lexuesi ---------- */
+html:root .fsl.fsl.fsl [data-l] { font-family: var(--l-font); letter-spacing: 0; text-transform: none; font-variant: normal; border: 0; background: none; hyphens: manual; }
+html:root .fsl.fsl.fsl [data-l="titull"] { margin: 6px 0 14px; font: 600 1.42em/1.22 var(--l-cap); letter-spacing: .02em; color: var(--l-burg); text-align: center; text-wrap: balance; }
+html:root .fsl.fsl.fsl [data-l="data"] { margin: 0 0 4px; font-size: .9em; font-weight: 600; line-height: 1.35; color: var(--l-red); text-align: center !important; text-indent: 0; }
+html:root .fsl.fsl.fsl [data-l="kremte"] { margin: 0 auto 10px; max-width: 30em; font-size: .96em; font-style: italic; line-height: 1.4; color: var(--l-ink); text-align: center !important; text-indent: 0; text-wrap: balance; }
+html:root .fsl.fsl.fsl [data-l="pjese"] { position: relative; display: block; margin: 2.1em 0 .75em; padding: .85em 0 0; font-size: 1.22em; font-weight: 600; line-height: 1.28; color: var(--l-burg); text-align: center; text-wrap: balance; }
+html:root .fsl.fsl.fsl [data-l="pjese"]::before { content: ""; position: absolute; top: 0; left: 50%; width: 5.2em; height: 1px; margin: 0 0 0 -2.6em; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--l-gold) 62%, transparent) 22%, color-mix(in srgb, var(--l-gold) 62%, transparent) 78%, transparent); }
+html:root .fsl.fsl.fsl [data-l="pjese"]::after { content: ""; position: absolute; top: -2.5px; left: 50%; width: 6px; height: 6px; margin-left: -3px; background: var(--l-red); transform: rotate(45deg); box-shadow: 0 0 0 3px var(--l-paper); }
+html:root .fsl.fsl.fsl > [data-l="pjese"]:first-child { margin-top: .4em; }
+html:root .fsl.fsl.fsl [data-l="nentitull"] { display: block; margin: 1.5em 0 .45em; padding: 0; font-size: 1.04em; font-weight: 600; font-style: normal; line-height: 1.32; color: var(--l-burg); text-align: center !important; text-wrap: balance; }
+html:root .fsl.fsl.fsl [data-l="pjese"] + [data-l="nentitull"] { margin-top: .5em; }
+html:root .fsl.fsl.fsl [data-l="ting"] { display: block; margin: .35em 0 .4em; padding: 0; font-size: .86em; font-weight: 500; font-style: italic; line-height: 1.36; color: var(--l-red) !important; text-align: center !important; text-indent: 0; }
+html:root .fsl.fsl.fsl [data-l="ting"]::before, html:root .fsl.fsl.fsl [data-l="ting"]::after { content: none; }
+html:root .fsl.fsl.fsl [data-l="vend"] { margin: .2em 0 .55em; font-size: .82em; font-weight: 500; font-style: normal; line-height: 1.36; color: var(--l-gold); text-align: center !important; text-indent: 0; }
+html:root .fsl.fsl.fsl [data-l="burim"] { margin: .5em 0 .1em; font-size: .8em; font-style: italic; line-height: 1.35; color: var(--l-gold); text-align: center !important; text-indent: 0; }
+html:root .fsl.fsl.fsl [data-l="rubrike"] { margin: .5em 0; font-size: .84em; font-style: italic; font-weight: 430; line-height: 1.45; color: var(--l-red) !important; text-align: start !important; text-indent: 0; }
+html:root .fsl.fsl.fsl .svc-nt { display: none; } html:root .fsl.fsl.fsl.nt-on .svc-nt, html:root .nt-on .fsl.fsl.fsl .svc-nt { display: block; }
+html:root .fsl.fsl.fsl :is([data-l="tekst"], [data-l="himn"], [data-l="varg"], [data-l="qender"]) { margin: 0 0 .62em; padding: 0; font-size: 1em; font-style: normal; line-height: var(--l-lh) !important; color: inherit; text-align: start !important; text-align-last: auto !important; text-indent: 0; text-wrap: pretty; }
+html:root .fsl.fsl.fsl [data-l="himn"] { margin-bottom: .95em; }
+html:root .fsl.fsl.fsl [data-l="varg"] { margin-bottom: .55em; }
+html:root .fsl.fsl.fsl [data-l="qender"] { margin: .1em auto .62em; max-width: 34em; text-align: center !important; text-wrap: balance; }
+html:root .fsl.fsl.fsl [data-l="himn"] + [data-l="varg"], html:root .fsl.fsl.fsl [data-l="qender"] + [data-l="himn"] { margin-top: .1em; }
+html:root .fsl.fsl.fsl .vl { padding-left: 0; }
+html:root .fsl.fsl.fsl p:empty { display: none; }
+
+/* emrat e folësve, etiketat e vargjeve, shënimet brenda rreshtit */
+html:root .fsl.fsl.fsl :is(.sd-role, .who, .spk) { display: inline; margin: 0 .16em 0 0; padding: 0; font: 600 .84em/1 var(--l-font); font-variant-caps: normal; letter-spacing: .01em; text-transform: none; color: var(--l-red); background: none; }
+html:root .fsl.fsl.fsl .blk-role > .who { margin-right: .42em; } html:root .fsl.fsl.fsl .blk-role > .who::after { content: ":"; }
+html:root .fsl.fsl.fsl .who-c > :is(.sd-role, .who, .spk) { display: none; }
+html:root .fsl.fsl.fsl :is(.vlab, .svc-vlabel) { font: italic 500 .88em/1 var(--l-font); color: var(--l-red); }
+html:root .fsl.fsl.fsl :is(em.sd-note, .sd-repeat) { font-size: .86em; font-style: italic; color: var(--l-red); }
+html:root .fsl.fsl.fsl .sd-initial { display: inline; float: none; margin: 0; padding: 0; font: inherit !important; font-size: 1.24em !important; font-weight: 600 !important; line-height: 0 !important; color: var(--l-red) !important; text-shadow: none; }
+
+/* ---------- 4 · Psalmi 50: çdo varg më vete ---------- */
+html:root .fsl.fsl.fsl .ps-v { display: block; margin: 0 0 .5em; padding-left: .95em; text-indent: -.95em; }
+html:root .fsl.fsl.fsl .ps-v:last-child { margin-bottom: 0; }
+html:root .fsl.fsl.fsl p.ps-p { margin-bottom: .5em !important; padding-left: .95em !important; text-indent: -.95em !important; }
+html:root .fsl.fsl.fsl :is(.sd-role, .who, .spk) + .ps-v { display: inline; }
+
+/* ---------- 5 · Greqisht dhe paralel ---------- */
+html:root .fsl.fsl.fsl [lang="el"] { font-family: "EB Garamond", "GFS Didot", "Noto Serif", serif; }
+html:root .fsl.fsl.fsl .sd-el-isgr { color: inherit; }
+html:root .fsl.fsl.fsl:is(.sd-el-paron, :has(.sd-el-paron)) .sd-el-par { position: relative; display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 22px; margin: 0 0 .8em; font-size: .86em; line-height: 1.46 !important; }
+html:root .fsl.fsl.fsl:is(.sd-el-paron, :has(.sd-el-paron)) .sd-el-par > .sd-el-pc { display: block; padding: 0; text-align: start; text-indent: 0; overflow-wrap: break-word; }
+html:root .fsl.fsl.fsl .sd-el-pc[lang="el"] { color: var(--l-gold); } html:root .fsl.fsl.fsl .sd-el-pc[lang="sq"] { color: var(--l-ink); }
+html:root .fsl.fsl.fsl:is(.sd-el-paron, :has(.sd-el-paron)) .sd-el-par::after, html:root .fsl.fsl.fsl .sd-el-title-par::after { content: ""; position: absolute; inset-block: 0; left: 50%; width: 1px; height: auto; margin: 0; background: var(--l-line); transform: none; box-shadow: none; }
+html:root .fsl.fsl.fsl .sd-el-title-par { display: grid !important; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 22px; align-items: center; }
+html:root .fsl.fsl.fsl [data-l="pjese"].sd-el-title-par { font-size: 1.04em; } html:root .fsl.fsl.fsl [data-l="nentitull"].sd-el-title-par { font-size: .94em; }
+html:root .fsl.fsl.fsl [data-l="pjese"].sd-el-title-par::after { inset-block: .9em 0; left: 50%; top: auto; width: 1px; height: auto; margin: 0; transform: none; background: var(--l-line); box-shadow: none; }
+html:root .fsl.fsl.fsl .sd-el-title-par > [lang="el"] { color: var(--l-gold); }
+html:root .fsl.fsl.fsl:is(.sd-el-paron, :has(.sd-el-paron)) .ps-par > .sd-el-pc { display: contents; }
+html:root .fsl.fsl.fsl .ps-par .ps-v { grid-row: var(--v); margin: 0 0 .55em; }
+html:root .fsl.fsl.fsl .ps-par .sd-el-pgr .ps-v { grid-column: 1; color: var(--l-gold); } html:root .fsl.fsl.fsl .ps-par .sd-el-psq .ps-v { grid-column: 2; }
+
+/* ---------- 6 · Zgjedhësit dhe palosjet mbi fletë: butona me trashësi ---------- */
+html:root .fsl.fsl.fsl :is(.sd-el-seg, .pr-seg) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; gap: 4px; width: min(100%, 27rem); margin: 14px auto 0; padding: 4px; border: 0; border-radius: 26px; background: linear-gradient(180deg, color-mix(in srgb, var(--l-edge2) 72%, var(--l-paper)), var(--l-edge1)); box-shadow: 0 2px 5px rgba(60, 28, 10, .22) inset, 0 1px 0 rgba(255, 255, 255, .7); }
+html:root .fsl.fsl.fsl :is(.sd-el-seg, .pr-seg) button { min-height: 44px; padding: 4px 8px; border: 0; border-radius: 22px; background: transparent; color: var(--l-ink); font: 600 16.5px/1.15 var(--l-font); box-shadow: none; transition: transform .16s cubic-bezier(.2, .9, .3, 1.2), box-shadow .16s; }
+html:root .fsl.fsl.fsl :is(.sd-el-seg, .pr-seg) button[aria-pressed="true"] { background: linear-gradient(176deg, #92302a, #6c1a18 72%, #5b1413); color: #fff5e0; box-shadow: 0 1px 0 rgba(255, 222, 190, .46) inset, 0 -2px 3px rgba(40, 4, 4, .4) inset, 0 2px 3px rgba(60, 14, 8, .35), 0 8px 14px -6px rgba(80, 18, 10, .6); }
+html:root .fsl.fsl.fsl :is(.sd-el-seg, .pr-seg) button:active { transform: translateY(1px) scale(.98); }
+html:root .fsl.fsl.fsl .sd-head { margin: 0 0 12px; padding: 0 0 6px; border: 0; }
+html:root .fsl.fsl.fsl .nt-bar { margin: 14px 0 4px; }
+html:root .fsl.fsl.fsl .nt-btn { min-height: 44px; padding: 0 18px; border: 0; border-radius: 22px; background: linear-gradient(180deg, var(--l-paper), var(--l-edge1)); color: var(--l-red); font: 500 16px/1 var(--l-font); box-shadow: var(--e1); }
+html:root .fsl.fsl.fsl .nt-btn[aria-pressed="true"] { color: var(--l-burg); box-shadow: 0 2px 4px rgba(60, 28, 10, .22) inset; }
+html:root .fsl.fsl.fsl details:is(.psg, .lit-read, .zb-box) { margin: 1em 0; border: 0; border-radius: 16px; background: linear-gradient(180deg, color-mix(in srgb, var(--l-paper) 86%, #fff), var(--l-paper)); box-shadow: var(--e1), 0 0 0 1px color-mix(in srgb, var(--l-line) 80%, transparent); overflow: visible; }
+html:root[data-theme="dark"] .fsl.fsl.fsl details:is(.psg, .lit-read, .zb-box), html:root[data-vc-paper="n"] .fsl.fsl.fsl details:is(.psg, .lit-read, .zb-box) { background: linear-gradient(180deg, #2b221d, #231b17); }
+html:root .fsl.fsl.fsl details:is(.psg, .lit-read, .zb-box) > summary { min-height: 48px; border-radius: 16px; }
+html:root .fsl.fsl.fsl .psg-t b { font: 600 18px/1.25 var(--l-font); color: var(--l-burg); }
+html:root .fsl.fsl.fsl .psg-t small { font: italic 400 15px/1.3 var(--l-font); color: var(--l-soft); opacity: 1; }
+html:root .fsl.fsl.fsl .psg-ic svg { box-shadow: 0 1px 0 rgba(255, 220, 180, .5) inset, 0 -2px 3px rgba(0, 0, 0, .34) inset, 0 5px 9px -4px rgba(60, 10, 6, .6); }
+html:root .fsl.fsl.fsl .psg-go { min-height: 34px; display: inline-flex; align-items: center; font: 600 14.5px/1 var(--l-font); background: linear-gradient(176deg, #92302a, #6c1a18); color: #fff5e0; box-shadow: 0 1px 0 rgba(255, 222, 190, .4) inset, 0 5px 9px -5px rgba(80, 18, 10, .7); }
+html:root .fsl.fsl.fsl .psg[open] > summary .psg-go { background: none; color: var(--l-burg); box-shadow: 0 0 0 1px var(--l-line) inset; font-size: 0; }
+html:root .fsl.fsl.fsl .psg-body { padding: 4px 14px 12px; }
+html:root .fsl.fsl.fsl details.lit-ur { margin: .7em 0; padding: 0 0 0 12px; border: 0; border-left: 2px solid color-mix(in srgb, var(--l-gold) 46%, transparent); }
+html:root .fsl.fsl.fsl details.lit-ur > summary { min-height: 44px; font: 500 .9em/1.3 var(--l-font); letter-spacing: 0; color: var(--l-gold); opacity: 1; }
+html:root .fsl.fsl.fsl details.lit-ur > summary b { padding: 7px 14px; font: 600 14px/1 var(--l-font); color: var(--l-gold); background: color-mix(in srgb, var(--l-gold) 11%, transparent); box-shadow: none; }
+html:root .fsl.fsl.fsl details.lit-ur[open] > summary b { font-size: 0; } html:root .fsl.fsl.fsl details.lit-ur[open] > summary b::after { font-size: 14px; }
+html:root .fsl.fsl.fsl .fsl-here { outline: 0; animation: fslHere 1.4s ease-out; }
+@keyframes fslHere { 0%, 40% { background: var(--l-tint); box-shadow: 0 0 0 10px var(--l-tint); } }
+
+/* ---------- 7 · Pjesët rreth fletës: kartela e ditës, skedat ---------- */
+html:root[data-fsl] .sun-hero { box-shadow: 0 1px 0 rgba(255, 236, 210, .34) inset, 0 -2px 4px rgba(0, 0, 0, .5) inset, 0 5px 0 -1px #3d100e, 0 6px 0 -1px #1f0706, 0 18px 24px -10px rgba(50, 14, 8, .5), 0 40px 50px -30px rgba(50, 14, 8, .6); }
+html:root[data-fsl] .sun-seg { margin-block: 16px 4px; box-shadow: var(--e2); }
+html:root[data-fsl] .sun-seg .seg-a { min-height: 44px; font-size: 15.5px; }
+html:root[data-fsl] .sun-seg .seg-a[aria-checked="true"] { box-shadow: 0 1px 0 rgba(255, 255, 255, .66) inset, 0 -2px 3px rgba(120, 70, 10, .36) inset, 0 6px 12px -5px rgba(120, 70, 10, .7); }
+
+/* ---------- 8 · Veglat që lundrojnë ---------- */
+.fsl-ui { display: none; } html[data-fsl] .fsl-ui { display: block; } html .fsl-ui[hidden] { display: none !important; }
+html[data-fsl] .pfab, html[data-fsl] .page-head .vc-tools [data-vc="rd"] { display: none !important; }
+html[data-fsl] .fsl-dock { position: fixed; z-index: 32; left: 50%; bottom: calc(max(var(--safe-b, 0px), env(safe-area-inset-bottom, 0px)) + 78px); display: flex; align-items: center; gap: 2px; width: min(calc(100vw - 32px), 420px); height: 56px; padding: 4px; box-sizing: border-box; border-radius: 28px; background: var(--l-walnut); color: #f8ecd2; box-shadow: var(--e3); transform: translate(-50%, 0); transition: transform .26s cubic-bezier(.2, .8, .25, 1), opacity .2s; }
+.fsl-dock button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; flex: none; width: 52px; height: 48px; margin: 0; padding: 0; border: 0; border-radius: 24px; background: none; color: inherit; -webkit-tap-highlight-color: transparent; transition: background .14s, transform .14s, box-shadow .14s; }
+.fsl-dock button svg { flex: none; width: 23px; height: 23px; }
+.fsl-dock .fd-c { flex: 1; min-width: 0; width: auto; justify-content: flex-start; padding: 0 14px 0 16px; background: linear-gradient(180deg, rgba(255, 246, 228, .15), rgba(255, 246, 228, .05)); box-shadow: 0 1px 0 rgba(255, 240, 214, .24) inset, 0 -1px 0 rgba(0, 0, 0, .28) inset, 0 4px 8px -5px rgba(0, 0, 0, .7); }
+.fsl-dock .fd-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 500 17px/1.2 "EB Garamond", Georgia, serif; text-align: start; }
+.fsl-dock button:active { transform: translateY(1px) scale(.97); background: rgba(255, 246, 228, .2); }
+.fsl-dock .fd-p { position: absolute; left: 26px; right: 26px; bottom: 0; height: 2px; border-radius: 2px; background: linear-gradient(90deg, #a98242, #f1cc72); transform: scaleX(var(--p, 0)); transform-origin: 0 50%; pointer-events: none; }
+html.fsl-quiet .fsl-dock { transform: translate(-50%, 150px); opacity: 0; pointer-events: none; visibility: hidden; transition: transform .26s cubic-bezier(.5, 0, .8, .4), opacity .2s, visibility 0s .26s; }
+html[data-fsl-find] .fsl-dock { transform: translate(-50%, 150px); opacity: 0; visibility: hidden; }
+:is(.fsl-dock, .fsl-find, .fsl-chip, .fsl-side, .fsl-sheet) button:focus-visible { outline: 2px solid #f1cc72; outline-offset: -3px; }
+
+html[data-fsl] .fsl-find { position: fixed; z-index: 46; left: 50%; top: calc(max(var(--safe-t, 0px), env(safe-area-inset-top, 0px)) + 10px); display: flex; align-items: center; gap: 0; width: min(calc(100vw - 20px), 560px); height: 56px; padding: 0 4px 0 16px; box-sizing: border-box; border-radius: 28px; background: var(--l-walnut); color: #f8ecd2; box-shadow: var(--e3); transform: translateX(-50%); animation: fslDrop .2s cubic-bezier(.2, .8, .25, 1); }
+@keyframes fslDrop { from { opacity: 0; transform: translate(-50%, -18px); } }
+.fsl-find > svg { flex: none; width: 21px; height: 21px; opacity: .84; }
+html .fsl-find input { flex: 1; min-width: 0; height: 48px; margin: 0; padding: 0 8px 0 11px !important; border: 0 !important; outline: 0 !important; border-radius: 0; background: none !important; box-shadow: none !important; color: #fff8ea !important; font: 500 18px/1.2 "EB Garamond", Georgia, serif; -webkit-appearance: none; appearance: none; }
+.fsl-find input::-webkit-search-cancel-button { display: none; }
+.fsl-find input::placeholder { color: rgba(255, 246, 228, .74); }
+.fsl-find .ff-n { flex: none; min-width: 0; padding: 0 6px; font: 500 15.5px/1 "EB Garamond", Georgia, serif; font-variant-numeric: lining-nums tabular-nums; color: #f1cc72; white-space: nowrap; }
+.fsl-find.none .ff-n { color: #ffb4a4; }
+.fsl-find button { flex: none; display: grid; place-items: center; width: 44px; height: 48px; margin: 0; padding: 0; border: 0; border-radius: 22px; background: none; color: inherit; }
+.fsl-find button:active { background: rgba(255, 246, 228, .16); } .fsl-find button:disabled { opacity: .36; }
+.fsl-find button svg { width: 21px; height: 21px; } .fsl-find .ff-p svg { transform: rotate(90deg); } .fsl-find .ff-x svg { transform: rotate(-90deg); }
+html[data-fsl-find] :is(.rr-isl, .rr-isl-back) { opacity: 0; pointer-events: none; }
+::highlight(fsl-hit) { background-color: var(--l-hit); color: var(--l-hit-ink); }
+::highlight(fsl-cur) { background-color: var(--l-cur); color: var(--l-cur-ink); }
+
+/* teksti zbehet nën ishullin dhe nën shiritin e poshtëm, që shkronjat të mos përzihen me butonat */
+html[data-fsl] .fsl-veil { position: fixed; z-index: 5; left: var(--fsl-x, 8px); width: var(--fsl-w, calc(100% - 16px)); height: 84px; pointer-events: none; opacity: 0; transition: opacity .22s; }
+.fsl-veil-t { top: 0; height: calc(max(var(--safe-t, 0px), env(safe-area-inset-top, 0px)) + 78px) !important; background: linear-gradient(180deg, var(--l-paper) 52%, transparent); }
+.fsl-veil-b { bottom: 0; height: calc(max(var(--safe-b, 0px), env(safe-area-inset-bottom, 0px)) + 104px) !important; background: linear-gradient(0deg, var(--l-paper) 58%, transparent); }
+html[data-fsl-in] .fsl-veil { opacity: 1; }
+
+html[data-fsl] .fsl-chip { position: fixed; z-index: 33; left: 50%; bottom: calc(max(var(--safe-b, 0px), env(safe-area-inset-bottom, 0px)) + 146px); display: flex; align-items: center; max-width: calc(100vw - 32px); height: 50px; box-sizing: border-box; border-radius: 25px; background: linear-gradient(180deg, #f9e2a4, #dcae57); color: #2c1a08; box-shadow: 0 1px 0 rgba(255, 255, 255, .7) inset, 0 -2px 3px rgba(120, 70, 10, .36) inset, 0 12px 24px -8px rgba(60, 30, 6, .6); transform: translateX(-50%); animation: fslUp .24s cubic-bezier(.2, .9, .3, 1.1); }
+.fsl-chip.out { opacity: 0; transition: opacity .2s; }
+@keyframes fslUp { from { opacity: 0; transform: translate(-50%, 20px); } }
+.fsl-chip button { display: inline-flex; align-items: center; gap: 9px; min-width: 0; height: 50px; margin: 0; padding: 0 6px 0 18px; border: 0; background: none; color: inherit; font: 600 17px/1.2 "EB Garamond", Georgia, serif; }
+.fsl-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .fsl-chip svg { flex: none; width: 20px; height: 20px; }
+.fsl-chip .fc-x { width: 46px; flex: none; padding: 0; justify-content: center; } .fsl-chip button:focus-visible { outline-color: #5b1413; }
+
+/* përmbajtja: fletë nga poshtë në telefon, kolonë anësore në ekran të gjerë */
+html[data-fsl] .fsl-sheet { position: fixed; inset: 0; z-index: 60; display: flex; align-items: flex-end; justify-content: center; background: rgba(26, 10, 6, .46); animation: fslFade .18s ease-out; }
+.fsl-sheet.out { opacity: 0; transition: opacity .18s; } .fsl-sheet.out .fs-card { transform: translateY(40px); }
+@keyframes fslFade { from { opacity: 0; } }
+.fs-card { display: flex; flex-direction: column; width: min(560px, 100%); max-height: 82dvh; border-radius: 26px 26px 0 0; background: var(--l-paper); color: var(--l-ink); box-shadow: var(--e4); transition: transform .22s cubic-bezier(.2, .8, .25, 1); animation: fslRise .26s cubic-bezier(.2, .85, .25, 1); }
+@keyframes fslRise { from { transform: translateY(60px); } }
+.fs-card > header { position: relative; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 20px 8px 8px 22px; touch-action: none; }
+.fs-grip { position: absolute; top: 8px; left: 50%; width: 40px; height: 4px; margin-left: -20px; border-radius: 4px; background: var(--l-line); }
+:is(.fs-card, .fsl-side) h2 { margin: 0; font: 600 21px/1.25 "EB Garamond", Georgia, serif; letter-spacing: 0; text-transform: none; color: var(--l-burg); text-align: start; }
+.fs-x { display: grid; place-items: center; width: 46px; height: 46px; border: 0; border-radius: 23px; background: none; color: var(--l-soft); } .fs-x svg { width: 21px; height: 21px; }
+.fs-list { flex: 1; min-height: 0; margin: 0; padding: 0 12px calc(max(var(--safe-b, 0px), env(safe-area-inset-bottom, 0px)) + 16px); overflow-y: auto; overscroll-behavior: contain; list-style: none; }
+.fs-list li { margin: 0; padding: 0; }
+.fs-list button { display: block; width: 100%; min-height: 46px; margin: 0; padding: 10px 12px; border: 0; border-radius: 12px; background: none; color: inherit; font: 500 18px/1.3 "EB Garamond", Georgia, serif; text-align: start; }
+.fs-list .n0 button { color: var(--l-red); font-style: italic; } .fs-list .n1 button { font-weight: 600; } .fs-list .n2 button { padding-left: 30px; font-size: 17px; min-height: 44px; } .fs-list .n3 button { padding-left: 48px; font-size: 16.5px; min-height: 44px; color: var(--l-soft); }
+.fs-list button[aria-current] { background: linear-gradient(176deg, #92302a, #6c1a18); color: #fff5e0; box-shadow: 0 1px 0 rgba(255, 222, 190, .4) inset, 0 8px 14px -8px rgba(80, 18, 10, .7); }
+@media (hover: hover) { .fs-list button:not([aria-current]):hover { background: var(--l-tint); } .fsl-dock button:hover { background: rgba(255, 246, 228, .16); } }
+
+/* rreshtat e shërbesës te «Pamja e leximit» */
+html .vc-rd .vc-rd-row { flex-wrap: wrap; } html .vc-rd .vc-seg button { min-height: 44px; font-size: 16px; } html .vc-rd .vc-size button { height: 44px; }
+.vc-rd .vc-seg button { box-shadow: none; } .vc-rd .vc-seg button[aria-checked="true"], .vc-rd .fl-sw[aria-checked="true"] { box-shadow: 0 1px 0 rgba(255, 222, 190, .4) inset, 0 6px 12px -6px rgba(80, 18, 10, .7); }
+.vc-rd :is(.vc-seg, .vc-size) { box-shadow: 0 2px 4px rgba(60, 28, 10, .16) inset; }
+.vc-rd .vc-sheet-card { box-shadow: var(--e4); }
+.fl-sw { position: relative; width: 62px; height: 44px; margin: 0; padding: 0; border: 0; background: none !important; box-shadow: none !important; }
+.fl-sw::before { content: ""; position: absolute; inset: 6px 2px; border-radius: 16px; background: color-mix(in srgb, var(--ink) 34%, transparent); box-shadow: 0 2px 4px rgba(0, 0, 0, .24) inset; transition: background .18s; }
+.fl-sw[aria-checked="true"]::before { background: var(--accent); }
+.fl-sw i { position: absolute; top: 9px; left: 5px; width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(180deg, #fff, #eee3cf); box-shadow: 0 1px 0 #fff inset, 0 3px 6px rgba(0, 0, 0, .4); transition: transform .2s cubic-bezier(.2, .9, .3, 1.2); }
+.fl-sw[aria-checked="true"] i { transform: translateX(26px); }
+.fl-sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 20px; }
+
+/* «Vetëm teksti»: ikin shiritat; vegla e leximit rri poshtë, kthimi lart */
+html.fsl-calm[data-fsl-in] :is(.nav, .rr-isl) { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity .2s, visibility 0s .2s; }
+html.fsl-calm[data-fsl-in] .fsl-dock { bottom: calc(max(var(--safe-b, 0px), env(safe-area-inset-bottom, 0px)) + 14px); }
+html.fsl-calm[data-fsl-in] .fsl-veil-b { height: 30px !important; } html.fsl-calm[data-fsl-in] .fsl-veil-t { height: calc(max(var(--safe-t, 0px), env(safe-area-inset-top, 0px)) + 18px) !important; }
+
+/* ---------- 9 · Ekrane ---------- */
+@media (max-width: 359px) { :root { --l-pad: 15px; } .fsl-find .ff-p { display: none; } html:root .fsl.fsl.fsl :is(.sd-el-seg, .pr-seg) button { font-size: 15px; padding-inline: 3px; } html:root .fsl.fsl.fsl:is(.sd-el-paron, :has(.sd-el-paron)) .sd-el-par { column-gap: 16px; } }
+@media (min-width: 700px) {
+  :root { --l-pad: 56px; } :root[data-fsl-m="s"] { --l-pad: 34px; } :root[data-fsl-m="w"] { --l-pad: 92px; }
+  html:root .fsl.fsl.fsl { width: min(100%, 780px); margin: 22px auto 44px; padding-block: 44px 62px; border-radius: 22px; }
+  html:root[data-fsl] :is(.sun-hero, .sun-seg) { width: min(100%, 780px); margin-inline: auto; box-sizing: border-box; }
+  html:root .fsl.fsl.fsl:is(.sd-el-paron, :has(.sd-el-paron)) { --l-pad: 40px; width: min(100%, 940px); } html:root .fsl.fsl.fsl:is(.sd-el-paron, :has(.sd-el-paron)) .sd-el-par { column-gap: 44px; font-size: .95em; }
+  html:root .fsl.fsl.fsl .sd-el-title-par { column-gap: 44px; }
+}
+@media (min-width: 900px) { html[data-fsl] .fsl-dock { bottom: 22px; } html[data-fsl] .fsl-chip { bottom: 92px; } html[data-fsl] .fsl-veil-b { height: 40px !important; } html[data-fsl] .fsl-veil-t { height: 26px !important; } }
+@media (max-height: 480px) and (orientation: landscape) { html[data-fsl] .fsl-veil-t { height: 58px !important; } html[data-fsl] .fsl-dock { width: 360px; height: 50px; } .fsl-dock button { height: 42px; } .fs-card { max-height: 92dvh; } }
+html .fsl-side { display: none; }
+@media (min-width: 1180px) {
+  html[data-fsl] .fsl-side { position: fixed; z-index: 20; left: max(18px, calc(50vw - 690px)); top: 88px; bottom: 28px; display: flex; flex-direction: column; width: 264px; box-sizing: border-box; padding: 18px 0 0; border-radius: 20px; background: var(--l-paper); color: var(--l-ink); box-shadow: var(--e2), 0 0 0 1px color-mix(in srgb, var(--l-line) 70%, transparent); }
+  .fsl-side h2 { padding: 0 24px 8px; font-size: 19px; } .fsl-side .fs-list { padding-bottom: 14px; }
+  .fsl-side .fs-list button { min-height: 36px; padding-block: 6px; font-size: 16.5px; } .fsl-side .fs-list :is(.n2, .n3) button { min-height: 32px; font-size: 15.5px; }
+  .fsl-side-on .fsl.fsl.fsl { left: 0; }
+}
+@media (min-width: 1180px) and (max-width: 1380px) { html.fsl-side-on[data-fsl] .pane:has(.fsl) { padding-left: 312px !important; } html.fsl-side-on[data-fsl] .fsl-dock { left: calc(50% + 98px); } }
+
+@media (prefers-reduced-motion: reduce) { .fsl-ui, .fsl-ui *, .fsl .fsl-here { animation: none !important; transition: none !important; } }
+@media (forced-colors: active) { .fsl-dock, .fsl-find, .fs-card, .fsl-chip, .fsl.fsl.fsl { border: 1px solid CanvasText; } }
+@media print { .fsl-ui { display: none !important; } html:root .fsl.fsl.fsl { box-shadow: none; margin: 0; padding: 0; background: none; color: #222; } html:root .fsl.fsl.fsl .ps-v { display: block; } }

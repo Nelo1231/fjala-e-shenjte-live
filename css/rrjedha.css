@@ -34,7 +34,7 @@ html.rr .rr-isl-t {
   position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 0 41px; overflow: hidden; transition: opacity .2s;
   font: 500 15px/1 Cinzel, "Trajan Pro", "EB Garamond", Georgia, serif; letter-spacing: .6px; color: #f4e4c1; white-space: nowrap;
 }
-html.rr .rr-isl-t > b { grid-area: 1 / 1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-weight: inherit; padding: 2px 0; }
+html.rr .rr-isl-t > b { font-size: calc(1em * var(--isl-k, 1)); letter-spacing: calc(.6px * (var(--isl-k, 1) * 5 - 4)); grid-area: 1 / 1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; font-weight: inherit; padding: 2px 0; }
 html.rr .rr-isl.tabs .rr-isl-t { opacity: 0; }
 html.rr .rr-isl-ruler { position: absolute; left: 0; top: 0; visibility: hidden; white-space: nowrap; font: 500 15px/1 Cinzel, "Trajan Pro", "EB Garamond", Georgia, serif; letter-spacing: .6px; }
 /* Kreu: skedat e furnizimit brenda ishullit, me kapsulë të artë që rrjedh nga njëra te tjetra */

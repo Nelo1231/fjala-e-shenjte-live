@@ -3357,6 +3357,7 @@ function pickPhoto(it) {
       <article class="article klt" lang="sq">${eucMedal(x.slug)}${x.html ? doxHtml(x.html.replace(/\son\w+="[^"]*"/g, "")) : `<h1>${esc(x.t)}</h1>${String(x.text || "").split(/\n{1,}/).filter(Boolean).map((l) => `<p>${esc(l)}</p>`).join("")}`}
         <p class="art-src art-cite">${icon("globe")}<span>Burimi: <a href="${SITE}kendi-i-lutjes/#${x.slug}" target="_blank" rel="noopener">${esc(KOASH_CITE)} · Këndi i Lutjes</a></span></p></article>`;
     mainPane.classList.add("art-open"); enter(mainPane); setMode("read"); mainPane.scrollTop = 0;
+    klCover($(".klt", mainPane));
     svcTidy($(".klt", mainPane), {});
     if (/^(?:mbremesorja|mengjesorja|liturgjia-joan|liturgjia-vasili|liturgjia-parashenjteruara|oret|tipika|mesnata|pasdarka)/.test(x.slug)) auStaticMarkDom($(".klt",mainPane));
     svcElMount($(".klt", mainPane), "kl-" + x.slug);
@@ -17115,7 +17116,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         const it = sec && sec.items.find((x) => { const m = /Mëngjesor i (\S+)/.exec(x.title); return m && UM_ORD[m[1]] === um; });
         ins.push([(b) => b.t === "rubric" && /Prifti lexon Ungjillin e Mëngjesores/.test(b.x),
           it ? box(`${it.title}${it.ref ? " · " + it.ref : ""}`, "Ungjilli Mëngjesor " + umR, it.v.map((x) => ({ t: "p", x })))
-             : `<p class="okto-miss">Ungjilli Mëngjesor ${esc(umR)}: teksti nuk është ende në aplikacion.</p>`, "after"]);
+             : "", "after"]);
       }
       // Madhështimet: kënga IX e zbritësoreve sipas Tipikosë
       const mgCl = tipSeg(tx, /MADHË(?:R|SHT)IMET/, /“\s*I shenjtë është Zoti/), mg9 = /Zbritësor(?:ja|et) IX\s*:?\s*(“[^”]+”)?/.exec(mgCl);
@@ -22667,6 +22668,21 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       .replace(/([“"«])\s*Tani\s*(?:\.\.\.|…)\s*([”"»])/g, (m, a, b) => a + "Tani e përherë e në jetë të jetëve. Amin." + b)
       .replace(/\bTani\s*(?:\.\.\.|…)/g, "Tani e përherë e në jetë të jetëve. Amin.");
   }
+  // Burimi i Paraklisit nis me tekst të lirë dhe me lidhje faqeje para titullit: bëhen kopertinë dhe përmbajtje, me të njëjtin tekst
+  function klCover(klt) {
+    const h1 = klt && klt.querySelector(":scope > h1"); if (!h1) return;
+    const cov = document.createElement("p"), toc = document.createElement("nav");
+    for (let n = klt.firstChild, nx; n && n !== h1; n = nx) {
+      nx = n.nextSibling;
+      if (n.nodeType === 3 && n.nodeValue.trim()) n.nodeValue.split(/(?<=\p{Ll})(?=\p{Lu})/u).forEach((t) => { const s = document.createElement("span"); s.textContent = t; cov.append(s); }), n.remove();
+      else if (n.nodeName === "A" && /^#[\w-]+$/.test(n.getAttribute("href") || "")) toc.append(n);
+    }
+    if (!cov.firstChild) return;
+    cov.className = "kl-cov"; toc.className = "kl-toc"; toc.setAttribute("aria-label", "Përmbajtja");
+    h1.before(cov, toc);
+    // lidhja çon te pjesa brenda faqes; adresa e aplikacionit nuk preket
+    toc.addEventListener("click", (e) => { const a = e.target.closest("a"); if (!a) return; e.preventDefault(); const t = klt.querySelector(a.getAttribute("href")); if (t) t.scrollIntoView({ block: "start" }); });
+  }
   function doxHtml(h) {   // vetëm teksti, jo atributet e HTML-së
     return String(h || "").replace(/>([^<]+)</g, (m, t) => ">" + doxFull(t) + "<");
   }
@@ -22951,7 +22967,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     });
   }
   // Shërbesat lexohen të pastra: shënimet (rubrikat) të fshehura pas butonit «Shfaq shënimet», vargjet e psalmeve një nga një
-  const SVC_CLEAN = new Set(["sherbesa", "pasdarka", "akathisti", "kungimi"]);
+  const SVC_CLEAN = new Set(["sherbesa", "pasdarka", "akathisti", "kungata"]);
   function blocksHtml(key, blocks, opts) {
     let lastRef = "", inPsalm = false;
     const clean = SVC_CLEAN.has(key);
@@ -23498,7 +23514,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       const heads = vb.map((b, i) => [b, i]).filter(([b]) => b.t === "h" && !/^Urata\b/.test(b.x));
       const today = key === "tipikoja" && (tipikonToday(book) || []).join() === `${si},${ii}`;
       mainPane.innerHTML = `
-        <header class="page-head"><a class="back-btn" href="#/${key}" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${esc(sec.title)}</h2>
+        <header class="page-head"><a class="back-btn" href="#/${key}" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${esc(SVC_CLEAN.has(key) ? it.title : sec.title)}</h2>
           <div class="reader-tools">
             <button class="icon-btn" data-size="-1" aria-label="Shkronja më të vogla" style="font-size:14px">A−</button>
             <button class="icon-btn" data-size="1" aria-label="Shkronja më të mëdha" style="font-size:19px">A+</button>
@@ -23506,7 +23522,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
         <article class="reader${key === "tipikoja" ? " tp-reader" : ""}">${key === "tipikoja" ? tpHero(si, it, heads, today) : `<h2 class="reading-title">${esc(it.title)}${today ? '<span class="today-badge">SOT</span>' : ""}</h2>`}
           ${it.ref ? `<p class="super ref-exact">${esc(it.ref)}</p>` : ""}
           ${key === "tipikoja" ? (() => { const fd = new Date(2026, si, parseInt(it.title, 10) || 1), f = Fast.info(fd); return fastCardHtml(f, { liturgy: litDay(f, it), date: fd }) + `<div class="tp-acts"><a class="btn sx-link" href="#/sinaksari/${si + 1}/${parseInt(it.title, 10) || 1}">${icon("calendar")}<span>Sinaksari i ditës</span></a></div>`; })() : ""}
-          ${heads.length > 5 && key !== "tipikoja" ? `<details class="toc-wrap"><summary>Përmbajtja (${heads.length})</summary><nav class="toc">${heads.map(([b, i]) => `<button data-jump="${i}">${esc(b.x.slice(0, 28))}</button>`).join("")}</nav></details>` : ""}
+          ${heads.length > 5 && key !== "tipikoja" && !SVC_CLEAN.has(key) ? `<details class="toc-wrap"><summary>Përmbajtja (${heads.length})</summary><nav class="toc">${heads.map(([b, i]) => `<button data-jump="${i}">${esc(b.x.slice(0, 28))}</button>`).join("")}</nav></details>` : ""}
           ${it.priest ? `<div class="seg priest-seg" role="radiogroup" aria-label="Kush e drejton">
               <button data-priest="1" aria-checked="${priestMode}">${icon("cross")}<span>Me prift</span></button>
               <button data-priest="0" aria-checked="${!priestMode}">${icon("book")}<span>Pa prift (lexuesi)</span></button></div>` : ""}
@@ -23520,7 +23536,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       if (key === "profecite") svcElMount($(".reader", mainPane), "kl-profecite");
       if (SVC_CLEAN.has(key)) {
         svcTidy($(".verses", mainPane), {});
-        svcElMount($(".verses", mainPane), { sherbesa: ["kl-mbremesorja", "kl-mengjesorja", "kl-sherbesa"], pasdarka: ["kl-pasdarka-vogel", "kl-pasdarka-madhe", "kl-libri"], akathisti: ["kl-akathisti", "kl-libri"], kungimi: ["kl-kungimi", "kl-libri"] }[key]);
+        svcElMount($(".verses", mainPane), { sherbesa: ["kl-mbremesorja", "kl-mengjesorja", "kl-sherbesa"], pasdarka: ["kl-pasdarka-vogel", "kl-pasdarka-madhe", "kl-libri"], akathisti: ["kl-akathisti", "kl-libri"], kungata: ["kl-kungimi", "kl-libri"] }[key]);
       }
       $$("[data-size]", mainPane).forEach((b) => b.addEventListener("click", () => {
         readSize = Math.max(15, Math.min(34, readSize + +b.dataset.size * 2));

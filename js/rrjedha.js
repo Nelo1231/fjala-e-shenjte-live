@@ -641,13 +641,16 @@
       }
       const Q = shown(P) ? P : visPane();
       const head = Q ? Q.querySelector(".page-head") : null, hx = head && head.querySelector("h1, h2");
-      const t = hx ? hx.textContent.replace(/\s+/g, " ").trim() : head ? "" : tabName();
+      const own = (n) => { const c = n.cloneNode(true); c.querySelectorAll("small, svg, button").forEach((x) => x.remove()); return c.textContent.replace(/\s+/g, " ").trim(); };
+      const t = hx ? own(hx) : head ? "" : tabName();
       if (!t) { show(false); mode(""); return; }
       const back = head ? !!head.querySelector(".back-btn") : !atRoot(), g = geom(t, head, back), was = st.on;
       mode("title"); st.title = t;
       show(true);
       const at = was ? morph(g.W, g.C) : (morph(g.W, g.C, true), st.ma ? when(st.ma, (h) => h[0][0] >= .72) : 0);
       text(t, at);
+      // titulli i gjatë zvogëlohet pak para se të pritet
+      tx.style.setProperty("--isl-k", String(r4(clamp((g.W - 2 * SLOT - 12) / Math.max(1, measure(t)), .8, 1))));
       backTo(back); dimSync();
       if (!again) { st.r1 = setTimeout(recheck, 320); st.r2 = setTimeout(recheck, 900); st.r3 = setTimeout(recheck, 1800); }
     }

@@ -562,11 +562,14 @@
   function rdSheet() {
     const h = H();
     const seg = (k, opts) => `<div class="vc-seg" role="radiogroup">${opts.map(([v, l]) => `<button type="button" data-rd="${k}" data-v="${v}" aria-checked="${rdGet()[k] === v}">${l}</button>`).join("")}</div>`;
-    const el = sheet(`<p class="vc-sh-k">${ic("type")}<span>Pamja e leximit</span></p>
+    const X = W.FSLexo && W.FSLexo.rows();   // te shërbesat: gjuha, rendi, anët, ekrani i ndezur
+    const el = sheet(`<p class="vc-sh-k">${ic("type")}<span>Pamja e leximit</span></p>${X ? X.top : ""}
       <div class="vc-rd-row"><span>Madhësia</span><div class="vc-size"><button type="button" data-sz="-1" aria-label="Më të vogla">A−</button><b id="vcSz">${h.readSize(0)}</b><button type="button" data-sz="1" aria-label="Më të mëdha">A+</button></div></div>
       <div class="vc-rd-row"><span>Rreshtat</span>${seg("lh", [["s", "Ngjeshur"], ["n", "Normal"], ["w", "Të gjerë"]])}</div>
       <div class="vc-rd-row"><span>Shkronjat</span>${seg("font", [["c", `<em class="ff-c">Klasike</em>`], ["s", `<em class="ff-s">Të thjeshta</em>`]])}</div>
-      <div class="vc-rd-row"><span>Letra</span><div class="vc-paper">${[["a", "Si aplikacioni"], ["s", "Sepia"], ["n", "Natë"]].map(([v, l]) => `<button type="button" data-rd="paper" data-v="${v}" class="pp-${v}" aria-checked="${rdGet().paper === v}"><i></i><span>${l}</span></button>`).join("")}</div></div>`, (e, close, el) => {
+      <div class="vc-rd-row"><span>Letra</span><div class="vc-paper">${[["a", "Si aplikacioni"], ["s", "Sepia"], ["n", "Natë"]].map(([v, l]) => `<button type="button" data-rd="paper" data-v="${v}" class="pp-${v}" aria-checked="${rdGet().paper === v}"><i></i><span>${l}</span></button>`).join("")}</div></div>${X ? X.end : ""}`, (e, close, el) => {
+      const x = X && e.target.closest("[data-fl]");
+      if (x) { X.click(x, el); return; }
       const z = e.target.closest("[data-sz]");
       if (z) { const v = h.readSize(+z.dataset.sz); $("#vcSz", el).textContent = v; haptic(6); return; }
       const b = e.target.closest("[data-rd]"); if (!b) return;
@@ -646,7 +649,7 @@
     };
   }
 
-  W.FSVecori = Object.freeze({ has, view, after, lexoHtml, planSub, reminders, resume });
+  W.FSVecori = Object.freeze({ look: rdSheet, has, view, after, lexoHtml, planSub, reminders, resume });
   // app.js (që krijon urën) ngarkohet pas këtij skedari: nis sapo ura të jetë gati
   let tries = 0;
   const boot = () => { if (W.FSVecoriHost) init(); else if (tries++ < 400) setTimeout(boot, 25); };
