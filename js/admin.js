@@ -375,6 +375,75 @@
       return host + path;
     } catch (_) { return String(u).split(/[?#]/)[0]; }
   }
+
+  // Krediti i kopertinës: vetëm dëshmia për fotografinë konkrete, pa marrë të dhënat e një fotoje tjetër të albumit.
+  const safePhotoHref = (value) => {
+    if (typeof value !== "string" || !/^https:\/\//i.test(value.trim())) return "";
+    try { const u = new URL(value); return u.protocol === "https:" && !u.username && !u.password && !u.port ? u.href : ""; } catch (_) { return ""; }
+  };
+  function creditPhotoKey(value) {
+    if (!value) return "";
+    try {
+      const u = new URL(value, location.href), host = u.hostname.toLowerCase();
+      if (host === "thumb.wikimedia.org" || host === "upload.wikimedia.org") {
+        let path = decodeURIComponent(u.pathname);
+        if (path.includes("/thumb/")) path = path.replace("/thumb/", "/").replace(/\/[^/]+$/, "");
+        return "wikimedia:" + path;
+      }
+    } catch (_) {}
+    return newsPhotoKey(value);
+  }
+  function photoCredit(a) {
+    if (!a || !a.foto) return null;
+    const k = creditPhotoKey(a.foto);
+    const record = (Array.isArray(a.fotoKredite) ? a.fotoKredite : []).find(c => c && c.file && creditPhotoKey(c.file) === k) || {};
+    const str = v => typeof v === "string" ? v.trim() : "";
+    const credit = str(a.fotoKredi), author = str(record.author);
+    const source = safePhotoHref(record.source) || safePhotoHref(a.fotoBurimi);
+    const licenseUrl = safePhotoHref(record.licenseUrl) || safePhotoHref(a.fotoLicenca);
+    let license = str(record.license);
+    if (!license && licenseUrl) {
+      const u = new URL(licenseUrl);
+      if (u.hostname === "creativecommons.org") {
+        const m = u.pathname.match(/^\/licenses\/(by(?:-nc)?(?:-nd|-sa)?)\/(\d+(?:\.\d+)?)(?:\/([a-z]{2}))?(?:\/|$)/i);
+        if (m) license = "CC " + m[1].toUpperCase() + " " + m[2] + (m[3] ? " " + m[3].toUpperCase() : "");
+        else if (/^\/publicdomain\/zero\/1\.0\//.test(u.pathname)) license = "CC0 1.0";
+        else if (/^\/publicdomain\/mark\/1\.0\//.test(u.pathname)) license = "PDM 1.0";
+      }
+    }
+    if (!credit && !author && !source && !license && !licenseUrl) return null;
+    return { title: str(record.title), credit, author, source, license, licenseUrl, file: safePhotoHref(a.foto) || safePhotoHref(record.file) };
+  }
+  const creditIcon = '<span aria-hidden="true">i</span>';
+  function photoCreditButton(c, feed) {
+    return c ? `<button type="button" class="news-photo-info" aria-label="Informacioni i fotografisë" aria-haspopup="dialog" ${feed ? 'data-nr="photo-info"' : 'data-adm-photo-credit="' + esc(JSON.stringify(c)) + '"'}>${creditIcon}</button>` : "";
+  }
+  function showPhotoCredit(c, trigger) {
+    if (!c) return;
+    const link = (u, label) => { const href = safePhotoHref(u); return href ? `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>` : ""; };
+    const row = (label, html) => `<div class="news-photo-row"><dt>${esc(label)}</dt><dd>${html}</dd></div>`;
+    const sourceHref = safePhotoHref(c.source);
+    const body = `<dl class="news-photo-rows">${c.title ? row("Fotografia", esc(c.title)) : ""}${c.author ? row("Autori", esc(c.author)) : ""}
+      ${c.credit ? row("Krediti", esc(c.credit)) : ""}
+      ${row("Burimi", link(sourceHref, sourceHref ? new URL(sourceHref).hostname : "") || "Nuk është shënuar")}
+      ${row("Licenca", link(c.licenseUrl, c.license || "Shiko kushtet") || (c.license ? esc(c.license) : "Nuk është shënuar"))}
+      ${link(c.file, "Hap fotografinë") ? row("Skedari", link(c.file, "Hap fotografinë")) : ""}</dl>`;
+    const d = document.createElement("dialog");
+    if (typeof d.showModal !== "function") {
+      const o = overlay(`<div class="news-photo-fallback"><h2>Informacioni i fotografisë</h2>${body}</div>`, "news-photo-legacy");
+      o.el.setAttribute("aria-label", "Informacioni i fotografisë"); o.el.querySelector(".adm-ov-x")?.focus(); return;
+    }
+    d.className = "news-photo-dialog"; d.setAttribute("aria-label", "Informacioni i fotografisë");
+    d.innerHTML = `<header><h2>Informacioni i fotografisë</h2><button type="button" class="news-photo-close" aria-label="Mbyll">×</button></header>${body}`;
+    document.body.appendChild(d);
+    const close = () => { if (d.open) d.close(); };
+    const restore = () => { removeEventListener("hashchange", close); d.remove(); if (trigger && trigger.isConnected) trigger.focus({ preventScroll: true }); };
+    d.addEventListener("close", restore, { once: true });
+    d.querySelector(".news-photo-close").addEventListener("click", close);
+    d.addEventListener("click", e => { if (e.target === d) close(); });
+    addEventListener("hashchange", close, { once: true });
+    try { d.showModal(); d.querySelector(".news-photo-close").focus({ preventScroll: true }); } catch (_) { restore(); }
+  }
   function albumHtml(a) {
     // Kopertina shfaqet vetëm sipër; albumi përmban vetëm fotografitë e tjera.
     const seen = new Set(a.foto ? [newsPhotoKey(a.foto)] : []);
@@ -438,7 +507,8 @@
   }
   function artHtml(a, extra) {
     const img = a.foto ? imgUrl(a.foto) : "", b = artBody(a.teksti, a.id === "red-20261215-simpoziumi-elefteri-vlore", a.id === "red-20261225-fjala-kur-perjetesia-hyri-ne-kohe"), srcT = b.src || String(a.burimi || "").trim(), url = /^https?:\/\//i.test(a.urlBurimi || "") ? a.urlBurimi : "";
-    return `<article class="article adm-art">${img ? `<div class="art-hero" style="background-image:url('${esc(img)}')"></div>` : ""}
+    const credit = img ? photoCredit(a) : null;
+    return `<article class="article adm-art">${img ? `<div class="art-hero${credit ? " news-photo-hero" : ""}" style="background-image:url('${esc(img)}')">${photoCreditButton(credit, false)}</div>` : ""}
       <p class="news-date">${esc(fmtDate(a.nga || a.data || a.at))}</p><h1 class="art-title">${esc(a.titulli || "")}</h1>
       ${newsVideoHtml(a)}
       <div class="art-body" lang="sq">${b.html}</div>
@@ -469,6 +539,7 @@
     return L;
   }
   const wireZoom = (root) => {
+    root.querySelectorAll("[data-adm-photo-credit]").forEach(b => { b.onclick = e => { e.preventDefault(); e.stopPropagation(); let c; try { c = JSON.parse(b.dataset.admPhotoCredit); } catch (_) { return; } showPhotoCredit(c, b); }; });
     root.querySelectorAll(".art-fig img").forEach((im) => { im.style.cursor = "zoom-in"; im.onclick = (e) => { e.preventDefault(); lightbox(im.src); }; });
     root.querySelectorAll("[data-adm-album]").forEach(b => { b.onclick = e => {
       e.preventDefault(); e.stopPropagation(); haptic(8);
@@ -1523,7 +1594,7 @@
     (pub.ikona?.add || []).filter(a => a && due(a._nga)).forEach(a => add({title:a.shenjtori || a.title || "Ikonë",author:a.author,source:safe(a.source),license:a.license || "",licenseUrl:safe(a.licenseUrl)}));
     return out;
   }
-  window.FSAdmin = Object.freeze({ credits, apply, after, has, view, sync, publish, icons, iconOrder, saintIcon, saintIconRecord, synaxSaintId, img: imgUrl, news: feedNews, newsVideoParts, attachNewsVideo,
+  window.FSAdmin = Object.freeze({ credits, photoCredit, photoCreditButton, showPhotoCredit, apply, after, has, view, sync, publish, icons, iconOrder, saintIcon, saintIconRecord, synaxSaintId, img: imgUrl, news: feedNews, newsVideoParts, attachNewsVideo,
     // kartat që autori i ka fshehur (p.sh. «#/lajmi/<id>»): Gazeta i lë jashtë njësoj
     hidden: (r) => !!(((String(r || "").startsWith("#/lajmi/") ? pub : cur()).karta || {})[r] || {}).hid, get pending() { return ops.length; } });
 })();
