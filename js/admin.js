@@ -506,14 +506,14 @@
     });
   }
   function artHtml(a, extra) {
-    const img = a.foto ? imgUrl(a.foto) : "", b = artBody(a.teksti, a.id === "red-20261215-simpoziumi-elefteri-vlore", a.id === "red-20261225-fjala-kur-perjetesia-hyri-ne-kohe"), srcT = b.src || String(a.burimi || "").trim(), url = /^https?:\/\//i.test(a.urlBurimi || "") ? a.urlBurimi : "";
+    const img = a.foto ? imgUrl(a.foto) : "", b = artBody(a.teksti, a.id === "red-20261215-simpoziumi-elefteri-vlore", a.id === "red-20261225-fjala-kur-perjetesia-hyri-ne-kohe"), srcT = b.src || String(a.burimi || "").trim();
     const credit = img ? photoCredit(a) : null;
     return `<article class="article adm-art">${img ? `<div class="art-hero${credit ? " news-photo-hero" : ""}" style="background-image:url('${esc(img)}')">${photoCreditButton(credit, false)}</div>` : ""}
       <p class="news-date">${esc(fmtDate(a.nga || a.data || a.at))}</p><h1 class="art-title">${esc(a.titulli || "")}</h1>
       ${newsVideoHtml(a)}
       <div class="art-body" lang="sq">${b.html}</div>
       ${albumHtml(a)}
-      ${srcT ? `<p class="art-src art-cite">${icon("globe")}<span>Burimi: ${url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(srcT)}</a>` : esc(srcT)}</span></p>` : ""}${extra || ""}</article>`;
+      ${srcT ? `<p class="art-src art-cite">${icon("globe")}<span>Burimi: ${esc(srcT)}</span></p>` : ""}${extra || ""}</article>`;
   }
   // dritare mbi gjithçka: mbyllet me prekje, me «×», Escape ose butonin «mbrapa» të telefonit
   function overlay(html, cls) {
@@ -1580,7 +1580,7 @@
   setTimeout(() => { if (ls(K_WANT) && ops.length && navigator.onLine) publish(true); }, 4000);
 
   // lajmet tona për rrjedhën e Kreut (Lajmet): vetëm ato të dukshme, me foto të gatshme
-  const feedNews = () => { try { return news().map((a) => Object.assign({}, a, { foto: a.foto ? imgUrl(a.foto) : "", url: publicArticleUrl(a.id) })); } catch (e) { return []; } };
+  const feedNews = () => { try { return news().map((a) => Object.assign({}, a, { fotoOriginal: a.foto || "", foto: a.foto ? imgUrl(a.foto) : "", url: publicArticleUrl(a.id) })); } catch (e) { return []; } };
   // Kreditet e detyrueshme, të ndara nga leximi dhe pamja e ikonave.
   function credits() {
     const out = [], seen = new Set(), safe = u => /^https:\/\//i.test(u || "") ? u : "";
