@@ -9502,7 +9502,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   const KrNews = (() => {
     const wrap = $("#feedWrap"), tFeed = $("#feed");
     // Kujtesë e matur vetëm gjatë rrëshqitjes: jo pas hapjes së muzikës/radios.
-    const AUDIO_HINT_KEY="fs.kr.audioOpened.v1", AUDIO_HINT_INTERVAL=55000, AUDIO_HINT_GESTURE=1800;
+    const AUDIO_HINT_KEY="fs.kr.audioOpened.v1", AUDIO_HINT_INTERVAL=35000, AUDIO_HINT_GESTURE=1800;
     let audioOpened=false,audioTip=null,audioTipTimer=0,audioFadeTimer=0,audioLastShown=-Infinity,audioDistance=0,audioGestureAt=-Infinity,audioGestureFeed=null;
     const audioScrollTop=new WeakMap();
     try { audioOpened=sessionStorage.getItem(AUDIO_HINT_KEY)==="1"; } catch (_) {}
