@@ -18476,6 +18476,12 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   const DATED_PDF = /^pdf\/\d{4}\/sherbesat\/[A-Za-z0-9_-]+\.pdf$/;
   const DATED_DIGRAPHS = new Set(["DH", "GJ", "LL", "NJ", "RR", "SH", "TH", "XH", "ZH"]);
 
+  function datedServiceValid(doc) {
+    return !!doc && typeof doc.titulli === "string" && typeof doc.kremtja === "string" && typeof doc.data === "string" &&
+      Array.isArray(doc.blocks) && doc.blocks.length > 0 && doc.blocks.length <= 5000 &&
+      doc.blocks.every((b) => b && DATED_SERVICE_KINDS.has(b.kind) && typeof b.text === "string");
+  }
+
   // Prova e përkthimit alternativ: per-bllok, vetëm për autorin; asnjë ndryshim i tekstit bazë.
   const SD_ALT_DISCLAIMER = "Përkthim jo i Kishës Orthodhokse";
   const sdAltOriginal = new WeakMap();
@@ -18520,7 +18526,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   const sdAltShort = (a,b) => !!a && !!b && a.p===b.p && a.id===b.id && b.at>=a.at && b.at-a.at<=280 && sdAltDistance(a,b)<=10;
   const sdAltSelected = () => { const sel=window.getSelection?.(); return !!(sel && !sel.isCollapsed && sel.toString()); };
   function sdAltMount() {
-    let start=null,last=null, suppressMouse=0;
+    let start=null,last=null, suppressMouse=0, mouseStart=null, mouseHeld=false;
     const hymn = (e) => {
       const target=e.target;
       if (!target?.closest || target.closest("a,button,input,textarea,select,summary,[contenteditable],.sd-role,.sd-note")) return null;
@@ -18540,16 +18546,30 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       if (sdAltTapOK(last,point)) {last=null;suppressMouse=performance.now()+550;sdAltToggle(p);}
       else last=point;
     },{passive:true});
-    // Desktop: tastiera/klikimi i shenjës punon edhe kur përzgjedhja me dy klikime ka përparësi.
+    // Desktop: vetëm dy klikime të qëllimshme në të njëjtin himn, pa përzgjedhje paraprake ose zvarritje.
+    document.addEventListener("mousedown", e => {
+      if(e.button!==0 || performance.now()<suppressMouse) {mouseStart=null;mouseHeld=false;return;}
+      const p=hymn(e), point=sample(e,p);
+      if(e.detail===1){mouseStart=p && !sdAltSelected()?point:null;mouseHeld=!!mouseStart;return;}
+      if(e.detail===2 && !sdAltSelected() && mouseStart && p===mouseStart.p && sdAltDistance(mouseStart,point)<=10){
+        // Mos lejo që klikimi i dytë të zgjedhë automatikisht fjalën; çiftet e tjera s'preken.
+        e.preventDefault();
+      } else {mouseStart=null;mouseHeld=false;}
+    },true);
+    document.addEventListener("mousemove", e => {
+      if(mouseHeld && mouseStart && sdAltDistance(mouseStart,{x:e.clientX,y:e.clientY})>10) {mouseStart=null;mouseHeld=false;}
+    },{passive:true});
+    document.addEventListener("mouseup", () => {mouseHeld=false;},{passive:true});
     document.addEventListener("dblclick", e => {
-      if(performance.now()<suppressMouse || sdAltSelected())return;
-      const p=hymn(e); if(p && sdAltToggle(p))e.preventDefault();
+      const p=hymn(e), first=mouseStart;mouseStart=null;mouseHeld=false;
+      if(performance.now()<suppressMouse || sdAltSelected() || !first || p!==first.p)return;
+      if(p && sdAltToggle(p))e.preventDefault();
     });
     document.addEventListener("click", e => {
       const b=e.target?.closest?.(".sd-alt-btn"); if(!b)return;
       const p=b.closest(".sd-alt-slot")?.nextElementSibling; if(sdAltToggle(p)){e.preventDefault();e.stopPropagation();}
     });
-    addEventListener("hashchange",()=>{start=null;last=null;});
+    addEventListener("hashchange",()=>{start=null;last=null;mouseStart=null;mouseHeld=false;});
   }
   function datedPsalm50Verses(blocks, staticMeta) {
     const split=(s)=>{
