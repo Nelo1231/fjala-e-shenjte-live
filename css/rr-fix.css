@@ -267,6 +267,12 @@ html:root body > .fbk.max.rot { inset: auto; top: 0; left: 100vw; width: 100vh; 
 html:root .fbk-view.low { align-items: flex-start; overflow: hidden auto; overscroll-behavior: contain; touch-action: pan-y; }
 html:root body > .fbk.max.rot .fbk-stage, html:root body > .fbk.max.rot .fbk-view.low { touch-action: pan-x; }
 html:root.fbk-on body { overflow: hidden; }
+/* zmadhimi me dy gishta te shfletuesi */
+html:root .fbk.zoomed .fbk-stage, html:root .fbk.zoomed .fbk-stage .fbk-view { touch-action: none; cursor: grab; }
+html:root .fbk.zoomed .fbk-view { will-change: transform; overflow: visible; }
+html:root .fbk.zoomed .fbk-view.low { overflow: hidden auto; }
+html:root .fbk-stage > .fbk-z { position: absolute; z-index: 5; right: 10px; top: 10px; min-height: 44px; padding: 0 16px; border: 1px solid rgba(226, 189, 98, .5); border-radius: 22px; background: rgba(27, 20, 12, .82); color: #f8ead0; font: 600 15px/1 var(--font-ui, system-ui); cursor: pointer; }
+html:root .fbk-stage > .fbk-z[hidden] { display: none; }
 
 /* rrjedha që hap e mbyll faqet: gjithmonë me ngjyrën e ishullit (e zezë kur ishulli është te kamera) */
 html.rr { --rr-flow: #1b1210; }

@@ -14405,6 +14405,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         <input type="range" class="fbk-rng" min="1" max="1" value="1" aria-label="Faqja"><span class="fbk-n"></span>
         <button type="button" class="fbk-b fbk-next" aria-label="Faqja tjetër">›</button><button type="button" class="fbk-b fbk-rot" aria-label="Rrotullo faqen"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="9" height="13" rx="1.6"/><path d="M15 21h4.4a1.6 1.6 0 0 0 1.6-1.6V13M12 4h3a4 4 0 0 1 4 4v1.5M16.6 7.4 19 9.8l2.4-2.4"/></svg></button><button type="button" class="fbk-b fbk-fs" aria-label="Ekran i plotë">⤢</button></div></div>`;
     const box = $(".fbk", host), stage = $(".fbk-stage", host), rng = $(".fbk-rng", host), num = $(".fbk-n", host);
+    const zPill = document.createElement("button"); zPill.type = "button"; zPill.className = "fbk-z"; zPill.hidden = true; zPill.setAttribute("aria-label", "Ktheje faqen në madhësinë e plotë"); stage.append(zPill);
     let doc;
     try {
       const lib = await loadPdfJs();
@@ -14441,7 +14442,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const show = async (n, dir) => {
       n = norm(n);
       if (busy || (n === cur && $(".fbk-view", stage))) return;
-      busy = true;
+      busy = true; zoomOff();
       const old = $(".fbk-view", stage), nv = await build(n);
       $(".fbk-load", stage)?.remove();
       if (!old || !dir) { if (old) old.remove(); stage.appendChild(nv); if (!old) bookIn(stage, "book"); }
@@ -14491,22 +14492,95 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     };
     fsB.onclick = () => (open ? shut(false) : enlarge());
     rotB.onclick = () => { haptic(6); box.classList.toggle("rot"); };
+    // zmadhimi: dy gishta (ose dy prekje në mes, Ctrl+rrota, + − 0). Faqja e zmadhuar lëviz me një gisht dhe, sapo
+    // ndalet, vizatohet sërish në përmasën e re, që germat të dalin të qarta. Prekja e «150%» e kthen faqen të plotë.
+    const Z = { s: 1, x: 0, y: 0 }, ZMAX = 6;
+    let pinch = null, pan = null, gest = false, sharpT = 0, tapAt = 0;
+    const zView = () => $(".fbk-view:not(.turn-out):not(.turn-in)", stage);
+    const zBox = (v) => {   // ku është fleta brenda pamjes, në madhësinë 1
+      const cs = $$("canvas", v); if (!cs.length) return null;
+      let l = 1e9, t = 1e9, r = 0, b = 0;
+      for (const c of cs) { let x = 0, y = 0; for (let e = c; e && e !== v; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } l = Math.min(l, x); t = Math.min(t, y); r = Math.max(r, x + c.offsetWidth); b = Math.max(b, y + c.offsetHeight); }
+      return { l, r, t: v.classList.contains("low") ? 0 : t, b: v.classList.contains("low") ? v.clientHeight : b };
+    };
+    const zApply = () => {
+      const v = zView(), B = v && zBox(v); if (!B) return;
+      const W = stage.clientWidth, H = stage.clientHeight, on = Z.s > 1.02;
+      const lim = (x, a, b, S) => ((b - a) * Z.s <= S ? (S - (a + b) * Z.s) / 2 : Math.min(-a * Z.s, Math.max(S - b * Z.s, x)));
+      const y1 = lim(Z.y, B.t, B.b, H);
+      if (v.classList.contains("low") && on) v.scrollTop -= (Z.y - y1) / Z.s;   // teksti i gjatë (telefoni shtrirë): teprica e lëvizjes rrëshqet faqen
+      Z.x = lim(Z.x, B.l, B.r, W); Z.y = y1;
+      v.style.transformOrigin = on ? "0 0" : ""; v.style.transform = on ? `translate(${Z.x}px, ${Z.y}px) scale(${Z.s})` : "";
+      box.classList.toggle("zoomed", on);
+      zPill.hidden = !on; zPill.textContent = Math.round(Z.s * 100) + "% ✕";
+    };
+    const zAt = (px, py, s) => { s = Math.max(1, Math.min(ZMAX, s)); Z.x = px - (s / Z.s) * (px - Z.x); Z.y = py - (s / Z.s) * (py - Z.y); Z.s = s; zApply(); };
+    // vizatimi i qartë: vetëm faqet në pamje, me tavan te pikselët që telefoni të mos lodhet
+    const zSharp = () => { clearTimeout(sharpT); sharpT = setTimeout(async () => {
+      const v = zView(), s = Z.s; if (!v || s < 1.15 || !v.isConnected) return;
+      const ps = pagesOf(cur);
+      $$(".fbk-page", v).forEach(async (h, i) => {
+        const c0 = $("canvas", h); if (!c0 || !ps[i] || +(h.dataset.z || 1) >= s * .92) return;
+        const pg = await doc.getPage(ps[i]), v0 = pg.getViewport({ scale: 1 }), cssW = parseFloat(c0.style.width);
+        let k = (cssW / v0.width) * Math.min(2, window.devicePixelRatio || 1) * s; k = Math.min(k, Math.sqrt(14e6 / (v0.width * v0.height)));
+        const vp = pg.getViewport({ scale: k }), c = document.createElement("canvas"); c.width = Math.floor(vp.width); c.height = Math.floor(vp.height); c.style.cssText = c0.style.cssText;
+        await pg.render({ canvasContext: c.getContext("2d"), viewport: vp }).promise.catch(() => { c.width = 0; });
+        if (!c.width || !v.isConnected || Z.s < 1.02) return;
+        if (!h._c0) h._c0 = c0; h.dataset.z = s; $("canvas", h).replaceWith(c);
+      });
+    }, 220); };
+    function zoomOff() {
+      clearTimeout(sharpT); Z.s = 1; Z.x = Z.y = 0; pinch = pan = null;
+      const v = zView(); if (v) { $$(".fbk-page", v).forEach((h) => { if (h._c0) { $("canvas", h).replaceWith(h._c0); h._c0 = null; delete h.dataset.z; } }); v.style.transform = v.style.transformOrigin = ""; }
+      box.classList.remove("zoomed"); zPill.hidden = true;
+    }
+    zPill.onclick = () => { haptic(6); zoomOff(); };
+    const mid = (T) => { const a = at(T[0]), b = at(T[1]); return { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2, d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1 }; };
+    stage.addEventListener("touchstart", (e) => {
+      if (e.touches.length === 2) { const m = mid(e.touches); pinch = { m, s: Z.s, x: Z.x, y: Z.y }; pan = null; gest = true; p0 = null; if (e.cancelable) e.preventDefault(); }
+      else if (e.touches.length === 1) { gest = false; pan = Z.s > 1.02 ? at(e.touches[0]) : null; }
+    }, { passive: false });
+    stage.addEventListener("touchmove", (e) => {
+      if (pinch && e.touches.length >= 2) {
+        if (e.cancelable) e.preventDefault();
+        const m = mid(e.touches), s = Math.max(1, Math.min(ZMAX, pinch.s * m.d / pinch.m.d)), k = s / pinch.s;
+        Z.s = s; Z.x = m.x - k * (pinch.m.x - pinch.x); Z.y = m.y - k * (pinch.m.y - pinch.y); zApply();
+      } else if (pan && e.touches.length === 1) {
+        if (e.cancelable) e.preventDefault();
+        const p = at(e.touches[0]); if (Math.hypot(p[0] - pan[0], p[1] - pan[1]) > 6) gest = true;
+        Z.x += p[0] - pan[0]; Z.y += p[1] - pan[1]; pan = p; zApply();
+      }
+    }, { passive: false });
+    const tEnd = (e) => {
+      if (pinch && e.touches.length < 2) { pinch = null; if (Z.s < 1.08) zoomOff(); else zSharp(); pan = e.touches.length && Z.s > 1.02 ? at(e.touches[0]) : null; }
+      if (!e.touches.length) pan = null;
+    };
+    stage.addEventListener("touchend", tEnd); stage.addEventListener("touchcancel", tEnd);
+    stage.addEventListener("wheel", (e) => { if (!e.ctrlKey && Z.s <= 1.02) return; e.preventDefault(); const p = at(e); if (e.ctrlKey) { zAt(p[0], p[1], Z.s * Math.exp(-e.deltaY * .01)); if (Z.s < 1.03) zoomOff(); else zSharp(); } else { Z.x -= e.deltaX; Z.y -= e.deltaY; zApply(); } }, { passive: false });
+    const zKey = (d) => { const s = d ? Math.max(1, Math.min(ZMAX, Z.s * (d > 0 ? 1.4 : 1 / 1.4))) : 1; if (s < 1.03) zoomOff(); else { zAt(stage.clientWidth / 2, stage.clientHeight / 2, s); zSharp(); } };
     // prekja: rrëshqit majtas/djathtas ose prek anët e faqes (edhe kur faqja është e rrotulluar)
     let p0 = null;
     const at = (e) => { const r = stage.getBoundingClientRect(); return box.classList.contains("rot") ? [e.clientY - r.top, r.right - e.clientX] : [e.clientX - r.left, e.clientY - r.top]; };
-    stage.addEventListener("pointerdown", (e) => { p0 = at(e); });
+    stage.addEventListener("pointerdown", (e) => { p0 = e.isPrimary === false || e.target === zPill ? null : at(e); if (p0 && e.pointerType === "mouse" && Z.s > 1.02) { const mv = (q) => { const p = at(q); Z.x += p[0] - p0m[0]; Z.y += p[1] - p0m[1]; p0m = p; zApply(); }; let p0m = p0; const up = () => { removeEventListener("pointermove", mv); removeEventListener("pointerup", up); }; addEventListener("pointermove", mv); addEventListener("pointerup", up); } });
     stage.addEventListener("pointercancel", () => { p0 = null; });
     stage.addEventListener("pointerup", (e) => {
       if (!p0) return; const p = at(e), dx = p[0] - p0[0], dy = p[1] - p0[1]; p0 = null;
+      if (gest || pinch) return;
+      const fz = p[0] / stage.clientWidth, still = Math.abs(dx) <= 12 && Math.abs(dy) <= 12;
+      if (still && (Z.s > 1.02 || (fz >= 0.34 && fz <= 0.66))) {   // dy prekje: zmadho aty ku preke, ose kthe faqen të plotë
+        if (e.timeStamp - tapAt < 330) { tapAt = 0; haptic(6); if (Z.s > 1.02) zoomOff(); else { zAt(p[0], p[1], 2.4); zSharp(); } } else tapAt = e.timeStamp;
+        return;
+      }
+      if (Z.s > 1.02) return;
       if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) return dx < 0 ? next() : prev();
       if (Math.abs(dx) > 12 || Math.abs(dy) > 12) return;
       const fx = p[0] / stage.clientWidth;
       if (fx > 0.66) next(); else if (fx < 0.34) prev();
     });
-    const onKey = (e) => { if (!host.isConnected) return removeEventListener("keydown", onKey); if (e.key === "ArrowRight") next(); else if (e.key === "ArrowLeft") prev(); else if (e.key === "Escape") shut(false); };
+    const onKey = (e) => { if (!host.isConnected) return removeEventListener("keydown", onKey); if (e.key === "ArrowRight") next(); else if (e.key === "ArrowLeft") prev(); else if (e.key === "Escape") { if (Z.s > 1.02) zoomOff(); else shut(false); } else if (!e.ctrlKey && !e.metaKey && !/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) { if (e.key === "+" || e.key === "=") zKey(1); else if (e.key === "-") zKey(-1); else if (e.key === "0") zKey(0); } };
     addEventListener("keydown", onKey);
     let rt = 0;
-    const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { if (!host.isConnected) return ro.disconnect(); cache = new Map(); cur = norm(cur); $(".fbk-view", stage)?.remove(); show(cur, 0); }, 250); });
+    const ro = new ResizeObserver(() => { clearTimeout(rt); rt = setTimeout(() => { if (!host.isConnected) return ro.disconnect(); cache = new Map(); cur = norm(cur); zoomOff(); $(".fbk-view", stage)?.remove(); show(cur, 0); }, 250); });
     ro.observe(stage);
     await show(cur, 0);
     return true;
