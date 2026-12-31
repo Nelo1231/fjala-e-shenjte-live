@@ -41,8 +41,10 @@
   // Dhurata e Krishtlindjes: 25 dhjetor 2026, ora 00:00–24:00 në Shqipëri.
   // Nuk ndryshon privilegjet e autorit, çmimet bazë, monedhat apo inventarin.
   const CHRISTMAS_FROM = Date.parse("2026-12-25T00:00:00+01:00"), CHRISTMAS_TO = Date.parse("2026-12-26T00:00:00+01:00");
-  const holidayFree = (at = Date.now()) => at >= CHRISTMAS_FROM && at < CHRISTMAS_TO;
-  const holidayHtml = () => holidayFree() ? '<section class="cn-hero glass cn-xmas" role="status"><h2>Krishti lind, lavdërojeni!</h2><p>Drita e Lindjes së Zotit tonë Jisu Krisht ndriçoftë zemrat dhe vatrat tuaja. Sot, për 24 orë, qirinjtë, ikonat dhe gjithçka në dyqan janë falas.</p><b>Gëzuar Krishtlindjet!</b><div class="arg-hb"><a class="btn primary" href="#/lutja">Ndiz një qiri</a><a class="btn" href="#/ikona">Shkarko ikona</a></div></section>' : "";
+  const NEWYEAR_FROM = Date.parse("2027-01-01T00:00:00+01:00"), NEWYEAR_TO = Date.parse("2027-01-03T00:00:00+01:00");
+  const newYearFree = (at = Date.now()) => at >= NEWYEAR_FROM && at < NEWYEAR_TO;
+  const holidayFree = (at = Date.now()) => (at >= CHRISTMAS_FROM && at < CHRISTMAS_TO) || newYearFree(at);
+  const holidayHtml = () => newYearFree() ? '<section class="cn-hero glass cn-xmas" role="status"><h2>Gëzuar Vitin e Ri 2027!</h2><p>Me urimet më të përzemërta për një vit të bekuar, për 1 dhe 2 janar, qirinjtë, ikonat dhe gjithçka në dyqan janë falas.</p><b>Gëzuar dhe për shumë vjet!</b><div class="arg-hb"><a class="btn primary" href="#/lutja">Ndiz një qiri</a><a class="btn" href="#/ikona">Shkarko ikona</a></div></section>' : holidayFree() ? '<section class="cn-hero glass cn-xmas" role="status"><h2>Krishti lind, lavdërojeni!</h2><p>Drita e Lindjes së Zotit tonë Jisu Krisht ndriçoftë zemrat dhe vatrat tuaja. Sot, për 24 orë, qirinjtë, ikonat dhe gjithçka në dyqan janë falas.</p><b>Gëzuar Krishtlindjet!</b><div class="arg-hb"><a class="btn primary" href="#/lutja">Ndiz një qiri</a><a class="btn" href="#/ikona">Shkarko ikona</a></div></section>' : "";
   const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   /* ---------- portofoli ---------- */
