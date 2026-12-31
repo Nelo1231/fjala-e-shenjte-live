@@ -2357,7 +2357,7 @@ function pickPhoto(it) {
     listPane.innerHTML = `${churchTop("hub", "")}
       <div class="doors ch-doors" data-fluid-group>
         ${dr("#/sherbesat", icon("candle"), "Shërbesat")}${dr("#/biblioteka", icon("scroll"), "Biblioteka e Kishës")}
-        ${dr("#/gazetat", icon("news"), "Gazetat")}${dr("#/kisha/r", icon("radio"), "Radio Ngjallja")}${dr("#/programi", icon("calendar"), "Programi i Kishës")}${dr("#/transmetime", icon("video"), "Shërbesat live")}${dr("#/himne-bizantine", icon("music"), "Himne bizantine")}${dr("#/lajmet-arkiva", icon("search"), "Lajmet Arkiva")}
+        ${dr("#/gazetat", icon("news"), "Gazetat")}${dr("#/kisha/r", icon("radio"), "Radio Ngjallja")}${dr("#/programi", icon("calendar"), "Programi i Kishës")}${dr("#/transmetime", icon("video"), "Shërbesat live")}${dr("#/himne-bizantine", icon("music"), "Himne bizantine")}${dr("#/shkolla", icon("music"), "Shkolla e Muzikës Bizantine")}${dr("#/lajmet-arkiva", icon("search"), "Lajmet Arkiva")}
       </div>`;   // lajmet (të Kishës, të Radios, të botës) janë te Kreu → «Lajmet»
     enter(listPane);
     mainPane.innerHTML = emptyMain();
@@ -12005,7 +12005,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         <h2>Shkolla e Muzikës Bizantine</h2>
       </section>
       <section class="mzw-yt" id="mzYt" hidden></section>
-      <h3 class="mzw-sh mzw-posts-h">Radio Ngjallja</h3>
+      
       <div id="mzFeed" class="mzw-feed"><p class="muted" style="text-align:center;padding:24px 0">Po ngarkohen…</p></div>
       <footer class="mzw-net">
         <p>Na ndiqni</p>
@@ -12035,8 +12035,9 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const box = $("#mzFeed"); if (!box) return;
     const seen = new Set(store.get("mz.seen", []));
     feed = [
-      ...(doc.radio || []).map((n) => ({ ...n, kind: "r" })),
-    ].sort((x, y) => String(y.date).localeCompare(String(x.date)));
+      ...(doc.posts || []).map((n) => ({ ...n, kind: "p" })),
+      ...(doc.radio || []).map((n) => ({ ...n, kind: "r", by: FB_BY.radio })),
+    ].sort((x, y) => Number(x.kind === "r") - Number(y.kind === "r") || String(y.date).localeCompare(String(x.date)));
     store.set("mz.seen", (doc.videos || []).map((v) => v.id));
     // ---- arkivi: vite → muaj → data, me motor kërkimi (fjalë, datë, muaj, vit) ----
     const short = (t, n) => { t = String(t || "").replace(/\s+/g, " ").trim(); return t.length > n ? t.slice(0, n - 2).replace(/\s\S*$/, "") + "…" : t; };
@@ -12057,18 +12058,22 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const render = () => {
       const q = fold(fQ.trim());
       const list = feed.map((p, k) => [p, k]).filter(([p]) => (!fY || ym(p).startsWith(fY)) && (!fM || ym(p) === fM) && (!q || q.split(/\s+/).every((w) => p._q.includes(w))));
-      let html = "", lastY = "", lastM = "";
+      let html = "", lastY = "", lastM = "", lastGroup = "";
       list.forEach(([p, k]) => {
+        const group = p.kind === "r" ? "r" : "p";
+        if (group !== lastGroup) {
+          html += `<h3 class="mzw-sh mzw-posts-h">${group === "r" ? "Radio Ngjallja" : "Postimet e Shkollës"}</h3>`;
+          lastGroup = group; lastY = ""; lastM = "";
+        }
         const y = ym(p).slice(0, 4), m = ym(p);
         if (y !== lastY) { html += `<h3 class="mzw-year">${y}</h3>`; lastY = y; lastM = ""; }
-        if (m !== lastM) { const c = list.filter(([x]) => ym(x) === m).length; html += `<h4 class="mzw-month">${MU[+m.slice(5, 7) - 1]}<small>${c} ${c === 1 ? "emision" : "emisione"}</small></h4>`; lastM = m; }
+        if (m !== lastM) { const c = list.filter(([x]) => (x.kind === "r" ? "r" : "p") === group && ym(x) === m).length; html += `<h4 class="mzw-month">${MU[+m.slice(5, 7) - 1]}<small>${c} ${group === "r" ? (c === 1 ? "emision" : "emisione") : (c === 1 ? "postim" : "postime")}</small></h4>`; lastM = m; }
         html += cardH(p, k);
       });
-      $("#mzList").innerHTML = html || `<p class="muted mzw-none">Asnjë emision për «${esc(fQ || (fM ? MU[+fM.slice(5, 7) - 1] + " " + fM.slice(0, 4) : fY))}».</p>`;
+      $("#mzList").innerHTML = html || `<p class="muted mzw-none">Asnjë rezultat për «${esc(fQ || (fM ? MU[+fM.slice(5, 7) - 1] + " " + fM.slice(0, 4) : fY))}».</p>`;
       NewsImg.watch(listPane);
     };
     box.innerHTML = feed.length ? `<div id="mzList"></div>` : "";
-    if (!feed.length) $(".mzw-posts-h", listPane)?.remove();
     if (feed.length) {
       render();
       Fab.provide({
