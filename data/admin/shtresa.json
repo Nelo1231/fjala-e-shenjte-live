@@ -1,7 +1,65 @@
 {
  "v": 1,
- "updated": "2027-01-01T12:38:39.668Z",
+ "updated": "2027-01-01T17:36:57.176Z",
  "lajme": [
+  {
+   "data": "2027-01-01",
+   "nga": "2027-01-01T17:36:57.176Z",
+   "hid": false,
+   "id": "red-20270101-vatikan-leoni-paqja-1-janar",
+   "event_id": "20270101-vatikan-leoni-paqja-1-janar",
+   "titulli": "Në Vatikan, Papa Leoni XIV: paqja ndërtohet duke ripërtërirë marrëdhëniet e thyera",
+   "teksti": "Në Bazilikën e shën Pjetrit në Vatikan, në kremtimin e 1 janarit 2027, Papa Leoni XIV e lidhi fillimin e vitit me përgjegjësinë e të krishterëve për paqen. Shërbesa u zhvillua me rastin e shënimit për herë të 60-të të Ditës Botërore të Paqes, në kuadër të kremtimit katolik të Marisë, Nënës së Perëndisë.\n\nNë predikimin e tij, Papa u ndal te emri Jisu dhe ngjarja e ditës së tetë pas Lindjes së Krishtit. Ai e paraqiti besëlidhjen e Perëndisë me popullin e Tij si thirrje për t'u afruar me ata që vuajnë dhe për të rindërtuar lidhjet e cenuara nga padrejtësia e mëkati.\n\nDuke kujtuar mesazhin e Papa Pavlit VI në Ditën e parë Botërore të Paqes të vitit 1968, ai nënvizoi se respekti për jetën njerëzore, falja dhe pajtimi duhet të marrin trajtë në veprat konkrete të besimtarëve. Fillimi i një viti të ri, sipas tij, është një mundësi për të marrë përsëri këtë përgjegjësi me shpresë.\n\nRedaksia e Fjalës së Shenjtë",
+   "burimi": "Selia e Shenjtë – Vatican.va",
+   "urlBurimi": "",
+   "urlBurimiOrigjinal": "https://www.vatican.va/content/leo-xiv/es/homilies/2027/documents/20270101-madre-di-dio.html",
+   "sourceAliases": [
+    "https://www.vatican.va/content/leo-xiv/pt/homilies/2027/documents/20270101-madre-di-dio.html"
+   ],
+   "foto": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Papa_Le%C3%B3n_XIV.jpg",
+   "fotoBurimi": "https://commons.wikimedia.org/wiki/File:Papa_Le%C3%B3n_XIV.jpg",
+   "fotoKredi": "Papa Leoni XIV gjatë vizitës në Madrid, 7 qershor 2026, fotografi arkivore. Aike 1942 / Wikimedia Commons, CC0 1.0.",
+   "fotoLicenca": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "fotot": [],
+   "fotoKredite": [
+    {
+     "title": "Papa Leoni XIV gjatë vizitës në Madrid, 7 qershor 2026, fotografi arkivore.",
+     "author": "Aike 1942",
+     "source": "https://commons.wikimedia.org/wiki/File:Papa_Le%C3%B3n_XIV.jpg",
+     "license": "CC0 1.0",
+     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+     "file": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Papa_Le%C3%B3n_XIV.jpg"
+    }
+   ]
+  },
+  {
+   "data": "2027-01-01",
+   "nga": "2027-01-01T17:36:57.176Z",
+   "hid": false,
+   "id": "red-20270101-rumani-kujtimi-pianistit-dan-grigore",
+   "event_id": "20270101-rumani-kujtimi-pianistit-dan-grigore",
+   "titulli": "Patriarku Daniel përkujton pianistin Dan Grigore, dëshmitar i besimit dhe i kulturës rumune",
+   "teksti": "Patriarku Daniel i Rumanisë i kushtoi më 1 janar një mesazh përkujtimor pianistit të njohur Dan Grigore, i cili u nda nga jeta një ditë më parë, në moshën 83-vjeçare. Në mesazh ai vlerësoi jo vetëm veprimtarinë artistike, por edhe besimin dhe qëndrimin moral të muzikantit.\n\nI lindur në Bukuresht më 6 gusht 1943, Grigore zhvilloi një karrierë ndërkombëtare si pianist dhe kontribuoi si pedagog në formimin e brezave të rinj. Patriarku theksoi gjithashtu se, gjatë periudhës komuniste, artisti nuk e shkëmbeu lirinë e ndërgjegjes me mundësitë e një karriere më të gjerë.\n\nNjë kujtim i veçantë nga marrëdhënia e tij me Kishën lidhet me recitalin e 15 janarit 2005 në Teatrin Kombëtar të Jashit, me rastin e 155-vjetorit të lindjes së poetit Mihai Eminescu. Në atë kohë Danieli, atëherë mitropolit i Moldavisë dhe Bukovinës, i akordoi pianistit Kryqin e Moldavisë, nderimin më të lartë të mitropolisë.\n\nNë përmbyllje të mesazhit, patriarku shprehu ngushëllimet për familjen dhe të gjithë ata që e çmuan veprën e artistit, duke u lutur për prehjen e shpirtit të tij.\n\nRedaksia e Fjalës së Shenjtë",
+   "burimi": "Patriarkana Rumune – Basilica",
+   "urlBurimi": "",
+   "urlBurimiOrigjinal": "https://basilica.ro/mesaj-de-condoleante-patriarhul-daniel-pentru-dan-grigore/",
+   "sourceAliases": [],
+   "foto": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Dan_Grigore.jpg",
+   "fotoBurimi": "https://commons.wikimedia.org/wiki/File:Dan_Grigore.jpg",
+   "fotoKredi": "Pianisti Dan Grigore më 13 tetor 2009, fotografi arkivore. Pavelescu Mihai / Wikimedia Commons, CC BY 3.0.",
+   "fotoLicenca": "https://creativecommons.org/licenses/by/3.0/",
+   "fotot": [],
+   "fotoKredite": [
+    {
+     "title": "Pianisti Dan Grigore më 13 tetor 2009, fotografi arkivore.",
+     "author": "Pavelescu Mihai",
+     "source": "https://commons.wikimedia.org/wiki/File:Dan_Grigore.jpg",
+     "license": "CC BY 3.0",
+     "licenseUrl": "https://creativecommons.org/licenses/by/3.0/",
+     "file": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Dan_Grigore.jpg"
+    }
+   ]
+  },
   {
    "data": "2027-01-01",
    "nga": "2027-01-01T12:37:49.190Z",
