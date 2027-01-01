@@ -4863,6 +4863,51 @@ function dailyMediaReading(n) {
 
   // kodi i librit të Dhiatës së Re nga emri ose shkurtimi shqip («Mt.», «Sipas Mattheut», «Romanëve»)
   const ntCode = (name, gospel) => { const p = name && window.Lexime ? Lexime.parseRef(`${name} 1:1`, gospel) : null; return (p && p.book) || ""; };
+  // Vetëm kur Tipikoja nuk ka Apostullin e datës: përdor paravargun
+  // e miratuar nga Liturgjia e po asaj date, dhe vetëm për referencën identike.
+  // Nuk ndryshon pasazhin e Today, rendin e Liturgjisë apo datat pa shërbesë.
+  function datedApostlePre(doc, date, rd) {
+    if (!datedServiceValid(doc) || doc.data !== date || !window.Lexime || !rd || !Array.isArray(rd.verses)) return null;
+    const book = Lexime.bookOfData(String(rd.book || "")) || (Lexime.parseRef(String(rd.book || "") + " 1:1", false) || {}).book;
+    if (!book || !rd.verses.length) return null;
+    const verses = rd.verses, chapter = Number(verses[0].c), first = Number(verses[0].v), last = Number(verses[verses.length-1].v);
+    if (![chapter, first, last].every(Number.isSafeInteger) || chapter < 1 || first < 1 || last < first ||
+        verses.length !== last - first + 1 || !verses.every((v, i) => Number(v.c) === chapter && Number(v.v) === first + i)) return null;
+    const blocks = doc.blocks, start = blocks.findIndex(b => b.kind === "heading" && /^LEXIMET$/iu.test(b.text.trim()));
+    if (start < 0) return null;
+    const end = blocks.findIndex((b, i) => i > start && b.kind === "heading");
+    if (end < 0) return null;
+    const section = blocks.slice(start + 1, end);
+    const refs = section.map((b, i) => {
+      const m = b.kind === "tone" && /^((?:[1-3]\s*)?[\p{L}]{1,8}\.?)\s+(\d+):(\d+)(?:\s*[-–—]\s*(\d+))?$/u.exec(b.text.trim());
+      if (!m) return null;
+      const p = Lexime.parseRef(b.text.trim().replace(/[–—]/g, "-"), false);
+      return p && { i, book:p.book, c:Number(m[2]), first:Number(m[3]), last:Number(m[4] || m[3]) };
+    }).filter(Boolean);
+    const matches = refs.filter(r => r.book === book && r.c === chapter && r.first === first && r.last === last);
+    if (matches.length !== 1) return null;
+    const at = matches[0].i, prev = refs.filter(r => r.i < at).pop();
+    const before = section.slice(prev ? prev.i + 1 : 0, at);
+    const p = before.map((b,i) => ({b,i})).filter(o => o.b.kind === "verse" && o.b.role === "Paravargu");
+    const v = before.map((b,i) => ({b,i})).filter(o => o.b.kind === "verse" && o.b.role === "Vargu");
+    if (p.length !== 1 || v.length !== 1 || p[0].i >= v[0].i || !p[0].b.text.trim() || !v[0].b.text.trim() ||
+        !before.slice(v[0].i+1).some(b => b.role === "Lexuesi" && /^K[ëe]ndimi\b/iu.test(b.text.trim())) ||
+        section[at+1]?.role !== "Lexuesi") return null;
+    const tone = before[p[0].i-1], meta = tone?.kind === "tone" && /^Ting\./iu.test(tone.text.trim()) ? tone : null;
+    const ps = meta && Array.isArray(meta.refs) && meta.refs.length === 1 && /^Ps\.\s*\d+$/i.test(meta.refs[0]) ? " (" + meta.refs[0] + ")" : "";
+    return ["Paravargu." + (meta ? " " + meta.text.trim() + ps : ""), p[0].b.text, "Varg: " + v[0].b.text];
+  }
+  async function datedApostleFallback(d, t) {
+    if (!t || t.key !== dkey(d)) return null;
+    const iso = String(d.getFullYear()).padStart(4,"0") + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+    try {
+      const index = await datedServiceData("sherbesa-ditore", datedServiceIndexValid);
+      const supported = index && Array.isArray(index[iso]) ? index[iso] : [];
+      if (!supported.includes("lit")) return null;
+      const service = await datedService(iso, "lit", supported);
+      return datedApostlePre(service?.doc, iso, t.epistle);
+    } catch (_) { return null; }
+  }
   async function viewDay(which) {
     if (which === "jerontikon") {
       setNav("lexo");
@@ -4918,8 +4963,9 @@ function dailyMediaReading(n) {
       const label = which === "apostulli" ? "Apostulli i ditës" : "Ungjilli i ditës";
       if (!rd) return;
       const disp = Today.niceDisplay(rd);
+      const datedPre = which === "apostulli" && !lx?.apostle?.length ? await datedApostleFallback(d, t) : null;
       mainPane.innerHTML = `<header class="page-head"><a class="back-btn" href="#/lexo" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${esc(t.date || "")}</h2></header>
-        <article class="reader"><h2 class="reading-title">${label}</h2><p class="super ref-exact">${esc(disp)}</p>
+        <article class="reader"><h2 class="reading-title">${label}</h2><p class="super ref-exact">${esc(disp)}</p>${prokHtml(datedPre)}
         <div class="verses" lang="sq">${passageHtml(rd.verses.map((v, o) => ({ ...v, code: "", o })), ntCode(rd.book, which !== "apostulli"))}</div></article>`;
       $$(".verse", mainPane).forEach((el) => el.addEventListener("click", (e) => {
         const s = e.target.closest(".lx-v"), v = rd.verses[s ? +s.dataset.o : 0];
