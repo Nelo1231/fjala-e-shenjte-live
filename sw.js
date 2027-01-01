@@ -1,5 +1,5 @@
 /* Punon pa internet: ruan aplikacionin dhe tekstet në telefon. */
-const VERSION = "fs-v404-official-news-preview";
+const VERSION = "fs-v405-complete-news";
 const SHELL = [
   "js/christmas-welcome.js", "css/christmas-welcome.css", "img/krishtlindje-urimi-2026.jpg",
   "./", "index.html", "img/kryqi.svg", "img/sherbesa-sanguin-krye.webp", "img/sherbesa-zbukurime-djathtas-0c941aea0cde.webp", "img/sherbesa-zbukurime-fund-1a16efde52d3.webp", "img/sherbesa-zbukurime-krye-61782881027a.webp", "img/sherbesa-zbukurime-majtas-7ac1712dd862.webp", "css/sherbesa-ditore.css", "img/sd-djathtas-bottom-c0dbcba32f.webp", "img/sd-djathtas-tile-65902d9c3d.webp", "img/sd-djathtas-top-7ac5cea309.webp", "img/sd-majtas-bottom-0ab1c83c83.webp", "img/sd-majtas-tile-109375e674.webp", "img/sd-majtas-top-e91c03559b.webp",  "css/app.css", "css/fontet.css", "css/glass.css", "css/rafinim.css", "css/fluid.css", "css/atlas.css", "css/kreu.css", "css/profili.css", "css/gazeta.css", "css/atlasx.css", "js/fluid.js", "js/ambient.js", "js/learn.js", "js/lojerat.js", "css/lojerat.css", "js/organic.js", "js/generator.js", "js/contours.js", "js/fluid-host.js", "js/fjala-motion.js", "js/layers.js", "js/rrjedha.js", "css/rrjedha.css", "css/rr-fix.css", "js/admin.js", "css/admin.css", "css/kopertina.css", "css/lite.css", "js/profili.js", "js/llogaria.js", "js/a4.js", "css/a4.css", "js/docx-html.js", "js/vecori.js", "css/vecori.css", "js/app.js", "js/coins.js", "css/coins.css", "js/argetim.js", "css/argetim.css", "js/qiri.js", "css/qiri.css", "css/harmoni.css", "css/web.css", "js/lexime.js", "js/word.js", "js/share.js", "js/music.js", "js/himnet-bizantine.js", "data/himnet_gregoriane.js", "css/himnet-bizantine.css",
@@ -102,32 +102,46 @@ function notifyCheck() {
 // mban mend çfarë është parë (jo vetëm të fundit), që një lajm/video i vjetër që rikthehet në krye të mos njoftohet sërish
 const remember = (arr, add, max) => [...new Set([...(arr || []), ...add])].slice(-max);
 // Vetëm artikujt e botuar të redaksisë, të dukshëm realisht te Kreu.
-function publicEditorialNews(layer, now=Date.now()) {
-  const norm=v=>String(v||"").normalize("NFKC").replace(/[\s*#_]+/g," ").trim().toLowerCase();
-  const dateOf=a=>a.nga||(a.at&&String(a.at).slice(0,10)===a.data?a.at:a.data?a.data+"T12:00:00":a.at||"");
-  const urlKey=(raw)=>{try{const u=new URL(raw);for(const k of [...u.searchParams.keys()])if(/^(?:utm_.*|fbclid|gclid|igshid)$/i.test(k))u.searchParams.delete(k);u.searchParams.sort();return "url:"+u.hostname.replace(/^www\./,"")+u.pathname.replace(/\/+$/,"")+u.search+(u.hash.startsWith("#/")?u.hash:"");}catch(_){return "";}};
-  const seen=new Set();
-  return (layer?.lajme||[]).filter(a=>{
-    if(!a?.id||!a.titulli||a.hid||a.draft===true||a.status==="draft"||a.state==="draft"||layer.karta?.["#/lajmi/"+a.id]?.hid)return false;
-    // Datë e ardhshme ose çast publikimi i ardhshëm: kurrë njoftim para kohe.
-    if(/^\d{4}-\d\d-\d\d$/.test(a.data||"")&&a.data>isoDay(new Date(now)))return false;
-    const scheduled=a.nga||(a.at&&(!a.data||String(a.at).slice(0,10)===a.data)?a.at:"");
-    if(scheduled&&(!Number.isFinite(Date.parse(scheduled))||Date.parse(scheduled)>now))return false;
-    const body=norm(a.teksti), title=norm(a.titulli);
-    return !!body&&body!==title&&!/^(?:redaksia e fjalës së shenjtë|burimi\s*:.*)$/.test(body);
-  }).sort((a,b)=>String(b.nga||b.data||b.at||"").localeCompare(String(a.nga||a.data||a.at||""))).filter(a=>{
-    const date=dateOf(a),d=String(date).slice(0,10),raw=String(a.teksti||"");
-    const keys=[urlKey(a.urlBurimi),urlKey(a.url),a.event_id?"event:"+a.event_id:""].filter(Boolean);
-    if(raw.length>=300&&/^\d{4}-\d\d-\d\d$/.test(d)){
-      const t=raw.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
-      if(t.length>=320)keys.push("body:"+d+":"+t);
-    }
-    if(keys.some(k=>seen.has(k)))return false;
-    keys.forEach(k=>seen.add(k));
-    const t=Date.parse(String(date).length===10||/T00:00:00/.test(String(date))?String(date).slice(0,10)+"T23:59:00":date);
-    return (a.pin&&Date.parse(a.pin)>now)||(Number.isFinite(t)&&t>now-864e5);
-  });
+  // Kreu: vetëm lajme redaksionale të botuara, të plota dhe me foto reale.
+function dailyMediaReading(n) {
+  const norm=s=>String(s||"").normalize("NFD").replace(/\p{M}+/gu,"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+  const t=norm(n?.title||n?.titulli), cat=norm(n?.cat||n?.category), link=norm(n?.link||n?.urlBurimiOrigjinal||n?.urlBurimi);
+  const daily=/^(?:(?:leximet|lexim)(?: biblik[e]?)? (?:e |i )?(?:te )?dites|shenjtori i dites|shenjtoret e dites|sinaksari i dites|apostulli i dites|ungjilli i dites|ungjilli sipas|letra e apostullit|veprat e apostujve)(?: |$)/;
+  return /^(?:sinaksari|apostulli|ungjilli)$/.test(t)||daily.test(t)||daily.test(cat)||/(?:^| )(?:leximet biblike te dites|leximet e dites|shenjtori i dites|sinaksari i dites)(?: |$)/.test(link);
 }
+  function completeEditorialNews(items, now=Date.now(), hidden=()=>false) {
+    const norm=v=>String(v||"").normalize("NFKC").replace(/[\s*#_]+/g," ").trim().toLowerCase();
+    const day=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    const dateOf=a=>a.nga||(a.at&&String(a.at).slice(0,10)===a.data?a.at:a.data?a.data+"T12:00:00":a.at||"");
+    const coverOk=(raw)=>{
+      const s=String(raw||"").trim();
+      if(!s||/[/_-](?:placeholder|no[-_]?(?:image|photo)|blank|default[-_]?cover|logo)(?:[._/-]|$)/i.test(s))return false;
+      try {
+        const u=new URL(s,"https://fjala.pages.dev/");
+        if(u.protocol!=="https:"||u.username||u.password||u.port||!(/\.(?:jpe?g|png|webp|avif|gif)$/i.test(u.pathname)))return false;
+        return /^https:\/\//i.test(s)||/^(?:\.?\/)?(?:img\/|data\/admin\/img\/)/i.test(s);
+      }catch(_){return false;}
+    };
+    const bodyText=a=>String(a.teksti||"").split(/\n+/).filter(l=>!/^\s*(?:Burimi|Shënim|Redaksia e Fjalës së Shenjtë)\s*:/i.test(l)&&norm(l)!==norm(a.titulli)).join(" ").replace(/https?:\/\/\S+/gi," ").replace(/[\s*#_]+/g," ").trim();
+    const urlKey=raw=>{try{const u=new URL(raw);if(!/^https?:$/.test(u.protocol)||u.username||u.password)return "";for(const k of [...u.searchParams.keys()])if(/^(?:utm_.*|fbclid|gclid|igshid)$/i.test(k))u.searchParams.delete(k);u.searchParams.sort();return "url:"+u.hostname.replace(/^www\./,"")+u.pathname.replace(/\/+$/,"")+u.search+(u.hash.startsWith("#/")?u.hash:"");}catch(_){return "";}};
+    const seen=new Set();
+    return (items||[]).filter(a=>{
+      if(!a?.id||!a.titulli||dailyMediaReading(a)||a.hid||a.draft===true||a.status==="draft"||a.state==="draft"||hidden(a)||!coverOk(a.fotoOriginal||a.foto))return false;
+      if(/^\d{4}-\d\d-\d\d$/.test(a.data||"")&&a.data>day(new Date(now)))return false;
+      const scheduled=a.nga||(a.at&&(!a.data||String(a.at).slice(0,10)===a.data)?a.at:"");
+      if(scheduled&&(!Number.isFinite(Date.parse(scheduled))||Date.parse(scheduled)>now))return false;
+      const body=bodyText(a),title=norm(a.titulli);
+      return body.length>=120&&(body.match(/[\p{L}\p{N}]+/gu)||[]).length>=20&&norm(body)!==title&&!/^(?:redaksia e fjalës së shenjtë|burimi\s*:.*)$/.test(norm(body));
+    }).sort((a,b)=>String(b.nga||b.data||b.at||"").localeCompare(String(a.nga||a.data||a.at||""))).filter(a=>{
+      const date=dateOf(a),d=String(date).slice(0,10),raw=String(a.teksti||"");
+      const keys=["id:"+a.id,...[a.urlBurimi,a.urlBurimiOrigjinal,...(Array.isArray(a.sourceAliases)?a.sourceAliases:[]),a.url].map(urlKey),a.event_id?"event:"+a.event_id:""].filter(Boolean);
+      if(raw.length>=300&&/^\d{4}-\d\d-\d\d$/.test(d)){const t=raw.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();if(t.length>=320)keys.push("body:"+d+":"+t);}
+      if(keys.some(k=>seen.has(k)))return false;keys.forEach(k=>seen.add(k));
+      const t=Date.parse(String(date).length===10||/T00:00:00/.test(String(date))?String(date).slice(0,10)+"T23:59:00":date);
+      return (a.pin&&Date.parse(a.pin)>now)||(Number.isFinite(t)&&t>now-864e5);
+    });
+  }
+function publicEditorialNews(layer,now=Date.now()){return completeEditorialNews(layer?.lajme||[],now,a=>!!layer.karta?.["#/lajmi/"+a.id]?.hid);}
 async function notifyRun() {
   if (self.Notification && Notification.permission !== "granted") return;
   const st = await nState(), now = new Date(), day = isoDay(now);

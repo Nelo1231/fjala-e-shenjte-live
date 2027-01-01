@@ -2201,7 +2201,7 @@ function pickPhoto(it) {
         const inBody = ((p.content && p.content.rendered) || "").match(/<img[^>]+(?:data-src|src)="([^"]+)"/i);
         const img = (sizes.medium_large || sizes.large || sizes.medium || {}).source_url || (m && m.source_url) || (inBody ? inBody[1].replace(/&amp;/g, "&") : "");
         return { id: p.id, title: strip(p.title && p.title.rendered), excerpt: strip(p.excerpt && p.excerpt.rendered), date: p.date, link: p.link, img };
-      });
+      }).filter(n=>!dailyMediaReading(n));
   }
 
   /* ---------- Radio Ngjallja: media.ngjallja.org (lajme) + radio live ---------- */
@@ -2332,7 +2332,7 @@ function pickPhoto(it) {
         cat: cat ? cat.textContent.trim() : "",
       });
     });
-    return out.slice(0, 24);
+    return out.filter(n=>!dailyMediaReading(n)).slice(0, 24);
   }
 
   let churchTab = store.get("churchTab", "kisha");
@@ -2732,7 +2732,7 @@ function pickPhoto(it) {
   // çdo listë lajmesh: kronologjikisht, nga më i riu (pa datë → në fund)
   const byDate = (l) => [...(l || [])].sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
   function newsHtml(items) {
-    return byDate(items).map((n) => `
+    return byDate(items).filter(n=>!dailyMediaReading(n)).map((n) => `
       <a class="news-card${n.fb ? " fb-card" : ""}" data-d="${esc(n.date || "")}" href="${n.fb ? `#/postim/${n.g}/${encodeURIComponent(n.id)}` : n.id ? `#/lajm/kisha/${n.id}` : n.link.startsWith(NGJ) ? `#/lajm/ngj/${encodeURIComponent(n.link.slice(NGJ.length))}` : esc(n.link)}">
         ${n.img ? `<div class="news-img" style="background-image:url('${esc(n.img)}')">${n.cat ? `<span class="news-cat">${esc(n.cat)}</span>` : ""}</div>` : ""}
         <div class="news-body">${n.date ? `<p class="news-date">${fmtDate(n.date)}</p>` : ""}<h3>${esc(n.title)}</h3>${n.excerpt ? `<p class="news-ex">${esc(shortText(n.excerpt, 160))}</p>` : ""}</div>
@@ -3575,61 +3575,50 @@ function pickPhoto(it) {
   //  · lajmet e Radio Ngjallja (vetëm në telefon; faqja s'ka pyetje të vogël): çdo 5 minuta.
   // Internet i ngadaltë (2G) ose «Kursim të dhënash»: 4 herë më rrallë. Faqja e fshehur ose pa internet: asgjë.
   // Lajmet e reja dalin te Kreu → Lajmet (pika e kuqe te skeda; lista rindërtohet vetëm kur s'e prek, si çdo «fs-live»).
-  // Vetëm burimet zyrtare vendore: parapamje, jo kopje të artikullit.
-  const LOCAL_NEWS_HOST = Object.freeze({koash:"orthodoxalbania.org",ngj:"media.ngjallja.org"});
-  const localNewsUrl = (raw,grp="") => {
-    try {
-      if(typeof raw!=="string" || raw!==raw.trim())return "";
-      const u=new URL(raw);
-      if(u.protocol!=="https:" || u.username || u.password || u.port || u.pathname==="/")return "";
-      const host=u.hostname==="www.orthodoxalbania.org"?"orthodoxalbania.org":u.hostname;
-      if(grp ? host!==LOCAL_NEWS_HOST[grp] : !Object.values(LOCAL_NEWS_HOST).includes(host))return "";
-      if(/(?:\/{2}|%2f|%5c|\/(?:redirect|out|goto)(?:\/|$))/i.test(u.pathname))return "";
-      if(host===LOCAL_NEWS_HOST.koash&&!/^\/(?:\d{4}\/){1,2}\d{2}\/\d{2}\/[^/]+\/?$/.test(u.pathname))return "";
-      for(const k of [...u.searchParams.keys()]) {
-        if(!/^(?:utm_.*|fbclid|gclid|igshid)$/i.test(k))return "";
-        u.searchParams.delete(k);
-      }
-      u.hash="";
-      return u.href;
-    }catch(_){return "";}
-  };
-  const localNewsUrlKey = (raw) => {
-    const safe=localNewsUrl(raw);if(!safe)return "";
-    const u=new URL(safe); u.hash="";
-    for(const k of [...u.searchParams.keys()])if(/^(?:utm_.*|fbclid|gclid|igshid)$/i.test(k))u.searchParams.delete(k);
-    u.searchParams.sort();
-    return "link:"+u.hostname.replace(/^www\./,"")+u.pathname.replace(/\/+$/,"")+u.search;
-  };
-  const localNewsTitleKey = (text) => {const t=String(text||"").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();return t?"title:"+t:"";};
-  const localNewsRecent = (date,now=Date.now()) => {const t=Date.parse(date||"");return Number.isFinite(t)&&t<=now&&t>now-864e5;};
-  function localNewsPreviews(groups,editorial,now=Date.now(),hide=hiddenNews) {
-    const seen=new Set(),out=[];
-    const addKeys=(r,links=[])=>[...links.map(localNewsUrlKey),localNewsTitleKey(r.title||r.titulli),r.event_id?"event:"+r.event_id:""].filter(Boolean);
-    for(const e of editorial||[]) {
-      if(!e)continue;
-      addKeys(e,[e.urlBurimi,e.urlBurimiOrigjinal,...(Array.isArray(e.sourceAliases)?e.sourceAliases:[]),e.link,e.url]).forEach(k=>seen.add(k));
-    }
-    const rows=["koash","ngj"].flatMap(grp=>((groups||{})[grp]||[]).map(n=>({n,grp}))).sort((a,b)=>(Date.parse(b.n?.date||"")||0)-(Date.parse(a.n?.date||"")||0));
-    for(const {n,grp} of rows) {
-      if(!n||typeof n.title!=="string"||!n.title.trim()||!localNewsRecent(n.date,now)||n.video||n.yt||n.fb||n.reel||n.short)continue;
-      const link=localNewsUrl(n.link,grp);
-      if(!link||/\/(?:video|videos|reel|reels|live|transmetime)(?:\/|$)/i.test(new URL(link).pathname)||/\b(?:video|reels?|transmetime(?:t)?|live)\b/iu.test(n.cat||"")||hide({title:n.title,link,ex:n.excerpt,src:"koash"}))continue;
-      const keys=addKeys(n,[link]);if(keys.some(k=>seen.has(k)))continue;
-      keys.forEach(k=>seen.add(k));
-      // Nuk kopjohet artikulli apo fotografia; burimi hapet drejtpërdrejt.
-      out.push({grp,link,title:n.title.trim(),date:n.date,source:grp==="koash"?"Kisha Orthodhokse Autoqefale e Shqipërisë":"Media Ngjallja",id:localNewsUrlKey(link)});
-    }
-    return out;
+  // Kreu: vetëm lajme redaksionale të botuara, të plota dhe me foto reale.
+function dailyMediaReading(n) {
+  const norm=s=>String(s||"").normalize("NFD").replace(/\p{M}+/gu,"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
+  const t=norm(n?.title||n?.titulli), cat=norm(n?.cat||n?.category), link=norm(n?.link||n?.urlBurimiOrigjinal||n?.urlBurimi);
+  const daily=/^(?:(?:leximet|lexim)(?: biblik[e]?)? (?:e |i )?(?:te )?dites|shenjtori i dites|shenjtoret e dites|sinaksari i dites|apostulli i dites|ungjilli i dites|ungjilli sipas|letra e apostullit|veprat e apostujve)(?: |$)/;
+  return /^(?:sinaksari|apostulli|ungjilli)$/.test(t)||daily.test(t)||daily.test(cat)||/(?:^| )(?:leximet biblike te dites|leximet e dites|shenjtori i dites|sinaksari i dites)(?: |$)/.test(link);
+}
+  function completeEditorialNews(items, now=Date.now(), hidden=()=>false) {
+    const norm=v=>String(v||"").normalize("NFKC").replace(/[\s*#_]+/g," ").trim().toLowerCase();
+    const day=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    const dateOf=a=>a.nga||(a.at&&String(a.at).slice(0,10)===a.data?a.at:a.data?a.data+"T12:00:00":a.at||"");
+    const coverOk=(raw)=>{
+      const s=String(raw||"").trim();
+      if(!s||/[/_-](?:placeholder|no[-_]?(?:image|photo)|blank|default[-_]?cover|logo)(?:[._/-]|$)/i.test(s))return false;
+      try {
+        const u=new URL(s,"https://fjala.pages.dev/");
+        if(u.protocol!=="https:"||u.username||u.password||u.port||!(/\.(?:jpe?g|png|webp|avif|gif)$/i.test(u.pathname)))return false;
+        return /^https:\/\//i.test(s)||/^(?:\.?\/)?(?:img\/|data\/admin\/img\/)/i.test(s);
+      }catch(_){return false;}
+    };
+    const bodyText=a=>String(a.teksti||"").split(/\n+/).filter(l=>!/^\s*(?:Burimi|Shënim|Redaksia e Fjalës së Shenjtë)\s*:/i.test(l)&&norm(l)!==norm(a.titulli)).join(" ").replace(/https?:\/\/\S+/gi," ").replace(/[\s*#_]+/g," ").trim();
+    const urlKey=raw=>{try{const u=new URL(raw);if(!/^https?:$/.test(u.protocol)||u.username||u.password)return "";for(const k of [...u.searchParams.keys()])if(/^(?:utm_.*|fbclid|gclid|igshid)$/i.test(k))u.searchParams.delete(k);u.searchParams.sort();return "url:"+u.hostname.replace(/^www\./,"")+u.pathname.replace(/\/+$/,"")+u.search+(u.hash.startsWith("#/")?u.hash:"");}catch(_){return "";}};
+    const seen=new Set();
+    return (items||[]).filter(a=>{
+      if(!a?.id||!a.titulli||dailyMediaReading(a)||a.hid||a.draft===true||a.status==="draft"||a.state==="draft"||hidden(a)||!coverOk(a.fotoOriginal||a.foto))return false;
+      if(/^\d{4}-\d\d-\d\d$/.test(a.data||"")&&a.data>day(new Date(now)))return false;
+      const scheduled=a.nga||(a.at&&(!a.data||String(a.at).slice(0,10)===a.data)?a.at:"");
+      if(scheduled&&(!Number.isFinite(Date.parse(scheduled))||Date.parse(scheduled)>now))return false;
+      const body=bodyText(a),title=norm(a.titulli);
+      return body.length>=120&&(body.match(/[\p{L}\p{N}]+/gu)||[]).length>=20&&norm(body)!==title&&!/^(?:redaksia e fjalës së shenjtë|burimi\s*:.*)$/.test(norm(body));
+    }).sort((a,b)=>String(b.nga||b.data||b.at||"").localeCompare(String(a.nga||a.data||a.at||""))).filter(a=>{
+      const date=dateOf(a),d=String(date).slice(0,10),raw=String(a.teksti||"");
+      const keys=["id:"+a.id,...[a.urlBurimi,a.urlBurimiOrigjinal,...(Array.isArray(a.sourceAliases)?a.sourceAliases:[]),a.url].map(urlKey),a.event_id?"event:"+a.event_id:""].filter(Boolean);
+      if(raw.length>=300&&/^\d{4}-\d\d-\d\d$/.test(d)){const t=raw.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();if(t.length>=320)keys.push("body:"+d+":"+t);}
+      if(keys.some(k=>seen.has(k)))return false;keys.forEach(k=>seen.add(k));
+      const t=Date.parse(String(date).length===10||/T00:00:00/.test(String(date))?String(date).slice(0,10)+"T23:59:00":date);
+      return (a.pin&&Date.parse(a.pin)>now)||(Number.isFinite(t)&&t>now-864e5);
+    });
   }
-  function publicLocalNewsPreviews(now=Date.now()) {
-    try {
-      if(!window.FSAdmin || typeof FSAdmin.news!=="function")return [];
-      const editorial=FSAdmin.news().filter(e=>!(FSAdmin.hidden&&FSAdmin.hidden("#/lajmi/"+e.id)));
-      return localNewsPreviews({koash:(store.get("news",null)||{}).items||[],ngj:(store.get("news.ngj",null)||{}).items||[]},editorial,now);
-    }catch(_){return [];}
+  function visibleEditorialNews() {
+    try {if(!window.FSAdmin||typeof FSAdmin.news!=="function")return null;
+      return completeEditorialNews(FSAdmin.news(),Date.now(),a=>!!(FSAdmin.hidden&&FSAdmin.hidden("#/lajmi/"+a.id)));
+    }catch(_){return null;}
   }
-  const openLocalNewsSource=(url)=>{if(android&&android.openExternal)android.openExternal(url);else window.open(url,"_blank","noopener,noreferrer");};
   const NewsLive = (() => {
     const TICK = 60e3, KR_DOCS = ["lajme_bota", "mitropolite", "vatikan", "reels", "transmetimet", "playlistat", "shkolla"];
     let timer = null, tick = 0, busy = false, last = 0, ngjAt = 0;
@@ -3649,17 +3638,15 @@ function pickPhoto(it) {
     function refreshPublic() {
       if (publicPending) return publicPending;
       if (document.hidden || navigator.onLine === false) return Promise.resolve();
-      const earlier=publicLocalNewsPreviews(),before=new Set(earlier.map(n=>n.id)),beforeTitles=new Set(earlier.map(n=>localNewsTitleKey(n.title)));
-      const caches={koash:store.get("news",null),ngj:store.get("news.ngj",null)};
-      const known=Object.fromEntries(Object.entries(caches).map(([grp,v])=>[grp,new Set((v?.items||[]).map(n=>localNewsUrlKey(n.link)))]));
-      publicPending = Promise.allSettled([pull("kisha", "news", fetchNews), pull("ngjallja", "news.ngj", fetchNgjallja)]).then(() => {
-        const fresh=publicLocalNewsPreviews().filter(n=>!!caches[n.grp]&&!known[n.grp].has(n.id)&&!before.has(n.id)&&!beforeTitles.has(localNewsTitleKey(n.title)));
-        if(fresh.length && notifOn("news")) {
-          RadioKreuBadge.mark("lajmet");
-          toast(`🔔 Lajm i ri nga ${fresh[0].grp==="koash"?"Kisha":"Media Ngjallja"}: ${shortText(fresh[0].title,80)}`);
-        }
-      }).finally(() => { publicPending = null; });
+      // Burimet e papërpunuara vazhdojnë të përditësohen vetëm për seksionet e tyre.
+      publicPending=Promise.allSettled([pull("kisha","news",fetchNews),pull("ngjallja","news.ngj",fetchNgjallja)]).finally(()=>{publicPending=null;});
       return publicPending;
+    }
+    function editorialNotice() {
+      const rows=visibleEditorialNews();if(!rows||!rows.length)return;
+      const key="news.editorialSeen.v1", old=store.get(key,null),seen=new Set(Array.isArray(old)?old:[]);
+      const fresh=rows.filter(n=>!seen.has(n.id));rows.forEach(n=>seen.add(n.id));store.set(key,[...seen].slice(-600));
+      if(Array.isArray(old)&&fresh.length&&notifOn("news")){RadioKreuBadge.mark("lajmet");toast(`🔔 Lajm i ri: ${shortText(fresh[0].titulli,80)}`);}
     }
     async function run(resume) {
       if (busy || document.hidden || navigator.onLine === false) return;
@@ -3672,6 +3659,7 @@ function pickPhoto(it) {
       try {
         // E njëjta listë për web dhe APK, nga i njëjti shërbim publik.
         await refreshPublic();
+        editorialNotice();
         if (resume === true || tick % 2 === 0) for (const n of KR_DOCS) { if (document.hidden) break; await ljPulse(n); }
       } finally { busy = false; }
     }
@@ -8618,6 +8606,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     return v;
   };
   const hiddenNewsRaw = (n) => {
+    if (dailyMediaReading(n)) return true;
     const texts = [n.title, String(n.ex || "").slice(0, 300)];
     // burimet shqipe (KOASH, UGO) shkruajnë vetë edhe me shkronja të mëdha: për to kontrollohen vetëm shkrimet e huaja
     const native = /orthodoxalbania|ugo\.al/.test(n.link || "") || ["koash", "ugo", "pred", "kp"].includes(n.src);
@@ -9576,57 +9565,15 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     // çelësi i qëndrueshëm i një lajmi/videoje te të pëlqyerat
     function krId(x) { return "kr:" + (x.yt ? "yt:" + x.yt : x.t === "fb" && x.n ? "fb:" + x.n.g + ":" + x.n.id : (x.link || keyOf(x.title))); }
     async function collect() {
-      const out = [], seen = new Set(), newsSeen = new Set();
-      // thonjëzat e drejta "…" të titujve → “…” (vetëm çifte të plota; teksti mbetet i njëjtë)
-      const tq = (t) => typeof t === "string" && (t.match(/"/g) || []).length % 2 === 0 ? t.replace(/"([^"\n]+)"/g, "“$1”") : t;
-      const put = (x) => {
-        if (!x.title || x.video) return;
-        // Kreu → Lajmet: redaksia dhe vetëm parapamjet e dy burimeve zyrtare vendore.
-        // Arkivat, Facebook-u, videot dhe titujt bosh nuk shtohen këtu.
-        if (x.t === "fb" || (x.t === "n" && x.officialPreview !== true)) return;
-        if (x.t === "adm" && (!String(x.text || x.ex || "").trim() || String(x.text || x.ex || "").trim() === String(x.title).trim())) return;
-        x.title = tq(x.title); if (x.ex) x.ex = tq(x.ex);
-        if (x.t === "n" || x.t === "fb" || x.t === "adm") {
-          const keys = publicNewsKeys({ ...(x.n || {}), link: x.n?.link || x.link, text: x.n?.text || x.n?.sum || x.text, date: x.date, event_id: x.n?.event_id || x.event_id });
-          if (x.t === "fb" && x.n?.g && x.n.id) keys.push("fb:" + x.n.g + ":" + x.n.id);
-          if (x.srcUrl) keys.push(...publicNewsKeys({ link: x.srcUrl }));   // artikulli i autorit mban vendin e burimit të vet
-          const ph = x.img ? "img:" + fullImg(String(x.img)).split(/[?#]/)[0] : "";
-          if (keys.some((k) => newsSeen.has(k)) || (ph && x.t !== "adm" && newsSeen.has(ph))) return;
-          if (ph && x.srcUrl) newsSeen.add(ph);
-          keys.forEach((k) => newsSeen.add(k)); out.push(x); return;
-        }
-        const kt = keyOf(x.title), k = x.link || kt;
-        if (seen.has(k) || seen.has(kt)) return;
-        seen.add(k); seen.add(kt); out.push(x);
-      };
-      // lajmet që autori publikon nga Paneli i Adminit (js/admin.js): të parat te Lajmet e Kreut, hapen te #/lajmi/…
-      try {
-        (window.FSAdmin && FSAdmin.news ? FSAdmin.news() : []).filter((a) => !(FSAdmin.hidden && FSAdmin.hidden("#/lajmi/" + a.id))).forEach((a) => {
-          put({ t: "adm", srcUrl: a.urlBurimi || "", title: a.titulli, ex: String(a.teksti || "").replace(/\s+/g, " ").trim(), img: a.foto || "", photoCredit: FSAdmin.photoCredit?.(a) || null,
-          date: a.nga || (a.at && String(a.at).slice(0, 10) === a.data ? a.at : a.data ? a.data + "T12:00:00" : a.at || ""), link: a.url, text: a.teksti, event_id: a.event_id, al: true, src: "Fjala e Shenjtë", pin: a.pin || "",
-          open: () => { location.hash = "#/lajmi/" + encodeURIComponent(a.id); } }); });
-      } catch (e) { console.warn("[admin]", e); }
-      // Njoftimet e autorit dhe programi ruajnë vendin e tyre; botimet e jashtme mbeten te burimet.
-      try {
-        const idT = (id) => { const t = parseInt(String(id).slice(0, -4), 36); return Number.isFinite(t) && t > 1.6e12 && t < 4e12 ? new Date(t).toISOString() : ""; };
-        const SQ_WD = ["e diel", "e hënë", "e martë", "e mërkurë", "e enjte", "e premte", "e shtunë"];
-        const pgaD = await pgaQuick();
-        pgaItems().filter(a => !a.programOnly).forEach((a) => {
-          const [y, m, dd] = a.d.split("-").map(Number), dt = new Date(y, m - 1, dd, 12), off = a.op === "anulo";
-          const where = a.ch === "tj" ? a.place || "" : (PGA_CH[a.ch] || "") + ", Tiranë";
-          put({ t: "adm", title: (off ? "Nuk bëhet: " : "") + a.t, event_id: "pga:" + a.id, al: true, src: "Programi i Kishës", img: "", link: "",
-            ex: [`E ${SQ_WD[dt.getDay()].replace(/^e /, "")} ${dd} ${MUAJT[m - 1]}`, a.ora && !off ? "ora " + a.ora : "", where, a.sh || ""].filter(Boolean).join(" · "),
-            date: idT(a.id) || (pgA && pgA.updated) || a.d + "T12:00:00", open: () => { location.hash = "#/programi"; } });
-        });
-        auItems().filter((a) => a.lloji === "njoftim" && a.title).forEach((a) => put({ t: "adm", title: a.title, ex: String(a.desc || "").replace(/\s+/g, " ").trim(), img: "", event_id: "au:" + a.id,
-          date: a.at || "", al: true, src: "Fjala e Shenjtë", link: "", open: () => { location.hash = "#/au-" + a.id; } }));
-      } catch (e) { console.warn("[njoftime]", e); }
-      // Vetëm parapamjet vendore, me burimin të dallueshëm dhe pa tekstin/foton e artikullit.
-      publicLocalNewsPreviews().forEach(n=>put({
-        t:"n",officialPreview:true,n:{title:n.title,link:n.link,date:n.date,grp:n.grp,src:n.grp},
-        title:n.title,ex:"",img:"",date:n.date,link:n.link,al:true,src:n.source,lbl:"Burimi: "+(n.grp==="koash"?"KOASH":"Media Ngjallja"),day:n.grp==="ngj",
-        open:()=>openLocalNewsSource(n.link)
-      }));
+      const out=[];
+      const tq=t=>typeof t==="string"&&(t.match(/"/g)||[]).length%2===0?t.replace(/"([^"\n]+)"/g,"“$1”"):t;
+      for(const a of visibleEditorialNews()||[]) {
+        const route="#/lajmi/"+encodeURIComponent(a.id);
+        const ex=String(a.teksti||"").split(/\n+/).filter(l=>!/^\s*(?:Burimi|Shënim)\s*:/i.test(l)).join(" ").replace(/\s+/g," ").trim();
+        out.push({t:"adm",title:tq(a.titulli),ex:tq(ex),img:a.foto,photoCredit:FSAdmin.photoCredit?.(a)||null,
+          date:a.nga||(a.at&&String(a.at).slice(0,10)===a.data?a.at:a.data?a.data+"T12:00:00":a.at||""),link:publicShareUrl(route),text:a.teksti,event_id:a.event_id,al:true,src:"Fjala e Shenjtë",pin:a.pin||"",
+          open:()=>{location.hash=route;}});
+      }
       // Lajmet: më të rejat të parat, sipas çastit të publikimit, pa përparësi për burimin.
       const newsTime = (x) => {
         const t = Date.parse(x.date || "");
@@ -9642,22 +9589,22 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         const ta = ka[1], tb = kb[1];
         return ta === tb ? 0 : ta < tb ? 1 : -1;
       });
-      // asnjë lajm nuk mungon: ato pa foto dalin me simbolin e Kishës
-      return out.filter((x) => !x.video && (x.img || pinT(x) || x.t === "adm" || x.t === "n"));   // njoftimet e autorit dalin edhe pa foto
+      // Vetëm artikujt e plotë me kopertinë; asnjë kartë bosh.
+      return out;
     }
     // Lajmet: 24 orët e fundit, pastaj kalojnë te Kisha › Lajmet Arkiva (autori, 22.12.2026).
     // Lajmi që sinkronizimi e gjeti me vonesë (deri 72 orë) i merr 24 orët nga çasti kur u gjet; data pa orë = fundi i asaj dite.
     const newsAt = (x) => { const s = String(x.date || ""), d = Date.parse(s.length === 10 || /T00:00:00/.test(s) ? s.slice(0, 10) + "T23:59:00" : s), a = Date.parse(x.seen || ""); return a > d && a - d < 72 * 36e5 ? a : d; };
-    const fresh = (x) => x.officialPreview ? localNewsRecent(x.date) : (x.pin && Date.parse(x.pin) > Date.now()) || newsAt(x) > Date.now() - 864e5;
+    const fresh = (x) => (x.pin && Date.parse(x.pin) > Date.now()) || newsAt(x) > Date.now() - 864e5;
     const isReel = (x) => !!(x.video && (x.reel || x.short));
     // i njëjti kanal (UC57U8…) del me dy emra: playlistat «Kori bizantin», reels «Kori bizantin «Shën Joan Kukuzeli»»
     const PG_ALIAS = { "Kori bizantin": "Kori bizantin «Shën Joan Kukuzeli»", "KOASH": "Kisha Orthodhokse Autoqefale e Shqipërisë", "KOASh": "Kisha Orthodhokse Autoqefale e Shqipërisë" };
     const pg = (x) => { const k = String(x.src || "").split(" · ")[0].trim() || "Të tjera"; return PG_ALIAS[k] || k; };
-    const passMode = (x) => !x.video && fresh(x) && (flt === "all" || (flt === "al" ? x.al : !x.al));
+    const passMode = (x) => !x.video && !x.coverFailed && fresh(x) && (flt === "all" || (flt === "al" ? x.al : !x.al));
     const pass = (x) => passMode(x) && (sub ? pg(x) === sub : !x.old);
     const vidMode = () => mode === "video" || mode === "reels";
     function card(x, i) {
-      const ex = x.ex && !x.ex.startsWith(String(x.title).trim().slice(0, 40)) ? shortText(x.ex, 190) : "";
+      const ex = x.ex && (x.t === "adm" || !x.ex.startsWith(String(x.title).trim().slice(0, 40))) ? shortText(x.ex, 190) : "";
       // titujt anglisht (Roots of Orthodoxy, Beliefclips…) mbeten siç janë: drejtshkrimi shqip («Jisu») vlen vetëm për shqipen
       const en = !!x.video && !/[ëçË]/.test(x.title || "") && /\b(the|is|why|how|what|who|did|does|you|your|would|could|should|of|and|God)\b/i.test(x.title || "");
       const E = en ? escO : esc;
@@ -9766,7 +9713,16 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
       const v = img.naturalHeight > img.naturalWidth; c.classList.toggle("img-v", v); c.classList.toggle("img-h", !v);
     }
     function phFix(e) {
-      const im = e.target; if (!im || !im.classList || !im.classList.contains("nr-ph") || im.dataset.k == null) return;
+      const im = e.target; if (!im || !im.classList || !im.classList.contains("nr-ph")) return;
+      if(e.type==="error"&&im.hasAttribute("data-ph")&&!vidMode()){
+        const r=im.closest(".nreel"),x=r&&list[+r.dataset.i];if(!r||!r.isConnected||!x||x.t!=="adm"||x.coverFailed)return;
+        x.coverFailed=true;io&&io.unobserve(r);r.remove();shown=Math.max(0,shown-1);active=-1;
+        if(shown<list.filter(pass).length)more(1);
+        if(!el.querySelector(".nreel"))el.innerHTML='<p class="nr-wait">Për momentin nuk ka lajme të plota me foto.</p>';
+        else requestAnimationFrame(()=>{if(el&&!el.hidden&&mode==="lajmet"&&el.querySelector(".nreel")){const k=[...el.children].findIndex(c=>c.getBoundingClientRect().bottom>40);setActive(Math.max(0,k));}});
+        return;
+      }
+      if(im.dataset.k==null)return;
       const r = im.closest(".nreel"), x = r && list[+r.dataset.i]; if (!x || !x.yt) return;
       const k = +im.dataset.k, L = coverList(x);
       if (e.type === "load" && im.naturalWidth > 120) { if (k < 9) coverMemo[x.yt] = im.src; return; }
@@ -10105,7 +10061,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     }
     // «fs-live»: të dhënat e reja të burimeve të Kreut zëvendësojnë listën në heshtje vetëm kur je në krye dhe s'ke prekur gjë për 2 s;
     // përndryshe mbeten për hapjen tjetër (asnjë kërcim nën gisht)
-    const LIVE_SRC = new Set(["lajme_bota", "mitropolite", "vatikan", "lajmet-kisha", "lajmet_tani"]);
+    const LIVE_SRC = new Set(["lajme_bota"]);
     let stale = false, staleT = 0;
     async function liveTake() { stale = false; const L = await collect().catch(() => null); if (L) { base = list = L; } else stale = true; }
     const liveCalm = () => !!el && !el.hidden && el.isConnected && !document.hidden && app.dataset.view === "feed" && mode !== "theniet" && !touching
