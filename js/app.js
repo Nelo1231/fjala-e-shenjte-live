@@ -4864,7 +4864,7 @@ function dailyMediaReading(n) {
   // kodi i librit të Dhiatës së Re nga emri ose shkurtimi shqip («Mt.», «Sipas Mattheut», «Romanëve»)
   const ntCode = (name, gospel) => { const p = name && window.Lexime ? Lexime.parseRef(`${name} 1:1`, gospel) : null; return (p && p.book) || ""; };
   // Vetëm kur Tipikoja nuk ka Apostullin e datës: përdor paravargun
-  // e miratuar nga Liturgjia e po asaj date, dhe vetëm për referencën identike.
+  // e miratuar nga Liturgjia e po asaj date dhe vetëm për referencën identike.
   // Nuk ndryshon pasazhin e Today, rendin e Liturgjisë apo datat pa shërbesë.
   function datedApostlePre(doc, date, rd) {
     if (!datedServiceValid(doc) || doc.data !== date || !window.Lexime || !rd || !Array.isArray(rd.verses)) return null;
@@ -4894,8 +4894,8 @@ function dailyMediaReading(n) {
         !before.slice(v[0].i+1).some(b => b.role === "Lexuesi" && /^K[ëe]ndimi\b/iu.test(b.text.trim())) ||
         section[at+1]?.role !== "Lexuesi") return null;
     const tone = before[p[0].i-1], meta = tone?.kind === "tone" && /^Ting\./iu.test(tone.text.trim()) ? tone : null;
-    const ps = meta && Array.isArray(meta.refs) && meta.refs.length === 1 && /^Ps\.\s*\d+$/i.test(meta.refs[0]) ? " (" + meta.refs[0] + ")" : "";
-    return ["Paravargu." + (meta ? " " + meta.text.trim() + ps : ""), p[0].b.text, "Varg: " + v[0].b.text];
+    const ps = meta && Array.isArray(meta.refs) && meta.refs.length === 1 && /^Ps\.\s*\d+$/i.test(meta.refs[0]) ? " (" + meta.refs[0].replace(/^Ps\.\s*/i, "Psalmi ") + ")" : "";
+    return ["Paravargu." + (meta ? " " + meta.text.trim() + ps : ""), p[0].b.text, "Vargu: " + v[0].b.text];
   }
   async function datedApostleFallback(d, t) {
     if (!t || t.key !== dkey(d)) return null;
@@ -4922,10 +4922,13 @@ function dailyMediaReading(n) {
       enter(mainPane); setMode("read"); mainPane.scrollTop = 0;
       return;
     }
+    const dayRoute = location.hash, dayNav = boNav;
+    const dayStillCurrent = () => location.hash === dayRoute && boNav === dayNav;
     const d = new Date(), exactGospel = which === "ungjilli" && decemberTypikonDay(d);
     const lx = which === "apostulli" || which === "ungjilli" ? await tipikonReadings(d) : null;
     const list = lx ? (which === "apostulli" ? lx.apostle : await dayGospels(d, lx.gospel)) : [];
     const t = exactGospel ? null : (Today.data || (list.some((r) => r.item) ? null : await Today.load()));
+    if (which === "apostulli" && !dayStillCurrent()) return;
     setNav("lexo");
     if (list.length && (exactGospel || list.some((r) => r.item) || navigator.onLine)) {
       const api = t ? (which === "apostulli" ? t.epistle : t.gospel) : null;
@@ -4964,6 +4967,7 @@ function dailyMediaReading(n) {
       if (!rd) return;
       const disp = Today.niceDisplay(rd);
       const datedPre = which === "apostulli" && !lx?.apostle?.length ? await datedApostleFallback(d, t) : null;
+      if (which === "apostulli" && !dayStillCurrent()) return;
       mainPane.innerHTML = `<header class="page-head"><a class="back-btn" href="#/lexo" aria-label="Kthehu">${icon("back")}</a><h2 style="font-size:15px">${esc(t.date || "")}</h2></header>
         <article class="reader"><h2 class="reading-title">${label}</h2><p class="super ref-exact">${esc(disp)}</p>${prokHtml(datedPre)}
         <div class="verses" lang="sq">${passageHtml(rd.verses.map((v, o) => ({ ...v, code: "", o })), ntCode(rd.book, which !== "apostulli"))}</div></article>`;
