@@ -19116,6 +19116,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     "kanoni i vogel lutesor (sherbesa e paraklisit te vogel) drejtuar se tereshenjtes": "Μικρὸς Παρακλητικὸς Κανὼν εἰς τὴν Ὑπεραγίαν Θεοτόκον",
     "sherbesa e bekimit te vogel te ujit (ajazma e vogel)": "Ἀκολουθία τοῦ Μικροῦ Ἁγιασμοῦ",
     "troparet": "Τροπάρια",
+    "tropare": "Τροπάρια",
     "pagezimi i shenjte": "Τὸ Ἅγιον Βάπτισμα",
     "sherbesa e pagezimit te shenjte": "Ἀκολουθία τοῦ Ἁγίου Βαπτίσματος",
     "aforkizmi (mohimi) i pare": "Ἀφορκισμὸς Α΄",
@@ -19975,7 +19976,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   // ku i njëjti himn e ka tingullin; tre të fundit nga data/liturgjia.json dhe shërbesat e ditëve fqinje. Pa burim nuk vihet asgjë.
   // një emër për të njëjtën gjë (autori, 22.12.2026): Litania e gjerë = Lutja e gjerë; Paqësoret = Litania/Lutja e madhe
   function litName(t) {
-    const s = String(t).trim(), up = s.length > 3 && s === s.toUpperCase(), n = /^(?:Lutja|Litani|Litania) e gjerë$/i.test(s) ? "Litania e gjerë" : /^(?:Lutja|Litani|Litania) e madhe$/i.test(s) ? "Paqësoret" : /^Litani(?:a)? e vogël$/i.test(s) ? "Litania e vogël" : "";
+    const s = String(t).trim(), up = s.length > 3 && s === s.toUpperCase(), n = /^Troparë[.:]?$/iu.test(s) ? "Tropare" + s.slice(7) : /^(?:Lutja|Litani|Litania) e gjerë$/i.test(s) ? "Litania e gjerë" : /^(?:Lutja|Litani|Litania) e madhe$/i.test(s) ? "Paqësoret" : /^Litani(?:a)? e vogël$/i.test(s) ? "Litania e vogël" : "";
     return n ? (up ? n.toUpperCase() : n) : t;
   }
   // Shërbesa me një prift ose me disa priftërinj (autori, 22.12.2026). Rregullat janë vetëm ato të librave të tij (Liturgjia dhe Mbrëmësorja):
@@ -22736,7 +22737,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   // ---------- Shërbesat praktike: shënimet të fshehura, litanitë në grupe, tingulli i «Perëndia është Zoti» dhe i Madhërimeve ----------
   // Shënime = rubrikat/udhëzimet (.blk-rubric, .rub e Këndit të Lutjes); NUK janë shënime: tingujt, etiketat e alternativave
   // («Ditën e Krishtlindjes:», «Irmosi», «Për stiharin»…), rolet dhe tekstet. Të gjitha fshihen me CSS, jo hiqen (A4 i lexon sipas gjendjes).
-  const SVC_RUB_KEEP = /^(Irmosi|Troparet|Tropar\b|Hyjlindësore|Shkurtore|Shkurtorja|Ode\s|Qëndrimi|Përlëshorja|Shkallesa|Lavdërimet|Lumërimet|Ndenjësorja|Dërgimësore|Sipas irmosit|Refren|Ditën e|Të (?:[Dd]ielën|[Hh]ënën|[Mm]artën|[Mm]ërkurën|[Ee]njten|[Pp]remten|[Ss]htunën)\b|E (?:së|Krishtlindjes|Fjetjes|Parakremtes)\b|Nëse është (?:grua|foshnjë|moshë)|Kur janë|Kur është|Po të|Në qoftë se marrin|Nga |Prej |Të Joan|Uratë e|URATË|Vargje |Ose urata|Lavdi…|Tani…|Në mbarim|Para fillimit|Në mëngjes:|\(Nga e hëna)/;
+  const SVC_RUB_KEEP = /^(Irmosi|Troparet|Tropare(?=\s|[:.]|$)|Tropar\b|Hyjlindësore|Shkurtore|Shkurtorja|Ode\s|Qëndrimi|Përlëshorja|Shkallesa|Lavdërimet|Lumërimet|Ndenjësorja|Dërgimësore|Sipas irmosit|Refren|Ditën e|Të (?:[Dd]ielën|[Hh]ënën|[Mm]artën|[Mm]ërkurën|[Ee]njten|[Pp]remten|[Ss]htunën)\b|E (?:së|Krishtlindjes|Fjetjes|Parakremtes)\b|Nëse është (?:grua|foshnjë|moshë)|Kur janë|Kur është|Po të|Në qoftë se marrin|Nga |Prej |Të Joan|Uratë e|URATË|Vargje |Ose urata|Lavdi…|Tani…|Në mbarim|Para fillimit|Në mëngjes:|\(Nga e hëna)/;
   const svcRubKeep = (t) => (t.length < 90 && /\bTing(?:ulli|ull)?\.?\s/.test(t)) || (t.length < 60 && SVC_RUB_KEEP.test(t)) || /^Për \S+(?: \S+)?(?: \([^)]*\))?:?$/.test(t);
   // «Ting. IV», «Ting. Tërth. I», «Ting. i Rëndë» nga çdo trajtë e emrit të tingullit
   function toneLbl(s) {
@@ -22861,6 +22862,8 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     prTidy(root);
     serviceVerseLabels(root);
     $$("h2, h3, h4, h5", root).forEach((h) => { if (!h.children.length) { const n = litName(h.textContent); if (n !== h.textContent) h.textContent = n; } });
+    // Titulli/rubrika e tropareve; përmbajtja e himneve mbetet e paprekur.
+    $$(".okto-sub, .rub, .blk-rubric", root).forEach((h) => { if (!h.children.length && /^Troparë[.:]?$/iu.test(h.textContent.trim())) h.textContent = litName(h.textContent); });
     // (1) shënimet
     $$(".blk-rubric, p.rub, .svc-note", root).forEach((el) => {
       if (el.closest(".lit-var, .lit-read, .okto, .okto-st")) return;
