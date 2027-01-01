@@ -22861,9 +22861,9 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     litClergyCut(root);
     prTidy(root);
     serviceVerseLabels(root);
-    $("h2, h3, h4, h5", root).forEach((h) => { if (!h.children.length) { const n = litName(h.textContent); if (n !== h.textContent) h.textContent = n; } });
+    $$("h2, h3, h4, h5", root).forEach((h) => { if (!h.children.length) { const n = litName(h.textContent); if (n !== h.textContent) h.textContent = n; } });
     // Titulli/rubrika e tropareve; përmbajtja e himneve mbetet e paprekur.
-    $(".okto-sub, .rub, .blk-rubric", root).forEach((h) => { if (!h.children.length && /^Troparë[.:]?$/iu.test(h.textContent.trim())) h.textContent = litName(h.textContent); });
+    $$(".okto-sub, .rub, .blk-rubric", root).forEach((h) => { if (!h.children.length && /^Troparë[.:]?$/iu.test(h.textContent.trim())) h.textContent = litName(h.textContent); });
     // (1) shënimet
     $$(".blk-rubric, p.rub, .svc-note", root).forEach((el) => {
       if (el.closest(".lit-var, .lit-read, .okto, .okto-st")) return;
