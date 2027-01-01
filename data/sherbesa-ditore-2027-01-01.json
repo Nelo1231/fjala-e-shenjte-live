@@ -4431,8 +4431,11 @@
       },
       {
         "kind": "heading",
-        "text": "Ndenjësorja e parë",
-        "el": "Κάθισμα Αʹ."
+        "text": "Ndenjësoret"
+      },
+      {
+        "kind": "heading",
+        "text": "Pas Stihologjisë I"
       },
       {
         "kind": "tone",
@@ -4440,14 +4443,36 @@
         "el": "Ἦχος πλ. αʹ. Τὸν συνάναρχον Λόγον."
       },
       {
+        "kind": "tone",
+        "text": "Ton sinanarhon Logon",
+        "el": "Τὸν συνάναρχον Λόγον."
+      },
+      {
         "kind": "hymn",
-        "text": "Le ta lavdërojmë të gjithë Vasilin, si stoli mbretërore të Kishës së Krishtit dhe thesar të pashtershëm të dogmave; sepse me anën e tyre na mësoi të nderojmë Trininë e Shenjtë, të bashkuar në qenësi, por të dallueshme në hipostaza.",
-        "el": "Ὡς βασίλειον κόσμον τῆς Ἐκκλησίας Χριστοῦ, τὸν Βασίλειον πάντες ἀνευφημήσωμεν, τῶν δογμάτων θησαυρὸν τὸν ἀνέκλειπτον· διὰ τούτων γὰρ αὐτός, ἐξεπαίδευσεν ἡμᾶς, Τριάδα σέβειν ἁγίαν, ἡνωμένην μὲν τῇ οὐσίᾳ, διαιρετὴν δὲ ταῖς ὑποστάσεσι."
+        "text": "O luadhi i Fjalës dhe i Skripturave, që na bën të besojmë dhe të pendohemi, që durove gjithë ngasjet e demonëve, ne besnikët, o Vasil, dhe dishepujtë me mall siç duhet po të nderojmë, se lutesh përpara Zotit për shpëtim të gjithë shpirtrave."
       },
       {
         "kind": "center",
-        "text": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë.",
-        "el": "Δόξα Πατρὶ καὶ Υἱῷ καὶ ἁγίῳ Πνεύματι."
+        "text": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin.",
+        "el": "Δόξα Πατρὶ καὶ Υἱῷ καὶ ἁγίῳ Πνεύματι. Καὶ νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων. Ἀμήν."
+      },
+      {
+        "kind": "tone",
+        "text": "Ting. Tërth. I",
+        "el": "Ἦχος πλ. αʹ. Τὸν συνάναρχον Λόγον."
+      },
+      {
+        "kind": "tone",
+        "text": "Ton sinanarhon Logon",
+        "el": "Τὸν συνάναρχον Λόγον."
+      },
+      {
+        "kind": "hymn",
+        "text": "Virgjëreshë dhe Nënë Mari Hyjlindëse, që hidhërimin e Evës e ktheve në gëzim, të himnojmë ne besnikët dhe të falemi, se na çlirove plotësisht nga mallkimi prindëror, o Zonj' e përmbibekuar, pra lutu për ne pa prerë dhe shpëtona prej rreziqeve."
+      },
+      {
+        "kind": "heading",
+        "text": "Pas Stihologjisë II"
       },
       {
         "kind": "tone",
@@ -4456,18 +4481,18 @@
       },
       {
         "kind": "tone",
-        "text": "Ton tafon su.",
+        "text": "Ton tafon su Sotir",
         "el": "Τὸν τάφον σου Σωτήρ."
       },
       {
         "kind": "hymn",
-        "text": "Vasil o Kryeprift, që je pranë Trinisë, lutu për gjithë ne, që të lusim me besë, në ditën e tmerrshme, dhe në gjyqin e fajeve, eja ndërmjeto, që të na ndihen mëkatet, se me goj' e shpirt, po të këndojmë përherë, o miku i njerëzve.",
+        "text": "Vasil, o Kryeprift që je pranë Trinisë, ju lut për gjithë ne, që të lusim me besë, në ditën e tmerrshme dhe në gjyqin e fajeve; eja ndërmjeto, që të na ndihen mëkatet, se me goj' e shpirt po të këndojmë përherë, o miku i njerëzve.",
         "el": "Βασίλειε σοφέ, παρεστὼς τῇ Τριάδι, ἱκέτευε λαβεῖν, ἐν ἡμέρᾳ τῆς δίκης, ἡμᾶς τοὺς ὑμνοῦντάς σε, καὶ τιμῶντας τὴν μνήμην σου, χάριν ἔλεος, καὶ ἱλασμὸν τῶν πταισμάτων· ὅπως στόματι, δοξάζωμεν καὶ καρδίᾳ, τὸν μόνον φιλάνθρωπον."
       },
       {
         "kind": "center",
-        "text": "Tani e përherë e në jetë të jetëve. Amin.",
-        "el": "Καὶ νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων. Ἀμήν."
+        "text": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin.",
+        "el": "Δόξα Πατρὶ καὶ Υἱῷ καὶ ἁγίῳ Πνεύματι. Καὶ νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων. Ἀμήν."
       },
       {
         "kind": "tone",
@@ -4476,18 +4501,17 @@
       },
       {
         "kind": "tone",
-        "text": "Ton tafon su.",
+        "text": "Ton tafon su Sotir",
         "el": "Τὸν τάφον σου Σωτήρ."
       },
       {
         "kind": "hymn",
-        "text": "O Krisht o Krijetar, Zot i botës së tërë, që je me Atin tok, dhe me Shpirtin e Shenjtë, si foshnje u rrethpreve sot, përmbi dhenë pas tetë dit’sh. Vepr' e hyjshme, dhe e çuditshme është kjo që bën për ne, se për shpëtimin e botës, përmbushe Kanunin sot.",
+        "text": "O Krisht, o Krijetar, Zot i botës së tërë, që je me Atin tok dhe me Shpirtin e Shenjtë, si foshnjë u rrethpreve sot përmbi dhenë pas tetë ditsh. Vepr' e hyjshme dhe e çuditshme kjo është kjo që bën për ne, se për shpëtimin e botës përmbushe kanunin sot.",
         "el": "Ὁ πάντων Ποιητής, καὶ Δεσπότης τοῦ κόσμου, ὁ ὢν σὺν τῷ Πατρί, καὶ τῷ Πνεύματι ἄνω, ὡς βρέφος περιτέμνεται, ἐπὶ γῆς ὀκταήμερος. Ὄντως θεῖά τε, καὶ θαυμαστά σου τὰ ἔργα! Σὺ γὰρ Δέσποτα, ὑπὲρ ἡμῶν περιτέμνῃ, ὡς ὤν Νόμου πλήρωμα."
       },
       {
         "kind": "heading",
-        "text": "Ndenjësorja e dytë",
-        "el": "Κάθισμα Βʹ."
+        "text": "Pas Polieleut"
       },
       {
         "kind": "tone",
@@ -4495,59 +4519,19 @@
         "el": "Ἦχος πλ. δʹ. Τὴν Σοφίαν καὶ Λόγον."
       },
       {
-        "kind": "hymn",
-        "text": "Duke nxjerrë, siç i ka hije Perëndisë, pasurinë e fshehtë të urtësisë së patregueshme, thesaurizove për të gjithë burimet e Orthodhoksisë, që gëzojnë hyjnisht zemrat e besnikëve, e me të drejtë zhytin dogmat e të pabesëve. Prandaj, me të dyja këto dhe me djersët e besëmirësisë, u dëfteve mbrojtës i pamposhtur i Trinisë, o hierark Vasil. Ndërmjeto te Krishti Perëndi, që t’u falë ndjesën e fajeve atyre që kremtojnë me mall kujtimin tënd të shenjtë.",
-        "el": "Τῆς ἀῤῥήτου σοφίας θεοπρεπῶς, ἐξαντλήσας τὸν πλοῦτον τὸν μυστικόν, πᾶσιν ἐθησαύρισας, Ὀρθοδοξίας τὰ νάματα, τῶν μὲν πιστῶν τὰς καρδίας, ἐνθέως εὐφραίνοντα, τῶν δὲ ἀπίστων τὰ δόγματα, ἀξίως βυθίζοντα. Ὅθεν δι’ ἀμφοτέρων, εὐσεβείας ἱδρῶσιν, ἐδείχθης ἀήττητος, τῆς Τριάδος ὑπέρμαχος, ἱεράρχα Βασίλειε· πρέσβευε Χριστῷ τῷ Θεῷ, τῶν πταισμάτων ἄφεσιν δωρήσασθαι, τοῖς ἑορτάζουσι πόθῳ, τὴν ἁγίαν μνήμην σου."
-      },
-      {
-        "kind": "center",
-        "text": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë.",
-        "el": "Δόξα Πατρὶ καὶ Υἱῷ καὶ ἁγίῳ Πνεύματι."
-      },
-      {
-        "kind": "hymn",
-        "text": "Duke nxjerrë, siç i ka hije Perëndisë, pasurinë e fshehtë të urtësisë së patregueshme, thesaurizove për të gjithë burimet e Orthodhoksisë, që gëzojnë hyjnisht zemrat e besnikëve, e me të drejtë zhytin dogmat e të pabesëve. Prandaj, me të dyja këto dhe me djersët e besëmirësisë, u dëfteve mbrojtës i pamposhtur i Trinisë, o hierark Vasil. Ndërmjeto te Krishti Perëndi, që t’u falë ndjesën e fajeve atyre që kremtojnë me mall kujtimin tënd të shenjtë.",
-        "el": "Τῆς ἀῤῥήτου σοφίας θεοπρεπῶς, ἐξαντλήσας τὸν πλοῦτον τὸν μυστικόν, πᾶσιν ἐθησαύρισας, Ὀρθοδοξίας τὰ νάματα, τῶν μὲν πιστῶν τὰς καρδίας, ἐνθέως εὐφραίνοντα, τῶν δὲ ἀπίστων τὰ δόγματα, ἀξίως βυθίζοντα. Ὅθεν δι’ ἀμφοτέρων, εὐσεβείας ἱδρῶσιν, ἐδείχθης ἀήττητος, τῆς Τριάδος ὑπέρμαχος, ἱεράρχα Βασίλειε· πρέσβευε Χριστῷ τῷ Θεῷ, τῶν πταισμάτων ἄφεσιν δωρήσασθαι, τοῖς ἑορτάζουσι πόθῳ, τὴν ἁγίαν μνήμην σου."
-      },
-      {
-        "kind": "center",
-        "text": "Tani e përherë e në jetë të jetëve. Amin.",
-        "el": "Καὶ νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων. Ἀμήν."
-      },
-      {
         "kind": "tone",
-        "text": "Ting. IV",
-        "el": "Ἦχος δʹ."
-      },
-      {
-        "kind": "tone",
-        "text": "Epefanis símeron.",
-        "el": "Ἐπεφάνης σήμερον."
+        "text": "Tin sofian",
+        "el": "Τὴν Σοφίαν καὶ Λόγον."
       },
       {
         "kind": "hymn",
-        "text": "Duke qenë humnerë njeridashjeje, o Zot, veshe trajtën e shërbëtorit dhe u rrethpreve trupërisht, duke u falur të gjithë njerëzve përdëllimin tënd të madh.",
-        "el": "Ὡς ὑπάρχων ἄβυσσος, φιλανθρωπίας, ἐνεδύσω Δέσποτα, μορφὴν τοῦ δούλου καὶ σαρκί, περιετμήθης δωρούμενος, ἀνθρώποις πᾶσι, τὸ μέγα σου ἔλεος."
-      },
-      {
-        "kind": "heading",
-        "text": "Ndenjësorja e tretë",
-        "el": "Κάθισμα Γʹ."
-      },
-      {
-        "kind": "tone",
-        "text": "Ting. Tërth. IV",
-        "el": "Ἦχος πλ. δʹ. Τὴν Σοφίαν καὶ Λόγον."
-      },
-      {
-        "kind": "hymn",
-        "text": "Me fuqinë e fjalëve hyjnore i përmbyse herezitë e errëta dhe fundose gjithë krenarinë e Ariosit; sepse u predikove njerëzve Shpirtin si Perëndi dhe, me shtrirjen e duarve, i munde armiqtë, duke përzënë çdo adhurim të Sabelit dhe duke shfuqizuar të gjitha mendimet e Nestorit. O hierark Vasil, ndërmjeto te Krishti Perëndi, që t’u falë ndjesën e fajeve atyre që kremtojnë me mall kujtimin tënd të shenjtë.",
+        "text": "Me fuqinë mendore po i përmbys që të gjith' heretikët pa përjashtim, doktrinat të shtrembëra t'Ariosit plot me tërbim; edhe lëçite në botën Jisunë si Perëndi, edhe armiqtë i shthure me zgjatjen e duarve; tutje e largove herezin' e Sabelit dhe rremat e çmendura të Nestorit i zhduke krejt. Kryeprift shën Vasil i Madh, lutju Jisujt Perëndi të na dhurojë ndjesën e mëkateve neve që po e kremtojmë me besë rishtkujtimin tënd.",
         "el": "Τῇ δυνάμει τῶν λόγων τῶν θεϊκῶν, καθελὼν τὰς αἱρέσεις τὰς ζοφεράς, πάντα τὰ φρυάγματα, τοῦ Ἀρείου ἐβύθισας· τοῖς γὰρ βροτοῖς τὸ Πνεῦμα, Θεὸν ἀνεκήρυξας, καὶ τῶν χειρῶν ἐκτάσει, ἐχθροὺς ἐθανάτωσας, πᾶσαν ἐκδιώξας, Σαβελλίου λατρείαν· καὶ πάντα φρονήματα, Νεστορίου κατήργησας. Ἱεράρχα Βασίλειε, πρέσβευε Χριστῷ τῷ Θεῷ, τῶν πταισμάτων ἄφεσιν δωρήσασθαι, τοῖς ἑορτάζουσι πόθῳ, τὴν ἁγίαν μνήμην σου."
       },
       {
         "kind": "center",
-        "text": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë.",
-        "el": "Δόξα Πατρὶ καὶ Υἱῷ καὶ ἁγίῳ Πνεύματι."
+        "text": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin.",
+        "el": "Δόξα Πατρὶ καὶ Υἱῷ καὶ ἁγίῳ Πνεύματι. Καὶ νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων. Ἀμήν."
       },
       {
         "kind": "tone",
@@ -4555,24 +4539,13 @@
         "el": "Ἦχος πλ. δʹ. Τὴν Σοφίαν καὶ Λόγον."
       },
       {
-        "kind": "hymn",
-        "text": "Hiri i fjalëve të tua hyjnore dhe lartësia e fshehtë e dogmave u bënë për ne shkallë e ngjitjes hyjnore; sepse, o Atë, duke fituar trumbetën shpirtërore, me të kumtove mësimet hyjnore. Prandaj u vendose në vendin e blertë, duke marrë shpërblimet e përpjekjeve të tua, o Oshënar. O hierark Vasil, ndërmjeto te Krishti Perëndi, që t’u falë ndjesën e fajeve atyre që kremtojnë me mall kujtimin tënd të shenjtë.",
-        "el": "Ἡ τῶν λόγων σου χάρις τῶν θεϊκῶν, καὶ δογμάτων τὸ ὕψος τὸ μυστικόν, θείας ἡμῖν γέγονεν, ἀναβάσεως κλῖμαξ· πνευματικὴν γὰρ Πάτερ, κτησάμενος σάλπιγγα, ἐν αὐτῇ ἐκήρυξας, τὰ θεῖα διδάγματα. Ὅθεν καὶ εἰς τόπον, κατεσκήνωσας χλόης, μισθοὺς τῶν ἀγώνων σου, κομισάμενος Ὅσιε. Ἱεράρχα Βασίλειε, πρέσβευε Χριστῷ τῷ Θεῷ, τῶν πταισμάτων ἄφεσιν δωρήσασθαι, τοῖς ἑορτάζουσι πόθῳ, τὴν ἁγίαν μνήμην σου."
-      },
-      {
-        "kind": "center",
-        "text": "Tani e përherë e në jetë të jetëve. Amin.",
-        "el": "Καὶ νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων. Ἀμήν."
-      },
-      {
         "kind": "tone",
-        "text": "Ting. Tërth. IV",
-        "el": "Ἦχος πλ. δʹ. Τὴν Σοφίαν καὶ Λόγον."
+        "text": "Tin sofian",
+        "el": "Τὴν Σοφίαν καὶ Λόγον."
       },
       {
         "kind": "hymn",
-        "text": "Zoti dhe Krijuesi i të gjithave, duke marrë mish nga gjiri yt i pacenuar, të dëfteu mbrojtëse të njerëzve, o e patëmetë. Prandaj të gjithë rendim tek ti, duke kërkuar ndjesën e fajeve, o Zonjë, dhe çlirimin nga mundimi i përjetshëm e nga çdo ligësi e sundimtarit të tmerrshëm të botës. Prandaj të thërrasim: ndërmjeto te Biri yt dhe Perëndia, që t’u falë ndjesën e fajeve atyre që me besë i falen Atij që linde të Tërëshenjtë.",
-        "el": "Ὁ τῶν ὅλων Δεσπότης καὶ Ποιητής, ἐξ ἀχράντου σου μήτρας σάρκα λαβών, προστάτιν σε ἔδειξε, τῶν ἀνθρώπων Πανάμωμε· διὰ τοῦτο πάντες, πρὸς σὲ καταφεύγομεν, ἱλασμὸν πταισμάτων, αἰτούμενοι Δέσποινα, καὶ αἰωνιζούσης, λυτρωθῆναι βασάνου, καὶ πάσης κακώσεως, τοῦ δεινοῦ κοσμοκράτορος· διὰ τοῦτο βοῶμέν σοι· Πρέσβευε τῷ σῷ Υἱῷ καὶ Θεῷ, τῶν πταισμάτων ἄφεσιν δωρήσασθαι, τοῖς προσκυνοῦσιν ἐν πίστει, τὸν πανάγιον τόκον σου."
+        "text": "Shpirtin tim të përulur, o shën Mari, që me shqotën e jetës brenda në det po rrihet prej erëve dhe përpiqet prej valëve, edhe nga barr' e mëkatit po mbytet prej ujrave, edhe në fund të Hadhit po kridhet tani me vrap; eja, Virgjëreshë, dhe me lutjet e nxehta shpëtomë dhe shpjermë shpejt në liman dhe në qetësi, se me besë po të thërres: Lutju Birit Jisu Krisht të na dhurojë ndjesën e mëkateve, se më ty kemi shpresë gjithë të pavyerit."
       },
       {
         "kind": "heading",
