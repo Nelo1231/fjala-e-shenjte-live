@@ -3701,8 +3701,9 @@ function dailyMediaReading(n) {
     // shënimet e kreshmës nga Tipikoja zyrtare 2026 kanë fjalën e fundit
     function tipikonFast(d) {
       const tp = (window.FS_DATA || {}).tipikoja;
-      if (!tp || d.getFullYear() !== 2026) return null;
-      const it = tp.sections[d.getMonth()].items.find((x) => parseInt(x.title, 10) === d.getDate());
+      const sec = tipikonSection(tp, d);
+      if (!sec) return null;
+      const it = sec.items.find((x) => parseInt(x.title, 10) === d.getDate());
       const t = it ? it.blocks.filter((b) => b.t === "fast").map((b) => b.x).join(" ") : "";
       if (/hahen të gjitha/i.test(t)) return "free";
       if (/bulmet/i.test(t)) return "dairy";
@@ -4093,7 +4094,7 @@ function dailyMediaReading(n) {
     const days = new Date(y, mo + 1, 0).getDate();
     const lead = (new Date(y, mo, 1).getDay() + 6) % 7;
     const now = new Date();
-    const sec = y === 2026 ? book.sections[mo] : null;
+    const sec = tipikonSection(book, new Date(y, mo, 1));
     const cells = [];
     for (let i = 0; i < lead; i++) cells.push(`<span class="cal-c cal-e"></span>`);
     for (let dd = 1; dd <= days; dd++) {
@@ -4804,7 +4805,7 @@ function dailyMediaReading(n) {
   // (vargjet, ose «ngjallësor N», ose datën ku gjendet); pa referencë nuk vendoset asgjë
   async function feastMatinsGospel(d, depth) {
     const tp = await load("tipikoja").catch(() => null);
-    const sec = tp && d.getFullYear() === 2026 ? tp.sections[d.getMonth()] : null;
+    const sec = tipikonSection(tp, d);
     const it = sec && sec.items.find((x) => parseInt(x.title, 10) === d.getDate());
     const t = it ? (it.blocks || []).map((b) => b.x || "").join(" ") : "";
     const m = /UNGJILLI mëngjesor (?!ngjallësor)(i [^(.,]+?)?\s*\(([^)]*)\)/i.exec(t);
@@ -4840,7 +4841,7 @@ function dailyMediaReading(n) {
     let umR = (kd && kd.um) || "";
     if (!umR) {
       const tp = await load("tipikoja").catch(() => null);
-      const sec = tp && d.getFullYear() === 2026 ? tp.sections[d.getMonth()] : null;
+      const sec = tipikonSection(tp, d);
       const it = sec && sec.items.find((x) => parseInt(x.title, 10) === d.getDate());
       const m = it ? /UNGJILLI mëngjesor ngjallësor ([IVX]+)/.exec((it.blocks || []).map((b) => b.x || "").join(" ")) : null;
       umR = m ? m[1] : "";
@@ -5423,7 +5424,7 @@ function dailyMediaReading(n) {
       box.innerHTML = `<p class="eyebrow">${vkDate(d, true)}${i === ti ? " · sot" : ""}</p>${f.feast ? `<h2>${esc(f.feast)}</h2>` : ""}
         ${f.period ? `<p class="vr-per">${esc(f.period)}</p>` : ""}${f.note ? `<p class="muted">${esc(f.note)}</p>` : ""}${jxFastHtml(d)}
         <div class="kal-acts"><a class="btn" href="#/sinaksari/${m}/${d.getDate()}">${icon("calendar")}<span>Sinaksari</span></a>
-          ${d.getFullYear() === 2026 ? `<a class="btn" href="#/kalendari/${m}/${d.getDate()}">${icon("book")}<span>Kalendari</span></a>` : ""}</div>`;
+          ${d.getFullYear() === tipikonYear(data.tipikoja) ? `<a class="btn" href="#/kalendari/${m}/${d.getDate()}">${icon("book")}<span>Kalendari</span></a>` : ""}</div>`;
       if (scroll) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
     };
     wheel.addEventListener("click", (e) => {
@@ -6761,7 +6762,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
 
   function pgVespers(eve) {
     const n = new Date(eve.getFullYear(), eve.getMonth(), eve.getDate() + 1, 12), tp = data.tipikoja;
-    const sc = tp && n.getFullYear() === 2026 ? tp.sections[n.getMonth()] : null;
+    const sc = tipikonSection(tp, n);
     const it = sc ? sc.items.find((x) => parseInt(x.title, 10) === n.getDate()) : null;
     if (!it) return null;   // pa Tipikonë për atë ditë: s'e dimë
     return /Mbrëmësor\w*\s+e\s+përditshme/i.test(it.blocks.map((b) => b.x).join(" ")) ? "daily" : "great";
@@ -15495,7 +15496,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   async function viewCalendar(mStr, dStr) {
     await Promise.all([load("kalendari"), load("tipikoja")]);
     const now = new Date();
-    const y = 2026, mo = mStr ? +mStr - 1 : now.getFullYear() === y ? now.getMonth() : 10;
+    const y = tipikonYear(data.tipikoja), mo = mStr ? +mStr - 1 : now.getFullYear() === y ? now.getMonth() : 0;
     const dd = dStr ? +dStr : (now.getMonth() === mo ? now.getDate() : 1);
     const date = new Date(y, mo, dd);
     const f = Fast.info(date), kd = calDay(date);
@@ -16526,7 +16527,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   // ---------- Tipikoja e së dielës → rregullat e shërbesës: çfarë psalet nga Tetëtingullshi dhe çfarë nga Mujori ----------
   const TIP_WHO = /\b(së kremtes|shenjt(?:it|orit|ores|ëve|orëve)|ungjillorit|apostull(?:it|ëve)|profetit|dëshmor\w*|kryeengjëjve|engjëjve|Kryqit)\b/i;
   function tipDay(sun) {
-    const tp = data.tipikoja, sc = tp && sun.getFullYear() === 2026 ? tp.sections[sun.getMonth()] : null;
+    const tp = data.tipikoja, sc = tipikonSection(tp, sun);
     const it = sc ? sc.items.find((x) => parseInt(x.title, 10) === sun.getDate()) : null;
     if (!it) return null;
     const o = { mbr: "", men: "", lit: "", pre: "", saints: "" }; let part = "";
@@ -20433,7 +20434,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const kd = calDay(sun);
     const tone = kalTone(kd, sun);
     const T = okto.tones[tone - 1];
-    const sec = sun.getFullYear() === 2026 ? tp.sections[sun.getMonth()] : null;
+    const sec = tipikonSection(tp, sun);
     const ii = sec ? sec.items.findIndex((x) => parseInt(x.title, 10) === sun.getDate()) : -1;
     const it = ii >= 0 ? sec.items[ii] : null;
     const f = Fast.info(sun);
@@ -20513,7 +20514,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
         extra += hymnBox(h.sc.title, [{ t: "p", x: h.b.x }], true);
       });
       return `<p class="verse para">${kwHtml(b.x)}</p>${extra}`;
-    }).join("") : `<div class="empty"><p>Tipikoja e kësaj të diele nuk është në aplikacion (vetëm viti 2026). Më poshtë janë himnet ngjallësore të tingullit.</p></div>
+    }).join("") : `<div class="empty"><p>Tipikoja e kësaj date nuk është në botimin e ngarkuar. Më poshtë janë himnet ngjallësore të tingullit.</p></div>
         ${T.sections.map((sc) => sectionHtml(sc.k, 0)).join("")}`;
     listPane.innerHTML = `
       <header class="page-head"><a class="back-btn" href="${daily ? "#/" : "#/shpirti"}" aria-label="Kthehu">${icon("back")}</a><h1>${daily ? "Shërbesat e ditës" : "E Diela"}</h1></header>
@@ -20959,7 +20960,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
         for (let k = 0; k < 30; k++) {
           const day = new Date(); day.setDate(day.getDate() + k);
           const f = Fast.info(day);
-          const sec = day.getFullYear() === 2026 ? tp.sections[day.getMonth()] : null;
+          const sec = tipikonSection(tp, day);
           const it = sec && sec.items.find((x) => parseInt(x.title, 10) === day.getDate());
           const lit = litDay(f, it);
           if (!lit) continue;
@@ -22593,7 +22594,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     liturgjia: { file: "liturgjia", back: "#/sherbesat", title: "Liturgjia Hyjnore", icon: "candle", pending: "Kontrollo skedarët e librit te dosja data." },
     apostulli: { file: "apostulli", title: "Apostulli", icon: "letter", pending: "" },
     dhiata: { file: "dhiata-vjeter", title: "Dhiata e Vjetër", icon: "scroll", pending: "Dhiata e Vjetër do të shtohet së shpejti." },
-    tipikoja: { file: "tipikoja", title: "Tipikoja 2026", icon: "calendar", pending: "" },
+    tipikoja: { file: "tipikoja", title: "Tipikoja", icon: "calendar", pending: "" },
     sherbesa: { file: "sherbesa", title: "Shërbesa e Mbrëmësores dhe e Mëngjesores", icon: "candle", pending: "" },
     profecite: { file: "profecite", title: "Libri i Profecive", icon: "scroll", pending: "" },
     jerontikoni: { file: "jerontikoni", title: "Jerondikon", icon: "quote", pending: "" },
@@ -22603,9 +22604,18 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   };
 
   // Dita e sotme në Tipikon: [indeksi i muajit, indeksi i ditës]
+  // The 2026 legacy data predates the year field. Never use a different year's day by accident.
+  function tipikonYear(tp) {
+    if (!tp || tp.year == null) return 2026;
+    const y = Number(tp.year);
+    return Number.isInteger(y) && y >= 1900 && y <= 2200 ? y : null;
+  }
+  function tipikonSection(tp, date) {
+    return tp && date instanceof Date && date.getFullYear() === tipikonYear(tp) ? (tp.sections || [])[date.getMonth()] || null : null;
+  }
   function tipikonToday(tp) {
     const d = new Date();
-    const sec = tp && tp.sections[d.getMonth()];
+    const sec = tipikonSection(tp, d);
     if (!sec) return null;
     const ii = sec.items.findIndex((it) => parseInt(it.title, 10) === d.getDate());
     return ii < 0 ? null : [d.getMonth(), ii];
@@ -23377,7 +23387,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
         <article class="reader tp-reader mj-reader" style="--mjz:${sz}">
           <section class="tp-hero"><div class="tp-sheet"><span class="tp-mon">${esc(MUAJT[it.m - 1])}</span><b class="tp-day">${it.d}</b><span class="tp-wd">${WD[d.getDay()]}</span></div>
             <div class="tp-info"><h2 class="tp-feast">${esc(it.t)}</h2>${it.s ? `<p class="tp-sub">${esc(it.s)}</p>` : ""}
-              <div class="tp-chips"><a class="tp-chip" href="#/tipikoja-ditet/2026-${String(it.m).padStart(2, "0")}-${String(it.d).padStart(2, "0")}">${icon("book")} Tipikoja e ditës</a></div></div></section>
+              <div class="tp-chips"><a class="tp-chip" href="#/tipikoja-ditet/${d.getFullYear()}-${String(it.m).padStart(2, "0")}-${String(it.d).padStart(2, "0")}">${icon("book")} Tipikoja e ditës</a></div></div></section>
           ${heads.length ? `<nav class="mj-jump" aria-label="Pjesët e shërbesës">${heads.map(([b, i]) => `<button data-mj="${i}" class="${b[0] === "s" ? "pt" : /Përlëshor/i.test(b[1]) ? "tr" : ""}">${b[0] === "s" ? pcSvg(mjSym(b[1])) : ""}${esc(b[1])}</button>`).join("")}</nav>` : ""}
           <div class="verses mj-body" lang="sq">${mjBlocks(HB)}</div>
           <p class="art-src art-cite">${icon("book")}<span>Burimi: ${esc(it.src)}</span></p>
@@ -23404,12 +23414,12 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const mjDoc = await mjLoad().catch(() => null);
     const all = [];
     tp.sections.forEach((sec, si) => sec.items.forEach((it, ii) => all.push([si, ii, it])));
-    const today = tipikonToday(tp) || [0, 0];
+    const today = tipikonToday(tp);
     let want = today;
     const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
-    if (m) { const sec = tp.sections[+m[2] - 1]; const ii = sec ? sec.items.findIndex((it) => parseInt(it.title, 10) === +m[3]) : -1; want = ii >= 0 ? [+m[2] - 1, ii] : null; }
+    if (m) { const sec = +m[1] === tipikonYear(tp) ? tp.sections[+m[2] - 1] : null; const ii = sec ? sec.items.findIndex((it) => parseInt(it.title, 10) === +m[3]) : -1; want = ii >= 0 ? [+m[2] - 1, ii] : null; }
     const k = want ? all.findIndex(([si, ii]) => si === want[0] && ii === want[1]) : -1;
-    const isoOf = ([si, , it]) => `2026-${String(si + 1).padStart(2, "0")}-${String(parseInt(it.title, 10)).padStart(2, "0")}`;
+    const isoOf = ([si, , it]) => `${tipikonYear(tp)}-${String(si + 1).padStart(2, "0")}-${String(parseInt(it.title, 10)).padStart(2, "0")}`;
     const nav = (x, lbl, cls) => (x ? `<a class="btn ${cls}" href="#/tipikoja-ditet/${isoOf(x)}">${lbl}</a>` : "<span></span>");
     let body;
     if (k < 0) body = `<p class="empty">${esc(tp.title || "Tipikoja")} nuk e ka këtë datë.</p>`;
@@ -23417,7 +23427,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       const [si, ii, it] = all[k];
       const vb = tpDayBlocks(tp, si, ii), heads = vb.map((b, i) => [b, i]).filter(([b]) => b.t === "h" && !/^Urata\b/.test(b.x));
       body = `<nav class="tpk-nav">${nav(all[k - 1], "‹ Dita e mëparshme", "prev")}${nav(all[k + 1], "Dita tjetër ›", "next")}</nav>
-        <article class="reader tp-reader tpk-day">${tpHero(si, it, heads, si === today[0] && ii === today[1])}${mjDayHtml(mjDoc, si + 1, parseInt(it.title, 10))}<div class="verses" lang="sq">${blocksHtml("tipikoja", vb, { priest: true })}</div></article>
+        <article class="reader tp-reader tpk-day">${tpHero(si, it, heads, !!today && si === today[0] && ii === today[1], tipikonYear(tp))}${mjDayHtml(mjDoc, si + 1, parseInt(it.title, 10))}<div class="verses" lang="sq">${blocksHtml("tipikoja", vb, { priest: true })}</div></article>
         <nav class="tpk-nav">${nav(all[k - 1], "‹ Dita e mëparshme", "prev")}${nav(all[k + 1], "Dita tjetër ›", "next")}</nav>`;
     }
     listPane.innerHTML = `
@@ -23433,8 +23443,8 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     mainPane.innerHTML = emptyMain();
     setMode("list");
   }
-  function tpHero(si, it, heads, today) {
-    const day = parseInt(it.title, 10) || 1, d = new Date(2026, si, day), f = Fast.info(d);
+  function tpHero(si, it, heads, today, year) {
+    const day = parseInt(it.title, 10) || 1, d = new Date(year, si, day), f = Fast.info(d);
     const WD = ["E diel", "E hënë", "E martë", "E mërkurë", "E enjte", "E premte", "E shtunë"];
     // kreu: shenjtorët e ditës (blloku «saints» hiqet nga trupi që të mos përsëritet); toni si etiketë
     const sb = (it.blocks || []).find((b) => b.t === "saints"), tb = (it.blocks || []).find((b) => b.t === "fast" && /tingull/i.test(b.x));
@@ -23482,9 +23492,9 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
             <button class="icon-btn" data-size="-1" aria-label="Shkronja më të vogla" style="font-size:14px">A−</button>
             <button class="icon-btn" data-size="1" aria-label="Shkronja më të mëdha" style="font-size:19px">A+</button>
           </div></header>
-        <article class="reader${key === "tipikoja" ? " tp-reader" : ""}">${key === "tipikoja" ? tpHero(si, it, heads, today) : `<h2 class="reading-title">${esc(it.title)}${today ? '<span class="today-badge">SOT</span>' : ""}</h2>`}
+        <article class="reader${key === "tipikoja" ? " tp-reader" : ""}">${key === "tipikoja" ? tpHero(si, it, heads, today, tipikonYear(book)) : `<h2 class="reading-title">${esc(it.title)}${today ? '<span class="today-badge">SOT</span>' : ""}</h2>`}
           ${it.ref ? `<p class="super ref-exact">${esc(it.ref)}</p>` : ""}
-          ${key === "tipikoja" ? (() => { const fd = new Date(2026, si, parseInt(it.title, 10) || 1), f = Fast.info(fd); return fastCardHtml(f, { liturgy: litDay(f, it), date: fd }) + `<div class="tp-acts"><a class="btn sx-link" href="#/sinaksari/${si + 1}/${parseInt(it.title, 10) || 1}">${icon("calendar")}<span>Sinaksari i ditës</span></a></div>`; })() : ""}
+          ${key === "tipikoja" ? (() => { const fd = new Date(tipikonYear(book), si, parseInt(it.title, 10) || 1), f = Fast.info(fd); return fastCardHtml(f, { liturgy: litDay(f, it), date: fd }) + `<div class="tp-acts"><a class="btn sx-link" href="#/sinaksari/${si + 1}/${parseInt(it.title, 10) || 1}">${icon("calendar")}<span>Sinaksari i ditës</span></a></div>`; })() : ""}
           ${heads.length > 5 && key !== "tipikoja" ? `<details class="toc-wrap"><summary>Përmbajtja (${heads.length})</summary><nav class="toc">${heads.map(([b, i]) => `<button data-jump="${i}">${esc(b.x.slice(0, 28))}</button>`).join("")}</nav></details>` : ""}
           ${it.priest ? `<div class="seg priest-seg" role="radiogroup" aria-label="Kush e drejton">
               <button data-priest="1" aria-checked="${priestMode}">${icon("cross")}<span>Me prift</span></button>
@@ -24207,7 +24217,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
         const di = Math.floor(Date.UTC(dt.getFullYear(), dt.getMonth(), dt.getDate()) / 86400000);
         const [p, vi] = pool[(di * 7919) % pool.length];
         const f = Fast.info(dt);
-        const sec = dt.getFullYear() === 2026 ? tp.sections[dt.getMonth()] : null;
+        const sec = tipikonSection(tp, dt);
         const it = sec && sec.items.find((x) => parseInt(x.title, 10) === dt.getDate());
         const sb = it && it.blocks.find((b) => b.t === "saints");
         const feast = f.feast || (k === 0 && td && td.title) || (sb ? saintHead(sb.x) : "");
