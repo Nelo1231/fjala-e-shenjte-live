@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T18:51:36.392Z",
+ "updated": "2027-01-01T18:52:43.735Z",
  "lajme": [
   {
    "data": "2027-01-01",
@@ -14,21 +14,12 @@
    "urlBurimi": "",
    "urlBurimiOrigjinal": "",
    "sourceAliases": [],
-   "foto": "https://upload.wikimedia.org/wikipedia/commons/7/70/Joan_Pelushi.jpeg",
-   "fotoBurimi": "https://commons.wikimedia.org/wiki/File:Joan_Pelushi.jpeg",
-   "fotoKredi": "Portret arkivor i Joanit, atëherë mitropolit i Korçës, 25 korrik 2013. Kremlin.ru / Wikimedia Commons, CC BY 4.0.",
-   "fotoLicenca": "https://creativecommons.org/licenses/by/4.0/",
+   "foto": "https://nelo1231.github.io/fjala-e-shenjte-live/img/lajme/joan-dhoksologjia-viti-ri-2027.jpg",
+   "fotoBurimi": "",
+   "fotoKredi": "Foto e përcjellë redaksisë së Fjalës së Shenjtë.",
+   "fotoLicenca": "",
    "fotot": [],
-   "fotoKredite": [
-    {
-     "title": "Portret arkivor i Joanit, atëherë mitropolit i Korçës, 25 korrik 2013.",
-     "author": "Kremlin.ru",
-     "source": "https://commons.wikimedia.org/wiki/File:Joan_Pelushi.jpeg",
-     "license": "CC BY 4.0",
-     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
-     "file": "https://upload.wikimedia.org/wikipedia/commons/7/70/Joan_Pelushi.jpeg"
-    }
-   ]
+   "fotoKredite": []
   },
   {
    "data": "2027-01-01",
