@@ -34,7 +34,7 @@
     if (/korinth/.test(t)) return o + "CO";
     if (/galat/.test(t)) return "GAL";
     if (/efes/.test(t)) return "EPH";
-    if (/filemon/.test(t)) return "PHM";
+    if (/fil(?:e|i)mon/.test(t)) return "PHM";
     if (/filip/.test(t)) return "PHP";
     if (/kolos/.test(t)) return "COL";
     if (/thesal/.test(t)) return o + "TH";
@@ -50,7 +50,7 @@
     if (/llukai/.test(t)) return "LUK";
     return "";
   }
-  const ABBR = [[/^vep/, "ACT"], [/^rom/, "ROM"], [/^kor/, "CO"], [/^gal/, "GAL"], [/^efe?s?/, "EPH"], [/^filem/, "PHM"], [/^fil/, "PHP"], [/^kol/, "COL"],
+  const ABBR = [[/^vep/, "ACT"], [/^rom/, "ROM"], [/^kor/, "CO"], [/^gal/, "GAL"], [/^efe?s?/, "EPH"], [/^fil(?:e|i)m/, "PHM"], [/^fil/, "PHP"], [/^kol/, "COL"],
     [/^th?es/, "TH"], [/^tim/, "TI"], [/^tit/, "TIT"], [/^heb/, "HEB"], [/^jak/, "JAS"], [/^pj?et/, "PE"], [/^jud/, "JUD"], [/^(jn|gjn|joan)/, "JN"],
     [/^(mt|math)/, "MAT"], [/^(mk|mrk|mark)/, "MRK"], [/^(llk|lk|lluk)/, "LUK"]];
   const ONE_CH = { JUD: 1, "2JN": 1, "3JN": 1, PHM: 1 };
@@ -441,17 +441,57 @@
     if (wd===6) return ["Paravargu (Psalmi 31)","Gëzohuni më Zotin dhe ngazëllohuni o të drejtë.","Varg: Lum kujt iu falën paudhësitë."];
     return ap ? weekProkeimenon(ap,wd,-1) : null;
   }
+  // Tipikoja 2027 ka edhe rreshta të pavarur «APOSTULLI ... – Rom. 1:1-7.»
+  // (pa kllapa; ndonjëherë me vetëm kllapën mbyllëse). Normalizo vetëm etiketën
+  // e leximit në fillim të bllokut, me një referencë biblike të qartë e të parsuar.
+  // Mbaj përshkrimin e ditës/shenjtorit veç nga data ose cikli i referimit.
+  function bracketBareReading(line) {
+    const t = String(line || "");
+    const label = /^(APOSTULL\w*|UNGJILL\w*)\s+/.exec(t);
+    if (!label || /m[eë]ngjesor/i.test(t.slice(0,100))) return t;
+    // Vetëm një kllapë hapëse e pambyllur, me referencë të plotë në fund të bllokut.
+    // P.sh. «UNGJILLI paskremtues (... - Llk. 20:1-8.».
+    if ((t.match(/\(/g)||[]).length===1 && !t.includes(")")) {
+      const at=t.indexOf("("), tail=t.slice(at+1).trim().replace(/\.$/,"");
+      const ref=parseRef(tail,/^UNGJ/.test(label[1]));
+      if (ref && ref.v!=null && /\d$/.test(tail) &&
+          /^UNGJ/.test(label[1])===["MAT","MRK","LUK","JHN"].includes(ref.book))
+        return t.slice(0,at+1)+tail+")"+(t.trimEnd().endsWith(".")?".":"");
+      return t;
+    }
+    const sep = /\s[–—-]\s*/g;
+    const first = sep.exec(t);
+    if (!first || t.slice(0, first.index).includes("(")) return t;
+    // Referencat në kllapa ekzistojnë tashmë; ndrysho vetëm formën e zhveshur.
+    if (t.slice(0, first.index + first[0].length).includes("(")) return t;
+    const tail = t.slice(first.index + first[0].length);
+    const refRx = /(?:^|[–—-]\s*)((?:[1-3]\s*)?[A-ZÇË][a-zçë]{0,6}\.?\s*:?\s*\d+(?:\s*[:.]\s*\d+)?(?:\s*[-–]\s*\d+(?:\s*:\s*\d+)?)?(?:\s*[,;]\s*\d+(?:\s*:\s*\d+)?(?:\s*[-–]\s*\d+(?:\s*:\s*\d+)?)?)*)(?=\s*(?:[.)]|$))/gu;
+    let hit;
+    while ((hit = refRx.exec(tail))) {
+      const raw = hit[1].trim(), gospel = /^UNGJ/.test(label[1]), ref = parseRef(raw, gospel);
+      if (!ref || ref.v == null || gospel !== ["MAT","MRK","LUK","JHN"].includes(ref.book)) continue;
+      const before = tail.slice(0, hit.index), end = hit.index + hit[0].length;
+      // Një kllapë e hapur përpara referencës i takon formatit ekzistues, jo këtij normalizimi.
+      if (before.includes("(")) return t;
+      return t.slice(0, first.index).trimEnd() + " (" + tail.slice(0,end).trim() + ")" + tail.slice(end).replace(/^\s*\)/,"");
+    }
+    return t;
+  }
   function forDate(date, tp, ap, ug) {
     const e = entryOf(tp, date);
     if (!e) return null;
     const blocks = e.blocks || [];
     const lit = blocks.findIndex((b) => b.t === "h" && /Liturgji/i.test(b.x));
     const verifiedWindow = date.getFullYear() === 2026 && date.getMonth() === 11 && date.getDate() >= 9 && date.getDate() <= 31;
-    const christmasContinuation = verifiedWindow && date.getDate() === 24 && lit >= 0 && blocks[lit+1]?.t === "h" && /^E SHËN VASILIT TË MADH$/i.test(blocks[lit+1].x.trim());
-    const end = lit >= 0 ? blocks.findIndex((b, i) => i > lit + (christmasContinuation ? 1 : 0) && b.t === "h") : -1;
-    const part = lit >= 0 ? blocks.slice(lit + 1, end > 0 ? end : undefined) : blocks;
+    // Dy krerë radhazi të të njëjtës Liturgji nuk janë dy shërbesa
+    // (p.sh. «Liturgjia Hyjnore.» / «Në Liturgji», 14 shtator 2027).
+    let litHead = lit;
+    while (litHead >= 0 && blocks[litHead+1]?.t === "h" &&
+      (/Liturgji/i.test(blocks[litHead+1].x) || /^E SHËN VASILIT TË MADH$/i.test(blocks[litHead+1].x.trim()))) litHead++;
+    const end = litHead >= 0 ? blocks.findIndex((b,i)=>i>litHead&&b.t==="h") : -1;
+    const part = litHead >= 0 ? blocks.slice(litHead+1, end>0?end:undefined) : blocks;
     // fjalët e ndara në fund të rreshtit («PËRLËSHO- RET») bashkohen; vargjet «12:1- 10» mbeten 12:1-10 (jo «12:110»)
-    const text = part.filter((b) => b.t !== "h").map((b) => b.x).join(" ").replace(/(\p{L})- (\p{L})/gu, "$1$2").replace(/(\d)- (\d)/g, "$1-$2")
+    const text = part.filter((b) => b.t !== "h").map((b) => bracketBareReading(b.x)).join(" ").replace(/(\p{L})- (\p{L})/gu, "$1$2").replace(/(\d)- (\d)/g, "$1-$2")
       .replace(/((?:APOSTULL|UNGJILL)\p{Lu}*\s[^().]{3,90}?)\s[–-]\s((?:[1-3]\s)?\p{Lu}\p{Ll}+\.?\s*\d[^()]{0,40})\)/gu, "$1 ($2)");
     const head = blocks.filter((b) => b.t === "fast").map((b) => b.x).join(" ");
     const tone = toneOf(head);
