@@ -56,8 +56,9 @@ function sourceAudit(entry) {
       const citations=[...tail.matchAll(/(?:^|[\s(–—-])((?:[1-3]\s*)?[\p{L}]{1,8}\.?\s*:?\s*\d+\s*:[\d\s:.,;–—-]*(?:(?:dhe|e)\s*\d+:\d+[\d\s:.,;–—-]*)?)/gu)]
         .map(x=>normalize(x[1]).replace(/[.,;\s]+$/,""))
         .filter(x=>{const p=L.parseRef(x,kind==="gospel");return p&&(["MAT","MRK","LUK","JHN"].includes(p.book)===(kind==="gospel"));});
-      const reference=citations[0]||null;
-      rows.push({block:i,kind,scope,heading:current,reference,syntax:reference?spanSignature(reference).state:"implicit_or_unresolved_reference"});
+      const single=kind==="apostle"?[...tail.matchAll(/(?:^|[\s(–—-])((?:[1-3]\s*)?[\p{L}]{1,8}\.?\s+\d+\s*[-–]\s*\d+)(?=\s*(?:[.)]|$))/gu)].map(x=>normalize(x[1])).find(x=>["PHM","2JN","3JN","JUD"].includes(L.parseRef(x,false)?.book)):null;
+      const reference=citations[0]||single||null;
+      rows.push({block:i,kind,scope,heading:current,reference,syntax:reference?spanSignature(reference,L.parseRef(reference,kind==="gospel")?.book).state:"implicit_or_unresolved_reference"});
     }
   }
   return rows;
@@ -65,10 +66,11 @@ function sourceAudit(entry) {
 // Compare numeric coverage endpoints without treating harmless differences
 // in cross-chapter notation as a mismatch. Internal segment differences
 // are still reviewable; chapter length is not assumed.
-function spanSignature(value) {
- const s=String(value||"").match(/\d+\s*:/);
- if(!s)return {state:"unavailable"};
- const body=String(value).slice(s.index).trim().replace(/[–—]/g,"-").replace(/\s+(?:dhe|e)\s+/g,",").replace(/\s/g,"").replace(/[.,;]+$/,"");
+function spanSignature(value,book) {
+ const t=String(value||"");
+ const s=t.match(/\d+\s*:/),single=!s&&["PHM","2JN","3JN","JUD"].includes(book)?t.match(/(\d+\s*[-–]\s*\d+)\s*$/):null;
+ if(!s&&!single)return {state:"unavailable"};
+ const body=(s?t.slice(s.index):"1:"+single[1]).trim().replace(/[–—]/g,"-").replace(/\s+(?:dhe|e)\s+/g,",").replace(/\s/g,"").replace(/[.,;]+$/,"");
  let ch=null;const segments=[];
  for(const piece of body.split(/[,;]/)){
    const m=/^(?:(\d+):)?(\d+)(?:-(?:(\d+):)?(\d+))?$/.exec(piece);
@@ -81,11 +83,16 @@ function spanSignature(value) {
  }
  return {state:"parsed",start:segments[0].start,end:segments.at(-1).end,segments};
 }
-function spanComparison(a,b){
- const x=spanSignature(a),y=spanSignature(b);
+function spanComparison(a,b,book){
+ const x=spanSignature(a,book),y=spanSignature(b,book);
  if(x.state!=="parsed"||y.state!=="parsed")return {state:x.state==="malformed"||y.state==="malformed"?"hold_malformed_ref":"unavailable",tipikon:x,local:y};
  const eq=(p,q)=>JSON.stringify(p)===JSON.stringify(q);
  return {state:!eq(x.start,y.start)||!eq(x.end,y.end)?"hold_endpoint_mismatch":!eq(x.segments,y.segments)?"review_segment_notation_or_gap":"same_span",tipikon:x,local:y};
+}
+function gospelSyntax(ref){
+ const parts=String(ref||"").split(/[,;]\s*(?=(?:[1-3]\s*)?[\p{L}]{1,8}\.?\s*:?\s*\d+\s*:)/u);
+ if(parts.length>1)return parts.every(x=>spanSignature(x).state==="parsed")?"review_composite_reference":"malformed";
+ return spanSignature(ref).state;
 }
 function pairState(pre){
   if(!Array.isArray(pre)||!pre.length)return "missing_pair";
@@ -110,7 +117,7 @@ for(let d=new Date(year,0,1,12);d.getFullYear()===year;d.setDate(d.getDate()+1))
     if(state==="missing_pair")counts.pairsMissing++;else if(state==="incomplete_pair")counts.pairsIncomplete++;else counts.pairsPresent++;
     if(!L.parseRef(a.ref,false))counts.parsedReferencesMissing++;
     if(!a.item?.v?.length)counts.itemsMissing++;
-    return {desc:a.desc,ref:a.ref,book:a.book,sourceTitle:a.item?.title||null,sourceRef:a.item?.ref||null,pre:a.pre||null,pairState:state,span:spanComparison(a.ref,a.item?.ref)};
+    return {desc:a.desc,ref:a.ref,book:a.book,sourceTitle:a.item?.title||null,sourceRef:a.item?.ref||null,pre:a.pre||null,pairState:state,span:spanComparison(a.ref,a.item?.ref,a.book)};
   });
   if(!readings.length)counts.daysWithoutParsedApostle++;
   // Multiset: çdo lexim i dytë në Liturgji duhet të përfshihet, jo vetëm një ref unik.
@@ -121,12 +128,13 @@ for(let d=new Date(year,0,1,12);d.getFullYear()===year;d.setDate(d.getDate()+1))
   });
   counts.sourceLitReferencesUnmatched+=unmatched.length;
   const status=readings.length?readings.some(r=>r.pairState!=="pair_present_not_semantically_certified")?"pair_problem":"readings_present_not_semantically_certified":sourceA.some(s=>s.scope==="lit")?"explicit_liturgy_apostle_not_parsed":sourceA.length?"other_or_unspecified_readings_review":"no_explicit_apostle_not_necessarily_error";
-  days.push({date,status,source,readings,gospel:(r?.gospel||[]).map(g=>({ref:g.ref,sourceTitle:g.item?.title||null,sourceRef:g.item?.ref||null,syntax:spanSignature(g.ref).state})),unmatchedLitReferences:unmatched});
+  days.push({date,status,source,readings,gospel:(r?.gospel||[]).map(g=>({ref:g.ref,sourceTitle:g.item?.title||null,sourceRef:g.item?.ref||null,syntax:gospelSyntax(g.ref)})),unmatchedLitReferences:unmatched});
 }
 const malformed=days.flatMap(d=>(d.readings||[]).filter(r=>r.span.state==="hold_malformed_ref").map(r=>({date:d.date,ref:r.ref,local:r.sourceRef}))).concat(days.flatMap(d=>(d.gospel||[]).filter(g=>g.syntax==="malformed").map(g=>({date:d.date,ref:g.ref}))));
 const endpointMismatches=days.flatMap(d=>(d.readings||[]).filter(r=>r.span.state==="hold_endpoint_mismatch").map(r=>({date:d.date,ref:r.ref,local:r.sourceRef})));
-const issueCount=counts.missingTipikonDates+counts.pairsMissing+counts.pairsIncomplete+counts.parsedReferencesMissing+counts.sourceLitReferencesUnmatched+counts.exceptions+counts.itemsMissing+malformed.length+endpointMismatches.length;
+const sourceMalformed=days.flatMap(d=>(d.source||[]).filter(s=>s.syntax==="malformed").map(s=>({date:d.date,kind:s.kind,scope:s.scope,ref:s.reference})));
+const issueCount=counts.missingTipikonDates+counts.pairsMissing+counts.pairsIncomplete+counts.parsedReferencesMissing+counts.sourceLitReferencesUnmatched+counts.exceptions+counts.itemsMissing+malformed.length+sourceMalformed.length+endpointMismatches.length;
 // Gjurmët e pakrahasuara me GOARCH/Tipikonë nuk shënohen kurrë si certified.
-const report={year,tipikonTitle:tp.title,tipikonYear:tp.year??null,scope:"Prania e çifteve dhe parsimi i referencave në Lexime.forDate. Orët/ajazma dhe ditët pa referencë të shprehur mbahen për shqyrtim, jo gabim automatik. Përzgjedhja e saktë liturgjike kërkon krahasim me burimin.",counts,issueCount,malformed,endpointMismatches,days};
+const report={year,tipikonTitle:tp.title,tipikonYear:tp.year??null,scope:"Prania e çifteve dhe parsimi i referencave në Lexime.forDate. Orët/ajazma dhe ditët pa referencë të shprehur mbahen për shqyrtim, jo gabim automatik. Përzgjedhja e saktë liturgjike kërkon krahasim me burimin.",counts,issueCount,malformed,sourceMalformed,endpointMismatches,days};
 console.log(JSON.stringify(report,null,2));
 if(args.includes("--strict")&&issueCount>0)process.exitCode=1;
