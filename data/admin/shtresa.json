@@ -1,6 +1,6 @@
 {
  "v": 1,
- "updated": "2027-01-01T20:46:05.000Z",
+ "updated": "2027-01-01T23:05:01.623Z",
  "lajme": [
   {
    "data": "2027-01-01",
@@ -7039,6 +7039,66 @@
     "dita": "2027-01-01",
     "shenjtori": "Shën Vasili",
     "publicByAuthor": true
+   },
+   {
+    "id": "ik20270116-auth-petro-zinxhiret-menologu",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/0/0c/Menologion_of_Basil_II_-_Veneration_of_S.Peter%27s_chains.jpg",
+    "dita": "2027-01-16",
+    "shenjtori": "Nderimi i zinxhirëve të apostull Petros · Menologu i Vasilit II, f. 324",
+    "source": "https://commons.wikimedia.org/wiki/File:Menologion_of_Basil_II_-_Veneration_of_S.Peter%27s_chains.jpg",
+    "author": "Miniaturistët e Menologut të Vasilit II · Biblioteka Apostolike e Vatikanit, Vat. gr. 1613",
+    "license": "Public domain",
+    "saintId": "zinxhiri-i-nderuar-i-apostullit-pjeter",
+    "verified": true,
+    "ditaVjetore": "01-16"
+   },
+   {
+    "id": "ik20270117-auth-andoni-dionisiu",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/1/11/Saint_Anthony_from_the_Dionysiou_Monastery_on_Mount_Athos.jpg",
+    "dita": "2027-01-17",
+    "shenjtori": "Shën Andoni i Madh · Manastiri i Dionisiut, shek. XVI",
+    "source": "https://commons.wikimedia.org/wiki/File:Saint_Anthony_from_the_Dionysiou_Monastery_on_Mount_Athos.jpg",
+    "author": "Ikonograf i panjohur, shek. XVI",
+    "license": "Public domain",
+    "saintId": "antoni-i-madh-ati-i-murgjve",
+    "verified": true,
+    "ditaVjetore": "01-17"
+   },
+   {
+    "id": "ik20270117-auth-andoni-tzanes-1645",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/c/c6/Cretan_Icon_of_Saint_Anthony_the_Great_with_Scenes_by_Emmanuel_Tzanes.jpg",
+    "dita": "2027-01-17",
+    "shenjtori": "Shën Andoni i Madh me skena nga jeta · 1645",
+    "source": "https://commons.wikimedia.org/wiki/File:Cretan_Icon_of_Saint_Anthony_the_Great_with_Scenes_by_Emmanuel_Tzanes.jpg",
+    "author": "Emmanuel Tzanes",
+    "license": "Public domain",
+    "saintId": "antoni-i-madh-ati-i-murgjve",
+    "verified": true,
+    "ditaVjetore": "01-17"
+   },
+   {
+    "id": "ik20270117-auth-gjergji-janina-1838",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/9/94/Saint_Georgios_of_Ioannina_First_Icon.jpg",
+    "dita": "2027-01-17",
+    "shenjtori": "Shën Gjergji i ri nga Janina · 1838",
+    "source": "https://commons.wikimedia.org/wiki/File:Saint_Georgios_of_Ioannina_First_Icon.jpg",
+    "author": "Ikonograf i panjohur, 1838",
+    "license": "Public domain",
+    "saintId": "shenjti-gjergj-i-ri-nga-janina",
+    "verified": true,
+    "ditaVjetore": "01-17"
+   },
+   {
+    "id": "ik20270117-auth-gjergji-janina-lom-1839",
+    "file": "https://upload.wikimedia.org/wikipedia/commons/9/97/Saint_George_of_Ioannina_Icon%2C_1839%2C_Lom.jpg",
+    "dita": "2027-01-17",
+    "shenjtori": "Shën Gjergji i ri nga Janina · Lom, 1839",
+    "source": "https://commons.wikimedia.org/wiki/File:Saint_George_of_Ioannina_Icon%2C_1839%2C_Lom.jpg",
+    "author": "Ikonograf i panjohur, 1839",
+    "license": "Public domain",
+    "saintId": "shenjti-gjergj-i-ri-nga-janina",
+    "verified": true,
+    "ditaVjetore": "01-17"
    }
   ],
   "order": {
@@ -7389,6 +7449,15 @@
    "2027-01-15": [
     "ik20270115-auth-pavli-thiva-menologu",
     "ik20270115-auth-joani-kaliviti-menologu"
+   ],
+   "2027-01-16": [
+    "ik20270116-auth-petro-zinxhiret-menologu"
+   ],
+   "2027-01-17": [
+    "ik20270117-auth-andoni-dionisiu",
+    "ik20270117-auth-andoni-tzanes-1645",
+    "ik20270117-auth-gjergji-janina-1838",
+    "ik20270117-auth-gjergji-janina-lom-1839"
    ]
   },
   "hide": [
@@ -7568,6 +7637,15 @@
     "intro:Më 15 të këtij muaji, nderojmë kujtimin e oshënar Pavlit të Tebës së Egjiptit në vitet 234-341.": "pavli-i-thives-dhe-takimi-me-antonin-e-madh",
     "li:Kujtimin e oshënar Joan Kalivitit, i cili fjeti në shekullin e 5-të.": "oshenar-joan-kalivit-i-varferi-per-hir-te-krishtit",
     "h:Ati i shenjtë, Joan Kaliviti": "oshenar-joan-kalivit-i-varferi-per-hir-te-krishtit"
+   },
+   "01-16": {
+    "intro:Më 16 të këtij muaji, nderojmë vargonjtë e apostull Petros.": "zinxhiri-i-nderuar-i-apostullit-pjeter",
+    "h:Nderimi i zinxhirëve të apostullit të shenjtë dhe të lavdëruar Petro": "zinxhiri-i-nderuar-i-apostullit-pjeter"
+   },
+   "01-17": {
+    "intro:Më 17 të këtij muaji, nderojmë kujtimin e atit tonë oshënar Andonit të Madh (251-356).": "antoni-i-madh-ati-i-murgjve",
+    "h:Andoni i Madh": "antoni-i-madh-ati-i-murgjve",
+    "li:Kujtimin e dëshmorit të ri Gjergji nga fshati Curkli i Maqedonisë në Greqi, të cilin e varën me litar në Janinë në vitin 1838.": "shenjti-gjergj-i-ri-nga-janina"
    }
   },
   "galleryDuplicates": {
