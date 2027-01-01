@@ -3,6 +3,7 @@
 import argparse, json, re
 from pathlib import Path
 from lutja_pas_ungjillit import lines as lutja_lines, validate_matins
+from tekste_statike import validate_theos_kyrios
 
 class Tagged:
     def __init__(self, cfg):
@@ -101,6 +102,7 @@ def main():
         doc['blocks']=Tagged(cfg).render()
         if tab == 'men':
             validate_matins(doc['blocks'], date + ' ' + token)
+            validate_theos_kyrios(doc['blocks'], date + ' ' + token)
         if pdf:doc['pdf']=pdf
         src=sources.get(date,{}).get(token)
         if src:doc['sources']=src
