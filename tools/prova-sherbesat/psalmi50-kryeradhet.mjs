@@ -2,7 +2,7 @@
 import { chrome } from "./shfletuesi.mjs"; import * as R from "./shtigjet.mjs"; import fs from "node:fs";
 const [, , port, modes = "0", group = "dated+books+other"] = process.argv, N = 6;
 const jobs = modes.split("").map(m => [m, group.split("+").flatMap(g => R[g])]); const c = await chrome(9410 + Math.floor(Math.random() * 400));
-const EX = `(async()=>{const T0=performance.now();let last=-1,same=0,root=null;while(performance.now()-T0<12000){await new Promise(r=>setTimeout(r,70));root=[...document.querySelectorAll('.fsl')].find(x=>x.offsetParent&&!x.dataset.snapped);if(!root)continue;const n=root.innerHTML.length;if(${JSON.stringify(modes)}!=='0'&&!root.querySelector('.sd-el-par,.sd-el-isgr')&&performance.now()-T0<4000)continue;if(n===last){if(++same>=4)break}else{same=0;last=n}}
+const EX = `(async()=>{const T0=performance.now();let last=-1,same=0,root=null;while(performance.now()-T0<12000){await new Promise(r=>setTimeout(r,70));root=[...document.querySelectorAll('.fsl')].find(x=>x.offsetParent&&!x.dataset.snapped);if(!root)continue;const n=root.innerHTML.length;if(${JSON.stringify(modes)}!=='0'&&!root.querySelector('.sd-el-par,.sd-el-isgr')&&performance.now()-T0<9000)continue;if(n===last){if(++same>=4)break}else{same=0;last=n}}
  if(!root)return null;root.dataset.snapped=1;const out={ps:[],run:[],ini:0,bad:[],dig:[],units:0,pair:0,all:0};
  const D=new Set(["DH","GJ","LL","NJ","RR","SH","TH","XH","ZH"]);
  root.querySelectorAll('p,.vs').forEach(p=>{if(!p.dataset.l)return;

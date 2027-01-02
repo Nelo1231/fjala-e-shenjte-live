@@ -10,6 +10,7 @@ const NAM = `(()=>{const o=[];document.querySelectorAll(".fsl :is(button,a,summa
 const PG = { men: "#/sherbesa-dites/2026-12-27/men", libri: "#/sherbesa/1/1", lit: "#/kendi-lutjes/liturgjia-joan", muj: "#/mujoret/12-06-sherbesa-e-shen-nikolles", kung: "#/kungata/0/0" };
 const J = []; for (const [n, r] of Object.entries(PG)) for (const th of ["light", "dark", "s", "n"]) for (const el of n === "men" || n === "lit" ? ["0", "2"] : ["0"]) J.push(["pamja", n, r, th, el]); J.push(["tastiera"], ["pantinternet"], ["levizja"]);
 const only=process.argv[3];if(only)J.splice(0,J.length,...J.filter(j=>only.split(",").includes(j[0])));
+if (process.env.FAQE) J.splice(0, J.length, ...J.filter((j) => process.env.FAQE.split(",").includes(j[1])));   // FAQE=men,muj: vetëm këto faqe
 const S = {
   pamja: async (n, r, th, el) => { const g = n + " " + th + (el === "2" ? " paralel" : ""); const p = await c.page({ base: B, dpr: 1, dark: th === "dark", ls: { "fs-sd-el": el, "fs.theme": JSON.stringify(th === "dark" ? "dark" : "light") } }); await p.open(r); await ready(p);
     if (th === "s" || th === "n") await p.ev(`document.documentElement.dataset.vcPaper=${JSON.stringify(th)}`); if (el === "2") await W(1200);

@@ -248,7 +248,7 @@
     mo.takeRecords();
     ro.disconnect(); f.r.forEach((x) => ro.observe(x));
     R.dataset.fsl = f.pane.id === "paneMain" ? "liber" : "dite";
-    ui(); paint(); if (fresh) y0 = f.pane.scrollTop;   // matet pas zbukurimit: një faqosje e vetme
+    ui(); paint(); if (fresh) { y0 = f.pane.scrollTop; S.h = f.pane.scrollHeight; }   // matet pas zbukurimit: një faqosje e vetme
     if (fresh) arrive(); else if (swap && S.mark) toMark(S.mark, true);
     if (Q.open) search(true);
   }
@@ -273,10 +273,10 @@
     if (!a || !a.p.isConnected || !shown(a.p)) return false;
     const y = S.pane.getBoundingClientRect().top + line(), r = a.p.getBoundingClientRect(), d = a.gap ? r.top - y - a.gap : r.top + a.f * r.height - y;
     if (Math.abs(d) > 1) { S.by = performance.now(); S.pane.scrollTop += d; }
-    S.y = S.pane.scrollTop;
+    S.y = S.my = S.pane.scrollTop;
     return true;
   }
-  const ro = new ResizeObserver(() => { if (S && S.moved && S.anchor && S.pane.scrollTop > 8) { toAnchor(S.anchor); } if (S) { S.T = S.T && S.T.filter((t) => t.el.isConnected); paint(); } });
+  const ro = new ResizeObserver(() => { if (S && S.moved && S.anchor && S.pane.scrollTop > 8) { toAnchor(S.anchor); } if (S) { S.h = S.pane.scrollHeight; S.T = S.T && S.T.filter((t) => t.el.isConnected); paint(); } });
   let sT = 0;
   function save() {
     clearTimeout(sT);
@@ -527,8 +527,9 @@
       raf = requestAnimationFrame(() => {
         raf = 0; if (!S || S.pane !== P || S.key !== route()) return;   // faqja po ndërrohet: vendi i saj mbetet ai i fundit
         const y = S.y = P.scrollTop, d = y - y0; y0 = y;
-        const mine = performance.now() - (S.by || -999) < 120;
-        if (!mine) { if (y > 8) S.moved = true; anchorNow(); }
+        // lëvizja jonë njihet me vendin ku e çuam (te telefoni i ngarkuar njoftimi vjen vonë); ndërsa faqja rindërtohet, vendi i vjetër mbetet
+        const mine = performance.now() - (S.by || -999) < 120 || Math.abs(y - (S.my == null ? -9 : S.my)) < 1.5, h = P.scrollHeight, grew = h !== S.h; S.h = h;
+        if (!mine) { S.my = null; if (y > 8) S.moved = true; if (!S.anchor || !(dirty || grew)) anchorNow(); }
         // poshtë: veglat tërhiqen; lart, në krye ose në fund: kthehen
         acc = d > 0 === acc > 0 ? acc + d : d;
         const end = P.scrollHeight - y - P.clientHeight < 60;
@@ -554,12 +555,12 @@
   function lookRows() {
     if (!S) return null;
     const l = lk(), row = (t, h) => `<div class="vc-rd-row"><span>${t}</span>${h}</div>`;
-    const mirror = (sel, k) => { const s = $(sel, S.pane); return s ? `<div class="vc-seg" role="group">${$$("button", s).map((b, i) => `<button type="button" data-fl="${k}" data-v="${i}" aria-checked="${b.getAttribute("aria-pressed") === "true"}"${b.lang ? ` lang="${b.lang}"` : ""}>${esc(b.textContent.trim())}</button>`).join("")}</div>` : ""; };
+    const mirror = (sel, k) => { const s = $(sel, S.pane); return s ? `<div class="vc-seg" role="radiogroup" aria-label="${k === "gj" ? "Gjuha" : "Rendi"}">${$$("button", s).map((b, i) => `<button type="button" role="radio" data-fl="${k}" data-v="${i}" aria-checked="${b.getAttribute("aria-pressed") === "true"}"${b.lang ? ` lang="${b.lang}"` : ""}>${esc(b.textContent.trim())}</button>`).join("")}</div>` : ""; };
     const sw = (k, t, on) => row(t, `<button type="button" class="fl-sw" role="switch" data-fl="${k}" aria-checked="${on}" aria-label="${t}"><i></i></button>`);
     const g = mirror(".sd-el-seg", "gj"), p = mirror(".pr-seg", "pr");
     return {
       top: (g ? row("Gjuha", g) : "") + (p ? row("Rendi", p) : ""),
-      end: row("Anët", `<div class="vc-seg" role="radiogroup">${[["s", "Të ngushta"], ["n", "Normale"], ["w", "Të gjera"]].map(([v, t]) => `<button type="button" data-fl="m" data-v="${v}" aria-checked="${l.m === v}">${t}</button>`).join("")}</div>`)
+      end: row("Anët", `<div class="vc-seg" role="radiogroup" aria-label="Anët">${[["s", "Të ngushta"], ["n", "Normale"], ["w", "Të gjera"]].map(([v, t]) => `<button type="button" role="radio" data-fl="m" data-v="${v}" aria-checked="${l.m === v}">${t}</button>`).join("")}</div>`)
         + ("wakeLock" in navigator ? sw("wake", "Ekrani i ndezur", l.wake) : "") + sw("calm", "Vetëm teksti", l.calm),
       click(b, el) {
         const k = b.dataset.fl, v = b.dataset.v; haptic(6);

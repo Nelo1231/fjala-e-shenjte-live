@@ -561,13 +561,13 @@
   }
   function rdSheet() {
     const h = H();
-    const seg = (k, opts) => `<div class="vc-seg" role="radiogroup">${opts.map(([v, l]) => `<button type="button" data-rd="${k}" data-v="${v}" aria-checked="${rdGet()[k] === v}">${l}</button>`).join("")}</div>`;
+    const seg = (k, opts) => `<div class="vc-seg" role="radiogroup">${opts.map(([v, l]) => `<button type="button" role="radio" data-rd="${k}" data-v="${v}" aria-checked="${rdGet()[k] === v}">${l}</button>`).join("")}</div>`;
     const X = W.FSLexo && W.FSLexo.rows();   // te shërbesat: gjuha, rendi, anët, ekrani i ndezur
     const el = sheet(`<p class="vc-sh-k">${ic("type")}<span>Pamja e leximit</span></p>${X ? X.top : ""}
       <div class="vc-rd-row"><span>Madhësia</span><div class="vc-size"><button type="button" data-sz="-1" aria-label="Më të vogla">A−</button><b id="vcSz">${h.readSize(0)}</b><button type="button" data-sz="1" aria-label="Më të mëdha">A+</button></div></div>
       <div class="vc-rd-row"><span>Rreshtat</span>${seg("lh", [["s", "Ngjeshur"], ["n", "Normal"], ["w", "Të gjerë"]])}</div>
       <div class="vc-rd-row"><span>Shkronjat</span>${seg("font", [["c", `<em class="ff-c">Klasike</em>`], ["s", `<em class="ff-s">Të thjeshta</em>`]])}</div>
-      <div class="vc-rd-row"><span>Letra</span><div class="vc-paper">${[["a", "Si aplikacioni"], ["s", "Sepia"], ["n", "Natë"]].map(([v, l]) => `<button type="button" data-rd="paper" data-v="${v}" class="pp-${v}" aria-checked="${rdGet().paper === v}"><i></i><span>${l}</span></button>`).join("")}</div></div>${X ? X.end : ""}`, (e, close, el) => {
+      <div class="vc-rd-row"><span>Letra</span><div class="vc-paper" role="radiogroup" aria-label="Letra">${[["a", "Si aplikacioni"], ["s", "Sepia"], ["n", "Natë"]].map(([v, l]) => `<button type="button" role="radio" data-rd="paper" data-v="${v}" class="pp-${v}" aria-checked="${rdGet().paper === v}"><i></i><span>${l}</span></button>`).join("")}</div></div>${X ? X.end : ""}`, (e, close, el) => {
       const x = X && e.target.closest("[data-fl]");
       if (x) { X.click(x, el); return; }
       const z = e.target.closest("[data-sz]");
