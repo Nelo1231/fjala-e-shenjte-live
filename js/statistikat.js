@@ -6,7 +6,7 @@
   const key = "fs.statistikat.off";
   const groups = Object.freeze({
     sherbesat: ["sherbesat","sherbesa-dites","sherbesa-autori","edjela","sherbesa","liturgjia","tipikoja-ditet","tipikoja","mujoret","zbritesoret","perleshoret"],
-    shkrimi: ["bibla","dhiata-re","dhiata","ungjilli","apostulli","profecite"],
+    shkrimi: ["bibla","studimi","dhiata-re","dhiata","ungjilli","apostulli","profecite"],
     ikonat: ["ikona"],
     lajmet: ["lajmet","lajmet-arkiva","lajmi","lajm","gazetat","gazeta","mitropolite","kishat","vatikani","fanari","seksion","arkiv","postim"],
     psaltiri: ["psaltiri","kathizma"],

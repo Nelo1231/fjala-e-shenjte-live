@@ -482,7 +482,7 @@
         if (window.Music && Music.playingNow && !Music.suspended && !(allowMusic && Music.otaSave)) return false;
         if (window.Radio && Radio.playing) return false;
         if (window.AudioDuck?.busy) return false;
-        if ([...document.querySelectorAll(".vp-sheet, .mz-player, .gzfs, .icv, .sheet:not([hidden]), dialog[open]")].some((e) => {
+        if ([...document.querySelectorAll(".vp-sheet, .mz-player, .gzfs, .icv, .stu, .sheet:not([hidden]), dialog[open]")].some((e) => {
           if (!e.getClientRects().length) return false;
           const s = getComputedStyle(e);   // fletët e mbyllura që mbeten në faqe (të padukshme) nuk e pengojnë përditësimin
           return s.visibility !== "hidden" && +s.opacity > .05;
@@ -21306,7 +21306,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   window.FSBack = () => {
     try {
       const st = history.state || {};
-      if (st.ar || st.gzfs || st.fbkfs) { history.back(); return "ok"; }
+      if (st.ar || st.gzfs || st.fbkfs || st.stu) { history.back(); return "ok"; }
       const mo = document.querySelector(".match-ov"); if (mo) { mo.remove(); if (location.hash.startsWith("#/lutja")) renderCandles(); return "ok"; }
       const iv = document.querySelector(".icv.open .icv-x"); if (iv) { iv.click(); return "ok"; }
       const open = [...document.querySelectorAll(".sheet, #musicSheet")].some((x) => !x.hidden && getComputedStyle(x).display !== "none");
@@ -21347,7 +21347,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
         else location.hash = h;
       };
       const st = history.state || {};
-      if (st.ar || st.gzfs || st.fbkfs) { addEventListener("popstate", () => setTimeout(go, 40), { once: true }); history.back(); }
+      if (st.ar || st.gzfs || st.fbkfs || st.stu) { addEventListener("popstate", () => setTimeout(go, 40), { once: true }); history.back(); }
       else go();
       return "ok";
     } catch (e) { location.hash = "#/" + String(r || "").replace(/^[#/]+/, ""); return "err"; }
@@ -21447,6 +21447,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const parts = location.hash.replace(/^#\/?/, "").split("/").filter(Boolean).map(decodeURIComponent);
     const view = parts[0] || "kreu";
     if (view !== "harta" || window.FSHarta) window.FSHarta && FSHarta.stopAll();
+    if (view !== "studimi") Studimi.close();
     $(".hm-sheet")?.remove();
     try {
       if (view === "kreu" || view === "reels") {
@@ -21521,6 +21522,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       else if (view === "frymemarrja") viewBreath();
       else if (view === "dita") await viewDay(parts[1]);
       else if (view === "bibla") await viewBible();
+      else if (view === "studimi") await Studimi.open(parts[1]);
       else if (view === "fjala") await viewDraw();
       else if (view === "dcs") await viewDcs();
       else if (view === "diptiket") await viewDiptychs(parts[1]);
@@ -21783,6 +21785,8 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   const LEXO_GROUPS = {
     leximet: ["Shkrimi i Shenjtë", [
       ["bibla", "book", "Bibla e plotë", "«Së bashku» 2020 me DK · Shoqëria Biblike"],
+      ["studimi/pema", "pema", "Nga Adami te Krishti", "Pema e familjes së Krishtit · sipas Mattheut dhe Llukait"],
+      ["studimi/fijet", "fijet", "Fijet e Shkrimit", "Harta e lidhjeve mes Dhiatës së Vjetër dhe Dhiatës së Re"],
       ["dhiata-re", "book", "Dhiata e Re", "27 librat · teksti i Kishës Orthodhokse"],
       ["psaltiri", "lyre", "Psaltiri", "150 psalme · 20 kathizma"],
       ["ungjilli", "book", "Ungjilli", "Leximet e vitit kishtar"],
@@ -22526,12 +22530,76 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     enter(listPane); setMode("list");
     if (mainPane && !mainPane.textContent.trim()) mainPane.innerHTML = emptyMain();
   }
+  /* ---------- Studimi i Shkrimit: «Nga Adami te Krishti» dhe «Fijet e Shkrimit» ----------
+     Faqe të plota më vete (studimi-i-shkrimit/), të hapura në kornizë: as kodi, as të dhënat e tyre nuk ngarkohen në nisje.
+     Ura (studimi-i-shkrimit/ura.js) kalon vetëm: gati, hapur/mbyllur, kthim, dalje, pasazhi që kërkohet. */
+  const Studimi = (() => {
+    const DIR = "studimi-i-shkrimit/", M = { pema: ["pema-adami-krishti", "Nga Adami te Krishti"], fijet: ["fijet-e-shkrimit", "Fijet e Shkrimit"] };
+    let box = null, fr = null, org = "", key = "", step = false, going = null, tm = 0;
+    const close = () => {
+      if (!box) return;
+      clearTimeout(tm); box.remove(); box = fr = going = null; step = false; key = "";
+      rootEl.classList.remove("stu-on"); removeEventListener("message", onMsg); removeEventListener("popstate", onPop);
+    };
+    // hapi i brendshëm në histori (fleta ose kërkimi i hapur) hiqet para se të lihet faqja
+    const leave = (f) => { if (step) { step = false; addEventListener("popstate", () => setTimeout(f, 30), { once: true }); history.back(); } else f(); };
+    const exit = () => leave(() => { if (navPrev != null) history.back(); else navUp("#/leximet"); });
+    const stuPush = () => history.pushState(Object.assign({}, history.state, { stu: 1 }), "");
+    // «Mbrapa» brenda studimit: hapi rivendoset menjëherë (dy shtypje të shpejta nuk nxjerrin nga faqja), pastaj faqja mbyll ç'është hapur
+    // dhe përgjigjet; kur s'mbetet asgjë e hapur, hapi hiqet.
+    const onPop = () => {
+      if (going) { const g = going; going = null; g(); return; }
+      if (step && !(history.state && history.state.stu)) { stuPush(); fr && fr.contentWindow.postMessage({ type: "fjala-studim-kthehu" }, org); }
+    };
+    const passage = (d) => {
+      if (d.book && NT_KOASH.some((x) => x[0] === d.book)) { leave(() => openScripture(d.book, +d.ch || 1, d.v || "")); return; }
+      if (/^https:\/\//.test(d.url || "")) { if (android) inApp(d.url, d.titull || M[key][1]); else window.open(d.url, "_blank", "noopener"); }
+    };
+    function onMsg(e) {
+      const d = e.data;
+      if (!fr || e.source !== fr.contentWindow || e.origin !== org || !d) return;
+      if (d.type === "fjala-studim-gati") { clearTimeout(tm); box.classList.add("gati"); try { fr.focus(); } catch (_) { /* */ } }
+      else if (d.type === "fjala-studim-hapur") {
+        const push = () => { if (!box || step) return; step = true; stuPush(); };
+        if (d.hapur) { if (going) going = push; else push(); }
+        else if (going) going = () => {};
+        else if (step) { step = false; if (history.state && history.state.stu) { going = () => {}; history.back(); } }
+      }
+      else if (d.type === "fjala-studim-dil") exit();
+      else if (d.type === "fjala-studim-varg" || d.type === "fjala-studim-lidhje") passage(d);
+    }
+    async function open(k) {
+      if (!M[k]) { navReplace("#/leximet"); return; }
+      if (box && key === k) return;
+      close(); viewGroupHub("leximet");
+      key = k;
+      const [dir, title] = M[k], rel = DIR + dir + "/index.html?host=fjala";
+      box = document.createElement("section"); box.className = "stu"; box.setAttribute("aria-label", title);
+      box.innerHTML = `<div class="stu-w"><button class="icon-btn stu-x" type="button" aria-label="Kthehu">${icon("back")}</button><i class="stu-o" aria-hidden="true">${icon(k)}</i><b>${esc(title)}</b><small role="status">Po hapet…</small><button class="btn stu-r" type="button" hidden>${icon("refresh")}<span>Provo përsëri</span></button></div>`;
+      document.body.appendChild(box); rootEl.classList.add("stu-on");
+      addEventListener("message", onMsg); addEventListener("popstate", onPop);
+      const me = box;
+      $(".stu-x", box).onclick = exit;
+      // APK: faqet merren nga faqja jonë në internet; kur të jenë brenda APK-së, prej saj
+      const here = !android || await fetch(DIR + "ura.js", { method: "GET" }).then((r) => r.ok).catch(() => false);
+      if (box !== me) return;
+      const url = (here ? new URL(rel, location.href) : new URL(rel, LIVE_BASE)).href;
+      org = new URL(url).origin;
+      const load1 = () => {
+        fr && fr.remove(); $(".stu-r", box).hidden = true; $("small", box).textContent = "Po hapet…";
+        fr = document.createElement("iframe"); fr.className = "stu-f"; fr.title = title; fr.referrerPolicy = "origin"; fr.src = url; box.prepend(fr);
+        clearTimeout(tm); tm = setTimeout(() => { if (box !== me) return; $("small", box).textContent = navigator.onLine ? "Nuk u hap." : "Nuk ka internet."; $(".stu-r", box).hidden = false; }, 20000);
+      };
+      $(".stu-r", box).onclick = load1; load1();
+    }
+    return { open, close };
+  })();
   async function viewLibrary() {
     await load("psaltiri");
     const v = todayVerse();
     const t = Today.data || store.get("today", null);
     const tiles = [
-      ["leximet", "book", "Shkrimi i Shenjtë", "Bibla · Dhiata e Re · Psaltiri · Ungjilli · Apostulli · Profecitë"],
+      ["leximet", "book", "Shkrimi i Shenjtë", "Bibla · Nga Adami te Krishti · Fijet e Shkrimit · Psaltiri · Ungjilli"],
       ["etrit", "quote", "Etërit e Kishës", "Veprat e Etërve · Thesari i Etërve"],
       ["kanonet", "church", "Kanonet e Kishës", "Apostujt · Sinodet · Pidalioni"],
       ["harta", "globe", "Gjeografia e Shenjtë", "Globi 3D · Shqipëria 3D · shenjtorët në hartë"],
@@ -22542,7 +22610,6 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       ${window.FSVecori ? FSVecori.lexoHtml() : ""}
       <div id="nameSlot">${nameDayBanner()}${myNameDayHtml()}</div>
       ${dailyServicesHtml()}
-      ${authorOK() ? `<a class="lexo-day-service" href="https://studimi-i-shkrimit-preview.sacredflute64.chatgpt.site" target="_blank" rel="noopener noreferrer"><span class="lexo-day-service-ico" aria-hidden="true">${icon("book")}</span><b>Studimi i Shkrimit<br><small>Pema dhe Fijet · Provë private</small></b><span class="lexo-day-service-next" aria-hidden="true">${icon("back")}</span></a>` : ""}
       ${unbaptized() ? (() => { const [t, r] = INVITE[new Date().getDate() % INVITE.length]; return `<a class="bap-invite inv-card" href="#/biblioteka/pagezimi">${icon("cross")}<span><b>Krishti të fton${userName() ? ", " + esc(userName()) : ""}</b><q>${esc(t)}</q><small>${esc(r)} · Si të pagëzohem në Kishën Orthodhokse ›</small></span></a><button class="btn bap-done-btn wide" data-baptized>${icon("check")}<span>U pagëzova ☦</span></button>`; })() : ""}
       ${WebNotify.html()}
       <div id="todaySlot">${todayCardHtml(t)}</div>

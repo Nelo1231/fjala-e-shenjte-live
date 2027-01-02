@@ -385,7 +385,7 @@ function tap(tg,e){const h=tg.closest&&tg.closest("[data-id]");const now=perform
  if(h){select(h.getAttribute("data-id"));return}
  if(now-lastTap<320){const r=$("app").getBoundingClientRect();const px=e.clientX-r.left,py=e.clientY-r.top;fly((px-tx)/s,(py-ty)/s,clampS(s*2.2),px,py,500);lastTap=0;return}
  lastTap=now;if(sel)close()}
-addEventListener("keydown",e=>{if(e.key==="Escape"){if($("srch").classList.contains("open"))closeSearch();else close()}
+addEventListener("keydown",e=>{
  if(document.activeElement===$("q"))return;const k=e.key,d=60;
  if(k==="ArrowDown"){ty-=d;apply()}if(k==="ArrowUp"){ty+=d;apply()}if(k==="ArrowLeft"){tx+=d;apply()}if(k==="ArrowRight"){tx-=d;apply()}
  const z=f=>{const ns=clampS(s*f);tx=W/2-(W/2-tx)/s*ns;ty=H/2-(H/2-ty)/s*ns;s=ns;apply()};if(k==="+"||k==="=")z(1.25);if(k==="-")z(1/1.25)});
@@ -503,22 +503,24 @@ function render(p){
 function select(id,dur){const p=P[id];if(!p)return;sel=id;document.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));const n=elOf(id);n&&n.classList.add("sel");
  render(p);$("sheet").classList.add("open");hashOn();paint();hideHint();requestAnimationFrame(()=>focusNode(p,dur));if(p.k==="e")setTimeout(()=>play(p.eid),(dur===0?0:dur||850)+50)}
 let pushed=false;
-function hashOn(){try{if(!pushed&&location.hash!=="#karta"){location.hash="karta";pushed=true}}catch(e){}}
-function hashOff(){try{if(pushed&&location.hash==="#karta"){pushed=false;history.back()}}catch(e){}pushed=false}
+const URA=window.FSUra||null;
+function ngaUra(){if(URA)URA.hapur($("srch").classList.contains("open")||$("sheet").classList.contains("open"))}
+function hashOn(){if(URA){ngaUra();return}try{if(!pushed&&location.hash!=="#karta"){location.hash="karta";pushed=true}}catch(e){}}
+function hashOff(){if(URA)return;try{if(pushed&&location.hash==="#karta"){pushed=false;history.back()}}catch(e){}pushed=false}
 addEventListener("hashchange",()=>{if(location.hash!=="#karta"&&pushed){pushed=false;if($("sheet").classList.contains("open"))close(true)}});
-function close(fromBack){if(fromBack!==true)hashOff();sel=null;document.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));$("sheet").classList.remove("open");paint()}
+function close(fromBack){if(fromBack!==true)hashOff();sel=null;document.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));$("sheet").classList.remove("open");$("sheet").classList.remove("plot");paint();ngaUra()}
 $("bX").onclick=()=>close();
 $("sc").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b){select(b.dataset.go);return}const pl=e.target.closest("[data-play]");if(pl){play(pl.dataset.play);return}if(e.target.closest("[data-info]"))info()});
 function info(){sel=null;document.querySelectorAll(".sel").forEach(x=>x.classList.remove("sel"));paint();$("kd").innerHTML=`<i class="dot" style="background:var(--gold)"></i>Mattheu 1 dhe Llukai 3`;$("sc").innerHTML=`<div class="in">${$("infoT").innerHTML}</div>`;$("sc").scrollTop=0;$("sheet").classList.add("open");hashOn();hideHint()}
 $("bI").onclick=info;$("bF").onclick=()=>{close();overview()};
-{let y0=null;const hd=$("sheet").querySelector(".hd");hd.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;y0=e.clientY;hd.setPointerCapture(e.pointerId)});hd.addEventListener("pointermove",e=>{if(y0===null)return;$("sheet").style.transition="none";$("sheet").style.transform=`translateY(${Math.max(0,e.clientY-y0)}px)`});const end=e=>{if(y0===null)return;const d=e.clientY-y0;y0=null;$("sheet").style.transition="";$("sheet").style.transform="";if(d>70)close()};hd.addEventListener("pointerup",end);hd.addEventListener("pointercancel",end)}
+{let y0=null;const hd=$("sheet").querySelector(".hd");hd.addEventListener("pointerdown",e=>{if(e.target.closest("button"))return;y0=e.clientY;hd.setPointerCapture(e.pointerId)});hd.addEventListener("pointermove",e=>{if(y0===null)return;$("sheet").style.transition="none";$("sheet").style.transform=`translateY(${Math.max(0,e.clientY-y0)}px)`});const end=e=>{if(y0===null)return;const d=e.clientY-y0;y0=null;$("sheet").style.transition="";$("sheet").style.transform="";const S=$("sheet").classList;if(d<-24)S.add("plot");else if(d>70){if(S.contains("plot")&&d<H*.3)S.remove("plot");else close()}else if(Math.abs(d)<6&&W<900)S.toggle("plot")};hd.addEventListener("pointerup",end);hd.addEventListener("pointercancel",end)}
 document.querySelectorAll(".seg button").forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x===b));paint();if(sel)render(P[sel])});
 
 /* ================= search ================= */
 const norm=t=>t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
 const IDX=all.map(p=>({n:p.n,id:p.id,p,alt:(p.alt||[]).map(a=>a[1])}));
-function openSearch(){$("srch").classList.add("open");$("q").value="";results();setTimeout(()=>$("q").focus(),30)}
-function closeSearch(){$("srch").classList.remove("open")}
+function openSearch(){$("srch").classList.add("open");results();ngaUra();setTimeout(()=>{$("q").focus();$("q").select()},30)}
+function closeSearch(){$("srch").classList.remove("open");ngaUra()}
 function results(){const q=norm($("q").value.trim());
  const L=IDX.filter(o=>q?(norm(o.n).includes(q)||o.alt.some(a=>norm(a).includes(q))):(o.p.k!=="y")).sort((a,b)=>{const r=o=>!q?0:norm(o.n)===q?0:norm(o.n).startsWith(q)?1:2;const kp=o=>"tmlcw".includes(o.p.k)?0:1;return r(a)-r(b)||kp(a)-kp(b)||a.p.r-b.p.r}).slice(0,160);
  $("res").innerHTML=L.map(o=>{const[kt,kc]=kindTxt(o.p);return`<button data-id="${o.id}"><i style="background:${kc}"></i><span>${esc(o.n)}</span><small>${esc(kt)}${o.p.lk?" · brezi "+o.p.lk.no:""}</small></button>`}).join("")||`<p class="note">Asnjë emër nuk përputhet.</p>`}
@@ -526,18 +528,24 @@ $("bS").onclick=openSearch;$("bQ").onclick=closeSearch;$("q").addEventListener("
 $("res").addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(b){closeSearch();select(b.dataset.id,1200)}});
 
 let hinted=false;function hideHint(){if(hinted)return;hinted=true;$("hint").classList.add("off")}
-// Optional return only when the real referring page is in the same origin.
-const back=$("bBack");try{const ref=document.referrer&&new URL(document.referrer);if(ref&&ref.origin===location.origin&&window.top===window&&history.length>1){back.hidden=false;back.onclick=()=>{if(location.hash==="#karta"){close();return}history.back()}}}catch(_){}
-addEventListener("keydown",ev=>{if(ev.key==="Escape"){if($("srch").classList.contains("open"))closeSearch();else if($("sheet").classList.contains("open"))close()}});
+// Kthimi: brenda aplikacionit del te Shkrimi i Shenjtë; «Mbrapa» e telefonit mbyll më parë çfarë është hapur.
+const back=$("bBack");
+if(URA){back.hidden=false;back.onclick=()=>URA.dil();
+ URA.kthehu(()=>{if($("srch").classList.contains("open"))closeSearch();else if($("sheet").classList.contains("open"))close();else URA.dil()});
+ const ruaj=()=>{if(introDone&&isFinite(s+tx+ty))URA.ruaj({mode,sel,c:[(W/2-tx)/s,(H/2-ty)/s,s],q:$("q").value})};
+ addEventListener("pagehide",ruaj);setInterval(()=>{if(!document.hidden&&!pts.size&&!anim)ruaj()},1500)}
+else try{const ref=document.referrer&&new URL(document.referrer);if(ref&&ref.origin===location.origin&&window.top===window&&history.length>1){back.hidden=false;back.onclick=()=>{if(location.hash==="#karta"){close();return}history.back()}}}catch(_){}
+addEventListener("keydown",ev=>{if(ev.key==="Escape"){if($("srch").classList.contains("open"))closeSearch();else if($("sheet").classList.contains("open"))close();else if(URA)URA.dil()}});
 
 /* ================= intro: the threads light up from Adam to Christ ================= */
 function intro(d){
  resize();stage.classList.add("vis");
  if(d.mode){mode=d.mode;document.querySelectorAll(".seg button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.m===mode))}
  overview(0);paint();introDone=true;
+ if(d.q)$("q").value=d.q;if(d.c&&d.c.every(isFinite))setView(d.c[0],d.c[1],clampS(d.c[2]),W/2,H/2);
  if(d.sel&&P[d.sel])select(d.sel,0);else if(d.v){[s,tx,ty]=d.v;s=clampS(s);draw()}
 }
 new ResizeObserver(()=>{const ow=W,oh=H;const r=$("app").getBoundingClientRect();if(Math.abs(r.width-ow)<1&&Math.abs(r.height-oh)<1)return;resize();if(!ow)return;if(Math.abs(W-ow)<1&&Math.abs(H-oh)<180){draw();return}const cx=(ow/2-tx)/s,cy=(oh/2-ty)/s;s=clampS(s);tx=W/2-cx*s;ty=H/2-cy*s;draw()}).observe($("app"));
-const boot=d=>{d=d||{};const f=document.fonts?Promise.all([document.fonts.load('600 24px "Cormorant Garamond"'),document.fonts.load('italic 600 21px "Cormorant Garamond"'),document.fonts.load('500 16px Manrope'),document.fonts.load('600 18px Manrope')]):Promise.resolve();Promise.race([f,new Promise(r=>setTimeout(r,2500))]).catch(()=>{}).then(()=>intro(d))};
-boot({});
+const boot=d=>{d=d||{};const f=document.fonts?Promise.all([document.fonts.load('600 24px "Cormorant Garamond"'),document.fonts.load('italic 600 21px "Cormorant Garamond"'),document.fonts.load('500 16px Manrope'),document.fonts.load('600 18px Manrope')]):Promise.resolve();Promise.race([f,new Promise(r=>setTimeout(r,2500))]).catch(()=>{}).then(()=>{intro(d);if(URA)URA.gati()})};
+boot(URA&&URA.lexo()||{});
 }

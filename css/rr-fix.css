@@ -418,3 +418,18 @@ html:root[data-theme="dark"][data-fsl]:not(#x):not(#gx) .sun-seg.sun-seg, html:r
 
 /* Cilësimet: «Ngjyrat» është rresht si të tjerët, jo pllakë me ngjyrë */
 html.fx:not(#x):not(#gx):not(#gy) .pfs .th-fold { border: 0 !important; background: none !important; box-shadow: none !important; }
+
+/* ---------- Studimi i Shkrimit: «Nga Adami te Krishti» dhe «Fijet e Shkrimit», faqe të plota (js/app.js, Studimi) ---------- */
+html.stu-on, html.stu-on body { overflow: hidden; }
+html:root .stu { position: fixed; inset: 0; z-index: 2147482000; box-sizing: border-box; background: #120a10; color: #f4ead7;
+  padding: max(var(--safe-t, 0px), env(safe-area-inset-top, 0px)) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+.stu-f { display: block; width: 100%; height: 100%; border: 0; background: #120a10; }
+.stu-w { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 8px; text-align: center; transition: opacity .5s ease, visibility 0s .5s;
+  background: radial-gradient(70% 50% at 50% 44%, #2c1420 0%, #120a10 72%); }
+.stu.gati .stu-w { opacity: 0; visibility: hidden; }
+.stu-w > b { font: 600 30px/1.1 var(--font-read, "Cormorant Garamond", Georgia, serif); color: #f4ead7; }
+.stu-w > small { font-size: 15px; color: #cbbcab; }
+.stu-o { display: grid; place-items: center; width: 84px; height: 84px; border-radius: 50%; margin-bottom: 8px; color: #f0cd72; border: 1px solid rgba(240, 205, 114, .34); background: radial-gradient(circle at 50% 35%, #3a1a29, #1a0e16); }
+.stu-o svg { width: 42px; height: 42px; }
+html:root .stu .stu-x { position: absolute; left: calc(env(safe-area-inset-left, 0px) + 14px); top: calc(max(var(--safe-t, 0px), env(safe-area-inset-top, 0px)) + 12px); width: 44px; height: 44px; border-radius: 50%; color: #f4ead7; background: rgba(36, 22, 31, .72); border: 1px solid rgba(240, 205, 114, .2); box-shadow: none; }
+html:root .stu .stu-r { margin-top: 10px; }

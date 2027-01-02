@@ -13,7 +13,7 @@ self.addEventListener("install", (e) => {
 
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== "fs-live-v1" && k !== "fs-libra-v1" && k !== "fs-notify").map((k) => caches.delete(k))))
+    caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== VERSION && k !== "fs-live-v1" && k !== "fs-libra-v1" && k !== "fs-studimi-v1" && k !== "fs-notify").map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -41,6 +41,13 @@ async function offline(req) {
   return all[all.length - 1] || (await caches.match(req, { ignoreSearch: true })) || (req.mode === "navigate" ? caches.match("index.html") : undefined);
 }
 
+async function studimi(e) {
+  const c = await caches.open("fs-studimi-v1"), k = e.request.url.split(/[?#]/)[0];
+  const net = fetch(e.request, { cache: "no-cache" }).then((r) => { if (r.status === 200) { const p = c.put(k, r.clone()); try { e.waitUntil(p); } catch (_) { /* */ } } return r; });
+  if (/\.woff2$|\/data\/[^/]+\.js$/.test(k)) { const m = await c.match(k); if (m) { net.catch(() => {}); return m; } }
+  return net.catch(async () => (await c.match(k)) || Response.error());
+}
+
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET") return;
@@ -57,6 +64,8 @@ self.addEventListener("fetch", (e) => {
   }
   // librat e Kishës (pdf/…) dhe Veprat e Etërve (libra/…), shërbesat e autorit (sherbesat/…): shfletuesi i merr vetë, me pjesë (Range); aplikacioni i ruan vetë (fs-libra-v1)
   if (/\/(pdf|libra|sherbesat)\/.+\.(pdf|docx)$/i.test(url.pathname)) return;
+  // Studimi i Shkrimit: kujtesë më vete, mbushet vetëm pasi faqja hapet një herë; të dhënat dhe fontet nga kujtesa (rifreskohen në sfond), kodi nga rrjeti
+  if (/\/studimi-i-shkrimit\//.test(url.pathname) && url.origin === location.origin) { e.respondWith(studimi(e)); return; }
   // YouTube luhet gjithmonë drejtpërdrejt nga rrjeti
   if (/youtube|ytimg|googlevideo/.test(url.hostname)) return;
   // fotot e lajmeve: aplikacioni nuk i ruan; shfletuesi përdor kujtesën e vet të përkohshme (e njëjta foto s'shkarkohet dy herë)
