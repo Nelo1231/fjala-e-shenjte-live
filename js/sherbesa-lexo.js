@@ -219,8 +219,11 @@
   function roots() {
     const host = H(); if (!host || !isSvc()) return null;
     const app = $(".app"); if (!app || app.dataset.view === "feed") return null;
-    const panes = host.panes().filter((p) => p && vis(p));
-    for (const pane of panes.reverse()) {
+    // rruga e tregon panelin: duke e pyetur të parin, stilet llogariten një herë të vetme, pas zbukurimit
+    const home = /^#?\/?(?:sherbesa-dites|mujoret)\//.test(location.hash) ? "paneList" : "paneMain";
+    const all = host.panes().filter(Boolean), ps = [...all.filter((p) => p.id === home), ...all.filter((p) => p.id !== home).reverse()];
+    for (const pane of ps) {
+      if (pane.id !== home && !vis(pane)) continue;
       let r = $$(".sd-sheet, .el-sheet, .mj-body, .reader > .verses", pane);
       r = r.filter((x) => !r.some((y) => y !== x && x.contains(y)));
       // te librat fleta përfshin edhe titullin që rri mbi tekst
@@ -245,7 +248,7 @@
     mo.takeRecords();
     ro.disconnect(); f.r.forEach((x) => ro.observe(x));
     R.dataset.fsl = f.pane.id === "paneMain" ? "liber" : "dite";
-    ui(); paint();
+    ui(); paint(); if (fresh) y0 = f.pane.scrollTop;   // matet pas zbukurimit: një faqosje e vetme
     if (fresh) arrive(); else if (swap && S.mark) toMark(S.mark, true);
     if (Q.open) search(true);
   }
@@ -517,7 +520,7 @@
   }
   const bound = new WeakSet();
   function bindPane(P) {
-    y0 = P.scrollTop; acc = 0; R.classList.remove("fsl-quiet");
+    acc = 0; R.classList.remove("fsl-quiet");
     if (bound.has(P)) return; bound.add(P);
     P.addEventListener("scroll", () => {
       if (!S || S.pane !== P || raf) return;
