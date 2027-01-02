@@ -1,0 +1,16 @@
+# Ndërton index.html nga burimi: python3 build.py (nga dosja burimi/)
+import re,os
+H=os.path.dirname(os.path.abspath(__file__))
+P=lambda f:os.path.join(H,f)
+t=open(P('tpl.html'),encoding='utf-8').read()
+t=t.replace('/*BOOKS*/','const BOOKS='+open(P('books.json'),encoding='utf-8').read().strip()+';',1)
+t=t.replace('/*CURATED*/',open(P('curated.js'),encoding='utf-8').read(),1)
+t=t.replace('/*DK*/',open(P('dk.js'),encoding='utf-8').read(),1)
+t=t.replace('/*ETRIT*/','const ETRIT='+open(P('etrit.json'),encoding='utf-8').read()+';',1)
+t=t.replace('/*CONTEXTS*/','const CONTEXTS='+open(P('contexts.json'),encoding='utf-8').read()+';',1)
+open(P('../index.html'),'w',encoding='utf-8').write(t)
+for n in ('top','rest'):
+    s=open(P(n+'.csv'),encoding='utf-8').read()
+    assert re.fullmatch(r'[0-9,\n\-]*',s)
+    open(P('../data/'+n+'.js'),'w',encoding='utf-8').write('(window.FIJET_DATA=window.FIJET_DATA||{})["'+n+'.csv"]=`'+s+'`;\n')
+print('u ndërtua index.html dhe data/*.js')

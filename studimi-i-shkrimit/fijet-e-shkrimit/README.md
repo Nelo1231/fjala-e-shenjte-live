@@ -1,0 +1,39 @@
+# Fijet e Shkrimit — kopje e përshtatur privatisht për Fjala e Shenjtë
+  
+Hartë studimore e 83 **njësive** të indeksuara biblike (jo 83 libra kanonikë të veçantë). 199 308 referenca automatike OpenBible.info, 138 fije kryesore redaksionale, 137 përmbledhje patristike. Votat nuk janë autoritet kishtar ose dëshmi në vetvete e identitetit teologjik.
+
+## Hapja
+Hapni index.html. Të gjitha të dhënat dhe fontet janë lokale; nuk ka nevojë për server, npm ose lidhje me internet. Lidhjet e jashtme hapen vetëm me veprim të lexuesit. Në një server statik: python3 -m http.server 8000. Në fillim ngarkohen vetëm 36 425 lidhjet me 10+ vota; 162 883 të tjerat merren kur zgjidhet filtri 3+ vota. Fijet kryesore kanë citime/lexime lokale të ndara nga përmbledhjet.
+
+83 njësitë përfshijnë shtesat e listuara veç, jo numër universal të kanonit. KJV/LXX/KJVA nuk përputhen gjithnjë për vargjet; linket AL1 hapin kapitullin, jo një premtim për numërimin e saktë të vargut. Letra e Jeremisë hap Baruku 6, pjesët e Danielit hapin kapitujt përkatës; për segmentet pa përputhje të provuar nuk ka link të rremë. Bibla «Së bashku» 2020 nuk është kopjuar.
+
+## Leximet dhe Etërit
+108 nga 276 anë kishin tekst të shënuar si citim (23 fije me dy citime, 62 me një, 53 vetëm përmbledhje). Të 108 citimet mbetën identike. Janë shtuar 85 kontekste lokale (65 lexime liturgjike përfshirëse, 20 Psalme të plota), në 72 fije, prej tyre 13 me kontekst për të dyja anët. Asnjë referencë e perikopes nuk ishte ekzaktësisht e njëjtë me vargun e përzgjedhur; nuk pretendohet 85 vargje të plota të verifikuara. Leximet janë paraqitur me referencën e tyre burimore pa ndarje të sajuara të vargjeve. 27 përputhje citim/kontekst nuk u provuan me përputhje fjalë për fjalë (përfshihen anët pa citim). Shih burimi/context-audit.json.
+137 përmbledhje patristike nuk nënkuptojnë 137 citime të verifikuara. 5 referenca (Gojarti 0,1,3; Augustini 4,9) kanë burim të kontrolluar nga recensimi akademik i rrënjës; 132 të tjera mbeten në pritje. Përmbledhjet nuk janë përkthime fjalë për fjalë. Rasti i gabuar Gojarti / Adami është korrigjuar duke përdorur shpjegimin nga Homilia 41 mbi 1 Korinthianëve §6.
+
+## Integrimi i mundshëm në Lexo → Shkrimi i Shenjtë
+Kopjoni index.html, data/, css/, fonts/ si faqe statike. Mos ngarkoni modulin globalisht në hapjen e aplikacionit; hapeni vetëm kur përdoruesi zgjedh Fijet e Shkrimit. Hapet direkt ose në iframe same-origin. Lidhje direkte: index.html#ISA-53-5; index.html#fija-1. Filtri ruhet vetëm në localStorage fjala.fijet.v1.
+Integrimi opt-in: iframe src=".../index.html?host=fjala". Host-i duhet të kontrollojë event.origin === location.origin dhe event.source === iframe.contentWindow; kur merr {type:"fjala-scripture-hello"}, kthen {type:"fjala-scripture-ready"} vetëm te iframe, me targetOrigin location.origin. Pastaj mund të marrë {type:"fjala-open-scripture", book, ch, v}; kontrolloni book në NT_KOASH, kapitullin dhe vargun si numra të vlefshëm, dhe vetëm pastaj thërrisni openScripture(book,ch,v). Pa handshake, butoni native nuk shfaqet; mbeten lidhjet e kapitullit AL1. Host-i ende nuk është ndryshuar ose testuar live.
+
+## Përmirësim dhe ndërtim
+Burimi është burimi/tpl.html, books.json, curated.js, dk.js, etrit.json, contexts.json dhe top.csv/rest.csv. python3 burimi/build.py rindërton index.html dhe data/*.js. Ruaj kodet dhe rendin e 83 njësive, numrat e kapitujve/vargjeve dhe ID/treguesit e 138 fijeve; mos riorganizo indeksin pa migrim të plotë. Nëse shtohen fije të reja, jepu ID të qëndrueshme, burimin primar të studimit, referencën e saktë në botimin specifik, llojin e lidhjes (citim/profeci/typologji/jehonë), statusin e verifikimit dhe shpjegim. Vetëm dëshmi reale nga studimet, jo inferenca nga votat. Mos ndrysho ID-të ekzistuese; bëj test regresioni të lidhjeve të vjetra. Fontet e Pandryshuara Cormorant Garamond/Manrope janë nga paketa tjetër e dhënë dhe licencat OFL ruhen në fonts/.
+Versionet e vjetra mbahen për arkiv, jo për ngarkimin në modul.
+
+## Status
+Kopje private për shqyrtim. Asnjë publikim, ndryshim i repos ose miratim përfundimtar i përmbajtjes. Testet e integritetit dhe kontrolli sintaksor kaluan; testimi vizual desktop/mobile pengohet nga mungesa e binarit Chromium në këtë mjedis. Duhet verifikuar në shfletues real para publikimit.
+
+## Përditësimi preview v3
+40 vendosje të reja (33 trupa unikë) nga skedarët e autorizuar të repos: 8 lexime të pandërprera me referencë, 10 lexime me intervale të shprehura, 22 lexime me citim të përputhur por pa kufij numerikë në burim. 85 të mëparshmet identike; 125 anë me kontekst në 102 fije, 23 me të dyja anët. 151 anët e tjera nuk kanë ende tekst të plotë të identifikuar; përdorni lidhjen e kapitullit kur është e saktë. Shih burimi/context-v3-audit.json për identitetet, locatorët, hash-et e repos dhe rastet e përputhjes. 9 referenca patristike të kontrolluara; 128 mbeten në pritje, 1 pa koment. Leximi i fokusuar hap kontekstin në fillim dhe e ruan vargun e përzgjedhur te palosja e tij; shpjegimi arrihet me një prekje. Nuk është publikuar.
+
+## Preview v4 — çdo fije më vete
+Indeksi i hyrjes mbulon çdo varg të intervaleve, jo vetëm fillimin: 329 664 anëtarësi. Zgjidh një fije nga lista ose prek një vijë të dallueshme në hartën e filtruar. Kur vijat mbivendosen, përdor listën. Secila lidhje ka kartelën e saj, 2 referenca të prekshme me butona dhe intervale të hapshme varg më varg. Adresë e qëndrueshme: #lidhja-1 deri #lidhja-199308; #fija-1 deri #fija-138 për krijimet redaksionale. Filtri 3+ është i dukshëm edhe te vargu («Të gjitha lidhjet»), ngarkohet vetëm sipas kërkesës. Mbaj numërimin e botimit; linket AL1 janë kapituj, jo premtime për vargun e përputhur. Modeli 199308/0 invalid, 47487 intervale, 10 ndërmjet librave, 326 ndërmjet kapitujve. 138 fije kryesore dhe 93 intervale të hartëzuara (4 LXX/KJV verifikuar me KJV dhe dëshmitë vendore). Shih QA_Fijet_V4_Private.json.
+
+## Kalimi privat V5 — lexime të autorizuara
+U shtuan 14 anë të verifikuara në korpusin lokal (12 trupa të ndryshëm): 139/276 anë gjithsej, 137 ende pa lexim të disponueshëm, 110 lidhje kryesore me të paktën një trup; 29 me të dyja. Këto nuk janë 14 vargje të reja të përkthyera. Janë lexime të dokumentuara në Profecitë, Psaltirin, Apostullin dhe Ungjillin tonë. Teksti burimor ruhet saktë, përfshirë format e tij; referencat e pjesshme dhe leximet pa kufij numerikë të botuar shënohen si të tilla. Malakia 3:1 përfshin vetëm a–c, jo domosdo gjithë vargun. Dy ID të Malakisë 3:23–24 / 4:5–6 ndajnë të njëjtin dëshmitar. Teksti i trashëguar, komentet patristike, 199.308 lidhjet e indeksit dhe ndërveprimet V4 janë të paprekura.
+
+Shih `burimi/context-v5-audit.json` për ID, referencë, lokator, SHA-256, provë identiteti, boshllëqet dhe ndarjen nga propozimet për lexuesin. Testet e modelit dhe të markup-it u përsëritën; nuk përbëjnë provë vizuale në browser. Vetëm kopje private, jo publikim.
+
+## Kalimi privat V6 — tre lexime të tjera nga shërbesat tona
+U gjetën vetëm tri anë të reja të mbështetura: Isaia 11:10 (i gjithë Isa. 11:1–10 nga PDF-ja e tetë leximeve të 24 dhjetorit, f.9), Mikea 5:1 (i gjithë Mikea 5:1–3), Baruhu 3:37–38 (i gjithë Baruhu 3:36–4:4 nga Orët e Mëdha 24 dhjetor). 142/276 anë gjithsej me kontekst, 134 pa kontekst të plotë të verifikuar; 32 nga 138 lidhje me të dyja anët. Burimet, lokatorët, SHA-256 dhe arsyet e mosplotësimit gjenden në `burimi/context-v6-audit.json`. Fjalët e burimit dhe citimet e modulit nuk janë ndryshuar. Libri i Nolit 1949 në repo është në anglisht dhe nuk përdoret si zëvendësim për tekstin shqip. Asnjë përkthim i sajuar dhe asnjë marrje e teksteve nga faqe të jashtme.
+
+17 referenca patristike të verifikuara të kalimit V5, të 138 lidhjet kryesore dhe 199.308 lidhjet e indeksit mbeten identike. Testi i modelit/markup-it u përsërit pa gabime. Vetëm privat; V4 i testuar nga përdoruesi nuk është përditësuar.
