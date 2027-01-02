@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fijet e Shkrimit</title>
+<meta name="description" content="Hartë studimore e lidhjeve ndërmjet pasazheve të Shkrimit të Shenjtë.">
+<link rel="stylesheet" href="css/fonts.css">
+<style>
+:root{--bg:#120a10;--p1:#24161f;--p2:#1a1016;--ink:#f4ead7;--mu:#b9aa9b;--gold:#f0cd72;--gold2:#c2923a;--line:rgba(240,205,114,.2);--lk:#86c9ff;--mt:#ff8a68;--rose:#f2a8c2;--sb:#d8c8a8;--safeb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overscroll-behavior:none;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif;overflow:hidden;color-scheme:dark;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#app{position:fixed;inset:0;display:flex}
+#stage{position:relative;flex:1;overflow:hidden;touch-action:none;background:radial-gradient(80% 70% at 50% 46%,#24121c 0%,#160c13 45%,var(--bg) 80%)}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* kreu */
+.top{position:absolute;left:0;right:0;top:0;padding:max(14px,env(safe-area-inset-top,0px)) 14px 18px;background:linear-gradient(180deg,rgba(18,10,16,.92) 0%,rgba(18,10,16,.7) 62%,rgba(18,10,16,0) 100%);display:flex;flex-direction:column;gap:10px;pointer-events:none;z-index:3}
+.row1{display:flex;align-items:flex-start;gap:10px}
+h1{margin:0;flex:1;font:600 clamp(28px,6.6vw,44px)/1.03 "Cormorant Garamond",Georgia,serif;letter-spacing:.005em;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+h1 em{font-style:italic;background:linear-gradient(100deg,#d6a447 0%,#f0cd72 30%,#fff0bf 45%,#f0cd72 60%,#d6a447 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sheen 3.2s ease-out 1 both}
+@keyframes sheen{from{background-position:100% 0}to{background-position:-160% 0}}
+.btns{display:flex;gap:8px;pointer-events:auto}
+.rb{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(36,22,31,.72);display:grid;place-items:center;cursor:pointer;transition:background .3s,border-color .3s;backdrop-filter:none}
+.rb:hover{border-color:rgba(240,205,114,.5)}
+.rb svg{width:19px;height:19px;stroke:var(--ink);fill:none;stroke-width:1.7;stroke-linecap:round}
+.seg{pointer-events:auto;align-self:flex-start;display:inline-flex;border:1px solid var(--line);border-radius:999px;background:rgba(26,16,22,.78);padding:3px}
+.seg button{border:0;background:transparent;color:var(--mu);font:600 14px Manrope,sans-serif;min-height:38px;padding:0 13px;border-radius:999px;cursor:pointer;transition:background .35s,color .35s;display:inline-flex;align-items:center;gap:7px}
+.seg button[aria-pressed=true]{background:linear-gradient(180deg,#3a2530,#2a1922);color:var(--ink)}
+.seg button[disabled]{opacity:.4;cursor:default}
+.seg i{width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px var(--gold)}
+.sub{color:var(--mu);font:500 13.5px Manrope,sans-serif;text-shadow:0 1px 10px #000;margin-top:-4px}
+/* harta e vogël */
+#mini{position:absolute;right:12px;top:50%;width:76px;height:76px;margin-top:-38px;border-radius:50%;border:1px solid var(--line);background:rgba(18,10,16,.8);z-index:3;cursor:pointer;opacity:0;transition:opacity .6s;touch-action:none}
+#mini.on{opacity:1}
+/* ngarkimi */
+#load{position:absolute;left:0;right:0;bottom:22%;text-align:center;color:var(--mu);font:500 14px Manrope,sans-serif;z-index:2;transition:opacity .7s}
+#load .bar{width:min(240px,60%);height:2px;margin:10px auto 0;background:rgba(240,205,114,.15);border-radius:2px;overflow:hidden}
+#load .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d6a447,#fff0bf);transition:width .3s}
+/* fleta */
+#sheet{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;justify-content:center;pointer-events:none}
+#sheet .in{pointer-events:auto;width:min(760px,100%);height:calc(var(--vis,74px) + var(--safeb));display:flex;flex-direction:column;background:linear-gradient(180deg,var(--p1),var(--p2));border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;box-shadow:0 -24px 60px rgba(0,0,0,.55);transform:none;transition:height .32s cubic-bezier(.2,.9,.2,1);touch-action:auto;padding-bottom:var(--safeb)}
+#sheet .in.drag{transition:none}
+.nb.x svg{width:18px;height:18px;stroke:var(--ink);fill:none;stroke-width:1.8;stroke-linecap:round;transition:transform .3s}
+#sheet:not(.open) .nb.x svg{transform:rotate(180deg)}
+.sh{position:relative;display:flex;align-items:center;gap:8px;min-height:74px;padding:14px 10px 8px 18px;cursor:pointer}
+.sh::before{content:"";position:absolute;top:7px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:rgba(244,234,215,.28)}
+.sh{touch-action:none;user-select:none;-webkit-user-select:none}
+.tt{flex:1}
+.crumb{display:flex;flex-wrap:wrap;gap:0 6px;color:var(--mu);font:500 13px Manrope,sans-serif}
+.crumb button{border:0;background:none;padding:0;min-height:22px;color:var(--mu);cursor:pointer;text-decoration:underline;text-decoration-color:rgba(185,170,155,.4);text-underline-offset:3px}
+.t1{font:600 25px/1.1 "Cormorant Garamond",Georgia,serif}
+.t2{color:var(--mu);font-size:14px}
+.nav{display:flex;gap:6px}
+.nb{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.03);cursor:pointer;display:grid;place-items:center;font:600 17px Manrope,sans-serif;color:var(--ink);transition:background .3s}
+.nb:hover{background:rgba(240,205,114,.08)}
+.nb[disabled]{opacity:.3;cursor:default}
+#list{overflow-y:auto;padding:4px 16px 20px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;min-height:0;flex:1 1 auto;touch-action:pan-y}
+#list.fade{animation:fadein .22s ease-out both}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 11px;font:600 13px Manrope,sans-serif;color:var(--mu)}
+.chip b{color:var(--ink)}
+.chip i{width:8px;height:8px;border-radius:50%}
+.lbl{font:600 italic 17px "Cormorant Garamond",serif;color:var(--mu);margin:14px 2px 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
+.grid button{position:relative;overflow:hidden;border:1px solid rgba(240,205,114,.12);border-radius:12px;min-height:44px;background:rgba(255,255,255,.025);cursor:pointer;font:600 15px Manrope,sans-serif}
+.grid button::before{content:"";position:absolute;left:0;right:0;bottom:0;height:var(--h,0%);background:linear-gradient(0deg,var(--gc),transparent);opacity:.35}
+.grid button span{position:relative}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.books button{display:flex;align-items:center;gap:9px;text-align:left;border:1px solid rgba(240,205,114,.1);border-radius:12px;min-height:44px;padding:0 12px;background:rgba(255,255,255,.025);cursor:pointer;font:500 15px Manrope,sans-serif}
+.books i{width:8px;height:8px;border-radius:50%;flex:none}
+.books small{margin-left:auto;color:var(--gold);font-size:11.5px;font-weight:700;opacity:.8}
+.th{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:3px 10px;align-items:center;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.03);margin:6px 0;cursor:pointer;transition:background .3s}
+.th:hover{background:rgba(240,205,114,.06)}
+.th>i{width:9px;height:9px;border-radius:50%}
+.th b{font-weight:600}
+.th em{font-style:normal;color:var(--mu);font-size:13px;margin-left:6px}
+.th .s{grid-column:2/-1;height:2px;border-radius:2px;background:rgba(255,255,255,.06);overflow:hidden}
+.th .s span{display:block;height:100%}
+.th a{color:var(--lk);font-size:14px;font-weight:600;text-decoration:none;min-height:32px;display:inline-flex;align-items:center}
+.more,.go{border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:999px;min-height:44px;padding:0 16px;margin:8px 8px 0 0;cursor:pointer;font:600 14px Manrope,sans-serif;display:inline-flex;align-items:center;gap:8px;color:var(--ink);text-decoration:none}
+.go.gold{border-color:rgba(240,205,114,.5);color:var(--gold)}
+.card{border:1px solid rgba(240,205,114,.28);border-radius:18px;padding:14px 16px;margin:10px 0;background:linear-gradient(180deg,rgba(240,205,114,.06),rgba(240,205,114,.015));cursor:pointer}
+.card.focus{border-color:rgba(240,205,114,.65)}
+.kind{display:flex;align-items:center;gap:8px;color:var(--mu);font:600 13px Manrope,sans-serif}
+.nl{display:block;color:var(--gold);font:600 13px Manrope,sans-serif;letter-spacing:.04em;margin-bottom:2px}
+.fath{margin-top:12px;padding:10px 12px;border-left:2px solid rgba(240,205,114,.55);background:rgba(240,205,114,.045);border-radius:0 12px 12px 0}
+.fath .fh{color:var(--gold);font:600 13px Manrope,sans-serif;letter-spacing:.04em}
+.fath p{margin:4px 0 4px;font:500 17px/1.42 "Cormorant Garamond",serif;color:#efe4d1}
+.fath.none p{font-size:15px;color:var(--mu);font-style:italic}
+.fath .src b{color:#e7d9c3;font-weight:600}
+.kind i{width:20px;height:3px;border-radius:2px}
+.card h4{margin:3px 0 4px;font:600 21px/1.15 "Cormorant Garamond",serif}
+.ref{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin-top:10px}
+.ref b{font-weight:700;font-size:14.5px}
+.ref a{color:var(--lk);font-size:13.5px;font-weight:600;text-decoration:none}
+.ref span{color:var(--mu);font-size:13px}
+.q{margin:3px 0 0;font:500 19px/1.4 "Cormorant Garamond",serif;color:#f6eddc}
+.q.sum{font-style:italic;color:#d6c9b6}
+.src{color:var(--mu);font-size:13px}
+.mid{color:var(--gold);font:600 italic 15px "Cormorant Garamond",serif;margin:8px 0 0;opacity:.85}
+.note{color:var(--mu);font-size:14px;margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line)}
+.empty{color:var(--mu);padding:10px 2px}
+/* mbulesat */
+.ov{position:fixed;inset:0;z-index:8;background:rgba(14,8,12,.94);display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .4s}
+.ov.on{opacity:1;pointer-events:auto}
+.ovh{display:flex;align-items:center;gap:10px;padding:max(14px,env(safe-area-inset-top,0px)) 14px 10px}
+.ovh input{flex:1;font:500 17px Manrope,sans-serif;color:var(--ink);background:var(--p1);border:1px solid var(--line);border-radius:999px;min-height:48px;padding:0 18px}
+.ovb{overflow-y:auto;padding:4px 16px 40px;max-width:760px;width:100%;margin:0 auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;min-height:0;flex:1 1 auto;touch-action:pan-y}
+.ovb h2{font:600 30px/1.05 "Cormorant Garamond",serif;margin:8px 0 10px}
+.ovb h3{font:600 21px/1.1 "Cormorant Garamond",serif;margin:22px 0 6px}
+.ovb p{color:#e3d8c6;margin:0 0 10px}
+.ovb a{color:var(--lk)}
+.leg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 14px;margin:8px 0}
+.leg span{display:flex;align-items:center;gap:8px;font-size:14.5px}
+.leg i{width:22px;height:3px;border-radius:2px}
+.res{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-bottom:1px solid rgba(240,205,114,.1);background:none;min-height:52px;padding:6px 4px;cursor:pointer}
+.res i{width:9px;height:9px;border-radius:50%;flex:none}
+.res small{color:var(--mu);margin-left:auto;font-size:13px}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+td{padding:6px 4px;border-bottom:1px solid rgba(240,205,114,.1)}
+td:last-child{text-align:right;color:var(--gold);font-weight:700}
+@media (min-width:1000px){
+ #sheet{position:relative;flex:none;width:420px;display:block;order:2}
+ #sheet .in{width:100%;height:100%;max-height:none;border-radius:0;border:0;border-left:1px solid var(--line);transform:none!important;box-shadow:none}
+ .sh{cursor:default}.sh::before{display:none}
+ .nb.x{display:none}
+ #close{display:none}
+}
+ .passage{margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:12px;background:rgba(240,205,114,.035)}
+.passage summary{cursor:pointer;color:var(--gold);font-weight:600;padding:6px 0;line-height:1.5}
+.context-body{white-space:pre-wrap;overflow-wrap:anywhere}
+.context-meta{color:var(--mu);font:500 12px/1.5 Manrope,sans-serif}
+.ref{flex-wrap:wrap}
+@media(max-width:360px){.seg button{padding:0 10px;font-size:12px}.top{gap:7px}.rb{width:40px;height:40px}.btns{gap:4px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+.ovtitle{flex:1;margin:0;font:600 31px "Cormorant Garamond",Georgia,serif}
+.filter-body{padding-top:18px}.filter-label{font-size:17px;font-weight:600}.filter-body .seg{display:flex;flex-wrap:wrap;border-radius:16px;padding:4px;margin:12px 0}.filter-body .seg button{flex:1;justify-content:center;min-height:46px;white-space:nowrap}
+.muted-note,.credit{font-size:13px;color:var(--mu);line-height:1.55;margin-top:24px}.credit{border-top:1px solid var(--line);padding-top:12px}
+#sheet .in{overflow:hidden}.sh{flex-shrink:0}.nav{flex-shrink:0}.sh .tt{min-width:0}.crumb{font-size:12px}.t1{font-size:25px}
+#list{padding:4px 16px calc(26px + var(--safeb));overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin}.passage-side{margin-top:13px}.ref{justify-content:space-between;gap:6px}.ref a{color:var(--gold)}
+.small-label{display:block;color:var(--mu);font-size:11px;font-weight:600;letter-spacing:.025em;margin-top:4px}
+.source-details{font:500 12px/1.5 Manrope,sans-serif;color:var(--mu);margin:7px 0 2px}.source-details summary{cursor:pointer;color:var(--mu);min-height:28px;display:flex;align-items:center;gap:5px}.source-details summary::before{content:"›";color:var(--gold)}.source-details[open] summary::before{transform:rotate(90deg)}.source-details div{padding:6px 8px 8px;border-left:1px solid var(--line)}.source-details a{color:var(--lk)}
+.passage{border:0;border-left:1px solid var(--line);border-radius:0;background:none;padding:0 0 0 12px;margin:10px 0}.passage>summary{font-size:13px}.passage .q{font:500 21px/1.52 "Cormorant Garamond",Georgia,serif}.relation{font:500 18px/1.47 "Cormorant Garamond",Georgia,serif;color:var(--ink);margin:14px 0 6px}
+.card{padding:15px 16px;cursor:pointer}.card.focus{border-color:transparent;background:none;padding:4px 2px}.card h4{font-size:24px}.card.focus h4{display:none}.fath p{font-size:20px;line-height:1.48}.fath .fh{font-size:14px}.q{font-size:21px;line-height:1.5}.kind{font-size:12px}
+@media(max-width:480px){.top{padding: max(12px,env(safe-area-inset-top,0px)) 12px 12px}.btns{gap:5px}.rb{width:40px;height:40px}.nav{gap:4px}.nb{width:35px;height:35px}.sh{padding-left:14px}.t1{font-size:23px}.crumb{font-size:11px}.t2{font-size:12px}}
+@media(min-width:1000px){#sheet{width:min(480px,42vw)}#sheet .in{height:100%;max-height:none}}
+.jump-explanation{background:none;border:0;border-bottom:1px solid var(--line);color:var(--gold);font:600 14px Manrope,sans-serif;padding:8px 0;margin:2px 0 8px;cursor:pointer}
+.excerpt{margin-top:6px}.excerpt .q{padding:7px 0}.card.focus .passage>summary{color:var(--ink);font-size:15px;font-weight:600}.card.focus .passage{margin-top:13px}.card.focus .context-body{font-size:22px;line-height:1.58}.fath{scroll-margin-top:10px}
+
+.verse-target{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;min-height:44px;border:1px solid rgba(240,205,114,.25);border-radius:12px;background:rgba(240,205,114,.045);padding:8px 12px;color:var(--ink);font:600 16px/1.3 Manrope,sans-serif;cursor:pointer}
+.verse-target>span:last-child{font-size:20px;color:var(--gold);flex:none}.verse-target:hover{border-color:var(--gold)}.ref>.verse-target{flex:1;min-width:0}.ref a{flex:none}
+.edge-card{padding:8px 12px 12px;margin:8px 0;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025)}.edge-pair{display:grid;grid-template-columns:8px minmax(0,1fr);gap:5px 9px;align-items:center}
+.edge-dot{height:7px;width:7px;border-radius:50%}.edge-arrow{grid-column:1/-1;text-align:center;color:var(--gold);line-height:12px}.edge-end{width:100%;font-size:15px}.edge-more{display:block;margin:7px 0 0 auto;min-height:40px;padding:0 8px;background:none;border:0;color:var(--gold);font:600 13px Manrope,sans-serif;cursor:pointer}.edge-focus{margin-top:12px;padding:16px}.edge-actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.edge-actions a{color:var(--gold);font-size:13px;padding:5px}
+.range-choices{margin:9px 0;color:var(--gold);font-size:13px}.range-choices summary{cursor:pointer;min-height:38px;padding:8px 0}.range-grid{display:grid;grid-template-columns:1fr;gap:4px}.range-item{font-size:13px;min-height:40px}.edge-focus .edge-end{font-size:18px}
+@media(max-width:420px){.edge-card{padding:8px}.verse-target{font-size:14px;padding:8px 9px}.edge-focus .edge-end{font-size:16px}}
+.edge-arrow{line-height:20px;font-size:14px}.edge-arrow span{font-size:11px;color:var(--mu);font-weight:500}.edge-end .verse-target{white-space:normal}
+.all-links{border-color:rgba(240,205,114,.4);color:var(--gold);margin:8px 0 12px;width:auto}.all-links[disabled]{opacity:.6}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="stage">
+<canvas id="cv" aria-label="Rozeta e fijeve të Shkrimit" role="img"></canvas>
+<div class="top">
+<div class="row1"><h1>Fijet e <em>Shkrimit</em></h1>
+<div class="btns"><button class="rb" id="b-find" aria-label="Kërko"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button><button class="rb" id="b-filter" aria-label="Filtrat dhe burimet"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="var(--p1)"/><circle cx="16" cy="12" r="2" fill="var(--p1)"/><circle cx="10" cy="18" r="2" fill="var(--p1)"/></svg></button><button class="rb" id="b-all" aria-label="Gjithë pamja"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></div>
+
+<div class="sub" id="sub" role="status" hidden></div>
+</div>
+<canvas id="mini" aria-label="Harta e vogël"></canvas>
+<div id="load">Po thur fijet…<div class="bar"><i id="lb"></i></div></div>
+</div>
+<div id="sheet" aria-live="polite"><div class="in">
+<div class="sh" id="sh" role="button" tabindex="0" aria-expanded="false"><div class="tt"><div class="crumb" id="crumb"></div><div class="t1" id="t1"></div><div class="t2" id="t2"></div></div>
+<div class="nav" id="nav"><button class="nb" id="n-up" aria-label="I mëparshmi">↑</button><button class="nb" id="n-dn" aria-label="I radhës">↓</button><button class="nb" id="n-go" aria-label="Ndiq lidhjen me më shumë vota">→</button><button class="nb x" id="n-x" aria-label="Ul ose ngri fletën"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div></div>
+<div id="list"></div>
+</div></div>
+</div>
+<div class="ov" id="ov-find" role="dialog" aria-label="Kërko"><div class="ovh"><input id="q" type="search" placeholder="Isaia 53:5 · Joani 1 · Suzana · guri i qoshes" autocomplete="off" enterkeyhint="go" aria-label="Kërko"><button class="rb" id="x-find" aria-label="Mbyll"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="ovb" id="res"></div></div>
+<div class="ov" id="ov-filter" role="dialog" aria-label="Filtrat dhe burimet" aria-modal="true">
+<div class="ovh"><h2 class="ovtitle">Pamja</h2><button class="rb" id="x-filter" aria-label="Mbyll"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+<div class="ovb filter-body"><p class="filter-label">Zgjidh fijet që dëshiron të shohësh</p><div class="seg" role="group" aria-label="Cilat fije shfaqen"><button id="f-k" aria-pressed="false"><i></i>Kryesore</button><button id="f-10" aria-pressed="true">Të përzgjedhura</button><button id="f-3" aria-pressed="false" disabled>Të gjitha</button></div><p class="muted-note">Kryesore: 138 përzgjedhje redaksionale. Të përzgjedhura: 10+ vota. Të gjitha: 3+ vota. Votat e OpenBible.info nuk janë miratim kishtar.</p>
+<button id="b-info" class="go gold">Burimet dhe mënyra e përdorimit</button>
+<div class="credit">Referencat automatike: <a href="https://www.openbible.info/labs/cross-references/" target="_blank" rel="noopener noreferrer">OpenBible.info</a> · CC BY</div></div></div>
+<div class="ov" id="ov-info" role="dialog" aria-label="Shpjegimi"><div class="ovh"><div style="flex:1"></div><button class="rb" id="x-info" aria-label="Mbyll"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div class="ovb">
+<h2>Si lexohet rozeta</h2>
+<p>Rozeta ndjek renditjen e gjerë biblike të traditës orthodhokse. Ka 83 njësi të indeksuara, duke numëruar veçmas disa shtesa e segmente (p.sh. Psalmi 151, Letra e Jeremisë, Shtesat e Esterës dhe Danielit). Ky nuk është numër i posaçëm kanonik i librave dhe as botim i plotë i Biblës. Çdo fije propozon një lidhje ndërmjet pasazheve, që duhet lexuar në kontekst.</p>
+<p>Prek një libër për të ndezur fijet e tij. Zmadho me dy gishta, me rrotën e miut ose me dy prekje, dhe rrethi ndahet në kapituj e pastaj në vargje, që mund t'i prekësh drejt. Te lista prek secilën referencë për të hapur vargun e indeksuar. Hap «Shiko lidhjen» për dy anët; çdo varg i intervalit mund të zgjidhet. Fijet e veçuara në hartë preken kur janë të dallueshme; në një grup të dendur përdor listën. Te fleta, ↑ dhe ↓ të çojnë te vargu, kapitulli ose libri tjetër.</p>
+<h3>Ngjyrat</h3><div class="leg" id="leg"></div>
+<h3>Burimet</h3>
+<p>Fijet e 66 librave vijnë nga të dhënat e hapura të <a href="https://www.openbible.info/labs/cross-references/" target="_blank" rel="noopener">OpenBible.info</a> (CC BY), që mbledhin Thesarin e Njohjes së Shkrimit dhe votat e lexuesve. Këtu ruhen 199 308 lidhje me të paktën 3 vota (36 425 me 10+ vota dhe 162 883 me 3–9 vota). Votat janë tregues orientues të përdoruesve të burimit, jo miratim nga Kisha, shkallë frymëzimi, provë e saktësisë apo autoritet dogmatik.</p>
+<p>OpenBible nuk mbulon shtesat e kanonit më të gjerë. 57 nga 138 fijet kryesore janë përzgjedhje redaksionale me këto njësi: citime, lexime tipologjike e jehona tematike, jo të gjitha citime të drejtpërdrejta. Përzgjedhjet duhen verifikuar individualisht.</p>
+<table id="dkt"></table>
+<p>Citimet e sjella në materialin e dhënë janë ruajtur pa ndryshim; burimi i deklaruar është Fjala e Shenjtë. Jo çdo citim është pasazh i plotë. Ku gjendet leximi në korpusin tonë, ofrohet konteksti liturgjik ose Psalmi i plotë. Leximet pa kufij numerikë të shënuar në burim dallohen qartë. Përmbledhjet dallohen nga citimet. Lidhjet e jashtme hapin kapitullin te Bibla «Së bashku» 2020 (AL1), kur disponohet; teksti i atij botimi nuk kopjohet këtu.</p>
+<h3>Etërit</h3>
+<p>137 fijet kryesore kanë përmbledhje me emrin e Atit, veprën dhe vargun e komentuar; 9 referenca patristike janë kontrolluar në këtë recensim. Janë përmbledhje redaksionale nga materiali Historical Christian Faith, Commentaries Database, jo citime fjalë për fjalë. Vetëm referencat e shënuara si të kontrolluara janë verifikuar me burimin primar në këtë recensim; të tjerat presin kontroll individual.</p>
+<h3>Numërimi</h3>
+<p>Indeksi automatik i 66 librave ndjek KJV (kryesisht masoretik në Dhiatën e Vjetër); pjesët e tjera kanë numërim të përzier LXX/KJVA dhe përshtatje. Te Psalmet shfaqet edhe numri i Psaltirit LXX, por jo çdo numër vargu është i njëjtë. Kërkimi «Psalmet 22:1» ndjek indeksin KJV; citimet e Psaltirit në kartelat kryesore mund të kenë referencë LXX. Shtesat e Esterës e të Danielit kanë segmente të veçanta; 4 Makabenjtë dhe Lutja e Manasit paraqiten si shtojcë sipas këtij organizimi. Shih <a href="https://www.oca.org/liturgics/outlines/septuagint-numbering-psalms" target="_blank" rel="noopener noreferrer">numërimin LXX të Psalmeve</a> dhe <a href="https://www.oca.org/questions/scripture/canon-of-scripture" target="_blank" rel="noopener noreferrer">kanonin më të gjerë</a>.</p>
+</div></div>
+<script>
+/*BOOKS*/
+/*CURATED*/
+/*DK*/
+/*ETRIT*/
+/*CONTEXTS*/
+</script>
+<script>
+{
+// ===================== të dhënat bazë =====================
+const SEC=[{n:"Ligji",c:"#e7b75c"},{n:"Historikët",c:"#ff8a68"},{n:"Urtia",c:"#86d0a2"},{n:"Profetët e mëdhenj",c:"#ff98a6"},{n:"Profetët e vegjël",c:"#f2a8c2"},{n:"Shtojca",c:"#d8c8a8"},{n:"Ungjijtë",c:"#fff0d8"},{n:"Veprat",c:"#72d3da"},{n:"Letrat e Pavlit",c:"#86c9ff"},{n:"Letrat katolike",c:"#a7b3ff"},{n:"Zbulesa",c:"#bcaaff"}];
+const TYC={p:"#f0cd72",c:"#86c9ff",t:"#ff8a68",j:"#f2a8c2"},TYN={p:"Profeci",c:"Citim",t:"Parafytyrim",j:"Jehonë"};
+const NB=BOOKS.length;const BI={};BOOKS.forEach((b,i)=>BI[b.c]=i);
+const BS=[],CS=[];let T=0;
+BOOKS.forEach(b=>{BS.push(T);const o=[];b.ch.forEach(n=>{o.push(T);T+=n});CS.push(o)});BS.push(T);
+const BOOKOF=new Uint8Array(T);for(let b=0;b<NB;b++)BOOKOF.fill(b,BS[b],BS[b+1]);
+const secOf=i=>BOOKS[BOOKOF[i]].s;
+function loc(i){const b=BOOKOF[i],cs=CS[b];let lo=0,hi=cs.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(cs[m]<=i)lo=m;else hi=m-1}return{b,k:lo,c:lo+BOOKS[b].f,v:i-cs[lo]+1}}
+const idxOf=(b,c,v)=>{const k=Math.max(0,Math.min(BOOKS[b].ch.length-1,c-BOOKS[b].f));return CS[b][k]+Math.max(1,Math.min(v,BOOKS[b].ch[k]))-1};
+const validRef=(b,c,v)=>Number.isInteger(c)&&c>=BOOKS[b].f&&c<BOOKS[b].f+BOOKS[b].ch.length&&(v==null||(Number.isInteger(v)&&v>=1&&v<=BOOKS[b].ch[c-BOOKS[b].f]));
+const one=b=>BOOKS[b].ch.length===1&&BOOKS[b].f===1;
+const lxx=c=>c<=8?c:c<=10?9:c<=113?c-1:c<=115?113:c===116?"114–115":c<=146?c-1:c===147?"146–147":c;
+const bname=b=>BOOKS[b].c==="PSA"?"Psalmi":BOOKS[b].n;
+function refTxt(i,n){const a=loc(i),B=BOOKS[a.b];let s=B.c==="PS2"?"Psalmi 151:"+a.v:bname(a.b)+" "+a.c+":"+a.v;
+  if(n){const z=loc(i+n);s+=z.b!==a.b?" – "+refTxt(i+n,0):z.k===a.k?"–"+z.v:"–"+z.c+":"+z.v}return s}
+const chTxt=(b,k)=>one(b)?BOOKS[b].n:bname(b)+" "+(k+BOOKS[b].f);
+const psNote=i=>{const a=loc(i);return BOOKS[a.b].c==="PSA"?"Psaltiri "+lxx(a.c):""};
+const SBX={S3Y:"DAG.3",SUS:"DAG.13",BEL:"DAG.14",LJE:"BAR.6"};
+function sbUrl(i,n){
+ const a=loc(i),B=BOOKS[a.b];if(SBX[B.c])return "https://www.bible.com/sq/bible/292/"+SBX[B.c]+".AL1";
+ if(!B.sb||B.c==="ADE")return null;
+ let c=a.c,v=a.v;if(B.c==="JOL"){if(c===2&&v>=28)c=3;else if(c===3)c=4}if(B.c==="MAL"&&c===4)c=3;
+ return "https://www.bible.com/sq/bible/292/"+B.sb+"."+c+".AL1";
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]/g,"");
+const fmt=n=>n.toLocaleString("sq-AL");
+// fijet kryesore
+const ALL=[...LINKS,...DKLINKS];
+// Hartëzimet e dokumentuara të KJV (katër intervale të verifikuara; jo deduktim i përgjithshëm).
+const CURATED_MAPPED_ENDS={"PSA|2:1-2|2:1":2,"PSA|44:6-7|45:6":7,"JOL|3:1-2|2:28":29,"MAL|3:23-24|4:5":6};
+function curatedSpan(code,display,anchor){
+ const b=BI[code],r=display.match(/^(\d+):(\d+)(?:-(\d+))?$/),a=(anchor||display).match(/^(\d+):(\d+)(?:-(\d+))?$/);
+ if(!r||!a||!validRef(b,+a[1],+a[2]))throw new Error("Referencë kryesore e pavlefshme: "+code+" "+display);
+ const first=idxOf(b,+a[1],+a[2]);let last=first, mapped=!!anchor&&anchor!==display;
+ if(!mapped&&r[3]&&validRef(b,+r[1],+r[3])&&+r[3]>=+r[2])last=idxOf(b,+r[1],+r[3]);
+ const verifiedEnd=CURATED_MAPPED_ENDS[code+"|"+display+"|"+anchor];if(mapped&&verifiedEnd&&validRef(b,+a[1],verifiedEnd))last=idxOf(b,+a[1],verifiedEnd);
+ return {first,last,mapped,display,graph:refTxt(first,last-first)};
+}
+const CUR=ALL.map((e,i)=>{
+ const ob=BI[e.o[0]],nb=BI[e.n[0]],os=curatedSpan(e.o[0],e.o[1],e.oe),ns=curatedSpan(e.n[0],e.n[1],null);
+ const id=i<LINKS.length?String(i):"d"+(i-LINKS.length);
+ return Object.assign({},e,{i,ob,nb,os,ns,fa:(typeof ETRIT!=="undefined"&&ETRIT[id])||null,oi:os.first,ni:ns.first});
+});
+// lidhjet
+let A=new Uint16Array(0),B=new Uint16Array(0),N=new Uint8Array(0),V=new Uint16Array(0),CNT=0,OUTI,OUT,INI,INS;
+function parse(t){const L=t.split("\n"),k=L.length,a=new Uint16Array(k),b=new Uint16Array(k),n=new Uint8Array(k),v=new Uint16Array(k);let pa=0,j=0;
+  for(const l of L){if(!l)continue;const p=l.split(",").map(Number);if(p.length!==4||p.some(x=>!Number.isInteger(x)))throw new Error("Fije e koduar e pavlefshme");pa+=p[0];const target=pa+p[1];if(pa<0||pa>=T||target<0||target>=T||p[2]<0||p[2]>99||target+p[2]>=T||p[3]<3||p[3]>65535)throw new Error("Referencë jashtë indeksit");a[j]=pa;b[j]=target;n[j]=p[2];v[j]=p[3];j++}
+  return{a:a.subarray(0,j),b:b.subarray(0,j),n:n.subarray(0,j),v:v.subarray(0,j)}}
+function merge(d){const k=CNT+d.a.length,a=new Uint16Array(k),b=new Uint16Array(k),n=new Uint8Array(k),v=new Uint16Array(k);
+  a.set(A);a.set(d.a,CNT);b.set(B);b.set(d.b,CNT);n.set(N);n.set(d.n,CNT);v.set(V);v.set(d.v,CNT);A=a;B=b;N=n;V=v;CNT=k;
+  const cs=new Uint32Array(T+1),ci=new Uint32Array(T+1);for(let i=0;i<CNT;i++){cs[A[i]+1]++;for(let z=B[i];z<=B[i]+N[i];z++)ci[z+1]++}
+  for(let i=0;i<T;i++){cs[i+1]+=cs[i];ci[i+1]+=ci[i]}
+  const o=new Uint32Array(CNT),q=new Uint32Array(ci[T]),po=cs.slice(),pq=ci.slice();for(let i=0;i<CNT;i++){o[po[A[i]]++]=i;for(let z=B[i];z<=B[i]+N[i];z++)q[pq[z]++]=i}
+  OUTI=cs;OUT=o;INI=ci;INS=q}
+function linksIn(lo,hi){if(!CNT)return[];const s=new Set(),m=S.f==="3"?3:10;for(let x=OUTI[lo];x<OUTI[hi];x++)if(V[OUT[x]]>=m)s.add(OUT[x]);for(let x=INI[lo];x<INI[hi];x++)if(V[INS[x]]>=m)s.add(INS[x]);return[...s]}
+function countIn(lo,hi){return linksIn(lo,hi).length}
+const overlaps=(a,b,lo,hi)=>a<hi&&b>=lo;
+const curIn=(lo,hi)=>CUR.filter(e=>overlaps(e.os.first,e.os.last,lo,hi)||overlaps(e.ns.first,e.ns.last,lo,hi));
+// ===================== gjeometria e rozetës =====================
+const RW=1000,RT=RW-22,RING=16;
+const G0=7,GS=1.5,GB=.32;
+const AB0=[],ABS=[];// fillimi dhe gjerësia e çdo libri, në radianë
+{let free=360-G0-GS*(SEC.length-1)-GB*(NB-1-(SEC.length-1));const w=BOOKS.map(b=>Math.pow(b.ch.reduce((x,y)=>x+y,0),.56));const tw=w.reduce((x,y)=>x+y,0);
+ let a=-90+G0/2;BOOKS.forEach((b,i)=>{if(i>0)a+=BOOKS[i-1].s!==b.s?GS:GB;AB0.push(a*Math.PI/180);const s=w[i]/tw*free;ABS.push(s*Math.PI/180);a+=s})}
+const angOf=i=>{const b=BOOKOF[i];return AB0[b]+(i-BS[b]+.5)/(BS[b+1]-BS[b])*ABS[b]};
+const pol=(a,r)=>[Math.cos(a)*r,Math.sin(a)*r];
+function curve(i1,i2,r){const a1=angOf(i1),a2=angOf(i2);const p=pol(a1,r||RT),q=pol(a2,r||RT);const d=Math.hypot(p[0]-q[0],p[1]-q[1])/(2*RT);const f=.16+.56*(1-d)**1.6;return[p[0],p[1],(p[0]+q[0])/2*f,(p[1]+q[1])/2*f,q[0],q[1]]}
+function bookAt(a){const x=((a+Math.PI/2)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI/2;
+ for(let b=0;b<NB;b++)if(x>=AB0[b]&&x<=AB0[b]+ABS[b])return b;
+ let best=0,bd=Infinity;
+ for(let b=0;b<NB;b++){for(const z of [AB0[b],AB0[b]+ABS[b]]){const d=Math.abs(Math.atan2(Math.sin(x-z),Math.cos(x-z)));if(d<bd){bd=d;best=b}}}
+ return best;
+}
+// ===================== gjendja =====================
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let S={f:"10",b:null,k:null,v:null,cur:null,edge:null,gold:false,open:true,full:false,more:0};
+try{const s=JSON.parse(localStorage.getItem("fjala.fijet.v1")||"{}");if(s.f==="k"||s.f==="10")S.f=s.f}catch(e){}
+const save=()=>{try{localStorage.setItem("fjala.fijet.v1",JSON.stringify({f:S.f==="3"?"10":S.f}))}catch(e){}};
+const selLo=()=>S.v!=null?CS[S.b][S.k]+S.v-1:S.k!=null?CS[S.b][S.k]:BS[S.b];
+const selHi=()=>S.v!=null?selLo()+1:S.k!=null?CS[S.b][S.k]+BOOKS[S.b].ch[S.k]:BS[S.b+1];
+// ===================== kanavaca =====================
+const stage=document.getElementById("stage"),cv=document.getElementById("cv"),ctx=cv.getContext("2d");
+const SIN=document.querySelector("#sheet .in");
+let W=0,H=0,DPR=1,cam={s:.3,x:0,y:0},fitS=.3;
+const mk=()=>{const c=document.createElement("canvas");return c};
+const LB={cur:mk(),back:mk(),t:null,job:0,done:false},LS={cur:mk(),back:mk(),t:null,job:0,done:false},LG={cur:mk(),back:mk(),t:null,job:0,done:false};
+function size(){
+  const r=stage.getBoundingClientRect();W=r.width;H=r.height;DPR=Math.min(2,devicePixelRatio||1);
+  cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);
+  const top=W<600?83:90,bot=innerWidth>=1000?20:sheetH()+26;
+  // vend për etiketat jashtë unazës (në piksel ekrani), që asgjë të mos dalë nën kokë a buzë
+  fitS=Math.max(.02,Math.min((W/2-58)/RW,((H-top-bot)/2-64)/RW));
+  return{top,bot};
+}
+let FIT={x:0,y:0};
+function fit(anim){const m=size();FIT={x:W/2,y:m.top+(H-m.top-m.bot)/2};fly({s:fitS,x:FIT.x,y:FIT.y},anim?900:0)}
+const w2s=(x,y)=>[x*cam.s+cam.x,y*cam.s+cam.y];
+const s2w=(x,y)=>[(x-cam.x)/cam.s,(y-cam.y)/cam.s];
+// shtresat: vizatohen në madhësinë e ekranit me kamerën e çastit, pastaj zhvendosen gjatë lëvizjes
+const LD=()=>Math.min(DPR,1.5),MG=.35;
+function renderLayer(L,ids,styleFn,chunk){
+  const job=++L.job;L.done=false;const d=LD(),mw=Math.round(W*MG),mh=Math.round(H*MG),lw=W+2*mw,lh=H+2*mh;
+  const c=L.back;if(c.width!==Math.round(lw*d)||c.height!==Math.round(lh*d)){c.width=Math.round(lw*d);c.height=Math.round(lh*d)}
+  const x=c.getContext("2d");x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);
+  const t={s:cam.s,x:cam.x,y:cam.y,mw,mh,lw,lh};x.setTransform(d*t.s,0,0,d*t.s,d*(t.x+mw),d*(t.y+mh));
+  const [vx0,vy0]=s2w(-mw-20,-mh-20),[vx1,vy1]=s2w(W+mw+20,H+mh+20);
+  let k=0;const step=chunk||4000;
+  const frame=()=>{if(job!==L.job)return;const end=Math.min(ids.length,k+step);x.globalCompositeOperation="lighter";
+    for(;k<end;k++){const i=ids[k];const cc=curve(A[i],L===LS?selectedTarget(i):B[i]+(N[i]>>1));
+      const mnx=Math.min(cc[0],cc[2],cc[4]),mxx=Math.max(cc[0],cc[2],cc[4]),mny=Math.min(cc[1],cc[3],cc[5]),mxy=Math.max(cc[1],cc[3],cc[5]);
+      if(mxx<vx0||mnx>vx1||mxy<vy0||mny>vy1)continue;
+      styleFn(x,i,cc,t.s);x.beginPath();x.moveTo(cc[0],cc[1]);x.quadraticCurveTo(cc[2],cc[3],cc[4],cc[5]);x.stroke()}
+    x.globalCompositeOperation="source-over";
+    if(k<ids.length)requestAnimationFrame(frame);else{const tmp=L.cur;L.cur=L.back;L.back=tmp;L.t=t;L.done=true;dirty=true}};
+  frame();
+}
+// halot e fijeve kryesore piqen një herë në shtresë, jo në çdo kuadër
+function goldList(){if(S.edge!=null)return [];const sel=S.b!=null||S.cur!=null||S.gold;return S.cur!=null?[CUR[S.cur]]:(S.b!=null&&!S.gold)?curIn(selLo(),selHi()):CUR}
+function renderGold(){if(!W||!CUR)return;const L=LG;const d=LD(),mw=Math.round(W*MG),mh=Math.round(H*MG),lw=W+2*mw,lh=H+2*mh;const c=L.back;
+  if(c.width!==Math.round(lw*d)||c.height!==Math.round(lh*d)){c.width=Math.round(lw*d);c.height=Math.round(lh*d)}
+  const x=c.getContext("2d");x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,c.width,c.height);const t={s:cam.s,x:cam.x,y:cam.y,mw,mh,lw,lh};
+  x.setTransform(d*t.s,0,0,d*t.s,d*(t.x+mw),d*(t.y+mh));x.lineCap="round";const s=t.s;
+  for(const e of goldList()){const cc=curve(e.oi,e.ni);x.strokeStyle=TYC[e.k];x.globalAlpha=.07;x.lineWidth=22/s;x.beginPath();x.moveTo(cc[0],cc[1]);x.quadraticCurveTo(cc[2],cc[3],cc[4],cc[5]);x.stroke();
+    x.strokeStyle="#fff0bf";x.globalAlpha=.16;x.lineWidth=10/s;x.stroke()}
+  const tmp=L.cur;L.cur=L.back;L.back=tmp;L.t=t;dirty=true}
+let baseIds=[];
+function baseSet(){baseIds=[];if(S.f==="k"||!CNT)return;const th=+S.f;for(let i=0;i<CNT;i++)if(V[i]>=th)baseIds.push(i);baseIds.sort((p,q)=>V[p]-V[q])}
+const SC=SEC.map(s=>s.c);
+function baseStyle(x,i,cc,s){const v=Math.min(1,(V[i]-+S.f)/120);const z=Math.min(1,.62+.38*(s/fitS-1));x.strokeStyle=SC[secOf(A[i])];x.globalAlpha=((S.f==="3"?.03:.045)+.2*v*v)*z;x.lineWidth=(.55+.7*v)/s}
+let selIds=[],selMax=1;
+function selectedTarget(i){if(S.b!=null&&S.v!=null){const v=selLo();if(v>=B[i]&&v<=B[i]+N[i])return v}return B[i]+(N[i]>>1)}
+function selSet(){selIds=[];if(S.edge!=null){if(S.edge>=0&&S.edge<CNT){selIds=[S.edge];selMax=V[S.edge]}return}if(S.b==null)return;let ids=linksIn(selLo(),selHi());ids.sort((p,q)=>V[q]-V[p]);
+  if(S.k==null&&S.v==null){const lo=BS[S.b],hi=BS[S.b+1];ids=ids.filter(i=>V[i]>=10&&!(A[i]>=lo&&A[i]<hi&&B[i]>=lo&&B[i]+N[i]<hi))}selIds=ids.slice(0,S.v!=null?700:S.k!=null?1100:1600);selMax=selIds.length?V[selIds[0]]:1}
+function selStyle(x,i,cc,s){const v=Math.sqrt(V[i]/selMax);const g=x.createLinearGradient(cc[0],cc[1],cc[4],cc[5]);g.addColorStop(0,SC[secOf(A[i])]);g.addColorStop(1,SC[secOf(B[i])]);
+  x.strokeStyle=g;x.globalAlpha=.16+.7*v;x.lineWidth=(.8+1.1*v)/s}
+let settleT=0,dirty=true,moving=false,animUntil=0,lastAnim=false,baseA=1,lastF=0;const ANIM_MS=6000;
+function kick(){if(!RM)animUntil=performance.now()+ANIM_MS;dirty=true}
+let guardT=0;
+function guard(){// nëse kamera iku larg shtresës, rivizato pa pritur ndalimin
+  if(!LB.t||performance.now()-guardT<350)return;const r=cam.s/LB.t.s,dx=Math.abs(cam.x-LB.t.x*r),dy=Math.abs(cam.y-LB.t.y*r);
+  if(r>1.9||r<.55||dx>LB.t.mw*.8*r||dy>LB.t.mh*.8*r){guardT=performance.now();renderGold();renderLayer(LB,baseIds,baseStyle,RM?1e9:9000);renderLayer(LS,selIds.slice().reverse(),selStyle,RM?1e9:800)}}
+function settle(){clearTimeout(settleT);settleT=setTimeout(()=>{renderGold();renderLayer(LB,baseIds,baseStyle,RM?1e9:5000);renderLayer(LS,selIds.slice().reverse(),selStyle,RM?1e9:400)},140)}
+function drawLayer(L,alpha){if(!L.t||alpha<=0||!L.cur.width)return;const r=cam.s/L.t.s,ox=cam.x-L.t.x*r,oy=cam.y-L.t.y*r;
+  ctx.save();ctx.setTransform(DPR*r,0,0,DPR*r,DPR*ox,DPR*oy);ctx.globalAlpha=alpha;ctx.drawImage(L.cur,-L.t.mw,-L.t.mh,L.t.lw,L.t.lh);ctx.restore()}
+// ===================== kamera =====================
+let flyA=null;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+function fly(to,ms){if(!ms||RM){cam={...to};flyA=null;settle();dirty=true;return}
+  const from={...cam};const far=Math.hypot(to.x-from.x,to.y-from.y)>W*.6;flyA={from,to,t0:performance.now(),ms,far}}
+function stepFly(now){if(!flyA)return;const p=Math.min(1,(now-flyA.t0)/flyA.ms),e=ease(p);
+  let s=flyA.from.s+(flyA.to.s-flyA.from.s)*e;if(flyA.far)s*=1-.18*Math.sin(Math.PI*p);
+  // zmadhim rreth pikës që synojmë
+  cam={s,x:flyA.from.x+(flyA.to.x-flyA.from.x)*e,y:flyA.from.y+(flyA.to.y-flyA.from.y)*e};dirty=true;if(p>=1){flyA=null;settle()}}
+function flyToWorld(wx,wy,s){const ty=innerWidth>=1000?H*.5:Math.min(H*.36,H-sheetH()-60);fly({s,x:W/2-wx*s,y:ty-wy*s},1050)}
+function zoomAt(px,py,f){const ns=Math.max(fitS*.8,Math.min(fitS*16,cam.s*f));const [wx,wy]=s2w(px,py);cam={s:ns,x:px-wx*ns,y:py-wy*ns};dirty=true;settle()}
+// ===================== prekjet =====================
+const P=new Map();let drag=null,pinch=null,vel={x:0,y:0},lastTap=0;
+stage.addEventListener("pointerdown",e=>{if(e.target!==cv)return;cv.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY,t:performance.now(),x0:e.clientX,y0:e.clientY});flyA=null;vel={x:0,y:0};
+  if(P.size===2){const [a,b]=[...P.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),s:cam.s,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,cam:{...cam}};drag=null}
+  else drag={x:e.clientX,y:e.clientY,moved:0,t:performance.now()}});
+stage.addEventListener("pointermove",e=>{const p=P.get(e.pointerId);if(!p){hover(e);return}const r=cv.getBoundingClientRect();
+  const dx=e.clientX-p.x,dy=e.clientY-p.y,dt=Math.max(1,performance.now()-p.t);p.x=e.clientX;p.y=e.clientY;p.t=performance.now();
+  if(pinch&&P.size>=2){const [a,b]=[...P.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);const ns=Math.max(fitS*.8,Math.min(fitS*16,pinch.s*d/pinch.d));
+    const cx=(a.x+b.x)/2-r.left,cy=(a.y+b.y)/2-r.top;const wx=(pinch.cx-r.left-pinch.cam.x)/pinch.cam.s,wy=(pinch.cy-r.top-pinch.cam.y)/pinch.cam.s;cam={s:ns,x:cx-wx*ns,y:cy-wy*ns};moving=true;dirty=true;return}
+  if(drag){drag.moved+=Math.abs(dx)+Math.abs(dy);if(drag.moved>6){cam.x+=dx;cam.y+=dy;vel={x:dx/dt*16,y:dy/dt*16};moving=true;dirty=true}}});
+function up(e){const p=P.get(e.pointerId);P.delete(e.pointerId);if(pinch){if(P.size<2){pinch=null;drag=null;moving=false;settle()}return}
+  if(!drag)return;const r=cv.getBoundingClientRect();
+  if(drag.moved<=6&&performance.now()-drag.t<450){const x=e.clientX-r.left,y=e.clientY-r.top;const now=performance.now();
+    if(now-lastTap<300){lastTap=0;zoomAt(x,y,2)}else{lastTap=now;tap(x,y)}}
+  else{moving=false;settle()}drag=null}
+stage.addEventListener("pointerup",up);stage.addEventListener("pointercancel",up);
+stage.addEventListener("wheel",e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(-e.deltaY*.0016))},{passive:false});
+function clampCam(){const m=RW*cam.s;const g=Math.min(m,140);const minx=-m+g,maxx=W+m-g,miny=-m+g,maxy=H+m-g;cam.x=Math.max(minx,Math.min(maxx,cam.x));cam.y=Math.max(miny,Math.min(maxy,cam.y))}
+function inertia(){if(drag||pinch||(!vel.x&&!vel.y))return;cam.x+=vel.x;cam.y+=vel.y;vel.x*=.92;vel.y*=.92;dirty=true;if(Math.abs(vel.x)+Math.abs(vel.y)<.3){vel={x:0,y:0};moving=false;settle()}}
+let hov=null;
+function hover(e){if(e.pointerType!=="mouse")return;const r=cv.getBoundingClientRect();const [wx,wy]=s2w(e.clientX-r.left,e.clientY-r.top);const rr=Math.hypot(wx,wy);
+  const h=rr>RW*.32&&rr<RW+260?bookAt(Math.atan2(wy,wx)):null;if(h!==hov){hov=h;dirty=true;cv.style.cursor=h!=null?"pointer":"grab"}}
+function segmentDistance(px,py,ax,ay,bx,by){const dx=bx-ax,dy=by-ay,d=dx*dx+dy*dy;const q=d?Math.max(0,Math.min(1,((px-ax)*dx+(py-ay)*dy)/d)):0;return Math.hypot(px-(ax+q*dx),py-(ay+q*dy))}
+function curveDistance(x,y,c){let last=w2s(c[0],c[1]),best=Infinity;for(let j=1;j<=16;j++){const z=qpt(c,j/16),p=w2s(z[0],z[1]);best=Math.min(best,segmentDistance(x,y,last[0],last[1],p[0],p[1]));last=p}return best}
+function hitVisibleEdge(x,y){if(S.b==null&&S.cur==null&&!S.gold)return null;const set=[],gold=goldList();
+ if(selIds.length&&selIds.length<=80)for(const i of selIds)set.push({kind:"imported",i,c:curve(A[i],selectedTarget(i))});
+ if(gold.length&&gold.length<=80)for(const e of gold)set.push({kind:"curated",i:e.i,c:curve(e.oi,e.ni)});
+ if(!set.length||set.length>100)return null;
+ const ranked=set.map(o=>({...o,d:curveDistance(x,y,o.c)})).sort((a,b)=>a.d-b.d);
+ if(ranked[0].d>10)return null;
+ if(ranked[1]&&ranked[1].d-ranked[0].d<2.5){S.open=true;S.full=innerWidth<1000;render();return {kind:"ambiguous"}}
+ return ranked[0];
+}
+function tap(x,y){
+  if(!CNT)return;const [wx,wy]=s2w(x,y);const rr=Math.hypot(wx,wy);const a=Math.atan2(wy,wx);
+  if(rr<RW-90){const hit=hitVisibleEdge(x,y);if(hit){if(hit.kind==="imported")openEdge(hit.i);else if(hit.kind==="curated")go({cur:hit.i,b:null,k:null,v:null,gold:false});return}}
+  if(rr<RW*.3){if(S.b!=null||S.cur!=null){S.open=true;render()}return}
+  if(rr>RW+340||rr<RW-100)return;
+  const b=bookAt(a);buzz();
+  const span=ABS[b]*RW*cam.s;
+  if(rr>RW-70&&rr<RW+60&&span>80){// zmadhim: kapitull dhe varg
+    let aa=((a-AB0[b])%(2*Math.PI)+2*Math.PI)%(2*Math.PI);const f=Math.max(0,Math.min(.9999,aa/ABS[b]));const i=BS[b]+Math.floor(f*(BS[b+1]-BS[b]));const L=loc(i);
+    const chSpan=span*BOOKS[b].ch[L.k]/(BS[b+1]-BS[b]);
+    if(chSpan>70)return go({b,k:L.k,v:L.v,cur:null,gold:false});
+    return go({b,k:L.k,v:null,cur:null,gold:false});
+  }
+  if(S.b===b&&S.k==null&&S.cur==null){S.open=true;render();return}
+  go({b,k:null,v:null,cur:null,gold:false});
+}
+function buzz(){try{navigator.vibrate&&navigator.vibrate(6)}catch(e){}}
+// ===================== vizatimi i çdo kuadri =====================
+const tStart=performance.now();let pulses=[],ambient=[];
+function snapH(st){const h=innerHeight;return st==="full"?Math.round(h*.90):st==="half"?Math.round(Math.max(220,Math.min(h*.43,h-260))):74}
+function sheetH(){if(innerWidth>=1000)return 0;return snapH(S.open?(S.full?"full":"half"):"peek")}
+let lastSheet=null;function applySheet(){const v=sheetH();SIN.style.setProperty("--vis",v+"px");if(lastSheet!==null&&v!==lastSheet&&innerWidth<1000&&cam.s<=fitS*1.08&&!flyA){lastSheet=v;fit(true);return}lastSheet=v}
+// tërhiqe fletën me gisht: lart për ta hapur, poshtë për ta ulur
+{let d=null;const lst=document.getElementById("list");
+ const start=(y,fromList)=>{if(innerWidth>=1000)return;d={y0:y,y,v0:sheetH(),t:performance.now(),vy:0,on:false,fromList}};
+ const move=(y,e)=>{if(!d)return;const dy=y-d.y0;const dtt=Math.max(1,performance.now()-d.t);d.vy=(y-d.y)/dtt;d.y=y;d.t=performance.now();
+   if(!d.on){if(Math.abs(dy)<7)return;if(d.fromList&&(dy<0||lst.scrollTop>0)){d=null;return}d.on=true;SIN.classList.add("drag")}
+   if(e&&e.cancelable)e.preventDefault();const v=Math.max(60,Math.min(snapH("full"),d.v0-dy));SIN.style.setProperty("--vis",v+"px")};
+ const end=()=>{if(!d)return;const was=d.on;SIN.classList.remove("drag");if(was){
+   const cur=parseFloat(SIN.style.getPropertyValue("--vis"))||74;const opts=[["peek",snapH("peek")],["half",snapH("half")],["full",snapH("full")]];
+   let pick;if(d.vy>.6)pick=cur>snapH("half")+40?"half":"peek";else if(d.vy<-.6)pick=cur<snapH("half")-40?"half":"full";
+   else pick=opts.reduce((a,b)=>Math.abs(b[1]-cur)<Math.abs(a[1]-cur)?b:a)[0];
+   S.open=pick!=="peek";S.full=pick==="full";justDragged=performance.now();render()}d=null};
+ const sh=document.getElementById("sh");
+ sh.addEventListener("touchstart",e=>{if(e.target.closest("button"))return;start(e.touches[0].clientY,false)},{passive:true});
+ 
+ for(const el of [sh]){el.addEventListener("touchmove",e=>move(e.touches[0].clientY,e),{passive:false});el.addEventListener("touchend",end);el.addEventListener("touchcancel",end)}
+ sh.addEventListener("mousedown",e=>{if(e.target.closest("button"))return;start(e.clientY,false);const mm=ev=>move(ev.clientY,ev),mu=()=>{removeEventListener("mousemove",mm);removeEventListener("mouseup",mu);end()};addEventListener("mousemove",mm);addEventListener("mouseup",mu)});
+}
+let justDragged=0;
+function qpt(c,t){const u=1-t;return[u*u*c[0]+2*u*t*c[2]+t*t*c[4],u*u*c[1]+2*u*t*c[3]+t*t*c[5]]}
+function strokeSeg(c,t0,t1,steps){ctx.beginPath();for(let j=0;j<=steps;j++){const p=qpt(c,t0+(t1-t0)*j/steps);j?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1])}ctx.stroke()}
+function frame(now){
+  requestAnimationFrame(frame);
+  const dt=Math.min(80,now-(lastF||now));lastF=now;
+  stepFly(now);inertia();if(!flyA)clampCam();if(moving||flyA)guard();
+  const anim=!RM&&now<animUntil;const intro=RM?1:Math.min(1,(now-tStart)/2600);
+  const baseT=S.b!=null?0:(S.cur!=null||S.gold)?.16:1;const fading=Math.abs(baseA-baseT)>.005;
+  if(fading)baseA+=(baseT-baseA)*Math.min(1,dt/160);else baseA=baseT;
+  // faqja rri e qetë: vizatojmë vetëm kur diçka ndryshon
+  if(!(dirty||anim||lastAnim||fading||flyA||moving||drag||pinch||vel.x||vel.y||intro<1))return;
+  lastAnim=anim;dirty=false;
+  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);
+  const sel=S.b!=null||S.cur!=null||S.gold;
+  // hyrja: drita që hapet nga qendra
+  const ir=RW*1.25*(1-Math.pow(1-intro,2.2));
+  ctx.save();ctx.setTransform(DPR*cam.s,0,0,DPR*cam.s,DPR*cam.x,DPR*cam.y);
+  if(intro<1){ctx.beginPath();ctx.arc(0,0,Math.max(1,ir),0,Math.PI*2);ctx.clip()}
+  // halo qendrore që merr frymë
+  const br=1;
+  const hg=ctx.createRadialGradient(0,0,0,0,0,RW*.55*br);hg.addColorStop(0,"rgba(240,205,114,.10)");hg.addColorStop(1,"rgba(240,205,114,0)");ctx.fillStyle=hg;ctx.beginPath();ctx.arc(0,0,RW*.55*br,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+  ctx.save();if(intro<1){ctx.setTransform(DPR*cam.s,0,0,DPR*cam.s,DPR*cam.x,DPR*cam.y);ctx.beginPath();ctx.arc(0,0,Math.max(1,ir),0,Math.PI*2);ctx.clip()}
+  drawLayer(LB,baseA);
+  drawLayer(LS,1);
+  ctx.restore();
+  ctx.setTransform(DPR*cam.s,0,0,DPR*cam.s,DPR*cam.x,DPR*cam.y);
+  if(intro<1&&anim){const lg=ctx.createRadialGradient(0,0,Math.max(0,ir-90),0,0,ir+40);lg.addColorStop(0,"rgba(255,240,191,0)");lg.addColorStop(.7,"rgba(255,240,191,.16)");lg.addColorStop(1,"rgba(255,240,191,0)");ctx.fillStyle=lg;ctx.beginPath();ctx.arc(0,0,ir+40,0,Math.PI*2);ctx.fill()}
+  drawLayer(LG,(S.cur!=null||S.gold||!sel?1:.85)*Math.min(1,intro*1.3));drawGold(now,sel,intro,anim);
+  drawPulses(now);
+  drawRing(now,intro);
+  drawCenter(now);
+  drawMini();
+}
+// fijet kryesore: tre shtresa drite, me dritë që rrjedh
+function drawGold(now,sel,intro,anim){if(S.edge!=null)return;
+  const s=cam.s;const show=S.f==="k"||S.gold||S.cur!=null||(!sel);
+  let list=S.cur!=null?[CUR[S.cur]]:(S.b!=null&&!S.gold)?curIn(selLo(),selHi()):CUR;
+  if(!list.length)return;
+  const a0=S.cur!=null?1:(show?1:.85)*Math.min(1,intro*1.3);
+  ctx.lineCap="round";
+  for(const e of list){const c=curve(e.oi,e.ni);const col=TYC[e.k];
+    const g=ctx.createLinearGradient(c[0],c[1],c[4],c[5]);g.addColorStop(0,"#fff0bf");g.addColorStop(.5,col);g.addColorStop(1,"#d6a447");
+    ctx.strokeStyle=g;ctx.globalAlpha=.9*a0;ctx.lineWidth=(S.cur!=null?3.2:1.7)/s;q(c);
+    if(anim){// drita që rrjedh: 46 / 1400 në 9 s, vetëm disa sekonda pas zgjedhjes
+      ctx.setLineDash([46/s,1400/s]);ctx.strokeStyle="#fffaf0";ctx.lineWidth=(S.cur!=null?3.4:2.2)/s;
+      const fa=Math.min(1,(animUntil-now)/1200);for(const off of [0,.5]){ctx.lineDashOffset=-(((now/9000)+off+e.i*.137)%1)*1446/s;ctx.globalAlpha=.85*a0*fa;q(c)}
+      ctx.setLineDash([])}
+  }
+  ctx.globalAlpha=1;
+}
+function q(c){ctx.beginPath();ctx.moveTo(c[0],c[1]);ctx.quadraticCurveTo(c[2],c[3],c[4],c[5]);ctx.stroke()}
+function drawPulses(now){
+  if(RM||!selIds.length||S.cur!=null||now>=animUntil)return;const s=cam.s;const fa=Math.min(1,(animUntil-now)/1200);
+  ctx.lineCap="round";ctx.globalCompositeOperation="lighter";
+  const n=Math.min(S.v!=null?48:36,selIds.length);
+  for(let j=0;j<n;j++){const i=selIds[j];const c=curve(A[i],selectedTarget(i));const v=Math.sqrt(V[i]/selMax);
+    // drejt objektivit: nga vargu i zgjedhur te tjetri
+    const mine=A[i]>=selLo()&&A[i]<selHi();const t=((now/(1100+j*37))+j*.29)%1;const tt=mine?t:1-t;
+    const col=SC[secOf(mine?B[i]:A[i])];
+    ctx.strokeStyle=col;ctx.globalAlpha=(.10*v+.04)*fa;ctx.lineWidth=9/s;strokeSeg(c,Math.max(0,tt-.06),Math.min(1,tt+.06),6);
+    ctx.strokeStyle="#fff7e6";ctx.globalAlpha=(.55*v+.2)*fa;ctx.lineWidth=2/s;strokeSeg(c,Math.max(0,tt-.035),Math.min(1,tt+.035),5)}
+  ctx.globalCompositeOperation="source-over";ctx.globalAlpha=1;
+}
+function drawRing(now,intro){
+  const s=cam.s;const vis=Math.min(1,intro*1.6);
+  // segmentet e librave
+  for(let b=0;b<NB;b++){const B0=BOOKS[b];const col=SC[B0.s];const selB=S.b===b,hv=hov===b;
+    ctx.beginPath();ctx.arc(0,0,RW,AB0[b],AB0[b]+ABS[b]);ctx.strokeStyle=col;ctx.lineWidth=(selB?RING*1.6:RING)+(hv?4/s:0);
+    ctx.globalAlpha=vis*(S.b!=null&&!selB?.45:.92);
+    if(B0.dk||B0.s===5){ctx.setLineDash([Math.max(1.5/s,2),Math.max(6/s,4)]);ctx.lineWidth=RING*.9}
+    ctx.stroke();ctx.setLineDash([]);
+    if(B0.dk){const m=pol(AB0[b]+ABS[b]/2,RW+RING*1.6);ctx.fillStyle="#f0cd72";ctx.globalAlpha=vis*.9;ctx.beginPath();ctx.arc(m[0],m[1],Math.max(2.2/s,3),0,Math.PI*2);ctx.fill()}
+  }
+  ctx.globalAlpha=1;
+  // kapitujt dhe vargjet kur zmadhohet
+  for(let b=0;b<NB;b++){const span=ABS[b]*RW*s;if(span<70)continue;const n=BOOKS[b].ch.length,tot=BS[b+1]-BS[b];
+    const [x0,y0]=w2s(...pol(AB0[b]+ABS[b]/2,RW));if(x0<-span||x0>W+span||y0<-span||y0>H+span)continue;
+    ctx.strokeStyle="rgba(18,10,16,.9)";ctx.lineWidth=1.3/s;
+    for(let k=1;k<n;k++){const a=AB0[b]+(CS[b][k]-BS[b])/tot*ABS[b];const p=pol(a,RW-RING*.8),q2=pol(a,RW+RING*.8);ctx.beginPath();ctx.moveTo(p[0],p[1]);ctx.lineTo(q2[0],q2[1]);ctx.stroke()}
+    if(span/n>26){ctx.font=`600 ${12/s}px Manrope, sans-serif`;ctx.fillStyle="rgba(18,10,16,.85)";ctx.textAlign="center";ctx.textBaseline="middle";
+      for(let k=0;k<n;k++){const a=AB0[b]+(CS[b][k]+BOOKS[b].ch[k]/2-BS[b])/tot*ABS[b];if(BOOKS[b].ch[k]/tot*span<18)continue;const p=pol(a,RW);ctx.save();ctx.translate(p[0],p[1]);ctx.rotate(a+Math.PI/2);ctx.fillText(String(k+BOOKS[b].f),0,0);ctx.restore()}}
+  }
+  // vargu i zgjedhur
+  if(S.b!=null){const lo=selLo(),hi=selHi();const a1=angOf(lo)-.5/(BS[S.b+1]-BS[S.b])*ABS[S.b],a2=angOf(hi-1)+.5/(BS[S.b+1]-BS[S.b])*ABS[S.b];
+    ctx.beginPath();ctx.arc(0,0,RW+RING*1.35,a1,Math.max(a2,a1+.0025));ctx.strokeStyle="#fff0bf";ctx.lineWidth=Math.max(3/s,5);ctx.globalAlpha=.95;ctx.stroke();
+    if(now<animUntil&&!RM){const t=(now%1800)/1800;ctx.globalAlpha=.5*(1-t);ctx.lineWidth=(3+14*t)/s;ctx.beginPath();ctx.arc(0,0,RW+RING*1.35+t*40,a1,Math.max(a2,a1+.0025));ctx.stroke()}
+    ctx.globalAlpha=1}
+  // etiketat e librave: madhësi e njëjtë në ekran
+  const fs=13;ctx.font=`600 ${fs/s}px Manrope, sans-serif`;ctx.textBaseline="middle";
+  for(let b=0;b<NB;b++){const span=ABS[b]*RW*s;const imp=S.b===b||hov===b;if(span<15&&!imp)continue;
+    const a=AB0[b]+ABS[b]/2;const p=pol(a,RW+RING*2.2+6/s);const [sx,sy]=w2s(p[0],p[1]);if(sx<-120||sx>W+120||sy<-40||sy>H+40)continue;
+    const long=span>110&&s>fitS*1.6;const t=long?BOOKS[b].n:BOOKS[b].a;
+    ctx.save();ctx.translate(p[0],p[1]);let r=a;let left=Math.cos(a)<0;if(left)r+=Math.PI;ctx.rotate(r);ctx.textAlign=left?"right":"left";
+    ctx.fillStyle=imp?"#fff0bf":"rgba(244,234,215,.78)";ctx.globalAlpha=vis;ctx.fillText(t,0,0);ctx.restore()}
+  // «Në fillim» dhe «Amin» në hapësirën e sipërme
+  ctx.globalAlpha=vis*.8;ctx.fillStyle="#f0cd72";ctx.font=`italic 600 ${15/s}px "Cormorant Garamond", serif`;ctx.textBaseline="bottom";
+  const pt=pol(-Math.PI/2,RW+RING*2.2+48/s);ctx.textAlign="left";ctx.fillText("Në fillim",pt[0]+6/s,pt[1]);ctx.textAlign="right";ctx.fillText("Amin",pt[0]-6/s,pt[1]);
+  ctx.globalAlpha=1;
+}
+function drawCenter(now){
+  const s=cam.s;const [cx,cy]=w2s(0,0);if(cx<-200||cx>W+200||cy<-200||cy>H+200)return;
+  let a,b2;
+  if(S.edge!=null){a="Lidhja";b2=""}else if(S.cur!=null){a=CUR[S.cur].ti;b2=TYN[CUR[S.cur].k]}
+  else if(S.b!=null){a=S.v!=null?refTxt(selLo(),0):S.k!=null?chTxt(S.b,S.k):BOOKS[S.b].n;b2=""}
+  else if(hov!=null){a=BOOKS[hov].n;b2=SEC[BOOKS[hov].s].n+(BOOKS[hov].dk?" · DK":"")}
+  else if(S.gold){a="Fijet kryesore";b2=""}
+  else{a="Fijet e Shkrimit";b2=""}
+  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.textAlign="center";ctx.textBaseline="middle";
+  const big=Math.max(17,Math.min(30,RW*s*.11));
+  {const rr=Math.max(70,Math.min(RW*s*.62,150));const bg=ctx.createRadialGradient(cx,cy,0,cx,cy,rr);bg.addColorStop(0,"rgba(18,10,16,.82)");bg.addColorStop(.55,"rgba(18,10,16,.55)");bg.addColorStop(1,"rgba(18,10,16,0)");ctx.fillStyle=bg;ctx.beginPath();ctx.arc(cx,cy,rr,0,Math.PI*2);ctx.fill()}
+  ctx.font=`600 ${big}px "Cormorant Garamond", Georgia, serif`;ctx.fillStyle="#f4ead7";ctx.globalAlpha=.96;
+  let txt=a;while(ctx.measureText(txt).width>Math.max(150,RW*s*.9)&&txt.length>6)txt=txt.slice(0,-2);if(txt!==a)txt=txt.trim()+"…";
+  ctx.fillText(txt,cx,cy-6);ctx.font=`600 ${Math.max(12,big*.42)}px Manrope, sans-serif`;ctx.fillStyle="#b9aa9b";ctx.fillText(b2,cx,cy+big*.62);ctx.globalAlpha=1;
+}
+// harta e vogël
+const mini=document.getElementById("mini"),mctx=mini.getContext("2d");
+function drawMini(){
+  const on=cam.s>fitS*1.25;mini.classList.toggle("on",on);if(!on)return;
+  const Z=76,d=Math.min(2,devicePixelRatio||1);if(mini.width!==Z*d){mini.width=Z*d;mini.height=Z*d}
+  mctx.setTransform(d,0,0,d,0,0);mctx.clearRect(0,0,Z,Z);const k=(Z/2-6)/RW;mctx.translate(Z/2,Z/2);mctx.scale(k,k);
+  for(let b=0;b<NB;b++){mctx.beginPath();mctx.arc(0,0,RW,AB0[b],AB0[b]+ABS[b]);mctx.strokeStyle=SC[BOOKS[b].s];mctx.lineWidth=70;mctx.stroke()}
+  const [x0,y0]=s2w(0,0),[x1,y1]=s2w(W,H);mctx.strokeStyle="#fff0bf";mctx.lineWidth=2/k;mctx.strokeRect(x0,y0,x1-x0,y1-y0);
+}
+function miniGo(e){const r=mini.getBoundingClientRect();const k=(76/2-6)/RW;const wx=(e.clientX-r.left-38)/k,wy=(e.clientY-r.top-38)/k;cam.x=W/2-wx*cam.s;cam.y=H/2-wy*cam.s;dirty=true;settle()}
+mini.addEventListener("pointerdown",e=>{mini.setPointerCapture(e.pointerId);miniGo(e)});mini.addEventListener("pointermove",e=>{if(e.buttons)miniGo(e)});
+// ===================== fleta =====================
+const $=id=>document.getElementById(id);
+const sheet=$("sheet"),list=$("list"),t1=$("t1"),t2=$("t2"),crumb=$("crumb");
+function endpointButton(i,label,kind="ref"){if(!Number.isInteger(i)||i<0||i>=T)return "";return '<button type="button" class="verse-target '+kind+'" data-go="'+i+'" aria-label="Hap '+esc(refTxt(i,0))+'"><span>'+esc(label)+'</span><span aria-hidden="true">›</span></button>'}
+function verseRange(first,last){if(last<=first)return "";const refs=[];for(let i=first;i<=last;i++)refs.push(endpointButton(i,refTxt(i,0),"range-item"));
+ const cross=loc(first).b!==loc(last).b;
+ return '<details class="range-choices"><summary>Vargjet e lidhjes</summary>'+(cross?'<p class="muted-note">Intervali në indeks kalon në një libër tjetër; ruajtur nga të dhënat burimore, kërkon kontroll të referencës.</p>':'')+'<div class="range-grid">'+refs.join("")+'</div></details>';
+}
+function side(e,s,focus){
+ const [code,r,txt,sum]=s==="o"?e.o:e.n;const b=BI[code],span=s==="o"?e.os:e.ns,i=span.first;
+ const name=code==="PSA"?"Psalmi "+r:code==="PS2"?"Psalmi 151:"+r.replace(/^1:/,""):BOOKS[b].n+" "+r;
+ const url=code==="PSA"&&e.ps?"https://www.bible.com/sq/bible/292/PSA."+e.ps+".AL1":e.sb&&s==="o"?"https://www.bible.com/sq/bible/292/"+e.sb+".AL1":sbUrl(i,0);
+ const source=code==="PSA"||code==="PS2"?"Psaltiri":["MAT","MRK","LUK","JHN"].includes(code)?"Ungjilli":BOOKS[b].s>=7?"Apostulli":"Libri i Profecive";
+ const key=e.i<LINKS.length?String(e.i):"d"+(e.i-LINKS.length),cx=CONTEXTS[key]?.[s];
+ const readingLabel=cx?({"psalm-context":"Psalmi i plotë","containing-lectionary":"Leximi liturgjik","containing-selections":"Leximi me intervale","identified-quote-no-numeric-range":"Leximi i identifikuar"}[cx.mode]||"Leximi"):"";
+ const readingNote=cx?(cx.note||(cx.mode==="containing-lectionary"?"Referenca e leximit përfshin këtë pasazh; pa ndarje të sajuara të vargjeve.":cx.mode==="psalm-context"?"Numërimi LXX; vargjet mund të ndryshojnë nga KJV.":"Referenca e burimit ruhet.")):"";
+ const reading=cx?'<details class="passage"'+(focus||!txt?' open':'')+'><summary>'+esc(readingLabel)+' · '+esc(cx.ref)+'</summary><p class="q context-body">'+esc(cx.body)+'</p><details class="source-details"><summary>Burimi i leximit</summary><div>Fjala e Shenjtë · '+esc(cx.source)+' · '+esc(cx.sourceLocator||cx.ref)+(cx.page?' · f. '+cx.page:'')+'<br>'+esc(readingNote)+'</div></details></details>':"";
+ const quoted=txt?'<p class="q">'+esc(txt)+'</p>':'<span class="small-label">Përmbledhje</span><p class="q sum">'+esc(sum||"Teksti nuk është i disponueshëm.")+'</p>';
+ const src=txt?"Citim i sjellë në modul · Fjala e Shenjtë / "+source+" · jo domosdo pasazh i plotë":"Përmbledhje redaksionale, jo citim";
+ return '<section class="passage-side"><div class="ref">'+endpointButton(i,name)+(url?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" aria-label="Lexo kapitullin në AL1">Lexo ↗</a>':'')+'</div>'+verseRange(span.first,span.last)+(cx&&focus?reading+'<details class="source-details excerpt"><summary>'+esc(txt?'Vargu i përzgjedhur':'Përmbledhja e vargut')+'</summary>'+quoted+'</details>':quoted+reading)+hostButton(i)+'<details class="source-details"><summary>Burimi</summary><div>'+esc(src)+(span.mapped?' · Indeksi i hartës: '+esc(span.graph)+' (hartëzim i dokumentuar për referencën e shënuar)':'')+(code==="PSA"&&e.ps?' · Psaltiri LXX / Ps '+esc(e.ps)+' në AL1':'')+(!url?' · Pa lidhje të saktë në AL1':'')+'</div></details></section>';
+}
+function card(e,focus){
+  const arrow=e.echo?"jehon te":{p:"lexim profetik te",c:"citim ose referencë te",t:"parafytyrim te",j:"jehonë tematike te"}[e.k];const notes=[];if(e.echo)notes.push("Jehonë e qartë, jo citim i drejtpërdrejtë.");const xx=e.x||(e.fa&&e.fa.x);if(xx)notes.push(xx);
+  return `<article class="card${focus?" focus":""}" data-c="${e.i}" tabindex="0"><div class="kind"><i style="background:${TYC[e.k]}"></i>${TYN[e.k]}${BOOKS[e.ob].dk||BOOKS[e.nb].dk?" · DK":""}</div><h4>${esc(e.ti)}</h4>${focus&&e.fa?'<button class="jump-explanation" type="button" data-jump="fathers">Shpjegimi ↓</button>':""}${side(e,"o",focus)}<p class="mid">${arrow}</p>${side(e,"n",focus)}${notes.length?`<p class="relation"><span class="nl">Si lidhen</span>${esc(notes.join(" "))}</p>`:""}${fathers(e)}</article>`;
+}
+function fathers(e){
+ const f=e.fa;if(!f)return "";
+ const [code,r]=f.on==="o"?e.o:e.n;const b=BI[code];const ref=code==="PSA"?"Psalmi "+r:code==="PS2"?"Psalmi 151":one(b)?BOOKS[b].n:BOOKS[b].n+" "+r;
+ return '<section class="fath"><div class="fh">'+esc(f.f)+' · Shpjegim</div><p>'+esc(f.s)+'</p><details class="source-details"><summary>Burimi patristik</summary><div>'+esc(f.w)+' · mbi '+esc(ref)+' · përmbledhje, jo citim · '+(f.verified?"Referencë e kontrolluar":"Në pritje të verifikimit")+(f.url?' · <a href="'+esc(f.url)+'" target="_blank" rel="noopener noreferrer">Burimi</a>':'')+'</div></details></section>';
+}
+function importedCard(i,focus=false,me0=null,me1=null){
+ const a=A[i],b=B[i],last=b+N[i],selected=S.v!=null&&S.b!=null?selLo():-1;
+ const bAnchor=b;
+ const aUrl=sbUrl(a,0),bUrl=sbUrl(b,0),endUrl=last>b&&loc(last).c!==loc(b).c||loc(last).b!==loc(b).b?sbUrl(last,0):null;
+ let h='<article class="edge-card'+(focus?' edge-focus':'')+'" data-edge-card="'+i+'"><div class="edge-pair"><i class="edge-dot" style="background:'+SC[secOf(a)]+'"></i>'+endpointButton(a,refTxt(a,0),"edge-end")+'<div class="edge-arrow">↕ <span>lidhet me</span></div><i class="edge-dot" style="background:'+SC[secOf(b)]+'"></i>'+endpointButton(bAnchor,refTxt(b,N[i]),"edge-end")+'</div>';
+ if(focus){h+=verseRange(b,last)+'<div class="edge-actions">'+(aUrl?'<a href="'+esc(aUrl)+'" target="_blank" rel="noopener noreferrer">Kapitulli i parë ↗</a>':'')+(bUrl?'<a href="'+esc(bUrl)+'" target="_blank" rel="noopener noreferrer">Kapitulli i dytë ↗</a>':'')+(endUrl&&endUrl!==bUrl?'<a href="'+esc(endUrl)+'" target="_blank" rel="noopener noreferrer">Kapitulli i fundit ↗</a>':'')+'</div>'+hostButton(a)+hostButton(bAnchor)+'<details class="source-details"><summary>Burimi</summary><div>OpenBible.info · CC BY · '+fmt(V[i])+' vota. Referencë studimore sipas indeksit të burimit, jo miratim kishtar. Kapitujt e AL1 mund të kenë numërim tjetër.</div></details>'}
+ else h+='<button class="edge-more" data-edge="'+i+'" type="button" aria-label="Shiko lidhjen '+esc(refTxt(a,0))+' me '+esc(refTxt(b,N[i]))+'">Shiko lidhjen →</button>';
+ return h+'</article>';
+}
+function rowsFor(ids,me0,me1,lim){return ids.slice(0,lim).map(i=>importedCard(i,false,me0,me1)).join("")+(ids.length>lim?'<button type="button" class="more" id="more">Shfaq edhe '+Math.min(40,ids.length-lim)+'</button>':"")}
+function openEdge(i){if(!Number.isInteger(i)||i<0||i>=CNT)return;let st={edge:i,cur:null,gold:false};if(S.b==null){const a=loc(A[i]);Object.assign(st,{b:a.b,k:a.k,v:a.v})}go(st);buzz()}
+function render(){
+  const c=[];if(S.b!=null||S.cur!=null||S.gold)c.push(`<button data-up="root">Gjithë Shkrimi</button>`);
+  if(S.b!=null&&S.k!=null)c.push(`<button data-up="b">${esc(BOOKS[S.b].n)}</button>`);
+  if(S.v!=null&&!one(S.b))c.push(`<button data-up="k">${esc(chTxt(S.b,S.k))}</button>`);
+  if(S.cur!=null)c.push(`<button data-up="gold">Fijet kryesore</button>`);
+  crumb.innerHTML=c.join("<span>›</span>");
+  if(!S.open)S.full=false;sheet.classList.toggle("open",S.open);$("sh").setAttribute("aria-expanded",String(S.open));applySheet();
+  let h="";const navOn=S.b!=null||S.cur!=null;$("nav").style.visibility="visible";for(const id of ["n-up","n-dn","n-go"])$(id).style.display=navOn?"grid":"none";
+  $("n-go").disabled=!(S.v!=null&&CNT);
+  if(S.edge!=null){t1.textContent="Lidhja e vargjeve";t2.textContent="";h='<button type="button" class="go" data-edge-back>‹ Kthehu te lidhjet</button>'+importedCard(S.edge,true)}
+  else if(S.cur!=null){const e=CUR[S.cur];t1.textContent=e.ti;t2.textContent=TYN[e.k];h=card(e,true)}
+  else if(S.gold){t1.textContent="Fijet kryesore";t2.textContent="";h=CUR.slice().sort((p,q)=>p.oi-q.oi).map(e=>card(e,false)).join("")}
+  else if(S.b==null){t1.textContent="Librat e Shkrimit";t2.textContent="";
+    h=SEC.map((g,si)=>`<p class="lbl">${esc(g.n)}</p><div class="books">${BOOKS.map((b,i)=>b.s===si?`<button data-b="${i}"><i style="background:${g.c};box-shadow:0 0 8px ${g.c}"></i>${esc(b.n)}${b.dk?"<small>DK</small>":""}</button>`:"").join("")}</div>`).join("")}
+  else if(S.k==null&&!one(S.b)){const b=S.b,B0=BOOKS[b];t1.textContent=B0.n;t2.textContent=SEC[B0.s].n+(B0.dk?" · deuterokanonik":"");
+    const n=countIn(BS[b],BS[b+1]),cu=curIn(BS[b],BS[b+1]);
+    h="";
+    const cnt=B0.ch.map((x,k)=>countIn(CS[b][k],CS[b][k]+x)/x),mx=Math.max(...cnt,1e-9);
+    h+=`<p class="lbl">Kapitujt</p><div class="grid">${B0.ch.map((x,k)=>`<button data-k="${k}" style="--h:${Math.round(100*Math.sqrt(cnt[k]/mx))}%;--gc:${SC[B0.s]}"><span>${k+B0.f}</span></button>`).join("")}</div>`;
+    if(cu.length)h+=`<p class="lbl">Fijet kryesore</p>`+cu.map(e=>card(e,false)).join("");
+    const ids=linksIn(BS[b],BS[b+1]).filter(i=>!(A[i]>=BS[b]&&A[i]<BS[b+1]&&B[i]>=BS[b]&&B[i]<BS[b+1])).sort((p,q)=>V[q]-V[p]);if(ids.length)h+=`<p class="lbl">Lidhje me libra të tjerë</p>`+rowsFor(ids,BS[b],BS[b+1],10+S.more*40);
+    if(!n&&!cu.length)h+=`<p class="empty">Ky libër nuk ka ende fije.</p>`}
+  else if(S.v==null){const b=S.b,k=S.k??0,B0=BOOKS[b],o=CS[b][k],n=B0.ch[k];t1.textContent=chTxt(b,k);t2.textContent=B0.c==="PSA"?"Psaltiri "+lxx(k+1):"";
+    const cnt=Array.from({length:n},(_,j)=>countIn(o+j,o+j+1)+curIn(o+j,o+j+1).length*30),mx=Math.max(...cnt,1);
+    h=`<p class="lbl">Vargjet</p><div class="grid">${cnt.map((x,j)=>`<button data-v="${j+1}" style="--h:${Math.round(100*Math.sqrt(x/mx))}%;--gc:${SC[B0.s]}"><span>${j+1}</span></button>`).join("")}</div>`;
+    const cu=curIn(o,o+n);if(cu.length)h+=`<p class="lbl">Fijet kryesore</p>`+cu.map(e=>card(e,false)).join("");
+    const ids=linksIn(o,o+n).sort((p,q)=>V[q]-V[p]);if(ids.length)h+=`<p class="lbl">Lidhje të tjera</p>`+rowsFor(ids,o,o+n,10+S.more*40)}
+  else{const i=selLo();t1.textContent=refTxt(i,0);const ids=linksIn(i,i+1).sort((p,q)=>V[q]-V[p]);const cu=curIn(i,i+1);
+    t2.textContent=psNote(i)||"";
+    const u=sbUrl(i,0);h=u?`<a class="go gold" href="${esc(u)}" target="_blank" rel="noopener">Hap kapitullin te «Së bashku»</a>`:"";
+    if(S.f!=="3")h+='<button type="button" class="go all-links" data-all-links>Të gjitha lidhjet</button>';
+    if(cu.length)h+=cu.map(e=>card(e,false)).join("");
+    if(ids.length){const lim=24+S.more*40;h+=`<p class="lbl">Fijet e vargut</p>`+rowsFor(ids,i,i+1,lim)}
+    else if(!cu.length)h+=`<p class="empty">${BOOKS[S.b].dk?"Ky varg nuk ka ende fije. Për librat DK kemi vetëm fijet kryesore.":"Ky varg nuk ka lidhje sipas filtrit të zgjedhur."}</p>`}
+  if(h!==lastList){lastList=h;list.innerHTML=h;list.scrollTop=0;list.classList.remove("fade");void list.offsetWidth;list.classList.add("fade")}
+}
+let lastList="";
+function go(st,opts){Object.assign(S,{more:0,edge:null},st);if(!(opts&&opts.closed)){S.open=true;if(innerWidth<1000&&(st.cur!=null||st.v!=null||st.edge!=null))S.full=true;else if(st.b!=null||st.cur===null)S.full=false}kick();selSet();renderGold();render();settle();dirty=true;setHash();
+  if(opts&&opts.fly){const i=opts.fly;const p=pol(angOf(i),RW);const s=Math.max(cam.s,fitS*2.6);flyToWorld(p[0]*.9,p[1]*.9,s)}}
+function goVerse(i,fl){if(!Number.isInteger(i)||i<0||i>=T)return;const L=loc(i);buzz();go({b:L.b,k:L.k,v:L.v,cur:null,gold:false},{fly:fl?i:0})}
+list.addEventListener("click",e=>{
+  const all=e.target.closest("[data-all-links]");if(all){all.disabled=true;all.textContent="Po ngarkohen…";const v=S.b!=null&&S.v!=null?selLo():null;ensureRest().then(ok=>{if(ok&&S.b!=null&&S.v!=null&&selLo()===v){S.gold=false;setF("3")}else if(all.isConnected){all.disabled=false;all.textContent="Të gjitha lidhjet"}});return}const verse=e.target.closest("[data-go]");if(verse){goVerse(+verse.dataset.go,true);return}const edge=e.target.closest("[data-edge]");if(edge){openEdge(+edge.dataset.edge);return}if(e.target.closest("[data-edge-back]")){go({edge:null});return}const jump=e.target.closest("[data-jump]");if(jump){const card=jump.closest(".card"),target=card?.querySelector(".fath");if(target)target.scrollIntoView({block:"start",behavior:RM?"auto":"smooth"});return}const open=e.target.closest("[data-scripture]");if(open&&hostAllowed&&hostReady){const i=+open.dataset.scripture;if(Number.isInteger(i)&&i>=0&&i<T){const a=loc(i);if(BOOKS[a.b].s>=6)window.parent.postMessage({type:"fjala-open-scripture",book:BOOKS[a.b].c,ch:a.c,v:a.v},location.origin)}return}if(e.target.closest("a,summary,details"))return;const t=e.target;
+  const bb=t.closest("[data-b]");if(bb){buzz();const b=+bb.dataset.b;go(one(b)?{b,k:0,v:null}:{b,k:null,v:null});fit(true);return}
+  const kk=t.closest("[data-k]");if(kk){buzz();const k=+kk.dataset.k;go({k,v:null},{fly:CS[S.b][k]+(BOOKS[S.b].ch[k]>>1)});return}
+  const vv=t.closest("[data-v]");if(vv){buzz();const v=+vv.dataset.v;go({v},{fly:CS[S.b][S.k]+v-1});return}
+  const g=t.closest("[data-go]");if(g){goVerse(+g.dataset.go,true);return}
+  const gc=t.closest("[data-goc]");if(gc){goVerse(+gc.dataset.goc,true);return}
+  if(t.id==="more"){const prev=list.scrollTop;S.more++;render();list.scrollTop=prev;return}
+  const cd=t.closest(".card[data-c]");if(cd){buzz();const e2=CUR[+cd.dataset.c];go({cur:e2.i,gold:false,b:null,k:null,v:null});fit(true)}
+});
+list.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.classList.contains("card"))e.target.click()});
+crumb.addEventListener("click",e=>{e.stopPropagation();const g=e.target.closest("[data-up]");if(!g)return;const k=g.dataset.up;
+  if(k==="root"){go({b:null,k:null,v:null,cur:null,gold:false});fit(true)}else if(k==="b")go({k:null,v:null});else if(k==="k")go({v:null});else go({gold:true,cur:null})});
+$("sh").addEventListener("click",e=>{if(e.target.closest(".nav")||e.target.closest(".crumb"))return;if(innerWidth>=1000||performance.now()-justDragged<400)return;cycleSheet()});
+$("n-x").addEventListener("click",e=>{e.stopPropagation();cycleSheet()});
+$("sh").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.id==="sh"){e.preventDefault();cycleSheet()}});
+function cycleSheet(){if(innerWidth>=1000)return;if(!S.open){S.open=true;S.full=false}else if(!S.full){S.full=true}else{S.open=false;S.full=false}render()}
+function nav(d){
+  if(S.edge!=null){const a=d<0?A[S.edge]:B[S.edge];return goVerse(a,true)}
+  if(S.cur!=null){const j=(S.cur+d+CUR.length)%CUR.length;go({cur:j});return}
+  if(S.b==null)return;
+  if(S.v!=null){const i=Math.max(0,Math.min(T-1,selLo()+d));goVerse(i,cam.s>fitS*1.4);return}
+  if(S.k!=null&&!one(S.b)){let k=S.k+d;if(k<0||k>=BOOKS[S.b].ch.length){const b=(S.b+d+NB)%NB;return go({b,k:null,v:null})}return go({k})}
+  const b=(S.b+d+NB)%NB;go(one(b)?{b,k:0,v:null}:{b,k:null,v:null});
+}
+$("n-up").addEventListener("click",e=>{e.stopPropagation();nav(-1)});$("n-dn").addEventListener("click",e=>{e.stopPropagation();nav(1)});
+$("n-go").addEventListener("click",e=>{e.stopPropagation();if(S.v==null||!CNT)return;const i=selLo();const ids=linksIn(i,i+1).sort((p,q)=>V[q]-V[p]);if(ids.length){const j=ids[0];goVerse(A[j]===i?B[j]:A[j],true)}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&(document.querySelector(".ov.on"))){e.preventDefault();closeOv();return}if(e.target.closest("input,textarea,select,button,a,details")||document.querySelector(".ov.on"))return;
+  if(e.key==="ArrowUp"||e.key==="ArrowLeft"){e.preventDefault();nav(-1)}else if(e.key==="ArrowDown"||e.key==="ArrowRight"){e.preventDefault();nav(1)}
+  else if(e.key==="Escape"){if(document.querySelector(".ov.on"))return closeOv();
+    if(S.edge!=null)go({edge:null});else if(S.v!=null)go({v:null});else if(S.k!=null&&!one(S.b))go({k:null});else if(S.b!=null||S.cur!=null||S.gold){go({b:null,k:null,v:null,cur:null,gold:false},{closed:true});S.open=false;render();fit(true)}}
+  else if(e.key==="/"){e.preventDefault();openOv("find")}else if(e.key==="+"||e.key==="="){zoomAt(W/2,H/2,1.5)}else if(e.key==="-"){zoomAt(W/2,H/2,1/1.5)}});
+// filtri
+function setF(f){S.f=f;S.edge=null;save();["k","10","3"].forEach(k=>$("f-"+k).setAttribute("aria-pressed",String(k===f)));S.gold=f==="k"&&S.b==null&&S.cur==null?true:S.gold&&f==="k";baseSet();selSet();renderGold();render();settle();dirty=true}
+$("f-k").addEventListener("click",()=>{buzz();setF("k");if(S.b==null&&S.cur==null){S.gold=true;S.open=true;render()}closeOv()});
+$("f-10").addEventListener("click",()=>{buzz();S.gold=false;setF("10");closeOv()});let restLoaded=false,restPromise=null;
+function ensureRest(){
+ if(restLoaded)return Promise.resolve(true);
+ if(restPromise)return restPromise;
+ const b=$("f-3");b.disabled=true;b.textContent="Po ngarkohet…";
+ restPromise=load("rest.csv").then(data=>{merge(parse(data));restLoaded=true;return true}).catch(err=>{$("sub").hidden=false;$("sub").textContent="Fijet nuk u ngarkuan; provo përsëri.";console.error(err);return false}).finally(()=>{restPromise=null;b.disabled=false;b.textContent="Të gjitha"});
+ return restPromise;
+}
+$("f-3").addEventListener("click",async()=>{buzz();if(await ensureRest()){S.gold=false;setF("3");selSet();render();settle();closeOv()}});
+$("b-all").addEventListener("click",()=>fit(true));
+// ===================== kërkimi =====================
+const ALIAS={gjoni:"joani",mateu:"mattheu",matheu:"mattheu",luka:"lluka",llukai:"lluka",llukait:"lluka",gjeneza:"zanafilla",dalja:"eksodi",ezekieli:"jezekieli",apokalipsi:"zbulesa",psalmi:"psalmet",ps:"psalmet",hosea:"osea",jonai:"jona",kuvendari:"predikuesi",urtia:"urtesiaesolomonit",tobit:"tobia",judha:"juda",jakobi:"jakovi","1petros":"1petri","2petros":"2petri","1pjetrit":"1petri","2pjetrit":"2petri","1petro":"1petri","2petro":"2petri",ruthi:"ruta",esdra:"ezra","1esdra":"1ezra",danieli:"danieli","1samuelit":"1mbreterve","2samuelit":"2mbreterve"};
+const BN=BOOKS.map(b=>norm(b.n)),BA=BOOKS.map(b=>norm(b.a));
+function parseRef(q){const m=q.trim().match(/^(.*?)[\s.]*(\d+)?(?:\s*[:.,\s]\s*(\d+))?\s*$/);if(!m)return null;let nm=norm(m[1]||"");if(!nm)return null;nm=ALIAS[nm]||nm;
+  let b=BN.indexOf(nm);if(b<0)b=BA.indexOf(nm);if(b<0)b=BN.findIndex(n=>n.startsWith(nm));if(b<0)return null;
+  let c=m[2]?+m[2]:null,v=m[3]?+m[3]:null;if(BOOKS[b].c==="PSA"&&c===151){b=BI.PS2;c=1;v=v||null}if(one(b)&&c&&!v&&BOOKS[b].c!=="PS2"){v=c;c=1}if(c!=null&&!validRef(b,c,v))return null;return{b,c,v}}
+function results(q){const out=[];const r=parseRef(q);
+  if(r){const B0=BOOKS[r.b];if(r.c&&r.v){const i=idxOf(r.b,r.c,r.v);out.push({t:refTxt(i,0),s:"Varg",c:SC[B0.s],f:()=>goVerse(i,true)})}
+    else if(r.c){const k=Math.max(0,Math.min(B0.ch.length-1,r.c-B0.f));out.push({t:chTxt(r.b,k),s:"Kapitull",c:SC[B0.s],f:()=>{go({b:r.b,k,v:null},{fly:CS[r.b][k]})}})}}
+  const nq=norm(q);if(nq.length>=2){BOOKS.forEach((b,i)=>{if(out.length<14&&(BN[i].includes(nq)||BA[i]===nq)&&!(r&&r.b===i&&r.c))out.push({t:b.n,s:SEC[b.s].n+(b.dk?" · DK":""),c:SC[b.s],f:()=>go(one(i)?{b:i,k:0,v:null}:{b:i,k:null,v:null},{fly:BS[i]+((BS[i+1]-BS[i])>>1)})})});
+    CUR.forEach(e=>{if(out.length<30&&norm(e.ti+" "+(e.o[2]||e.o[3])+" "+(e.n[2]||e.n[3])).includes(nq))out.push({t:e.ti,s:"Fije kryesore · "+refTxt(e.oi,0)+" ↔ "+refTxt(e.ni,0),c:TYC[e.k],f:()=>{go({cur:e.i,b:null,k:null,v:null,gold:false});fit(true)}})})}
+  return out}
+let RES=[];
+function showRes(){const q=$("q").value;RES=results(q);$("res").innerHTML=RES.length?RES.map((r,j)=>`<button class="res" data-r="${j}"><i style="background:${r.c};box-shadow:0 0 8px ${r.c}"></i><span>${esc(r.t)}</span><small>${esc(r.s)}</small></button>`).join(""):(q.trim()?`<p class="empty">Nuk gjeta gjë për «${esc(q)}». Provo p.sh. Isaia 53:5, Suzana, ose «guri».</p>`:`<p class="empty">Shkruaj një libër, një varg (Isaia 53:5) ose një fjalë nga fijet kryesore.</p>`)}
+$("q").addEventListener("input",showRes);$("q").addEventListener("keydown",e=>{if(e.key==="Enter"&&RES[0]){closeOv();RES[0].f()}});
+$("res").addEventListener("click",e=>{const b=e.target.closest("[data-r]");if(!b)return;const r=RES[+b.dataset.r];closeOv();r.f()});
+function openOv(k){closeOv();$("ov-"+k).classList.add("on");if(k==="find"){showRes();setTimeout(()=>$("q").focus(),60)}}
+function closeOv(){document.querySelectorAll(".ov").forEach(o=>o.classList.remove("on"))}
+$("b-filter").addEventListener("click",()=>openOv("filter"));$("x-filter").addEventListener("click",closeOv);$("b-find").addEventListener("click",()=>openOv("find"));$("b-info").addEventListener("click",()=>openOv("info"));$("x-find").addEventListener("click",closeOv);$("x-info").addEventListener("click",closeOv);
+// shpjegimi
+$("leg").innerHTML=SEC.map(g=>`<span><i style="background:${g.c};box-shadow:0 0 8px ${g.c}"></i>${esc(g.n)}</span>`).join("")+Object.keys(TYN).map(k=>`<span><i style="background:${TYC[k]};height:4px;box-shadow:0 0 10px ${TYC[k]}"></i>Fije kryesore: ${esc(TYN[k])}</span>`).join("")+`<span><i style="background:repeating-linear-gradient(90deg,#d8c8a8 0 3px,transparent 3px 8px)"></i>Libër deuterokanonik</span>`;
+{const per={};DKLINKS.forEach(e=>{for(const c of [e.o[0],e.n[0]]){const b=BI[c];if(BOOKS[b].dk)per[b]=(per[b]||0)+1}});
+ $("dkt").innerHTML=BOOKS.map((b,i)=>b.dk?`<tr><td>${esc(b.n)}</td><td>${per[i]||0}</td></tr>`:"").join("")}
+// ===================== adresa =====================
+function setHash(){let h="";if(S.edge!=null)h="lidhja-"+(S.edge+1);else if(S.cur!=null)h="fija-"+(S.cur+1);else if(S.b!=null){h=BOOKS[S.b].c;if(S.k!=null)h+="-"+(S.k+BOOKS[S.b].f);if(S.v!=null)h+="-"+S.v}
+  const cur=location.hash.slice(1);if(cur!==h){try{history.replaceState(null,"",h?"#"+h:location.pathname+location.search)}catch(e){location.hash=h}}}
+function readHash(){const h=location.hash.slice(1);if(!h)return false;let m=h.match(/^lidhja-(\d+)$/);if(m){const i=+m[1]-1;if(i<0||i>=199308)return false;if(i<CNT){if(i>=36425&&S.f!=="3")setF("3");openEdge(i);return true}ensureRest().then(ok=>{if(ok&&location.hash.slice(1)===h){S.f="3";setF("3");openEdge(i)}});return true}m=h.match(/^fija-(\d+)$/);if(m){const j=+m[1]-1;if(CUR[j]){go({cur:j,b:null,k:null,v:null,gold:false});return true}}
+  m=h.match(/^([0-9A-Z]{3})(?:-(\d+))?(?:-(\d+))?$/);if(!m||BI[m[1]]==null)return false;const b=BI[m[1]];
+  if(m[2]&&!validRef(b,+m[2],m[3]?+m[3]:null))return false;if(m[3]){goVerse(idxOf(b,+m[2],+m[3]),true);return true}if(m[2]){const k=+m[2]-BOOKS[b].f;go({b,k,v:null,cur:null,gold:false},{fly:CS[b][k]});return true}go({b,k:one(b)?0:null,v:null,cur:null,gold:false});return true}
+addEventListener("hashchange",()=>{if(CNT)readHash()});
+// Integrimi me Fjala e Shenjtë: vetëm iframe same-origin me ?host=fjala dhe miratim të hostit.
+const hostAllowed=location.origin!=="null"&&window.parent!==window&&new URLSearchParams(location.search).get("host")==="fjala";
+let hostReady=false;
+function hostButton(i){const a=loc(i),b=BOOKS[a.b];return hostAllowed&&hostReady&&b.s>=6?'<button type="button" class="go host-open" data-scripture="'+i+'">Hap në Shkrimin e Shenjtë</button>':""}
+addEventListener("message",e=>{if(hostAllowed&&e.origin===location.origin&&e.source===window.parent&&e.data?.type==="fjala-scripture-ready"){hostReady=true;lastList="";render()}});
+if(hostAllowed)window.parent.postMessage({type:"fjala-scripture-hello"},location.origin);
+// ===================== nisja =====================
+// pa server (file://): të dhënat vijnë nga data/*.js
+function loadScript(url){return new Promise((ok,no)=>{const s=document.createElement("script");s.src="data/"+url.replace(/\.csv$/,".js");s.onload=ok;s.onerror=()=>no(new Error("s'u ngarkua "+s.src));document.head.appendChild(s)})}
+async function load(url,show){
+ await loadScript(url);const value=(window.FIJET_DATA||{})[url];
+ if(typeof value!=="string"||!value.length||!/^[-0-9,\n]+$/.test(value))throw new Error("Të dhëna të pavlefshme: "+url);
+ show&&show(1,1);return value;
+}
+let lastW=0,lastH=0;
+new ResizeObserver(()=>{const r=stage.getBoundingClientRect();if(Math.abs(r.width-lastW)>2||Math.abs(r.height-lastH)>2){const keep=cam.s>fitS*1.05;
+  const ox=W,oy=H;lastW=r.width;lastH=r.height;size();applySheet();if(!keep)fit(false);else{cam.x+=(W-ox)/2;cam.y+=(H-oy)/2;settle()}dirty=true}}).observe(stage);
+async function start(){
+  fit(false);render();requestAnimationFrame(frame);
+  try{
+    const t=await load("top.csv",(g,tot)=>{$("lb").style.width=(tot?100*g/tot:Math.min(95,g/4500))+"%"});
+    merge(parse(t));baseSet();$("load").style.opacity=0;setTimeout(()=>$("load").remove(),800);
+    if(!readHash())render();settle();
+    $("f-3").disabled=false;
+  }catch(e){const l=$("load");if(l){l.style.opacity=1;l.firstChild.textContent="Fijet nuk u ngarkuan. Rihape faqen."}else {$("sub").hidden=false;$("sub").textContent="Fijet nuk u ngarkuan. Rihape faqen."};console.error(e)}
+}
+setF(S.f);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(start);else start();
+}
+document.addEventListener("gesturestart",e=>e.preventDefault(),{passive:false});
+</script>
+</body>
+</html>
