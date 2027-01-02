@@ -46,6 +46,7 @@ html:root .fsl .sd-reading > .sd-mark:is(.sd-art-majtas, .sd-art-djathtas) { dis
 html:root .fsl.fsl.fsl :is(.dc, .ini) { float: none; font: inherit; }
 html:root .fsl.fsl.fsl :is(.ini, .sd-initial) { color: var(--l-red) !important; -webkit-text-fill-color: currentColor; }
 html:root[data-fsl] .fsl .art-src, html:root[data-fsl] .fsl .art-src :is(a, span) { color: var(--l-soft) !important; opacity: 1; }
+html:root[data-fsl] .fsl .art-src a { display: inline-flex; align-items: center; min-height: 44px; }
 html:root .fsl.fsl.fsl :is(p, .vs)::first-letter { float: none !important; font: inherit !important; color: inherit !important; margin: 0 !important; padding: 0 !important; text-shadow: none !important; }
 
 /* ---------- 3 · Shkallët e tekstit: të njëjta në çdo shërbesë, ndjekin madhësinë që zgjedh lexuesi ---------- */
