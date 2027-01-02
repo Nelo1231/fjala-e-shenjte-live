@@ -273,3 +273,11 @@ html:root[data-fsl] .sd-variants.sd-variants a[aria-current="page"] { background
 .load-fail { display: grid; justify-items: center; gap: 14px; max-width: 440px; margin: 22px auto; padding: 24px 20px; border-radius: 18px; text-align: center; color: var(--ink); background: color-mix(in srgb, var(--ink) 5%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
 .load-fail p { margin: 0; font-size: 17px; line-height: 1.45; } .load-fail .btn { min-height: 46px; }
 .load-fail.slim { grid-template-columns: 1fr auto; justify-items: start; align-items: center; gap: 12px; margin: 14px auto; padding: 12px 14px; text-align: start; } .load-fail.slim p { font-size: 15.5px; }
+
+/* Rendi i autorit: kryetitujt dhe nëntitujt e kuq si te shërbesat e miratuara. Vetëm në fletët liturgjike. */
+html:root .fsl.fsl.fsl:is(.sd-sheet,.svc-root,.klt) :is([data-l="pjese"],[data-l="nentitull"],[data-l="titull"]) { font-family: Georgia,"Times New Roman",serif; color: light-dark(#c90000,#ff7777); text-align: center !important; text-indent: 0; line-height: 1.22; margin: 1.18em 0 .38em; padding: 0; font-weight: 700; letter-spacing: normal; }
+html:root .fsl.fsl.fsl:is(.sd-sheet,.svc-root,.klt) [data-l="pjese"] { font-size: 1.3em; }
+html:root .fsl.fsl.fsl:is(.sd-sheet,.svc-root,.klt) [data-l="nentitull"] { font-size: 1.14em; }
+html:root .fsl.fsl.fsl:is(.sd-sheet,.svc-root,.klt) [data-l="titull"] { font-size: clamp(1.35rem,5vw,2.12rem); margin: .2em 0 .35em; }
+html:root .fsl.fsl.fsl:is(.sd-sheet,.svc-root,.klt) [data-l="pjese"]:not(.sd-el-title-par)::before,html:root .fsl.fsl.fsl:is(.sd-sheet,.svc-root,.klt) [data-l="pjese"]:not(.sd-el-title-par)::after { content: none; }
+html:root .fsl.fsl.fsl .who:empty { display: none; } html:root .fsl.fsl.fsl .blk-role > .who:empty::after { content:none; }
