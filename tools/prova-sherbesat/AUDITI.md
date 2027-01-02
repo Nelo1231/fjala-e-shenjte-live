@@ -33,6 +33,8 @@ Gjendja: **N** = ndrequr dhe e provuar · **H** = e hapur, pret vendim ose pajis
 | Dy roje të vjetra kontrasti ngjyrosnin gabim butonat «Shfaq» në temën e errët | N |
 | Butona më të vegjël se 44 px | N |
 | Dy familje faqesh me role, tituj dhe kryeradhë të ndryshme | N: një mekanizëm i vetëm |
+| Emrat e skedave priteshin kur dita ka pesë shërbesa ose «Mbrëmësore + Liturgji» (1 janar, 24 dhjetor, 5 janar) | N: dy rreshta, 35 kontrolle |
+| Fjalë e tituj të thyer në mes në kolonat paralele (54 nga 120 faqe të provuara) | N: 120 nga 120 |
 | Zgjedhjet te «Pamja e leximit» nuk kishin rolin e saktë për lexuesit e ekranit | N |
 | Shënime të brendshme te dy Mëngjesore («teksti nuk është ende në aplikacion») dhe «Burimi:» bosh | N: hequr |
 
