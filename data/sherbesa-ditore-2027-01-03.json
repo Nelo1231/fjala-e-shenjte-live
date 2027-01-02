@@ -3943,5 +3943,1893 @@
     ],
     "dataEl": "Κυριακή, 3 Ιανουαρίου 2027",
     "kremtjaEl": "Κυριακή πρὸ τῶν Φώτων"
+  },
+  "men": {
+    "titulli": "Mëngjesorja normale",
+    "titulliEl": "Ὄρθρος",
+    "data": "E diel, 3 janar 2027",
+    "dataEl": "Κυριακή, 3 Ιανουαρίου 2027",
+    "kremtja": "E Diela përpara Theofanisë · Profeti Malakia · Dëshmori Gordi",
+    "kremtjaEl": "Κυριακή πρὸ τῶν Φώτων",
+    "blocks": [
+      {
+        "kind": "heading",
+        "text": "Fillimi"
+      },
+      {
+        "kind": "plain",
+        "text": "I bekuar është Perëndia ynë, gjithnjë, tani e përherë e në jetë të jetëve.",
+        "role": "Prifti"
+      },
+      {
+        "kind": "plain",
+        "text": "Amin.",
+        "role": "Psalti"
+      },
+      {
+        "kind": "plain",
+        "text": "Lavdi më Ty, o Perëndia ynë, lavdi më Ty.",
+        "role": "Prifti",
+        "gap": true,
+        "el": "Δόξα σοι ὁ Θεὸς ἡμῶν, δόξα σοι."
+      },
+      {
+        "kind": "plain",
+        "text": "O Mbret qiellor, Ngushëllimtar, Shpirti i së vërtetës, që ndodhesh kudo dhe i mbush të gjitha, thesari i të mirave dhe dhurues jete, eja dhe qëndro ndër ne, dhe pastrona nga çdo njollë, dhe shpëto, o i Mirë, shpirtrat tanë.",
+        "el": "Βασιλεῦ οὐράνιε, Παράκλητε, τὸ Πνεῦμα τῆς ἀληθείας, ὁ πανταχοῦ παρὼν καὶ τὰ πάντα πληρῶν, ὁ θησαυρὸς τῶν ἀγαθῶν καὶ ζωῆς χορηγός, ἐλθὲ καὶ σκήνωσον ἐν ἡμῖν καὶ καθάρισον ἡμᾶς ἀπὸ πάσης κηλῖδος καὶ σῷσον, Ἀγαθέ, τὰς ψυχὰς ἡμῶν."
+      },
+      {
+        "kind": "plain",
+        "text": "Amin.",
+        "role": "Lexuesi"
+      },
+      {
+        "kind": "heading",
+        "text": "Trishenjti"
+      },
+      {
+        "kind": "plain",
+        "role": "Lexuesi",
+        "text": "Shenjt Perëndi, Shenjt i fuqishëm, Shenjt i pavdekshëm, mëshirona. (3 herë)",
+        "el": "Ἅγιος ὁ Θεός, ἅγιος Ἰσχυρός, ἅγιος Ἀθάνατος, ἐλέησον ἡμᾶς. (3)"
+      },
+      {
+        "kind": "plain",
+        "text": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë, tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+        "kind": "plain",
+        "text": "Trini e Tërëshenjtë, mëshirona; o Zot, falna mëkatet tona; o Zot i madh, ndjeji paudhësitë tona; o i Shenjtë, vështro dhe shëro sëmundjet tona, për emrin tënd."
+      },
+      {
+        "kind": "plain",
+        "text": "Mëshiro, o Zot. (3 herë)",
+        "el": "Κύριε, ἐλέησον. Κύριε, ἐλέησον. Κύριε, ἐλέησον."
+      },
+      {
+        "kind": "plain",
+        "text": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë, tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+        "kind": "plain",
+        "text": "Ati ynë që je në qiej; u shenjtëroftë emri yt; ardhtë mbretëria jote; u bëftë dëshira jote si në qiell ashtu edhe mbi dhé. Bukën tonë të përditshme jepna neve sot; dhe falna fajet tona, sikurse edhe ne ua falim fajtorëve tanë; dhe mos na shtjer në ngasje, po shpëtona nga i ligu.",
+        "el": "Πάτερ ἡμῶν ὁ ἐν τοῖς οὐρανοῖς, ἁγιασθήτω τὸ ὄνομά σου. Ἐλθέτω ἡ βασιλεία σου. Γενηθήτω τὸ θέλημά σου, ὡς ἐν οὐρανῷ καὶ ἐπὶ τῆς γῆς. Τὸν ἄρτον ἡμῶν τὸν ἐπιούσιον δὸς ἡμῖν σήμερον. Καὶ ἄφες ἡμῖν τὰ ὀφειλήματα ἡμῶν, ὡς καὶ ἡμεῖς ἀφίεμεν τοῖς ὀφειλέταις ἡμῶν. Καὶ μὴ εἰσενέγκῃς ἡμᾶς εἰς πειρασμόν, ἀλλὰ ῥῦσαι ἡμᾶς ἀπὸ τοῦ πονηροῦ."
+      },
+      {
+        "kind": "plain",
+        "text": "Se jotja është mbretëria dhe fuqia dhe lavdia, e Atit, e Birit dhe e Shpirtit të Shenjtë, tani e përherë e në jetë të jetëve.",
+        "role": "Prifti"
+      },
+      {
+        "kind": "plain",
+        "text": "Amin.",
+        "role": "Lexuesi"
+      },
+      {
+        "kind": "plain",
+        "text": "O Zot, shpëtoje popullin tënd dhe bekoje trashëgimin tënd, dhuroju shpresëtarëve fitore mbi barbarët dhe ruaje shtetin tënd me anën e Kryqit tënd.",
+        "el": "Σῶσον, Κύριε, τὸν λαόν σου, καὶ εὐλόγησον τὴν κληρονομίαν σου, νίκας τοῖς βασιλεῦσι, κατὰ βαρβάρων δωρούμενος, καὶ τὸ σὸν φυλάττων, διὰ τοῦ Σταυροῦ σου πολίτευμα."
+      },
+      {
+        "kind": "center",
+        "text": "Lavdi Atit, e Birit, edhe Shpirtit të Shenjtë."
+      },
+      {
+        "kind": "plain",
+        "text": "Ti që mbi Kryqin u mbërtheve me dashje, shtetit të ri që ka emrin tënd dhuroji dhembshuritë e tua, o Krisht Perëndi. Ngazëlloji me fuqinë tënde krerët tanë besnikë, duke u falur fitore kundër armiqve, paçin përkrahjen tënde, armë paqeje, trofe të pamposhtur.",
+        "el": "Ὁ ὑψωθεὶς ἐν τῷ Σταυρῷ ἑκουσίως, τῇ ἐπωνύμῳ σου καινῇ πολιτείᾳ, τοὺς οἰκτιρμούς σου δώρησαι, Χριστὲ ὁ Θεός, εὔφρανον ἐν τῇ δυνάμει σου, τοὺς πιστοὺς βασιλεῖς ἡμῶν, νίκας χορηγῶν αὐτοῖς, κατὰ τῶν πολεμίων, τὴν συμμαχίαν ἔχοιεν τὴν σήν, ὅπλον εἰρήνης, ἀήττητον τρόπαιον."
+      },
+      {
+        "kind": "center",
+        "text": "Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+        "kind": "plain",
+        "text": "O Hyjlindëse e mirë, e tërëhimnuar, mbrojtje e frikshme dhe e paturpëruar, mos i përbuz lutjet tona; mbështete shtetin e orthodhoksëve, shpëtoji ata që i urdhërove të mbretërojnë dhe dhuroju nga qiejt fitoren; se ti linde Perëndinë, o e vetmja e bekuar."
+      },
+      {
+        "kind": "heading",
+        "text": "Lutja e gjerë"
+      },
+      {
+        "kind": "plain",
+        "text": "Mëshirona, o Perëndi, sipas mëshirës sate të madhe, të lutemi, dëgjo dhe mëshiro.",
+        "role": "Prifti"
+      },
+      {
+        "kind": "plain",
+        "text": "Mëshiro, o Zot. (3 herë)",
+        "role": "Psalti",
+        "el": "Κύριε, ἐλέησον. Κύριε, ἐλέησον. Κύριε, ἐλέησον."
+      },
+      {
+        "kind": "plain",
+        "text": "Lutemi dhe për të krishterët shpresëtarë dhe orthodhoksë.",
+        "role": "Prifti",
+        "gap": true,
+        "el": "Ἔτι δεόμεθα ὑπὲρ τῶν εὐσεβῶν καὶ ὀρθοδόξων χριστιανῶν."
+      },
+      {
+        "kind": "plain",
+        "text": "Mëshiro, o Zot. (3 herë)",
+        "role": "Psalti",
+        "el": "Κύριε, ἐλέησον. Κύριε, ἐλέησον. Κύριε, ἐλέησον."
+      },
+      {
+        "kind": "plain",
+        "text": "Lutemi edhe për Kryepiskopin tonë (aksh).",
+        "role": "Prifti",
+        "gap": true,
+        "el": "Ἔτι δεόμεθα ὑπέρ τοῦ Ἀρχιεπισκόπου ἡμῶν."
+      },
+      {
+        "kind": "plain",
+        "text": "Mëshiro, o Zot. (3 herë)",
+        "role": "Psalti",
+        "el": "Κύριε, ἐλέησον. Κύριε, ἐλέησον. Κύριε, ἐλέησον."
+      },
+      {
+        "kind": "plain",
+        "text": "Se Ti je Perëndi mëshirues dhe njeridashës, dhe Ty ta drejtojmë lavdinë, Atit e Birit edhe Shpirtit të Shenjtë, tani e përherë e në jetë të jetëve.",
+        "role": "Prifti",
+        "gap": true,
+        "el": "Ὅτι ἐλεήμων καὶ φιλάνθρωπος Θεὸς ὑπάρχεις, καὶ σοὶ τὴν δόξαν ἀναπέμπομεν, τῷ Πατρὶ καὶ τῷ Υἱῷ καὶ τῷ ἁγίῳ Πνεύματι, νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων."
+      },
+      {
+        "kind": "plain",
+        "text": "Amin. Beko, o Atë, me emrin e Zotit.",
+        "role": "Psalti"
+      },
+      {
+        "kind": "plain",
+        "text": "Lavdi Trinisë së Shenjtë, të njëqenëshme, jetëbërëse dhe të pandarë, gjithnjë, tani e përherë e në jetë të jetëve.",
+        "role": "Prifti",
+        "gap": true,
+        "el": "Δόξα τῇ ἁγίᾳ καὶ ὁμοουσίῳ, καὶ ζωοποιῷ καὶ ἀδιαιρέτῳ Τριάδι, πάντοτε, νῦν, καὶ ἀεί, καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων."
+      },
+      {
+        "kind": "plain",
+        "text": "Amin.",
+        "role": "Psalti"
+      },
+      {
+        "kind": "heading",
+        "text": "Gjashtë Psalmet"
+      },
+      {
+        "kind": "plain",
+        "text": "Lavdi Perëndisë që është në më të lartat dhe mbi dhenë paqe, dhe mbi njerëzit mirëdashje. (3 herë)",
+        "role": "Lexuesi"
+      },
+      {
+        "kind": "plain",
+        "text": "O Zot, çel buzët e mia dhe goja ime do të lëçitë lavdinë tënde. (2 herë)",
+        "el": "Κύριε, τὰ χείλη μου ἀνοίξεις καὶ τὸ στόμα μου ἀναγγελεῖ τὴν αἴνεσίν σου. (2)"
+      },
+      {
+        "kind": "sub",
+        "text": "Psalmi 3"
+      },
+      {
+        "kind": "hymn",
+        "text": "O Zot, sa u shumuan ata që më shtrëngojnë! Shumë ngrenë krye kundër meje. Shumë i thonë shpirtit tim: S’ka shpëtim për atë te Perëndia i tij. Por Ti, o Zot, je përkrahësi im, lavdia ime dhe ai që më ngre kryet lart. Me zërin tim i thirra Zotit dhe më dëgjoi prej malit të tij të shenjtë. Unë rashë e fjeta, u ngrita se Zoti do të më ndihmojë. Nuk do të frikësohem prej popullit të panumërt, që më mësyjnë së bashku nga të gjitha anët. Ngrihu, o Zot, shpëtomë, o Perëndia im, se Ti godite të gjithë ata që kot janë armiqtë e mi; dërrmove dhëmbët e mëkatarëve. Nga Zoti është shpëtimi. Bekimi yt qoftë mbi popullin tënd.",
+        "el": "Κύριε, τί ἐπληθύνθησαν οἱ θλίβοντές με; πολλοὶ ἐπανίστανται ἐπ᾿ ἐμέ πολλοὶ λέγουσι τῇ ψυχῇ μου· οὐκ ἔστι σωτηρία αὐτῷ ἐν τῷ Θεῷ αὐτοῦ. (διάψαλμα). σὺ δέ, Κύριε, ἀντιλήπτωρ μου εἶ, δόξα μου καὶ ὑψῶν τὴν κεφαλήν μου. φωνῇ μου πρὸς Κύριον ἐκέκραξα, καὶ ἐπήκουσέ μου ἐξ ὄρους ἁγίου αὐτοῦ. (διάψαλμα). ἐγὼ ἐκοιμήθην καὶ ὕπνωσα· ἐξηγέρθην, ὅτι Κύριος ἀντιλήψεταί μου. οὐ φοβηθήσομαι ἀπὸ μυριάδων λαοῦ τῶν κύκλῳ συνεπιτιθεμένων μοι. ἀνάστα, Κύριε, σῶσόν με, ὁ Θεός μου, ὅτι σὺ ἐπάταξας πάντας τοὺς ἐχθραίνοντάς μοι ματαίως, ὀδόντας ἁμαρτωλῶν συνέτριψας. τοῦ Κυρίου ἡ σωτηρία, καὶ ἐπὶ τὸν λαόν σου ἡ εὐλογία σου."
+      },
+      {
+        "kind": "hymn",
+        "text": "Unë rashë e fjeta, u ngrita se Zoti do të më ndihmojë."
+      },
+      {
+        "kind": "sub",
+        "text": "Psalmi 37"
+      },
+      {
+        "kind": "hymn",
+        "text": "O Zot, mos më qorto në zemërimin tënd, as mos më mundo në mërinë tënde. Se shigjetat e tua m’u ngulën dhe dora jote rëndon mbi mua. Nuk ka shërim në trupin tim nga shkaku i zemërimit tënd; nuk ka paqe ndër eshtrat e mia nga shkaku i mëkateve të mia. Se paudhësitë e mia kapërcyen kryet tim, si barrë e rëndë rënduan mbi mua. U qelbën dhe u kalbën plagët e mia për shkak të marrëzisë sime. U bëra i ngratë dhe u kërrusa krejt, gjithë ditën ecja i vrerët. Se të brendshmet e mia u mbushën me nxehtësi dhe nuk ka shërim në trupin tim. U dobësova dhe u këputa fare, ulërij nga shtrëngimi i zemrës sime. O Zot, e gjithë dëshira ime është përpara Teje dhe psherëtima ime nuk fshihet nga Ti. Zemra ime u trondit, fuqia ime më la, dhe dritën e syve të mi, as atë s’e kam. Miqtë dhe të afërmit e mi u afruan dhe qëndruan kundrejt meje, ndërsa farefisi im qëndroi larg. Dhe ata që kërkojnë shpirtin tim, ngrehin kurthe, edhe ata që më duan të keqen, flasin kotësi dhe tërë ditën mendojnë dinakëri. Por unë nuk dëgjoja si një i shurdhër dhe nuk e çelja gojën si një memec. Dhe u bëra porsi një njeri që nuk dëgjon dhe që nuk ka përgjigje në gojën e tij. Se shpresova tek Ti, o Zot, Ti do të më dëgjosh, o Zot, Perëndia im. Se thashë: Mos u gëzofshin kurrë për mua armiqtë e mi; dhe kur më rrëshqasin këmbët, ata mburren përpara meje. Jam gati për të rënë dhe dhimbja ime është përherë përpara meje. Se unë rrëfej paudhësinë time dhe më vjen rëndë për mëkatin tim. Por armiqtë e mi rrojnë edhe janë më të fortë se unë, dhe u shumuan ata që më urrejnë padrejtësisht. Edhe ata që ma shpërblejnë të mirën me të keqe shpifin kundër meje, sepse unë ndjek të mirën. Mos më braktis, o Zot, Perëndia im, mos u largo prej meje. Nxito të më ndihmosh, o Zot i shpëtimit tim.",
+        "el": "Κύριε, μὴ τῷ θυμῷ σου ἐλέγξῃς με, μηδὲ τῇ ὀργῇ σου παιδεύσῃς με. ὅτι τὰ βέλη σου ἐνεπάγησάν μοι, καὶ ἐπεστήριξας ἐπ᾿ ἐμὲ τὴν χεῖρά σου οὐκ ἔστιν ἴασις ἐν τῇ σαρκί μου ἀπὸ προσώπου τῆς ὀργῆς σου, οὐκ ἔστιν εἰρήνη ἐν τοῖς ὀστέοις μου ἀπὸ προσώπου τῶν ἁμαρτιῶν μου. ὅτι αἱ ἀνομίαι μου ὑπερῇραν τὴν κεφαλήν μου, ὡσεὶ φορτίον βαρὺ ἐβαρύνθησαν ἐπ᾿ ἐμέ. προσώζεσαν καὶ ἐσάπησαν οἱ μώλωπές μου ἀπὸ προσώπου τῆς ἀφροσύνης μου ἐταλαιπώρησα καὶ κατεκάμφθην ἕως τέλους, ὅλην τὴν ἡμέραν σκυθρωπάζων ἐπορευόμην. ὅτι αἱ ψόαι μου ἐπλήσθησαν ἐμπαιγμάτων, καὶ οὐκ ἔστιν ἴασις ἐν τῇ σαρκί μου ἐκακώθην καὶ ἐταπεινώθην ἕως σφόδρα, ὠρυόμην ἀπὸ στεναγμοῦ τῆς καρδίας μου. Κύριε, ἐναντίον σου πᾶσα ἡ ἐπιθυμία μου, καὶ ὁ στεναγμός μου ἀπὸ σοῦ οὐκ ἀπεκρύβη. ἡ καρδία μου ἐταράχθη, ἐγκατέλιπέ με ἡ ἰσχύς μου, καὶ τὸ φῶς τῶν ὀφθαλμῶν μου, καὶ αὐτὸ οὐκ ἔστι μετ᾿ ἐμοῦ. οἱ φίλοι μου καὶ οἱ πλησίον μου ἐξ ἐναντίας μου ἤγγισαν καὶ ἔστησαν, καὶ οἱ ἔγγιστά μου ἀπὸ μακρόθεν ἔστησαν καὶ ἐξεβιάζοντο οἱ ζητοῦντες τὴν ψυχήν μου, καὶ οἱ ζητοῦντες τὰ κακά μοι ἐλάλησαν ματαιότητας, καὶ δολιότητας ὅλην τὴν ἡμέραν ἐμελέτησαν. ἐγὼ δὲ ὡσεὶ κωφὸς οὐκ ἤκουον καὶ ὡσεὶ ἄλαλος οὐκ ἀνοίγων τὸ στόμα αὐτοῦ καὶ ἐγενόμην ὡσεὶ ἄνθρωπος οὐκ ἀκούων καὶ οὐκ ἔχων ἐν τῷ στόματι αὐτοῦ ἐλεγμούς. ὅτι ἐπὶ σοί, Κύριε, ἤλπισα· σὺ εἰκακούσῃ, Κύριε ὁ Θεός μου. ὅτι εἶπα· μήποτε ἐπιχαρῶσί μοι οἱ ἐχθροί μου· καὶ ἐν τῷ σαλευθῆναι πόδας μου ἐπ᾿ ἐμὲ ἐμεγαλοῤῥημόνησαν. ὅτι ἐγὼ εἰς μάστιγας ἕτοιμος, καὶ ἡ ἀλγηδών μου ἐνώπιόν μού ἐστι διαπαντός. ὅτι τὴν ἀνομίαν μου ἐγὼ ἀναγγελῶ καὶ μεριμνήσω ὑπὲρ τῆς ἁμαρτίας μου. οἱ δὲ ἐχθροί μου ζῶσι καὶ κεκραταίωνται ὑπὲρ ἐμέ, καὶ ἐπληθύνθησαν οἱ μισοῦντές με ἀδίκως οἱ ἀνταποδιδόντες μοι κακὰ ἀντὶ ἀγαθῶν ἐνδιέβαλλόν με, ἐπεὶ κατεδίωκον ἀγαθωσύνην. μὴ ἐγκαταλίπῃς με, Κύριε· ὁ Θεός μου, μὴ ἀποστῇς ἀπ᾿ ἐμοῦ πρόσχες εἰς τὴν βοήθειάν μου, Κύριε τῆς σωτηρίας μου."
+      },
+      {
+        "kind": "hymn",
+        "text": "Mos më braktis, o Zot, Perëndia im, mos u largo prej meje. Nxito të më ndihmosh, o Zot i shpëtimit tim.",
+        "el": "Μὴ ἐγκαταλίπῃς με, Κύριε· ὁ Θεός μου, μὴ ἀποστῇς ἀπ᾿ ἐμοῦ· πρόσχες εἰς τὴν βοήθειάν μου, Κύριε τῆς σωτηρίας μου."
+      },
+      {
+        "kind": "sub",
+        "text": "Psalmi 62"
+      },
+      {
+        "kind": "hymn",
+        "text": "O Perëndi, Perëndia im, tek Ti shpejtoj që në mëngjes. Shpirti im ka etje për Ty dhe veçan trupi im, si në dhé të shkretë, të pashkelur dhe pa ujë. Kështu t’u paraqita në shenjtërore, që të shoh fuqinë tënde dhe lavdinë tënde. Se përdëllimi yt është më i mirë se jeta dhe buzët e mia do të të lavdërojnë. Kështu do të të bekoj në jetën time dhe në emrin tënd do të ngre duart e mia. Porsi prej të majmi dhe prej dhjami le të nginjet shpirti im dhe me buzë ngazëllimi do të të lavdërojë goja ime. Sa herë të kujtoja në shtratin tim, të kisha ndër mend gjer në mëngjes. Se u bëre ndihmësi im dhe në hijen e krahëve të tu do të ngazëllohem. Shpirti im u ngjit pas Teje dhe mua më ndihmoi e djathta jote. Po ata që kërkuan më kot shpirtin tim, do të hyjnë në anët më të poshtme të dheut. Do të kositen nga fuqia e shpatës dhe do të bëhen pre dhelprash. Dhe mbreti do të ngazëllohet në Perëndinë, do të lavdërohet cilido që betohet në emrin e tij, se u zu goja e atyre që flasin padrejtësi.",
+        "el": "Ὁ Θεὸς ὁ Θεός μου, πρὸς σὲ ὀρθρίζω· ἐδίψησέ σε ἡ ψυχή μου, ποσαπλῶς σοι ἡ σάρξ μου ἐν γῇ ἐρήμῳ καὶ ἀβάτῳ καὶ ἀνύδρῳ. οὕτως ἐν τῷ ἁγίῳ ὤφθην σοι τοῦ ἰδεῖν τὴν δύναμίν σου καὶ τὴν δόξαν σου. ὅτι κρεῖσσον τὸ ἔλεός σου ὑπὲρ ζωάς· τὰ χείλη μου ἐπαινέσουσί σε. οὕτως εὐλογήσω σε ἐν τῇ ζωῇ μου καὶ ἐν τῷ ὀνόματί σου ἀρῶ τὰς χεῖράς μου. ὡς ἐκ στέατος καὶ πιότητος ἐμπλησθείη ἡ ψυχή μου, καὶ χείλη ἀγαλλιάσεως αἰνέσει τὸ στόμα μου. εἰ ἐμνημόνευόν σου ἐπὶ τῆς στρωμνῆς μου, ἐν τοῖς ὄρθροις ἐμελέτων εἰς σέ ὅτι ἐγενήθης βοηθός μου, καὶ ἐν τῇ σκέπῃ τῶν πτερύγων σου ἀγαλλιάσομαι. ἐκολλήθη ἡ ψυχή μου ὀπίσω σου, ἐμοῦ δὲ ἀντελάβετο ἡ δεξιά σου. αὐτοὶ δὲ εἰς μάτην ἐζήτησαν τὴν ψυχήν μου, εἰσελεύσονται εἰς τὰ κατώτατα τῆς γῆς παραδοθήσονται εἰς χεῖρας ρομφαίας, μερίδες ἀλωπέκων ἔσονται. ὁ δὲ βασιλεὺς εὐφρανθήσεται ἐπὶ τῷ Θεῷ, ἐπαινεθήσεται πᾶς ὁ ὀμνύων ἐν αὐτῷ, ὅτι ἐνεφράγη στόμα λαλούντων ἄδικα."
+      },
+      {
+        "kind": "hymn",
+        "text": "Të kisha ndër mend gjer në mëngjes, se u bëre ndihmësi im dhe në hijen e krahëve të tu do të ngazëllohem.",
+        "el": "Ἐν τοῖς ὄρθροις ἐμελέτων εἰς σέ, ὅτι ἐγενήθης βοηθός μου, καὶ ἐν τῇ σκέπῃ τῶν πτερύγων σου ἀγαλλιάσομαι."
+      },
+      {
+        "kind": "hymn",
+        "text": "Shpirti im u ngjit pas Teje dhe mua më ndihmoi e djathta jote.",
+        "el": "Ἐκολλήθη ἡ ψυχή μου ὀπίσω σου, ἐμοῦ δὲ ἀντελάβετο ἡ δεξιά σου."
+      },
+      {
+        "kind": "center",
+        "text": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë, tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+        "kind": "plain",
+        "text": "Aliluia, aliluia, aliluia, lavdi më Ty, o Perëndi. (3 herë)"
+      },
+      {
+        "kind": "plain",
+        "text": "Mëshiro, o Zot. (3 herë)"
+      },
+      {
+        "kind": "center",
+        "text": "Lavdi Atit, e Birit, edhe Shpirtit të Shenjtë, tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+        "kind": "sub",
+        "text": "Psalmi 87"
+      },
+      {
+        "kind": "hymn",
+        "text": "O Zot, Perëndi i shpëtimit tim, ditë e natë thirra përpara Teje. Le të arrijë falja ime përpara Teje, vëri veshin lutjes sime. Se shpirti im u mbush me të liga dhe jeta ime iu afrua hadhit. U numërova me ata që zbresin në gropë, u bëra si njeri pa ndihmë, ndër të vdekurit i lirë. Porsi të vrarët e shtrirë në varr, të cilët Ti nuk i kujtove më, po u flakën prej dorës sate. Më vure në gropën më të thellë, në errësirën dhe në hijen e vdekjes. Mbi mua rëndoi zemërimi yt dhe tërë valët e tua i solle mbi mua. Largove prej meje të njohurit e mi, të cilët më morën për njeri të ndyrë. U mbylla dhe s’mund të dal; sytë e mi u dobësuan nga vuajtjet; tek Ti, o Zot, thirra tërë ditën, tek Ti ndeva duart e mia. Mos do të bësh çudira në të vdekurit, apo të vdekurit do të ngrihen dhe do të të lavdërojnë? Mos ka për të treguar kush mëshirën tënde në varr dhe të vërtetën tënde në humbje? Mos do të njihen çuditë e tua në errësirë dhe drejtësia jote në dhé të harruar? Por unë tek Ti thirra, o Zot, dhe lutja ime tek Ti do të arrijë që në mëngjes. Përse e hedh tutje shpirtin tim, o Zot, dhe e kthen fytyrën tënde prej meje? Fatkeq jam unë dhe i munduar që në të ritë tim, dhe kur u lartësova, u ula dhe u hutova. Mbi mua kaluan zemërimet e tua dhe kërcënimet e tua më tronditën krejt. Tërë ditën më rrethuan si uji dhe më mbyllën nga të gjitha anët. Largove prej meje çdo mik dhe të afërm, dhe të njohurit e mi për shkak të fatkeqësisë.",
+        "el": "Κύριε ὁ Θεὸς τῆς σωτηρίας μου, ἡμέρας ἐκέκραξα καὶ ἐν νυκτὶ ἐναντίον σου εἰσελθέτω ἐνώπιόν σου ἡ προσευχή μου, κλῖνον τὸ οὖς σου εἰς τὴν δέησίν μου. ὅτι ἐπλήσθη κακῶν ἡ ψυχή μου, καὶ ἡ ζωή μου τῷ ᾅδῃ ἤγγισε προσελογίσθην μετὰ τῶν καταβαινόντων εἰς λάκκον, ἐγενήθην ὡσεὶ ἄνθρωπος ἀβοήθητος ἐν νεκροῖς ἐλεύθερος, ὡσεὶ τραυματίαι καθεύδοντες ἐν τάφῳ, ὧν οὐκ ἐμνήσθης ἔτι καὶ αὐτοὶ ἐκ τῆς χειρός σου ἀπώσθησαν. ἔθεντό με ἐν λάκκῳ κατωτάτῳ, ἐν σκοτεινοῖς καὶ ἐν σκιᾷ θανάτου. ἐπ᾿ ἐμὲ ἐπεστηρίχθη ὁ θυμός σου, καὶ πάντας τοὺς μετεωρισμούς σου ἐπήγαγες ἐπ᾿ ἐμέ. (διάψαλμα). ἐμάκρυνας τοὺς γνωστούς μου ἀπ᾿ ἐμοῦ, ἔθεντό με βδέλυγμα ἑαυτοῖς, παρεδόθην καὶ οὐκ ἐξεπορευόμην. οἱ ὀφθαλμοί μου ἠσθένησαν ἀπὸ πτωχείας· ἐκέκραξα πρὸς σέ, Κύριε, ὅλην τὴν ἡμέραν, διεπέτασα πρὸς σὲ τὰς χεῖράς μου μὴ τοῖς νεκροῖς ποιήσεις θαυμάσια; ἢ ἰατροὶ ἀναστήσουσι, καὶ ἐξομολογήσονταί σοι; μὴ διηγήσεταί τις ἐν τῷ τάφῳ τὸ ἔλεός σου καὶ τὴν ἀλήθειάν σου ἐν τῇ ἀπωλείᾳ; μὴ γνωσθήσεται ἐν τῷ σκότει τὰ θαυμάσιά σου καὶ ἡ δικαιοσύνη σου ἐν γῇ ἐπιλελησμένῃ; κἀγὼ πρὸς σέ, Κύριε, ἐκέκραξα, καὶ τὸ πρωΐ ἡ προσευχή μου προφθάσει σε. ἱνατί, Κύριε, ἀπωθῇ τὴν ψυχήν μου, ἀποστρέφεις τὸ πρόσωπόν σου ἀπ᾿ ἐμοῦ; πτωχός εἰμι ἐγὼ καὶ ἐν κόποις ἐκ νεότητός μου, ὑψωθεὶς δὲ ἐταπεινώθην καὶ ἐξηπορήθην. ἐπ᾿ ἐμὲ διῆλθον αἱ ὀργαί σου, οἱ φοβερισμοί σου ἐξετάραξάν με, ἐκύκλωσάν με ὡσεὶ ὕδωρ ὅλην τὴν ἡμέραν, περιέσχον με ἅμα. ἐμάκρυνας ἀπ᾿ ἐμοῦ φίλον καὶ πλησίον καὶ τοὺς γνωστούς μου ἀπὸ ταλαιπωρίας."
+      },
+      {
+        "kind": "hymn",
+        "text": "O Zot, Perëndi i shpëtimit tim, ditë e natë thirra përpara Teje. Le të arrijë falja ime përpara Teje, vëri veshin lutjes sime."
+      },
+      {
+        "kind": "sub",
+        "text": "Psalmi 102"
+      },
+      {
+        "kind": "hymn",
+        "text": "Beko Zotin, o shpirti im, edhe ti, o zemra ime, emrin e tij të shenjtë. Beko Zotin, o shpirti im, dhe mos harro tërë mirësitë e tij. Atë që fal gjithë paudhësitë e tua, Atë që shëron gjithë sëmundjet e tua. Atë që shpëton jetën tënde prej prishjes, Atë që të kurorëzon me mëshirë dhe dhembshuri. Atë që ta mbush dëshirën me të mira; Atë që përtërit të ritë e tu si të shqiponjës. Zoti tregon mëshirë dhe u jep të drejtë atyre që u bëhet padrejtësi. Ia bëri të njohura udhët e tij Moisiut, dëshirat e tij bijve të Izraelit. Zoti është i dhembshur dhe përdëllyes, zemërgjerë dhe mëshirëplotë; nuk zemërohet përgjithmonë, as mban mëri përjetë. Nuk veproi sipas paudhësive tona, as na shpërbleu sipas mëkateve tona. Sa e madhe është lartësia e qiellit nga dheu, aq e madhe është mëshira që tregon Zoti për ata që ia kanë frikën. Sa larg është lindja nga perëndimi, aq i largoi prej nesh paudhësitë tona. Sikurse atit i dhimbsen të bijtë, ashtu edhe Zotit i dhimbsen ata që ia kanë frikën. Se Ai e di se jemi krijuar dhe sjell ndër mend se jemi baltë. Ditët e njeriut janë si bari, lulëzon porsi lulja e fushës. Se fryn era mbi të dhe s’është më, edhe nuk dihet më se ku e ka pasur vendin. Po mëshira e Zotit, jetë pas jete, është mbi ata që ia kanë frikën, dhe drejtësia e tij mbi bijtë e bijve, që ruajnë dhiatën e tij dhe që mbajnë ndër mend porositë e tij për t’i zbatuar. Zoti e vendosi fronin e tij në qiell, dhe mbretëria e tij zotëron mbi të gjithë. Bekoni Zotin, gjithë ju engjëjt e tij, të fortë nga fuqia, që zbatoni porositë e tij, duke dëgjuar zërin e fjalëve të tij. Bekoni Zotin, gjithë ju fuqitë e tij, ju shërbyesit e tij, që zbatoni dëshirën e tij. Bekoni Zotin, gjithë ju veprat e tij, në çdo vend të sundimit të tij, beko Zotin, o shpirti im.",
+        "el": "Εὐλόγει, ἡ ψυχή μου, τὸν Κύριον καί, πάντα τὰ ἐντός μου, τὸ ὄνομα τὸ ἅγιον αὐτοῦ εὐλόγει, ἡ ψυχή μου, τὸν Κύριον καὶ μὴ ἐπιλανθάνου πάσας τὰς ἀνταποδόσεις αὐτοῦ τὸν εὐιλατεύοντα πάσας τὰς ἀνομίας σου, τὸν ἰώμενον πάσας τὰς νόσους σου τὸν λυτρούμενον ἐκ φθορᾶς τὴν ζωήν σου, τὸν στεφανοῦντά σε ἐν ἐλέει καὶ οἰκτιρμοῖς τὸν ἐμπιπλῶντα ἐν ἀγαθοῖς τὴν ἐπιθυμίαν σου, ἀνακαινισθήσεται ὡς ἀετοῦ ἡ νεότης σου. ποιῶν ἐλεημοσύνας ὁ Κύριος καὶ κρῖμα πᾶσι τοῖς ἀδικουμένοις. ἐγνώρισε τὰς ὁδοὺς αὐτοῦ τῷ Μωυσῇ, τοῖς υἱοῖς ᾿Ισραὴλ τὰ θελήματα αὐτοῦ. οἰκτίρμων καὶ ἐλεήμων ὁ Κύριος, μακρόθυμος καὶ πολυέλεος οὐκ εἰς τέλος ὀργισθήσεται, οὐδὲ εἰς τὸν αἰῶνα μηνιεῖ οὐ κατὰ τὰς ἀνομίας ἡμῶν ἐποίησεν ἡμῖν, οὐδὲ κατὰ τὰς ἁμαρτίας ἡμῶν ἀνταπέδωκεν ἡμῖν, ὅτι κατὰ τὸ ὕψος τοῦ οὐρανοῦ ἀπὸ τῆς γῆς ἐκραταίωσε Κύριος τὸ ἔλεος αὐτοῦ ἐπὶ τοὺς φοβουμένους αὐτόν καθόσον ἀπέχουσιν ἀνατολαὶ ἀπὸ δυσμῶν, ἐμάκρυνεν ἀφ᾿ ἡμῶν τὰς ἀνομίας ἡμῶν. καθὼς οἰκτείρει πατὴρ υἱούς, ᾠκτείρησε Κύριος τοὺς φοβουμένους αὐτόν, ὅτι αὐτὸς ἔγνω τὸ πλάσμα ἡμῶν, ἐμνήσθη ὅτι χοῦς ἐσμεν. ἄνθρωπος, ὡσεὶ χόρτος αἱ ἡμέραι αὐτοῦ· ὡσεὶ ἄνθος τοῦ ἀγροῦ, οὕτως ἐξανθήσει ὅτι πνεῦμα διῆλθεν ἐν αὐτῷ, καὶ οὐχ ὑπάρξει καὶ οὐκ ἐπιγνώσεται ἔτι τὸν τόπον αὐτοῦ. τὸ δὲ ἔλεος τοῦ Κυρίου ἀπὸ τοῦ αἰῶνος καὶ ἕως τοῦ αἰῶνος ἐπὶ τοὺς φοβουμένους αὐτόν, καὶ ἡ δικαιοσύνη αὐτοῦ ἐπὶ υἱοῖς υἱῶν τοῖς φυλάσσουσι τὴν διαθήκην αὐτοῦ καὶ μεμνημένοις τῶν ἐντολῶν αὐτοῦ τοῦ ποιῆσαι αὐτάς. Κύριος ἐν τῷ οὐρανῷ ἡτοίμασε τὸν θρόνον αὐτοῦ, καὶ ἡ βασιλεία αὐτοῦ πάντων δεσπόζει. εὐλογεῖτε τὸν Κύριον, πάντες οἱ ἄγγελοι αὐτοῦ, δυνατοὶ ἰσχύϊ ποιοῦντες τὸν λόγον αὐτοῦ τοῦ ἀκοῦσαι τῆς φωνῆς τῶν λόγων αὐτοῦ. εὐλογεῖτε τὸν Κύριον, πᾶσαι αἱ δυνάμεις αὐτοῦ, λειτουργοὶ αὐτοῦ ποιοῦντες τὸ θέλημα αὐτοῦ εὐλογεῖτε τὸν Κύριον, πάντα τὰ ἔργα αὐτοῦ, ἐν παντὶ τόπῳ τῆς δεσποτείας αὐτοῦ· εὐλόγει, ἡ ψυχή μου, τὸν Κύριον."
+      },
+      {
+        "kind": "hymn",
+        "text": "Në çdo vend të sundimit të tij, beko Zotin, o shpirti im."
+      },
+      {
+        "kind": "sub",
+        "text": "Psalmi 142"
+      },
+      {
+        "kind": "hymn",
+        "text": "O Zot, dëgjo faljen time, vëri veshin lutjes sime sipas së vërtetës sate, dëgjomë sipas drejtësisë sate. Dhe mos hyr në gjyq me shërbëtorin tënd, se asnjë i gjallë nuk do të dalë i drejtë përpara Teje. Se armiku ma ndoqi shpirtin dhe ma rrëzoi jetën përdhe. Më vuri në vende të errëta, si të vdekurit prej kohe, shpirti m’u trishtua dhe zemra m’u trondit. Kujtova ditët e lashta, mendova gjithë veprat e tua, sillja ndër mend punët e duarve të tua. I shtriva duart drejt Teje; shpirti im ka etje për Ty si toka e thatë. Dëgjomë shpejt, o Zot, m’u zu fryma, mos e kthe mënjanë fytyrën tënde prej meje, që të mos bëhem si ata që zbritën në varr. Bëj që të dëgjoj përdëllimin tënd në mëngjes, se tek Ti shpresova. Tregomë, o Zot, udhën ku duhet të eci, se tek Ti e kam varur shpirtin. Shpëtomë prej armiqve të mi, o Zot, se tek Ti kërkova strehë. Mësomë të bëj dëshirën tënde, se Ti je Perëndia im. Fryma jote e mirë do të më udhëheqë në vend të drejtë. Për emrin tënd, o Zot, gjallëromë. Sipas drejtësisë sate nxirr shpirtin tim nga trishtimi, dhe sipas mëshirës sate shfarosi armiqtë e mi dhe shkatërroji të gjithë ata që hidhërojnë shpirtin tim, se unë jam shërbëtori yt.",
+        "el": "Κύριε, εἰσάκουσον τῆς προσευχῆς μου, ἐνώτισαι τὴν δέησίν μου ἐν τῇ ἀληθείᾳ σου, εἰσάκουσόν μου ἐν τῇ δικαιοσύνῃ σου καὶ μὴ εἰσέλθῃς εἰς κρίσιν μετὰ τοῦ δούλου σου, ὅτι οὐ δικαιωθήσεται ἐνώπιόν σου πᾶς ζῶν. ὅτι κατεδίωξεν ὁ ἐχθρὸς τὴν ψυχήν μου, ἐταπείνωσεν εἰς γῆν τὴν ζωήν μου, ἐκάθισέ με ἐν σκοτεινοῖς ὡς νεκροὺς αἰῶνος καὶ ἠκηδίασεν ἐπ᾿ ἐμὲ τὸ πνεῦμά μου, ἐν ἐμοὶ ἐταράχθη ἡ καρδία μου. ἐμνήσθην ἡμερῶν ἀρχαίων, ἐμελέτησα ἐν πᾶσι τοῖς ἔργοις σου, ἐν ποιήμασι τῶν χειρῶν σου ἐμελέτων. διεπέτασα πρὸς σὲ τὰς χεῖράς μου, ἡ ψυχή μου ὡς γῆ ἄνυδρός σοι. (διάψαλμα). ταχὺ εἰσάκουσόν μου, Κύριε, ἐξέλιπε τὸ πνεῦμά μου· μὴ ἀποστρέψῃς τὸ πρόσωπόν σου ἀπ᾿ ἐμοῦ, καὶ ὁμοιωθήσομαι τοῖς καταβαίνουσιν εἰς λάκκον. ἀκουστὸν ποίησόν μοι τὸ πρωΐ τὸ ἔλεός σου, ὅτι ἐπὶ σοὶ ἤλπισα· γνώρισόν μοι, Κύριε, ὁδόν, ἐν ᾗ πορεύσομαι, ὅτι πρὸς σὲ ἦρα τὴν ψυχήν μου ἐξελοῦ με ἐκ τῶν ἐχθρῶν μου, Κύριε, ὅτι πρὸς σὲ κατέφυγον. δίδαξόν με τοῦ ποιεῖν τὸ θέλημά σου, ὅτι σὺ εἶ ὁ Θεός μου· τὸ πνεῦμά σου τὸ ἀγαθὸν ὁδηγήσει με ἐν γῇ εὐθείᾳ. ἕνεκεν τοῦ ὀνόματός σου, Κύριε, ζήσεις με, ἐν τῇ δικαιοσύνῃ σου ἐξάξεις ἐκ θλίψεως τὴν ψυχήν μου καὶ ἐν τῷ ἐλέει σου ἐξολοθρεύσεις τοὺς ἐχθρούς μου καὶ ἀπολεῖς πάντας τοὺς θλίβοντας τὴν ψυχήν μου, ὅτι ἐγὼ δοῦλός σού εἰμι."
+      },
+      {
+        "kind": "hymn",
+        "text": "Dëgjomë, o Zot, sipas drejtësisë sate dhe mos hyr në gjyq me shërbëtorin tënd. (2 herë).",
+        "el": "Εἰσάκουσόν μου, Κύριε, ἐν τῇ δικαιοσύνῃ σου, καὶ μὴ εἰσέλθῃς εἰς κρίσιν μετὰ τοῦ δούλου σου. (2)"
+      },
+      {
+        "kind": "hymn",
+        "text": "Fryma jote e mirë do të më udhëheqë në vend të drejtë.",
+        "el": "Τὸ πνεῦμά σου τὸ ἀγαθὸν ὁδηγήσει με ἐν γῇ εὐθείᾳ."
+      },
+      {
+        "kind": "center",
+        "text": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë, tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+        "kind": "plain",
+        "text": "Aliluia, aliluia, aliluia, lavdi më Ty, o Perëndi. (3 herë)"
+      },
+      {
+        "kind": "plain",
+        "text": "O Zot, shpresa jonë, lavdi më Ty.",
+        "el": "Ἡ ἐλπὶς ἡμῶν, Κύριε, δόξα σοι."
+      },
+      {
+        "kind": "heading",
+        "text": "Paqësoret"
+      },
+      {
+        "kind": "plain",
+        "text": "Me paqe le t’i lutemi Zotit.",
+        "role": "Dhjaku"
+      },
+      {
+        "kind": "plain",
+        "text": "Mëshiro, o Zot.",
+        "role": "Psalti"
+      },
+      {
+        "kind": "plain",
+        "text": "Për paqen që lartazi dhe për shpëtimin e shpirtrave tanë, le t’i lutemi Zotit.",
+        "role": "Dhjaku",
+        "gap": true,
+        "el": "Ὑπὲρ τῆς ἄνωθεν εἰρήνης καὶ τῆς σωτηρίας τῶν ψυχῶν ἡμῶν τοῦ Κυρίου δεηθῶμεν."
+      },
+      {
+        "kind": "plain",
+        "text": "Mëshiro, o Zot.",
+        "role": "Psalti"
+      },
+      {
+        "kind": "plain",
+        "text": "Për paqen e tërë botës, qëndrimin e mirë të Kishave të shenjta të Perëndisë dhe për bashkimin e të gjithëve, le t’i lutemi Zotit.",
+        "role": "Dhjaku",
+        "gap": true,
+        "el": "Ὑπὲρ τῆς εἰρήνης τοῦ σύμπαντος κόσμου, εὐσταθείας τῶν ἁγίων τοῦ Θεοῦ Ἐκκλησιῶν καὶ τῆς τῶν πάντων ἑνώσεως τοῦ Κυρίου δεηθῶμεν."
+      },
+      {
+        "kind": "plain",
+        "text": "Mëshiro, o Zot.",
+        "role": "Psalti"
+      },
+      {
+        "kind": "plain",
+        "text": "Për këtë shtëpi të shenjtë dhe për ata që hyjnë brenda në të me besë, shpresëtari dhe frikë Perëndie, le t’i lutemi Zotit.",
+        "role": "Dhjaku",
+        "gap": true
+      },
+      {
+        "kind": "plain",
+        "text": "Mëshiro, o Zot.",
+        "role": "Psalti"
+      },
+      {
+        "kind": "plain",
+        "text": "Për Kryepiskopin tonë (aksh), të nderuarën presviterí dhe dhjakonatën më Krishtin, për tërë klerin dhe popullin, le t’i lutemi Zotit.",
+        "role": "Dhjaku",
+        "gap": true,
+        "el": "Ὑπὲρ τοῦ Ἀρχιεπισκόπου ἡμῶν (δεῖνος), τοῦ τιμίου πρεσβυτερίου, τῆς ἐν Χριστῷ διακονίας, παντὸς τοῦ κλήρου καὶ τοῦ λαοῦ τοῦ Κυρίου δεηθῶμεν."
+      },
+      {
+        "kind": "plain",
+        "text": "Mëshiro, o Zot.",
+        "role": "Psalti"
+      },
+      {
+        "kind": "plain",
+        "text": "Për Republikën e Shqipërisë, qeverinë, ushtrinë dhe gjithë popullin, le t’i lutemi Zotit.",
+        "role": "Dhjaku",
+        "gap": true
+      },
+      {
+        "kind": "plain",
+        "text": "Mëshiro, o Zot.",
+        "role": "Psalti"
+      },
+      {
+        "kind": "plain",
+        "text": "Për këtë qytet (ose fshat, ose manastir të shenjtë), çdo qytet dhe vend dhe për ata që banojnë në to me besë, le t’i lutemi Zotit.",
+        "role": "Dhjaku",
+        "gap": true,
+        "el": "Ὑπὲρ τῆς πόλεως ταύτης, πάσης πόλεως καὶ χώρας καὶ τῶν πίστει οἰκούντων ἐν αὐταῖς, τοῦ Κυρίου δεηθῶμεν."
+      },
+      {
+        "kind": "plain",
+        "text": "Mëshiro, o Zot.",
+        "role": "Psalti"
+      },
+      {
+        "kind": "plain",
+        "text": "Për erëra të mira, begati të pemëve të dheut dhe për kohë me paqe, le t’i lutemi Zotit.",
+        "role": "Dhjaku",
+        "gap": true
+      },
+      {
+        "kind": "plain",
+        "text": "Mëshiro, o Zot.",
+        "role": "Psalti"
+      },
+      {
+        "kind": "plain",
+        "text": "Për ata që lundrojnë, që udhëtojnë, për të sëmurët, vuajtësit, robërit dhe për shpëtimin e tyre, le t’i lutemi Zotit.",
+        "role": "Dhjaku",
+        "gap": true
+      },
+      {
+        "kind": "plain",
+        "text": "Mëshiro, o Zot.",
+        "role": "Psalti"
+      },
+      {
+        "kind": "plain",
+        "text": "Që të shpëtojmë prej çdo hidhërimi, zemërimi, rreziku dhe nevoje, le t’i lutemi Zotit.",
+        "role": "Dhjaku",
+        "gap": true,
+        "el": "Ὑπὲρ τοῦ ῥυσθῆναι ἡμᾶς ἀπὸ πάσης θλίψεως, ὀργῆς, κινδύνου καὶ ἀνάγκης, τοῦ Κυρίου δεηθῶμεν."
+      },
+      {
+        "kind": "plain",
+        "text": "Mëshiro, o Zot.",
+        "role": "Psalti"
+      },
+      {
+        "kind": "plain",
+        "text": "Përkrahna, shpëtona, mëshirona dhe ruajna, o Perëndi, me hirin tënd.",
+        "role": "Dhjaku",
+        "gap": true,
+        "el": "Ἀντιλαβοῦ, σῶσον, ἐλέησον καὶ διαφύλαξον ἡμᾶς, ὁ Θεός, τῇ σῇ χάριτι."
+      },
+      {
+        "kind": "plain",
+        "text": "Mëshiro, o Zot.",
+        "role": "Psalti"
+      },
+      {
+        "kind": "plain",
+        "text": "Të Tërëshenjtën, të pacenuarën, të përmbibekuarën, të lavdëruarën Zonjën tonë Hyjlindëse dhe Gjithmonëvirgjërën Mari, bashkë me gjithë shenjtorët, duke e kujtuar, veten tonë dhe njëri-tjetrin, dhe gjithë jetën tonë, Krishtit, Perëndisë, le t’ia parashtrojmë.",
+        "role": "Dhjaku",
+        "gap": true,
+        "el": "Τῆς παναγίας, ἀχράντου, ὑπερευλογημένης, ἐνδόξου, δεσποίνης ἡμῶν Θεοτόκου καὶ ἀειπαρθένου Μαρίας μετὰ πάντων τῶν ἁγίων μνημονεύσαντες, ἑαυτοὺς καὶ ἀλλήλους καὶ πᾶσαν τὴν ζωὴν ἡμῶν Χριστῷ τῷ Θεῷ παραθώμεθα."
+      },
+      {
+        "kind": "plain",
+        "text": "Ty, o Zot.",
+        "role": "Psalti"
+      },
+      {
+        "kind": "plain",
+        "text": "Se Ty të përket tërë lavdia, nderimi dhe adhurimi, Atit, e Birit edhe Shpirtit të Shenjtë, tani e përherë e në jetë të jetëve.",
+        "role": "Prifti",
+        "gap": true
+      },
+      {
+        "kind": "plain",
+        "text": "Amin.",
+        "role": "Psalti"
+      },
+      {
+        "kind": "heading",
+        "text": "Perëndi është Zoti"
+      },
+      {
+        "kind": "tone",
+        "text": "Ting. Tërth. II"
+      },
+      {
+        "kind": "plain",
+        "text": "Perëndi është Zoti dhe u shfaq ndër ne, i bekuar është ai që vjen në emrin e Zotit."
+      },
+      {
+        "kind": "verse",
+        "text": "Lavdëroni Zotin, se është i mirë, se përdëllimi i tij është përjetë.",
+        "role": "Vargu"
+      },
+      {
+        "kind": "plain",
+        "text": "Perëndi është Zoti dhe u shfaq ndër ne, i bekuar është ai që vjen në emrin e Zotit."
+      },
+      {
+        "kind": "verse",
+        "text": "Të gjithë kombet më rrethuan dhe me emrin e tij i mposhta.",
+        "role": "Vargu"
+      },
+      {
+        "kind": "plain",
+        "text": "Perëndi është Zoti dhe u shfaq ndër ne, i bekuar është ai që vjen në emrin e Zotit."
+      },
+      {
+        "kind": "verse",
+        "text": "Prej Zotit u bë kjo dhe është e çuditshme në sytë tanë.",
+        "role": "Vargu"
+      },
+      {
+        "kind": "plain",
+        "text": "Perëndi është Zoti dhe u shfaq ndër ne, i bekuar është ai që vjen në emrin e Zotit."
+      },
+      {
+        "kind": "heading",
+        "text": "Përlëshoret"
+      },
+      {
+        "kind": "tone",
+        "text": "Ngjallësore"
+      },
+      {
+        "kind": "tone",
+        "text": "Ting. Tërth. II"
+      },
+      {
+        "kind": "hymn",
+        "text": "Fuqitë Engjëllore erdhën mbi varrin tënd, dhe ata që ruanin u bënë si të vdekur; dhe qëndronte Maria në varr, duke kërkuar trupin tënd të pacenuar. E plaçkite Hadhin, pa u ngarë prej tij; takove Virgjëreshën, duke dhuruar jetë. O Zot, që u ngjalle së vdekurish, lavdi më ty."
+      },
+      {
+        "kind": "center",
+        "text": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë."
+      },
+      {
+        "kind": "hymn",
+        "text": "Fuqitë Engjëllore erdhën mbi varrin tënd, dhe ata që ruanin u bënë si të vdekur; dhe qëndronte Maria në varr, duke kërkuar trupin tënd të pacenuar. E plaçkite Hadhin, pa u ngarë prej tij; takove Virgjëreshën, duke dhuruar jetë. O Zot, që u ngjalle së vdekurish, lavdi më ty."
+      },
+      {
+        "kind": "center",
+        "text": "Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+        "kind": "tone",
+        "text": "E parakremtes"
+      },
+      {
+        "kind": "tone",
+        "text": "Ting. IV"
+      },
+      {
+        "kind": "tone",
+        "text": "Kateplagji Josif."
+      },
+      {
+        "kind": "hymn",
+        "text": "Përgatitu Zabullon dhe zbukurohu Nefthalim, dhe ti lum’ i madh Jordan qëndro dhe prite me gëzim Zotin Jisu që po vjen për t'u pagëzuar. Ti Evë dhe Adam sot ngazëllohuni, mos u fshihni më tani si në Parajsën me tmerr. Se kur ju pa të zhveshur, zbriti vetë që t'jua kthejë stolinë. Na erdhi Krishti dhe tërë botën do që ta përtëritë."
+      },
+      {
+        "kind": "heading",
+        "text": "Litani e vogël"
+      },
+      {
+        "kind": "plain",
+        "text": "Përsëri dhe përsëri me paqe, le t’i lutemi Zotit.",
+        "role": "Prifti",
+        "el": "Ἔτι καὶ ἔτι ἐν εἰρήνῃ τοῦ Κυρίου δεηθῶμεν."
+      },
+      {
+        "kind": "plain",
+        "text": "Mëshiro, o Zot.",
+        "role": "Psalti"
+      },
+      {
+        "kind": "plain",
+        "text": "Përkrahna, shpëtona, mëshirona dhe ruajna, o Perëndi, me hirin tënd.",
+        "role": "Prifti",
+        "gap": true,
+        "el": "Ἀντιλαβοῦ, σῶσον, ἐλέησον καὶ διαφύλαξον ἡμᾶς, ὁ Θεός, τῇ σῇ χάριτι."
+      },
+      {
+        "kind": "plain",
+        "text": "Mëshiro, o Zot.",
+        "role": "Psalti"
+      },
+      {
+        "kind": "plain",
+        "text": "Të Tërëshenjtën, të pacenuarën, të përmbibekuarën, të lavdëruarën Zonjën tonë Hyjlindëse dhe Gjithmonëvirgjërën Mari, bashkë me gjithë shenjtorët, duke e kujtuar, veten tonë dhe njëri-tjetrin, dhe gjithë jetën tonë, Krishtit, Perëndisë, le t’ia parashtrojmë.",
+        "role": "Prifti",
+        "gap": true,
+        "el": "Τῆς παναγίας, ἀχράντου, ὑπερευλογημένης, ἐνδόξου, δεσποίνης ἡμῶν Θεοτόκου καὶ ἀειπαρθένου Μαρίας μετὰ πάντων τῶν ἁγίων μνημονεύσαντες, ἑαυτοὺς καὶ ἀλλήλους καὶ πᾶσαν τὴν ζωὴν ἡμῶν Χριστῷ τῷ Θεῷ παραθώμεθα."
+      },
+      {
+        "kind": "plain",
+        "text": "Ty, o Zot.",
+        "role": "Psalti"
+      },
+      {
+        "kind": "plain",
+        "text": "Se yti është pushteti dhe jotja është mbretëria dhe fuqia dhe lavdia, e Atit, e Birit dhe e Shpirtit të Shenjtë, tani e përherë e në jetë të jetëve.",
+        "role": "Prifti",
+        "gap": true,
+        "el": "Ὅτι σὸν τὸ κράτος καὶ σοῦ ἐστιν ἡ βασιλεία καὶ ἡ δύναμις καὶ ἡ δόξα, τοῦ Πατρὸς καὶ τοῦ Υἱοῦ καὶ τοῦ ἁγίου Πνεύματος, νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων."
+      },
+      {
+        "kind": "plain",
+        "text": "Amin.",
+        "role": "Psalti"
+      },
+      {
+        "kind": "heading",
+        "text": "Ndenjësorja e parë"
+      },
+      {
+        "kind": "tone",
+        "text": "Ting. Tërth. II"
+      },
+      {
+        "kind": "hymn",
+        "text": "Kur ishte varri i hapur dhe Hadhi vajtonte, Maria u thërriste apostujve që ishin fshehur: Dilni, o punëtorë të vreshtit, lëçitni lajmin e Ngjalljes. U ngjall Zoti, duke i dhuruar botës përdëllimin e madh."
+      },
+      {
+        "kind": "center",
+        "text": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë."
+      },
+      {
+        "kind": "hymn",
+        "text": "O Zot, Maria Magdalena qëndronte pranë varrit dhe qante duke thirrur dhe, duke të pandehur si kopshtar, thoshte: Ku e vure Jetën e amshuar? Ku e fshehe atë që rri mbi fron kerubik? Se ata që e ruanin, u bënë si të vdekur nga frika. Ose më jepni Zotin tim, ose thërrisni bashkë me mua: Ti që ishe ndër të vdekurit dhe i ngjalle të vdekurit, lavdi më ty."
+      },
+      {
+        "kind": "center",
+        "text": "Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+        "kind": "hymn",
+        "text": "Ti që quajte Nënën tënde të bekuar, erdhe te Pësimi me vullnetin tënd, dhe shkëlqeve në Kryq, duke dashur të kërkosh Adamin, duke u thënë engjëjve: Përgëzomëni, se u gjet dhrahmia e humbur. Ti, që i rregullove të gjitha urtësisht, lavdi më ty."
+      },
+      {
+        "kind": "heading",
+        "text": "Ndenjësorja e dytë"
+      },
+      {
+        "kind": "tone",
+        "text": "Ting. Tërth. II"
+      },
+      {
+        "kind": "hymn",
+        "text": "Jeta dergjej në varr dhe një vulë ishte mbi gur. Ushtarët e ruanin Krishtin si një Mbret që flinte dhe, si goditi pa u dukur armiqt’ e tij, u ngjall Zoti."
+      },
+      {
+        "kind": "center",
+        "text": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë."
+      },
+      {
+        "kind": "hymn",
+        "text": "Jonai parathotë varrin tënd dhe Simeoni shpjegon Ngjalljen e hyjshme, o Zot i pavdekshëm. Dhe zbrite si i vdekur në varr, ti që theve dyert e Hadhit; dhe u ngjalle pa prishje, si Kryezot, për shpëtimin e botës, o Krisht, Perëndia yn’, që ndriçove ata që ishin në errësirë."
+      },
+      {
+        "kind": "center",
+        "text": "Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+        "kind": "hymn",
+        "text": "O Hyjlindëse Virgjëreshë, lutju Birit tënd, që u mbërthye në Kryq vullnetarisht dhe që u ngjall së vdekurish, Krishtit, Perëndisë tonë, që t’i shpëtojë shpirtrat tanë."
+      },
+      {
+        "kind": "heading",
+        "text": "Bekimtoret ngjallësore"
+      },
+      {
+        "kind": "tone",
+        "text": "Ting. Tërth. I"
+      },
+      {
+        "kind": "verse",
+        "text": "I bekuar je, o Zot, mësomë porositë e tua.",
+        "role": "Vargu"
+      },
+      {
+        "kind": "hymn",
+        "text": "Të gjithë engjëjt u çuditën, kur të panë që u numërove ndër të vdekurit, që rrëzove shpëtimtar fuqinë e vdekjes, që ngrite Adamin bashkë me veten tënde dhe që i çlirove të gjithë prej skëterrës."
+      },
+      {
+        "kind": "verse",
+        "text": "I bekuar je, o Zot, mësomë porositë e tua.",
+        "role": "Vargu"
+      },
+      {
+        "kind": "hymn",
+        "text": "Përse i përzieni, o nxënëse mirrot me lotët e dhimbjes. Engjëlli që shkëlqente në varr, u thoshte mirosjellseve: Shikojeni vetë varrin dhe gëzohuni se Shpëtimtari u ngrit prej varrit."
+      },
+      {
+        "kind": "verse",
+        "text": "I bekuar je, o Zot, mësomë porositë e tua.",
+        "role": "Vargu"
+      },
+      {
+        "kind": "hymn",
+        "text": "Herët në mëngjes, mirosjellëset vrapuan tek varri yt duke vajtuar, po u qëndroi përpara engjëlli dhe u tha: Koha e vajtimit shkoi, mos qani, po ngjalljen Apostujve thojani."
+      },
+      {
+        "kind": "verse",
+        "text": "I bekuar je, o Zot, mësomë porositë e tua.",
+        "role": "Vargu"
+      },
+      {
+        "kind": "hymn",
+        "text": "Gratë mirosjellëse, duke ardhur me miro, tek varri yt, o Shpëtimtar, dëgjuan engjëllin që u thoshte: Pse e numëroni të gjallin ndër të vdekurit. Se ai u ngrit prej varrit si Perëndi."
+      },
+      {
+        "kind": "center",
+        "text": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë."
+      },
+      {
+        "kind": "hymn",
+        "text": "I falemi Atit, e Birit të tij edhe Shpirtit të Shenjtë, Trinisë së shenjtë të njëqenshme duke thirrur bashkë me Serafimet: I shenjtë, i shenjtë, i shenjtë, je o Zot."
+      },
+      {
+        "kind": "center",
+        "text": "Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+        "kind": "hymn",
+        "text": "Duke lindur Jetëdhënësin, shpëtove o Virgjëreshë Adamin prej mëkatit, edhe Evës i dhe gëzim në vend të helmit; atë që ra nga jeta e drejtoi tek ajo, Perëndi-Njeriu që mori trup prej teje."
+      },
+      {
+        "kind": "plain",
+        "text": "Aliluia, aliluia, aliluia, lavdi më Ty, o Perëndi (3 herë)."
+      },
+      {
+        "kind": "heading",
+        "text": "Litani e vogël"
+      },
+      {
+        "kind": "plain",
+        "text": "Përsëri dhe përsëri me paqe, le t’i lutemi Zotit.",
+        "role": "Dhjaku",
+        "el": "Ἔτι καὶ ἔτι ἐν εἰρήνῃ τοῦ Κυρίου δεηθῶμεν."
+      },
+      {
+        "kind": "plain",
+        "text": "Mëshiro, o Zot.",
+        "role": "Psalti",
+        "el": "Κύριε, ἐλέησον."
+      },
+      {
+        "kind": "plain",
+        "text": "Përkrahna, shpëtona, mëshirona dhe ruajna, o Perëndi, me hirin tënd.",
+        "role": "Dhjaku",
+        "gap": true,
+        "el": "Ἀντιλαβοῦ, σῶσον, ἐλέησον καὶ διαφύλαξον ἡμᾶς, ὁ Θεός, τῇ σῇ χάριτι."
+      },
+      {
+        "kind": "plain",
+        "text": "Mëshiro, o Zot.",
+        "role": "Psalti",
+        "el": "Κύριε, ἐλέησον."
+      },
+      {
+        "kind": "plain",
+        "text": "Të Tërëshenjtën, të pacenuarën, të përmbibekuarën, të lavdëruarën Zonjën tonë Hyjlindëse dhe Gjithmonëvirgjërën Mari, bashkë me gjithë shenjtorët, duke e kujtuar, veten tonë dhe njëri-tjetrin, dhe gjithë jetën tonë, Krishtit, Perëndisë, le t’ia parashtrojmë.",
+        "role": "Dhjaku",
+        "gap": true,
+        "el": "Τῆς παναγίας, ἀχράντου, ὑπερευλογημένης, ἐνδόξου, δεσποίνης ἡμῶν Θεοτόκου καὶ ἀειπαρθένου Μαρίας μετὰ πάντων τῶν ἁγίων μνημονεύσαντες, ἑαυτοὺς καὶ ἀλλήλους καὶ πᾶσαν τὴν ζωὴν ἡμῶν Χριστῷ τῷ Θεῷ παραθώμεθα."
+      },
+      {
+        "kind": "plain",
+        "text": "Ty, o Zot.",
+        "role": "Psalti",
+        "el": "Σοί, Κύριε."
+      },
+      {
+        "kind": "plain",
+        "text": "Se i bekuar është emri yt dhe e lavdëruar mbretëria jote, e Atit, e Birit dhe e Shpirtit të Shenjtë, tani e përherë e në jetë të jetëve.",
+        "role": "Prifti",
+        "gap": true,
+        "el": "Ὅτι ηὐλόγηταί σου τὸ ὄνομα καὶ δεδόξασταί σου ἡ βασιλεία, τοῦ Πατρὸς καὶ τοῦ Υἱοῦ καὶ τοῦ ἁγίου Πνεύματος, νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων."
+      },
+      {
+        "kind": "plain",
+        "text": "Amin.",
+        "role": "Psalti",
+        "el": "Ἀμήν."
+      },
+      {
+        "kind": "heading",
+        "text": "Dëgjimi"
+      },
+      {
+        "kind": "tone",
+        "text": "Ting. Tërth. II"
+      },
+      {
+        "kind": "plain",
+        "text": "Pasi shembe dyert e Hadhit, o Krisht, me vdekjen tënde vullnetare dhe jetëbërëse, si Perëndi, e hape për ne Parajsën e vjetër dhe, pasi u ngjalle prej së vdekurish, e shpëtove jetën tonë nga prishja."
+      },
+      {
+        "kind": "heading",
+        "text": "Shkallësat"
+      },
+      {
+        "kind": "tone",
+        "text": "Ting. Tërth. II"
+      },
+      {
+        "kind": "sub",
+        "text": "Antifoni i parë"
+      },
+      {
+        "kind": "verse",
+        "text": "Në qiell i ngre syt’ e mi, drejt teje, o Fjalë. Ki mëshirë për mua, që të jetoj për ty.",
+        "role": "Vargu"
+      },
+      {
+        "kind": "verse",
+        "text": "Mëshirona ne të poshtëruarit, duke na trajtuar si enë të dobishme, o Fjalë.",
+        "role": "Vargu"
+      },
+      {
+        "kind": "center",
+        "text": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë."
+      },
+      {
+        "kind": "center",
+        "text": "Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+        "kind": "hymn",
+        "text": "Shpirti i Shenjtë është shkaku i gjith’ shpëtimit. Po t’i fryjë ky ndonjërit pas vlerës, menjëherë e ngre përsipër gjërave të tokës, i jep krahë, e bën të rritet dhe e ngre lart atë."
+      },
+      {
+        "kind": "sub",
+        "text": "Antifoni i dytë"
+      },
+      {
+        "kind": "verse",
+        "text": "Po të mos ishte Zoti me ne, asnjë s’do të mund t’i bënte ballë armikut në luftë, se fituesit lartësohen prej tij.",
+        "role": "Vargu"
+      },
+      {
+        "kind": "verse",
+        "text": "Shpirti im mos u zëntë në dhëmbët e tyre si harabel, o Fjalë. I mjeri unë! Si kam për të shpëtuar prej armiqve, duke qenë mik i mëkatit?",
+        "role": "Vargu"
+      },
+      {
+        "kind": "center",
+        "text": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë."
+      },
+      {
+        "kind": "center",
+        "text": "Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+        "kind": "hymn",
+        "text": "Shpirti i Shenjtë është hyjnizim për të gjithë, mirëdashje, urtësi, paqe dhe bekim, se ai vepron njëlloj si Ati dhe Fjala."
+      },
+      {
+        "kind": "sub",
+        "text": "Antifoni i tretë"
+      },
+      {
+        "kind": "verse",
+        "text": "Ata që kanë besim te Zoti, janë të frikshëm për armiqtë dhe të admirueshëm për të gjithë, se shikojnë lart.",
+        "role": "Vargu"
+      },
+      {
+        "kind": "verse",
+        "text": "Të drejtët, duke të pasur ndihmës, nuk i zgjatin duart e tyre në paudhësi, o Shpëtimtar.",
+        "role": "Vargu"
+      },
+      {
+        "kind": "center",
+        "text": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë."
+      },
+      {
+        "kind": "center",
+        "text": "Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+        "kind": "hymn",
+        "text": "Shpirti i Shenjtë ka pushtet mbi të gjitha; atë pra e adhurojnë ushtritë përsipër me çdo frymë përposhtë."
+      },
+      {
+        "kind": "heading",
+        "text": "Paravargu"
+      },
+      {
+        "kind": "tone",
+        "text": "Ting. Tërth. II"
+      },
+      {
+        "kind": "plain",
+        "text": "O Zot, ngri dinastinë tënde, dhe eja të na shpëtosh. (2 herë)"
+      },
+      {
+        "kind": "verse",
+        "text": "Vështro, ti që ruan Izraelin.",
+        "role": "Vargu"
+      },
+      {
+        "kind": "plain",
+        "text": "O Zot, ngri dinastinë tënde, dhe eja të na shpëtosh."
+      },
+      {
+        "kind": "plain",
+        "text": "Le t’i lutemi Zotit.",
+        "role": "Dhjaku",
+        "gap": true
+      },
+      {
+        "kind": "plain",
+        "text": "Mëshiro, o Zot.",
+        "role": "Psalti"
+      },
+      {
+        "kind": "plain",
+        "text": "Se i shenjtë je, o Perëndia ynë, dhe prehesh ndër shenjtorët, dhe Ty ta drejtojmë lavdinë, Atit e Birit edhe Shpirtit të Shenjtë, tani e përherë e në jetë të jetëve.",
+        "role": "Prifti",
+        "gap": true,
+        "el": "Ὅτι Ἅγιος εἶ ὁ Θεὸς ἡμῶν, καὶ ἐν ἁγίοις ἐπαναπαύῃ, καὶ σοὶ τὴν δόξαν ἀναπέμπομεν, τῷ Πατρὶ καὶ τῷ Υἱῷ καὶ τῷ Ἁγίῳ Πνεύματι, νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων."
+      },
+      {
+        "kind": "plain",
+        "text": "Amin.",
+        "role": "Psalti"
+      },
+      {
+        "kind": "tone",
+        "text": "Ting. II",
+        "el": "Ἦχος βʹ."
+      },
+      {
+        "kind": "plain",
+        "text": "Çdo frymë le të lavdërojë Zotin (2 herë).",
+        "el": "Πᾶσα πνοὴ αἰνεσάτω τὸν Κύριον. (δίς)",
+        "role": "Psalti"
+      },
+      {
+        "kind": "plain",
+        "text": "Le të lavdërojë Zotin, çdo frymë.",
+        "el": "Αἰνεσάτω πνοή πᾶσα τὸν Κύριον.",
+        "role": "Psalti"
+      },
+      {
+        "kind": "heading",
+        "text": "Ungjilli mëngjesor ngjallësor IX"
+      },
+      {
+        "kind": "tone",
+        "text": "Joani 20:19–31"
+      },
+      {
+        "kind": "plain",
+        "text": "Dhe që të bëhemi të denjë për të dëgjuar Ungjillin e shenjtë, Zotit, Perëndisë tonë, le t’i lutemi.",
+        "role": "Dhjaku",
+        "el": "Καὶ ὑπὲρ τοῦ καταξιωθῆναι ἡμᾶς τῆς ἀκροάσεως τοῦ ἁγίου Εὐαγγελίου, Κύριον τὸν Θεὸν ἡμῶν ἱκετεύσωμεν."
+      },
+      {
+        "kind": "plain",
+        "text": "Mëshiro, o Zot. (3 herë)",
+        "role": "Psalti",
+        "el": "Κύριε, ἐλέησον. (3)"
+      },
+      {
+        "kind": "plain",
+        "text": "Urtësi. Drejt. Le të dëgjojmë Ungjillin e shenjtë.",
+        "role": "Dhjaku",
+        "gap": true,
+        "el": "Σοφία. Ὀρθοί. Ἀκούσωμεν τοῦ ἁγίου Εὐαγγελίου."
+      },
+      {
+        "kind": "plain",
+        "text": "Paqe në të gjithë.",
+        "role": "Prifti",
+        "el": "Εἰρήνη πᾶσι."
+      },
+      {
+        "kind": "plain",
+        "text": "Dhe në shpirtin tënd.",
+        "role": "Psalti",
+        "el": "Καὶ τῷ πνεύματί σου."
+      },
+      {
+        "kind": "plain",
+        "text": "Këndimi i Ungjillit të shenjtë sipas Joanit.",
+        "role": "Prifti",
+        "gap": true,
+        "el": "Ἐκ τοῦ κατὰ Ἰωάννην ἁγίου Εὐαγγελίου τὸ ἀνάγνωσμα."
+      },
+      {
+        "kind": "plain",
+        "text": "Le të vëmë re.",
+        "role": "Dhjaku",
+        "gap": true,
+        "el": "Πρόσχωμεν."
+      },
+      {
+        "kind": "plain",
+        "text": "Lavdi më Ty, o Zot, lavdi më Ty.",
+        "role": "Psalti",
+        "el": "Δόξα σοι, Κύριε, δόξα σοι."
+      },
+      {
+        "kind": "plain",
+        "text": "Në atë ditë, pra të parën e javës, si u ngrys, edhe dyert ishin mbyllur atje ku ishin mbledhur nxënësit nga frika e judenjve, erdhi Jisui dhe ndenji në mes, edhe u thotë atyre: Paqe mbi ju. Edhe si tha këtë, u tregoi atyre duart dhe brinjën e tij. U gëzuan, pra, nxënësit kur panë Zotin. Edhe Jisui, pra, u tha atyre përsëri: Paqe mbi ju. Siç më dërgoi Ati, edhe unë ju dërgoj ju. Edhe si tha këtë, fryu dhe u thotë atyre: Merrni Frymë të Shenjtë. Kujt t'ua falni mëkatet, u janë falur atyre, kujt t'ua mbani, u janë mbajtur. Por Thomai, një nga të dymbëdhjetët, që quhej Binjak, nuk ishte bashkë me ata kur erdhi Jisui. Nxënësit e tjerë i thoshin, pra: Pamë Zotin. Por ai u tha atyre: Në mos pafsha në duart e tij shenjën e gozhdëve, edhe të vë gishtin tim në shenjën e gozhdëve, edhe të vë dorën time në brinjën e tij, s'kam për të besuar. Edhe pas tetë ditësh, përsëri ishin brenda nxënësit e tij, edhe Thomai me ata. Vjen Jisui, ndonëse dyert ishin mbyllur, dhe ndenji në mes e tha: Paqe mbi ju. Pastaj i thotë Thomait: Sill gishtin tënd këtu, edhe shih duart e mia: edhe sill dorën tënde e vëre në brinjën time, edhe mos u bëj i pabesë, por besëtar. Edhe Thomai u përgjigj e i tha: Zoti im dhe Perëndia im. Jisui i thotë: Sepse më pe, besove. Lum ata që nuk panë dhe besuan. Edhe shumë çudira të tjera bëri Jisui përpara nxënësve të tij, të cilat nuk janë shkruar në këtë libër. Po këto u shkruan që të besoni se Jisui është Krishti, i Biri i Perëndisë, edhe, duke besuar, të keni jetë në emrin e tij.",
+        "role": "Prifti"
+      },
+      {
+        "kind": "plain",
+        "text": "Lavdi më Ty, o Zot, lavdi më Ty.",
+        "role": "Psalti",
+        "el": "Δόξα σοι, Κύριε, δόξα σοι."
+      },
+      {
+        "kind": "plain",
+        "text": "Ne që pamë Ngjalljen e Krishtit le t’i falemi të shenjtit, Zotit Jisu, të vetmit të pamëkatshëm. Kryqit tënd po i falemi, o Krisht, dhe Ngjalljen tënde të shenjtë himnojmë dhe lavdërojmë; se Ti je Perëndia ynë, veç teje nuk njohim tjetër, emrin tënd përmendim. Ejani gjithë besimtarët t’i falemi Ngjalljes së shenjtë të Krishtit; se ja tek erdhi me anën e Kryqit gëzim në tërë botën; duke bekuar kurdoherë Zotin, himnojmë Ngjalljen e tij, se duke duruar kryqin për ne, me vdekje, vdekjen zhduku.",
+        "role": "Lexuesi"
+      },
+      {
+        "kind": "heading",
+        "text": "Psalmi 50"
+      },
+      {
+        "kind": "hymn",
+        "text": "Përdëllemë, o Perëndi, sipas përdëllimit tënd të madh dhe sipas dhembshurive të tua të shumta shuaje paudhësinë time."
+      },
+      {
+        "kind": "hymn",
+        "text": "Lamë krejt prej paudhësisë sime dhe pastromë prej mëkatit tim."
+      },
+      {
+        "kind": "hymn",
+        "text": "Se unë e njoh paudhësinë time dhe mëkati im është përpara meje kurdoherë."
+      },
+      {
+        "kind": "hymn",
+        "text": "Te ti vetëm mëkatova dhe të keqen e bëra përpara teje, kështu që ti je i drejtë në fjalët e tua dhe i kthjellët në gjykimin tënd."
+      },
+      {
+        "kind": "hymn",
+        "text": "Se ja tek u zura në paudhësi, dhe në mëkate më lindi nëna ime."
+      },
+      {
+        "kind": "hymn",
+        "text": "Se ja tek deshe të vërtetën, të patreguarat dhe të fshehtat e urtësisë sate m’i tregove."
+      },
+      {
+        "kind": "hymn",
+        "text": "Spërkatmë me hisop dhe do të pastrohem, lamë dhe do të bëhem më i bardhë se dëbora."
+      },
+      {
+        "kind": "hymn",
+        "text": "Bëmë të dëgjoj gëzim e ngazëllim dhe do të më gëzohen eshtrat e dobësuara."
+      },
+      {
+        "kind": "hymn",
+        "text": "Ktheje fytyrën tënde nga mëkatet e mia dhe shuaji gjithë paudhësitë e mia."
+      },
+      {
+        "kind": "hymn",
+        "text": "Krijo zemër të pastër tek unë, o Perëndi, dhe përtëri frymë të drejtë në thellësitë e zemrës sime."
+      },
+      {
+        "kind": "hymn",
+        "text": "Mos më hidh larg prej fytyrës sate dhe mos e hiq prej meje Shpirtin tënd të Shenjtë."
+      },
+      {
+        "kind": "hymn",
+        "text": "Jepma prapë ngazëllimin e shpëtimit tënd dhe forcomë me frymë sunduese. Do t’u mësoj të paligjve udhët e tua dhe të pabesët do të kthehen te ti."
+      },
+      {
+        "kind": "hymn",
+        "text": "Shpëtomë prej gjakrash, o Perëndi, Perëndia i shpëtimit tim, gjuha ime do të lavdërojë me gëzim drejtësinë tënde."
+      },
+      {
+        "kind": "hymn",
+        "text": "O Zot, çel buzët e mia dhe goja ime do të lëçitë lavdinë tënde."
+      },
+      {
+        "kind": "hymn",
+        "text": "Se po të kishe dashur therore, do të kisha prurë, por ty s’të pëlqejnë therore me djegie të plotë."
+      },
+      {
+        "kind": "hymn",
+        "text": "Therore ndaj Perëndisë është shpirti i dërrmuar; zemrën e dërrmuar dhe të përulur Perëndia nuk do ta përbuzë."
+      },
+      {
+        "kind": "hymn",
+        "text": "Bëji të mirë, o Zot, Sionit sipas mirëdashjes sate dhe le të ndërtohen muret e Jerusalemit."
+      },
+      {
+        "kind": "hymn",
+        "text": "Atëherë do të të pëlqejnë therore drejtësie, dhurata dhe therore me djegie të plotë."
+      },
+      {
+        "kind": "hymn",
+        "text": "Atëherë do të sjellin viça mbi altarin tënd."
+      },
+      {
+        "kind": "center",
+        "text": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë."
+      },
+      {
+        "kind": "hymn",
+        "text": "Me ndërmjetimet e Apostujve, o mëshirëplotë, shuaji mëkatet e mi të shumtë."
+      },
+      {
+        "kind": "center",
+        "text": "Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+        "kind": "hymn",
+        "text": "Me ndërmjetimet e Hyjlindëses, o mëshirëplotë, shuaji mëkatet e mi të shumtë."
+      },
+      {
+        "kind": "verse",
+        "text": "Përdëllyes, përdëllemë, o Perëndi, sipas përdëllimit tënd të madh dhe sipas dhembshurive të tua të shumta shuaje paudhësinë time.",
+        "role": "Vargu"
+      },
+      {
+        "kind": "hymn",
+        "text": "Kur u ngrit Jisui prej varrit siç paratha, na dha jetën e amshuar dhe përdëllimin e madh."
+      },
+      {
+        "kind": "plain",
+        "text": "O Perëndi, shpëtoje popullin tënd dhe bekoje trashëgimin tënd. Vështroje botën tënde me mëshirë e dhembshuri. Lartësoje fuqinë e të krishterëve orthodhoksë dhe dërgo mbi ne mëshirat e tua të pasura, me ndërmjetimet e Zonjës sonë të pacenuar Hyjlindëses dhe gjithmonë Virgjërës Mari, me fuqinë e Kryqit të çmuar dhe jetëbërës, me mbrojtjet e Fuqive qiellore të çmuara dhe të patrup, me lutjet e të nderuarit, të lavdëruarit profetit, pararendësit dhe pagëzorit Joan; të Apostujve të shenjtë të lavdëruar dhe të dëgjuar; të etërve tanë të shenjtë, mësuesve të mëdhenj ekumenikë dhe hierarkëve, Vasilit të Madh, Grigor Teologut dhe Joan Gojartit; patriarkëve të Aleksandrisë, Athanasit, Kirillit dhe Joan Përdëllimtarit; të çudibërësve, shën Nikollës Kryepeshkopit të Mirës së Likisë dhe shën Spiridhonit peshkopit të Trimithundës; të martirëve të shenjtë, të lavdëruar dhe mundës të shkëlqyer; të etërve tanë oshënarë dhe hyjprurës, të martirëve të shenjtë, të lavdëruar e të mëdhenj Gjergj Tropeprurësit, Dhimitër Mirovlitit, Theodhor Tironit dhe Theodhor Stratillatit; të Hyjprindërve të shenjtë e të drejtë Joakim dhe Anës; dhe të gjithë shenjtorëve të tu. Ty të lutemi, o i vetëm i shumë mëshirshëm Zot, dëgjona ne mëkatarët që po të lutemi dhe mëshirona.",
+        "el": "Σῶσον ὁ Θεὸς τὸν λαόν σου καὶ εὐλόγησον τὴν κληρονομίαν σου· ἐπίσκεψαι τὸν κόσμον σου ἐν ἐλέει καὶ οἰκτιρμοῖς· ὕψωσον κέρας χριστιανῶν ὀρθοδόξων καὶ κατάπεμψον ἐφ’ ἡμᾶς τὰ ἐλέη σου τὰ πλούσια· πρεσβείαις τῆς παναχράντου δεσποίνης ἡμῶν Θεοτόκου καὶ ἀειπαρθένου Μαρίας, δυνάμει τοῦ τιμίου καὶ ζωοποιοῦ Σταυροῦ, προστασίαις τῶν τιμίων ἐπουρανίων δυνάμεων ἀσωμάτων, ἱκεσίαις τοῦ τιμίου ἐνδόξου προφήτου προδρόμου καὶ βαπτιστοῦ Ἰωάννου, τῶν ἁγίων ἐνδόξων καὶ πανευφήμων ἀποστόλων, τῶν ἐν ἁγίοις πατέρων ἡμῶν μεγάλων ἱεραρχῶν καὶ οἰκουμενικῶν διδασκάλων, Γρηγορίου τοῦ Θεολόγου καὶ Ἰωάννου τοῦ Χρυσοστόμου, Ἀθανασίου καὶ Κυρίλλου, Ἰωάννου τοῦ Ἐλεήμονος πατριαρχῶν Ἀλεξανδρείας· Νικολάου τοῦ ἐν Μύροις, Σπυρίδωνος ἐπισκόπου Τριμυθοῦντος, καὶ Νεκταρίου Πενταπόλεως τῶν θαυματουργῶν· τῶν ἁγίων ἐνδόξων μεγαλομαρτύρων Γεωργίου τοῦ τροπαιοφόρου, Δημητρίου τοῦ μυροβλήτου, Θεοδώρου τοῦ τήρωνος, Θεοδώρου τοῦ στρατηλάτου, Μηνᾶ τοῦ θαυματουργοῦ· τῶν ἱερομαρτύρων Χαραλάμπους καὶ Ἐλευθερίου, τῆς ἁγίας ἐνδόξου μεγαλομάρτυρος καὶ πανευφήμου Εὐφημίας· τῶν ἁγίων ἐνδόξων μαρτύρων Θέκλας, Βαρβάρας, Ἀναστασίας, Αἰκατερίνης, Κυριακῆς, Φωτεινῆς, Μαρίνης, Παρασκευῆς καὶ Εἰρήνης· τῶν ὁσίων καὶ θεοφόρων πατέρων ἡμῶν· (τοῦ ἁγίου τοῦ ναοῦ)· τῶν ἁγίων καὶ δικαίων θεοπατόρων Ἰωακεὶμ καὶ Ἄννης, τοῦ ἐν Ἁγίοις Πατρὸς ἡμῶν Βασιλείου, Ἀρχιεπισκόπου Καισαρίας τῆς Καππαδοκίας τοῦ Μεγάλου, οὗ καὶ τὴν μνήμην ἐπιτελοῦμεν· καὶ πάντων σου τῶν ἁγίων· ἱκετεύομέν σε, μόνε πολυέλεε Κύριε, ἐπάκουσον ἡμῶν τῶν ἁμαρτωλῶν δεομένων σου καὶ ἐλέησον ἡμᾶς.",
+        "role": "Prifti"
+      },
+      {
+        "kind": "plain",
+        "text": "Mëshiro, o Zot. (12 herë)",
+        "el": "Κύριε, ἐλέησον. (ιβʹ)",
+        "role": "Psalti"
+      },
+      {
+        "kind": "plain",
+        "text": "Me mëshirën dhe dhembshuritë dhe njeridashjen e Birit tënd të vetëmlindur, me të Cilin je i bekuar, bashkë me Shpirtin tënd të Tërëshenjtë, të mirë dhe jetëbërës, tani e përherë e në jetë të jetëve.",
+        "el": "Ἐλέει καὶ οἰκτιρμοῖς καὶ φιλανθρωπίᾳ τοῦ μονογενοῦς σου Υἱοῦ, μεθ’ οὗ εὐλογητὸς εἶ, σὺν τῷ παναγίῳ καὶ ἀγαθῷ καὶ ζωοποιῷ σου Πνεύματι, νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων.",
+        "role": "Prifti",
+        "gap": true
+      },
+      {
+        "kind": "plain",
+        "text": "Amin.",
+        "el": "Ἀμήν.",
+        "role": "Lexuesi"
+      },
+      {
+        "kind": "heading",
+        "text": "Litani e vogël"
+      },
+      {
+        "kind": "plain",
+        "text": "Përsëri dhe përsëri me paqe, le t’i lutemi Zotit.",
+        "role": "Dhjaku",
+        "el": "Ἔτι καὶ ἔτι ἐν εἰρήνῃ τοῦ Κυρίου δεηθῶμεν."
+      },
+      {
+        "kind": "plain",
+        "text": "Mëshiro, o Zot.",
+        "role": "Psalti",
+        "el": "Κύριε, ἐλέησον."
+      },
+      {
+        "kind": "plain",
+        "text": "Përkrahna, shpëtona, mëshirona dhe ruajna, o Perëndi, me hirin tënd.",
+        "role": "Dhjaku",
+        "gap": true,
+        "el": "Ἀντιλαβοῦ, σῶσον, ἐλέησον καὶ διαφύλαξον ἡμᾶς, ὁ Θεός, τῇ σῇ χάριτι."
+      },
+      {
+        "kind": "plain",
+        "text": "Mëshiro, o Zot.",
+        "role": "Psalti",
+        "el": "Κύριε, ἐλέησον."
+      },
+      {
+        "kind": "plain",
+        "text": "Të Tërëshenjtën, të pacenuarën, të përmbibekuarën, të lavdëruarën Zonjën tonë Hyjlindëse dhe Gjithmonëvirgjërën Mari, bashkë me gjithë shenjtorët, duke e kujtuar, veten tonë dhe njëri-tjetrin, dhe gjithë jetën tonë, Krishtit, Perëndisë, le t’ia parashtrojmë.",
+        "role": "Dhjaku",
+        "gap": true,
+        "el": "Τῆς παναγίας, ἀχράντου, ὑπερευλογημένης, ἐνδόξου, δεσποίνης ἡμῶν Θεοτόκου καὶ ἀειπαρθένου Μαρίας μετὰ πάντων τῶν ἁγίων μνημονεύσαντες, ἑαυτοὺς καὶ ἀλλήλους καὶ πᾶσαν τὴν ζωὴν ἡμῶν Χριστῷ τῷ Θεῷ παραθώμεθα."
+      },
+      {
+        "kind": "plain",
+        "text": "Ty, o Zot.",
+        "role": "Psalti",
+        "el": "Σοί, Κύριε."
+      },
+      {
+        "kind": "plain",
+        "text": "Se Ti je mbret i paqes dhe shpëtimtar i shpirtrave tanë, dhe Ty ta drejtojmë lavdinë, Atit e Birit edhe Shpirtit të Shenjtë, tani e përherë e në jetë të jetëve.",
+        "role": "Prifti",
+        "gap": true,
+        "el": "Σὺ γὰρ εἶ ὁ βασιλεὺς τῆς εἰρήνης καὶ σωτὴρ τῶν ψυχῶν ἡμῶν, καὶ σοὶ τὴν δόξαν ἀναπέμπομεν, τῷ Πατρὶ καὶ τῷ Υἱῷ καὶ τῷ ἁγίῳ Πνεύματι, νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων."
+      },
+      {
+        "kind": "plain",
+        "text": "Amin.",
+        "role": "Psalti",
+        "el": "Ἀμήν."
+      },
+      {
+        "kind": "heading",
+        "text": "Shkurtorja ngjallësore"
+      },
+      {
+        "kind": "tone",
+        "text": "Ting. Tërth. II"
+      },
+      {
+        "kind": "plain",
+        "text": "Pasi i ngjalli tërë të vdekurit nga gropat e errëta me pëllëmbën e tij jetëkrijuese, Krishti, Perëndia jetëdhënës, i fali Ngjalljen si trofe trupit të vdekshëm; se ai është Shpëtimtari i të gjithëve, Ngjallja dhe Jeta, dhe Perëndia i gjithësisë.",
+        "role": "Lexuesi"
+      },
+      {
+        "kind": "heading",
+        "text": "Shtëpia"
+      },
+      {
+        "kind": "plain",
+        "text": "Kryqit dhe Varrimit tënd u thurim himne dhe u falemi ne besnikët, o Jetëdhënës; se, si Perëndi i tërëfuqishëm, e lidhe Hadhin, o i Pavdekshëm, dhe i ngjalle të vdekurit bashkë me veten tënde, dhe i shkatërrove dyert e Hadhit dhe, si Perëndi, e rrëzove pushtetin e vdekjes. Prandaj dhe ne, të krijuarit prej balte, të lavdërojmë plot dashuri ty që u ngjalle dhe e rrëzove pushtetin e armikut gjithëshkatërrues, dhe i ngjalle tërë ata që besuan te ti, dhe e çlirove botën nga shigjetat e gjarprit dhe, si i vetmi i Fuqishëm, na çlirove prej kurthit të armikut. Prandaj himnojmë me shpresëtari Ngjalljen tënde, me anë të së cilës na shpëtove, si Perëndi i gjithësisë.",
+        "role": "Lexuesi"
+      },
+      {
+        "kind": "heading",
+        "text": "Sinaksari"
+      },
+      {
+        "kind": "plain",
+        "text": "Të gjithë sot, më 3 të këtij muaji, kremtojmë kujtimin e profetit Malakia.",
+        "role": "Lexuesi"
+      },
+      {
+        "kind": "plain",
+        "text": "Në të njëjtën ditë kremtojmë kujtimin e dëshmorit Gordi.",
+        "role": "Lexuesi"
+      },
+      {
+        "kind": "plain",
+        "text": "Në të njëjtën ditë kremtojmë kujtimin e oshënares Gjenovefa në Paris.",
+        "role": "Lexuesi"
+      },
+      {
+        "kind": "plain",
+        "text": "Në të njëjtën ditë kremtojmë kujtimin e oshënares Thomaidha.",
+        "role": "Lexuesi"
+      },
+      {
+        "kind": "plain",
+        "text": "Me ndërmjetimet e tyre, o Krisht Perëndi, mëshirona dhe shpëtona. Amin.",
+        "role": "Lexuesi"
+      },
+      {
+        "kind": "heading",
+        "text": "Zbritësoret"
+      },
+      {
+        "kind": "tone",
+        "text": "Ting. II"
+      },
+      {
+        "kind": "sub",
+        "text": "Kënga I",
+        "el": "ᾨδὴ αʹ. Καταβασία. Ἦχος βʹ."
+      },
+      {
+        "kind": "hymn",
+        "text": "E tëri e thau fare detin, dhe në tok' të that' ata i shpuri, dhe me valët i përmbyti kundërshtarët, Zot i Madh, i fuqishm' i luftëve, nder dhe lavdi më ty.",
+        "el": "Βυθοῦ ἀνεκάλυψε πυθμένα, καὶ διὰ ξηρᾶς οἰκείους ἕλκει, ἐν αὐτῷ κατακαλύψας ἀντιπάλους, ὁ κραταιὸς ἐν πολέμοις Κύριος· ὅτι δεδόξασται.",
+        "role": "A"
+      },
+      {
+        "kind": "sub",
+        "text": "Kënga III",
+        "el": "ᾨδὴ γʹ. Καταβασία. Ἦχος βʹ."
+      },
+      {
+        "kind": "hymn",
+        "text": "Ai që u jep fuqi besnikëve dhe mbretërve, dhe ballin e tyre lartëson, ka lindur prej Hyjlindëses, dhe vjen për pagëzim tani, pra ejani dhe thirrini: Si ty o Shenjt' s'ka tjetër, Perëndia yn', dhe asnjë të drejtë nuk ka si ty o Zot.",
+        "el": "Ἰσχὺν ὁ διδούς, τοῖς Βασιλεῦσιν ἡμῶν Κύριος, καὶ κέρας χριστῶν αὑτοῦ ὑψῶν, Παρθένου ἀποτίκτεται· μολεῖ δὲ πρὸς τὸ Βάπτισμα· διὸ πιστοὶ βοήσωμεν· Οὔκ ἔστιν ἅγιος, ὡς ὁ Θεὸς ἡμῶν, καὶ οὔκ ἔστι δίκαιος, πλήν σου Κύριε.",
+        "role": "A"
+      },
+      {
+        "kind": "sub",
+        "text": "Kënga IV",
+        "el": "ᾨδὴ δʹ. Καταβασία. Ἦχος βʹ."
+      },
+      {
+        "kind": "hymn",
+        "text": "Dëgjoj zërin tënd o Zot Joan Pagëzori, që po thërret në shkretëtirë, sepse gjëmove përmbi ujërat e shumta, dhe e deklarove Birin tënd, pra me Shpirtin Shenjt' frymëzohet plotësisht dhe të thërret, o urtësi e Perëndisë, o Zoti Krisht.",
+        "el": "Ἀκήκοε Κύριε φωνῇς σου, ὃν εἶπας, Φωνὴ βοῶντος ἐν ἐρήμῳ, ὅτε ἐβρόντησας πολλῶν ἐπὶ ὑδάτων, τῷ σῷ μαρτυρούμενος Υἱῷ· ὅλος γεγονὼς τοῦ παρόντος, Πνεύματος δὲ ἐβόησε· Σὺ εἶ Χριστός, Θεοῦ σοφία καὶ δύναμις.",
+        "role": "A"
+      },
+      {
+        "kind": "sub",
+        "text": "Kënga V",
+        "el": "ᾨδὴ εʹ. Καταβασία. Ἦχος βʹ."
+      },
+      {
+        "kind": "hymn",
+        "text": "Kryetari i jetës Jisui, vjen ta lajë fajin e Adamit të parëgatuar; ndonëse ishte Perëndi, dhe ndonëse s'kishte nevojë për pagëzim, pagëzohet në Jordan për mëkatet tona; kështu me ne pajtohet, dhe na fali paqen që kapërcen gjithë mendjen ton'.",
+        "el": "Ἰησοῦς ὁ ζωῆς ἀρχηγός, λῦσαι τὸ κατάκριμα ἤκει, Ἀδὰμ τοῦ πρωτοπλάστου· καθαρσίων δὲ ὡς Θεὸς μὴ δεόμενος, τῷ πεσόντι καθαίρεται ἐν τῷ Ἰορδάνῃ· ἐν ᾧ τὴν ἔχθραν κτείνας, ὑπερέχουσαν πάντα νοῦν, εἰρήνην χαρίζεται.",
+        "role": "A"
+      },
+      {
+        "kind": "sub",
+        "text": "Kënga VI",
+        "el": "ᾨδὴ Ϛʹ. Καταβασία. Ἦχος βʹ."
+      },
+      {
+        "kind": "hymn",
+        "text": "Lajmëtar i Fjalës, kandil i dritës që na sjell agimin, del përpara diellit në shkretëtirë edhe i fton të gjithë të pendohen dhe të pagëzohen, se ja ku vjen Zoti Jisu, që të shpëtojë botën prej mëkateve.",
+        "el": "Ἡ φωνὴ τοῦ Λόγου, ὁ Λύχνος τοῦ φωτὸς ὁ Ἑωσφόρος, ὁ τοῦ Ἡλίου Πρόδρομος, ἐν τῇ ἐρήμῳ, Μετανοεῖτε πᾶσι βοᾷ τοῖς λαοῖς, καὶ προκαθαίρεσθε· ἰδοὺ γὰρ πάρεστι Χριστός, ἐκ φθορᾶς τὸν κόσμον λυτρούμενος.",
+        "role": "A"
+      },
+      {
+        "kind": "sub",
+        "text": "Kënga VII",
+        "el": "ᾨδὴ ζʹ. Καταβασία. Ἦχος βʹ."
+      },
+      {
+        "kind": "hymn",
+        "text": "Djemtë m'u në zjarr, një herë prej vese vërshëllenjëse, çuditërisht në mes të furrës të pangarë i ruajti, me ndihmën e hyjshme të Engjëllit. Pra, në mes të flakës të vesuarit përhimnonin me zë të madh: Zot i Forcave, o Perëndi i Etërve lart në q'ell, je i bekuar.",
+        "el": "Νέους εὐσεβεῖς, καμίνῳ πυρὸς προσομιλήσαντας, διασυρίζον πνεῦμα δρόσου, ἀβλαβεῖς διεφύλαξε, καὶ θείου Ἀγγέλου συγκατάβασις· ὅθεν ἐν φλογὶ δροσιζόμενοι, εὐχαρίστως ἀνέμελπον· Ὑπερύμνητε, ὁ τῶν Πατέρων Κύριος, καὶ Θεὸς εὐλογητὸς εἶ.",
+        "role": "A"
+      },
+      {
+        "kind": "sub",
+        "text": "Kënga VIII",
+        "el": "ᾨδὴ ηʹ. Καταβασία. Ἦχος βʹ."
+      },
+      {
+        "kind": "plain",
+        "text": "Himnojmë, bekojmë dhe i falemi Zotit.",
+        "el": "Αἰνοῦμεν, εὐλογοῦμεν καὶ προσκυνοῦμεν τὸν Κύριον."
+      },
+      {
+        "kind": "hymn",
+        "text": "Çudi që nuk ka tregim, na shfaqi furra e Babilonës me vesën e q'ellit; se kështu dhe lum' i Jordanit, e priti zjarrin q'ellor të Krishtit, dhe e pagëzoj krijuesin e krijesës; pra e bekojmë të gjith' dhe e lavdërojmë përherë dhe përjetë.",
+        "el": "Μυστήριον παράδοξον, ἡ Βαβυλῶνος ἔδειξε κάμινος, πηγάσασα δρόσον· ὅτι ῥείθροις ἔμελλεν, ἄϋλον πῦρ εἰσδέχεσθαι ὁ Ἰορδάνης, καὶ στέγειν σαρκί, βαπτιζόμενον τὸν Κτίστην, ὃν εὐλογοῦσι Λαοί, καὶ ὑπερυψοῦσιν, εἰς πάντας τοὺς αἰῶνας.",
+        "role": "A"
+      },
+      {
+        "kind": "heading",
+        "text": "Kënga IX"
+      },
+      {
+        "kind": "plain",
+        "text": "Hyjlindësen dhe Mëmën e Dritës, duke e nderuar me himne, le ta madhërojmë.",
+        "role": "Dhjaku",
+        "el": "Τὴν Θεοτόκον καὶ μητέρα τοῦ φωτὸς ἐν ὕμνοις τιμῶντες μεγαλύνωμεν."
+      },
+      {
+        "kind": "sub",
+        "text": "Madhërimet e Hyjlindëses"
+      },
+      {
+        "kind": "tone",
+        "text": "Ting. II"
+      },
+      {
+        "kind": "verse",
+        "text": "Shpirti im madhëron Zotin dhe fryma ime u ngazëllua për Perëndinë, Shpëtimtarin tim.",
+        "role": "Vargu"
+      },
+      {
+        "kind": "plain",
+        "text": "Më të nderuarën se Keruvimet dhe më të lavdëruarën pa krahasim se Serafimet, që pa u cenuar linde Fjalën Perëndi, me të vërtetë Hyjlindëse, ty të madhërojmë.",
+        "el": "Τὴν τιμιωτέραν τῶν Χερουβείμ, καὶ ἐνδοξοτέραν, ἀσυγκρίτως τῶν Σεραφείμ, τὴν ἀδιαφθόρως, Θεὸν Λόγον τεκοῦσαν, τὴν ὄντως Θεοτόκον, σὲ μεγαλύνομεν."
+      },
+      {
+        "kind": "verse",
+        "text": "Se hodhi sytë mbi përulësinë e shërbëtores së tij se ja që tani e tutje gjithë brezat do të më lumturojnë.",
+        "role": "Vargu"
+      },
+      {
+        "kind": "plain",
+        "text": "Më të nderuarën se Keruvimet dhe më të lavdëruarën pa krahasim se Serafimet, që pa u cenuar linde Fjalën Perëndi, me të vërtetë Hyjlindëse, ty të madhërojmë.",
+        "el": "Τὴν τιμιωτέραν τῶν Χερουβείμ, καὶ ἐνδοξοτέραν, ἀσυγκρίτως τῶν Σεραφείμ, τὴν ἀδιαφθόρως, Θεὸν Λόγον τεκοῦσαν, τὴν ὄντως Θεοτόκον, σὲ μεγαλύνομεν."
+      },
+      {
+        "kind": "verse",
+        "text": "Se tek unë bëri vepra madhështore i Fuqishmi dhe i shenjtë është emri i tij; dhe përdëllimi i tij do të jetë brez pas brezi për ata që ia kanë frikën.",
+        "role": "Vargu"
+      },
+      {
+        "kind": "plain",
+        "text": "Më të nderuarën se Keruvimet dhe më të lavdëruarën pa krahasim se Serafimet, që pa u cenuar linde Fjalën Perëndi, me të vërtetë Hyjlindëse, ty të madhërojmë.",
+        "el": "Τὴν τιμιωτέραν τῶν Χερουβείμ, καὶ ἐνδοξοτέραν, ἀσυγκρίτως τῶν Σεραφείμ, τὴν ἀδιαφθόρως, Θεὸν Λόγον τεκοῦσαν, τὴν ὄντως Θεοτόκον, σὲ μεγαλύνομεν."
+      },
+      {
+        "kind": "verse",
+        "text": "Rrëfeu fuqi me krahun e tij; i shpërndau ata që krenohen me mendimin e zemrës së tyre.",
+        "role": "Vargu"
+      },
+      {
+        "kind": "plain",
+        "text": "Më të nderuarën se Keruvimet dhe më të lavdëruarën pa krahasim se Serafimet, që pa u cenuar linde Fjalën Perëndi, me të vërtetë Hyjlindëse, ty të madhërojmë.",
+        "el": "Τὴν τιμιωτέραν τῶν Χερουβείμ, καὶ ἐνδοξοτέραν, ἀσυγκρίτως τῶν Σεραφείμ, τὴν ἀδιαφθόρως, Θεὸν Λόγον τεκοῦσαν, τὴν ὄντως Θεοτόκον, σὲ μεγαλύνομεν."
+      },
+      {
+        "kind": "verse",
+        "text": "Përmbysi të fuqishmit prej froneve, dhe i lartësoi të përulurit, të uriturit i mbushi me të mira, dhe të pasurit i dëboi të zbrazët.",
+        "role": "Vargu"
+      },
+      {
+        "kind": "plain",
+        "text": "Më të nderuarën se Keruvimet dhe më të lavdëruarën pa krahasim se Serafimet, që pa u cenuar linde Fjalën Perëndi, me të vërtetë Hyjlindëse, ty të madhërojmë.",
+        "el": "Τὴν τιμιωτέραν τῶν Χερουβείμ, καὶ ἐνδοξοτέραν, ἀσυγκρίτως τῶν Σεραφείμ, τὴν ἀδιαφθόρως, Θεὸν Λόγον τεκοῦσαν, τὴν ὄντως Θεοτόκον, σὲ μεγαλύνομεν."
+      },
+      {
+        "kind": "verse",
+        "text": "Përkrahu të birin e tij Izrael, duke sjellë ndërmend mëshirën që u premtoi etërve tanë, Abrahamit dhe farës së tij për jetë.",
+        "role": "Vargu"
+      },
+      {
+        "kind": "plain",
+        "text": "Më të nderuarën se Keruvimet dhe më të lavdëruarën pa krahasim se Serafimet, që pa u cenuar linde Fjalën Perëndi, me të vërtetë Hyjlindëse, ty të madhërojmë.",
+        "el": "Τὴν τιμιωτέραν τῶν Χερουβείμ, καὶ ἐνδοξοτέραν, ἀσυγκρίτως τῶν Σεραφείμ, τὴν ἀδιαφθόρως, Θεὸν Λόγον τεκοῦσαν, τὴν ὄντως Θεοτόκον, σὲ μεγαλύνομεν."
+      },
+      {
+        "kind": "tone",
+        "text": "Zbritësorja"
+      },
+      {
+        "kind": "tone",
+        "text": "Ting. II"
+      },
+      {
+        "kind": "hymn",
+        "text": "Asnjë gjuhë në botë s’të këndon dot pas vlerës, dhe turbullohet mendja e gjith’ engjëjve për ty o Virgjëreshë, po na prit me mirësi pas besës që ne kemi, se ti e di fort mirë që kemi mall për ty, dhe të madhështojmë përherë, mbrojtje e besnikëve.",
+        "el": "Ἀπορεῖ πᾶσα γλῶσσα, εὐφημεῖν πρὸς ἀξίαν· ἰλιγγιᾷ δὲ νοῦς καὶ ὑπερκόσμιος, ὑμνεῖν σε Θεοτόκε· ὅμως ἀγαθὴ ὑπάρχουσα, τὴν πίστιν δέχου· καὶ γὰρ τὸν πόθον οἶδας, τὸν ἔνθεον ἡμῶν· σὺ γὰρ Χριστιανῶν εἶ προστάτις, σὲ μεγαλύνομεν."
+      },
+      {
+        "kind": "heading",
+        "text": "Litani e vogël"
+      },
+      {
+        "kind": "plain",
+        "text": "Përsëri dhe përsëri me paqe, le t’i lutemi Zotit.",
+        "role": "Prifti",
+        "el": "Ἔτι καὶ ἔτι ἐν εἰρήνῃ τοῦ Κυρίου δεηθῶμεν."
+      },
+      {
+        "kind": "plain",
+        "text": "Mëshiro, o Zot.",
+        "role": "Psalti"
+      },
+      {
+        "kind": "plain",
+        "text": "Përkrahna, shpëtona, mëshirona dhe ruajna, o Perëndi, me hirin tënd.",
+        "role": "Prifti",
+        "gap": true,
+        "el": "Ἀντιλαβοῦ, σῶσον, ἐλέησον καὶ διαφύλαξον ἡμᾶς, ὁ Θεός, τῇ σῇ χάριτι."
+      },
+      {
+        "kind": "plain",
+        "text": "Mëshiro, o Zot.",
+        "role": "Psalti"
+      },
+      {
+        "kind": "plain",
+        "text": "Të Tërëshenjtën, të pacenuarën, të përmbibekuarën, të lavdëruarën Zonjën tonë Hyjlindëse dhe Gjithmonëvirgjërën Mari, bashkë me gjithë shenjtorët, duke e kujtuar, veten tonë dhe njëri-tjetrin, dhe gjithë jetën tonë, Krishtit, Perëndisë, le t’ia parashtrojmë.",
+        "role": "Prifti",
+        "gap": true,
+        "el": "Τῆς παναγίας, ἀχράντου, ὑπερευλογημένης, ἐνδόξου, δεσποίνης ἡμῶν Θεοτόκου καὶ ἀειπαρθένου Μαρίας μετὰ πάντων τῶν ἁγίων μνημονεύσαντες, ἑαυτοὺς καὶ ἀλλήλους καὶ πᾶσαν τὴν ζωὴν ἡμῶν Χριστῷ τῷ Θεῷ παραθώμεθα."
+      },
+      {
+        "kind": "plain",
+        "text": "Ty, o Zot.",
+        "role": "Psalti"
+      },
+      {
+        "kind": "plain",
+        "text": "Se Ty të lavdërojnë gjithë fuqitë e qiejve dhe Ty ta drejtojnë lavdinë, Atit e Birit edhe Shpirtit të Shenjtë, tani e përherë e në jetë të jetëve.",
+        "role": "Prifti",
+        "gap": true,
+        "el": "Ὅτι σὲ αἰνοῦσι πᾶσαι αἱ δυνάμεις τῶν οὐρανῶν καὶ σοὶ τὴν δόξαν ἀναπέμπουσι, τῷ Πατρὶ καὶ τῷ Υἱῷ καὶ τῷ ἁγίῳ Πνεύματι, νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων."
+      },
+      {
+        "kind": "plain",
+        "text": "Amin.",
+        "role": "Psalti"
+      },
+      {
+        "kind": "plain",
+        "text": "I shenjtë është Zoti, Perëndia ynë. (2 herë)"
+      },
+      {
+        "kind": "verse",
+        "text": "Lartësoni Zotin, Perëndinë tonë, dhe faljuni nënkëmbëzës së këmbëve të tij.",
+        "role": "Vargu"
+      },
+      {
+        "kind": "plain",
+        "text": "I shenjtë është Zoti, Perëndia ynë."
+      },
+      {
+        "kind": "heading",
+        "text": "Dërgimësoret"
+      },
+      {
+        "kind": "tone",
+        "text": "Ngjallësore IX"
+      },
+      {
+        "kind": "tone",
+        "text": "Ting. II"
+      },
+      {
+        "kind": "tone",
+        "text": "Tis Mathites"
+      },
+      {
+        "kind": "hymn",
+        "text": "Kur ishin mbyllur dyertë, ti, o Zot, brenda hyre, edhe me Shpirtin Tërëshenjt’ të gjith’ apostujt i mbushe, pasi u fryve me paqe dhe u fale të drejtën për ndjesën e mëkateve; dhe Thomait ia tregove pas tetë dit’sh brinjën edhe duart si një provë, me të thërresim: Ti je Zot, dhe ti je Perëndia."
+      },
+      {
+        "kind": "tone",
+        "text": "E parakremtes"
+      },
+      {
+        "kind": "tone",
+        "text": "Ting. II"
+      },
+      {
+        "kind": "tone",
+        "text": "Tis mathites."
+      },
+      {
+        "kind": "hymn",
+        "text": "Ja zër' i thirrësit gjëmoj, me gaz kërcejnë malet dhe valle lozin njerëzit, se Fjal' e perëndishme nga q'elli ja ku na zbriti, mori fytyrë robi dhe vjen të marrë pagëzim prej Joan Pagëzorit si mëkatar, për shpëtim të njerëzve dhe të botës në valët dhe nën ujërat në Jordan të Judesë."
+      },
+      {
+        "kind": "hymn",
+        "text": "Si do të presë lumi sot o Krisht, o njeridashës, o Krijtar i botëve, o Fjal' e perëndishme? Dhe si shën Joan profeti ka për të vënë dorën mbi kokën tënde o Jisu? Dhe të të pagëzojë si mëkatar, për shpëtim të njerëzve dhe të botës në valat dhe nën ujërat në Jordan të Judesë."
+      },
+      {
+        "kind": "heading",
+        "text": "Lavdërimet"
+      },
+      {
+        "kind": "tone",
+        "text": "Ting. Tërth. II"
+      },
+      {
+        "kind": "hymn",
+        "text": "Çdo frymë le të lavdërojë Zotin. Lavdërojeni Zotin prej qiejve, lavdërojeni në më të lartat. Ty të ka hije himni, o Perëndi."
+      },
+      {
+        "kind": "hymn",
+        "text": "Lavdërojeni gjithë engjëjt e tij, lavdërojeni gjithë fuqitë e tij. Ty të ka hije himni, o Perëndi."
+      },
+      {
+        "kind": "sub",
+        "text": "Stihologjia"
+      },
+      {
+        "kind": "hymn",
+        "text": "Lavdërojeni atë, o diell dhe hënë; lavdërojeni atë, gjithë yjet dhe drita."
+      },
+      {
+        "kind": "hymn",
+        "text": "Lavdërojeni atë, qiejt e qiejve, dhe uji përmbi qiej."
+      },
+      {
+        "kind": "hymn",
+        "text": "Le ta lavdërojnë emrin e Zotit, se ai tha dhe u bënë, dha urdhër dhe u ndërtuan."
+      },
+      {
+        "kind": "hymn",
+        "text": "I forcoi ato në jetë dhe në jetë të jetëve; dha urdhër dhe nuk do të lëkundet."
+      },
+      {
+        "kind": "hymn",
+        "text": "Lavdërojeni Zotin nga dheu, ju përbindësha deti dhe gjithë humnerat."
+      },
+      {
+        "kind": "hymn",
+        "text": "Zjarr, breshër, dëborë, akull, erë stuhie, që zbatoni fjalën e tij."
+      },
+      {
+        "kind": "hymn",
+        "text": "Malet edhe gjithë kodrat; drurët frytdhënës dhe të gjitha kedrat."
+      },
+      {
+        "kind": "hymn",
+        "text": "Egërsirat dhe gjithë bagëtia, zvarranikët edhe zogjtë fluturues."
+      },
+      {
+        "kind": "hymn",
+        "text": "Mbretërit e dheut edhe gjithë popujt, të parët edhe gjithë gjykatësit e dheut."
+      },
+      {
+        "kind": "hymn",
+        "text": "Djem dhe vajza, pleq dhe të rinj; le të lavdërojnë emrin e Zotit, se vetëm emri i tij u lartësua."
+      },
+      {
+        "kind": "hymn",
+        "text": "Lavdërimi i tij është përmbi dheun dhe qiellin, dhe do të lartësojë bririn e popullit të tij."
+      },
+      {
+        "kind": "hymn",
+        "text": "Himn për gjithë oshënarët e tij, për bijtë e Izraelit, për popullin që i rri pranë."
+      },
+      {
+        "kind": "hymn",
+        "text": "Këndojini Zotit këngë të re, lavdërimi i tij është në mbledhjen e oshënarëve."
+      },
+      {
+        "kind": "hymn",
+        "text": "Le të dëfrehet Izraeli për atë që e bëri, dhe bijtë e Sionit le të ngazëllohen për Mbretin e tyre."
+      },
+      {
+        "kind": "hymn",
+        "text": "Le ta lavdërojnë emrin e tij me valle, le t’i psalin atij me timpan e me psaltir."
+      },
+      {
+        "kind": "hymn",
+        "text": "Se Zoti e pëlqeu popullin e tij, dhe do t’i lartësojë të butët duke i shpëtuar ata."
+      },
+      {
+        "kind": "hymn",
+        "text": "Oshënarët do të mburren me lavdi, dhe do të ngazëllohen mbi shtretërit e tyre."
+      },
+      {
+        "kind": "hymn",
+        "text": "Le të jenë lavdërimet e Perëndisë në gojën e tyre, dhe shpata me dy presa në duart e tyre."
+      },
+      {
+        "kind": "hymn",
+        "text": "Për të bërë shpagim mes kombeve, ndëshkime mes popujve."
+      },
+      {
+        "kind": "hymn",
+        "text": "Për të lidhur mbretërit e tyre me vargonj, dhe fisnikët e tyre me pranga hekuri."
+      },
+      {
+        "kind": "hymn",
+        "text": "Për të bërë mbi ta gjykim të shkruar;",
+        "el": "Τοῦ ποιῆσαι ἐν αὐτοῖς κρῖμα ἔγγραπτον·"
+      },
+      {
+        "kind": "heading",
+        "text": "Vargëzimet e Lavdërimeve"
+      },
+      {
+        "kind": "tone",
+        "text": "Ngjallësore"
+      },
+      {
+        "kind": "tone",
+        "text": "Ting. Tërth. II"
+      },
+      {
+        "kind": "verse",
+        "text": "Kjo lavdi do të jetë për të gjithë oshënarët e tij.",
+        "role": "Vargu",
+        "refs": [
+          "Ps. 149:9"
+        ],
+        "el": "Δόξα αὕτη ἔσται πᾶσι τοῖς ὁσίοις αὐτοῦ."
+      },
+      {
+        "kind": "hymn",
+        "text": "Kryqi yt, o Zot, është jetë dhe ngjallje për popullin tënd; dhe, duke pasur besim në të, të himnojmë ty, Perëndinë tonë, që u ngjalle. Mëshirona."
+      },
+      {
+        "kind": "verse",
+        "text": "Lavdërojeni Perëndinë në shënjtoren e tij, lavdërojeni atë në vendin e shkëlqimit të fuqisë së tij.",
+        "role": "Vargu",
+        "refs": [
+          "Ps. 150:1"
+        ],
+        "el": "Αἰνεῖτε τὸν Θεὸν ἐν τοῖς ἁγίοις αὐτοῦ, αἰνεῖτε αὐτὸν ἐν στερεώματι τῆς δυνάμεως αὐτοῦ."
+      },
+      {
+        "kind": "hymn",
+        "text": "Varrimi yt, o Zot, i çeli Parajsën gjinisë së njerëzve; dhe, si u çliruam prej prishjes, të himnojmë ty, Perëndinë tonë, që u ngjalle. Mëshirona."
+      },
+      {
+        "kind": "verse",
+        "text": "Lavdërojeni për fuqitë e Tij; lavdërojeni sipas madhërisë së Tij të shumtë.",
+        "role": "Vargu",
+        "refs": [
+          "Ps. 150:2"
+        ],
+        "el": "Αἰνεῖτε αὐτὸν ἐπὶ ταῖς δυναστείαις αὐτοῦ, αἰνεῖτε αὐτὸν κατὰ τὸ πλῆθος τῆς μεγαλωσύνης αὐτοῦ."
+      },
+      {
+        "kind": "hymn",
+        "text": "Bashk’ me Atin dhe me Shpirtin le të përhimnojmë Krishtin, që u ngjall së vdekurish, dhe le t’i thërresim: Ti je jeta dhe ngjallja për ne. Mëshirona."
+      },
+      {
+        "kind": "verse",
+        "text": "Lavdërojeni me zë trumbete; lavdërojeni me harpë dhe me kitarë.",
+        "role": "Vargu",
+        "refs": [
+          "Ps. 150:3"
+        ],
+        "el": "Αἰνεῖτε αὐτὸν ἐν ἤχῳ σάλπιγγος, αἰνεῖτε αὐτὸν ἐν ψαλτηρίῳ καὶ κιθάρᾳ."
+      },
+      {
+        "kind": "hymn",
+        "text": "U ngjalle pas tri ditësh prej varrit, o Krisht, sikundër është shkruar, duke bashkëngjallur dhe Stërgjyshin tonë. Prandaj të lavdëron gjinia e njerëzve dhe e përhimnon Ngjalljen tënde."
+      },
+      {
+        "kind": "tone",
+        "text": "E parakremtes"
+      },
+      {
+        "kind": "tone",
+        "text": "Ting. II"
+      },
+      {
+        "kind": "tone",
+        "text": "Ikos tu Efratha."
+      },
+      {
+        "kind": "verse",
+        "text": "Lavdërojeni me timpan dhe valle; lavdërojeni me kordha dhe instrumente.",
+        "role": "Vargu",
+        "refs": [
+          "Ps. 150:4"
+        ],
+        "el": "Αἰνεῖτε αὐτὸν ἐν τυμπάνῳ καὶ χορῷ, αἰνεῖτε αὐτὸν ἐν χορδαῖς καὶ ὀργάνῳ."
+      },
+      {
+        "kind": "hymn",
+        "text": "Mbreti ja ku na vjen, ja shpres' e Izraelit, dhe drit' e njerëzisë, gëzohuni o popuj, dhe priteni me brohori."
+      },
+      {
+        "kind": "verse",
+        "text": "Lavdërojeni me cimbale tingëlluese, lavdërojeni me cimbale brohoritjeje. Çdo frymë le të lavdërojë Zotin.",
+        "role": "Vargu",
+        "refs": [
+          "Ps. 150:5–6"
+        ],
+        "el": "Αἰνεῖτε αὐτὸν ἐν κυμβάλοις εὐήχοις, αἰνεῖτε αὐτὸν ἐν κυμβάλοις ἀλαλαγμοῦ. Πᾶσα πνοὴ αἰνεσάτω τὸν Κύριον."
+      },
+      {
+        "kind": "hymn",
+        "text": "Mbreti ja ku na vjen, ja shpres' e Izraelit, dhe drit' e njerëzisë, gëzohuni o popuj, dhe priteni me brohori."
+      },
+      {
+        "kind": "verse",
+        "text": "Prandaj do të të kujtoj prej dheut të Jordanit dhe të Hermonit.",
+        "role": "Vargu"
+      },
+      {
+        "kind": "hymn",
+        "text": "Ja ku u shfaq mi dhe, i mishëruar Zoti, si drita n'errësirë, si gazi në vajtimin, dhe hiri përmi njerëzit."
+      },
+      {
+        "kind": "verse",
+        "text": "Të panë ujërat, o Perëndi, të panë ujërat, edhe u frikësuan.",
+        "role": "Vargu"
+      },
+      {
+        "kind": "hymn",
+        "text": "Drita u shfaq për ne, lavdi e Perëndisë, në valat e Jordanit, që të na pagëzojë, për ndjesën e mëkatave."
+      },
+      {
+        "kind": "center",
+        "text": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë."
+      },
+      {
+        "kind": "tone",
+        "text": "Lavdia mëngjesore IX"
+      },
+      {
+        "kind": "tone",
+        "text": "Ting. Tërth. I"
+      },
+      {
+        "kind": "hymn",
+        "text": "Në orët e fundit, në mbrëmjen e ditës së parë të javës, qëndrove përpara miqve, o Krisht, dhe vërtetove Ngjalljen tënde prej së vdekurish kur hyre nga dyert e mbyllura, mrekullinë me mrekulli. I mbushe dishepujt me gëzim, dhe Shpirtin e Shenjtë u dhurove. U fale atyre pushtetin të ndjejnë mëkatet, dhe Thomanë nuk e le të përmbytej nga shqota e pabesisë. Prandaj falna edhe ne dijen e vërtetë dhe ndjesë mëkatesh, o Zot i  zemërdhembshur."
+      },
+      {
+        "kind": "center",
+        "text": "Tani e përherë e në jetë të jetëve. Amin."
+      },
+      {
+        "kind": "tone",
+        "text": "Hyjlindësore"
+      },
+      {
+        "kind": "tone",
+        "text": "Ting. II"
+      },
+      {
+        "kind": "hymn",
+        "text": "E Përmbibekuar je, o Hyjlindëse Virgjëreshë, se me anën e atij që u mishërua prej teje Hadhi u robërua, Adami u rithirr, mallkimi vdiq, Eva u çlirua, vdekja vdiq, dhe ne morëm jetën; prandaj, duke përhimnuar, thërresim: I bekuar je, o Krisht, Perëndia yn’, që të pëlqeu kështu, lavdi më ty."
+      },
+      {
+        "kind": "heading",
+        "text": "Dhoksologjia e madhe"
+      },
+      {
+        "kind": "tone",
+        "text": "Ting. Tërth. II"
+      },
+      {
+        "kind": "plain",
+        "text": "Lavdi Ty që na rrëfeve dritën, lavdi Perëndisë që është në më të lartat dhe mbi dhenë paqe, dhe mbi njerëzit mirëdashje.",
+        "role": "Psalti",
+        "el": "Δόξα σοι τῷ δείξαντι τὸ φῶς, Δόξα ἐν ὑψίστοις Θεῷ, καὶ ἐπὶ γῆς εἰρήνη, ἐν ἀνθρώποις εὐδοκία."
+      },
+      {
+        "kind": "plain",
+        "text": "Të himnojmë, të bekojmë, të falemi, të lavdërojmë, Ty të falënderojmë për lavdinë tënde të madhe."
+      },
+      {
+        "kind": "plain",
+        "text": "Zot Mbret, Perëndi qiellor, Atë i tërëfuqishëm; Zot, Bir i vetëmlindur Jisu Krisht; edhe Shpirt i Shenjtë.",
+        "el": "Κύριε Βασιλεῦ, ἐπουράνιε Θεέ, Πάτερ παντοκράτορ· Κύριε Υἱὲ μονογενές, Ἰησοῦ Χριστέ, καὶ Ἅγιον Πνεῦμα."
+      },
+      {
+        "kind": "plain",
+        "text": "Zot Perëndi, Qengj i Perëndisë, Bir i Atit që ngre mëkatin e botës, mëshirona, Ti që ngre mëkatet e botës.",
+        "el": "Κύριε ὁ Θεός, ὁ Ἀμνὸς τοῦ Θεοῦ, ὁ Υἱὸς τοῦ Πατρός, ὁ αἴρων τὴν ἁμαρτίαν τοῦ κόσμου, ἐλέησον ἡμᾶς, ὁ αἴρων τὰς ἁμαρτίας τοῦ κόσμου."
+      },
+      {
+        "kind": "plain",
+        "text": "Prano lutjen tonë, Ti që rri në të djathtë të Atit, edhe mëshirona."
+      },
+      {
+        "kind": "plain",
+        "text": "Se Ti je Shenjt i vetëm, Ti je Zot i vetëm, Jisu Krishti, për lavdi të Perëndisë Atit. Amin.",
+        "el": "Ὅτι σὺ εἶ μόνος Ἅγιος, σὺ εἶ μόνος Κύριος, Ἰησοῦς Χριστός, εἰς δόξαν Θεοῦ Πατρός. Ἀμήν."
+      },
+      {
+        "kind": "plain",
+        "text": "Përditë do të të bekoj dhe do të lavdëroj emrin tënd përjetë e në jetë të jetës.",
+        "el": "Καθ’ ἑκάστην ἡμέραν εὐλογήσω σε, καὶ αἰνέσω τὸ ὄνομά σου εἰς τὸν αἰῶνα, καὶ εἰς τὸν αἰῶνα τοῦ αἰῶνος."
+      },
+      {
+        "kind": "plain",
+        "text": "Bëna të denjë, o Zot, që të ruhemi këtë ditë pa ndonjë mëkat."
+      },
+      {
+        "kind": "plain",
+        "text": "I bekuar je, o Zot, Perëndi i Etërve tanë, dhe emri yt është i himnuar dhe i lavdëruar në jetët. Amin."
+      },
+      {
+        "kind": "plain",
+        "text": "Le të jetë, o Zot, përdëllimi yt mbi ne, sikurse kemi shpresuar tek Ti."
+      },
+      {
+        "kind": "plain",
+        "text": "I bekuar je, o Zot, mësomë porositë e tua. (3 herë)"
+      },
+      {
+        "kind": "plain",
+        "text": "O Zot, u bëre streha jonë brez pas brezi, unë thashë: O Zot, mëshiromë, shëro shpirtin tim, se fajtova tek Ti.",
+        "el": "Κύριε, καταφυγὴ ἐγενήθης ἡμῖν ἐν γενεᾷ καὶ γενεᾷ. Ἐγὼ εἶπα· Κύριε, ἐλέησόν με· ἴασαι τὴν ψυχήν μου, ὅτι ἥμαρτόν σοι."
+      },
+      {
+        "kind": "plain",
+        "text": "O Zot, tek Ti gjeta strehë; mësomë të bëj dëshirën tënde, se Ti je Perëndia im.",
+        "el": "Κύριε, πρὸς σὲ κατέφυγον· δίδαξόν με τοῦ ποιεῖν τὸ θέλημά σου, ὅτι σὺ εἶ ὁ Θεός μου."
+      },
+      {
+        "kind": "plain",
+        "text": "Se pranë Teje është burimi i jetës; me dritën tënde do të shohim dritë.",
+        "el": "Ὅτι παρὰ σοὶ πηγὴ ζωῆς· ἐν τῷ φωτί σου ὀψόμεθα φῶς."
+      },
+      {
+        "kind": "plain",
+        "text": "Zgjate përdëllimin tënd mbi ata që të njohin."
+      },
+      {
+        "kind": "plain",
+        "text": "Shenjt Perëndi, Shenjt i fuqishëm, Shenjt i pavdekshëm, mëshirona. (3 herë)"
+      },
+      {
+        "kind": "plain",
+        "text": "Lavdi Atit e Birit edhe Shpirtit të Shenjtë. Tani e përherë e në jetë të jetëve. Amin.",
+        "el": "Δόξα Πατρὶ καὶ Υἱῷ καὶ ἁγίῳ Πνεύματι. Καὶ νῦν καὶ ἀεὶ καὶ εἰς τοὺς αἰῶνας τῶν αἰώνων. Ἀμήν."
+      },
+      {
+        "kind": "plain",
+        "text": "Shenjt i pavdekshëm, mëshirona."
+      },
+      {
+        "kind": "plain",
+        "text": "Shenjt Perëndi, Shenjt i fuqishëm, Shenjt i pavdekshëm, mëshirona."
+      },
+      {
+        "kind": "heading",
+        "text": "Tropari ngjallësor"
+      },
+      {
+        "kind": "tone",
+        "text": "Ting. IV"
+      },
+      {
+        "kind": "hymn",
+        "text": "Sot erdhi shpëtimi në botë, le t’i këndojmë atij që u ngrit prej varrit, kryetarit të jetës sonë, sepse dërrmoi vdekjen me vdekje dhe na dha fitoren dhe përdëllimin e madh."
+      }
+    ],
+    "sources": [
+      "Mëngjesorja normale: modeli vendor i së dielës; Tetetingullshi i trashëguar, Ting. Tërth. II, Ungjijtë mëngjesorë IX; Kremtorja e së dielës para Theofanisë, Psaltiri i botuar.",
+      "Tipikoja e Kishës së Greqisë 2027, f.64–65; varianti grek dhe kanonet e plota ruhen veç nga rendi normal."
+    ]
   }
 }
