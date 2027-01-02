@@ -291,10 +291,10 @@
       'C'+T(o.wl,lerp(B1[1]-r,L[1]+r,.33))+' '+T(o.wl,lerp(B1[1]-r,L[1]+r,.67))+' '+T(0,L[1]+r)+'Z';
   }
   // ngjyra të ngopura dhe të forta (jo të zbehta): mesi i ndritshëm, buza e thellë
-  const TONES=[['#9c1f38','#5a0f20','#2a0610','255,170,130'],['#1f56b8','#133276','#081738','150,200,255'],['#178a5e','#0c5236','#04261a','150,240,180'],
-    ['#b07a10','#6a4606','#2e1d02','255,214,110'],['#7a2cb8','#46156e','#200836','220,170,255'],['#0f8a92','#085257','#03272a','130,235,235'],
-    ['#b84a16','#6c260a','#2e0f03','255,180,120'],['#3f46c8','#252a7c','#0e1040','180,185,255'],['#a3247e','#5e1048','#2a0620','255,160,220'],
-    ['#5f8a1c','#37520e','#172405','215,240,130']];
+  // dhjetë smalte bizantine: i njëjti ndriçim dhe e njëjta thellësi (oklch .505 → .375 → .215), vetëm nuanca ndryshon
+  const TONES=[['#a8393d','#77161f','#370106','255,192,189'],['#3861b1','#1a3d80','#04163d','184,213,255'],['#207653','#004f32','#002111','164,229,196'],['#835d02','#5a3a00','#281500','240,207,152'],
+    ['#784ca1','#512b73','#230c35','225,199,255'],['#00727f','#004c57','#001f26','147,228,240'],['#9a4b22','#6c2a00','#310b00','255,197,168'],
+    ['#5b58ac','#39357c','#16123a','203,207,255'],['#974171','#6a214c','#30061f','253,191,221'],['#546f2c','#33490b','#111e00','197,223,166']];
   function bud(cell,node,id){
     const dm=symOf(node);if(cell._bud||!dm)return;
     const rnd=seeded('bud:'+id);
@@ -308,7 +308,7 @@
     const idx=Math.max(0,[...cell.parentNode.children].indexOf(cell));
     // ngjyra: çdo kartë e errët merr tonin e vet nga një gamë e qetë kishtare (fqinjët kurrë të njëjtë)
     {node.classList.add('v8-toned');const base=Math.floor(seeded('tone:'+(location.hash.split('/')[1]||'')+':'+(cell.parentNode.className||''))()*TONES.length),t=node.getAttribute('data-tone')==='gold'?['#c8952c','#8a5a12','#3d2606','255,214,120']:TONES[(base+idx)%TONES.length];
-      node.style.setProperty('background','radial-gradient(90% 70% at 86% 4%, rgba(255,244,220,.17), transparent 46%), radial-gradient(120% 90% at 0% 0%, rgba('+t[3]+',.26), transparent 56%), radial-gradient(90% 80% at 100% 100%, rgba('+t[3]+',.12), transparent 60%), linear-gradient(162deg, '+t[0]+' 0%, '+t[1]+' 58%, '+t[2]+' 100%)','important');
+      node.style.setProperty('background','radial-gradient(86% 58% at 50% 0%, rgba(255,246,226,.24), transparent 70%), radial-gradient(110% 80% at 0% 0%, rgba('+t[3]+',.22), transparent 58%), radial-gradient(80% 46% at 50% 108%, rgba('+t[3]+',.34), transparent 74%), linear-gradient(172deg, '+t[0]+' 0%, '+t[1]+' 54%, '+t[2]+' 100%)','important');
       node.style.setProperty('--tone-glow','rgba('+t[3]+',.55)');
       node.style.setProperty('--t0',t[0]);node.style.setProperty('--t1',t[1]);node.style.setProperty('--t2',t[2]);node.style.setProperty('--t3','rgb('+t[3]+')');}
     // mjaftojnë matjet e ResizeObserver-it: kuadrot e lëvizjes vetëm shkruajnë (pa lexime që detyrojnë rillogaritjen e faqes)
@@ -346,13 +346,13 @@
      kur ka medalion ([data-bud]) ai del mbi buzën e sipërme dhe e fryn kartën rreth vetes. Forma vjen nga identiteti
      i kartës (gjithmonë e njëjta për të njëjtën kartë), matet me një ResizeObserver të vetëm, pa lëvizje gjatë leximit. */
   const SKIN_SEL=['.fast-card','.today-card.td-tile','.today-geron','.py-go','.sp-hero','.sp-way','.radio-card','.qz-daily','.qz-mode2','.qz-rank','.qz-badges',
-    '.set-sec','.set-fold','.set-link','.soul-ask','.me-card','.nd-bulk','.list-item','.cd-hero','.cd-tri','.jr-card','.jr-hero','.lv-card','.lv-hero','.mzw-post','.pg-ev','.pgr',
+    '.set-sec','.set-fold:not(.th-fold)','.set-link','.soul-ask','.me-card','.nd-bulk','.list-item','.cd-hero','.cd-tri','.jr-card','.jr-hero','.lv-card','.lv-hero','.mzw-post','.pg-ev','.pgr',
     '.kn-card','.kal-tip','.news-card','.note-card','.card','.kl-i:not(.v8-bud)','.lg-card','.ql-card','.lj-card'].join(',');
   const LQ_OFF='.kn-card,.lv-card,.mzw-post,.set-link,.list-item,.pg-ev';   // postera, foto dhe rreshta: vetëm forma
   // matja e të gjitha kartave para çdo shkrimi (forma vendoset në hapin e ResizeObserver-it, para vizatimit: pa blic)
   const skinRO=new ResizeObserver(es=>{const ns=es.map(e=>e.target).filter(n=>n._skinRead&&n.isConnected);ns.forEach(n=>n._skinRead());ns.forEach(n=>n._skinWrite());});
   function skin(node,key,pos){
-    if(node._skin||node.matches('.v8-bud')||node.closest('.v8-bud,[data-fluid-preserve],.ax-sheet,.nreel'))return null;
+    if(node._skin||node.matches('.v8-bud')||node.closest('.v8-bud,[data-fluid-preserve],.ax-sheet,.nreel,.pfs'))return null;
     if(node.parentElement?.closest(SKIN_SEL))return null;   // kartë brenda kartës: vetëm e jashtmja merr formë
     const sym=node.querySelector('[data-bud]'),rnd=seeded('skin:'+key);
     const o={A:sym?24+rnd()*5:0,p:2.6+rnd()*1.1,sl:30+rnd()*9,sr:30+rnd()*9,r:18+rnd()*8,tw:1.4+rnd()*2.2,tf:1.2+rnd()*1.6,tp:rnd()*6.28,

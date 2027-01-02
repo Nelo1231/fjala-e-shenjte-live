@@ -4539,12 +4539,18 @@ function dailyMediaReading(n) {
           };
           data = JSON.parse(ortho(JSON.stringify(data)));
           store.set("today", data);
-        } catch (e) { data = cached || null; }
+          tries = 0;
+        } catch (e) { data = cached || null; again(); }
         loading = null;
         return data;
       })();
       return loading;
     }
+    // kërkesa dështoi: provohet sërish vetë, dhe karta «Sot në Kishë» plotësohet sapo vjen përgjigjja
+    let tries = 0, tm = 0;
+    const again = () => { if (tm || tries > 4) return; tm = setTimeout(() => { tm = 0; if (navigator.onLine === false) return;
+      load().then((td) => { if (td && td.key === dkey()) window.dispatchEvent(new Event("fs-today")); }); }, [1500, 4000, 10000, 25000, 60000][tries++]); };
+    window.addEventListener("online", () => { if (!data || data.key !== dkey()) { tries = 0; again(); } });
     return { load, get data() { return data; }, niceDisplay };
   })();
 
@@ -4715,6 +4721,7 @@ function dailyMediaReading(n) {
 
   /* Jeta e kartës: lind një herë për çdo hapje të Lexo-s (aureola, kioti, titulli, ikonat e shenjtorëve, triptiku — vetëm lëvizje e prerje, pa zbehje);
      kioti anon pas gishtit; galeria e shenjtorëve fryn atë që është në qendër. */
+  window.addEventListener("fs-today", () => { const slot = $("#todaySlot"); if (slot && Today.data) { slot.innerHTML = todayCardHtml(Today.data); fillIconCard(); todayFlow(slot); } });
   function todayFlow(slot) {
     const card = slot && slot.querySelector(".tc3"); if (!card) return;
     hydrateSaintStrip(slot);

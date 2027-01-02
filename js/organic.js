@@ -192,10 +192,14 @@
     const defs = svgEl("defs"), glass = svgEl("linearGradient", { id: "fx-toast-glass", x1: "0%", y1: "0%", x2: "0%", y2: "100%" });
     glass.append(
       svgEl("stop", { offset: "0%", class: "fx-toastglass-top", "stop-color": "#47332e", "stop-opacity": ".84" }),
-      svgEl("stop", { offset: "46%", class: "fx-toastglass-mid", "stop-color": "#2b1f1b", "stop-opacity": ".88" }),
+      svgEl("stop", { offset: "34%", class: "fx-toastglass-hi", "stop-color": "#47332e", "stop-opacity": ".88" }),
+      svgEl("stop", { offset: "58%", class: "fx-toastglass-mid", "stop-color": "#2b1f1b", "stop-opacity": ".88" }),
       svgEl("stop", { offset: "100%", class: "fx-toastglass-bottom", "stop-color": "#382923", "stop-opacity": ".85" })
     );
-    defs.append(glass);
+    // buza: e ndezur sipër, e zbehtë në mes, një shkëlqim i artë poshtë
+    const edge = svgEl("linearGradient", { id: "fx-toast-rim", x1: "0%", y1: "0%", x2: "0%", y2: "100%" });
+    edge.append(svgEl("stop", { offset: "0%", "stop-color": "#fff2d6", "stop-opacity": ".95" }), svgEl("stop", { offset: "45%", "stop-color": "#ffdca0", "stop-opacity": ".34" }), svgEl("stop", { offset: "100%", "stop-color": "#ffc27a", "stop-opacity": ".62" }));
+    defs.append(glass, edge);
     svg.append(defs, path, rim); document.body.append(svg);
     const p = new Spring(0, { k: 250, c: 30 }), st = { on: true };
     let C = null, P = null, ax = 0, active = false, speed = 0;
@@ -232,7 +236,7 @@
       const d = FX.bud("down", P, cur, hw);
       path.setAttribute("d", d.fill); rim.setAttribute("d", d.stroke);
       path.style.opacity = sm(0.04, 0.4, q).toFixed(3);
-      rim.style.opacity = (sm(0, 0.2, q) * (1 - 0.7 * sm(0.7, 1, q))).toFixed(3);
+      rim.style.opacity = sm(0, 0.2, q).toFixed(3);
       t.style.opacity = sm(0.72, 0.97, q).toFixed(3);
     };
     const play = (to) => {

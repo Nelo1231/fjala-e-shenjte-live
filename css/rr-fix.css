@@ -7,26 +7,46 @@
   html .app:not(.flex-mode) .pane-list, html .app:not(.flex-mode) .pane-main { padding-bottom: calc(var(--safe-b, 0px) + 84px) !important; }
 }
 
-/* ---------- Qelqi (glassmorphism): ishulli, «Kthehu», shiriti poshtë, kërkimi dhe «Në krye» — një recetë e vetme ---------- */
-html.rr {
-  --gx-base: 20 13 11; --gx-reflect: 255 246 228;
-  --gx-top: 13%; --gx-mid: 4%; --gx-bottom: 7%; --gx-alpha: 90%;
-  --gx-tint: linear-gradient(180deg, rgb(var(--gx-reflect) / var(--gx-top)), rgb(var(--gx-reflect) / var(--gx-mid)) 46%, rgb(var(--gx-reflect) / var(--gx-bottom))), rgb(var(--gx-base) / var(--gx-alpha));
-  --gx-rim: rgba(255, 240, 210, .26);
-  --gx-shadow: 0 8px 22px -6px rgba(0, 0, 0, .42);
+/* ---------- Xhami 3D: ishulli, njoftimet, «Kthehu», shiriti poshtë, kërkimi, fletët — një recetë e vetme ----------
+   Xham i trashë me thellësi: drita bie nga lart (buza e ndezur), trupi errësohet drejt fundit dhe drita del prapë poshtë,
+   në ngjyrën kryesore të paletës. Ndriçimi i çdo shtrese është i fiksuar (oklch), ndaj shkronjat lexohen njësoj në çdo paletë.
+   Pa «backdrop-filter»: mjegullimi i gjallë jepte pulsime drite gjatë lëvizjes. */
+:root {
+  --gx-1: #64221e; --gx-2: #3a1311; --gx-3: #1e0908; --gx-4: #b5443a;
+  --gx-ink: #f8e9c8; --gx-gold: #f3cf7c;
+  --gx-tint:
+    radial-gradient(78% 74% at 50% 122%, color-mix(in srgb, var(--gx-4) 62%, transparent), transparent 74%),
+    linear-gradient(180deg, rgba(255, 238, 212, .30), rgba(255, 238, 212, .07) 30%, rgba(255, 238, 212, 0) 52%),
+    linear-gradient(180deg, var(--gx-1), var(--gx-2) 46%, var(--gx-3));
+  --gx-edge: inset 0 1px .5px rgba(255, 244, 222, .62), inset 0 0 0 1px rgba(255, 220, 160, .20), inset 0 9px 12px -9px rgba(255, 236, 208, .40),
+    inset 0 -9px 12px -8px color-mix(in srgb, var(--gx-4) 70%, transparent), inset 0 -1.5px 1px rgba(10, 2, 2, .55);
+  --gx-shadow: 0 1px 1px rgba(28, 8, 6, .50), 0 4px 7px -2px rgba(40, 12, 8, .42), 0 14px 22px -9px rgba(48, 14, 9, .52), 0 26px 38px -20px rgba(48, 14, 9, .50);
+  --gx-well: inset 0 2px 4px rgba(8, 2, 2, .62), inset 0 0 0 1px rgba(10, 3, 2, .34), 0 1px 0 rgba(255, 232, 196, .24);
+  --gx-gem: radial-gradient(90% 80% at 50% 116%, rgba(255, 214, 128, .46), transparent 72%), linear-gradient(180deg, rgba(255, 236, 188, .40), rgba(222, 172, 84, .22) 48%, rgba(150, 98, 34, .26));
+  --gx-gem-edge: inset 0 1px .5px rgba(255, 250, 230, .74), inset 0 0 0 1px rgba(246, 212, 132, .46), inset 0 -4px 7px -4px rgba(255, 206, 112, .55), 0 2px 5px rgba(12, 3, 2, .48);
 }
-:root[data-theme="light"].rr { --gx-base: 44 22 18; --gx-top: 16%; --gx-bottom: 8%; --gx-alpha: 92%; }
+@supports (color: oklch(from red l c h)) {
+  :root {
+    --gx-1: oklch(from var(--accent, #842320) .36 min(c, .105) h); --gx-2: oklch(from var(--accent, #842320) .235 min(c, .075) h);
+    --gx-3: oklch(from var(--accent, #842320) .15 min(c, .045) h); --gx-4: oklch(from var(--accent, #842320) .56 min(c, .15) h);
+  }
+}
+@media (prefers-reduced-transparency: reduce) { :root { --gx-tint: linear-gradient(var(--gx-2), var(--gx-2)); } }
 
 /* ishulli: një copë e vetme qelqi (pa bashkime); prindi pa «filter» dhe pa «will-change: opacity»,
    se ndryshe mjegullimi nuk e sheh faqen poshtë */
 html.rr:not(#gx) .rr-isl { filter: none; will-change: transform; }
 html.rr:not(#gx) .rr-isl > :is(.rr-isl-l, .rr-isl-r) { display: none; }
 html.rr:not(#gx) .rr-isl > .rr-isl-m { left: 0; right: auto; width: 100%; border-radius: 19px;
-  box-shadow: inset 0 0 0 1px var(--gx-rim), var(--gx-shadow);
-  background: var(--gx-tint); -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-html.rr:not(#gx) .rr-isl-t, html.rr:not(#gx) .rr-isl-tab { text-shadow: 0 1px 3px rgba(0, 0, 0, .55); }
-html.rr:not(#gx) .rr-isl-tab { color: rgba(255, 246, 236, .84); }
-html.rr:not(#gx) .rr-isl-tab[aria-selected="true"] { color: #fbe3a6; }
+  box-shadow: var(--gx-edge), var(--gx-shadow); background: var(--gx-tint); }
+html.rr:not(#gx) .rr-isl-t, html.rr:not(#gx) .rr-isl-tab { text-shadow: 0 1px 2px rgba(12, 2, 2, .7); }
+html.rr:not(#gx) .rr-isl-t { color: var(--gx-ink); }
+html.rr:not(#gx) .rr-isl-tab { color: rgba(255, 246, 236, .88); }
+html.rr:not(#gx) .rr-isl-tab[aria-selected="true"] { color: #ffeab4; }
+html.rr:not(#gx) .rr-isl-ind { background: var(--gx-gem); box-shadow: var(--gx-gem-edge); }
+/* disku dhe radioja: gropa të rrumbullakëta brenda xhamit */
+html.rr:not(#gx) .rr-isl-radio { color: var(--gx-gold); background: radial-gradient(circle at 50% 24%, rgba(6, 1, 1, .58), rgba(6, 1, 1, .26) 72%); box-shadow: var(--gx-well); }
+html.rr:not(#gx) .rr-isl-radio.live { color: #fff4e0; box-shadow: inset 0 0 0 1.5px rgba(255, 69, 58, .9), var(--gx-well), 0 0 10px rgba(255, 69, 58, .38); }
 
 /* kamera e telefonit: radha e zezë bashkohet me Dynamic Island (iPhone) ose me kamerën (Android) */
 html.rr .rr-isl-cam { display: none; }
@@ -42,37 +62,35 @@ html.rr-cam body :is(.score-viewer, .vp-sheet, .ax-sheet, .sheet, .icv, .icv-top
 
 /* «Kthehu» */
 html.rr:not(#gx) .rr-isl-bw { filter: none; }
-html.rr:not(#gx) .rr-isl-bw .rr-isl-back { background: var(--gx-tint); -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
-  box-shadow: inset 0 0 0 1px var(--gx-rim), var(--gx-shadow); }
+html.rr:not(#gx) .rr-isl-bw .rr-isl-back { color: var(--gx-ink); background: var(--gx-tint); box-shadow: var(--gx-edge), var(--gx-shadow); }
+html.rr:not(#gx) .rr-isl-back svg { filter: drop-shadow(0 1px 1px rgba(12, 2, 2, .7)); }
+html.rr:not(#gx) .rr-swp { color: var(--gx-ink); background: var(--gx-tint); box-shadow: var(--gx-edge), var(--gx-shadow); }
+html.rr:not(#gx) .rr-swp.go { box-shadow: var(--gx-gem-edge), var(--gx-edge), var(--gx-shadow); }
 
-/* shiriti poshtë */
+/* shiriti poshtë: e njëjta pllakë xhami; faqja e hapur = gur i artë brenda saj */
 html.rr:not(#gx):not(#gy):not(#gz) .app:not(.flex-mode) .nav { background: var(--gx-tint) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
-  box-shadow: inset 0 0 0 1px var(--gx-rim), var(--gx-shadow) !important; }
-html.rr:not(#gx) .app:not(.flex-mode) .nav .nav-btn { text-shadow: 0 1px 3px rgba(0, 0, 0, .5); }
+  box-shadow: var(--gx-edge), var(--gx-shadow) !important; }
+html.rr:not(#gx) .app:not(.flex-mode) .nav::before { content: none; }
+html.rr:not(#gx) .app:not(.flex-mode) .nav .nav-btn { text-shadow: 0 1px 2px rgba(12, 2, 2, .7); }
+html.rr:not(#gx):not(#gy) .app .fx-navcap { background: var(--gx-gem) !important; box-shadow: var(--gx-gem-edge) !important; border-color: transparent !important; }
+html.rr:not(#gx) .app:not(.flex-mode) .nav .nav-btn[aria-current="page"] svg { filter: drop-shadow(0 1px 1px rgba(12, 2, 2, .75)) !important; }
 
 /* kërkimi, «Në krye» dhe fusha e kërkimit */
-html.rr:not(#gx):not(#gy):not(#gz) .pfab > button:not(.on), html.rr:not(#gx):not(#gy):not(#gz) .pf-bar { color: #f6e3b4; border-color: transparent;
-  background: var(--gx-tint) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
-  box-shadow: inset 0 0 0 1px var(--gx-rim), var(--gx-shadow) !important; }
+html.rr:not(#gx):not(#gy):not(#gz) .pfab > button:not(.on), html.rr:not(#gx):not(#gy):not(#gz) .pf-bar { color: var(--gx-ink); border-color: transparent;
+  background: var(--gx-tint) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: var(--gx-edge), var(--gx-shadow) !important; }
 html.rr:not(#gx) .pf-bar :is(input, .pf-n) { color: #fff4e0; }
-html.rr:not(#gx) .pf-bar input::placeholder { color: rgba(255, 244, 224, .72); }
-@media (prefers-reduced-transparency: reduce) { html.rr { --gx-tint: #1b1210; } }
+html.rr:not(#gx) .pf-bar input::placeholder { color: rgba(255, 244, 224, .76); }
 
-/* Toast-i i lidhur me ishullin: qafa dhe flluska vizatohen si një qelq i vetëm.
-   E njëjta bazë, reflektim dhe buzë; vetëm pigmenti i toast-it është pak më i tejdukshëm. */
-@media (max-width: 639px) {
-  html.rr.rr-isl-on.fx .fx-toastmat { fill: url(#fx-toast-glass) rgb(var(--gx-base)); }
-  html.rr.rr-isl-on.fx .fx-toastglass-top { stop-color: color-mix(in srgb, rgb(var(--gx-base)), rgb(var(--gx-reflect)) var(--gx-top)); stop-opacity: .84; }
-  html.rr.rr-isl-on.fx .fx-toastglass-mid { stop-color: color-mix(in srgb, rgb(var(--gx-base)), rgb(var(--gx-reflect)) var(--gx-mid)); stop-opacity: .88; }
-  html.rr.rr-isl-on.fx .fx-toastglass-bottom { stop-color: color-mix(in srgb, rgb(var(--gx-base)), rgb(var(--gx-reflect)) var(--gx-bottom)); stop-opacity: .85; }
-  html.rr.rr-isl-on.fx .fx-toastskin .fx-rim { stroke: var(--gx-rim); }
-  html.rr.rr-isl-on.fx .toast { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); text-shadow: 0 1px 3px rgba(0,0,0,.38); }
-}
-@media (max-width: 639px) and (prefers-reduced-transparency: reduce) {
-  html.rr.rr-isl-on.fx .fx-toastskin stop { stop-color: #1b1210; stop-opacity: 1; }
-  html.rr.rr-isl-on.fx .toast { -webkit-backdrop-filter: none; backdrop-filter: none; }
-}
-
+/* Njoftimi i lidhur me ishullin: qafa dhe flluska janë një xham i vetëm, me buzë të ndezur sipër dhe hije të thellë */
+html.rr.fx .fx-toastmat { fill: url(#fx-toast-glass) var(--gx-2); filter: drop-shadow(0 1px 1px rgba(28, 8, 6, .5)) drop-shadow(0 10px 12px rgba(44, 12, 8, .42)); }
+html.rr.fx .fx-toastglass-top { stop-color: color-mix(in srgb, #ffeed4 24%, var(--gx-1)); stop-opacity: 1; }
+html.rr.fx .fx-toastglass-hi { stop-color: color-mix(in srgb, #ffeed4 5%, var(--gx-1)); stop-opacity: 1; }
+html.rr.fx .fx-toastglass-mid { stop-color: var(--gx-2); stop-opacity: 1; }
+html.rr.fx .fx-toastglass-bottom { stop-color: color-mix(in srgb, var(--gx-4) 44%, var(--gx-3)); stop-opacity: 1; }
+html.rr.fx .fx-toastskin .fx-rim { stroke: url(#fx-toast-rim); stroke-width: 1.3; }
+html.rr.fx .toast { width: max-content; max-width: min(86vw, 420px); box-sizing: border-box; text-wrap: balance; padding: 12px 22px 13px; font: 600 16.5px/1.25 "EB Garamond", Georgia, serif; letter-spacing: .01em; color: var(--gx-ink) !important; text-shadow: 0 1px 2px rgba(12, 2, 2, .7); }
+@media (max-width: 639px) { html.rr.rr-isl-on.fx .toast { top: calc(var(--safe-t, 0px) + 70px); bottom: auto; } }
+@media (max-width: 639px) and (prefers-reduced-transparency: reduce) { html.rr.rr-isl-on.fx .fx-toastskin stop { stop-color: var(--gx-2); stop-opacity: 1; } }
 
 /* ---------- Veprat e Etërve: rafti me kopertina dhe faqja e librit ---------- */
 .vp-shelf { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 24px 18px; margin: 18px 6px 28px; }
@@ -354,3 +372,49 @@ html:root .ar-text:empty, html:root .ar-alb:empty { display: none; }
 
 /* Tekstet e redaktuara ruajnë pamjen e leximit edhe në modalitetin e autorit. */
 html:root body.au-editing :is(.au-ed, .au-add):not(.au-hid-ed) { outline: none; outline-offset: 0; }
+
+/* kërkesa për njoftime («Mos humb asgjë») dhe fitimi i monedhave: e njëjta familje */
+html.rr.fx:not(#gx):not(#gy) .wn-card { color: var(--gx-ink); border: 0; border-radius: 24px; background: var(--gx-tint) !important; box-shadow: var(--gx-edge), var(--gx-shadow) !important; }
+html.rr:not(#gx) .wn-card small { color: rgba(255, 240, 214, .9); opacity: 1; }
+html.rr.fx:not(#gx):not(#gy) .wn-card .btn.primary { color: #ffeab4 !important; background: var(--gx-gem) !important; box-shadow: var(--gx-gem-edge) !important; border: 0; border-radius: 999px; padding: 10px 16px; text-shadow: 0 1px 2px rgba(12, 2, 2, .7); }
+html.rr:not(#gx) .cn-pop { color: #ffeab4; border: 0; background: var(--gx-tint); box-shadow: var(--gx-edge), var(--gx-shadow); text-shadow: 0 1px 2px rgba(12, 2, 2, .7); }
+
+/* fletët që dalin nga ishulli: pllakë e trashë me buzë të ndezur dhe hije të thellë */
+html.rr:not(#gx):not(#gy) :is(.sheet, .vc-sheet) > :is(.sheet-card, .vc-sheet-card):not(.glass) {
+  background: linear-gradient(180deg, color-mix(in srgb, #fff 46%, var(--card)), var(--card) 90px, color-mix(in srgb, var(--accent) 5%, var(--card))) !important;
+  border: 0; -webkit-backdrop-filter: none; backdrop-filter: none;
+  box-shadow: inset 0 1.5px .5px rgba(255, 255, 255, .95), inset 0 0 0 1px color-mix(in srgb, var(--accent) 12%, transparent), inset 0 16px 20px -18px rgba(255, 255, 255, .9), 0 -2px 4px rgba(40, 12, 8, .16), 0 -18px 44px -10px rgba(40, 12, 8, .50); }
+html.rr[data-theme="dark"]:not(#gx):not(#gy) :is(.sheet, .vc-sheet) > :is(.sheet-card, .vc-sheet-card):not(.glass) {
+  background: linear-gradient(180deg, color-mix(in srgb, #ffeed4 10%, var(--card)), var(--card) 90px, color-mix(in srgb, #000 16%, var(--card))) !important;
+  box-shadow: inset 0 1.5px .5px rgba(255, 238, 212, .34), inset 0 0 0 1px rgba(255, 226, 176, .11), 0 -2px 4px rgba(0, 0, 0, .4), 0 -18px 44px -8px rgba(0, 0, 0, .7); }
+
+/* «Kthehu» te kreu i faqes (ekran i gjerë) */
+html.rr.fx:not(#gx):not(#gy) :is(.pane-list, .pane-main) .page-head .back-btn { color: var(--gx-ink) !important; border: 0 !important; background: var(--gx-tint) !important; box-shadow: var(--gx-edge), var(--gx-shadow) !important; }
+
+/* butonat, skedat dhe çelësat: i njëjti xham 3D në ngjyrën kryesore të paletës (jo më nga një ngjyrë për çdo faqe) */
+html.rr:not(#gx):not(#gy) :is(.pane-list, .pane-main, .sheet-card, .vc-sheet-card) .btn.primary {
+  color: #fff1cf !important; border: 0 !important; background: var(--gx-tint) !important; text-shadow: 0 1px 2px rgba(12, 2, 2, .6) !important;
+  box-shadow: var(--gx-edge), 0 2px 4px -1px rgba(40, 12, 8, .42), 0 12px 18px -10px rgba(48, 14, 9, .55) !important; }
+html.rr:not(#gx):not(#gy) :is(.pane-list, .pane-main, .sheet-card, .vc-sheet-card) .btn.primary svg { color: var(--gx-gold) !important; }
+html.rr:not(#gx):not(#gy) :is(.pane-list, .pane-main, .sheet-card, .vc-sheet-card) .btn.primary:active { transform: translateY(1px); box-shadow: var(--gx-edge), 0 1px 2px rgba(40, 12, 8, .5) !important; }
+html.rr .seg:not(.sd-el-seg, .pr-seg, .sun-seg) { border: 0 !important; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 15%, var(--card)), color-mix(in srgb, var(--accent) 5%, var(--card))) !important;
+  box-shadow: inset 0 2px 5px rgba(60, 20, 10, .24), inset 0 0 0 1px color-mix(in srgb, var(--accent) 9%, transparent), 0 1px 0 rgba(255, 255, 255, .6) !important; }
+html.rr[data-theme="dark"] .seg:not(.sd-el-seg, .pr-seg, .sun-seg) { background: linear-gradient(180deg, rgba(0, 0, 0, .42), rgba(0, 0, 0, .26)) !important; box-shadow: inset 0 2px 5px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 236, 206, .1) !important; }
+html.rr .seg:not(.sd-el-seg, .pr-seg, .sun-seg) :is(button, .seg-a)[aria-checked="true"] { color: #fff1cf !important; background: var(--gx-tint) !important; text-shadow: 0 1px 2px rgba(12, 2, 2, .6) !important;
+  box-shadow: var(--gx-edge), 0 2px 4px rgba(40, 12, 8, .42) !important; }
+html.rr:not(#gx) :is(.set-sw, .fx-sw) { box-shadow: inset 0 2px 4px rgba(50, 18, 10, .34), 0 1px 0 rgba(255, 255, 255, .45); }
+html.rr:not(#gx) :is(.set-sw, .fx-sw):checked { background: var(--gx-tint) !important; box-shadow: var(--gx-edge) !important; }
+html.rr:not(#gx) :is(.set-sw, .fx-sw)::after { background: radial-gradient(circle at 38% 26%, #fff, #f4e6cf 58%, #d9bd92) !important; box-shadow: 0 2px 4px rgba(20, 5, 3, .5), inset 0 -2px 3px rgba(140, 88, 30, .3) !important; }
+html.rr:not(#gx) .lexo-day-service { border: 0; color: var(--gx-ink); background: var(--gx-tint); box-shadow: var(--gx-edge), var(--gx-shadow); }
+html.rr:not(#gx) .lexo-day-service-ico { border: 0; color: var(--gx-gold); background: radial-gradient(circle at 50% 24%, rgba(6, 1, 1, .58), rgba(6, 1, 1, .26) 72%); box-shadow: var(--gx-well); }
+
+/* fleta e muzikës */
+html.rr:not(#gx) #musicPlay { border: 0; color: #fff1cf; background: var(--gx-tint); box-shadow: var(--gx-edge), var(--gx-shadow); }
+html.rr:not(#gx) :is(#musicNext, .music-close) { border: 0; color: var(--ink); background: linear-gradient(180deg, color-mix(in srgb, #fff 60%, var(--card)), color-mix(in srgb, var(--accent) 7%, var(--card))); box-shadow: inset 0 1px .5px rgba(255, 255, 255, .9), inset 0 0 0 1px color-mix(in srgb, var(--accent) 14%, transparent), 0 3px 6px -1px rgba(50, 18, 10, .28); }
+html.rr[data-theme="dark"]:not(#gx) :is(#musicNext, .music-close) { background: linear-gradient(180deg, color-mix(in srgb, #ffeed4 18%, var(--card)), var(--card)); box-shadow: inset 0 1px .5px rgba(255, 240, 214, .4), inset 0 0 0 1px rgba(255, 226, 176, .14), 0 3px 6px rgba(0, 0, 0, .5); }
+html.rr:not(#gx) .music-body { margin-inline: -12px; padding-inline: 12px; padding-bottom: 12px; }
+html.rr:not(#gx) .seg.music-more { border-radius: 26px; }
+html:root[data-theme="dark"][data-fsl]:not(#x):not(#gx) .sun-seg.sun-seg, html:root[data-theme="dark"]:not(#gx) .fsl.fsl.fsl :is(.sd-el-seg, .pr-seg) { background: linear-gradient(180deg, rgba(0, 0, 0, .46), rgba(0, 0, 0, .28)) !important; box-shadow: inset 0 2px 5px rgba(0, 0, 0, .55), 0 1px 0 rgba(255, 236, 206, .1) !important; }
+
+/* Cilësimet: «Ngjyrat» është rresht si të tjerët, jo pllakë me ngjyrë */
+html.fx:not(#x):not(#gx):not(#gy) .pfs .th-fold { border: 0 !important; background: none !important; box-shadow: none !important; }

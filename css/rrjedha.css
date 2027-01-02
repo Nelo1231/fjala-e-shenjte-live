@@ -113,11 +113,6 @@ html.rr .app { overflow-x: clip; }
   html.rr.rr-isl-kr .kr-tabs { top: calc(var(--safe-t, 0px) + 15px); }
   html.rr.rr-isl-kr .kr-seg { opacity: 0 !important; pointer-events: none !important; min-height: 38px; box-sizing: border-box; }
   html.rr.rr-isl-kr .kr-seg * { pointer-events: none !important; }
-  /* njoftimet dalin nga ishulli (sythi zbret prej tij), me të njëjtin material */
-  html.rr.rr-isl-on .toast { top: calc(var(--safe-t, 0px) + 68px); bottom: auto; }
-  html.rr.rr-isl-on.fx .toast { color: #f4e4c1 !important; }
-  html.rr.rr-isl-on .fx-toastmat { fill: #120c0a; }
-  html.rr.rr-isl-on .fx-toastskin .fx-rim { stroke: rgba(241, 204, 114, .34); }
 }
 @media (min-width: 640px) { html.rr .rr-isl, html.rr .rr-swp { display: none; } }
 

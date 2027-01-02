@@ -15,9 +15,9 @@
   --ax-ease: cubic-bezier(.3, 1.35, .45, 1);
 }
 /* paleta e çdo moduli (si te atlasi: ar për Lexo, vjollcë për Shpirtin, e ngrohtë për Kishën, gjethe për Të miat) */
-html[data-mod="lexo"] { --ax-a: #B25E26; --ax-b: #E6A85A; --ax-c: #F0DFBC; }
+html[data-mod="lexo"] { --ax-a: #9A4030; --ax-b: #E0A56A; --ax-c: #F0DCC0; }
 html[data-mod="shpirti"] { --ax-a: #6447B4; --ax-b: #B08AE6; --ax-c: #DCC6E4; }
-html[data-mod="kisha"] { --ax-a: #C44530; --ax-b: #EC9A58; --ax-c: #F2D6A6; }
+html[data-mod="kisha"] { --ax-a: #A83A2E; --ax-b: #E2A066; --ax-c: #F0D6B4; }
 html[data-mod="pelqyerat"] { --ax-a: #23805E; --ax-b: #7CC294; --ax-c: #CFE0B0; }
 
 /* ---------- fusha atmosferike ---------- */

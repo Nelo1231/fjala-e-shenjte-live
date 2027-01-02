@@ -111,8 +111,8 @@ html:root .fsl.fsl.fsl .ps-par .sd-el-pgr .ps-v { grid-column: 1; color: var(--l
 
 /* ---------- 6 · Zgjedhësit dhe palosjet mbi fletë: butona me trashësi ---------- */
 html:root .fsl.fsl.fsl :is(.sd-el-seg, .pr-seg) { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-columns: none; gap: 4px; width: min(100%, 27rem); margin: 14px auto 0; padding: 4px; border: 0; border-radius: 26px; background: linear-gradient(180deg, color-mix(in srgb, var(--l-edge2) 72%, var(--l-paper)), var(--l-edge1)); box-shadow: 0 2px 5px rgba(60, 28, 10, .22) inset, 0 1px 0 rgba(255, 255, 255, .7); }
-html:root .fsl.fsl.fsl :is(.sd-el-seg, .pr-seg) button { min-height: 44px; padding: 4px 8px; border: 0; border-radius: 22px; background: transparent; color: var(--l-ink); font: 600 16.5px/1.15 var(--l-font); box-shadow: none; transition: transform .16s cubic-bezier(.2, .9, .3, 1.2), box-shadow .16s; }
-html:root .fsl.fsl.fsl :is(.sd-el-seg, .pr-seg) button[aria-pressed="true"] { background: linear-gradient(176deg, #92302a, #6c1a18 72%, #5b1413); color: #fff5e0; box-shadow: 0 1px 0 rgba(255, 222, 190, .46) inset, 0 -2px 3px rgba(40, 4, 4, .4) inset, 0 2px 3px rgba(60, 14, 8, .35), 0 8px 14px -6px rgba(80, 18, 10, .6); }
+html:root .fsl.fsl.fsl :is(.sd-el-seg, .pr-seg) button { display: flex; align-items: center; justify-content: center; text-align: center; min-height: 44px; padding: 4px 8px; border: 0; border-radius: 22px; background: transparent; color: var(--l-ink); font: 600 16.5px/1.15 var(--l-font); box-shadow: none; transition: transform .16s cubic-bezier(.2, .9, .3, 1.2), box-shadow .16s; }
+html:root .fsl.fsl.fsl :is(.sd-el-seg, .pr-seg) button[aria-pressed="true"] { background: var(--gx-tint); color: #fff1cf; box-shadow: var(--gx-edge), 0 2px 4px rgba(40, 12, 8, .42), 0 8px 14px -7px rgba(48, 14, 9, .55); }
 html:root .fsl.fsl.fsl :is(.sd-el-seg, .pr-seg) button:active { transform: translateY(1px) scale(.98); }
 html:root .fsl.fsl.fsl .sd-head { margin: 0 0 12px; padding: 0 0 6px; border: 0; }
 html:root .fsl.fsl.fsl .nt-bar { margin: 14px 0 4px; }
@@ -124,7 +124,7 @@ html:root .fsl.fsl.fsl details:is(.psg, .lit-read, .zb-box) > summary { min-heig
 html:root .fsl.fsl.fsl .psg-t b { font: 600 18px/1.25 var(--l-font); color: var(--l-burg); }
 html:root .fsl.fsl.fsl .psg-t small { font: italic 400 15px/1.3 var(--l-font); color: var(--l-soft); opacity: 1; }
 html:root .fsl.fsl.fsl .psg-ic svg { box-shadow: 0 1px 0 rgba(255, 220, 180, .5) inset, 0 -2px 3px rgba(0, 0, 0, .34) inset, 0 5px 9px -4px rgba(60, 10, 6, .6); }
-html:root .fsl.fsl.fsl .psg-go { min-height: 34px; display: inline-flex; align-items: center; font: 600 14.5px/1 var(--l-font); background: linear-gradient(176deg, #92302a, #6c1a18); color: #fff5e0; box-shadow: 0 1px 0 rgba(255, 222, 190, .4) inset, 0 5px 9px -5px rgba(80, 18, 10, .7); }
+html:root .fsl.fsl.fsl .psg-go { min-height: 34px; display: inline-flex; align-items: center; font: 600 14.5px/1 var(--l-font); background: var(--gx-tint); color: #fff1cf; box-shadow: var(--gx-edge), 0 5px 9px -5px rgba(48, 14, 9, .6); }
 html:root .fsl.fsl.fsl .psg[open] > summary .psg-go { background: none; color: var(--l-burg); box-shadow: 0 0 0 1px var(--l-line) inset; font-size: 0; }
 html:root .fsl.fsl.fsl .psg-body { padding: 4px 14px 12px; }
 html:root .fsl.fsl.fsl details.lit-ur { margin: .7em 0; padding: 0 0 0 12px; border: 0; border-left: 2px solid color-mix(in srgb, var(--l-gold) 46%, transparent); }
@@ -140,9 +140,12 @@ html:root[data-fsl]:not(#x) .sun-seg.sun-seg { margin-block: 18px 6px; padding: 
 html:root[data-fsl]:not(#x) .sun-seg.sun-seg .seg-a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 2px; border: 0; border-radius: 24px; background: none !important; color: var(--l-ink) !important; font: 600 clamp(12.5px, 3.85vw, 16.5px)/1.15 var(--l-font); box-shadow: none !important; text-shadow: none; }
 @media (max-width: 560px) {
   html:root[data-fsl]:not(#x) .sun-seg.sun-seg.two { flex-wrap: wrap; border-radius: 26px; }
+  /* tri skeda në një rresht: gjerësia sipas emrit, që asnjë emër të mos pritet */
+  html:root[data-fsl]:not(#x) .sun-seg.sun-seg:not(.two) { display: flex !important; }
+  html:root[data-fsl]:not(#x) .sun-seg.sun-seg:not(.two) .seg-a { flex: 1 1 auto; min-width: max-content; padding-inline: 7px; }
   html:root[data-fsl]:not(#x) .sun-seg.sun-seg.two .seg-a { flex: 1 1 calc(100% / var(--c, 2) - 4px); min-width: max-content; font-size: clamp(14px, 4vw, 16.5px); border-radius: 22px; }
 }
-html:root[data-fsl]:not(#x) .sun-seg.sun-seg .seg-a[aria-checked="true"] { background: linear-gradient(176deg, #92302a, #6c1a18 72%, #5b1413) !important; color: #fff5e0 !important; box-shadow: 0 1px 0 rgba(255, 222, 190, .46) inset, 0 -2px 3px rgba(40, 4, 4, .4) inset, 0 2px 3px rgba(60, 14, 8, .35), 0 8px 14px -6px rgba(80, 18, 10, .6) !important; }
+html:root[data-fsl]:not(#x) .sun-seg.sun-seg .seg-a[aria-checked="true"] { background: var(--gx-tint) !important; color: #fff1cf !important; box-shadow: var(--gx-edge), 0 2px 4px rgba(40, 12, 8, .42), 0 8px 14px -7px rgba(48, 14, 9, .55) !important; }
 html:root[data-fsl] .sun-hero .sun-pn { min-height: 44px; } html:root .fsl .urata-btn, html:root .fsl .tp-chip { min-height: 44px; }
 html:root[data-fsl] .sun-hero .sun-tone { display: block; padding: 0; background: none; font-size: 16px; line-height: 1.4; text-wrap: balance; } html:root[data-fsl] .sun-hero .sun-tone svg { display: none; }
 html:root .fsl .tp-hero { margin: 0 0 8px; padding: 18px; border-radius: 16px; animation: none; box-shadow: 0 1px 0 rgba(255, 236, 210, .34) inset, 0 -2px 4px rgba(0, 0, 0, .5) inset, 0 4px 0 -1px #3d100e, 0 14px 20px -10px rgba(50, 14, 8, .55); }
@@ -213,7 +216,7 @@ html[data-fsl] .fsl-sheet { position: fixed; inset: 0; z-index: 60; display: fle
 .fs-list li { margin: 0; padding: 0; }
 .fs-list button { display: block; width: 100%; min-height: 46px; margin: 0; padding: 10px 12px; border: 0; border-radius: 12px; background: none; color: inherit; font: 500 18px/1.3 "EB Garamond", Georgia, serif; text-align: start; }
 .fs-list .n0 button { color: var(--l-red); font-style: italic; } .fs-list .n1 button { font-weight: 600; } .fs-list .n2 button { padding-left: 30px; font-size: 17px; min-height: 44px; } .fs-list .n3 button { padding-left: 48px; font-size: 16.5px; min-height: 44px; color: var(--l-soft); }
-.fs-list button[aria-current] { background: linear-gradient(176deg, #92302a, #6c1a18); color: #fff5e0; box-shadow: 0 1px 0 rgba(255, 222, 190, .4) inset, 0 8px 14px -8px rgba(80, 18, 10, .7); }
+.fs-list button[aria-current] { background: var(--gx-tint); color: #fff1cf; box-shadow: var(--gx-edge), 0 8px 14px -8px rgba(48, 14, 9, .6); }
 @media (hover: hover) { .fs-list button:not([aria-current]):hover { background: var(--l-tint); } .fsl-dock button:hover { background: rgba(255, 246, 228, .16); } }
 
 /* rreshtat e shërbesës te «Pamja e leximit» */
@@ -264,7 +267,7 @@ html .fsl-side { display: none; }
 /* ---------- «Rendi normal · Rendi i plotë»: e njëjta pllakë si gjuha dhe skedat ---------- */
 html:root[data-fsl] .sd-variants.sd-variants { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; width: fit-content; max-width: calc(100% - 32px); margin: 10px auto 12px; padding: 4px; border-radius: 28px; background: linear-gradient(180deg, color-mix(in srgb, var(--l-edge2) 72%, var(--l-paper)), var(--l-edge1)); box-shadow: 0 2px 5px rgba(60, 28, 10, .22) inset, 0 1px 0 rgba(255, 255, 255, .5); }
 html:root[data-fsl] .sd-variants.sd-variants a { justify-content: center; min-height: 44px; padding: 4px 18px; border: 0; border-radius: 24px; background: none; color: var(--l-ink); font: 600 15.5px/1.2 var(--l-font); text-align: center; }
-html:root[data-fsl] .sd-variants.sd-variants a[aria-current="page"] { background: linear-gradient(176deg, #92302a, #6c1a18 72%, #5b1413); color: #fff5e0; box-shadow: 0 1px 0 rgba(255, 222, 190, .46) inset, 0 -2px 3px rgba(40, 4, 4, .4) inset, 0 2px 3px rgba(60, 14, 8, .35); }
+html:root[data-fsl] .sd-variants.sd-variants a[aria-current="page"] { background: var(--gx-tint); color: #fff1cf; box-shadow: var(--gx-edge), 0 2px 4px rgba(40, 12, 8, .42), 0 8px 14px -7px rgba(48, 14, 9, .55); }
 
 /* ---------- Teksti nuk u ngarkua: një fjali dhe një buton ---------- */
 .load-fail { display: grid; justify-items: center; gap: 14px; max-width: 440px; margin: 22px auto; padding: 24px 20px; border-radius: 18px; text-align: center; color: var(--ink); background: color-mix(in srgb, var(--ink) 5%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
