@@ -15549,7 +15549,8 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const calendarTp=y===2027&&Number(data.tipikoja?.year||2026)!==2027?await tp2027Load():data.tipikoja;
     const dd = dStr ? +dStr : (now.getMonth() === mo ? now.getDate() : 1);
     const date = new Date(y, mo, dd);
-    const f = Fast.info(date), kd = calDay(date);
+    const f = Fast.info(date); let kd = calDay(date);
+    if (y===2027 && mo===0 && dd===4 && kd) kd={...kd,ap:"Romakëve 8:8–13",ev:"Joan 1:18–28",j:null};
     const sec = calendarTp && calendarTp.sections[mo];
     const ti = sec ? sec.items.findIndex((x) => parseInt(x.title, 10) === dd) : -1;
     const tit = ti >= 0 ? sec.items[ti] : null;
@@ -23573,11 +23574,13 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     const prev=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1,12),next=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1,12);
     const nav=(x,lbl,cls)=>x.getFullYear()===d.getFullYear()?'<a class="btn '+cls+'" href="#/tipikoja-ditet/'+tp2027Iso(x)+'">'+lbl+'</a>':'<span></span>';
     const dayNav='<nav class="tpk-nav">'+nav(prev,"‹ Dita e mëparshme","prev")+nav(next,"Dita tjetër ›","next")+'</nav>';
-    let body="";
+    let body="", parallelBody="";
     if(it){
       const vb=tpDayBlocks(tp,d.getMonth(),ii),heads=vb.map((b,i)=>[b,i]).filter(([b])=>b.t==="h"&&!/^Urata\b/.test(b.x));
       const hero=tpHero(d.getMonth(),it,heads,date===tp2027Iso(new Date()),d.getFullYear());
       body='<article class="reader tp-reader tpk-day">'+hero+mjDayHtml(mjDoc,d.getMonth()+1,d.getDate())+'<div class="verses" lang="sq">'+blocksHtml("tipikoja",vb,{priest:true})+'</div></article>';
+      const original=(it.blocks||[]).filter(b=>b.t!=="saints"), originalHeads=original.map((b,i)=>[b,i]).filter(([b])=>b.t==="h");
+      parallelBody='<article class="reader tp-reader tpk-day">'+tpHero(d.getMonth(),it,originalHeads,date===tp2027Iso(new Date()),d.getFullYear())+'<div class="verses" lang="sq">'+blocksHtml("tipikoja",original,{priest:true})+'</div></article>';
     } else body='<p class="empty">Rendi në shqip për këtë datë ende nuk është verifikuar.</p>';
     const grHeading='<h2 lang="el">Δίπτυχα της Εκκλησίας της Ελλάδος 2027</h2>';
     let mode=is2027?store.get("tp.edition","sq"):"sq";
@@ -23590,7 +23593,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       listPane.querySelectorAll("[data-tpg-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tpgMode===mode)));
       if(mode==="sq"){target.className="tpg-only";target.innerHTML=body;}
       else if(mode==="el"){target.className="tpg-only";target.innerHTML=grHeading+'<div class="tpg-pdf"></div>';}
-      else{target.className="tpg-cols";target.innerHTML='<section class="tpg-col">'+grHeading+'<div class="tpg-pdf"></div></section><section class="tpg-col"><h2>Shqip</h2>'+body+'</section>';}
+      else{target.className="tpg-cols";target.innerHTML='<section class="tpg-col">'+grHeading+'<div class="tpg-pdf"></div></section><section class="tpg-col"><h2>Shqip</h2>'+(parallelBody||body)+'</section>';}
       if(mode!=="sq")tpGrMount(target.querySelector(".tpg-pdf"),d);
       target.querySelectorAll(".tpk-day .tp-flow [data-jump]").forEach(b=>b.addEventListener("click",()=>{
         const t=target.querySelector(".tpk-day > .verses #b"+b.dataset.jump);
