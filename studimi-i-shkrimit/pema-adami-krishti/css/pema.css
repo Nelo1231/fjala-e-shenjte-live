@@ -39,7 +39,7 @@ h1 em{font-style:italic;background:linear-gradient(100deg,#c2923a,#fff0bf 45%,#e
 #hint{position:absolute;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#000000b0;border:1px solid #f0cd7230;padding:10px 16px;border-radius:999px;font-size:14px;white-space:nowrap;transition:opacity .6s,transform .6s;z-index:2;pointer-events:none;max-width:calc(100% - 32px);overflow:hidden;text-overflow:ellipsis}
 #hint.off{opacity:0;transform:translate(-50%,12px)}
 
-#sheet{position:absolute;left:0;right:0;bottom:0;max-height:64%;background:linear-gradient(#24161ff8,#1a1016fc);border-top:1px solid #f0cd7238;border-radius:24px 24px 0 0;transform:translateY(105%);transition:transform .6s cubic-bezier(.2,.9,.2,1);z-index:4;display:flex;flex-direction:column;box-shadow:0 -24px 70px #000a}
+#sheet{position:absolute;left:0;right:0;bottom:0;max-height:64%;background:linear-gradient(#24161f,#1a1016);border-top:1px solid #f0cd7238;border-radius:24px 24px 0 0;transform:translateY(105%);transition:transform .6s cubic-bezier(.2,.9,.2,1);z-index:4;display:flex;flex-direction:column;box-shadow:0 -24px 70px #000a}
 #sheet.open{transform:none}
 @media (min-width:900px){#sheet{left:auto;right:18px;bottom:18px;width:430px;max-height:calc(100% - 150px);border:1px solid #f0cd7238;border-radius:22px;transform:translateX(calc(100% + 40px))}#sheet.open{transform:none}#grab{display:none}#rail{right:auto;left:6px}}
 #sheet .hd{display:flex;align-items:flex-start;gap:10px;padding:8px 16px 0;touch-action:none}
@@ -81,7 +81,7 @@ h3{font-size:13px;color:var(--mu);font-weight:600;margin:18px 0 6px}
 .info h4{font:600 21px/1.2 "Cormorant Garamond",Georgia,serif;margin:20px 0 4px;color:var(--gold)}
 .info p{margin:6px 0;color:#eadfcb}
 
-#srch{position:absolute;inset:0;z-index:5;background:#120a10f6;display:none;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 16px 16px}
+#srch{position:absolute;inset:0;z-index:5;background:#120a10;display:none;flex-direction:column;padding:max(12px,env(safe-area-inset-top)) 16px 16px}
 #srch.open{display:flex}
 #srch .row{display:flex;gap:8px;align-items:center}
 #q{flex:1;font:16px Manrope,sans-serif;color:var(--ink);background:#ffffff10;border:1px solid #ffffff26;border-radius:12px;padding:12px 14px;min-height:46px}
@@ -256,16 +256,23 @@ header{background:linear-gradient(#120a10 calc(100% - 20px),#120a1000)!important
 [hidden]{display:none!important}
 header{padding: max(10px,env(safe-area-inset-top)) 12px 10px;background:linear-gradient(#120a10f5 55%,#120a1000)}
 h1{font:600 clamp(23px,5.8vw,36px)/1.08 "Cormorant Garamond",Georgia,serif}
-.top{gap:6px}.ib{width:40px;height:40px}
+.top{gap:6px}h1{text-wrap:balance}.ne-app .top h1{font-size:clamp(21px,5.6vw,36px)}
 .seg{margin-top:9px;max-width:380px}.seg button{min-height:36px}
-#era{margin-top:6px;background:none;border:0;padding:2px 8px;font-size:12px}
+#era{margin-top:6px;background:none;border:0;padding:2px 8px;font-size:14px}
 #rail{top:150px;bottom:calc(25px + env(safe-area-inset-bottom))}
-#sheet{max-height:82%;max-height:82dvh}
+#sheet{max-height:56%;max-height:56dvh;transition:transform .6s cubic-bezier(.2,.9,.2,1),max-height .45s cubic-bezier(.2,.9,.2,1)}#sheet.plot{max-height:91%;max-height:91dvh}#sheet .hd{cursor:pointer}
 #sc{min-height:0;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .full.secondary{background:transparent;border:0;border-top:1px solid #ffffff19;border-radius:0;margin-top:14px}
 .full.secondary>summary{font-size:14px;color:var(--mu);padding:8px 0}
-.q small{font-size:12px}.nm{margin-top:8px}
+.q small{font-size:13.5px}.nm{margin-top:8px}
 @media(max-width:360px){.top .ib{width:36px;height:36px}.top{gap:4px}header{padding-inline:9px}h1{font-size:22px}}
-@media(min-width:900px){#sheet{max-height:calc(100% - 120px)}}
+@media(min-width:900px){#sheet,#sheet.plot{max-height:calc(100% - 120px)}#sheet .hd{cursor:default}}
+@media(max-height:480px) and (max-width:899px){#sheet{left:auto;right:10px;width:min(430px,56vw);max-height:calc(100% - 20px)!important;bottom:10px;border:1px solid #f0cd7238;border-radius:22px;transform:translateX(calc(100% + 30px))}#rail{display:none}.seg{max-width:300px;position:absolute;left:50%;top:0;transform:translateX(-50%)}}
 
-.passage-reading{padding:8px 0 14px}.passage-reading+.passage-reading{border-top:1px solid #ffffff20}.passage-reading p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}.passage-reading h3{color:#f3dca2;font-size:15px}.passage-reading small{display:block;font-size:12px;color:var(--mu);line-height:1.45}
+.passage-reading{padding:8px 0 14px}.passage-reading+.passage-reading{border-top:1px solid #ffffff20}.passage-reading p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}.passage-reading h3{color:#f3dca2;font-size:15px}.passage-reading small{display:block;font-size:13.5px;color:var(--mu);line-height:1.45}
+
+/* Pamja e largët: te degëzimi, emrat e dy linjave zbresin pak dhe Davidi ngrihet, që të lexohen të tre. */
+.far [data-id=davidi] .fk{transform:translateY(calc(var(--k)*-.55px))}
+.far :is([data-id=solomoni],[data-id=natani]) .fk{transform:translateY(calc(var(--k)*.5px))}
+.far [data-id=salatieli] .fk{transform:translateY(calc(var(--k)*-.3px))}
+.far [data-id=zorobabeli] .fk{transform:translateY(calc(var(--k)*.35px))}

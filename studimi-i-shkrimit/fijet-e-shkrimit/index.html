@@ -105,7 +105,7 @@ h1 em{font-style:italic;background:linear-gradient(100deg,#d6a447 0%,#f0cd72 30%
 .note{color:var(--mu);font-size:14px;margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line)}
 .empty{color:var(--mu);padding:10px 2px}
 /* mbulesat */
-.ov{position:fixed;inset:0;z-index:8;background:rgba(14,8,12,.94);display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .4s}
+.ov{position:fixed;inset:0;z-index:8;background:#140b11;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .4s}
 .ov.on{opacity:1;pointer-events:auto}
 .ovh{display:flex;align-items:center;gap:10px;padding:max(14px,env(safe-area-inset-top,0px)) 14px 10px}
 .ovh input{flex:1;font:500 17px Manrope,sans-serif;color:var(--ink);background:var(--p1);border:1px solid var(--line);border-radius:999px;min-height:48px;padding:0 18px}
@@ -133,7 +133,7 @@ td:last-child{text-align:right;color:var(--gold);font-weight:700}
  .passage{margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:12px;background:rgba(240,205,114,.035)}
 .passage summary{cursor:pointer;color:var(--gold);font-weight:600;padding:6px 0;line-height:1.5}
 .context-body{white-space:pre-wrap;overflow-wrap:anywhere}
-.context-meta{color:var(--mu);font:500 12px/1.5 Manrope,sans-serif}
+.context-meta{color:var(--mu);font:500 13.5px/1.5 Manrope,sans-serif}
 .ref{flex-wrap:wrap}
 @media(max-width:360px){.seg button{padding:0 10px;font-size:12px}.top{gap:7px}.rb{width:40px;height:40px}.btns{gap:4px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -141,13 +141,13 @@ td:last-child{text-align:right;color:var(--gold);font-weight:700}
 .ovtitle{flex:1;margin:0;font:600 31px "Cormorant Garamond",Georgia,serif}
 .filter-body{padding-top:18px}.filter-label{font-size:17px;font-weight:600}.filter-body .seg{display:flex;flex-wrap:wrap;border-radius:16px;padding:4px;margin:12px 0}.filter-body .seg button{flex:1;justify-content:center;min-height:46px;white-space:nowrap}
 .muted-note,.credit{font-size:13px;color:var(--mu);line-height:1.55;margin-top:24px}.credit{border-top:1px solid var(--line);padding-top:12px}
-#sheet .in{overflow:hidden}.sh{flex-shrink:0}.nav{flex-shrink:0}.sh .tt{min-width:0}.crumb{font-size:12px}.t1{font-size:25px}
+#sheet .in{overflow:hidden}.sh{flex-shrink:0}.nav{flex-shrink:0}.sh .tt{min-width:0}.crumb{font-size:13px}.t1{font-size:25px}
 #list{padding:4px 16px calc(26px + var(--safeb));overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin}.passage-side{margin-top:13px}.ref{justify-content:space-between;gap:6px}.ref a{color:var(--gold)}
-.small-label{display:block;color:var(--mu);font-size:11px;font-weight:600;letter-spacing:.025em;margin-top:4px}
-.source-details{font:500 12px/1.5 Manrope,sans-serif;color:var(--mu);margin:7px 0 2px}.source-details summary{cursor:pointer;color:var(--mu);min-height:28px;display:flex;align-items:center;gap:5px}.source-details summary::before{content:"›";color:var(--gold)}.source-details[open] summary::before{transform:rotate(90deg)}.source-details div{padding:6px 8px 8px;border-left:1px solid var(--line)}.source-details a{color:var(--lk)}
-.passage{border:0;border-left:1px solid var(--line);border-radius:0;background:none;padding:0 0 0 12px;margin:10px 0}.passage>summary{font-size:13px}.passage .q{font:500 21px/1.52 "Cormorant Garamond",Georgia,serif}.relation{font:500 18px/1.47 "Cormorant Garamond",Georgia,serif;color:var(--ink);margin:14px 0 6px}
-.card{padding:15px 16px;cursor:pointer}.card.focus{border-color:transparent;background:none;padding:4px 2px}.card h4{font-size:24px}.card.focus h4{display:none}.fath p{font-size:20px;line-height:1.48}.fath .fh{font-size:14px}.q{font-size:21px;line-height:1.5}.kind{font-size:12px}
-@media(max-width:480px){.top{padding: max(12px,env(safe-area-inset-top,0px)) 12px 12px}.btns{gap:5px}.rb{width:40px;height:40px}.nav{gap:4px}.nb{width:35px;height:35px}.sh{padding-left:14px}.t1{font-size:23px}.crumb{font-size:11px}.t2{font-size:12px}}
+.small-label{display:block;color:var(--mu);font-size:13px;font-weight:600;letter-spacing:.025em;margin-top:4px}
+.source-details{font:500 13.5px/1.5 Manrope,sans-serif;color:var(--mu);margin:7px 0 2px}.source-details summary{cursor:pointer;color:var(--mu);min-height:28px;display:flex;align-items:center;gap:5px}.source-details summary::before{content:"›";color:var(--gold)}.source-details[open] summary::before{transform:rotate(90deg)}.source-details div{padding:6px 8px 8px;border-left:1px solid var(--line)}.source-details a{color:var(--lk)}
+.passage{border:0;border-left:1px solid var(--line);border-radius:0;background:none;padding:0 0 0 12px;margin:10px 0}.passage>summary{font-size:14.5px}.passage .q{font:500 21px/1.52 "Cormorant Garamond",Georgia,serif}.relation{font:500 18px/1.47 "Cormorant Garamond",Georgia,serif;color:var(--ink);margin:14px 0 6px}
+.card{padding:15px 16px;cursor:pointer}.card.focus{border-color:transparent;background:none;padding:4px 2px}.card h4{font-size:24px}.card.focus h4{display:none}.fath p{font-size:20px;line-height:1.48}.fath .fh{font-size:14px}.q{font-size:21px;line-height:1.5}.kind{font-size:14px}
+@media(max-width:480px){.top{padding: max(12px,env(safe-area-inset-top,0px)) 12px 12px}.btns{gap:5px}.rb{width:42px;height:42px}.nav{gap:4px}.nb{width:40px;height:40px;position:relative}.nb::after{content:"";position:absolute;inset:-3px}.sh{padding-left:14px}.t1{font-size:24px}.crumb{font-size:13px}.t2{font-size:14px}.ne-app h1{font-size:clamp(20px,6.3vw,27px);align-self:center}.ne-app .row1{gap:8px}}
 @media(min-width:1000px){#sheet{width:min(480px,42vw)}#sheet .in{height:100%;max-height:none}}
 .jump-explanation{background:none;border:0;border-bottom:1px solid var(--line);color:var(--gold);font:600 14px Manrope,sans-serif;padding:8px 0;margin:2px 0 8px;cursor:pointer}
 .excerpt{margin-top:6px}.excerpt .q{padding:7px 0}.card.focus .passage>summary{color:var(--ink);font-size:15px;font-weight:600}.card.focus .passage{margin-top:13px}.card.focus .context-body{font-size:22px;line-height:1.58}.fath{scroll-margin-top:10px}
@@ -158,7 +158,7 @@ td:last-child{text-align:right;color:var(--gold);font-weight:700}
 .edge-dot{height:7px;width:7px;border-radius:50%}.edge-arrow{grid-column:1/-1;text-align:center;color:var(--gold);line-height:12px}.edge-end{width:100%;font-size:15px}.edge-more{display:block;margin:7px 0 0 auto;min-height:40px;padding:0 8px;background:none;border:0;color:var(--gold);font:600 13px Manrope,sans-serif;cursor:pointer}.edge-focus{margin-top:12px;padding:16px}.edge-actions{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}.edge-actions a{color:var(--gold);font-size:13px;padding:5px}
 .range-choices{margin:9px 0;color:var(--gold);font-size:13px}.range-choices summary{cursor:pointer;min-height:38px;padding:8px 0}.range-grid{display:grid;grid-template-columns:1fr;gap:4px}.range-item{font-size:13px;min-height:40px}.edge-focus .edge-end{font-size:18px}
 @media(max-width:420px){.edge-card{padding:8px}.verse-target{font-size:14px;padding:8px 9px}.edge-focus .edge-end{font-size:16px}}
-.edge-arrow{line-height:20px;font-size:14px}.edge-arrow span{font-size:11px;color:var(--mu);font-weight:500}.edge-end .verse-target{white-space:normal}
+.edge-arrow{line-height:20px;font-size:14px}.edge-arrow span{font-size:13px;color:var(--mu);font-weight:500}.edge-end .verse-target{white-space:normal}
 .all-links{border-color:rgba(240,205,114,.4);color:var(--gold);margin:8px 0 12px;width:auto}.all-links[disabled]{opacity:.6}
 /* Vargjet e kontrolluara: regjistri i përbashkët, vetëm në pamjen e fokusuar. */
 .reviewed-verses{container-type:inline-size;margin:10px 0 14px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(240,205,114,.035)}
@@ -6817,7 +6817,7 @@ const CONTEXTS={
 }
 ;
 </script>
-<script src="../ura.js"></script>
+<script src="../ura.js?v=1"></script>
 <script src="data/reviewed-verses.js"></script>
 <script>
 {
@@ -7204,7 +7204,7 @@ function drawRing(now,intro){
   ctx.globalAlpha=1;
 }
 function drawCenter(now){
-  const s=cam.s;const [cx,cy]=w2s(0,0);if(cx<-200||cx>W+200||cy<-200||cy>H+200)return;
+  if(S.open&&S.full&&innerWidth<1000)return;const s=cam.s;const [cx,cy]=w2s(0,0);if(cx<-200||cx>W+200||cy<-200||cy>H+200)return;
   let a,b2;
   if(S.edge!=null){a="Lidhja";b2=""}else if(S.cur!=null){a=CUR[S.cur].ti;b2=TYN[CUR[S.cur].k]}
   else if(S.b!=null){a=S.v!=null?refTxt(selLo(),0):S.k!=null?chTxt(S.b,S.k):BOOKS[S.b].n;b2=""}

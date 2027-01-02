@@ -283,11 +283,11 @@ $("ch").innerHTML=`<g class="br"><circle r="230" fill="url(#halo)"/></g>
 
 const ann=(x,y,t,c,a="start")=>`<text class="ann ${c}" x="${x}" y="${y}" text-anchor="${a}">${esc(t)}</text>`;
 $("anns").innerHTML=[
- ann(-BX-16,34.45*ROW+34,"Mattheu · Solomoni","m","end"),ann(BX+16,34.45*ROW+30,"Llukai · Natani","l"),
- ann(-BX-16,57.2*ROW+30,"Mattheu · Abiudi","m","end"),ann(BX+16,57.5*ROW+26,"Llukai · Risai","l"),
+ ann(-BX-16,P.davidi.r*ROW+35,"Mattheu · Solomoni","m","end"),ann(BX+16,P.davidi.r*ROW+35,"Llukai · Natani","l"),
+ ann(-BX-16,57.2*ROW+30,"Mattheu · Abiudi","m","end"),ann(BX+16,57.5*ROW+17,"Llukai · Risai","l"),
  `<text class="ann g" x="-165" y="${P.ahazjahu.r*ROW-30}" text-anchor="middle">1 Kronikave 3:11-12</text>`,
  `<text class="ann g" x="-165" y="${P.jehojakimi.r*ROW-28}" text-anchor="middle">1 Kronikave 3:15-16</text>`,
- `<text class="ann l" style="font-size:18px" x="230" y="${12*ROW+7}">vetëm te Llukai</text>`,
+ `<text class="ann l" style="font-size:18px" x="230" y="${12*ROW-3}">vetëm te Llukai</text>`,
  ann(18,75.95*ROW,"«siç e pandehnin» · Llukai 3:23","y")].join("");
 
 /* ================= scenes: one animation for every event ================= */
@@ -355,7 +355,7 @@ function fly(cx,cy,sc,px,py,dur=900){stop();if(RM||dur===0){setView(cx,cy,sc,px,
 function stop(){if(anim)cancelAnimationFrame(anim);anim=null}
 function overview(dur=900){fly(0,(B.y0+B.y1)/2,fitLineS(),W/2,TOP+(H-TOP)/2,dur)}
 function focusXY(x,y,dur=850){const sc=Math.min(Math.max(s,1.05),1.6);if(W>=900){fly(x,y,sc,(W-450)/2,TOP+(H-TOP)*.45,dur);return}const bot=H-Math.max(sheetH(),H*.5);fly(x,y,sc,W/2,TOP+(bot-TOP)*.55,dur)}
-const focusNode=(p,dur)=>p.k==="c"?focusXY(0,Y(p)+30,dur):p.k==="e"?focusXY(p.x-90,p.y,dur):isSide(p)?focusXY(p.x+(p.side==="R"?70:-70),Y(p),dur):focusXY(p.x+(p.x<0?-60:p.x>0?60:50),Y(p),dur);
+const focusNode=(p,dur)=>p.k==="c"?focusXY(0,Y(p)+30,dur):p.k==="e"?focusXY(p.x-90,p.y,dur):isSide(p)?focusXY(p.x+(p.side==="R"?70:-70),Y(p),dur):focusXY(p.x+(p.x<0?-60:p.x>0?60:["davidi","salatieli","zorobabeli"].includes(p.id)?-8:50),Y(p),dur);
 
 let curEra=-1;
 function era(){const wy=(TOP+(H-TOP)*.4-ty)/s/ROW;let i=ERAS.findIndex(e=>wy<e.b);if(i<0)i=ERAS.length-1;if(i!==curEra){curEra=i;const e=ERAS[i];$("era").innerHTML=`<i style="background:${e.dot}"></i><span><b>${esc(e.n)}</b></span>`;$("vw").style.borderColor=e.dot}}
