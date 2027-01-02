@@ -153,7 +153,7 @@ html:has(#musicSheet:not([hidden])) #musicDisc.disc.big { display: block !import
   .nav { flex-direction: column; justify-content: flex-start; gap: 6px; border-top: 0; border-right: 1px solid var(--line);
     padding: calc(var(--safe-t) + 12px) 6px calc(var(--safe-b) + 12px) calc(var(--safe-l) + 6px); }
   .nav-brand { display: grid; place-items: center; height: 48px; color: var(--gold); margin-bottom: 8px; }
-  .nav-brand svg { width: 30px; height: 30px; }
+  .nav-brand img { width: 44px; height: 44px; }
   .nav-btn { flex: none; min-height: 60px; }
   .back-btn { display: none !important; }
   .reel-body { padding-right: 84px; }
@@ -389,7 +389,7 @@ details.kath .list-item { padding-left: 16px; }
 .reel.photo .reel-text { text-shadow: 0 2px 14px rgba(0,0,0,.75), 0 0 2px rgba(0,0,0,.6); }
 .reel.photo .reel-ref { text-shadow: 0 1px 8px rgba(0,0,0,.8); }
 .reel-cross { width: 46px !important; height: 60px !important; filter: drop-shadow(0 2px 6px rgba(0,0,0,.45)); }
-.nav-brand svg { width: 26px !important; height: 34px !important; }
+
 .credits { font-size: 14px; color: var(--ink-2); }
 .credits li { margin: 0 0 10px; }
 .credits a { color: var(--accent); word-break: break-word; }

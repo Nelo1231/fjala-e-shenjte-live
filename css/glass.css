@@ -1193,8 +1193,7 @@ html.ar-on .pfab { display: none !important; }
 .gz-feat .gz-ph[data-fit] { align-self: center; }
 
 /* kryqi: pa prerje në asnjë pajisje */
-.nav-brand svg, .splash-cross, svg use[href="#i-cross"] { overflow: visible !important; }
-.nav-brand svg { overflow: visible !important; }
+svg use[href="#i-cross"] { overflow: visible !important; }
 
 /* ---------- Navigimi premium (v3.0.1): ikona në medaljon, butoni aktiv me ar e purpur ---------- */
 .nav-btn { position: relative; gap: 4px !important; font-weight: 500; letter-spacing: .02em; transition: color .25s ease, transform var(--d-pop) var(--spring); }
@@ -1208,7 +1207,7 @@ html.ar-on .pfab { display: none !important; }
 .nav-btn[aria-current="page"] span { position: relative; }
 .nav-btn[aria-current="page"] span::after { content: ""; position: absolute; left: 20%; right: 20%; bottom: -4px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
 .nav-brand { margin-bottom: 14px !important; }
-.nav-brand svg { filter: drop-shadow(0 2px 4px rgba(184, 137, 44, .35)); }
+.nav-brand img { filter: drop-shadow(0 2px 4px rgba(184, 137, 44, .35)); }
 @media (prefers-reduced-motion: reduce) { .nav-btn svg { transition: none !important; } }
 
 /* Kalendari: Tipikoja e ditës — vetëm butonat në qendër, teksti hapet me klik */

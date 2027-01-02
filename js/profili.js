@@ -492,7 +492,7 @@
       if (ver) {
         const v = H.version ? H.version() : "";
         ver.className = "pfs-row pfs-ver";
-        ver.innerHTML = row(svg("i-cross"), "Fjala e Shenjtë", v ? "v" + H.esc(v) : null);
+        ver.innerHTML = row(`<img class="pfs-emb" src="img/emblema-160.webp" alt="" width="160" height="160">`, "Fjala e Shenjtë", v ? "v" + H.esc(v) : null);
         box.append(ver);
       }
     }
