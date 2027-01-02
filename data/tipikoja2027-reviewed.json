@@ -238,7 +238,7 @@
             },
             {
               "t": "p",
-              "x": "Thirrtoret: 6 ngjallësore + 3 parakremtuese të bëra 4. Lavdi parakremtuese (Kremtorja, ff.476–477); Tani: Hyjlindësorja dogmatike e tingullit tërthor II «Cili nuk do të…»."
+              "x": "Thirrtoret: 6 ngjallësore dhe 4 parakremtuese nga 2 janari (e para dy herë). Lavdi «Vjen te Jordani Krishti, e vërteta…»; Tani: Hyjlindësorja dogmatike e Tingullit Tërthor II «Cili nuk do të të lumërojë…»."
             },
             {
               "t": "p",
@@ -246,11 +246,11 @@
             },
             {
               "t": "p",
-              "x": "Pasvargjet ngjallësore; Lavdi e Tani parakremtuese «Krishti na u fanes…» (Kremtorja, f.477)."
+              "x": "Pasvargjet ngjallësore; Lavdi e Tani parakremtuese «O Joan Pagëzor ti që më njohe mua qengjin…» (Kremtorja)."
             },
             {
               "t": "p",
-              "x": "Përlëshorja ngjallësore «Fuqitë engjëllore…»; Lavdi e Tani: parakremtuese «Përgatitu, Zabulon…» (Kremtorja, f.476)."
+              "x": "Përlëshorja ngjallësore «Fuqitë Engjëllore…»; Lavdi e Tani: parakremtuese «Përgatitu Zabullon…» (Kremtorja)."
             },
             {
               "t": "h",
@@ -262,7 +262,7 @@
             },
             {
               "t": "p",
-              "x": "Pas «Perëndi është Zoti»: përlëshorja ngjallësore, Lavdi përsëritet ajo; Tani: parakremtuese «Përgatitu, Zabulon…» (Kremtorja, f.476)."
+              "x": "Pas «Perëndi është Zoti»: përlëshorja ngjallësore «Fuqitë Engjëllore…», Lavdi: përsëritet ajo; Tani: parakremtuesja «Përgatitu Zabullon…»."
             },
             {
               "t": "p",
@@ -278,18 +278,6 @@
             },
             {
               "t": "p",
-              "x": "Shkurtorja dhe Shtëpia e tingullit."
-            },
-            {
-              "t": "p",
-              "x": "Sinaksari i ditës."
-            },
-            {
-              "t": "p",
-              "x": "Zbritësoret «E teri, e thau…»."
-            },
-            {
-              "t": "p",
               "x": "UNGJILLI mëngjesor ngjallësor IX"
             },
             {
@@ -302,7 +290,19 @@
             },
             {
               "t": "p",
-              "x": "Madhështimet «Më të nderuarën…» dhe zbritësorja IX «Asnjë gjuhë…»."
+              "x": "Kanoni ngjallësor me irmoset e tij dhe kanoni parakremtues i ditës pa irmoset e tij, me vargun «Lavdi më Ty, o Perëndia ynë, lavdi më Ty». Pas Këngës III: vetëm Ndenjësorja e parakremtes."
+            },
+            {
+              "t": "p",
+              "x": "Pas Këngës VI: Shkurtorja dhe Shtëpia ngjallësore, pastaj Sinaksari i ditës."
+            },
+            {
+              "t": "p",
+              "x": "Zbritësoret «E teri, e thau…»."
+            },
+            {
+              "t": "p",
+              "x": "Madhërimet: «Më të nderuarën…» dhe irmosi i Këngës IX «Asnjë gjuhë…»."
             },
             {
               "t": "p",
@@ -310,19 +310,19 @@
             },
             {
               "t": "p",
-              "x": "Dërgimsorja ngjallësore IX dhe parakremtuesja «Ja zëri i thirrësit…» (Kremtorja, f.480)."
+              "x": "Dërgimësorja ngjallësore IX dhe ajo e parakremtes."
             },
             {
               "t": "p",
-              "x": "Lavdërimet: 4 ngjallësore dhe 3 parakremtuese të bëra 4 (Kremtorja, f.480), me dy vargjet e përcaktuara në vijim."
+              "x": "Lavdërimet: 4 ngjallësore dhe 4 të përshembullta parakremtuese; dy vargjet e fundit të posaçme si në vijim."
             },
             {
               "t": "p",
-              "x": "Vargu I i Lavdërimeve (Ps. 41:7): «Prandaj do të të kujtoj…»."
+              "x": "Vargu I (Ps. 41): «prandaj do të të kujtoj prej dheut të Jordanit dhe të Hermonit, prej malit të vogël.»"
             },
             {
               "t": "p",
-              "x": "Vargu II i Lavdërimeve (Ps. 76:17): «Të panë ujërat, o Perëndi…»."
+              "x": "Vargu II (Ps. 76): «Të panë ujërat, o Perëndi, të panë ujërat, edhe u frikësuan, u drodhën humnerat, plot me jehonë ujërash.»"
             },
             {
               "t": "p",
@@ -330,7 +330,7 @@
             },
             {
               "t": "p",
-              "x": "Dhoksologjia e madhe; «Sot erdhi shpëtimi…»."
+              "x": "Dhoksologjia e madhe dhe përlëshorja e Ngjalljes pas saj, sipas tingullit."
             },
             {
               "t": "h",
@@ -347,6 +347,18 @@
             {
               "t": "p",
               "x": "Shkurtorja «Në Jordan afrohet sot…» (Kremtorja, f.481)."
+            },
+            {
+              "t": "p",
+              "x": "Paravargu. Ting. Tërth. II (Psalmi 27)"
+            },
+            {
+              "t": "p",
+              "x": "O Zot shpëtoje popullin tënd dhe bekoje trashëgimin tënd."
+            },
+            {
+              "t": "p",
+              "x": "Tek ti kam për të thirrur o Zot, Perëndia im."
             },
             {
               "t": "p",
@@ -761,5 +773,5 @@
       "items": []
     }
   ],
-  "updated": "2027-01-02T07:28:00Z"
+  "updated": "2027-01-02T15:21:29.637Z"
 }
