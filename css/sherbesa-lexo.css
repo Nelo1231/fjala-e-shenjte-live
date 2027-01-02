@@ -44,6 +44,8 @@ html:root .kl-cov { margin: 0 0 2px; text-align: center !important; } .kl-cov sp
 html:root .fsl .sd-reading { padding-inline: 0; }
 html:root .fsl .sd-reading > .sd-mark:is(.sd-art-majtas, .sd-art-djathtas) { display: none; }
 html:root .fsl.fsl.fsl :is(.dc, .ini) { float: none; font: inherit; }
+html:root .fsl.fsl.fsl :is(.ini, .sd-initial) { color: var(--l-red) !important; -webkit-text-fill-color: currentColor; }
+html:root[data-fsl] .fsl .art-src, html:root[data-fsl] .fsl .art-src :is(a, span) { color: var(--l-soft) !important; opacity: 1; }
 html:root .fsl.fsl.fsl :is(p, .vs)::first-letter { float: none !important; font: inherit !important; color: inherit !important; margin: 0 !important; padding: 0 !important; text-shadow: none !important; }
 
 /* ---------- 3 · Shkallët e tekstit: të njëjta në çdo shërbesë, ndjekin madhësinë që zgjedh lexuesi ---------- */
@@ -134,6 +136,7 @@ html:root[data-fsl] .sun-hero { box-shadow: 0 1px 0 rgba(255, 236, 210, .34) ins
 html:root[data-fsl]:not(#x) .sun-seg.sun-seg { margin-block: 18px 6px; padding: 4px; gap: 2px; border: 0; border-radius: 28px; background: linear-gradient(180deg, color-mix(in srgb, var(--l-edge2) 72%, var(--l-paper)), var(--l-edge1)) !important; box-shadow: 0 2px 5px rgba(60, 28, 10, .22) inset, 0 1px 0 rgba(255, 255, 255, .5), 0 14px 24px -14px rgba(50, 22, 10, .5) !important; }
 html:root[data-fsl]:not(#x) .sun-seg.sun-seg .seg-a { display: flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 4px; border: 0; border-radius: 24px; background: none !important; color: var(--l-ink) !important; font: 600 clamp(13px, 3.95vw, 16.5px)/1.15 var(--l-font); box-shadow: none !important; text-shadow: none; }
 html:root[data-fsl]:not(#x) .sun-seg.sun-seg .seg-a[aria-checked="true"] { background: linear-gradient(176deg, #92302a, #6c1a18 72%, #5b1413) !important; color: #fff5e0 !important; box-shadow: 0 1px 0 rgba(255, 222, 190, .46) inset, 0 -2px 3px rgba(40, 4, 4, .4) inset, 0 2px 3px rgba(60, 14, 8, .35), 0 8px 14px -6px rgba(80, 18, 10, .6) !important; }
+html:root[data-fsl] .sun-hero .sun-pn { min-height: 44px; } html:root .fsl .urata-btn, html:root .fsl .tp-chip { min-height: 44px; }
 html:root[data-fsl] .sun-hero .sun-tone { display: block; padding: 0; background: none; font-size: 16px; line-height: 1.4; text-wrap: balance; } html:root[data-fsl] .sun-hero .sun-tone svg { display: none; }
 html:root .fsl .tp-hero { margin: 0 0 8px; padding: 18px; border-radius: 16px; animation: none; box-shadow: 0 1px 0 rgba(255, 236, 210, .34) inset, 0 -2px 4px rgba(0, 0, 0, .5) inset, 0 4px 0 -1px #3d100e, 0 14px 20px -10px rgba(50, 14, 8, .55); }
 html:root .fsl .tp-hero::before { animation: none; }

@@ -23429,7 +23429,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
             <div class="tp-info"><h2 class="tp-feast">${esc(it.t)}</h2>${it.s ? `<p class="tp-sub">${esc(it.s)}</p>` : ""}
               <div class="tp-chips"><a class="tp-chip" href="#/tipikoja-ditet/2026-${String(it.m).padStart(2, "0")}-${String(it.d).padStart(2, "0")}">${icon("book")} Tipikoja e ditës</a></div></div></section>
           <div class="verses mj-body" lang="sq">${mjBlocks(HB)}</div>
-          <p class="art-src art-cite">${icon("book")}<span>Burimi: ${esc(it.src)}</span></p>
+          ${it.src ? `<p class="art-src art-cite">${icon("book")}<span>Burimi: ${esc(it.src)}</span></p>` : ""}
         </article>
         <nav class="tpk-nav">${prev ? `<a class="btn prev" href="#/mujoret/${encodeURIComponent(prev.id)}">‹ ${prev.d} ${esc(MUAJT[prev.m - 1])}</a>` : "<span></span>"}${next ? `<a class="btn next" href="#/mujoret/${encodeURIComponent(next.id)}">${next.d} ${esc(MUAJT[next.m - 1])} ›</a>` : "<span></span>"}</nav>
       </div>`;
