@@ -4703,11 +4703,11 @@ function dailyMediaReading(n) {
   }
   // Leximet e Liturgjisë sipas Tipikosë (tekstet: Apostulli dhe Ungjilli i KOASh)
   function tipikonRefs(d) {
-    try { return window.Lexime && data.tipikoja ? Lexime.forDate(d, data.tipikoja, data.apostulli, data.ungjilli) : null; } catch (e) { return null; }
+    try { const tp=d.getFullYear()===2027&&Number(data.tipikoja?.year||2026)!==2027?tp2027Book:data.tipikoja; return window.Lexime&&tp?Lexime.forDate(d,tp,tp2027Apostle(data.apostulli,d),data.ungjilli):null; } catch(e){return null;}
   }
   async function tipikonReadings(d) {
     if (!window.Lexime) return null;
-    try { const [tp, ap, ug] = await Promise.all([load("tipikoja"), load("apostulli"), load("ungjilli")]); return Lexime.forDate(d, tp, ap, ug); } catch (e) { return null; }
+    try { const [legacy,ap,ug]=await Promise.all([load("tipikoja"),load("apostulli"),load("ungjilli")]); const tp=d.getFullYear()===2027&&Number(legacy?.year||2026)!==2027?await tp2027Load():legacy; return tp?Lexime.forDate(d,tp,tp2027Apostle(ap,d),ug):null; } catch(e){return null;}
   }
   const capFirst = (x) => x.charAt(0).toUpperCase() + x.slice(1);
   /* Paravargu dhe vargu janë gjëra të ndryshme: dalin gjithmonë veç. Ku burimi s'ka «Varg:», paravargu mbaron te pika e parë. */
@@ -15545,11 +15545,12 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
   async function viewCalendar(mStr, dStr) {
     await Promise.all([load("kalendari"), load("tipikoja")]);
     const now = new Date();
-    const y = 2026, mo = mStr ? +mStr - 1 : now.getFullYear() === y ? now.getMonth() : 10;
+    const y = now.getFullYear()===2027?2027:Number(data.tipikoja?.year||2026), mo = mStr ? +mStr - 1 : now.getFullYear()===y ? now.getMonth():0;
+    const calendarTp=y===2027&&Number(data.tipikoja?.year||2026)!==2027?await tp2027Load():data.tipikoja;
     const dd = dStr ? +dStr : (now.getMonth() === mo ? now.getDate() : 1);
     const date = new Date(y, mo, dd);
     const f = Fast.info(date), kd = calDay(date);
-    const sec = data.tipikoja && data.tipikoja.sections[mo];
+    const sec = calendarTp && calendarTp.sections[mo];
     const ti = sec ? sec.items.findIndex((x) => parseInt(x.title, 10) === dd) : -1;
     const tit = ti >= 0 ? sec.items[ti] : null;
     const saints = kd ? kd.x : ((tit && (tit.blocks.find((b) => b.t === "saints") || {}).x) || "");
@@ -15586,13 +15587,13 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         </div>` : ""}
         <div class="kal-acts">
           <a class="btn" href="#/sinaksari/${mo + 1}/${dd}">${icon("calendar")}<span>Sinaksari</span></a>
-          ${tit ? `<a class="btn" href="#/tipikoja-ditet/${y}-${String(mo + 1).padStart(2, "0")}-${String(dd).padStart(2, "0")}">${icon("book")}<span>Tipikoja</span></a>` : ""}
+          ${(tit||y===2027) ? `<a class="btn" href="#/tipikoja-ditet/${y}-${String(mo + 1).padStart(2, "0")}-${String(dd).padStart(2, "0")}">${icon("book")}<span>Tipikoja</span></a>` : ""}
           <a class="btn primary kal-svc" href="#/sherbesa-dites/${y}-${String(mo + 1).padStart(2, "0")}-${String(dd).padStart(2, "0")}/men">${icon("music")}<span>Shërbesat e ditës</span></a>
         </div>
       </section>
       ${tit ? (() => {
         // vetëm butonat e shërbesave në qendër; teksti i secilës hapet kur shtyp butonin
-        const bl = tpDayBlocks(data.tipikoja, mo, ti), hs = bl.map((b, i) => [b, i]).filter(([b]) => b.t === "h");
+        const bl = tpDayBlocks(calendarTp, mo, ti), hs = bl.map((b, i) => [b, i]).filter(([b]) => b.t === "h");
         const secs = hs.map(([b, i], k) => { const end = k + 1 < hs.length ? hs[k + 1][1] : bl.length; const m = TP_SVC.find(([rx]) => rx.test(b.x)); return { i, ic: m ? m[1] : "✦", t: m ? m[2] + (/· sonte/.test(b.x) ? " · sonte" : "") : b.x.replace(/^Në\s+/i, ""), html: blocksHtml("tipikoja", bl.slice(i + 1, end), { priest: true }) }; });
         if (!secs.length) secs.push({ i: 0, ic: "✦", t: "Tipikoja", html: blocksHtml("tipikoja", bl, { priest: true }) });
         return `<section class="kal-tip tp-reader"><h3>${icon("candle")} Tipikoja e ditës</h3>
@@ -23452,42 +23453,157 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     mainPane.innerHTML = emptyMain(); setMode("list");
   }
 
-  async function viewTipikoni(iso) {
-    const tp = await load("tipikoja");
-    const mjDoc = await mjLoad().catch(() => null);
-    const all = [];
-    tp.sections.forEach((sec, si) => sec.items.forEach((it, ii) => all.push([si, ii, it])));
-    const today = tipikonToday(tp) || [0, 0];
-    let want = today;
-    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || "");
-    if (m) { const sec = tp.sections[+m[2] - 1]; const ii = sec ? sec.items.findIndex((it) => parseInt(it.title, 10) === +m[3]) : -1; want = ii >= 0 ? [+m[2] - 1, ii] : null; }
-    const k = want ? all.findIndex(([si, ii]) => si === want[0] && ii === want[1]) : -1;
-    const isoOf = ([si, , it]) => `2026-${String(si + 1).padStart(2, "0")}-${String(parseInt(it.title, 10)).padStart(2, "0")}`;
-    const nav = (x, lbl, cls) => (x ? `<a class="btn ${cls}" href="#/tipikoja-ditet/${isoOf(x)}">${lbl}</a>` : "<span></span>");
-    let body;
-    if (k < 0) body = `<p class="empty">${esc(tp.title || "Tipikoja")} nuk e ka këtë datë.</p>`;
-    else {
-      const [si, ii, it] = all[k];
-      const vb = tpDayBlocks(tp, si, ii), heads = vb.map((b, i) => [b, i]).filter(([b]) => b.t === "h" && !/^Urata\b/.test(b.x));
-      body = `<nav class="tpk-nav">${nav(all[k - 1], "‹ Dita e mëparshme", "prev")}${nav(all[k + 1], "Dita tjetër ›", "next")}</nav>
-        <article class="reader tp-reader tpk-day">${tpHero(si, it, heads, si === today[0] && ii === today[1])}${mjDayHtml(mjDoc, si + 1, parseInt(it.title, 10))}<div class="verses" lang="sq">${blocksHtml("tipikoja", vb, { priest: true })}</div></article>
-        <nav class="tpk-nav">${nav(all[k - 1], "‹ Dita e mëparshme", "prev")}${nav(all[k + 1], "Dita tjetër ›", "next")}</nav>`;
-    }
-    listPane.innerHTML = `
-      <header class="page-head"><a class="back-btn" href="${m ? "#/kalendari" : "#/lexo"}" aria-label="Kthehu">${icon("back")}</a><h1>Tipikoja</h1><a class="mj-arch-btn" href="#/mujoret">${pcSvg("wheat")}<span>Mujoret</span></a></header>
-      <div class="tpk-list">${body}</div>`;
-    enter(listPane);
-    listPane.scrollTop = 0;
-    // butonat e shërbesave (Mëngjesorja, Liturgjia, Mbrëmësorja…) çojnë te pjesa e tyre në tekstin e ditës
-    $$(".tpk-day .tp-flow [data-jump]", listPane).forEach((b) => b.addEventListener("click", () => {
-      const t = $(".tpk-day > .verses #b" + b.dataset.jump, listPane);
-      if (t) { haptic(6); t.scrollIntoView({ behavior: "smooth", block: "start" }); }
-    }));
-    mainPane.innerHTML = emptyMain();
-    setMode("list");
+  const TP_GR_PAGES = [37,40,41,43,43,45,46,48,48,48,50,50,50,50,51,51,52,53,54,54,54,54,54,55,56,56,56,56,56,57,58,63,63,65,65,65,65,69,71,71,71,72,72,72,72,73,73,74,74,74,74,74,76,76,77,78,78,78,78,83,83,83,83,83,83,89,90,91,93,93,94,94,94,97,100,101,102,102,103,105,113,113,114,115,119,120,121,123,123,123,127,127,127,128,132,133,133,133,134,134,135,137,137,137,139,141,143,144,146,146,146,146,147,147,149,151,152,152,153,154,159,159,164,166,168,170,170,172,174,176,178,178,178,178,178,179,181,182,182,182,182,185,185,187,187,189,190,190,190,190,192,195,195,195,196,196,196,197,197,198,199,200,201,201,202,202,203,203,203,203,204,206,207,207,208,210,210,210,212,212,214,217,217,217,217,219,219,219,220,220,220,220,222,222,222,223,223,223,223,225,225,225,225,225,225,226,227,228,228,228,228,228,231,234,234,235,235,235,237,237,239,239,240,240,240,241,241,243,244,245,245,245,245,245,247,248,248,248,248,248,248,250,250,255,256,256,257,257,258,258,258,260,260,260,261,262,263,266,266,266,267,267,268,269,270,270,270,271,271,273,273,273,273,277,277,277,278,278,279,279,279,279,279,280,280,281,281,281,281,281,283,283,283,284,284,284,284,285,285,286,286,289,289,289,293,293,293,294,294,294,294,295,296,296,296,297,297,297,298,299,299,299,299,300,300,302,302,302,302,304,304,304,305,306,309,309,309,309,310,311,312,312,312,312,313,313,315,315,315,315,315,315,315,317,318,318,318,318,320,322,324,324,325,325,325];
+  // Two independent Typikon editions. Calendar alignment is by date, not by line.
+  const TP_GR_2027_URL = LIVE_BASE + "libra/dypticha-2027.pdf";
+  const TP_GR_CACHE = "fs-tipiko-gr-2027-v1";
+  let tpGrDocPromise = null, tp2027BookPromise = null, tp2027Book = null, tp2027At = 0;
+  function tp2027Iso(d) {
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
   }
-  function tpHero(si, it, heads, today) {
-    const day = parseInt(it.title, 10) || 1, d = new Date(2026, si, day), f = Fast.info(d);
+  function tp2027Date(iso) {
+    const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(iso||"");
+    if (!m) return null;
+    const d=new Date(+m[1],+m[2]-1,+m[3],12);
+    return tp2027Iso(d)===iso?d:null;
+  }
+  function tpGrPage(d) {
+    if (!d || d.getFullYear()!==2027) return null;
+    const n=Math.round((Date.UTC(2027,d.getMonth(),d.getDate())-Date.UTC(2027,0,1))/86400000);
+    return TP_GR_PAGES[n]||null;
+  }
+  async function tp2027Load() {
+    if(tp2027Book && Date.now()-tp2027At < 60000) return tp2027Book;
+    if(!tp2027BookPromise) tp2027BookPromise=liveJson("tipikoja2027-reviewed",false,true).then(x=>{
+      if(x && x.year===2027 && Array.isArray(x.sections) && x.sections.length===12) {tp2027Book=x;tp2027At=Date.now();}
+      return tp2027Book;
+    }).catch(()=>null).finally(()=>{tp2027BookPromise=null;});
+    return tp2027BookPromise;
+  }
+  function tpGrBook() {
+    if(!tpGrDocPromise) tpGrDocPromise=(async()=>{
+      const lib=await loadPdfJs();
+      let data;
+      const cache="caches" in window?await caches.open(TP_GR_CACHE).catch(()=>null):null;
+      const stored=cache&&await cache.match(TP_GR_2027_URL).catch(()=>null);
+      if(stored)data=await stored.arrayBuffer();
+      else {
+        const response=await fetch(TP_GR_2027_URL);
+        if(!response.ok)throw Error("PDF "+response.status);
+        data=await response.arrayBuffer();
+        if(data.byteLength!==6539346)throw Error("PDF length");
+      }
+      try {
+        if(data.byteLength!==6539346)throw Error("PDF length");
+        if(window.crypto?.subtle){const hash=Array.from(new Uint8Array(await window.crypto.subtle.digest("SHA-256",data))).map(x=>x.toString(16).padStart(2,"0")).join("");if(hash!=="3979ad060ce00a6fb2044c615d9492e6169ae9dd409a18f2678964129aaba098")throw Error("PDF SHA");}
+        const copy=!stored&&cache?data.slice(0):null;
+        const doc=await lib.getDocument({data}).promise;
+        if(doc.numPages!==330)throw Error("PDF page count");
+        if(copy)await cache.put(TP_GR_2027_URL,new Response(copy,{headers:{"Content-Type":"application/pdf"}})).catch(()=>{});
+        return doc;
+      } catch(err){if(stored&&cache)await cache.delete(TP_GR_2027_URL).catch(()=>{}); throw err;}
+    })().catch(e=>{tpGrDocPromise=null;throw e;});
+    return tpGrDocPromise;
+  }
+  function tpGrMount(host,d) {
+    if(!host)return;
+    const start=tpGrPage(d)||1;
+    host.innerHTML='<div class="tpg-tools"><button data-tpg="-1" aria-label="Faqja e mëparshme">‹</button><label>Faqja <input data-tpg-page type="number" inputmode="numeric" min="1" max="330" value="'+start+'"> / 330</label><button data-tpg="1" aria-label="Faqja tjetër">›</button><button data-tpg-date>Te data</button></div><div class="tpg-scan" aria-live="polite"><p>Po hapet botimi grek…</p></div>';
+    const place=host.querySelector(".tpg-scan"), pageInput=host.querySelector("[data-tpg-page]");
+    let generation=0, cur=start;
+    const render=async(number)=>{
+      const next=Math.max(1,Math.min(330,Math.trunc(+number)||start));
+      const g=++generation;cur=next;pageInput.value=cur;
+      place.textContent="Po hapet faqja "+cur+"…";
+      try{
+        const doc=await tpGrBook();
+        if(g!==generation||!host.isConnected)return;
+        const p=await doc.getPage(next);
+        const vp0=p.getViewport({scale:1}), width=Math.min(1800,Math.max(620,(host.clientWidth||360)*Math.min(2,window.devicePixelRatio||1)));
+        const vp=p.getViewport({scale:width/vp0.width}), c=document.createElement("canvas");
+        c.width=Math.ceil(vp.width);c.height=Math.ceil(vp.height);c.setAttribute("aria-label","Δίπτυχα 2027, σελίδα "+next);
+        await p.render({viewport:vp,canvasContext:c.getContext("2d")}).promise;
+        if(g!==generation||!host.isConnected)return;
+        place.replaceChildren(c);
+      }catch(e){
+        if(g!==generation||!host.isConnected)return;
+        place.innerHTML='<p>Botimi grek nuk u hap. Kontrollo internetin dhe provo përsëri.</p><button data-tpg-retry>Provo përsëri</button>';
+        place.querySelector("[data-tpg-retry]").onclick=()=>render(cur);
+      }
+    };
+    host.querySelectorAll("[data-tpg]").forEach(b=>b.onclick=()=>render(cur+Number(b.dataset.tpg)));
+    pageInput.onchange=()=>render(pageInput.value);
+    host.querySelector("[data-tpg-date]").onclick=()=>render(start);
+    render(start);
+  }
+  function tpParallelStyles(){
+    if(document.getElementById("tp-edition-css"))return;
+    const x=document.createElement("style");x.id="tp-edition-css";
+    x.textContent=".tpg-seg{display:flex;gap:5px;margin:10px auto 16px;max-width:620px;border:1px solid #aa915b;border-radius:18px;padding:4px}.tpg-seg button{flex:1;min-width:0;padding:10px 5px;background:transparent;border:0;border-radius:14px;cursor:pointer;font:inherit;color:inherit}.tpg-seg button[aria-pressed=true]{background:#832a20;color:#fff5dd}.tpg-cols{display:grid;gap:16px;max-width:1080px;margin:auto;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tpg-col{min-width:0}.tpg-col h2{font-size:1.1em;text-align:center;color:inherit}.tpg-tools{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;padding:8px}.tpg-tools button{font:inherit;border:1px solid #bfa574;border-radius:10px;background:transparent;color:inherit;padding:6px 10px}.tpg-tools input{width:5ch;background:transparent;color:inherit;font:inherit;border:1px solid #bfa574;border-radius:6px;text-align:center}.tpg-scan{width:100%;overflow:auto;text-align:center}.tpg-scan canvas{width:100%;height:auto;display:block;margin:auto;background:white}.tpg-only{max-width:760px;margin:auto}@media(max-width:660px){.tpg-cols{grid-template-columns:minmax(0,1fr)}.tpg-scan canvas{min-width:260px}}";
+    document.head.appendChild(x);
+  }
+  function tp2027Apostle(ap,d) {
+    if(!ap || tp2027Iso(d)!=="2027-01-04") return ap;
+    const expected="Nga Letra e Pavlit për Romakët 8:8-13";
+    const source="Nga Letra e Pavlit për Romakët 8:2-13";
+    if(ap.sections.some(s=>s.items.some(i=>i.ref===expected)))return ap;
+    const ix=ap.sections.findIndex(s=>s.items.some(i=>i.ref===source));
+    if(ix<0)return ap;
+    const it=ap.sections[ix].items.find(i=>i.ref===source);
+    const marker="Edhe sa janë të mishit nuk mund t'i pëlqejnë Perëndisë.";
+    const raw=(it.v||[]).join("\n"), at=raw.indexOf(marker);
+    if(at<0 || !/do të rroni\.\s*$/.test(raw))return ap;
+    const exact={title:"4 Janar · Para Theofanisë",ref:expected,pre:[],v:[raw.slice(at).trim()]};
+    const sections=ap.sections.slice();
+    sections[ix]={...sections[ix],items:[...sections[ix].items,exact]};
+    return {...ap,sections};
+  }
+
+  async function viewTipikoni(iso) {
+    const d=tp2027Date(iso)||new Date(), route=location.hash;
+    const is2027=d.getFullYear()===2027, date=tp2027Iso(d);
+    const legacy=await load("tipikoja").catch(()=>null);
+    const year=legacy?Number(legacy.year||2026):null;
+    const tp=is2027?(year===2027?legacy:await tp2027Load()):year===d.getFullYear()?legacy:null;
+    const mjDoc=await mjLoad().catch(()=>null);
+    if(location.hash!==route)return;
+    const sec=tp&&tp.sections[d.getMonth()];
+    const ii=sec?sec.items.findIndex(x=>parseInt(x.title,10)===d.getDate()):-1;
+    const it=ii>=0?sec.items[ii]:null;
+    const prev=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1,12),next=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1,12);
+    const nav=(x,lbl,cls)=>x.getFullYear()===d.getFullYear()?'<a class="btn '+cls+'" href="#/tipikoja-ditet/'+tp2027Iso(x)+'">'+lbl+'</a>':'<span></span>';
+    const dayNav='<nav class="tpk-nav">'+nav(prev,"‹ Dita e mëparshme","prev")+nav(next,"Dita tjetër ›","next")+'</nav>';
+    let body="";
+    if(it){
+      const vb=tpDayBlocks(tp,d.getMonth(),ii),heads=vb.map((b,i)=>[b,i]).filter(([b])=>b.t==="h"&&!/^Urata\b/.test(b.x));
+      const hero=tpHero(d.getMonth(),it,heads,date===tp2027Iso(new Date()),d.getFullYear());
+      body='<article class="reader tp-reader tpk-day">'+hero+mjDayHtml(mjDoc,d.getMonth()+1,d.getDate())+'<div class="verses" lang="sq">'+blocksHtml("tipikoja",vb,{priest:true})+'</div></article>';
+    } else body='<p class="empty">Rendi në shqip për këtë datë ende nuk është verifikuar.</p>';
+    const grHeading='<h2 lang="el">Δίπτυχα της Εκκλησίας της Ελλάδος 2027</h2>';
+    let mode=is2027?store.get("tp.edition","sq"):"sq";
+    if(!["sq","el","parallel"].includes(mode))mode="sq";
+    tpParallelStyles();
+    listPane.innerHTML='<header class="page-head"><a class="back-btn" href="'+(iso?"#/kalendari":"#/lexo")+'" aria-label="Kthehu">'+icon("back")+'</a><h1>Tipikoja</h1><a class="mj-arch-btn" href="#/mujoret">'+pcSvg("wheat")+'<span>Mujoret</span></a></header><div class="tpk-list">'+dayNav+(is2027?'<div class="tpg-seg" role="group" aria-label="Gjuha e Tipikosë"><button type="button" data-tpg-mode="sq">Shqip</button><button type="button" data-tpg-mode="el" lang="el">Ελληνικά</button><button type="button" data-tpg-mode="parallel">Paralel</button></div>':'')+'<div id="tp-edition-body"></div>'+dayNav+'</div>';
+    const renderMode=()=>{
+      const target=listPane.querySelector("#tp-edition-body");
+      if(!target)return;
+      listPane.querySelectorAll("[data-tpg-mode]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.tpgMode===mode)));
+      if(mode==="sq"){target.className="tpg-only";target.innerHTML=body;}
+      else if(mode==="el"){target.className="tpg-only";target.innerHTML=grHeading+'<div class="tpg-pdf"></div>';}
+      else{target.className="tpg-cols";target.innerHTML='<section class="tpg-col">'+grHeading+'<div class="tpg-pdf"></div></section><section class="tpg-col"><h2>Shqip</h2>'+body+'</section>';}
+      if(mode!=="sq")tpGrMount(target.querySelector(".tpg-pdf"),d);
+      target.querySelectorAll(".tpk-day .tp-flow [data-jump]").forEach(b=>b.addEventListener("click",()=>{
+        const t=target.querySelector(".tpk-day > .verses #b"+b.dataset.jump);
+        if(t){haptic(6);t.scrollIntoView({behavior:"smooth",block:"start"});}
+      }));
+    };
+    listPane.querySelectorAll("[data-tpg-mode]").forEach(b=>b.addEventListener("click",()=>{mode=b.dataset.tpgMode;store.set("tp.edition",mode);renderMode();}));
+    renderMode();enter(listPane);listPane.scrollTop=0;
+    mainPane.innerHTML=emptyMain();setMode("list");
+  }
+
+  function tpHero(si, it, heads, today, year=2026) {
+    const day = parseInt(it.title, 10) || 1, d = new Date(year, si, day), f = Fast.info(d);
     const WD = ["E diel", "E hënë", "E martë", "E mërkurë", "E enjte", "E premte", "E shtunë"];
     // kreu: shenjtorët e ditës (blloku «saints» hiqet nga trupi që të mos përsëritet); toni si etiketë
     const sb = (it.blocks || []).find((b) => b.t === "saints"), tb = (it.blocks || []).find((b) => b.t === "fast" && /tingull/i.test(b.x));
