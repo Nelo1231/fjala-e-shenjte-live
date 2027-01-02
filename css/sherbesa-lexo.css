@@ -54,11 +54,11 @@ html:root .fsl.fsl.fsl [data-l] { font-family: var(--l-font); letter-spacing: 0;
 html:root .fsl.fsl.fsl [data-l="titull"] { margin: 6px 0 14px; font: 600 1.42em/1.22 var(--l-cap); letter-spacing: .02em; color: var(--l-burg); text-align: center; text-wrap: balance; }
 html:root .fsl.fsl.fsl [data-l="data"] { margin: 0 0 4px; font-size: .9em; font-weight: 600; line-height: 1.35; color: var(--l-red); text-align: center !important; text-indent: 0; }
 html:root .fsl.fsl.fsl [data-l="kremte"] { margin: 0 auto 10px; max-width: 30em; font-size: .96em; font-style: italic; line-height: 1.4; color: var(--l-ink); text-align: center !important; text-indent: 0; text-wrap: balance; }
-html:root .fsl.fsl.fsl [data-l="pjese"] { position: relative; display: block; margin: 2.1em 0 .75em; padding: .85em 0 0; font-size: 1.22em; font-weight: 600; line-height: 1.28; color: var(--l-burg); text-align: center; text-wrap: balance; }
+html:root .fsl.fsl.fsl [data-l="pjese"] { position: relative; display: block; margin: 1.45em 0 .55em; padding: .7em 0 0; font-size: 1.22em; font-weight: 600; line-height: 1.28; color: var(--l-burg); text-align: center; text-wrap: balance; }
 html:root .fsl.fsl.fsl [data-l="pjese"]::before { content: ""; position: absolute; top: 0; left: 50%; width: 5.2em; height: 1px; margin: 0 0 0 -2.6em; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--l-gold) 62%, transparent) 22%, color-mix(in srgb, var(--l-gold) 62%, transparent) 78%, transparent); }
 html:root .fsl.fsl.fsl [data-l="pjese"]::after { content: ""; position: absolute; top: -2.5px; left: 50%; width: 6px; height: 6px; margin-left: -3px; background: var(--l-red); transform: rotate(45deg); box-shadow: 0 0 0 3px var(--l-paper); }
 html:root .fsl.fsl.fsl > [data-l="pjese"]:first-child { margin-top: .4em; }
-html:root .fsl.fsl.fsl [data-l="nentitull"] { display: block; margin: 1.5em 0 .45em; padding: 0; font-size: 1.04em; font-weight: 600; font-style: normal; line-height: 1.32; color: var(--l-burg); text-align: center !important; text-wrap: balance; }
+html:root .fsl.fsl.fsl [data-l="nentitull"] { display: block; margin: 1.15em 0 .4em; padding: 0; font-size: 1.04em; font-weight: 600; font-style: normal; line-height: 1.32; color: var(--l-burg); text-align: center !important; text-wrap: balance; }
 html:root .fsl.fsl.fsl [data-l="pjese"] + [data-l="nentitull"] { margin-top: .5em; }
 html:root .fsl.fsl.fsl [data-l="ting"] { display: block; margin: .35em 0 .4em; padding: 0; font-size: .86em; font-weight: 500; font-style: italic; line-height: 1.36; color: var(--l-red) !important; text-align: center !important; text-indent: 0; }
 html:root .fsl.fsl.fsl [data-l="ting"]::before, html:root .fsl.fsl.fsl [data-l="ting"]::after { content: none; }
@@ -84,7 +84,7 @@ html:root .fsl.fsl.fsl .blk-role > .who { margin-right: .42em; } html:root .fsl.
 html:root .fsl.fsl.fsl .who-c > :is(.sd-role, .who, .spk) { display: none; }
 html:root .fsl.fsl.fsl :is(.vlab, .svc-vlabel, .l-lab) { font: italic 500 .88em/1 var(--l-font); color: var(--l-red); }
 html:root .fsl.fsl.fsl :is(em.sd-note, .sd-repeat) { font-size: .86em; font-style: italic; color: var(--l-red); }
-html:root .fsl.fsl.fsl .sd-initial { display: inline; float: none; margin: 0; padding: 0; font: inherit !important; font-size: 1.24em !important; font-weight: 600 !important; line-height: 0 !important; color: var(--l-red) !important; text-shadow: none; }
+html:root .fsl.fsl.fsl :is(.sd-initial, .ini) { display: inline; float: none; margin: 0; padding: 0; font: inherit !important; font-size: 1.24em !important; font-weight: 600 !important; line-height: 0 !important; color: var(--l-red) !important; text-shadow: none; }
 
 /* ---------- 4 · Psalmi 50: çdo varg më vete ---------- */
 html:root .fsl.fsl.fsl .ps-v { display: block; margin: 0 0 .5em; padding-left: .95em; text-indent: -.95em; }
@@ -253,3 +253,8 @@ html .fsl-side { display: none; }
 @media (prefers-reduced-motion: reduce) { .fsl-ui, .fsl-ui *, .fsl .fsl-here { animation: none !important; transition: none !important; } }
 @media (forced-colors: active) { .fsl-dock, .fsl-find, .fs-card, .fsl-chip, .fsl.fsl.fsl { border: 1px solid CanvasText; } }
 @media print { .fsl-ui { display: none !important; } html:root .fsl.fsl.fsl { box-shadow: none; margin: 0; padding: 0; background: none; color: #222; } html:root .fsl.fsl.fsl .ps-v { display: block; } }
+
+/* ---------- Teksti nuk u ngarkua: një fjali dhe një buton ---------- */
+.load-fail { display: grid; justify-items: center; gap: 14px; max-width: 440px; margin: 22px auto; padding: 24px 20px; border-radius: 18px; text-align: center; color: var(--ink); background: color-mix(in srgb, var(--ink) 5%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
+.load-fail p { margin: 0; font-size: 17px; line-height: 1.45; } .load-fail .btn { min-height: 46px; }
+.load-fail.slim { grid-template-columns: 1fr auto; justify-items: start; align-items: center; gap: 12px; margin: 14px auto; padding: 12px 14px; text-align: start; } .load-fail.slim p { font-size: 15.5px; }

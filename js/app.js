@@ -1049,6 +1049,15 @@
     return loading[name];
   }
 
+  // Teksti nuk u arrit: fjali e qartë dhe «Provo përsëri», kurrë faqe bosh.  names: skedarët që provohen sërish
+  const loadFail = (names, what, slim) => `<div class="load-fail${slim ? " slim" : ""}" role="alert"><p><b>Nuk u arrit të ngarkohej ${what || "shërbesa"}.</b>${navigator.onLine === false ? " Ky tekst nuk është ruajtur për lexim pa internet." : ""}</p>
+    <button class="btn primary" type="button" data-load-again="${esc(names)}">${icon("refresh")}<span>Provo përsëri</span></button></div>`;
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest && e.target.closest("[data-load-again]"); if (!b || b.disabled) return;
+    b.disabled = true; b.dataset.loadAgain.split(",").forEach((n) => { if (!data[n]) { delete data[n]; delete loading[n]; } });
+    route();
+  });
+
   /* =====================================================================
      REFERENCAT E SAKTA: "Mattheu 15:29-31", "Romakëve 8:28-39", "Psalmi 22:1"
      ===================================================================== */
@@ -3344,7 +3353,7 @@ function pickPhoto(it) {
     if (slug) { const seen = store.get("kl.seen", []); if (!seen.includes(slug)) store.set("kl.seen", seen.concat(slug)); }
     const nw = klNew(L.filter((x) => !KL_OWN.has(x.slug)));
     listPane.innerHTML = `<header class="page-head"><a class="back-btn" href="${inKisha ? "#/kisha" : "#/biblioteka"}" aria-label="Kthehu">${icon("back")}</a><h1>Këndi i Lutjes</h1></header>
-      <p class="sec-intro">Shërbesat e Kishës, ashtu siç i ka Kisha Orthodhokse Autoqefale e Shqipërisë.</p>
+      <p class="sec-intro">Shërbesat e Kishës, ashtu siç i ka Kisha Orthodhokse Autoqefale e Shqipërisë.</p>${L.length ? "" : loadFail("kendi_lutjes")}
       ${KL_GROUPS.map(([g, gt]) => { const gl = L.filter((x) => klGroup(x) === g); return gl.length ? `<h2 class="hub-h kl-gh" id="kl-g-${g}">${esc(gt)}</h2><nav class="kl-list" data-fluid-group>${gl.map((x) => x.ok ? `<a class="kl-i${x.slug === slug ? " on" : ""}" href="${KL_OWN_HREF[x.slug] || `${R}/${x.slug}`}">${icon("candle")}<span>${esc(x.t)}</span>${nw.has(x.slug) ? `<em class="kl-new">E re</em>` : ""}<i>›</i></a>`
         : `<span class="kl-i off">${icon("candle")}<span>${esc(x.t)}</span><small>së shpejti</small></span>`).join("")}</nav>` : ""; }).join("")}
       <p class="art-src art-cite">${icon("globe")}<span>Burimi: <a href="${SITE}kendi-i-lutjes/" target="_blank" rel="noopener">${esc(KOASH_CITE)}</a></span></p>`;
@@ -19333,6 +19342,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     if (!on) return;
     const [map] = await Promise.all([sdElData(sheet.dataset.elIso || ""), sdElVerses(sheet)]);
     if (sdElMode() !== mode || !sheet.isConnected) return;
+    if (!Object.keys(map).length) toast("Greqishtja nuk u ngarkua");
     sdElTitles(sheet, mode);   // tani edhe titujt që gjenden te të dhënat
     if (window.FSLexo) FSLexo.prep(sheet);   // Psalmi 50 ndahet në vargje para se të çiftohet
     sheet.querySelectorAll(SD_EL_UNITS).forEach((p) => {
@@ -20659,7 +20669,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
           const O = supported.includes("oret") ? [["oret", "Orët"]] : [];
           const MO = supported.includes("mo") ? [["mo", "Mesnata"]] : [];
           return daily ? [...MO, N, ...O, ...L, M, ["tip", "Tipikoja"]] : [M, N, ...L, ["tip", "Tipikoja"]]; })().map(([k, l]) => `<a class="seg-a" href="${R}${iso(sun)}/${k}" aria-checked="${tab === k}">${l}</a>`).join("")}</div>
-      ${datedServiceVariants(datedSet, routeKey, tab)}
+      ${datedServiceVariants(datedSet, routeKey, tab)}${daily && tab !== "tip" && !datedDoc && (!datedIndex || supported.includes(tab)) ? loadFail("sherbesa-ditore,sherbesa-ditore-" + routeKey, "", true) : ""}
       <article class="reader sun-body"><div class="verses" lang="sq">${datedDoc ? datedServiceHtml(datedDoc, tab === "men", datedKz, datedSet.items, sun.getDay() === 0 ? tone : 0) : tab === "tip" ? body : tab === "lit" ? (routeKey === "2027-01-01" ? `<div class="empty"><p>Rendi i plotë i Liturgjisë së Shën Vasilit për këtë datë po verifikohet.</p></div>` : await liturgyHtml(sun, tipDay(sun))) : combinedNativity && routeKey === "2027-01-05" && tab === "mbr" ? `<div class="empty"><p>Rendi i plotë i Mbrëmësores me Liturgjinë e Shën Vasilit po verifikohet.</p></div>` : daily && tab === "mbr" ? await (async () => {
         const vkd = calDay(vD), vt = kalTone(vkd, vD), vT = okto.tones[vt - 1];
         return vD.getDay() === 0 ? composeSunday("mbr", vD, vt, vT, vkd) : composeDay("mbr", vD, vt, vT, vkd);
@@ -22711,15 +22721,15 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   /* ---------- UNGJILLI / APOSTULLI / DHIATA E VJETËR ---------- */
   const BOOKS = {
     // Veprat e Shën Maksim Pohuesit
-    "maksim-mistagogjia": { file: "maksim-mistagogjia", back: "#/veprat", title: "Mistagogjia", icon: "book", pending: "Kontrollo skedarët e librit te dosja data." },
-    "maksim-dashuria": { file: "maksim-dashuria", back: "#/veprat", title: "Kapituj mbi dashurinë", icon: "book", pending: "Kontrollo skedarët e librit te dosja data." },
-    "maksim-fjala-asketike": { file: "maksim-fjala-asketike", back: "#/veprat", title: "Fjala asketike", icon: "book", pending: "Kontrollo skedarët e librit te dosja data." },
-    "maksim-teologjia": { file: "maksim-teologjia", back: "#/veprat", title: "Kapituj mbi teologjinë", icon: "book", pending: "Kontrollo skedarët e librit te dosja data." },
+    "maksim-mistagogjia": { file: "maksim-mistagogjia", back: "#/veprat", title: "Mistagogjia", icon: "book", pending: "" },
+    "maksim-dashuria": { file: "maksim-dashuria", back: "#/veprat", title: "Kapituj mbi dashurinë", icon: "book", pending: "" },
+    "maksim-fjala-asketike": { file: "maksim-fjala-asketike", back: "#/veprat", title: "Fjala asketike", icon: "book", pending: "" },
+    "maksim-teologjia": { file: "maksim-teologjia", back: "#/veprat", title: "Kapituj mbi teologjinë", icon: "book", pending: "" },
     // Mësimet e Ava Dorotheut
-    dorotheu: { file: "dorotheu", back: "#/veprat", title: "Ava Dorotheu i Gazës", icon: "book", pending: "Kontrollo skedarët e librit te dosja data." },
+    dorotheu: { file: "dorotheu", back: "#/veprat", title: "Ava Dorotheu i Gazës", icon: "book", pending: "" },
     ungjilli: { file: "ungjilli", title: "Ungjilli", icon: "book", pending: "" },
-    zbritesoret: { file: "zbritesoret", back: "#/sherbesat", title: "Zbritësoret e vitit", icon: "music", pending: "Kontrollo skedarët e librit te dosja data." },
-    liturgjia: { file: "liturgjia", back: "#/sherbesat", title: "Liturgjia Hyjnore", icon: "candle", pending: "Kontrollo skedarët e librit te dosja data." },
+    zbritesoret: { file: "zbritesoret", back: "#/sherbesat", title: "Zbritësoret e vitit", icon: "music", pending: "" },
+    liturgjia: { file: "liturgjia", back: "#/sherbesat", title: "Liturgjia Hyjnore", icon: "candle", pending: "" },
     apostulli: { file: "apostulli", title: "Apostulli", icon: "letter", pending: "" },
     dhiata: { file: "dhiata-vjeter", title: "Dhiata e Vjetër", icon: "scroll", pending: "Dhiata e Vjetër do të shtohet së shpejti." },
     tipikoja: { file: "tipikoja", title: "Tipikoja 2026", icon: "calendar", pending: "" },
@@ -23349,12 +23359,13 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     let pt = 0;
     mainPane.onscroll = () => { clearTimeout(pt); pt = setTimeout(() => { if (mainPane.querySelector(".pat-reader")) store.set(posKey, mainPane.scrollTop); }, 400); };
   }
+  const SVC_BOOK = /^(?:sherbesa|pasdarka|akathisti|kungata|liturgjia|zbritesoret)$/;
   async function viewBook(key, si, ii) {
     const meta = BOOKS[key];
     const book = await load(meta.file);
     if (!book) {
       listPane.innerHTML = `<header class="page-head"><a class="back-btn" href="${meta.back || (key.startsWith('maksim-') ? '#/biblioteka' : '#/lexo')}" aria-label="Kthehu">${icon("back")}</a><h1>${meta.title}</h1></header>
-        <div class="empty">${icon(meta.icon)}<h3>Së shpejti</h3><p>${esc(meta.pending)}</p></div>`;
+        ${meta.pending ? `<div class="empty">${icon(meta.icon)}<h3>Së shpejti</h3><p>${esc(meta.pending)}</p></div>` : loadFail(meta.file, SVC_BOOK.test(key) ? "shërbesa" : "libri")}`;
       enter(listPane);
       mainPane.innerHTML = emptyMain();
       setMode("list");
@@ -23417,7 +23428,8 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   async function mjLoad() {
     if (MJ.doc && Date.now() - MJ.at < 5 * 60e3) return MJ.doc;
     const d = await liveJson("mujoret", false, true).catch(() => null);
-    MJ.doc = d || (await load("mujoret")) || { items: [] }; MJ.at = Date.now();
+    const doc = d || (await load("mujoret")); if (!doc) return { items: [] };   // rrjeti ra: nuk mbahet mend si «bosh»
+    MJ.doc = doc; MJ.at = Date.now();
     MJ.doc.items = (MJ.doc.items || []).filter((x) => x && x.id !== "11-09-sherbesa-e-shen-nektarit");   // jo zyrtare: hequr
     return MJ.doc;
   }
@@ -23505,8 +23517,8 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
           <form class="fb-find mj-find" onsubmit="return false"><input type="search" placeholder="Kërko shenjtorin, festën ose një varg himni…" aria-label="Kërko te Mujoret"></form>
           <div class="mj-res" hidden></div>
           <div class="mj-months">${byM.map(([m, l]) => `<section class="mj-mon"><h2 class="hub-h">${esc(capFirst(MUAJT[m - 1]))}<small>${l.length} ${l.length === 1 ? "shërbesë" : "shërbesa"}</small></h2>${l.map((x) => mjCard(x)).join("")}</section>`).join("")
-            || `<p class="empty">Shërbesat e Mujoreve po ngarkohen.</p>`}</div>
-          <p class="art-src art-cite">${icon("book")}<span>Tekste të Kishës: ${esc([...new Set(items.map((x) => x.src.replace(/, me drejtshkrimin e sotëm$/, "")))].join(" · "))}</span></p>
+            || loadFail("mujoret", "shërbesa")}</div>
+          <p class="art-src art-cite"${items.length ? "" : " hidden"}>${icon("book")}<span>Tekste të Kishës: ${esc([...new Set(items.map((x) => x.src.replace(/, me drejtshkrimin e sotëm$/, "")))].join(" · "))}</span></p>
         </div>`;
       const inp = $(".mj-find input", listPane), res = $(".mj-res", listPane), mons = $(".mj-months", listPane);
       inp.addEventListener("input", () => {
