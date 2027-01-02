@@ -111,6 +111,16 @@
     const nightL = { top: "#FBF6F2", bot: "#F2E9E6", f: ["#E9D2C6", "#DAD3EE", "#F2D5C4"] };
     const deep = { top: "#120C0B", bot: "#1A100E", f: ["#5A2A1C", "#2B1F45", "#4A1E22"] };
     const deepEve = { top: "#140C0A", bot: "#1E110D", f: ["#7A3518", "#3A1F3E", "#5B2A1A"] };
+    // paleta e zgjedhur te Cilësimet: sfondi merr ngjyrat e saj (OLED mbetet vërtet i zi)
+    const P = R.dataset.palette;
+    if (P) {
+      const cs = getComputedStyle(R), v = (n) => cs.getPropertyValue(n).trim(), s = v("--sig"), s2 = v("--sig-2"), ok = /^#[0-9a-f]{6}$/i;
+      if (ok.test(s)) {
+        const q = ok.test(s2) ? s2 : s, at = (L, C) => hex(fit(fromHex(s), L, C));
+        if (P === "oled") return { top: "#000000", bot: "#000000", f: [s, q, s], k: 0.16 };
+        return d ? { top: at(0.145, 0.022), bot: at(0.175, 0.028), f: [s, q, s] } : { top: at(0.985, 0.008), bot: at(0.965, 0.014), f: [q, s, q], k: 0.8 };
+      }
+    }
     if (d) return h >= 16 && h < 21 ? deepEve : deep;
     return h >= 5 && h < 9 ? dawn : h >= 9 && h < 16 ? day : h >= 16 && h < 21 ? eve : nightL;
   }
@@ -120,7 +130,7 @@
   const lim = () => (dark() ? { L: 0.3, C: 0.075, a: 0.85 } : { L: 0.9, C: 0.07, a: 0.8 });
   let base = basePal();
   const BF = [[0.82, 0.08, 0.75], [0.12, 0.42, 0.7], [0.7, 0.92, 0.8]];
-  const fields = base.f.map((h, i) => field(BF[i][0], BF[i][1], BF[i][2], fit(fromHex(h), lim().L + (i - 1) * 0.02, lim().C), lim().a));
+  const fields = base.f.map((h, i) => field(BF[i][0], BF[i][1], BF[i][2], fit(fromHex(h), lim().L + (i - 1) * 0.02, lim().C), lim().a * (base.k || 1)));
   const contrib = [0, 1, 2].map(() => field(0.5, 0.5, 0.3, fit(fromHex(base.f[0]), lim().L, lim().C), 0));
   let top = fromHex(base.top), bot = fromHex(base.bot);
   function size() {
@@ -150,10 +160,10 @@
   function retheme() {
     base = basePal(); const L = lim();
     top = fromHex(base.top); bot = fromHex(base.bot);
-    fields.forEach((f, i) => put(f, null, null, null, fit(fromHex(base.f[i]), L.L + (i - 1) * 0.02, L.C), L.a));
+    fields.forEach((f, i) => put(f, null, null, null, fit(fromHex(base.f[i]), L.L + (i - 1) * 0.02, L.C), L.a * (base.k || 1)));
     paint();
   }
-  new MutationObserver(retheme).observe(R, { attributes: true, attributeFilter: ["data-theme"] });
+  new MutationObserver(retheme).observe(R, { attributes: true, attributeFilter: ["data-theme", "data-palette"] });
   matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change", retheme);
   addEventListener("resize", size);
   // vizatimi i parë pas kuadrit të parë (nisja e Kreut nuk e pret), por shpejt: kopertina e mbulon gjithsesi
