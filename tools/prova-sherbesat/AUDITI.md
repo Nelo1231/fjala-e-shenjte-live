@@ -8,7 +8,7 @@ Gjendja: **N** = ndrequr dhe e provuar · **H** = e hapur, pret vendim ose pajis
 | Gjetja | Gjendja |
 |---|---|
 | 66 tituj odesh, vargje dhe fjalë që psalen fshiheshin pas «Shfaq shënimet», sepse libri i shënon si udhëzime | N: duken gjithmonë |
-| Në greqisht dhe paralel, Psalmi 50 dilte dy herë te 26 pamje librash | N: një herë, i çiftuar varg me varg |
+| Psalmi 50 greqisht dilte dy herë te 14 shërbesa, në «Ελληνικά» dhe në «Paralel» | N: një herë, i çiftuar varg me varg |
 | Kur skedari i datës nuk ngarkohej, hapej në heshtje rendi i përgjithshëm | N: njoftim dhe «Provo përsëri» mbi të |
 
 ## P1 · Funksioni
@@ -19,6 +19,7 @@ Gjendja: **N** = ndrequr dhe e provuar · **H** = e hapur, pret vendim ose pajis
 | Nuk kishte përmbajtje dhe kërkim brenda shërbesës për të gjitha familjet | N |
 | Vendi i leximit matej me piksel: humbiste kur ndryshonte madhësia e shkronjave ose gjuha | N: lidhet me tekstin |
 | Libri që nuk ngarkohej thoshte «Së shpejti» dhe një fjali të brendshme; Këndi i Lutjes dilte bosh; Mujoret «po ngarkohen» pa fund | N |
+| Në telefon të ngarkuar, ndërrimi i gjuhës mund ta zhvendoste vendin e leximit (gjetur nga prova me ruajtjen pa internet) | N |
 | Mujoret e mbanin mend dështimin e rrjetit si listë bosh për 5 minuta | N |
 | Greqishtja që nuk ngarkohej nuk njoftonte | N |
 | Hapja e shërbesës u bë pak më e ngadaltë nga zbukurimi i tekstit | H: shih «Shpejtësia» |
@@ -31,6 +32,7 @@ Gjendja: **N** = ndrequr dhe e provuar · **H** = e hapur, pret vendim ose pajis
 | Dy roje të vjetra kontrasti ngjyrosnin gabim butonat «Shfaq» në temën e errët | N |
 | Butona më të vegjël se 44 px | N |
 | Dy familje faqesh me role, tituj dhe kryeradhë të ndryshme | N: një mekanizëm i vetëm |
+| Zgjedhjet te «Pamja e leximit» nuk kishin rolin e saktë për lexuesit e ekranit | N |
 | Shënime të brendshme te dy Mëngjesore («teksti nuk është ende në aplikacion») dhe «Burimi:» bosh | N: hequr |
 
 ## P3 · Hollësi

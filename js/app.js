@@ -19356,6 +19356,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       if (par) sdElPar(p, true);
       else if (!p.classList.contains("sd-el-isgr")) sdElShow(p, true, false);   // «Ελληνικά»: çdo paragraf i çiftuar në greqisht
     });
+    if (window.FSLexo) FSLexo.prep(sheet);   // greqishtja del e ndarë në vargje që në kuadrin e parë
   }
   // për js/a4.js (PDF paralel): çelësi dhe greqishtja e një paragrafi të shërbesës
   window.FSEl = {
