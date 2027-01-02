@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27T16:59:19.938Z",
+ "updated": "2027-01-02T11:34:01.881Z",
  "items": [
   {
    "id": "mxywx28as7s",
@@ -783,22 +783,6 @@
    }
   },
   {
-   "id": "hrs24-6704ae99-before-16",
-   "r": "sherbesa-dites/2026-12-24/oret",
-   "k": "dlg:normal:t:6704ae99",
-   "n": 0,
-   "op": "shtodialog",
-   "at": "2026-12-24T15:12:48.440Z",
-   "s": "Lavdi më Ty, o Zot, lavdi më Ty.",
-   "x": {
-    "sq": "Lavdi më Ty, o Zot, lavdi më Ty.",
-    "el": "Δόξα σοι, Κύριε, δόξα σοι.",
-    "role": "Psalti",
-    "repeat": 1,
-    "position": "before"
-   }
-  },
-  {
    "id": "hrs24-6704ae99-before-17",
    "r": "sherbesa-dites/2026-12-24/oret",
    "k": "dlg:normal:t:6704ae99",
@@ -810,6 +794,22 @@
     "sq": "Le të vëmë re.",
     "el": "Πρόσχωμεν.",
     "role": "Dhjaku",
+    "repeat": 1,
+    "position": "before"
+   }
+  },
+  {
+   "id": "hrs24-6704ae99-before-16",
+   "r": "sherbesa-dites/2026-12-24/oret",
+   "k": "dlg:normal:t:6704ae99",
+   "n": 0,
+   "op": "shtodialog",
+   "at": "2026-12-24T15:12:48.440Z",
+   "s": "Lavdi më Ty, o Zot, lavdi më Ty.",
+   "x": {
+    "sq": "Lavdi më Ty, o Zot, lavdi më Ty.",
+    "el": "Δόξα σοι, Κύριε, δόξα σοι.",
+    "role": "Psalti",
     "repeat": 1,
     "position": "before"
    }
@@ -911,22 +911,6 @@
    }
   },
   {
-   "id": "hrs24-ba7c5e8f-before-24",
-   "r": "sherbesa-dites/2026-12-24/oret",
-   "k": "dlg:normal:t:ba7c5e8f",
-   "n": 0,
-   "op": "shtodialog",
-   "at": "2026-12-24T15:12:48.440Z",
-   "s": "Lavdi më Ty, o Zot, lavdi më Ty.",
-   "x": {
-    "sq": "Lavdi më Ty, o Zot, lavdi më Ty.",
-    "el": "Δόξα σοι, Κύριε, δόξα σοι.",
-    "role": "Psalti",
-    "repeat": 1,
-    "position": "before"
-   }
-  },
-  {
    "id": "hrs24-ba7c5e8f-before-25",
    "r": "sherbesa-dites/2026-12-24/oret",
    "k": "dlg:normal:t:ba7c5e8f",
@@ -938,6 +922,22 @@
     "sq": "Le të vëmë re.",
     "el": "Πρόσχωμεν.",
     "role": "Dhjaku",
+    "repeat": 1,
+    "position": "before"
+   }
+  },
+  {
+   "id": "hrs24-ba7c5e8f-before-24",
+   "r": "sherbesa-dites/2026-12-24/oret",
+   "k": "dlg:normal:t:ba7c5e8f",
+   "n": 0,
+   "op": "shtodialog",
+   "at": "2026-12-24T15:12:48.440Z",
+   "s": "Lavdi më Ty, o Zot, lavdi më Ty.",
+   "x": {
+    "sq": "Lavdi më Ty, o Zot, lavdi më Ty.",
+    "el": "Δόξα σοι, Κύριε, δόξα σοι.",
+    "role": "Psalti",
     "repeat": 1,
     "position": "before"
    }
@@ -1055,22 +1055,6 @@
    }
   },
   {
-   "id": "hrs24-4a74f27a-before-33",
-   "r": "sherbesa-dites/2026-12-24/oret",
-   "k": "dlg:normal:t:4a74f27a",
-   "n": 0,
-   "op": "shtodialog",
-   "at": "2026-12-24T15:12:48.440Z",
-   "s": "Lavdi më Ty, o Zot, lavdi më Ty.",
-   "x": {
-    "sq": "Lavdi më Ty, o Zot, lavdi më Ty.",
-    "el": "Δόξα σοι, Κύριε, δόξα σοι.",
-    "role": "Psalti",
-    "repeat": 1,
-    "position": "before"
-   }
-  },
-  {
    "id": "hrs24-4a74f27a-before-34",
    "r": "sherbesa-dites/2026-12-24/oret",
    "k": "dlg:normal:t:4a74f27a",
@@ -1082,6 +1066,22 @@
     "sq": "Le të vëmë re.",
     "el": "Πρόσχωμεν.",
     "role": "Dhjaku",
+    "repeat": 1,
+    "position": "before"
+   }
+  },
+  {
+   "id": "hrs24-4a74f27a-before-33",
+   "r": "sherbesa-dites/2026-12-24/oret",
+   "k": "dlg:normal:t:4a74f27a",
+   "n": 0,
+   "op": "shtodialog",
+   "at": "2026-12-24T15:12:48.440Z",
+   "s": "Lavdi më Ty, o Zot, lavdi më Ty.",
+   "x": {
+    "sq": "Lavdi më Ty, o Zot, lavdi më Ty.",
+    "el": "Δόξα σοι, Κύριε, δόξα σοι.",
+    "role": "Psalti",
     "repeat": 1,
     "position": "before"
    }
@@ -1199,22 +1199,6 @@
    }
   },
   {
-   "id": "hrs24-0882a029-before-42",
-   "r": "sherbesa-dites/2026-12-24/oret",
-   "k": "dlg:normal:t:0882a029",
-   "n": 0,
-   "op": "shtodialog",
-   "at": "2026-12-24T15:12:48.440Z",
-   "s": "Lavdi më Ty, o Zot, lavdi më Ty.",
-   "x": {
-    "sq": "Lavdi më Ty, o Zot, lavdi më Ty.",
-    "el": "Δόξα σοι, Κύριε, δόξα σοι.",
-    "role": "Psalti",
-    "repeat": 1,
-    "position": "before"
-   }
-  },
-  {
    "id": "hrs24-0882a029-before-43",
    "r": "sherbesa-dites/2026-12-24/oret",
    "k": "dlg:normal:t:0882a029",
@@ -1226,6 +1210,22 @@
     "sq": "Le të vëmë re.",
     "el": "Πρόσχωμεν.",
     "role": "Dhjaku",
+    "repeat": 1,
+    "position": "before"
+   }
+  },
+  {
+   "id": "hrs24-0882a029-before-42",
+   "r": "sherbesa-dites/2026-12-24/oret",
+   "k": "dlg:normal:t:0882a029",
+   "n": 0,
+   "op": "shtodialog",
+   "at": "2026-12-24T15:12:48.440Z",
+   "s": "Lavdi më Ty, o Zot, lavdi më Ty.",
+   "x": {
+    "sq": "Lavdi më Ty, o Zot, lavdi më Ty.",
+    "el": "Δόξα σοι, Κύριε, δόξα σοι.",
+    "role": "Psalti",
     "repeat": 1,
     "position": "before"
    }
@@ -1399,6 +1399,26 @@
    "s": "Kryepiskopi Nataniel i Detroitit: Lindja e Krishtit na hap udhën drejt jetës së ",
    "n": 0,
    "x": "Kryepiskopi Nathanail i Detroitit: Lindja e Krishtit na hap udhën drejt jetës së përjetshme"
+  },
+  {
+   "id": "mydhboui7ij",
+   "r": "sherbesa-dites/2027-01-01/men",
+   "k": "t:03d01e6c",
+   "op": "tekst",
+   "at": "2027-01-01T21:02:48.714Z",
+   "s": "Troparë",
+   "n": 0,
+   "x": "Tropare"
+  },
+  {
+   "id": "mydhqmg195r",
+   "r": "sherbesa-dites/2027-01-01/men/rendi-i-zgjeruar",
+   "k": "t:1a3c926d",
+   "op": "tekst",
+   "at": "2027-01-01T21:14:25.441Z",
+   "s": "E tëri e thau fare detin, dhe në tok' të that' ata i shpuri, dhe me valët i përm",
+   "n": 0,
+   "x": "E teri e thau fare detin, dhe në tok' të that' ata i shpuri, dhe me valët i përmbyti kundërshtarët, Zot i Madh, i fuqishm' i luftëve, nder dhe lavdi më ty."
   }
  ]
 }

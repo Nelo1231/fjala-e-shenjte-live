@@ -2,6 +2,8 @@
 """Build exact reader payloads from approved tagged sources; never synthesize missing text."""
 import argparse, json, re
 from pathlib import Path
+from lutja_pas_ungjillit import lines as lutja_lines, validate_matins
+from tekste_statike import validate_theos_kyrios
 
 class Tagged:
     def __init__(self, cfg):
@@ -21,6 +23,9 @@ class Tagged:
         elif z == '@stichologia':
             for text, _ in self.cfg['stich']:
                 self.add('hymn', text)
+        elif z == '@lutja_pas_ungjillit':
+            for text in lutja_lines(self.cfg.get('lutja_pas_ungjillit')):
+                self.line(text, macros)
         elif z.startswith('@'):
             key = z[1:]
             if key in macros:
@@ -95,6 +100,9 @@ def main():
         if pdf and not Path(pdf).is_file(): raise ValueError('PDF asset missing')
         doc={k:cfg[k] for k in ('titulli','data','kremtja')}
         doc['blocks']=Tagged(cfg).render()
+        if tab == 'men':
+            validate_matins(doc['blocks'], date + ' ' + token)
+            validate_theos_kyrios(doc['blocks'], date + ' ' + token)
         if pdf:doc['pdf']=pdf
         src=sources.get(date,{}).get(token)
         if src:doc['sources']=src
