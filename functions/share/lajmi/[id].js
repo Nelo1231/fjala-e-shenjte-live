@@ -2,7 +2,7 @@ const ROOT="https://fjala.pages.dev/";
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const plain=s=>String(s??"").replace(/<[^>]*>/g," ").replace(/[*_#]/g,"").replace(/\s+/g," ").trim();
 const desc=s=>{const t=plain(s);return t.length>180?t.slice(0,180).replace(/\s+\S*$/,"")+"…":t};
-function cover(s){try{const u=new URL(s||"icons/icon-512.png",ROOT);if(u.origin==="https://nelo1231.github.io"&&u.pathname.startsWith("/fjala-e-shenjte-live/"))return new URL(u.pathname.slice("/fjala-e-shenjte-live/".length)+u.search,ROOT).href;if(u.protocol==="https:")return u.href}catch(_){}return ROOT+"icons/icon-512.png"}
+function cover(s){try{const u=new URL(s||"icons/icon-maskable-512.png",ROOT);if(u.origin==="https://nelo1231.github.io"&&u.pathname.startsWith("/fjala-e-shenjte-live/"))return new URL(u.pathname.slice("/fjala-e-shenjte-live/".length)+u.search,ROOT).href;if(u.protocol==="https:")return u.href}catch(_){}return ROOT+"icons/icon-maskable-512.png"}
 function page(a,id){
  const url=ROOT+"share/lajmi/"+encodeURIComponent(id), dest=ROOT+(a?"#/lajmi/"+encodeURIComponent(id):"#/kreu/lajmet");
  const title=a?plain(a.titulli):"Fjala e Shenjtë", description=a?desc(a.teksti||a.pershkrimi||title):"Lajmet e Fjala e Shenjtë.",img=cover(a?.foto);

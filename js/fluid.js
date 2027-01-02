@@ -367,24 +367,26 @@
      pa ishull (ekranet e gjera, ishulli i fshehur), në lite ose me lëvizje të reduktuar, vetëm një zbehje e shkurtër.
      Vetëm transform (shkallëzim uniform) dhe opacity: përmbajtja nuk deformohet. */
   const Cover = (() => {
-    // 7.12.2026: kopertina rri sa të hyjë kryqi (1.1 s) e pak më shumë, jo 2.3 s: Kreu del më shpejt
-    const t0 = performance.now(), MIN = 1400;
-    let sp = null, ready = false, owned = false, gone = false;
-    const later = () => { if (!owned || gone || !ready) return; gone = true; setTimeout(exit, Math.max(0, MIN * Clock.factor - (performance.now() - t0))); };
+    // 2.1.2027: hapja e plotë, e qetë (medalja, titulli, emri ≈ 4 s nga vizatimi i parë); rifreskimi brenda së njëjtës hapje: 0,5 s
+    const quick = document.documentElement.classList.contains("rihapje"), MIN = quick ? 500 : FX.reduced() ? 1400 : 4000;
+    let t0 = -1;   // çasti kur kopertina u pa për herë të parë: vizatimi i parë, ose kuadri i parë pasi u ngarkua kodi
+    let sp = null, ready = false, owned = false, gone = false, tm = 0;
+    const leave = () => { if (gone) return; gone = true; clearTimeout(tm); exit(); };
+    const later = () => { if (!owned || gone || tm || !ready || t0 < 0) return; tm = setTimeout(leave, Math.max(0, MIN * Clock.factor - (performance.now() - t0))); };
     function exit() {
       if (!sp || !sp.isConnected) return;
       sp.style.pointerEvents = "none";
-      const f = Clock.factor, end = () => { if (sp.isConnected) sp.remove(); };
+      const f = Clock.factor, end = () => { if (sp.isConnected) { sp.remove(); dispatchEvent(new Event("fs-kopertina-iku")); } };
       const isl = $(".rr-isl.on:not(.dim)"), ir = isl && isl.getBoundingClientRect();
       const crown = $(".splash-crown", sp), cr = crown && crown.getBoundingClientRect();
       const flow = !!(ir && ir.width && cr && cr.width) && !FX.reduced() && !lite();
-      const T = (flow ? 600 : 280) * f;
+      const T = (flow ? 950 : quick ? 280 : 700) * f;
       setTimeout(end, T + 400 * f);   // siguria: kopertina nuk mbetet kurrë mbi aplikacion, edhe pa kuadro
       if (!sp.animate) { sp.style.transition = `opacity ${T}ms`; sp.style.opacity = "0"; return; }
       sp.animate([{ opacity: 1 }, { opacity: 0 }], { duration: T, easing: flow ? "ease-in" : "ease-out", fill: "forwards" }).finished.then(end, end);
       if (!flow) return;
       // shkrimet shuhen shpejt aty ku janë; kurora (vetëm shkallëzim uniform) shkon te qendra e ishullit, sa lartësia e tij
-      $$(".splash-title, .splash-rule, .splash-by, .splash-pc", sp).forEach((el) => el.animate([{ opacity: 0 }], { duration: 200 * f, easing: "ease-out", fill: "forwards" }));
+      $$(".splash-title, .splash-rule, .splash-by, .splash-pc", sp).forEach((el) => el.animate([{ opacity: 0 }], { duration: 380 * f, easing: "ease-out", fill: "forwards" }));
       const dx = ir.left + ir.width / 2 - (cr.left + cr.width / 2), dy = ir.top + ir.height / 2 - (cr.top + cr.height / 2), s = isl.offsetHeight / cr.height;
       crown.animate([{ transform: "none" }, { transform: `translate(${f1(dx)}px, ${f1(dy)}px) scale(${s.toFixed(4)})` }], { duration: T, easing: "cubic-bezier(.3, .7, .2, 1)", fill: "forwards" });
     }
@@ -392,9 +394,13 @@
       own(el) {
         sp = el; owned = true;
         // prekja e kopertinës e kalon menjëherë; siguria: nuk mbetet kurrë mbi aplikacion
-        el.addEventListener("pointerdown", () => { if (!gone) { gone = true; exit(); } }, { once: true });
-        setTimeout(() => { if (!gone) { gone = true; exit(); } }, 3600 * Clock.factor);
-        later();
+        el.addEventListener("pointerdown", leave, { once: true });
+        setTimeout(leave, 7000 * Clock.factor);
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          const p = performance.getEntriesByName("first-contentful-paint")[0];
+          t0 = p ? p.startTime : performance.now(); later();
+        }));
+        if (el.dataset.prek) leave();   // u prek para se të ngarkohej kodi
       },
       ready() { ready = true; later(); },
     };

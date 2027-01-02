@@ -1,120 +1,149 @@
-/* ---------- Kopertina (v6): oxblood → pothuajse e zezë, emblema e artë që lundron, titulli, emri poshtë ----------
-   I gjithë stili i kopertinës është këtu (rregullat e vjetra .splash* te app.css, glass.css dhe fluid.css u hoqën).
-   Simetrike: emblema, titulli, vija, simbolet dhe emri kanë qendrën te vija e mesit të ekranit.
-   Hyrja: emblema kthehet nga lexuesi si një medalje, pastaj një shkëlqim kalon mbi të; pa zhvendosje anash.
-   Dalja (js/fluid.js, FX.cover): kurora tkurret drejt ishullit ndërsa kopertina zbehet, ose vetëm zbehet. */
+/* ---------- Kopertina (v7): oxblood, medalja e artë që del nga drita, titulli, emri poshtë ----------
+   I gjithë stili i kopertinës është këtu. Simetrike: çdo pjesë ka qendrën te vija e mesit të ekranit.
+   Radha (rreth 4 s, e qetë): drita çelet → medalja kthehet ngadalë nga lexuesi → buza e artë mbyllet rreth saj →
+   shkëlqimi kalon një herë → titulli, vija, simbolet, emri.
+   Vetëm transform dhe opacity: lëvizja mbetet e rrjedhshme edhe ndërsa aplikacioni ngarkohet poshtë saj.
+   Dalja (js/fluid.js, FX.cover): kurora tkurret drejt ishullit ndërsa kopertina zbehet, ose vetëm zbehet.
+   html.rihapje (rifreskim brenda së njëjtës hapje): kopertina del e gatshme, pa ceremoni. */
 html .splash {
-  --kc: clamp(190px, min(38vh, 74vw), 320px);      /* diametri i emblemës */
+  --kc: clamp(200px, min(38vh, 74vw), 330px);      /* diametri i medaljes */
+  --kq: cubic-bezier(.16, 1, .3, 1);               /* mbërritje e gjatë dhe e butë */
   position: fixed; inset: 0; z-index: 100; overflow: hidden; contain: strict; will-change: opacity;
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   text-align: center; color: #f1cc72;
   background:
-    radial-gradient(ellipse 70% 46% at 50% 38%, rgba(190, 52, 40, .50), transparent 70%),
-    radial-gradient(ellipse at 50% 42%, #5e1315 0%, #2d0a0b 48%, #100304 78%, #070102 100%);
+    radial-gradient(ellipse 120% 60% at 50% 112%, rgba(120, 30, 24, .42), transparent 70%),
+    radial-gradient(ellipse at 50% 42%, #571113 0%, #2e0a0c 44%, #130405 76%, #080203 100%);
 }
-/* korniza e hollë e artë */
+/* korniza e hollë, dy vija */
 html .splash::before {
   content: ""; position: absolute; inset: calc(env(safe-area-inset-top, 0px) + 14px) 14px calc(env(safe-area-inset-bottom, 0px) + 14px);
-  border: 1px solid rgba(226, 189, 98, .26); border-radius: 26px; pointer-events: none; z-index: 1;
-  opacity: 0; animation: kFrame 1.4s .5s ease-out forwards;
+  border: 1px solid rgba(232, 198, 112, .34); border-radius: 28px; pointer-events: none; z-index: 1;
+  outline: 1px solid rgba(232, 198, 112, .12); outline-offset: -6px;
+  opacity: 0; animation: kIn 2.2s .9s ease-out forwards;
 }
 /* vinjeta: buzët errësohen butë */
 html .splash::after {
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(ellipse 85% 75% at 50% 42%, transparent 30%, rgba(10, 2, 3, .55) 70%, rgba(4, 1, 1, .92) 100%);
+  background: radial-gradient(ellipse 88% 72% at 50% 42%, transparent 34%, rgba(10, 2, 3, .5) 72%, rgba(4, 1, 1, .9) 100%);
 }
-/* rrezet: rrotullohen ngadalë rreth vetes */
+/* rrezet: të buta, rrotullohen mezi dukshëm */
 html .splash .splash-rays {
-  position: absolute; left: 50%; top: 42%; width: 140vmax; height: 140vmax; margin: -70vmax 0 0 -70vmax; pointer-events: none;
-  background: repeating-conic-gradient(from 0deg, rgba(255, 214, 130, .085) 0deg 5deg, transparent 5deg 18deg);
-  opacity: 0; will-change: transform, opacity; animation: kRays 2.2s .2s ease-out forwards, kSpin 60s linear infinite;
+  position: absolute; left: 50%; top: 42%; width: 130vmax; height: 130vmax; margin: -65vmax 0 0 -65vmax; pointer-events: none; border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 0, transparent 12%, rgba(19, 4, 5, .9) 62%),
+    repeating-conic-gradient(from 0deg, rgba(255, 220, 146, 0) 0deg, rgba(255, 220, 146, .17) 5deg, rgba(255, 220, 146, 0) 10deg, rgba(255, 220, 146, 0) 20deg);
+  opacity: 0; will-change: transform, opacity; animation: kRays 3s .3s ease-out forwards, kSpin 140s linear infinite;
 }
-/* pluhuri i artë: ngrihet drejt lart */
+/* grimcat e arit: pak, ngrihen ngadalë */
 html .splash .splash-dust { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 html .splash .splash-dust i {
   position: absolute; left: var(--x); bottom: -10px; width: var(--s); height: var(--s); border-radius: 50%;
   background: radial-gradient(circle, #ffe9a8, rgba(255, 200, 90, 0));
-  opacity: 0; will-change: transform, opacity; animation: kDust var(--t) var(--d) ease-out infinite;
+  opacity: 0; will-change: transform, opacity; animation: kDust calc(var(--t) * 2.3) calc(.5s + var(--d) * 1.6) linear infinite;
 }
-html .splash .splash-dust i:nth-child(n+13) { display: none; }
-@keyframes kFrame { to { opacity: 1; } }
-@keyframes kRays { to { opacity: .34; } }
+html .splash .splash-dust i:nth-child(n+11) { display: none; }
+@keyframes kIn { to { opacity: 1; } }
+@keyframes kRays { to { opacity: .6; } }
 @keyframes kSpin { to { transform: rotate(360deg); } }
-@keyframes kDust { 0% { transform: translateY(0) scale(.6); opacity: 0; } 15% { opacity: .95; } 100% { transform: translateY(-75vh) scale(1.1); opacity: 0; } }
+@keyframes kDust { 0% { transform: translateY(0) scale(.6); opacity: 0; } 18% { opacity: .75; } 70% { opacity: .45; } 100% { transform: translateY(-72vh) scale(1); opacity: 0; } }
 
 html .splash .splash-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
 
-/* Emblema: shkëlqim prapa, medalja me trashësi, shkëlqimi që kalon */
-.splash-crown { position: relative; width: var(--kc); height: var(--kc); flex: none; perspective: 900px; }
+/* Medalja */
+.splash-crown { position: relative; width: var(--kc); height: var(--kc); flex: none; perspective: 1100px; }
+.splash-crown > * { position: absolute; border-radius: 50%; pointer-events: none; }
+/* drita prapa: çelet e para, medalja del prej saj */
 .splash-halo {
-  position: absolute; inset: -34%; border-radius: 50%; pointer-events: none;
-  background: radial-gradient(circle, rgba(255, 200, 110, .34) 0%, rgba(226, 137, 58, .13) 38%, transparent 66%);
-  opacity: 0; animation: kHalo 1.8s .2s ease-out forwards;
+  inset: -46%; will-change: transform, opacity;
+  background: radial-gradient(circle, rgba(255, 214, 134, .5) 0%, rgba(240, 160, 72, .2) 34%, rgba(226, 120, 50, .06) 52%, transparent 68%);
+  opacity: 0; transform: scale(.35); animation: kHalo 2.6s .05s var(--kq) forwards;
 }
-@keyframes kHalo { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+@keyframes kHalo { 0% { opacity: 0; transform: scale(.35); } 45% { opacity: 1; } 100% { opacity: .82; transform: none; } }
 .splash-emb {
-  position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 50%; will-change: transform, opacity;
-  box-shadow: 0 2px 0 #a9772c, 0 5px 0 #6d4717, 0 7px 0 #3c240a, 0 16px 20px -4px rgba(0, 0, 0, .55), 0 44px 60px -18px rgba(0, 0, 0, .8);
-  animation: kEmb 1.15s cubic-bezier(.2, .8, .2, 1) both;
+  inset: 0; width: 100%; height: 100%; will-change: transform, opacity; backface-visibility: hidden;
+  box-shadow: 0 2px 0 #a9772c, 0 5px 0 #6d4717, 0 7px 0 #3c240a, 0 18px 24px -4px rgba(0, 0, 0, .55), 0 50px 70px -18px rgba(0, 0, 0, .85);
+  animation: kEmb 3s .35s cubic-bezier(.22, .68, .2, 1) both;
 }
-@keyframes kEmb { from { opacity: 0; transform: rotateY(-38deg) rotateX(10deg) scale(.72); } 55% { opacity: 1; } to { opacity: 1; transform: none; } }
-.splash-sheen {
-  position: absolute; inset: 0; border-radius: 50%; pointer-events: none;
-  background: linear-gradient(115deg, transparent 40%, rgba(255, 246, 214, .5) 50%, transparent 60%) 160% 0 / 260% 100% no-repeat;
-  opacity: 0; animation: kSheen 1.5s 1s ease-in-out forwards;
+@keyframes kEmb { 0% { opacity: 0; transform: translateY(16px) rotateY(-62deg) rotateX(9deg) scale(.8); } 42% { opacity: 1; } 100% { opacity: 1; transform: none; } }
+/* buza e artë: vjen nga larg dhe mbyllet rreth medaljes */
+.splash-rim {
+  inset: -5.5%; border: 1px solid rgba(248, 220, 148, .7); box-shadow: 0 0 22px rgba(255, 206, 112, .22), inset 0 0 14px rgba(255, 206, 112, .14);
+  opacity: 0; will-change: transform, opacity; animation: kRim 2.4s 1.1s cubic-bezier(.22, .68, .2, 1) forwards;
 }
-@keyframes kSheen { 0% { opacity: 1; background-position: 160% 0; } 100% { opacity: 1; background-position: -60% 0; } }
+@keyframes kRim { from { opacity: 0; transform: scale(1.34); } to { opacity: 1; transform: none; } }
+/* vala e dritës: një herë e vetme, kur buza mbyllet */
+.splash-wave {
+  inset: -5.5%; border: 1.5px solid rgba(255, 232, 176, .8); opacity: 0; will-change: transform, opacity; animation: kWave 2s 2.5s ease-out forwards;
+}
+@keyframes kWave { 0% { opacity: 0; transform: none; } 12% { opacity: .5; } 100% { opacity: 0; transform: scale(1.42); } }
+/* shkëlqimi: një brez drite që përshkon medaljen */
+.splash-sheen { inset: 0; overflow: hidden; }
+.splash-sheen::before {
+  content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 58%;
+  background: linear-gradient(90deg, transparent, rgba(255, 244, 208, .14) 30%, rgba(255, 249, 228, .52) 50%, rgba(255, 244, 208, .14) 70%, transparent);
+  transform: translateX(-130%) skewX(-18deg); will-change: transform; animation: kSheen 2s 2s cubic-bezier(.45, .05, .3, 1) forwards;
+}
+@keyframes kSheen { to { transform: translateX(230%) skewX(-18deg); } }
 
-/* Titulli: hapësirë e gjerë shkronjash (padding-left = hapësira pas shkronjës së fundit, që të jetë në qendër) */
+/* Titulli (padding-left = hapësira pas shkronjës së fundit, që të jetë në qendër) */
 html .splash .splash-title {
-  margin: clamp(14px, 3.4vh, 28px) 0 0; padding-left: .2em; white-space: nowrap;
-  font-family: var(--font-cap); font-size: clamp(24px, 7.2vw, 40px); font-weight: 500; letter-spacing: .2em; color: #f8e8bf;
-  text-shadow: 0 1px 0 rgba(60, 20, 5, .7), 0 0 18px rgba(255, 200, 100, .38), 0 0 46px rgba(241, 150, 50, .2);
+  margin: clamp(22px, 4.4vh, 40px) 0 0; padding-left: .2em; white-space: nowrap;
+  font-family: var(--font-cap); font-size: clamp(24px, 7.2vw, 42px); font-weight: 500; letter-spacing: .2em; color: #fbecc6;
+  text-shadow: 0 1px 0 rgba(60, 20, 5, .7), 0 0 20px rgba(255, 200, 100, .34);
 }
-/* shkronjat dalin një nga një, secila ngrihet drejt në vendin e vet */
+/* shkronjat ndizen nga qendra drejt anëve (15 vende, mesi = 7) */
 html .splash .splash-title span {
-  display: inline-block; opacity: 0; transform: translateY(16px) scale(.96); will-change: transform, opacity;
-  animation: kLetter .7s calc(.55s + var(--i) * .055s) cubic-bezier(.2, .8, .2, 1) forwards;
+  display: inline-block; opacity: 0; transform: translateY(12px); will-change: transform, opacity;
+  animation: kLetter 1.4s calc(1.6s + max(var(--i) - 7, 7 - var(--i)) * .11s) cubic-bezier(.22, .68, .2, 1) forwards;
 }
 @keyframes kLetter { to { opacity: 1; transform: none; } }
 .splash-rule {
-  display: block; position: relative; width: min(52vw, 220px); height: 1px; margin: clamp(12px, 2.4vh, 20px) auto 0;
-  background: linear-gradient(90deg, transparent, rgba(226, 189, 98, .85), transparent);
-  transform: scaleX(0); opacity: 0; animation: kRule 1.2s 1.2s cubic-bezier(.3, .7, .2, 1) forwards;
+  display: block; position: relative; width: min(56vw, 240px); height: 1px; margin: clamp(14px, 2.4vh, 22px) auto 0;
+  background: linear-gradient(90deg, transparent, rgba(236, 202, 114, .9), transparent);
+  transform: scaleX(0); opacity: 0; will-change: transform, opacity; animation: kRule 1.6s 2.3s var(--kq) forwards;
 }
 .splash-rule::after {
   content: ""; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px;
-  background: #f3d27c; transform: rotate(45deg); box-shadow: 0 0 8px rgba(255, 205, 110, .8);
+  background: #f6d989; transform: rotate(45deg); box-shadow: 0 0 10px rgba(255, 205, 110, .8);
 }
 @keyframes kRule { to { transform: none; opacity: 1; } }
-/* simbolet e katakombeve: dalin një nga një, Kristogrami në mes më i theksuar */
+/* simbolet e katakombeve: Kristogrami në mes më i theksuar */
 html .splash .splash-pc {
   position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px;
   max-width: 360px; margin: clamp(10px, 2.2vh, 18px) auto 0; color: #e9d3a8;
 }
-html .splash .splash-pc svg { width: 20px; height: 20px; opacity: 0; animation: kUp .7s calc(.9s + var(--i, 0) * .09s) ease-out forwards; }
+html .splash .splash-pc svg { width: 20px; height: 20px; opacity: 0; animation: kUp 1s calc(2.45s + max(var(--i, 0) - 4, 4 - var(--i, 0)) * .12s) ease-out forwards; }
 html .splash .splash-pc svg:nth-child(5) { width: 26px; height: 26px; color: #f4d58a; filter: drop-shadow(0 0 6px rgba(244, 213, 138, .55)); }
-/* emri poshtë, në fund të ekranit (padding-left = hapësira pas shkronjës së fundit, që të jetë në qendër) */
+/* emri poshtë, në fund të ekranit */
 html .splash .splash-by {
-  position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 28px); z-index: 2; margin: 0; padding-left: .26em;
-  font-family: var(--font-cap); font-style: normal; font-size: 12px; letter-spacing: .26em; color: rgba(236, 205, 130, .85);
-  opacity: 0; animation: kUp .9s .9s ease-out forwards;
+  position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 32px); z-index: 2; margin: 0; padding-left: .26em;
+  font-family: var(--font-cap); font-style: normal; font-size: 12px; letter-spacing: .26em; color: rgba(240, 212, 142, .9);
+  opacity: 0; animation: kUp 1.3s 2.7s ease-out forwards;
 }
 @keyframes kUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 /* pa Fluid (?safe=1): kopertina vetëm zbehet */
-html .splash.hide { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s ease, visibility 0s .3s; }
+html .splash.hide { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .5s ease, visibility 0s .5s; }
 
 /* ekran i ulët (kthim horizontal, palosshme e hapur përgjysmë) */
 @media (max-height: 460px) {
   html .splash { --kc: clamp(120px, 44vh, 190px); }
   html .splash .splash-pc { display: none; }
+  html .splash .splash-title { margin-top: 20px; font-size: 28px; }
+  html .splash .splash-inner { padding-bottom: 44px; }
+  html .splash .splash-by { bottom: calc(env(safe-area-inset-bottom, 0px) + 26px); }
 }
 
-/* lëvizje e reduktuar (app.css i ndal të gjitha animacionet): çdo pjesë rri që në fillim në gjendjen e saj përfundimtare,
-   pa rrotullim, pa pluhur, pa shkëlqim */
+@media (max-width: 350px) { html .splash .splash-pc { gap: 8px; } }
+
+/* e gatshme që në fillim: rifreskim brenda së njëjtës hapje */
+html.rihapje .splash::before, html.rihapje .splash :is(.splash-halo, .splash-emb, .splash-rim, .splash-rule, .splash-title span, .splash-by, .splash-pc svg) { animation: none; opacity: 1; transform: none; }
+html.rihapje .splash .splash-rays { animation: none; opacity: .6; }
+html.rihapje .splash :is(.splash-dust, .splash-sheen, .splash-wave) { display: none; }
+/* lëvizje e reduktuar: e njëjta pamje përfundimtare, pa lëvizje */
 @media (prefers-reduced-motion: reduce) {
-  html .splash::before, .splash-halo, .splash-rule, html .splash .splash-title span, html .splash .splash-by, html .splash .splash-pc svg { opacity: 1; transform: none; }
-  html .splash .splash-rays { opacity: .34; }
-  html .splash .splash-dust, .splash-sheen { display: none; }
+  html .splash::before, .splash-halo, .splash-rim, .splash-rule, html .splash .splash-title span, html .splash .splash-by, html .splash .splash-pc svg { opacity: 1; transform: none; }
+  html .splash .splash-rays { opacity: .6; }
+  html .splash .splash-dust, .splash-sheen, .splash-wave { display: none; }
 }

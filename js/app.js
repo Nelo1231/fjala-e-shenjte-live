@@ -23990,6 +23990,14 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   };
   const themePick = (scope, b) => { $$("[data-th]", scope).forEach((x) => x.setAttribute("aria-checked", x === b)); const dd = $(".th-desc", scope); if (dd) dd.textContent = b.dataset.d || ""; };
   const sysDark = () => { try { if (android && android.isDark) return !!android.isDark(); } catch (e) { /* */ } return !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); };
+  // shiritat e telefonit: sa rri kopertina kanë ngjyrën e saj, pastaj ngjyrën e temës
+  let barNow = null;
+  const paintBars = () => {
+    const sp = document.getElementById("splash"), [c, d] = sp && sp.isConnected ? ["#1A0607", true] : barNow || ["#362D25", true];
+    $('meta[name="theme-color"]')?.setAttribute("content", c);
+    try { if (android && android.setBars) android.setBars(c, d); } catch (e) { /* */ }
+  };
+  addEventListener("fs-kopertina-iku", paintBars);
   function applyTheme(anim) {
     const ch = store.get("theme", "auto"), t = APP_THEMES[ch] || null;
     const dark = t ? !!t.d : sysDark(), pal = t && ch !== "light" && ch !== "dark" ? ch : "";
@@ -23997,8 +24005,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     rootEl.dataset.theme = dark ? "dark" : "light";
     if (pal) rootEl.dataset.palette = pal; else delete rootEl.dataset.palette;
     const bar = t ? t.bar : dark ? "#362D25" : "#F6EFE2";
-    $('meta[name="theme-color"]')?.setAttribute("content", bar);
-    try { if (android && android.setBars) android.setBars(bar, dark); } catch (e) { /* */ }
+    barNow = [bar, dark]; paintBars();
     if (typeof Contrast !== "undefined") Contrast.all();
   }
   // Roja e kontrastit: pas çdo ndryshimi në faqe kontrollon tekstet që kanë ngjyrë të afërt me sfondin e tyre
@@ -24384,7 +24391,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   if (!coverOwned) setTimeout(() => {
     const sp = $("#splash"); if (!sp) return;
     sp.classList.add("hide");
-    setTimeout(() => sp.remove(), 800);
+    setTimeout(() => { sp.remove(); dispatchEvent(new Event("fs-kopertina-iku")); }, 800);
   }, 1200);
   boot(checkPosture);
   boot(() => { lastWide = wide(); });
@@ -24413,11 +24420,18 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
       toast("U përditësua");
     } catch (_) { /* */ }
   }).finally(() => { try { window.FX && FX.cover && FX.cover.ready && FX.cover.ready(); } catch (e) { /* */ } });
-  setTimeout(() => { const sp = $("#splash"); if (sp && sp.isConnected) { sp.style.transition = "opacity .3s"; sp.style.opacity = "0"; setTimeout(() => sp.remove(), 340); } }, 6000);
+  setTimeout(() => { const sp = $("#splash"); if (sp && sp.isConnected) { sp.style.transition = "opacity .3s"; sp.style.opacity = "0"; setTimeout(() => { sp.remove(); dispatchEvent(new Event("fs-kopertina-iku")); }, 340); } }, 8000);
+  // pas kopertinës (kur ajo ka ikur, ose menjëherë po s'ka): punët që mund të ngecin animacionin e hapjes
+  const afterCover = (f, ms) => {
+    const go = () => setTimeout(f, ms), sp = $("#splash");
+    if (!sp || !sp.isConnected) return go();
+    let done = false; const once = () => { if (!done) { done = true; go(); } };
+    addEventListener("fs-kopertina-iku", once, { once: true }); setTimeout(once, 8400);
+  };
   // lajmet nga interneti nisen pasi mbaron hapja (që animacioni të mos ngecë)
-  setTimeout(() => NewsLive.start(), 3200);
-  setTimeout(checkAppUpdate, 3600);   // pas ekranit hyrës
-  setTimeout(showWhatsNew, 2600);     // pas përditësimit: të rejat e versionit, një herë
+  afterCover(() => NewsLive.start(), 300);
+  afterCover(checkAppUpdate, 1200);
+  afterCover(showWhatsNew, 700);     // pas përditësimit: të rejat e versionit, një herë
   setTimeout(syncCandles, 6000);
   setTimeout(() => { if (android && android.scheduleReminders) mjLoad().then(() => { try { Persons.schedule(); } catch (e) { /* */ } }).catch(() => {}); }, 9000);
   setTimeout(() => { try { pushPrefs(); } catch (e) { /* */ } }, 6500);   // Android-i merr zgjedhjet e njoftimeve (ikona, Kori, gazetat)   // njoftimet (dita e emrit, vargu, Liturgjia, qirinjtë) + widget-i i qirinjve
