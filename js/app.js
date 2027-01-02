@@ -321,14 +321,16 @@
     // «tani»: shenja e versionit të fundit të main në pak bajt (functions/api/tani.js). Me të çdo skedar merret nga adresa e
     // pandryshueshme e atij versioni, pa pritur CDN-në (deri 5 min) a ndërtimin e faqes (2–3 min); pa të, si më parë.
     const TANI = "https://fjala.pages.dev/api/tani", SHA_RX = /^[0-9a-f]{40}$/;
-    let SHA = "", shaAt = 0, shaP = null, doneSha = "";
+    let SHA = "", shaAt = 0, shaP = null, doneSha = "", headBad = 0, headWait = 0, freshAt = 0;
     function head() {
       if (devBase || branch !== "main") return Promise.resolve("");
       if (shaP) return shaP;
       if (SHA && Date.now() - shaAt < 3000) return Promise.resolve(SHA);
+      if (Date.now() < headWait) return Promise.resolve("");   // shërbimi s'u përgjigj: pyetjet rrallohen (1, 2 … 5 min)
       return (shaP = (async () => {
         const r = await getJSON(TANI, 5000), j = r && await r.json().catch(() => null);
-        if (j && SHA_RX.test(j.sha)) { SHA = j.sha; shaAt = Date.now(); return SHA; }
+        if (j && SHA_RX.test(j.sha)) { if (SHA && SHA !== j.sha) freshAt = Date.now(); SHA = j.sha; shaAt = Date.now(); headBad = headWait = 0; return SHA; }
+        headWait = Date.now() + Math.min(5, ++headBad) * 60e3;
         return "";
       })().catch(() => "").finally(() => { shaP = null; }));
     }
@@ -783,8 +785,9 @@
       const c = navigator.connection || {};
       return c.saveData || /2g/.test(c.effectiveType || "") ? 5 * 60e3 : c.effectiveType === "3g" ? 60e3 : 30e3;
     };
-    // me kanalin «tani» pyetja është disa bajt: autori çdo 5 s, të tjerët çdo 15 s; kursim të dhënash / rrjet i dobët: si më parë
-    const beat = () => { const e = every(); return e > 30e3 ? e : isAuthor() ? 5e3 : 15e3; };
+    // me kanalin «tani» pyetja është disa bajt: autori çdo 5 s; të tjerët çdo 20 s, dhe çdo 10 s për 10 min pasi u pa një ndryshim
+    // (kufiri ditor i shërbimit ndahet me lajmet dhe llogaritë); kursim të dhënash / rrjet i dobët: si më parë
+    const beat = () => { const e = every(); return e > 30e3 ? e : isAuthor() ? 5e3 : Date.now() - freshAt < 10 * 60e3 ? 10e3 : 20e3; };
     let running = null, forceQueued = null;
     function check(force, live) {
       if (!running) {

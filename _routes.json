@@ -5,7 +5,8 @@
     "/api/kisha-news/*",
     "/api/profili",
     "/api/profili/*",
-    "/api/statistikat"
+    "/api/statistikat",
+    "/api/tani"
   ],
   "exclude": []
 }
