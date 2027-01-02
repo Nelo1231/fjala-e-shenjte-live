@@ -318,6 +318,26 @@
     let branch = "main";
     const isAuthor = () => { try { return !!authorOK(); } catch (e) { return false; } };
     const baseUrl = () => devBase || (!ISPAGES && branch !== "main" && BRANCH_OK.test(branch) && isAuthor() ? RAW + branch : location.origin === "https://fjala.pages.dev" ? "https://fjala.pages.dev" : PAGES);
+    // «tani»: shenja e versionit të fundit të main në pak bajt (functions/api/tani.js). Me të çdo skedar merret nga adresa e
+    // pandryshueshme e atij versioni, pa pritur CDN-në (deri 5 min) a ndërtimin e faqes (2–3 min); pa të, si më parë.
+    const TANI = "https://fjala.pages.dev/api/tani", SHA_RX = /^[0-9a-f]{40}$/;
+    let SHA = "", shaAt = 0, shaP = null, doneSha = "";
+    function head() {
+      if (devBase || branch !== "main") return Promise.resolve("");
+      if (shaP) return shaP;
+      if (SHA && Date.now() - shaAt < 3000) return Promise.resolve(SHA);
+      return (shaP = (async () => {
+        const r = await getJSON(TANI, 5000), j = r && await r.json().catch(() => null);
+        if (j && SHA_RX.test(j.sha)) { SHA = j.sha; shaAt = Date.now(); return SHA; }
+        return "";
+      })().catch(() => "").finally(() => { shaP = null; }));
+    }
+    const nowBase = () => (!devBase && branch === "main" && SHA && Date.now() - shaAt < 5 * 60e3 ? RAW + SHA : "");
+    // një skedar teksti: së pari nga versioni i saktë, pastaj nga adresa e zakonshme (shenja SHA-1 kontrollohet gjithmonë nga thirrësi)
+    async function getNow(path, h, ms) {
+      const B = nowBase(), r = B && await getJSON(`${B}/${path}`, ms);
+      return r || getJSON(`${baseUrl()}/${path}?v=${encodeURIComponent(h)}`, ms);
+    }
     const ISPAGES = location.origin === "https://nelo1231.github.io" || location.origin === "https://fjala.pages.dev";   // versioni web në GitHub Pages: shërbimi e ka rrjetin të parin
     const SKIP = /^(versions|content-version|imazhet.*|shenjtoret_dites|vcs_.*)$/;
     const HEX = /^[0-9a-f]{12}$/;
@@ -420,7 +440,11 @@
       let n404 = 0;
       const rd = async (u) => { const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 8000);
         try { const r = await fetch(u, { cache: "no-store", credentials: "omit", signal: ctl.signal }); if (r.status === 404) n404++; if (!r.ok) return null; return norm(await r.json()); } catch (e) { return null; } finally { clearTimeout(tm); } };
-      const m = (await rd(`${B}/content-version.json?t=${t}`)) || (await rd(`${B}/data/versions.json?t=${t}`));
+      await head();
+      // telefoni: lista e versionit të saktë. Web-i: tekstet prej saj, por kodi vetëm nga faqja e ndërtuar (index + js + css bashkë)
+      const N = nowBase(), nowM = N ? await rd(`${N}/content-version.json`) : null;
+      let m = nowM && !ISPAGES ? nowM : (await rd(`${B}/content-version.json?t=${t}`)) || (await rd(`${B}/data/versions.json?t=${t}`));
+      if (nowM && m && m !== nowM) { const lag = m.app !== nowM.app; m = Object.assign({}, nowM, { code: m.code, codeFiles: m.codeFiles, app: m.app, minApk: m.minApk, lag }); }
       try { if (m) localStorage.removeItem(MK); else if (n404 === 2) localStorage.setItem(MK, JSON.stringify({ b: B, at: Date.now() })); } catch (e) { /* */ }
       return m;
     }
@@ -481,7 +505,7 @@
       metaSet("miss", m);
     }
     async function fetchData(name, m, ver, bh, validate, timeout = 40000) {
-      const r = await getJSON(`${baseUrl()}/data/${name}.json?v=${encodeURIComponent(m.h)}`, timeout); if (!r) return false;
+      const r = await getNow(`data/${name}.json`, m.h, timeout); if (!r) return false;
       const buf = await r.arrayBuffer(); if (!buf.byteLength || (validate && buf.byteLength > (/^sherbesa_el\//.test(name) ? 3e6 : 1e6))) return false;
       const hh = await sha12(buf, true); if (!hh) return false;
       if (hh !== m.h) { miss(name, m.h); return false; }      // CDN e vjetër / skedar i prishur a i përgjysmuar: rishihet pas 10 min
@@ -532,7 +556,7 @@
       if (!datedRemote || datedRemote.base !== base || Date.now() - datedRemote.at > 60000) datedRemote = { base, at: Date.now(), promise: remoteM(false) };
       const remote = await datedRemote.promise, m = remote && !remote.rollback && remote.data[name];
       if (!m || !HEX.test(m.h || "") || +m.n > 12e6 || missed(name, m.h)) return false;
-      const r = await getJSON(`${base}/data/${name}.json?v=${encodeURIComponent(m.h)}`, 20000); if (!r) return false;
+      const r = await getNow(`data/${name}.json`, m.h, 20000); if (!r) return false;
       const buf = await r.arrayBuffer();
       if (await sha12(buf, true) !== m.h) { miss(name, m.h); return false; }
       const v = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(buf));
@@ -600,7 +624,7 @@
       const got = [];
       for (const p of want) {
         const text = !/\.(png|webp|jpg)$/.test(p);
-        const r = await getJSON(`${baseUrl()}/${p}?v=${encodeURIComponent(remote.codeFiles[p])}`, 40000); if (!r) return false;
+        const r = await getNow(p, remote.codeFiles[p], 40000); if (!r) return false;
         const ct = (r.headers.get("content-type") || "").toLowerCase();
         if (!/\.html$/.test(p) && ct.startsWith("text/html")) return false;
         const buf = await r.arrayBuffer(); if (!buf.byteLength) return false;
@@ -646,7 +670,7 @@
       if (txt !== seenSave.last) { seenSave.last = txt; try { localStorage.setItem(SEENK, txt); } catch (e) { /* */ } }
     }
     async function webGet(name, m, ref) {
-      const r = await getJSON(`${baseUrl()}/data/${name}.json?v=${encodeURIComponent(m.h)}`, 40000); if (!r) return false;
+      const r = await getNow(`data/${name}.json`, m.h, 40000); if (!r) return false;
       const buf = await r.arrayBuffer(); if (!buf.byteLength) return false;
       if ((await sha12(buf, true)) !== m.h) { WEBP[name] = m; return false; }   // CDN ende e vjetër: provohet herën tjetër
       let v; try { v = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(buf)); } catch (e) { return false; }
@@ -715,7 +739,7 @@
         if (!ibuf || await sha12(ibuf, true) !== cf["index.html"]) return "web-wait";
         swUpdate(); await freshen(new TextDecoder("utf-8").decode(ibuf), changed); codeWait = "web";
       }
-      return bad ? "partial" : got ? "ok" : "same";
+      return bad ? "partial" : remote.lag ? "web-wait" : got ? "ok" : "same";
     }
     const swUpdate = () => { try { navigator.serviceWorker?.getRegistration().then((r) => r && r.update()).catch(() => {}); } catch (e) { /* */ } };
     // rifreskimi i padukshëm për kodin e ri: vetëm në një çast të qetë; mbahen rruga dhe vendi i leximit
@@ -759,6 +783,8 @@
       const c = navigator.connection || {};
       return c.saveData || /2g/.test(c.effectiveType || "") ? 5 * 60e3 : c.effectiveType === "3g" ? 60e3 : 30e3;
     };
+    // me kanalin «tani» pyetja është disa bajt: autori çdo 5 s, të tjerët çdo 15 s; kursim të dhënash / rrjet i dobët: si më parë
+    const beat = () => { const e = every(); return e > 30e3 ? e : isAuthor() ? 5e3 : 15e3; };
     let running = null, forceQueued = null;
     function check(force, live) {
       if (!running) {
@@ -790,7 +816,7 @@
           return done("web-ready", { ver: remote.ver });
         }
         await ready;
-        if (!force && Date.now() - (+META.at || 0) < (live ? 20e3 : 2 * 60e3)) return "recent";
+        if (!force && Date.now() - (+META.at || 0) < (live ? (SHA && SHA !== doneSha ? 3e3 : 20e3) : 2 * 60e3)) return "recent";
         const remote = await remoteM(force || live); if (!remote) return done("fail");
         metaSet("at", Date.now());
         const bundled = await bundledM();
@@ -876,10 +902,16 @@
       async function tick() {
         tm = 0;
         if (document.hidden) return;                 // rinis te «visibilitychange»
-        try { Promise.resolve(window.FSAdmin?.sync?.()).catch(() => {}); } catch (e) { /* */ }
-        await pulse();
+        const was = SHA, s = navigator.onLine === false ? "" : await head();
+        if (was && s && s !== was) dispatchEvent(new Event("fs-tani"));   // dikush publikoi: programi, librat dhe ndryshimet e autorit rilexohen
+        if (!s || s !== doneSha) {
+          const adm = Promise.resolve().then(() => window.FSAdmin?.sync?.()).catch(() => false);
+          const r = await pulse();
+          // i njëjti version nuk kontrollohet dy herë; ç'nuk u mor plotësisht provohet sërish
+          if (s && s === SHA && /^(ok|same)$/.test(r) && await adm !== false) doneSha = s;
+        }
         armApply();
-        if (!document.hidden) arm(every());
+        if (!document.hidden) arm(s ? beat() : every());
       }
       arm(6000);
       document.addEventListener("visibilitychange", () => {
@@ -903,7 +935,7 @@
       catch (e) { return false; }
     };
     const saw = (name) => { SEEN[name] = location.hash; };
-    return { ready, use, get, saw, boot, fetchNew, bootstrapDated, check, pulse, navApply, applyCode, codeWaiting: () => codeWait, setSource, source: () => branch, status, pendingCode, get BASE() { return baseUrl(); } };
+    return { ready, use, get, saw, boot, calm, fetchNew, bootstrapDated, check, pulse, navApply, applyCode, head, nowBase, codeWaiting: () => codeWait, setSource, source: () => branch, status, pendingCode, get BASE() { return baseUrl(); } };
   })();
   window.FSOta = OTD;
   const OTA_SCROLL = "fs.ota.scroll";
@@ -5866,11 +5898,17 @@ function dailyMediaReading(n) {
       } finally { clearTimeout(tm); }
     };
     try {
-      const j = await Promise.any(urls.map(req));
+      const N = OTD.nowBase(), now = N ? await req(`${N}/${PGA_FILE}`).catch(() => null) : null;
+      const j = now || await Promise.any(urls.map(req));
       if (!pgA?.updated || !j.updated || j.updated >= pgA.updated) { pgA = j; pgA._at = Date.now(); store.set("pga.cache", pgA); }
     } catch (_) { /* pa rrjet: mbetet kopja e fundit */ }
     return pgA || { items: [] };
   }
+  addEventListener("fs-tani", () => {
+    const was = JSON.stringify(pgaItems());
+    pgaLoad(true).then(() => { if (JSON.stringify(pgaItems()) !== was) { ljNotify("lajme_bota"); if (/^#\/(programi|kisha|sherbesa)/.test(location.hash)) softRoute(); } }).catch(() => {});
+    auSync(true).catch(() => {});
+  });
   // hapja e faqeve nuk pret rrjetin: kopja e ruajtur menjëherë (pa kopje: më së shumti 400 ms), e reja sjell «fs-live»
   function pgaQuick() {
     const was = JSON.stringify(pgaItems()), q = pgaLoad().catch(() => null);
@@ -6037,7 +6075,10 @@ function dailyMediaReading(n) {
     try { if (MK && !force && Date.now() - (+localStorage.getItem(MK) || 0) < 20 * 60e3) return { items: [], _none: true }; } catch (e) { /* */ }
     const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), ms || 8000);
     try {
-      const r = await fetch(`${LIVE_BASE}${path}?t=${Date.now()}`, { cache: "no-store", signal: ctl.signal });
+      // versioni i saktë i depos kur dihet (menjëherë pas publikimit); përndryshe faqja e ndërtuar
+      const N = OTD.nowBase(); let r = null;
+      if (N) try { r = await fetch(`${N}/${path}`, { cache: "no-cache", credentials: "omit", signal: ctl.signal }); if (!r.ok && r.status !== 404) r = null; } catch (e) { r = null; }
+      if (!r) r = await fetch(`${LIVE_BASE}${path}?t=${Date.now()}`, { cache: "no-store", signal: ctl.signal });
       if (MK) try { if (r.status === 404) localStorage.setItem(MK, String(Date.now())); else localStorage.removeItem(MK); } catch (e) { /* */ }
       if (r.status === 404) return { items: [], _none: true };
       return r.ok ? await r.json() : null;
@@ -6139,7 +6180,7 @@ function dailyMediaReading(n) {
     const back = id === "preview" ? "#/autori-permbajtja" : (meta0 && gjOk(meta0) ? gjHome(meta0.of) : auBack((b && b.fusha) || (meta0 && meta0.fusha)) === "#/veprat" && ((meta0 && meta0.lloji) || (b && b.lloji) || "liber") === "liber" ? "#/veprat/libri/" + view : auBack((b && b.fusha) || (meta0 && meta0.fusha)));
     if (!b) {
       listPane.innerHTML = `<header class="page-head"><a class="back-btn" href="${back}" aria-label="Kthehu">${icon("back")}</a><h1>${esc((meta0 && meta0.title) || "Libri")}</h1></header>
-        <div class="empty">${icon("book")}<h3>${navigator.onLine ? "Po vjen" : "Pa internet"}</h3><p>${navigator.onLine ? "Libri sapo u publikua: hapet pas rreth një minute." : "Libri hapet me internet herën e parë; pastaj lexohet edhe pa internet."}</p></div>`;
+        <div class="empty">${icon("book")}<h3>${navigator.onLine ? "Po vjen" : "Pa internet"}</h3><p>${navigator.onLine ? "Libri sapo u publikua: hapet për pak sekonda." : "Libri hapet me internet herën e parë; pastaj lexohet edhe pa internet."}</p></div>`;
       enter(listPane); mainPane.innerHTML = emptyMain(); setMode("list"); return;
     }
     // libra (jo materiale/njoftime): i njëjti lexues si Maksimi e Dorotheu (renderPatBook), me titujt e kapitujve të përshtatur
@@ -6630,7 +6671,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const when = (x) => { const d = new Date(x); return isNaN(d) ? "" : d.toLocaleDateString("sq-AL"); };
     const opN = { fshi: "Fshehur", tekst: "Tekst i ndryshuar", shto: "Tekst i shtuar", rol: "Rol i ndryshuar" };
     listPane.innerHTML = head + `
-      <p class="pg-intro">Hidh një skedar <b>Word (.docx)</b> ose ngjit tekstin. Faqoset vetë: titujt bëhen kapituj, ruhen paragrafët, theksimet, citimet dhe listat. Del <b>te të gjithë</b> pas rreth një minute, pa përditësim aplikacioni.</p>
+      <p class="pg-intro">Hidh një skedar <b>Word (.docx)</b> ose ngjit tekstin. Faqoset vetë: titujt bëhen kapituj, ruhen paragrafët, theksimet, citimet dhe listat. Del <b>te të gjithë</b> për pak sekonda, pa përditësim aplikacioni.</p>
       ${tok ? "" : `<section class="au-card glass"><p>Për të publikuar duhet çelësi i publikimit (i njëjti si te Programi).</p><a class="btn primary" href="#/autori-programi">${icon("gear")}<span>Vendos çelësin</span></a></section>`}
       <form class="au-card glass pga-form" id="aucF">
         <label>Ku del<select id="aucFu">${AU_FUSHA.map(([k, t]) => `<option value="${k}">${esc(t)}</option>`).join("")}</select></label>
@@ -6739,7 +6780,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
     const up = items.filter((a) => a.d >= today);
     const byDay = {}; up.forEach((a) => (byDay[a.d] = byDay[a.d] || []).push(a));
     listPane.innerHTML = head + `
-      <p class="pg-intro">Çdo ndryshim që publikon këtu del <b>te të gjithë</b> te «Programi i Kishës» pas rreth një minute, pa përditësim aplikacioni.</p>
+      <p class="pg-intro">Çdo ndryshim që publikon këtu del <b>te të gjithë</b> te «Programi i Kishës» për pak sekonda, pa përditësim aplikacioni.</p>
       <section class="au-card glass pga-tok">
         <h3>${icon("gear")} Çelësi i publikimit</h3>
         ${tok ? `<p>Çelësi është ruajtur vetëm në këtë telefon (s'hyn në kopjen rezervë).</p>
@@ -14098,7 +14139,7 @@ body.au-editing .au-hid-ed{opacity:.28;outline:2px dashed #c0392b;outline-offset
         <label>Përshkrimi<textarea name="pershkrimi" rows="3" maxlength="1200">${esc(v.pershkrimi || "")}</textarea></label>
         <label>Episodet (një për rresht: sezoni | titulli | lidhja | min | titrat | data)<textarea name="episodet" rows="4" placeholder="1 | Episodi i parë | https://… | 45 |  | 2026-12-01">${esc(epTxt)}</textarea></label>
         <div class="kn-ed-acts"><button class="btn primary" type="submit">${icon("send")}<span>Ruaj dhe publiko</span></button>${x ? `<button class="btn" type="button" id="knDel">${icon("close")}<span>Fshi</span></button>` : ""}<button class="btn" type="button" data-x>Mbyll</button></div>
-        <p class="set-note">«Ruaj dhe publiko» e nxjerr titullin live: te ti menjëherë, te të gjithë pas rreth një minute.</p>
+        <p class="set-note">«Ruaj dhe publiko» e nxjerr titullin live: te ti menjëherë, te të gjithë për pak sekonda.</p>
       </form></div>`;
     document.body.appendChild(el);
     requestAnimationFrame(() => el.classList.add("open"));
@@ -21761,9 +21802,25 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
   // Gazetat: kartë grupi si të tjerat (nënkategoritë hapen poshtë saj; secila hap gazetën e vet)
   const GZ_GROUP = ["Gazetat", [["gazeta", "news", "Fjala e Shenjtë"], ["mitropolite", "church", "Gazetat e Mitropolive"], ["kishat/fanar", "church", "Patriarkana Ekumenike"],
     ["kishat", "globe", "Kishat Orthodhokse"], ["vatikani", "news", "Gazeta e Vatikanit"]]];
+  // ndryshim i ri për faqen që po shihet: rivizatohet vetë, në një çast të qetë (pa prekje për 1,5 s, pa formular, video a fletë
+  // të hapur), dhe lexuesi mbetet pikërisht aty ku ishte
+  let softT = 0;
+  function softRoute(ok) {
+    const h = location.hash, t0 = Date.now();
+    clearTimeout(softT);
+    const go = async () => {
+      if (location.hash !== h || Date.now() - t0 > 10 * 60e3) return;
+      if (!OTD.calm() || Date.now() - (LJ.act || 0) < 1500) { softT = setTimeout(go, 1000); return; }
+      if (ok && !ok()) return;
+      const P = [listPane, mainPane], y = P.map((p) => p.scrollTop);
+      try { await route(); } catch (e) { return; }
+      if (location.hash === h) P.forEach((p, i) => { if (y[i]) p.scrollTop = y[i]; });
+    };
+    softT = setTimeout(go, 250);
+  }
   // ura për Panelin e Adminit (js/admin.js): vetëm ndihmësit që i duhen, pa ndarë gjendje tjetër
   window.FSAdminHost = Object.freeze({ toast, haptic, enter, setMode, emptyMain, navReplace, load, authorOK: () => authorOK(), panes: () => [listPane, mainPane],
-    route: () => route(), tapEdit: () => { auTap = true; auEditSet(true); },
+    route: () => route(), soon: (ok) => softRoute(ok), tapEdit: () => { auTap = true; auEditSet(true); },
     album: (list, start, label) => photoViewer(list, start, label, false), iconUrl: (f) => iconUrl(f), dayIcons: async (day, all) => (await monthIcons(day.slice(5, 7), all)).groups[day] || [],
     reset: (names) => { names.forEach((n) => { delete data[n]; delete loading[n]; }); if (names.includes("lajme_bota")) newsDoc = null; } });
   // ura për veçoritë e leximit (js/vecori.js): Plani, Vazhdo, Kërko, Shenjuesit, Pamja e leximit
@@ -21992,7 +22049,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     let mode = store.get("vp.gj." + id, "sq"); if (!langs.includes(mode)) mode = "sq";
     let g2 = mode === "par" ? store.get("vp.gj2." + id, have[0]) : mode; if (mode === "par" && !by[g2]) g2 = have[0];
     let book = null;
-    if (mode !== "sq") { book = await auBook(by[g2].id); if (book) book = auPatAdapt(book); else { mode = "sq"; toast(navigator.onLine ? "Përkthimi sapo u publikua: hapet pas rreth një minute" : "Përkthimi hapet herën e parë me internet"); } }
+    if (mode !== "sq") { book = await auBook(by[g2].id); if (book) book = auPatAdapt(book); else { mode = "sq"; toast(navigator.onLine ? "Përkthimi sapo u publikua: hapet për pak sekonda" : "Përkthimi hapet herën e parë me internet"); } }
     return { langs, mode, gj: g2, book, id };
   }
   // numri i kapitullit nga titulli («3 · …», «III. …», «§ 12», «Kreu 5»); pa numër përputhet sipas radhës

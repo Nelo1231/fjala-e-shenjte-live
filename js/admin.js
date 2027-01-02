@@ -16,7 +16,7 @@
   "use strict";
   const LIVE = "https://nelo1231.github.io/fjala-e-shenjte-live/";
   // Shtresa publike është e njëjtë në çdo pajisje; Git main është burimi autoritativ i botimit.
-  const PUBLIC_NEWS = "https://raw.githubusercontent.com/Nelo1231/fjala-e-shenjte-live/main/";
+  const RAW = "https://raw.githubusercontent.com/Nelo1231/fjala-e-shenjte-live/", PUBLIC_NEWS = RAW + "main/";
   const publicArticleUrl = (id) => "https://fjala.pages.dev/share/lajmi/" + encodeURIComponent(id);
   const REPO = "Nelo1231/fjala-e-shenjte-live", TOK = "fsa.ghtoken";
   const FILE = "data/admin/shtresa.json", IMG_DIR = "data/admin/img/", IMG_OLD = "img/admin/";
@@ -167,6 +167,11 @@
     const b = ls(K_IMG + path);
     return b ? `data:image/${/\.webp$/i.test(path) ? "webp" : /\.png$/i.test(path) ? "png" : "jpeg"};base64,` + b : u;
   };
+  addEventListener("error", (e) => {
+    const t = e.target;
+    if (!(t instanceof HTMLImageElement) || t._admRaw || !ownImg(t.src)) return;
+    t._admRaw = true; e.stopPropagation(); t.src = PUBLIC_NEWS + t.src.slice(LIVE.length);
+  }, true);
   async function shrink(file, max, hd = false) {
     const url = URL.createObjectURL(file), im = new Image(); im.src = url;
     try { await im.decode(); } finally { setTimeout(() => URL.revokeObjectURL(url), 0); }
@@ -246,40 +251,56 @@
   const apply = (name, src) => { try { return applyTo(["lajme_bota","vatikan"].includes(name) && !location.hash.startsWith("#/autori-admin") ? pub : cur(), name, src); } catch (e) { console.warn("[admin]", e); return src; } };
 
   /* ---------- Leximi i shtresës për të gjithë: pa cache kur ka rrjet; kopja e fundit për offline ---------- */
-  let syncAt = 0, syncPending = null;
-  async function fetchPub() {
-    for (const base of [PUBLIC_NEWS, LIVE, "https://fjala.pages.dev/"]) {
-      const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 6000);
+  // Shenja e versionit (FSOta.head, disa bajt) thotë nëse ka ndryshim; skedari merret vetëm atëherë, me adresën e atij versioni,
+  // që nuk vonohet kurrë. Pa shenjën: adresat e zakonshme, me pyetjen «a ndryshoi?» (ETag), pa e shkarkuar sërish kot.
+  const K_SHA = "fsa.adm.sha";
+  let syncAt = 0, syncPending = null, gotSha = ls(K_SHA) || "";
+  async function fetchPub(sha) {
+    for (const base of [sha && RAW + sha + "/", PUBLIC_NEWS, LIVE, "https://fjala.pages.dev/"].filter(Boolean)) {
+      const ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 12000);
       try {
-        const r = await fetch(`${base}${FILE}?t=${Date.now()}`, { cache: "no-store", credentials: "omit", signal: ctl.signal });
+        const r = await fetch(base + FILE, { cache: "no-cache", credentials: "omit", signal: ctl.signal });
         if (!r.ok) continue;
         const doc = await r.json();
         if (!doc || doc.v !== 1 || !Array.isArray(doc.lajme) || (pub.updated && (!doc.updated || doc.updated < pub.updated))) continue;
-        return fix(doc);
+        return { doc: fix(doc), exact: base === RAW + sha + "/" };
       } catch (_) {} finally { clearTimeout(tm); }
     }
     return null;
   }
+  // true = shtresa është ajo e versionit të fundit; false = provohet sërish në pyetjen tjetër
   function sync(force) {
     if (syncPending) return syncPending;
-    if (!force && (document.hidden || navigator.onLine === false || Date.now() - syncAt < 30e3)) return Promise.resolve();
+    if (!force && (document.hidden || navigator.onLine === false)) return Promise.resolve(false);
     syncPending = (async () => {
-      const j = await fetchPub();
-      // GitHub Pages vonohet rreth një minutë pas publikimit: kopja më e re fiton.
-      if (!j || (pub.updated && (!j.updated || j.updated < pub.updated))) return;
+      const sha = (await window.FSOta?.head?.()) || "";
+      if (sha && sha === gotSha && pub.updated) return true;
+      if (!sha && !force && Date.now() - syncAt < 25e3) return false;
+      const j = await fetchPub(sha);
+      if (!j) return false;
       syncAt = Date.now();
-      setPub(j);
-    })().finally(() => { syncPending = null; });
+      setPub(j.doc);
+      if (j.exact) { gotSha = sha; ls(K_SHA, sha); }
+      return !!j.exact;
+    })().catch(() => false).finally(() => { syncPending = null; });
     return syncPending;
   }
   function setPub(j) {
-    const before = pub;
-    if (JSON.stringify(j) === JSON.stringify(before)) return;
+    const before = pub, other = (a, b) => JSON.stringify(a || null) !== JSON.stringify(b || null);
+    if (!other(j, before)) return;
     pub = j; ls(K_PUB, j); memo = null;
-    const names = Object.keys(DS).filter((n) => JSON.stringify((before.ds || {})[n] || null) !== JSON.stringify((j.ds || {})[n] || null));
-    refreshApp(names, true);
-    if (JSON.stringify(before.lajme || []) !== JSON.stringify(j.lajme || [])) window.dispatchEvent(new CustomEvent("fs-live", { detail: { name: "lajme_bota" } }));
-    if (JSON.stringify(before.ikona || null) !== JSON.stringify(j.ikona || null)) window.dispatchEvent(new Event("fs-ikonat"));
+    const names = Object.keys(DS).filter((n) => other((before.ds || {})[n], (j.ds || {})[n]));
+    const lajme = other(before.lajme, j.lajme), ikona = other(before.ikona, j.ikona), karta = other(before.karta, j.karta) || other(before.kartaShto, j.kartaShto), dyq = other(before.dyqani, j.dyqani);
+    const h = H(); try { h?.reset(names); } catch (e) { /* */ }
+    if (lajme) { names.push("lajme_bota"); window.dispatchEvent(new CustomEvent("fs-live", { detail: { name: "lajme_bota" } })); }
+    if (names.includes("reels") || names.includes("kinema")) window.dispatchEvent(new CustomEvent("fs-live", { detail: { name: "reels" } }));
+    if (ikona) window.dispatchEvent(new Event("fs-ikonat"));
+    after();
+    // faqja e hapur rivizatohet vetë vetëm kur ndryshimi e prek, pa lëvizur lexuesin nga vendi
+    const [v, id] = location.hash.replace(/^#\/?/, "").split("/"), art = (d) => (d.lajme || []).find((a) => a && a.id === decodeURIComponent(id || ""));
+    if (/^autori-admin/.test(v)) return;
+    const hit = v === "lajmi" ? other(art(before), art(j)) : names.some((n) => (VIEWS[n] || []).includes(v)) || karta && /^(lexo|shpirti|kisha|)$/.test(v) || ikona && /^ikona/.test(v) || dyq && /^(dyqani|monedhat|arritjet)$/.test(v);
+    if (hit && h?.soon) h.soon();
   }
   // pas çdo ndryshimi: të dhënat e prekura rilexohen; faqja që shihet rivizatohet vetëm po varet prej tyre
   const VIEWS = { kinema: ["kinema"], lajme_bota: ["lajme", "gazeta", "kisha"], vatikan: ["vatikani", "gazeta"], shkolla: ["shkolla", "kisha"], transmetimet: ["transmetime"], reels: [] };
@@ -575,7 +596,7 @@
     const a = published || (h.authorOK() ? (cur().lajme || []).find(x => x.id === id) : null);
     const back = `<header class="page-head"><a class="back-btn" href="#/kreu" aria-label="Kthehu">${icon("back")}</a><h1>${esc(a ? a.titulli : "Lajmi")}</h1>${published ? `<button class="icon-btn" type="button" data-adm-share aria-label="Ndaj">${icon("send")}</button>` : ""}</header>`;
     if (!a) {
-      lp.innerHTML = back + `<div class="empty">${icon("news")}<h3>${navigator.onLine ? "Po vjen" : "Pa internet"}</h3><p>${navigator.onLine ? "Lajmi sapo u publikua: hapet pas rreth një minute." : "Lajmi hapet me internet herën e parë."}</p></div>`;
+      lp.innerHTML = back + `<div class="empty">${icon("news")}<h3>${navigator.onLine ? "Po vjen" : "Pa internet"}</h3><p>${navigator.onLine ? "Lajmi sapo u publikua: hapet për pak sekonda." : "Lajmi hapet me internet herën e parë."}</p></div>`;
       if (navigator.onLine) sync(true).then(() => { if ((cur().lajme || []).some((x) => x.id === id)) h.route(); });
     } else {
       lp.innerHTML = back + artHtml(a, h.authorOK() ? `<a class="btn adm-art-ed" href="#/autori-admin/lajme/${encodeURIComponent(a.id)}">${icon("pen")}<span>Ndrysho</span></a>` : "");
@@ -763,7 +784,7 @@
         try { await ghDel(p, "Autori: fshi foto"); ls(K_DEL, (ls(K_DEL) || []).filter((x) => x !== p)); } catch (e) { if (e.message === "auth" || e.message === "net") break; }
       }
       ls(K_WANT, null); retryN = 0;
-      state.msg = "U publikua ✓ · del te të gjithë pas rreth një minute"; state.err = "";
+      state.msg = "U publikua ✓ · del te të gjithë për pak sekonda"; state.err = "";
       haptic([15, 30, 15]); toast(state.msg);
       refreshApp(Object.keys(DS));
       window.dispatchEvent(new CustomEvent("fs-live", { detail: { name: "lajme_bota" } }));
@@ -782,7 +803,7 @@
     retryT = setTimeout(() => { if (ls(K_WANT)) publish(true); }, 45e3);
   }
   addEventListener("online", () => { if (ls(K_WANT) && ops.length) publish(true); });
-  // ruaj dhe publiko menjëherë (ndryshimi shihet në telefon që tani; te të tjerët pas ~1 minute)
+  // ruaj dhe publiko menjëherë (ndryshimi shihet në telefon që tani; te të tjerët për pak sekonda)
   async function saveNow(op, back) {
     pushOp(op); haptic(12);
     if (back) location.hash = back;
@@ -1517,7 +1538,7 @@
     const has = !!tok(), w = ls(K_WHO);
     const who = (x) => x && (x.login || x.repo) ? `${x.login ? `Lidhur si <b>${esc(x.login)}</b>` : "Lidhur"} · ${esc(x.repo || REPO)}${x.push === false ? ` · <b class="adm-err">pa leje shkrimi</b>` : x.push ? " · mund të publikojë" : ""}` : "";
     const lp = shell("Lidhja me GitHub", ROOT, `
-      <p class="adm-lead">Çdo publikim shkon te depoja <b>${esc(REPO)}</b> (dega main) dhe del te të gjithë pas rreth një minute. Tokeni ruhet <b>vetëm në këtë telefon</b>: nuk hyn në kopjen rezervë dhe s'dërgohet askund tjetër përveç GitHub-it.</p>
+      <p class="adm-lead">Çdo publikim shkon te depoja <b>${esc(REPO)}</b> (dega main) dhe del te të gjithë për pak sekonda. Tokeni ruhet <b>vetëm në këtë telefon</b>: nuk hyn në kopjen rezervë dhe s'dërgohet askund tjetër përveç GitHub-it.</p>
       <div class="adm-gh-st${has ? " on" : ""}" id="ghSt">${has ? who(w) || "Tokeni është ruajtur. Prek «Provo lidhjen»." : "Ende pa token: publikimi s'është i mundur."}</div>
       <form class="adm-form" id="ghF" autocomplete="off">
         <label>${has ? "Ndërro tokenin" : "Tokeni (fine-grained)"}<input name="t" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="github_pat_…"></label>
