@@ -439,7 +439,7 @@
       const c=PC(cs.backgroundColor);if(c&&c.a>0){const L=lumOf(c);acc=(acc||0)+(1-cov)*c.a*L;cov+=(1-cov)*c.a;if(cov>.85)return acc/cov;}
       e=e.parentElement;}
     return acc==null?PAGE:acc+(1-cov)*PAGE;}
-  const LG_SKIP='.nreel,[data-artwork],.kn-pos,.ax-sheet,svg,.fx-liquid,input,textarea,select,.cal-c,.qz-medal';
+  const LG_SKIP='.nreel,[data-artwork],.kn-pos,.ax-sheet,svg,.fx-liquid,input,textarea,select,.cal-c,.qz-medal,.fsl,.sd-sheet,.el-sheet,.mj-body';
   function legible(root){
     if(!root?.querySelectorAll)return;
     const els=[...root.querySelectorAll('b,strong,small,p,span,em,i,h1,h2,h3,h4,a,button,label,li,q,summary,time,div')].filter(el=>!el._lg);let ix=0;

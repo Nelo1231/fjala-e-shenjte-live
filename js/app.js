@@ -23962,7 +23962,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     let work = [], busy = 0, fixes = [];   // ngjyrat e reja shkruhen pas leximeve (pa rillogaritje të faqes për çdo element)
     addEventListener("pointerdown", () => { busy = Date.now() + 800; }, { passive: true, capture: true });
     function checkEl(el) {
-        if (!el.isConnected || el.closest("svg, .reel, video, iframe, canvas, input, textarea, select, .qr-stage, .qr-sil, details:not([open]) > :not(summary)")) return;
+        if (!el.isConnected || el.closest("svg, .reel, video, iframe, canvas, input, textarea, select, .qr-stage, .qr-sil, details:not([open]) > :not(summary), .fsl, .sd-sheet, .el-sheet, .mj-body")) return;   // shërbesat kanë ngjyrat e veta të matura (css/sherbesa-lexo.css)
         let txt = false;
         for (const n of el.childNodes) if (n.nodeType === 3 && n.nodeValue.trim()) { txt = true; break; }
         if (!txt || !el.getClientRects().length) return;
