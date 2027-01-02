@@ -23103,7 +23103,7 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
     root.classList.add("svc-root");
     svcRestoreVespersStructure(root);
     // Bisedat private të temjanisjes nuk dalin në rendin e leximit; teksti burimor nuk ndryshon.
-    $("p",root).forEach(p=>{const l=svcLine(p);if(!svcIncensePrompt(l.who,l.t))return;const n=p.nextElementSibling,r=svcLine(n);if(/^Prifti$/iu.test(r.who)&&/^(?:Temjan po të blatojmë|I bekuar është Perëndia ynë gjithnjë)/iu.test(r.t))n.remove();p.remove();});
+    $$("p",root).forEach(p=>{const l=svcLine(p);if(!svcIncensePrompt(l.who,l.t))return;const n=p.nextElementSibling,r=svcLine(n);if(/^Prifti$/iu.test(r.who)&&/^(?:Temjan po të blatojmë|I bekuar është Perëndia ynë gjithnjë)/iu.test(r.t))n.remove();p.remove();});
     if (ctx.matins) {
       let seats = false;
       $$("h2,h3,h4,h5,.okto-sub,summary", root).forEach((el) => {
