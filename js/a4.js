@@ -22,7 +22,8 @@
       const t = c.tagName.toUpperCase(), cl = c.classList;
       if (t === "SVG" || t === "BUTTON" || t === "IMG" || t === "SCRIPT" || cl.contains("who") || cl.contains("spk") || (t === "STRONG" && cl.contains("sd-role")) || cl.contains("okto-src") || cl.contains("score-btn") || cl.contains("sun-full")) return;
       if (t === "BR") { out += "<br>"; return; }
-      if (cl.contains("vl") || cl.contains("ps-v")) { out += `<span class="vl">${inl(c)}</span>`; return; }
+      if (cl.contains("ps-v")) { out += `<span class="vl v5">${inl(c)}</span>`; return; }   // Psalmi 50: varg për varg
+      if (cl.contains("vl")) { out += `<span class="vl">${inl(c)}</span>`; return; }
       if (cl.contains("vlab")) { out += `<b class="vlab">${inl(c)}</b>`; return; }
       if (cl.contains("star")) { out += `<span class="st">*</span>`; return; }
       if (t === "B" || t === "STRONG") { out += `<b>${inl(c)}</b>`; return; }
@@ -231,6 +232,14 @@
       let h = one(b);
       // paralel: greqisht majtas, shqip djathtas, në po atë rresht; të paçiftuarit mbeten në gjithë gjerësinë
       if (par && b.el) {
+        // Psalmi 50: çdo varg greqisht në një rresht me vargun e vet shqip
+        const A5 = b.h.split('<span class="vl v5">').slice(1), G5 = A5.length > 1 && window.FSLexo ? window.FSLexo.split50(b.el) : [];
+        if (G5.length && G5.length === A5.length) {
+          const sq = A5.map((x) => x.replace(/<\/span>\s*$/, "")), P = (x, i, lab) => `<p class="pa v5">${lab && !i ? lab : ""}${i ? x : ini(x)}</p>`, lb = b.rl && b.k !== "role" ? b.rl + " " : "";
+          prev = "p";
+          return par === "el" ? `<div class="gro" lang="el">${G5.map((x, i) => P(esc(x), i, lb)).join("")}</div>`
+            : sq.map((x, i) => `<div class="pr v5"><div class="pg" lang="el">${P(esc(G5[i]), i, lb)}</div><div class="ps">${P(x, i, i ? "" : b.h.split('<span class="vl v5">')[0])}</div></div>`).join("\n");
+        }
         const g = one(Object.assign({}, b, { h: (b.rl && b.k !== "role" ? b.rl + " " : "") + esc(b.el), who: b.k === "role" && b.rl ? plain(b.rl).replace(/:\s*$/, "") : b.who }));
         h = par === "el" ? `<div class="gro" lang="el">${g}</div>` : `<div class="pr"><div class="pg" lang="el">${g}</div><div class="ps">${h}</div></div>`;
       }
@@ -272,6 +281,7 @@ h4 { font-size: 12pt; font-weight: 600; font-style: italic; margin: 3.5mm 0 1.2m
 .vl { display: block; text-indent: 0; }
 .hy .vl:first-child, .pa .vl:first-child { text-indent: 7mm; }
 .vl + .vl { margin-top: 1mm; }
+.pa.v5 { text-indent: 0; margin: 0 0 1mm; } .pr.v5 { margin-bottom: .5mm; } .pr.v5 .pa.v5 { text-indent: 0; margin: 0; }
 .vlab { color: ${RED}; font-style: italic; font-weight: 600; }
 .vs { font-style: italic; text-align: left; margin: 1mm 0 1.5mm 7mm; }
 .vs b { color: ${RED}; font-weight: 600; }

@@ -83,10 +83,12 @@
   const LABEL = ".sd-role, .who, .spk, .vlab, .l-lab, .sd-note, sup, .star";
   const opens = (s, at, L, k) => L[k].some((o) => s.startsWith(o, at));
   const isP50 = (s) => { for (const L of P50) for (let k = 0; k < 20; k++) if (opens(s, 0, L, k)) return k + 1; return 0; };
+  // sitë e lirë: shumica e paragrafëve s'ka asnjë fillim vargu të Psalmit 50, ndaj nuk ndahet në nyja
+  const near50 = (t) => { const s = foldStr(t); return P50.some((L) => L.some((k) => k.some((o) => s.includes(o)))); };
   function verses50(box) {
     if (box.querySelector(":scope .ps-v")) return box.querySelectorAll(".ps-v").length;
-    const len = box.textContent.length;
-    if (len < 60 || len > 3200) return 0;
+    const raw0 = box.textContent, len = raw0.length;
+    if (len < 60 || len > 3200 || !near50(raw0.slice(0, 120))) return 0;
     const F = flat(box, LABEL), s = F.s, L = P50.find((X) => X.some((_, k) => opens(s, 0, X, k)));
     if (!L) return 0;
     const cut = [];
@@ -170,6 +172,9 @@
   const boxes = (el) => { const c = $$(":scope > .sd-el-pc, :scope > .sd-el-gr", el); return c.length ? c : [el]; };
   let S = null;       // gjendja e faqes: { key, pane, roots, U, T, idx, … }
   function dress(root) {
+    const t0 = performance.now(); dressAll(root); stats.dress = (stats.dress || 0) + performance.now() - t0;
+  }
+  function dressAll(root) {
     root.classList.add("fsl");
     // butoni i shënimeve rri pranë zgjedhjes së gjuhës, jo mbi titull
     const nb = root.querySelector(".nt-bar"), sg = nb && root.querySelector(".sd-el-seg");
@@ -193,7 +198,7 @@
       if (pc.length === 2) el.classList.toggle("ps-par", !!pc[0].querySelector(".ps-v") && pc[0].querySelectorAll(".ps-v").length === pc[1].querySelectorAll(".ps-v").length);
       else if (el.classList.contains("ps-par")) el.classList.remove("ps-par");
       // psalmi që burimi e ka tashmë një varg për paragraf: e njëjta pamje
-      const tx = el.textContent.length < 520 ? foldStr(own(el)) : "", v = tx ? isP50(tx) : 0;
+      const t0 = el.textContent, tx = t0.length < 520 && near50(t0) ? foldStr(own(el)) : "", v = tx ? isP50(tx) : 0;
       if (v && prev && v === pv + 1) [[prev, pv], [el, v]].forEach(([x, k]) => { x.classList.add("ps-p"); if (!x.dataset.ps) x.dataset.ps = k + "-" + k; });
       prev = v ? el : null; pv = v;
     }
@@ -209,10 +214,12 @@
   // fshehur nga rendi i zgjedhur (një prift / disa), jo nga një palosje
   const off = (el) => !!el.closest("[hidden]") || !!el.closest(R.dataset.pr === "n" ? ".pr-1" : ".pr-n") || (!!el.closest(".svc-nt") && !el.closest(".nt-on"));
 
+  // a duket paneli: stili mjafton, pa detyruar faqosjen e gjithë tekstit para zbukurimit
+  const vis = (p) => (p.checkVisibility ? p.checkVisibility() : p.getClientRects().length > 0);
   function roots() {
     const host = H(); if (!host || !isSvc()) return null;
     const app = $(".app"); if (!app || app.dataset.view === "feed") return null;
-    const panes = host.panes().filter((p) => p && p.getClientRects().length);
+    const panes = host.panes().filter((p) => p && vis(p));
     for (const pane of panes.reverse()) {
       let r = $$(".sd-sheet, .el-sheet, .mj-body, .reader > .verses", pane);
       r = r.filter((x) => !r.some((y) => y !== x && x.contains(y)));
@@ -503,7 +510,7 @@
     if (S.now !== now || paint.el !== dock) { S.now = now; paint.el = dock; $(".fd-t", dock).textContent = now || "Përmbajtja"; $(".fd-c", dock).setAttribute("aria-label", now ? `Përmbajtja. Tani: ${now}` : "Përmbajtja"); }
     dock.style.setProperty("--p", (y / max).toFixed(4));
     const pr = P.getBoundingClientRect(), pg = S.roots[0].getBoundingClientRect(), top = pg.top - pr.top, w = Math.round(pg.left) + "," + Math.round(pg.width);
-    if (S.w !== w) { S.w = w; R.style.setProperty("--fsl-x", Math.round(pg.left) + "px"); R.style.setProperty("--fsl-w", Math.round(pg.width) + "px"); }
+    if (S.w !== w) { S.w = w; $$(".fsl-veil").forEach((v) => { v.style.left = Math.round(pg.left) + "px"; v.style.width = Math.round(pg.width) + "px"; }); }
     if ((top < 30) !== (R.dataset.fslIn === "1")) { if (top < 30) R.dataset.fslIn = "1"; else delete R.dataset.fslIn; }
     paintSide();
     if (side && side.dataset.a !== String(a)) { side.dataset.a = a; const o = $("[aria-current]", side), n = $(`[data-i="${a}"]`, side); if (o) o.removeAttribute("aria-current"); if (n) { n.setAttribute("aria-current", "true"); const s = $(".fs-list", side), r = n.offsetTop - s.offsetTop; if (r < s.scrollTop + 40 || r > s.scrollTop + s.clientHeight - 60) s.scrollTop = r - s.clientHeight / 2; } }
@@ -579,7 +586,7 @@
     });
     queue();
   }
-  W.FSLexo = Object.freeze({ back, prep: (sh) => { if (isSvc()) dress(sh.closest(".fsl") || sh); }, greek50, rows: lookRows, on: () => !!S, stats, verses50, initial, fold: foldStr, open: openToc, find: openFind, mark: () => S && S.mark, save });
+  W.FSLexo = Object.freeze({ back, prep: (sh) => { if (isSvc()) dress(sh.closest(".fsl") || sh); }, greek50, split50: (t) => { const b = D.createElement("span"); b.textContent = t; return verses50(b) > 1 ? $$(".ps-v", b).map((v) => v.textContent.trim()) : []; }, rows: lookRows, on: () => !!S, stats, verses50, initial, fold: foldStr, open: openToc, find: openFind, mark: () => S && S.mark, save });
   let tries = 0;
   const boot = () => { if (H()) { try { start(); } catch (e) { console.warn("[lexo]", e); } } else if (tries++ < 400) setTimeout(boot, 25); };
   boot();

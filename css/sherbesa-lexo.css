@@ -181,7 +181,7 @@ html[data-fsl-find] :is(.rr-isl, .rr-isl-back) { opacity: 0; pointer-events: non
 ::highlight(fsl-cur) { background-color: var(--l-cur); color: var(--l-cur-ink); }
 
 /* teksti zbehet nën ishullin dhe nën shiritin e poshtëm, që shkronjat të mos përzihen me butonat */
-html[data-fsl] .fsl-veil { position: fixed; z-index: 5; left: var(--fsl-x, 8px); width: var(--fsl-w, calc(100% - 16px)); height: 84px; pointer-events: none; opacity: 0; transition: opacity .22s; }
+html[data-fsl] .fsl-veil { position: fixed; z-index: 5; left: 8px; width: calc(100% - 16px); height: 84px; pointer-events: none; opacity: 0; transition: opacity .22s; }
 .fsl-veil-t { top: 0; height: calc(max(var(--safe-t, 0px), env(safe-area-inset-top, 0px)) + 78px) !important; background: linear-gradient(180deg, var(--l-paper) 52%, transparent); }
 .fsl-veil-b { bottom: 0; height: calc(max(var(--safe-b, 0px), env(safe-area-inset-bottom, 0px)) + 104px) !important; background: linear-gradient(0deg, var(--l-paper) 58%, transparent); }
 html[data-fsl-in] .fsl-veil { opacity: 1; }
