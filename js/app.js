@@ -20666,10 +20666,13 @@ figcaption { font-style: italic; font-size: 9.5pt; color: #333; margin-top: 1.5m
         ${kd && kd.ap ? `<p class="sun-reads">Apostulli: <b>${esc(kd.ap)}</b> · Ungjilli: <b>${esc(kd.ev)}</b></p>` : ""}
         ${daily && tab === "mbr" && !combinedNativity ? `<p class="sun-eve">${icon("candle")} Psalet ${wdAcc(sun)} në mbrëmje, ${sun.getDate()} ${MUAJ_G[sun.getMonth()]} · Mbrëmësorja e datës ${vD.getDate()} ${MUAJ_G[vD.getMonth()]} (${WD_FULL[vD.getDay()]})</p>` : ""}
       </section>
-      <div class="seg sun-seg">${(() => { const M = ["mbr", combinedNativity ? "Mbrëmësore + Liturgji" : vD.getDay() === 0 ? "Mbrëmësorja e Madhe" : "Mbrëmësorja"], N = ["men", "Mëngjesorja"], L = hasLit && !combinedNativity ? [["lit", "Liturgjia"]] : [];
+      ${(() => { const M = ["mbr", combinedNativity ? "Mbrëmësore + Liturgji" : vD.getDay() === 0 ? "Mbrëmësorja e Madhe" : "Mbrëmësorja"], N = ["men", "Mëngjesorja"], L = hasLit && !combinedNativity ? [["lit", "Liturgjia"]] : [];
           const O = supported.includes("oret") ? [["oret", "Orët"]] : [];
           const MO = supported.includes("mo") ? [["mo", "Mesnata"]] : [];
-          return daily ? [...MO, N, ...O, ...L, M, ["tip", "Tipikoja"]] : [M, N, ...L, ["tip", "Tipikoja"]]; })().map(([k, l]) => `<a class="seg-a" href="${R}${iso(sun)}/${k}" aria-checked="${tab === k}">${l}</a>`).join("")}</div>
+          const S = daily ? [...MO, N, ...O, ...L, M, ["tip", "Tipikoja"]] : [M, N, ...L, ["tip", "Tipikoja"]];
+          // emrat që s'zënë në një rresht telefoni ndahen në dy rreshta, kurrë nuk priten
+          const two = S.length > 4 || S.reduce((n, x) => n + x[1].length, 0) > 40;
+          return `<div class="seg sun-seg${two ? " two" : ""}" style="--c:${Math.ceil(S.length / 2)}">` + S.map(([k, l]) => `<a class="seg-a" href="${R}${iso(sun)}/${k}" aria-checked="${tab === k}">${l}</a>`).join("") + "</div>"; })()}
       ${datedServiceVariants(datedSet, routeKey, tab)}${daily && tab !== "tip" && !datedDoc && (!datedIndex || supported.includes(tab)) ? loadFail("sherbesa-ditore,sherbesa-ditore-" + routeKey, "", true) : ""}
       <article class="reader sun-body"><div class="verses" lang="sq">${datedDoc ? datedServiceHtml(datedDoc, tab === "men", datedKz, datedSet.items, sun.getDay() === 0 ? tone : 0) : tab === "tip" ? body : tab === "lit" ? (routeKey === "2027-01-01" ? `<div class="empty"><p>Rendi i plotë i Liturgjisë së Shën Vasilit për këtë datë po verifikohet.</p></div>` : await liturgyHtml(sun, tipDay(sun))) : combinedNativity && routeKey === "2027-01-05" && tab === "mbr" ? `<div class="empty"><p>Rendi i plotë i Mbrëmësores me Liturgjinë e Shën Vasilit po verifikohet.</p></div>` : daily && tab === "mbr" ? await (async () => {
         const vkd = calDay(vD), vt = kalTone(vkd, vD), vT = okto.tones[vt - 1];

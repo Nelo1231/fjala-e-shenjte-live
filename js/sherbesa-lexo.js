@@ -233,6 +233,19 @@
     return null;
   }
 
+  // titujt: fjala më e gjatë hyn gjithmonë e plotë në kolonën e vet (fjalët nuk ndahen kurrë); të dyja gjuhët mbajnë një madhësi
+  const fits = new WeakMap();
+  function fit() {
+    if (!S) return;
+    const sig = S.pane.clientWidth + "|" + (localStorage.getItem("fs-sd-el") || "0") + "|" + getComputedStyle(S.roots[0]).fontSize, L = [];
+    for (const r of S.roots) for (const h of r.querySelectorAll('[data-l="titull"], [data-l="pjese"], [data-l="nentitull"]')) if (fits.get(h) !== sig + h.childElementCount) { fits.set(h, sig + h.childElementCount); L.push(h); }
+    // paralel, kolonë e ngushtë: edhe paragrafi me një fjalë shumë të gjatë («Gjithmonëvirgjëreshës»)
+    for (const r of S.pane.clientWidth < 480 ? S.roots : []) for (const p of r.querySelectorAll("p.sd-el-par")) if (fits.get(p) !== sig) { fits.set(p, sig); if (/[\p{L}\p{M}’']{13,}/u.test(p.textContent)) { p.dataset.fit = "1"; L.push(p); } }
+    L.forEach((h) => { if (h.style.fontSize) h.style.fontSize = ""; });
+    const W2 = L.map((h) => { let k = 1; for (const b of h.matches(".sd-el-title-par, .sd-el-par") ? h.children : [h]) if (b.clientWidth && b.scrollWidth > b.clientWidth + 1) k = Math.min(k, b.clientWidth / b.scrollWidth); return k < 1 ? parseFloat(getComputedStyle(h).fontSize) * k * .985 : 0; });
+    L.forEach((h, i) => { if (W2[i]) h.style.fontSize = Math.max(11, W2[i]).toFixed(1) + "px"; });
+  }
+
   let queued = 0, dirty = false;
   const queue = () => { dirty = true; if (!queued) queued = requestAnimationFrame(run); };
   function run() {
@@ -248,7 +261,7 @@
     mo.takeRecords();
     ro.disconnect(); f.r.forEach((x) => ro.observe(x));
     R.dataset.fsl = f.pane.id === "paneMain" ? "liber" : "dite";
-    ui(); paint(); if (fresh) { y0 = f.pane.scrollTop; S.h = f.pane.scrollHeight; }   // matet pas zbukurimit: një faqosje e vetme
+    ui(); paint(); fit(); if (fresh) { y0 = f.pane.scrollTop; S.h = f.pane.scrollHeight; }   // matet pas zbukurimit: një faqosje e vetme
     if (fresh) arrive(); else if (swap && S.mark) toMark(S.mark, true);
     if (Q.open) search(true);
   }
@@ -276,7 +289,7 @@
     S.y = S.my = S.pane.scrollTop;
     return true;
   }
-  const ro = new ResizeObserver(() => { if (S && S.moved && S.anchor && S.pane.scrollTop > 8) { toAnchor(S.anchor); } if (S) { S.h = S.pane.scrollHeight; S.T = S.T && S.T.filter((t) => t.el.isConnected); paint(); } });
+  const ro = new ResizeObserver(() => { fit(); if (S && S.moved && S.anchor && S.pane.scrollTop > 8) { toAnchor(S.anchor); } if (S) { S.h = S.pane.scrollHeight; S.T = S.T && S.T.filter((t) => t.el.isConnected); paint(); } });
   let sT = 0;
   function save() {
     clearTimeout(sT);
