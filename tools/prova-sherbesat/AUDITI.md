@@ -22,6 +22,7 @@ Gjendja: **N** = ndrequr dhe e provuar · **H** = e hapur, pret vendim ose pajis
 | Në telefon të ngarkuar, ndërrimi i gjuhës mund ta zhvendoste vendin e leximit (gjetur nga prova me ruajtjen pa internet) | N |
 | Mujoret e mbanin mend dështimin e rrjetit si listë bosh për 5 minuta | N |
 | Greqishtja që nuk ngarkohej nuk njoftonte | N |
+| Në hapjen e parë në greqisht, Psalmi 50 dukej për një çast si një bllok i vetëm | N |
 | Hapja e shërbesës u bë pak më e ngadaltë nga zbukurimi i tekstit | H: shih «Shpejtësia» |
 
 ## P2 · Qasshmëria dhe pamja
@@ -42,6 +43,7 @@ Gjendja: **N** = ndrequr dhe e provuar · **H** = e hapur, pret vendim ose pajis
 | Titujt e pjesëve kishin shumë hapësirë bosh | N |
 | Titujt e faqes tjetër priteshin në 18 shkronja | N |
 | Kontrolle të dyfishta të madhësisë së shkronjave te Mujoret | N: vetëm «Pamja e leximit» |
+| Te Mbrëmësorja e Këndit të Lutjes, titulli «Të mërkurën në mbrëmje, Ting. Tërth. I» del herë me greqisht e herë pa, sipas shërbesës së hapur më parë | H: njësoj në main; greqishtja është e saktë kur del |
 | Fjali të ndara në dy paragrafë në burim (25 vende) | H: [TEKSTE-PER-SHQYRTIM.md](TEKSTE-PER-SHQYRTIM.md) |
 
 ## Shpejtësia
